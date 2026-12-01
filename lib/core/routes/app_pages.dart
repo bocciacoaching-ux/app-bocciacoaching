@@ -48,9 +48,21 @@ import '../../modules/shared/views/strength_test_screen.dart';
 import '../../modules/shared/views/test_statistics_screen.dart';
 import '../../modules/shared/views/body_map_screen.dart';
 import '../auth/auth_guards.dart';
+import '../../modules/wellness/views/team_wellness_summary_screen.dart';
+import '../../modules/wellness/views/wellness_gate_screen.dart';
+import '../../modules/wellness/views/wellness_history_screen.dart';
+import '../../modules/wellness/views/wellness_questionnaire_screen.dart';
+import '../../modules/wellness/views/wellness_result_screen.dart';
+import '../../modules/wellness/wellness_gate.dart';
+import '../../modules/wellness/wellness_navigation.dart';
 /// Páginas de la aplicación registradas con GetX.
 /// Usa las pantallas originales (*_screen.dart) para mantener la funcionalidad.
 abstract final class AppPages {
+  /// Pantallas protegidas: requieren sesion y, para atletas, haber
+  /// respondido el cuestionario de bienestar de hoy (gate diario).
+  static List<GetMiddleware> get _gated =>
+      [...RouteGuards.authenticated, WellnessGateMiddleware()];
+
   static final List<GetPage> pages = [
     // ── Auth ─────────────────────────────────────────────────────
     GetPage(
@@ -78,32 +90,32 @@ abstract final class AppPages {
     // ── Home / Dashboard ─────────────────────────────────────────
     GetPage(
       name: AppRoutes.home,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const HomeScreen(),
     ),
     GetPage(
       name: AppRoutes.dashboard,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const DashboardScreen(),
     ),
     GetPage(
       name: AppRoutes.athleteDashboard,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const AthleteDashboardScreen(),
     ),
     GetPage(
       name: AppRoutes.notifications,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const NotificationsScreen(),
     ),
     GetPage(
       name: AppRoutes.teams,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const TeamsScreen(),
     ),
     GetPage(
       name: AppRoutes.teamForm,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () {
         final team = Get.arguments is Team ? Get.arguments as Team : null;
         return TeamFormScreen(team: team);
@@ -111,39 +123,39 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.profile,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const ProfileScreen(),
     ),
     GetPage(
       name: AppRoutes.evaluations,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const EvaluationsScreen(),
     ),
     GetPage(
       name: AppRoutes.statistics,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const StatisticsScreen(),
     ),
     GetPage(
       name: AppRoutes.forceTestModule,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const TestForcePanelScreen(),
     ),
     GetPage(
       name: AppRoutes.directionTestModule,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const TestDirectionPanelScreen(),
     ),
     GetPage(
       name: AppRoutes.saremasTestModule,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const SaremasPanelScreen(),
     ),
 
     // ── Pantallas que reciben argumentos ──────────────────────────
     GetPage(
       name: AppRoutes.athletes,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () {
         final args = Get.arguments as Map<String, dynamic>?;
         return AthletesScreen(
@@ -155,7 +167,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.athleteProfile,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () {
         final athlete = Get.arguments as Athlete;
         return AthleteProfileScreen(athlete: athlete);
@@ -163,7 +175,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.athleteSelection,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () {
         final evaluationType = Get.arguments as String? ?? 'strength';
         return AthleteSelectionScreen(evaluationType: evaluationType);
@@ -171,7 +183,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.strengthTest,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () {
         final args = Get.arguments as Map<String, dynamic>?;
         return StrengthTestScreen(
@@ -182,7 +194,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.testStatistics,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () {
         final args = Get.arguments as Map<String, dynamic>?;
         return TestStatisticsScreen(
@@ -196,17 +208,17 @@ abstract final class AppPages {
     // ── Macrociclos ──────────────────────────────────────────────
     GetPage(
       name: AppRoutes.macrocycles,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const MacrocycleListScreen(),
     ),
     GetPage(
       name: AppRoutes.macrocycleBuilder,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const MacrocycleBuilderScreen(),
     ),
     GetPage(
       name: AppRoutes.macrocycleDetail,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () {
         final macrocycle = Get.arguments as Macrocycle;
         return MacrocycleDetailScreen(macrocycle: macrocycle);
@@ -216,7 +228,7 @@ abstract final class AppPages {
     // ── Sesiones de Entrenamiento ────────────────────────────────
     GetPage(
       name: AppRoutes.trainingSessions,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () {
         final microcycle = Get.arguments as Microcycle;
         return TrainingSessionListScreen(microcycle: microcycle);
@@ -224,7 +236,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.trainingSessionDetail,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () {
         final sessionId = Get.arguments as String;
         return TrainingSessionDetailScreen(sessionId: sessionId);
@@ -232,7 +244,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.trainingSessionForm,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () {
         final args = Get.arguments as Map<String, dynamic>;
         final session = args['session'] as TrainingSession?;
@@ -249,7 +261,7 @@ abstract final class AppPages {
     // ── Sección de Sesión ────────────────────────────────────────
     GetPage(
       name: AppRoutes.sectionForm,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () {
         final args = Get.arguments as Map<String, dynamic>;
         final sessionPartId = args['sessionPartId'] as String;
@@ -266,29 +278,74 @@ abstract final class AppPages {
     // ── Microciclo Overview (acceso directo) ─────────────────────
     GetPage(
       name: AppRoutes.microcycleOverview,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const MicrocycleOverviewScreen(),
     ),
 
     // ── Calendario del atleta ────────────────────────────────────
     GetPage(
       name: AppRoutes.athleteCalendar,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const AthleteSessionCalendarScreen(),
     ),
 
     // ── Onboarding (intro) ───────────────────────────────────────
     GetPage(
       name: AppRoutes.onboardingIntro,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const OnboardingIntroScreen(),
     ),
 
     // ── Mapa corporal interactivo ────────────────────────────────
     GetPage(
       name: AppRoutes.bodyMap,
-      middlewares: RouteGuards.authenticated,
+      middlewares: _gated,
       page: () => const BodyMapScreen(),
+    ),
+
+    // ── Bienestar (cuestionario diario McLean 2010) ──────────────
+    GetPage(
+      name: AppRoutes.wellnessGate,
+      middlewares: RouteGuards.authenticated,
+      page: () => const WellnessGateScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.wellnessQuestionnaire,
+      middlewares: RouteGuards.authenticated,
+      page: () {
+        final args = Get.arguments;
+        return WellnessQuestionnaireScreen(
+          args: args is WellnessQuestionnaireArgs
+              ? args
+              : const WellnessQuestionnaireArgs.self(),
+        );
+      },
+    ),
+    GetPage(
+      name: AppRoutes.wellnessResult,
+      middlewares: RouteGuards.authenticated,
+      page: () {
+        final args = Get.arguments;
+        // Sin argumentos (p. ej. recarga en web) se muestra el historial.
+        return args is WellnessResultArgs
+            ? WellnessResultScreen(args: args)
+            : const WellnessHistoryScreen();
+      },
+    ),
+    GetPage(
+      name: AppRoutes.wellnessHistory,
+      middlewares: _gated,
+      page: () {
+        final args = Get.arguments;
+        return WellnessHistoryScreen(
+            args: args is WellnessHistoryArgs ? args : null);
+      },
+    ),
+    GetPage(
+      name: AppRoutes.teamWellness,
+      middlewares:
+          RouteGuards.withRoles(const [AppRoles.coach, AppRoles.admin]),
+      page: () => const TeamWellnessSummaryScreen(),
     ),
   ];
 }

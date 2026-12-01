@@ -18,7 +18,12 @@ abstract final class NavigationHelper {
   }
 
   /// Navega al dashboard correspondiente al rol usando pushReplacementNamed.
+  /// Los atletas pasan antes por el gate de bienestar (cuestionario diario
+  /// obligatorio si aun no lo respondieron hoy).
   static void goToDashboard(BuildContext context) {
-    Navigator.of(context).pushReplacementNamed(dashboardRoute(context));
+    final route = dashboardRoute(context);
+    Navigator.of(context).pushReplacementNamed(
+      route == AppRoutes.athleteDashboard ? AppRoutes.wellnessGate : route,
+    );
   }
 }

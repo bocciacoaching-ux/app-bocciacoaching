@@ -292,8 +292,11 @@ abstract final class ApiEndpoints {
   static const String athleteFinishSession =
       '/TrainingSession/Athlete/FinishSession';
 
-  // ── Wellness (v1) ────────────────────────────────────────────────
+  // ── Wellness (v1, escala McLean 2010) ───────────────────────────
   static const String wellness = '/v1/wellness';
+  static const String wellnessQuestionnaire = '/v1/wellness/questionnaire';
+  static const String wellnessMe = '/v1/wellness/me';
+  static const String wellnessMeToday = '/v1/wellness/me/today';
   static String wellnessById(String dailyWellnessId) =>
       '/v1/wellness/$dailyWellnessId';
   static String athleteWellness(String athleteId) =>
@@ -304,5 +307,6 @@ abstract final class ApiEndpoints {
   static String athleteWellnessByDate(String athleteId, String date) =>
       '/v1/athletes/$athleteId/wellness/$date';
   /// GET con `?date=yyyy-MM-dd` opcional (por defecto, hoy).
-  static String teamWellness(String teamId) => '/v1/teams/$teamId/wellness';
+  static String teamWellnessSummary(String teamId) =>
+      '/v1/teams/$teamId/wellness/summary';
 }

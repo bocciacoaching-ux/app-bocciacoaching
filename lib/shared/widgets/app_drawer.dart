@@ -3,10 +3,21 @@ import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/navigation_helper.dart';
+import '../../core/routes/app_routes.dart';
 import 'app_scaffold.dart' show AppDrawerScope;
 
 /// Rutas que tienen entrada en el menú lateral.
-enum AppDrawerRoute { inicio, evaluaciones, atletas, estadisticas, macrociclos, entrenamiento, miCalendario, mapaCorporal }
+enum AppDrawerRoute {
+  inicio,
+  evaluaciones,
+  atletas,
+  estadisticas,
+  macrociclos,
+  entrenamiento,
+  miCalendario,
+  mapaCorporal,
+  bienestar,
+}
 
 /// Menú lateral compartido por todas las pantallas de la app.
 ///
@@ -200,6 +211,25 @@ class AppDrawer extends StatelessWidget {
                             _close(context);
                             if (activeRoute != AppDrawerRoute.mapaCorporal) {
                               Navigator.of(context).pushNamed('/body-map');
+                            }
+                          },
+                        ),
+                        // Bienestar: el atleta ve su historial; el
+                        // entrenador, el resumen diario de su equipo.
+                        _item(
+                          context,
+                          icon: Icons.favorite_outline_rounded,
+                          activeIcon: Icons.favorite_rounded,
+                          label: isAthlete
+                              ? 'Mi bienestar'
+                              : 'Bienestar del equipo',
+                          active: activeRoute == AppDrawerRoute.bienestar,
+                          onTap: () {
+                            _close(context);
+                            if (activeRoute != AppDrawerRoute.bienestar) {
+                              Navigator.of(context).pushNamed(isAthlete
+                                  ? AppRoutes.wellnessHistory
+                                  : AppRoutes.teamWellness);
                             }
                           },
                         ),

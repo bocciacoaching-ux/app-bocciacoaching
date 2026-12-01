@@ -1,187 +1,230 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+
 import 'package:http/http.dart' as http;
-import '../network/http_logger.dart';
-import '../constants/app_config.dart';
+
+import '../../data/models/wellness.dart';
 import '../constants/api_endpoints.dart';
-import '../../data/models/daily_wellness.dart';
+import '../constants/app_config.dart';
+import '../errors/wellness_exceptions.dart';
+import '../network/api_response.dart';
+import '../network/http_logger.dart';
+import 'time_zone_service.dart';
 
-/// Resultado de una escritura de wellness (crear / actualizar).
-class WellnessResult {
-  final bool success;
-  final DailyWellness? data;
-  final int? statusCode;
-  final String? message;
-
-  const WellnessResult({
-    required this.success,
-    this.data,
-    this.statusCode,
-    this.message,
-  });
-
-  /// 409: el atleta ya registró su test de ese día.
-  bool get isConflict => statusCode == 409;
-}
-
-/// Servicio HTTP para el recurso Wellness del backend (API v1).
+/// API del cuestionario diario de bienestar (`/api/v1/wellness`).
 ///
-/// Respuestas envueltas en `{ success, message, data }`.
-/// Errores: 400 (validación), 404 / 409 (`ProblemDetails`), 500.
+/// - Usa [HttpLogger], que ya anade `Authorization: Bearer` y renueva la
+///   sesion ante un 401.
+/// - Anade `X-Time-Zone` (zona IANA del dispositivo) a TODAS las peticiones
+///   de bienestar: el backend decide que es "hoy" con ella.
+/// - Devuelve modelos o lanza un [WellnessException] tipado con el
+///   `message` del backend.
 class WellnessService {
   final String _base = AppConfig.baseUrl;
 
-  Map<String, String> get _headers => {'Content-Type': 'application/json'};
+  Map<String, String> get _headers => {
+        'Content-Type': 'application/json',
+        'X-Time-Zone': TimeZoneService.instance.timeZone,
+      };
 
-  Uri _uri(String path, [Map<String, String>? query]) {
-    final uri = Uri.parse('$_base$path');
-    return (query == null || query.isEmpty)
-        ? uri
-        : uri.replace(queryParameters: query);
-  }
+  // ── Cuestionario ─────────────────────────────────────────────────────
 
-  /// Formato `yyyy-MM-dd` que espera el backend para fechas en ruta/query.
-  static String formatDate(DateTime date) =>
-      '${date.year.toString().padLeft(4, '0')}-'
-      '${date.month.toString().padLeft(2, '0')}-'
-      '${date.day.toString().padLeft(2, '0')}';
-
-  // ─── POST /api/v1/wellness ──────────────────────────────────────
-  /// Registra el test diario. 201 → creado; 409 → ya existe el de ese día.
-  Future<WellnessResult> addDailyWellness(DailyWellness wellness) async {
-    try {
-      final response = await HttpLogger.post(
-        _uri(ApiEndpoints.wellness),
-        headers: _headers,
-        body: jsonEncode(wellness.toCreateJson()),
+  /// GET /wellness/questionnaire
+  Future<WellnessQuestionnaire> getQuestionnaire() => _request(
+        'GET',
+        ApiEndpoints.wellnessQuestionnaire,
+        parse: (d) => WellnessQuestionnaire.fromJson(_map(d)),
       );
-      return _toResult(response);
-    } catch (e) {
-      debugPrint('[WellnessService] addDailyWellness error: $e');
-      return WellnessResult(success: false, message: e.toString());
-    }
-  }
 
-  // ─── PUT /api/v1/wellness/{dailyWellnessId} ─────────────────────
-  Future<WellnessResult> updateDailyWellness(DailyWellness wellness) async {
-    final id = wellness.dailyWellnessId;
-    if (id == null || id.isEmpty) {
-      return const WellnessResult(
-          success: false, message: 'dailyWellnessId es requerido');
-    }
-    try {
-      final response = await HttpLogger.put(
-        _uri(ApiEndpoints.wellnessById(id)),
-        headers: _headers,
-        body: jsonEncode(wellness.toUpdateJson()),
+  // ── Atleta ───────────────────────────────────────────────────────────
+
+  /// GET /wellness/me/today — estado de hoy del usuario.
+  Future<WellnessTodayStatus> getMyToday() => _request(
+        'GET',
+        ApiEndpoints.wellnessMeToday,
+        parse: (d) => WellnessTodayStatus.fromJson(_map(d)),
       );
-      return _toResult(response);
-    } catch (e) {
-      debugPrint('[WellnessService] updateDailyWellness error: $e');
-      return WellnessResult(success: false, message: e.toString());
-    }
-  }
 
-  // ─── GET /api/v1/athletes/{athleteId}/wellness/today ────────────
-  /// `null` si el atleta aún no registra el test de hoy (404).
-  Future<DailyWellness?> getTodayWellness(String athleteId) {
-    return _getSingle(ApiEndpoints.athleteWellnessToday(athleteId));
-  }
+  /// POST /wellness/me — el atleta envia el de hoy (201). 409 si ya existe.
+  Future<WellnessAssessment> submitMine(
+    WellnessAnswers answers, {
+    String? teamId,
+  }) =>
+      _request(
+        'POST',
+        ApiEndpoints.wellnessMe,
+        body: answers.toJson(teamId: teamId),
+        parse: (d) => WellnessAssessment.fromJson(_map(d)),
+      );
 
-  // ─── GET /api/v1/athletes/{athleteId}/wellness/{date} ───────────
-  Future<DailyWellness?> getWellnessByDate(String athleteId, DateTime date) {
-    return _getSingle(
-        ApiEndpoints.athleteWellnessByDate(athleteId, formatDate(date)));
-  }
+  /// PUT /wellness/{id} — corregir (el atleta, solo el de hoy).
+  Future<WellnessAssessment> update(
+    String dailyWellnessId,
+    WellnessAnswers answers,
+  ) =>
+      _request(
+        'PUT',
+        ApiEndpoints.wellnessById(dailyWellnessId),
+        body: answers.toJson(includeTeam: false),
+        parse: (d) => WellnessAssessment.fromJson(_map(d)),
+      );
 
-  // ─── GET /api/v1/wellness/{dailyWellnessId} ─────────────────────
-  Future<DailyWellness?> getWellnessById(String dailyWellnessId) {
-    return _getSingle(ApiEndpoints.wellnessById(dailyWellnessId));
-  }
+  /// GET /wellness/{id}
+  Future<WellnessAssessment> getById(String dailyWellnessId) => _request(
+        'GET',
+        ApiEndpoints.wellnessById(dailyWellnessId),
+        parse: (d) => WellnessAssessment.fromJson(_map(d)),
+      );
 
-  // ─── GET /api/v1/athletes/{athleteId}/wellness ──────────────────
-  Future<WellnessAthleteHistory?> getAthleteHistory(String athleteId) async {
-    final path = ApiEndpoints.athleteWellness(athleteId);
+  // ── Entrenador ───────────────────────────────────────────────────────
+
+  /// POST /wellness — registro asistido por el entrenador. [assessmentDate]
+  /// opcional (por defecto hoy); un dia futuro devuelve 400.
+  Future<WellnessAssessment> submitForAthlete({
+    required String athleteId,
+    required WellnessAnswers answers,
+    DateTime? assessmentDate,
+    String? teamId,
+  }) =>
+      _request(
+        'POST',
+        ApiEndpoints.wellness,
+        body: {
+          'athleteId': athleteId,
+          if (assessmentDate != null)
+            'assessmentDate': WellnessDates.formatDay(assessmentDate),
+          ...answers.toJson(teamId: teamId),
+        },
+        parse: (d) => WellnessAssessment.fromJson(_map(d)),
+      );
+
+  /// GET /athletes/{athleteId}/wellness — historial.
+  Future<WellnessHistory> getAthleteHistory(String athleteId) => _request(
+        'GET',
+        ApiEndpoints.athleteWellness(athleteId),
+        parse: (d) => WellnessHistory.fromJson(_map(d)),
+      );
+
+  /// GET /athletes/{athleteId}/wellness/today — 404 si no lo hizo.
+  Future<WellnessAssessment> getAthleteToday(String athleteId) => _request(
+        'GET',
+        ApiEndpoints.athleteWellnessToday(athleteId),
+        parse: (d) => WellnessAssessment.fromJson(_map(d)),
+      );
+
+  /// GET /athletes/{athleteId}/wellness/{yyyy-MM-dd}
+  Future<WellnessAssessment> getAthleteByDate(String athleteId, DateTime day) =>
+      _request(
+        'GET',
+        ApiEndpoints.athleteWellnessByDate(
+            athleteId, WellnessDates.formatDay(day)),
+        parse: (d) => WellnessAssessment.fromJson(_map(d)),
+      );
+
+  /// GET /teams/{teamId}/wellness/summary?date= — sin [date] es hoy.
+  Future<TeamWellnessSummary> getTeamSummary(String teamId, {DateTime? date}) =>
+      _request(
+        'GET',
+        ApiEndpoints.teamWellnessSummary(teamId),
+        query: date == null ? null : {'date': WellnessDates.formatDay(date)},
+        parse: (d) => TeamWellnessSummary.fromJson(_map(d)),
+      );
+
+  // ── Infraestructura ──────────────────────────────────────────────────
+
+  Future<T> _request<T>(
+    String method,
+    String path, {
+    Object? body,
+    Map<String, String>? query,
+    required T Function(Object data) parse,
+  }) async {
+    var uri = Uri.parse('$_base$path');
+    if (query != null) uri = uri.replace(queryParameters: query);
+    final encoded = body == null ? null : jsonEncode(body);
+
+    final http.Response response;
     try {
-      final response = await HttpLogger.get(_uri(path), headers: _headers);
-      if (response.statusCode == 200) {
-        final body = _decodeMap(response);
-        final data = body?['data'];
-        if (body?['success'] == true && data is Map<String, dynamic>) {
-          return WellnessAthleteHistory.fromJson(data);
+      // Los avisos globales (403/429) se desactivan: las pantallas de
+      // bienestar muestran el `message` del backend.
+      response = switch (method) {
+        'POST' => await HttpLogger.post(uri,
+            headers: _headers, body: encoded, showErrorNotices: false),
+        'PUT' => await HttpLogger.put(uri,
+            headers: _headers, body: encoded, showErrorNotices: false),
+        _ => await HttpLogger.get(uri,
+            headers: _headers, showErrorNotices: false),
+      };
+    } catch (_) {
+      throw const WellnessNetworkError(
+          'Sin conexión a Internet. Comprueba tu red e inténtalo de nuevo.');
+    }
+
+    final json = _decode(response.body);
+    final envelope = json == null
+        ? null
+        : ApiResponse<Object>.fromJson(json, (data) => data);
+    final message = envelope?.message;
+    final status = response.statusCode;
+
+    if (status >= 200 && status < 300) {
+      if (envelope != null && envelope.success && envelope.data != null) {
+        try {
+          return parse(envelope.data!);
+        } catch (_) {
+          throw const WellnessNetworkError(
+              'La respuesta del servidor no tiene el formato esperado.');
         }
       }
-      return null;
-    } catch (e) {
-      debugPrint('[WellnessService] GET $path error: $e');
+      throw WellnessNetworkError(
+          message ?? 'La respuesta del servidor está vacía.',
+          statusCode: status);
+    }
+
+    throw switch (status) {
+      400 => WellnessValidation(
+          message ?? 'Revisa las respuestas: hay datos inválidos.',
+          fieldErrors: _fieldErrors(json?['data']),
+        ),
+      401 => WellnessNetworkError(
+          message ?? 'Tu sesión expiró. Inicia sesión de nuevo.',
+          statusCode: 401),
+      403 => WellnessForbidden(
+          message ?? 'No tienes permiso para ver esta información.'),
+      404 => WellnessNotFound(message ?? 'No se encontró el registro.'),
+      409 => WellnessAlreadySubmitted(
+          message ?? 'Ya respondiste el cuestionario de hoy.'),
+      429 => WellnessNetworkError(
+          message ?? 'Espera un minuto e inténtalo de nuevo', statusCode: 429),
+      _ => WellnessNetworkError(
+          message ?? 'Error en el servidor. Inténtalo más tarde.',
+          statusCode: status),
+    };
+  }
+
+  static Map<String, dynamic>? _decode(String body) {
+    if (body.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(body);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } catch (_) {
       return null;
     }
   }
 
-  // ─── GET /api/v1/teams/{teamId}/wellness?date= ──────────────────
-  /// Tests del equipo para [date] (por defecto, hoy).
-  Future<List<DailyWellness>?> getTeamWellnessByDate(String teamId,
-      [DateTime? date]) async {
-    final path = ApiEndpoints.teamWellness(teamId);
-    try {
-      final response = await HttpLogger.get(
-        _uri(path, date != null ? {'date': formatDate(date)} : null),
-        headers: _headers,
-      );
-      if (response.statusCode == 200) {
-        final body = _decodeMap(response);
-        if (body?['success'] == true && body?['data'] is List) {
-          return (body!['data'] as List)
-              .map((e) => DailyWellness.fromJson(e as Map<String, dynamic>))
-              .toList();
-        }
-      }
-      return null;
-    } catch (e) {
-      debugPrint('[WellnessService] GET $path error: $e');
-      return null;
-    }
-  }
+  static Map<String, dynamic> _map(Object data) =>
+      data is Map<String, dynamic> ? data : Map<String, dynamic>.from(data as Map);
 
-  // ─── Helpers ────────────────────────────────────────────────────
-  Map<String, dynamic>? _decodeMap(http.Response r) {
-    if (r.body.isEmpty) return null;
-    final decoded = jsonDecode(r.body);
-    return decoded is Map<String, dynamic> ? decoded : null;
-  }
-
-  WellnessResult _toResult(http.Response response) {
-    Map<String, dynamic>? body;
-    try {
-      body = _decodeMap(response);
-    } catch (_) {}
-    final ok = response.statusCode >= 200 && response.statusCode < 300;
-    final data = body?['data'];
-    // `message` en el contrato estándar; `detail`/`title` en ProblemDetails.
-    final message = (body?['message'] ?? body?['detail'] ?? body?['title'])
-        ?.toString();
-    return WellnessResult(
-      success: ok && body?['success'] != false,
-      data: data is Map<String, dynamic> ? DailyWellness.fromJson(data) : null,
-      statusCode: response.statusCode,
-      message: message,
-    );
-  }
-
-  Future<DailyWellness?> _getSingle(String path) async {
-    try {
-      final response = await HttpLogger.get(_uri(path), headers: _headers);
-      if (response.statusCode == 200) {
-        final body = _decodeMap(response);
-        final data = body?['data'];
-        if (body?['success'] == true && data is Map<String, dynamic>) {
-          return DailyWellness.fromJson(data);
-        }
-      }
-      return null;
-    } catch (e) {
-      debugPrint('[WellnessService] GET $path error: $e');
-      return null;
-    }
+  /// `data` de un 400: `{ "campo": ["error"] }` → claves normalizadas.
+  static Map<String, List<String>> _fieldErrors(Object? data) {
+    if (data is! Map) return const {};
+    final result = <String, List<String>>{};
+    data.forEach((key, value) {
+      final normalized = normalizeWellnessField(key.toString());
+      final errors = value is List
+          ? value.map((e) => e.toString()).toList()
+          : [value.toString()];
+      result[normalized] = errors;
+    });
+    return result;
   }
 }

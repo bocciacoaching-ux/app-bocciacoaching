@@ -35,6 +35,8 @@ dependencies:
   google_sign_in: ^6.2.2
   # localStorage y evento `storage` (sincronizar la sesion entre pestanas).
   web: ^1.1.1
+  # Zona horaria IANA del dispositivo para la cabecera X-Time-Zone (bienestar).
+  flutter_timezone: '>=3.0.1 <6.0.0'
 
 dependency_overrides:
   # La versión resuelta de google_sign_in_web (>=1.0.0) elimina el flujo

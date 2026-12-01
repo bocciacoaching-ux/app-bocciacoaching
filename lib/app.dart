@@ -6,6 +6,7 @@ import 'core/routes/app_pages.dart';
 import 'core/routes/app_routes.dart';
 import 'core/constants/app_constants.dart';
 import 'core/network/app_messenger.dart';
+import 'modules/wellness/wellness_gate.dart';
 
 /// Widget raíz de la aplicación — usa GetMaterialApp.
 /// Las pantallas existentes siguen usando Navigator estándar,
@@ -20,6 +21,10 @@ class App extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       // Permite mostrar avisos (403, 429, sesion expirada) desde la capa HTTP.
       scaffoldMessengerKey: AppMessenger.key,
+      // Al volver a primer plano en otro dia, vuelve a aplicar el gate de
+      // bienestar del atleta.
+      builder: (context, child) =>
+          WellnessLifecycleWatcher(child: child ?? const SizedBox.shrink()),
       theme: AppTheme.light,
       initialRoute: AppRoutes.splash,
       getPages: AppPages.pages,

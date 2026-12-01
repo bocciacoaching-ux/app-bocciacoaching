@@ -6,6 +6,7 @@ import 'app.dart';
 import 'firebase_options.dart';
 import 'core/network/api_client.dart';
 import 'core/services/auth_service.dart';
+import 'core/services/time_zone_service.dart';
 import 'core/services/storage_service.dart';
 import 'data/providers/direction_test_provider.dart';
 import 'data/providers/force_test_provider.dart';
@@ -19,6 +20,7 @@ import 'data/providers/athlete_session_provider.dart';
 import 'data/providers/onboarding_provider.dart';
 import 'data/providers/notification_provider.dart';
 import 'data/providers/microcycle_type_provider.dart';
+import 'data/providers/wellness_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,6 +49,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => OnboardingProvider()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
         ChangeNotifierProvider(create: (_) => MicrocycleTypeProvider()),
+        ChangeNotifierProvider(create: (_) => WellnessProvider()),
       ],
       child: const App(),
     ),
@@ -68,4 +71,7 @@ Future<void> _initServices() async {
   // vigente, renueva la sesion en segundo plano. El splash espera a
   // `AuthService.ready` antes de decidir a donde navegar.
   await AuthService.instance.init();
+
+  // Zona horaria IANA del dispositivo (cabecera X-Time-Zone de bienestar).
+  await TimeZoneService.instance.init();
 }

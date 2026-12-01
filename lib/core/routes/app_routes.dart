@@ -34,4 +34,11 @@ abstract final class AppRoutes {
   static const String athleteCalendar = '/athlete-calendar';
   static const String onboardingIntro = '/onboarding-intro';
   static const String bodyMap = '/body-map';
+
+  // ── Bienestar (McLean 2010) ──────────────────────────────────────
+  static const String wellnessGate = '/wellness-gate';
+  static const String wellnessQuestionnaire = '/wellness';
+  static const String wellnessResult = '/wellness/result';
+  static const String wellnessHistory = '/wellness/history';
+  static const String teamWellness = '/wellness/team';
 }
