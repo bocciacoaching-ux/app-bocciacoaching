@@ -17,6 +17,7 @@ import '../core/routes/app_routes.dart';
 import '../core/services/auth_service.dart';
 import '../core/services/google_auth_service.dart';
 import '../core/services/storage_service.dart';
+import '../core/services/time_zone_service.dart';
 import '../core/theme/app_theme.dart';
 import '../data/providers/athlete_session_provider.dart';
 import '../data/providers/direction_test_provider.dart';
@@ -30,7 +31,9 @@ import '../data/providers/session_provider.dart';
 import '../data/providers/statistics_provider.dart';
 import '../data/providers/team_provider.dart';
 import '../data/providers/training_session_provider.dart';
+import '../data/providers/wellness_provider.dart';
 import '../modules/auth/views/login_screen.dart';
+import '../modules/wellness/wellness_gate.dart';
 import 'mock_api.dart';
 
 class _FakeFirebaseAuth implements fb.FirebaseAuth {
@@ -54,6 +57,7 @@ void main() async {
   Get.put(storage, permanent: true);
   Get.put(ApiClient(), permanent: true);
   await AuthService.instance.init();
+  await TimeZoneService.instance.init();
 
   final pages = AppPages.pages.map((p) {
     if (p.name != AppRoutes.login) return p;
@@ -83,6 +87,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => OnboardingProvider()),
         ChangeNotifierProvider(create: (_) => NotificationProvider()),
         ChangeNotifierProvider(create: (_) => MicrocycleTypeProvider()),
+        ChangeNotifierProvider(create: (_) => WellnessProvider()),
       ],
       child: GetMaterialApp(
         title: '${AppConstants.appName} (demo)',
@@ -99,10 +104,11 @@ void main() async {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: const [Locale('es', 'ES'), Locale('en', 'US')],
+        // Igual que la app real (gate de bienestar) + cinta DEMO.
         builder: (context, child) => Banner(
           message: 'DEMO',
           location: BannerLocation.topEnd,
-          child: child ?? const SizedBox(),
+          child: WellnessLifecycleWatcher(child: child ?? const SizedBox()),
         ),
       ),
     ),

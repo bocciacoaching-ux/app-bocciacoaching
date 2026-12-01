@@ -8,7 +8,7 @@ export PATH=/opt/flutter/bin:$PATH
 cd "$REPO"
 flutter build web --release --no-tree-shake-icons --no-web-resources-cdn -t lib/demo/demo_main.dart 2>&1 | grep -E "Built|Error|error:" | head -20
 # La compilación con Flutter nuevo modifica estos archivos; se descartan.
-git checkout -q -- analysis_options.yaml macos windows pubspec.lock 2>/dev/null || true
+git checkout -q -- analysis_options.yaml macos windows linux pubspec.lock 2>/dev/null || true
 rm -rf "$OUT" && cp -r build/web "$OUT" && cd "$OUT"
 find . -name '*.symbols' -delete; find . -name .DS_Store -delete
 rm -rf canvaskit/skwasm* canvaskit/wimp* canvaskit/webparagraph flutter.js.map flutter_service_worker.js assets/NOTICES .last_build_id assets/AssetManifest.bin
