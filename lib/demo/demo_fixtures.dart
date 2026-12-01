@@ -236,6 +236,341 @@ class _DemoStore {
         'Tienes una sesión programada mañana a las 15:00.', 1, read: false);
     _notif(12, demoCoach.id, demoAthlete.id, 'Evaluación',
         'Ya puedes ver los resultados de tu evaluación de fuerza.', 140);
+
+    // ── Bienestar ───────────────────────────────────────────────────
+    _seedWellness();
+  }
+
+  // ════════════════════════════════════════════════════════════════════
+  // BIENESTAR (cuestionario diario McLean 2010)
+  // ════════════════════════════════════════════════════════════════════
+  static const _wFields = ['fatigue', 'sleep', 'musclePain', 'stress', 'mood'];
+  static const _wQuestionnaire = <String, Object?>{
+    'scaleVersion': 2,
+    'name': 'Cuestionario de Bienestar de McLean (2010)',
+    'source':
+        'McLean, B. D., Coutts, A. J., Kelly, V., McGuigan, M. R., & Cormack, S. J. (2010).',
+    'minScore': 1,
+    'maxScore': 5,
+    'items': [
+      {
+        'field': 'fatigue',
+        'dimension': 'Fatiga',
+        'question': '¿Qué tan fatigado te sientes hoy?',
+        'options': ['Siempre cansado', 'Muy cansado', 'Normal', 'Fresco', 'Muy fresco'],
+      },
+      {
+        'field': 'sleep',
+        'dimension': 'Calidad de Sueño',
+        'question': '¿Cómo dormiste anoche?',
+        'options': ['Insomnio / Pésimo', 'Sueño agitado', 'Dificultad media', 'Buen sueño', 'Muy reparador'],
+      },
+      {
+        'field': 'musclePain',
+        'dimension': 'Dolor Muscular',
+        'question': '¿Sientes dolor muscular general?',
+        'options': ['Muy adolorido', 'Adolorido', 'Normal', 'Poco dolor', 'Sin dolor / Genial'],
+      },
+      {
+        'field': 'stress',
+        'dimension': 'Niveles de Estrés',
+        'question': '¿Qué tan estresado te sientes?',
+        'options': ['Muy estresado', 'Estresado', 'Normal', 'Relajado', 'Muy relajado'],
+      },
+      {
+        'field': 'mood',
+        'dimension': 'Estado de Ánimo',
+        'question': '¿Cuál es tu estado de ánimo?',
+        'options': ['Muy molesto/Irritable', 'Molesto', 'Normal', 'Buen humor', 'Muy positivo'],
+      },
+    ],
+  };
+  static const _wAlertMsg = {
+    'fatigue': 'Atención: fatiga muy alta. Prioriza la recuperación.',
+    'sleep': 'Atención: dormiste mal. Evita cargas intensas hoy.',
+    'musclePain': 'Atención: dolor muscular agudo. Consulta con tu entrenador.',
+    'stress': 'Atención: estrés elevado. Incluye ejercicios de respiración.',
+    'mood': 'Atención: estado de ánimo bajo. Habla con tu entrenador.',
+  };
+
+  /// Registros de bienestar (formato `WellnessAssessment` de la API).
+  final wellness = <Map<String, dynamic>>[];
+
+  String _wDay(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  String _wName(String id) {
+    for (final u in demoUsers) {
+      if (u.id == id) return '${u.firstName} ${u.lastName}';
+    }
+    return nameOf(id);
+  }
+
+  bool _wIsAthlete(String id) =>
+      athleteById(id) != null ||
+      demoUsers.any((u) => u.id == id && u.role == 'Athlete');
+
+  Map<String, dynamic>? _wFind(String athleteId, String day) {
+    for (final w in wellness) {
+      if (w['athleteId'] == athleteId &&
+          (w['assessmentDate'] as String).startsWith(day)) {
+        return w;
+      }
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? _wById(String id) {
+    for (final w in wellness) {
+      if (w['dailyWellnessId'] == id) return w;
+    }
+    return null;
+  }
+
+  /// Calcula puntajes, semáforo y retroalimentación a partir de las
+  /// respuestas (1..5 por item). Regla demo: promedio ≥ 3,8 verde, ≥ 2,6
+  /// amarillo, si no rojo; un item en 1 limita a amarillo (veto) y dos o
+  /// más items en 1 dan rojo.
+  void _wCompute(Map<String, dynamic> w) {
+    final scores = [for (final f in _wFields) w[f] as int];
+    final total = scores.fold<int>(0, (a, b) => a + b);
+    final avg = total / scores.length;
+    final ones = scores.where((s) => s == 1).length;
+    var level = avg >= 3.8 ? 'Green' : (avg >= 2.6 ? 'Yellow' : 'Red');
+    var veto = false;
+    if (ones >= 2 && level != 'Red') {
+      level = 'Red';
+      veto = true;
+    } else if (ones == 1 && level == 'Green') {
+      level = 'Yellow';
+      veto = true;
+    }
+    final alerts = [
+      for (final f in _wFields)
+        if ((w[f] as int) <= 2)
+          {
+            'item': f[0].toUpperCase() + f.substring(1),
+            'score': w[f],
+            'message': _wAlertMsg[f],
+          },
+    ];
+    final feedback = switch (level) {
+      'Green' => {
+          'level': 'Green',
+          'status': 'Óptimo',
+          'title': 'Listo para entrenar',
+          'diagnosis':
+              'Tu bienestar general es bueno. Puedes entrenar con la carga planificada.',
+          'trainingActions': [
+            'Realiza la sesión según lo planificado.',
+            'Aprovecha para trabajar la precisión en lanzamientos largos.',
+          ],
+          'lifestyleActions': [
+            'Mantén tu rutina de sueño e hidratación.',
+          ],
+        },
+      'Yellow' => {
+          'level': 'Yellow',
+          'status': 'Precaución',
+          'title': 'Modificación Inteligente',
+          'diagnosis': veto
+              ? 'Tu puntaje general es bueno, pero reportaste un indicador crítico.'
+              : 'Tu bienestar está por debajo de lo ideal. Ajusta la carga de hoy.',
+          'trainingActions': [
+            'Reduce la intensidad de tu sesión de hoy un 20%.',
+            'Prioriza trabajo técnico de baja exigencia física.',
+          ],
+          'lifestyleActions': [
+            'Intenta dormir 30 minutos extra esta noche.',
+            'Hidrátate bien durante el día.',
+          ],
+        },
+      _ => {
+          'level': 'Red',
+          'status': 'Alerta',
+          'title': 'Recuperación prioritaria',
+          'diagnosis':
+              'Tus indicadores de bienestar son bajos. Hoy conviene priorizar la recuperación.',
+          'trainingActions': [
+            'Sustituye la sesión por trabajo de movilidad y estiramientos suaves.',
+            'Comenta con tu entrenador cómo te sientes antes de entrenar.',
+          ],
+          'lifestyleActions': [
+            'Descansa y duerme al menos 8 horas esta noche.',
+            'Realiza 10 minutos de respiración o relajación.',
+          ],
+        },
+    };
+    w
+      ..['totalScore'] = total
+      ..['averageScore'] = _r1(avg)
+      ..['readinessLevel'] = level
+      ..['vetoApplied'] = veto
+      ..['feedback'] = {...feedback, 'itemAlerts': alerts};
+  }
+
+  Map<String, dynamic> _wNew(String athleteId, DateTime day,
+      Map<String, int> scores,
+      {String? teamId, String? observations, DateTime? createdAt}) {
+    final created = (createdAt ?? DateTime.now()).toUtc();
+    final w = <String, dynamic>{
+      'dailyWellnessId': _newId('99999999'),
+      'athleteId': athleteId,
+      'athleteName': _wName(athleteId),
+      'teamId': teamId,
+      'assessmentDate': '${_wDay(day)}T00:00:00',
+      'scaleVersion': 2,
+      ...scores,
+      'observations': observations,
+      'createdAt': created.toIso8601String(),
+      'updatedAt': null,
+    };
+    _wCompute(w);
+    return w;
+  }
+
+  /// Valida las respuestas del cuerpo; devuelve el 400 o las respuestas.
+  Object _wAnswers(Map<String, dynamic>? body) {
+    final errors = <String, List<String>>{};
+    final scores = <String, int>{};
+    for (final f in _wFields) {
+      final v = body?[f];
+      final n = v is num ? v.toInt() : int.tryParse('$v');
+      if (n == null || n < 1 || n > 5) {
+        errors[f[0].toUpperCase() + f.substring(1)] = [
+          'El valor debe estar entre 1 y 5.'
+        ];
+      } else {
+        scores[f] = n;
+      }
+    }
+    if (errors.isNotEmpty) {
+      return _Status(400, {
+        'success': false,
+        'message': 'Revisa las respuestas: hay datos inválidos.',
+        'data': errors,
+      });
+    }
+    return scores;
+  }
+
+  String? _wObs(Map<String, dynamic>? body) {
+    final o = body?['observations']?.toString().trim();
+    return (o == null || o.isEmpty) ? null : o;
+  }
+
+  String? _wTeamOf(String athleteId, Object? requested) {
+    final r = requested?.toString();
+    if (r != null && r.isNotEmpty) return r;
+    for (final e in members.entries) {
+      if (e.value.contains(athleteId)) return e.key;
+    }
+    return null;
+  }
+
+  _Status _wNotFound(String msg) =>
+      _Status(404, {'success': false, 'message': msg, 'data': null});
+
+  void _seedWellness() {
+    final rnd = Random(2010);
+    final today = _day(_now);
+    // Perfil de bienestar base por atleta (1..5).
+    const base = [4.1, 4.4, 3.4, 3.9, 3.0, 3.7];
+    for (final (i, a) in athletes.indexed) {
+      final b = base[i % base.length];
+      for (var d = 14; d >= 1; d--) {
+        // Algunos días sin registro (sobre todo fines de semana).
+        final day = today.subtract(Duration(days: d));
+        if (day.weekday == DateTime.sunday && rnd.nextInt(3) > 0) continue;
+        if (rnd.nextInt(10) == 0) continue;
+        // Ondas suaves de carga + ruido.
+        final wave = sin((d + i) / 2.2) * 0.7;
+        final scores = <String, int>{
+          for (final f in _wFields)
+            f: (b + wave + (rnd.nextDouble() - 0.5) * 1.6).round().clamp(1, 5),
+        };
+        // De vez en cuando, un item crítico (veto).
+        if (rnd.nextInt(9) == 0) {
+          scores[_wFields[rnd.nextInt(_wFields.length)]] = 1;
+        }
+        wellness.add(_wNew(a.id, day, scores,
+            teamId: _wTeamOf(a.id, null),
+            observations: rnd.nextInt(6) == 0
+                ? 'Entrenamiento exigente el día anterior.'
+                : null,
+            createdAt: day.add(Duration(hours: 7, minutes: rnd.nextInt(90)))));
+      }
+    }
+    // Hoy: ya respondieron todos menos Andrés (atleta demo, que debe
+    // responder) y Santiago (pendiente).
+    final todayScores = <String, Map<String, int>>{
+      athletes[1].id: {'fatigue': 5, 'sleep': 4, 'musclePain': 4, 'stress': 4, 'mood': 5},
+      athletes[2].id: {'fatigue': 3, 'sleep': 3, 'musclePain': 2, 'stress': 3, 'mood': 3},
+      athletes[3].id: {'fatigue': 2, 'sleep': 1, 'musclePain': 2, 'stress': 2, 'mood': 3},
+      athletes[5].id: {'fatigue': 4, 'sleep': 5, 'musclePain': 1, 'stress': 4, 'mood': 4},
+    };
+    var k = 0;
+    todayScores.forEach((id, s) {
+      k++;
+      wellness.add(_wNew(id, today, s,
+          teamId: _wTeamOf(id, null),
+          observations: id == athletes[3].id ? 'Dormí muy poco por viaje.' : null,
+          createdAt: _now.subtract(Duration(minutes: 25 + k * 17))));
+    });
+  }
+
+  Map<String, dynamic> _wHistory(String athleteId) {
+    final recs = wellness.where((w) => w['athleteId'] == athleteId).toList()
+      ..sort((a, b) =>
+          (b['assessmentDate'] as String).compareTo(a['assessmentDate'] as String));
+    double avgOf(String k) => recs.isEmpty
+        ? 0.0
+        : _r1(recs.map((w) => w[k] as num).reduce((a, b) => a + b) / recs.length);
+    int count(String l) => recs.where((w) => w['readinessLevel'] == l).length;
+    return {
+      'athleteId': athleteId,
+      'athleteName': _wName(athleteId),
+      'totalRecords': recs.length,
+      'averageTotalScore': avgOf('totalScore'),
+      'overallAverageScore': avgOf('averageScore'),
+      'greenDays': count('Green'),
+      'yellowDays': count('Yellow'),
+      'redDays': count('Red'),
+      'records': recs,
+    };
+  }
+
+  Map<String, dynamic> _wTeamSummary(String teamId, String day) {
+    final ids = members[teamId] ?? const <String>[];
+    final done = <Map<String, dynamic>>[];
+    final pending = <Map<String, dynamic>>[];
+    for (final id in ids) {
+      final w = _wFind(id, day);
+      if (w != null) {
+        done.add(w);
+      } else {
+        pending.add({'athleteId': id, 'athleteName': _wName(id)});
+      }
+    }
+    const order = {'Red': 0, 'Yellow': 1, 'Green': 2};
+    done.sort((a, b) {
+      final c = (order[a['readinessLevel']] ?? 3)
+          .compareTo(order[b['readinessLevel']] ?? 3);
+      return c != 0 ? c : (a['averageScore'] as num).compareTo(b['averageScore'] as num);
+    });
+    int count(String l) => done.where((w) => w['readinessLevel'] == l).length;
+    return {
+      'teamId': teamId,
+      'date': '${day}T00:00:00',
+      'totalAthletes': ids.length,
+      'completed': done.length,
+      'pending': pending.length,
+      'green': count('Green'),
+      'yellow': count('Yellow'),
+      'red': count('Red'),
+      'assessments': done,
+      'pendingAthletes': pending,
+    };
   }
 
   void _notif(int n, String sender, String receiver, String type, String msg,
@@ -638,6 +973,114 @@ class _DemoStore {
   }
 
   Map<String, _Handler> _routesRaw() => {
+        // ── Bienestar (v1, McLean 2010) ───────────────────────────────
+        'GET /v1/wellness/questionnaire': (req, body, m) => _wQuestionnaire,
+        'GET /v1/wellness/me/today': (req, body, m) {
+          final today = _wDay(_now);
+          final isAthlete = _wIsAthlete(_me);
+          final w = isAthlete ? _wFind(_me, today) : null;
+          return {
+            'date': '${today}T00:00:00',
+            'timeZone': req.headers['X-Time-Zone'] ??
+                req.headers['x-time-zone'] ??
+                'America/Bogota',
+            'required': isAthlete,
+            'completed': w != null,
+            'mustComplete': isAthlete && w == null,
+            'assessment': w,
+          };
+        },
+        'POST /v1/wellness/me': (req, body, m) {
+          if (!_wIsAthlete(_me)) {
+            return _Status(403, {
+              'success': false,
+              'message': 'Solo los atletas responden el cuestionario.',
+            });
+          }
+          final today = _day(_now);
+          final existing = _wFind(_me, _wDay(today));
+          if (existing != null) {
+            return _Status(409, {
+              'success': false,
+              'message': 'Ya respondiste el cuestionario de hoy.',
+              'data': existing,
+            });
+          }
+          final scores = _wAnswers(body);
+          if (scores is _Status) return scores;
+          final w = _wNew(_me, today, scores as Map<String, int>,
+              teamId: _wTeamOf(_me, body?['teamId']), observations: _wObs(body));
+          wellness.add(w);
+          return _Status(201, {'success': true, 'message': 'Registro creado', 'data': w});
+        },
+        'POST /v1/wellness': (req, body, m) {
+          final athleteId = body?['athleteId']?.toString() ?? '';
+          if (!_wIsAthlete(athleteId)) {
+            return _Status(400, {
+              'success': false,
+              'message': 'El atleta no existe.',
+              'data': {'AthleteId': ['El atleta no existe.']},
+            });
+          }
+          final today = _day(_now);
+          final day = body?['assessmentDate'] == null
+              ? today
+              : (DateTime.tryParse(body!['assessmentDate'].toString()) ?? today);
+          if (_day(day).isAfter(today)) {
+            return _Status(400, {
+              'success': false,
+              'message': 'No se puede registrar un día futuro.',
+              'data': {'AssessmentDate': ['No se puede registrar un día futuro.']},
+            });
+          }
+          if (_wFind(athleteId, _wDay(day)) != null) {
+            return _Status(409, {
+              'success': false,
+              'message': 'El atleta ya tiene un registro para ese día.',
+            });
+          }
+          final scores = _wAnswers(body);
+          if (scores is _Status) return scores;
+          final w = _wNew(athleteId, _day(day), scores as Map<String, int>,
+              teamId: _wTeamOf(athleteId, body?['teamId']),
+              observations: _wObs(body));
+          wellness.add(w);
+          return _Status(201, {'success': true, 'message': 'Registro creado', 'data': w});
+        },
+        'GET /v1/wellness/([^/]+)': (req, body, m) =>
+            _wById(m.group(1)!) ?? _wNotFound('No se encontró el registro.'),
+        'PUT /v1/wellness/([^/]+)': (req, body, m) {
+          final w = _wById(m.group(1)!);
+          if (w == null) return _wNotFound('No se encontró el registro.');
+          final scores = _wAnswers(body);
+          if (scores is _Status) return scores;
+          w
+            ..addAll(scores as Map<String, int>)
+            ..['observations'] = _wObs(body)
+            ..['updatedAt'] = DateTime.now().toUtc().toIso8601String();
+          _wCompute(w);
+          return w;
+        },
+        'GET /v1/athletes/([^/]+)/wellness': (req, body, m) =>
+            _wHistory(m.group(1)!),
+        'GET /v1/athletes/([^/]+)/wellness/today': (req, body, m) =>
+            _wFind(m.group(1)!, _wDay(_now)) ??
+            _wNotFound('El atleta aún no ha respondido el cuestionario de hoy.'),
+        'GET /v1/athletes/([^/]+)/wellness/(\\d{4}-\\d{2}-\\d{2})': (req, body, m) =>
+            _wFind(m.group(1)!, m.group(2)!) ??
+            _wNotFound('No hay registro de bienestar para ese día.'),
+        'GET /v1/teams/([^/]+)/wellness/summary': (req, body, m) {
+          final teamId = m.group(1)!;
+          if (teamById(teamId) == null) {
+            return _wNotFound('No se encontró el equipo.');
+          }
+          final date = _q(req, 'date');
+          return _wTeamSummary(
+              teamId,
+              RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date)
+                  ? date
+                  : _wDay(_now));
+        },
         // ── Usuario ───────────────────────────────────────────────────
         'GET /User': (req, body, m) {
           final u = client._current ?? demoCoach;
