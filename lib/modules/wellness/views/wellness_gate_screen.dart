@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/routes/app_routes.dart';
+import '../../../core/services/auth_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../data/providers/team_provider.dart';
+import '../../../data/providers/wellness_provider.dart';
+import '../wellness_navigation.dart';
+
+/// Paso intermedio tras el login / al reanudar sesion (atletas): consulta
+/// `GET /wellness/me/today` y decide:
+/// - `mustComplete` → cuestionario obligatorio.
+/// - en otro caso → dashboard.
+/// - error de red → reintento (y opcion de cerrar sesion).
+class WellnessGateScreen extends StatefulWidget {
+  const WellnessGateScreen({super.key});
+
+  @override
+  State<WellnessGateScreen> createState() => _WellnessGateScreenState();
+}
+
+class _WellnessGateScreenState extends State<WellnessGateScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  Future<void> _check() async {
+    final provider = context.read<WellnessProvider>();
+    // Tras el login siempre se consulta (otro dispositivo pudo responder).
+    final status = await provider.checkToday(force: true);
+    if (!mounted) return;
+    switch (status) {
+      case WellnessGateStatus.mustComplete:
+        WellnessNavigation.openMandatoryQuestionnaire();
+      case WellnessGateStatus.completed:
+      case WellnessGateStatus.notRequired:
+        Navigator.of(context).pushNamedAndRemoveUntil(
+            AppRoutes.athleteDashboard, (_) => false);
+      case WellnessGateStatus.error:
+      case WellnessGateStatus.unknown:
+      case WellnessGateStatus.checking:
+        break; // La UI muestra el reintento.
+    }
+  }
+
+  Future<void> _logout() async {
+    final teamProvider = context.read<TeamProvider>();
+    await AuthService.instance.logout(navigate: false);
+    teamProvider.clear();
+    Get.offAllNamed(AppRoutes.login);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<WellnessProvider>();
+    final failed = provider.gateStatus == WellnessGateStatus.error;
+
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: failed
+                    ? _ErrorView(
+                        message: provider.errorMessage ??
+                            'No pudimos verificar tu cuestionario de hoy.',
+                        onRetry: _check,
+                        onLogout: _logout,
+                      )
+                    : const Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(color: AppColors.primary),
+                          SizedBox(height: 20),
+                          Text(
+                            'Verificando tu bienestar de hoy…',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: 15, color: AppColors.textSecondary),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+  final VoidCallback onLogout;
+
+  const _ErrorView({
+    required this.message,
+    required this.onRetry,
+    required this.onLogout,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.cloud_off_rounded, size: 56, color: AppColors.neutral5),
+        const SizedBox(height: 16),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
+        ),
+        const SizedBox(height: 24),
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: FilledButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Reintentar'),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextButton.icon(
+          onPressed: onLogout,
+          icon: const Icon(Icons.logout_rounded),
+          label: const Text('Cerrar sesión'),
+        ),
+      ],
+    );
+  }
+}

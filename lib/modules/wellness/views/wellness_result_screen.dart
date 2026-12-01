@@ -1,0 +1,583 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/errors/wellness_exceptions.dart';
+import '../../../core/routes/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/navigation_helper.dart';
+import '../../../data/models/wellness.dart';
+import '../../../data/providers/wellness_provider.dart';
+import '../../../shared/widgets/app_scaffold.dart';
+import '../wellness_navigation.dart';
+import '../widgets/readiness_style.dart';
+
+/// Resultado de un cuestionario: semaforo, diagnostico, alertas y
+/// recomendaciones (todo el texto viene del backend).
+class WellnessResultScreen extends StatefulWidget {
+  final WellnessResultArgs args;
+  const WellnessResultScreen({super.key, required this.args});
+
+  @override
+  State<WellnessResultScreen> createState() => _WellnessResultScreenState();
+}
+
+class _WellnessResultScreenState extends State<WellnessResultScreen> {
+  late WellnessAssessment _assessment = widget.args.assessment;
+  WellnessQuestionnaire? _questionnaire;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadQuestionnaire();
+    final notice = widget.args.notice;
+    if (notice != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(notice),
+          behavior: SnackBarBehavior.floating,
+        ));
+      });
+    }
+  }
+
+  Future<void> _loadQuestionnaire() async {
+    try {
+      final q = await context.read<WellnessProvider>().loadQuestionnaire();
+      if (mounted) setState(() => _questionnaire = q);
+    } on WellnessException {
+      // Sin cuestionario se muestran los valores sin etiqueta.
+    }
+  }
+
+  /// Solo el propio atleta corrige, y solo el registro de hoy.
+  bool get _canEdit {
+    if (_assessment.isLegacyScale) return false;
+    if (!WellnessNavigation.isAthlete(context)) return false;
+    final me = WellnessNavigation.currentUserId(context);
+    if (me != null && me != _assessment.athleteId) return false;
+    return _assessment.isOnDay(context.read<WellnessProvider>().localToday);
+  }
+
+  Future<void> _edit() async {
+    final updated = await Navigator.of(context).pushNamed(
+      AppRoutes.wellnessQuestionnaire,
+      arguments: WellnessQuestionnaireArgs.edit(_assessment),
+    );
+    if (updated is WellnessAssessment && mounted) {
+      setState(() => _assessment = updated);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Respuestas actualizadas.'),
+        behavior: SnackBarBehavior.floating,
+      ));
+    }
+  }
+
+  void _goHome() {
+    if (widget.args.fromSubmission || !Navigator.of(context).canPop()) {
+      Get.offAllNamed(NavigationHelper.dashboardRoute(context));
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = _assessment;
+    final feedback = a.feedback;
+    final legacy = !a.hasReadiness;
+
+    return PopScope(
+      // Tras responder, "atras" equivale a ir al inicio.
+      canPop: !widget.args.fromSubmission,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _goHome();
+      },
+      child: AppScaffold(
+        maxContentWidth: AppContentWidth.compact,
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.surface,
+          elevation: 0,
+          automaticallyImplyLeading: !widget.args.fromSubmission,
+          title: Text(
+            a.athleteName != null && !WellnessNavigation.isAthlete(context)
+                ? 'Bienestar · ${a.athleteName}'
+                : 'Tu disponibilidad',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            children: [
+              _Header(assessment: a, maxTotal: _questionnaire?.maxTotal ?? 25),
+              if (!legacy && feedback != null) ...[
+                // Alertas por item: encima de todo lo demas.
+                for (final alert in feedback.itemAlerts) ...[
+                  const SizedBox(height: 12),
+                  _AlertCard(
+                    alert: alert,
+                    dimension: _questionnaire?.questionFor(alert.item)?.dimension,
+                  ),
+                ],
+                if (feedback.diagnosis.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _Section(
+                    child: Text(feedback.diagnosis,
+                        style: const TextStyle(
+                            fontSize: 16, height: 1.4,
+                            color: AppColors.textPrimary)),
+                  ),
+                ],
+                if (feedback.trainingActions.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _ActionList(
+                    title: 'Entrenamiento',
+                    icon: Icons.fitness_center_rounded,
+                    actions: feedback.trainingActions,
+                    // En rojo el mensaje es directivo.
+                    highlightFirst: a.readinessLevel == ReadinessLevel.red,
+                    highlightColor: ReadinessStyle.red,
+                  ),
+                ],
+                if (feedback.lifestyleActions.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _ActionList(
+                    title: 'Estilo de vida',
+                    icon: Icons.spa_outlined,
+                    actions: feedback.lifestyleActions,
+                  ),
+                ],
+              ],
+              const SizedBox(height: 16),
+              _AnswersDetail(assessment: a, questionnaire: _questionnaire),
+              if ((a.observations ?? '').trim().isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _Section(
+                  title: 'Observaciones',
+                  child: Text(a.observations!.trim()),
+                ),
+              ],
+              const SizedBox(height: 24),
+              if (_canEdit) ...[
+                SizedBox(
+                  height: 52,
+                  child: OutlinedButton.icon(
+                    onPressed: _edit,
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Corregir respuestas'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              SizedBox(
+                height: 52,
+                child: FilledButton.icon(
+                  onPressed: _goHome,
+                  icon: Icon(widget.args.fromSubmission ||
+                          !Navigator.of(context).canPop()
+                      ? Icons.home_rounded
+                      : Icons.arrow_back_rounded),
+                  label: Text(widget.args.fromSubmission ||
+                          !Navigator.of(context).canPop()
+                      ? 'Ir al inicio'
+                      : 'Volver'),
+                  style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _formatDay(DateTime? day) {
+  if (day == null) return '';
+  return '${day.day.toString().padLeft(2, '0')}/'
+      '${day.month.toString().padLeft(2, '0')}/${day.year}';
+}
+
+class _Header extends StatelessWidget {
+  final WellnessAssessment assessment;
+  final int maxTotal;
+  const _Header({required this.assessment, required this.maxTotal});
+
+  @override
+  Widget build(BuildContext context) {
+    final a = assessment;
+    final legacy = !a.hasReadiness;
+    final style = ReadinessStyle.of(
+        legacy ? ReadinessLevel.unknown : a.readinessLevel);
+    final feedback = a.feedback;
+    final fg = legacy ? AppColors.textPrimary : style.onColor;
+
+    return Semantics(
+      container: true,
+      label: legacy
+          ? 'Registro anterior, escala distinta, del ${_formatDay(a.assessmentDate)}'
+          : 'Semáforo ${style.semanticLabel}. ${feedback?.status ?? ''}. '
+              '${feedback?.title ?? ''}. Puntaje ${a.totalScore} de $maxTotal',
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: legacy ? AppColors.neutral8 : style.color,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(style.icon, color: fg, size: 28),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      legacy
+                          ? 'Registro anterior (escala distinta)'
+                          : (feedback?.status.isNotEmpty == true
+                              ? feedback!.status
+                              : style.semanticLabel),
+                      style: TextStyle(
+                          color: fg,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  Text(_formatDay(a.assessmentDate),
+                      style: TextStyle(
+                          color: fg.withValues(alpha: 0.85), fontSize: 13)),
+                ],
+              ),
+              if (!legacy) ...[
+                if (feedback?.title.isNotEmpty == true) ...[
+                  const SizedBox(height: 10),
+                  Text(feedback!.title,
+                      style: TextStyle(
+                          color: fg,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800)),
+                ],
+                const SizedBox(height: 12),
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                        text: '${a.totalScore}',
+                        style: TextStyle(
+                            fontSize: 40,
+                            fontWeight: FontWeight.w900,
+                            color: fg)),
+                    TextSpan(
+                        text: ' / $maxTotal',
+                        style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: fg.withValues(alpha: 0.85))),
+                  ]),
+                ),
+                if (a.vetoApplied) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.info_outline_rounded,
+                            size: 20, color: AppColors.textPrimary),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Tu puntaje total era bueno, pero un indicador '
+                            'crítico ajustó tu estado',
+                            style: TextStyle(
+                                color: AppColors.textPrimary, fontSize: 14),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AlertCard extends StatelessWidget {
+  final WellnessItemAlert alert;
+  final String? dimension;
+  const _AlertCard({required this.alert, this.dimension});
+
+  @override
+  Widget build(BuildContext context) {
+    final name = dimension ?? alert.item;
+    return Semantics(
+      container: true,
+      label: 'Alerta: $name. ${alert.message}',
+      child: ExcludeSemantics(
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF4E5),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFEF6C00), width: 1.5),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.warning_amber_rounded,
+                  color: Color(0xFFEF6C00), size: 26),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('$name · ${alert.score}',
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                            color: AppColors.textPrimary)),
+                    const SizedBox(height: 4),
+                    Text(alert.message,
+                        style: const TextStyle(
+                            fontSize: 14, color: AppColors.textPrimary)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  final String? title;
+  final IconData? icon;
+  final Widget child;
+  const _Section({this.title, this.icon, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) ...[
+            Semantics(
+              header: true,
+              child: Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 20, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(title!,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionList extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final List<String> actions;
+  final bool highlightFirst;
+  final Color? highlightColor;
+
+  const _ActionList({
+    required this.title,
+    required this.icon,
+    required this.actions,
+    this.highlightFirst = false,
+    this.highlightColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _Section(
+      title: title,
+      icon: icon,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < actions.length; i++)
+            if (i == 0 && highlightFirst)
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: (highlightColor ?? AppColors.error)
+                      .withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                      color: highlightColor ?? AppColors.error, width: 1.5),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('RECOMENDADO',
+                        style: TextStyle(
+                            fontSize: 12,
+                            letterSpacing: 1,
+                            fontWeight: FontWeight.w900,
+                            color: highlightColor ?? AppColors.error)),
+                    const SizedBox(height: 4),
+                    Text(actions[i],
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 7, right: 10),
+                      child: Icon(Icons.circle,
+                          size: 7, color: AppColors.primary),
+                    ),
+                    Expanded(
+                        child: Text(actions[i],
+                            style: const TextStyle(fontSize: 15))),
+                  ],
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Las 5 respuestas con la etiqueta elegida (del cuestionario del backend).
+class _AnswersDetail extends StatelessWidget {
+  final WellnessAssessment assessment;
+  final WellnessQuestionnaire? questionnaire;
+  const _AnswersDetail({required this.assessment, this.questionnaire});
+
+  @override
+  Widget build(BuildContext context) {
+    final q = questionnaire;
+    final legacy = assessment.isLegacyScale;
+    return _Section(
+      title: 'Tus respuestas',
+      icon: Icons.checklist_rounded,
+      child: q == null
+          ? const Text('Cargando detalle…',
+              style: TextStyle(color: AppColors.textSecondary))
+          : Column(
+              children: [
+                for (final item in q.items)
+                  if ((assessment.scoreFor(item.field) ?? 0) > 0)
+                    _AnswerRow(
+                      dimension: item.dimension,
+                      value: assessment.scoreFor(item.field)!,
+                      // En la escala anterior las etiquetas no aplican.
+                      label: legacy
+                          ? null
+                          : item.labelFor(assessment.scoreFor(item.field)!),
+                      max: legacy ? null : q.maxScore,
+                      color: legacy
+                          ? AppColors.neutral5
+                          : ReadinessStyle.forScore(
+                              assessment.scoreFor(item.field)!,
+                              min: q.minScore,
+                              max: q.maxScore),
+                    ),
+              ],
+            ),
+    );
+  }
+}
+
+class _AnswerRow extends StatelessWidget {
+  final String dimension;
+  final int value;
+  final String? label;
+  final int? max;
+  final Color color;
+
+  const _AnswerRow({
+    required this.dimension,
+    required this.value,
+    required this.label,
+    required this.max,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final valueText = max == null ? '$value' : '$value/$max';
+    return Semantics(
+      label: '$dimension: ${label ?? ''} $valueText',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(valueText,
+                  style: TextStyle(
+                      fontWeight: FontWeight.w800, color: color, fontSize: 13)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(dimension,
+                      style: const TextStyle(
+                          fontSize: 13, color: AppColors.textSecondary)),
+                  if (label != null)
+                    Text(label!,
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
