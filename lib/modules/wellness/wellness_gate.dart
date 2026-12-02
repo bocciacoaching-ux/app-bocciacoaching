@@ -19,6 +19,8 @@ abstract final class WellnessGate {
     // cambia la contraseña y despues se pide el cuestionario.
     if (AuthService.instance.mustChangePassword) return;
     if (!WellnessNavigation.isAthlete(context)) return;
+    // La bienvenida va antes del cuestionario: no se interrumpe.
+    if (Get.currentRoute == AppRoutes.onboardingIntro) return;
     final provider = context.read<WellnessProvider>();
     final status = await provider.checkToday();
     switch (status) {

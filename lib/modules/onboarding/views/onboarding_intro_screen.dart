@@ -208,6 +208,10 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
   /// Acción del primer paso pendiente: (texto del botón, ruta o null para
   /// ir solo al inicio).
   (String, String?) _firstAction(List<OnboardingStep> steps) {
+    // Atletas: al cerrar la bienvenida sigue el cuestionario de bienestar
+    // obligatorio, así que el botón solo continúa; los pasos pendientes
+    // quedan en la tarjeta del inicio.
+    if (_isAthlete) return ('Continuar', null);
     final pending = steps.where((s) => !s.completed).toList();
     if (pending.isEmpty) return ('Ir al inicio', null);
     switch (pending.first.id) {
