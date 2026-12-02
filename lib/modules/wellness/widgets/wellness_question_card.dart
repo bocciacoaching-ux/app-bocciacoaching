@@ -12,7 +12,7 @@ import 'readiness_style.dart';
 /// Como las etiquetas de cada valor son importantes, debajo de la barra se
 /// muestra la opción elegida (p. ej. «Fresco · 4 de 5»).
 ///
-/// Accesibilidad: el área táctil de la barra mide 44 px de alto; se puede
+/// Accesibilidad: el área táctil de la barra mide 48 px de alto; se puede
 /// tocar cualquier punto o arrastrar, y con lector de pantalla se expone
 /// como un control deslizante con su valor y acciones de subir/bajar.
 class WellnessQuestionCard extends StatelessWidget {
@@ -46,6 +46,7 @@ class WellnessQuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final hasError = errors.isNotEmpty;
     final options = question.options;
     final minLabel = options.isNotEmpty ? options.first : '';
@@ -84,6 +85,7 @@ class WellnessQuestionCard extends StatelessWidget {
             min: minScore,
             max: maxScore,
             enabled: enabled,
+            reduceMotion: reduceMotion,
             valueLabel: value == null
                 ? 'Sin responder'
                 : '${_labelFor(value!)}, $value de $maxScore',
@@ -111,33 +113,54 @@ class WellnessQuestionCard extends StatelessWidget {
               ],
             ),
           ),
-          // Respuesta elegida (las etiquetas intermedias no se ven en la barra).
+          // Respuesta elegida en texto (no solo color ni posición): las
+          // etiquetas intermedias no se ven en la barra.
           AnimatedSwitcher(
-            duration: const Duration(milliseconds: 150),
-            child: value == null
-                ? const SizedBox(key: ValueKey('none'), height: 0)
-                : Padding(
-                    key: ValueKey(value),
-                    padding: const EdgeInsets.only(top: 8),
-                    child: ExcludeSemantics(
-                      child: Text.rich(
-                        TextSpan(children: [
-                          TextSpan(
-                            text: _labelFor(value!),
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
+            duration:
+                reduceMotion ? Duration.zero : const Duration(milliseconds: 150),
+            child: Padding(
+              key: ValueKey(value),
+              padding: const EdgeInsets.only(top: 8),
+              child: ExcludeSemantics(
+                child: value == null
+                    ? const Text(
+                        'Toca o desliza la barra para responder',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13, color: AppColors.neutral3),
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
                               color: ReadinessStyle.forScore(value!,
                                   min: minScore, max: maxScore),
                             ),
                           ),
-                          TextSpan(text: ' · $value de $maxScore'),
-                        ]),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            fontSize: 13, color: AppColors.neutral3),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text.rich(
+                              TextSpan(children: [
+                                TextSpan(
+                                  text: _labelFor(value!),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.neutral1,
+                                  ),
+                                ),
+                                TextSpan(text: ' · $value de $maxScore'),
+                              ]),
+                              style: const TextStyle(
+                                  fontSize: 13, color: AppColors.neutral3),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ),
+              ),
+            ),
           ),
           if (hasError)
             Semantics(
@@ -184,9 +207,11 @@ class _HeatSlider extends StatelessWidget {
   final int max;
   final bool enabled;
   final String valueLabel;
+  final bool reduceMotion;
   final ValueChanged<int> onChanged;
 
   const _HeatSlider({
+    required this.reduceMotion,
     required this.label,
     required this.value,
     required this.min,
@@ -198,7 +223,7 @@ class _HeatSlider extends StatelessWidget {
 
   static const double _barHeight = 9;
   static const double _thumb = 20;
-  static const double _touchHeight = 44;
+  static const double _touchHeight = 48;
 
   int _valueAt(double dx, double width) {
     final steps = max - min;
@@ -224,16 +249,19 @@ class _HeatSlider extends StatelessWidget {
       enabled: enabled,
       label: label,
       value: valueLabel,
+      // Las acciones subir/bajar solo existen cuando hay un valor al que ir
+      // (Flutter exige increasedValue/decreasedValue junto a cada acción).
       increasedValue: current == null
-          ? null
+          ? '$min de $max'
           : (current < max ? '${current + 1} de $max' : null),
-      decreasedValue: current == null
-          ? null
-          : (current > min ? '${current - 1} de $max' : null),
-      onIncrease: enabled
+      decreasedValue:
+          current != null && current > min ? '${current - 1} de $max' : null,
+      onIncrease: enabled && (current == null || current < max)
           ? () => _set(current == null ? min : current + 1)
           : null,
-      onDecrease: enabled && current != null ? () => _set(current - 1) : null,
+      onDecrease: enabled && current != null && current > min
+          ? () => _set(current - 1)
+          : null,
       child: LayoutBuilder(
         builder: (context, c) {
           final width = c.maxWidth;
@@ -281,7 +309,9 @@ class _HeatSlider extends StatelessWidget {
                     ),
                   ),
                   AnimatedPositioned(
-                    duration: const Duration(milliseconds: 120),
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 120),
                     curve: Curves.easeOut,
                     left: thumbLeft,
                     child: Container(
