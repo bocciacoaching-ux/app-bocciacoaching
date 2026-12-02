@@ -8,6 +8,7 @@ import '../../../shared/widgets/team_selector_chip.dart';
 import '../../../shared/widgets/team_end_drawer.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
+import '../../../core/utils/menu_navigation.dart';
 import '../../../data/models/training_session.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
@@ -91,6 +92,18 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         'color': AppColors.primary,
       };
     }).toList();
+  }
+
+  /// Pestaña inicial pedida por el menú (p. ej. Evaluaciones / Mi
+  /// Calendario desde otra sección). Solo se aplica una vez.
+  bool _initialTabApplied = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialTabApplied) return;
+    _initialTabApplied = true;
+    _selectedIndex = DashboardTab.initialIndexOf(context);
   }
 
   @override

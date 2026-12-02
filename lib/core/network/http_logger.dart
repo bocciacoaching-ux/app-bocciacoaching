@@ -171,7 +171,17 @@ class HttpLogger {
           );
         }
       case 403:
-        if (showErrorNotices) AppMessenger.showForbidden();
+        // Contraseña temporal pendiente de cambio: el backend rechaza todo
+        // salvo el cambio de contraseña. Se lleva a esa pantalla en lugar
+        // de mostrar "No tienes permisos". (En web la cabecera solo se lee
+        // si la API la expone por CORS; por eso tambien se mira el token.)
+        if (AuthService.isPasswordChangeRequiredResponse(response) ||
+            auth.mustChangePassword) {
+          AuthService.markPasswordChangeRequired();
+          AuthService.goToPasswordChange();
+        } else if (showErrorNotices) {
+          AppMessenger.showForbidden();
+        }
       case 429:
         if (showErrorNotices) AppMessenger.showTooManyRequests();
     }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../routes/app_routes.dart';
+import '../services/auth_service.dart';
 
 /// Utilidades de navegación centralizada.
 abstract final class NavigationHelper {
@@ -21,6 +22,12 @@ abstract final class NavigationHelper {
   /// Los atletas pasan antes por el gate de bienestar (cuestionario diario
   /// obligatorio si aun no lo respondieron hoy).
   static void goToDashboard(BuildContext context) {
+    // Contraseña temporal: primero hay que cambiarla.
+    if (AuthService.instance.mustChangePassword) {
+      Navigator.of(context)
+          .pushReplacementNamed(AppRoutes.passwordChangeRequired);
+      return;
+    }
     final route = dashboardRoute(context);
     Navigator.of(context).pushReplacementNamed(
       route == AppRoutes.athleteDashboard ? AppRoutes.wellnessGate : route,

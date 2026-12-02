@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_drawer.dart';
+import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/body_map_widget.dart';
 import '../../../shared/widgets/body_muscle_shapes.dart'
     show kFrontMuscles, kBackMuscles, viewOfMuscle;
@@ -154,7 +155,9 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
   Widget build(BuildContext context) {
     final isFront = _view == BodyView.front;
 
-    return Scaffold(
+    // AppScaffold: en escritorio el menú queda fijo, como en las demás
+    // secciones (con Scaffold desaparecía al entrar aquí).
+    return AppScaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,

@@ -18,12 +18,15 @@ const String base = AppConfig.baseUrl;
 Uri api(String path) => Uri.parse('$base$path');
 
 /// JWT sin firma valida (el cliente no la verifica).
-String jwt({Object role = 'Coach', Duration ttl = const Duration(minutes: 15)}) {
+String jwt(
+    {Object role = 'Coach',
+    Duration ttl = const Duration(minutes: 15),
+    Map<String, dynamic> extra = const {}}) {
   String enc(Map<String, dynamic> m) =>
       base64Url.encode(utf8.encode(jsonEncode(m))).replaceAll('=', '');
   final exp = DateTime.now().add(ttl).millisecondsSinceEpoch ~/ 1000;
   return '${enc({'alg': 'HS256'})}.'
-      '${enc({'sub': 'user-1', 'email': 'a@b.com', 'role': role, 'exp': exp})}.'
+      '${enc({'sub': 'user-1', 'email': 'a@b.com', 'role': role, 'exp': exp, ...extra})}.'
       'firma';
 }
 
@@ -376,6 +379,51 @@ void main() {
       AuthGuard.hasUserData = () => true;
       expect(AuthGuard().redirect('/dashboard')?.name,
           '/?returnUrl=%2Fdashboard');
+    });
+
+    test('Contraseña temporal: solo deja entrar a la pantalla de cambio',
+        () async {
+      seedSession(store, jwt(extra: {'pwd_change': 'true'}), 'r1');
+      await startAuth();
+      AuthGuard.hasUserData = () => true;
+      expect(AuthService.instance.mustChangePassword, isTrue);
+      expect(AuthGuard().redirect('/dashboard')?.name, '/cambiar-contrasena');
+      expect(AuthGuard().redirect('/cambiar-contrasena'), isNull);
+    });
+
+    test('Login con mustChangePassword o 403 del backend marcan el cambio',
+        () async {
+      await startAuth();
+      handler = (_) async => jsonResponse(200, {
+            'success': true,
+            'data': {
+              'userId': 'user-1',
+              'rolId': 'x',
+              'mustChangePassword': true,
+              'tokens': tokensJson(jwt(), 'r1'),
+            },
+          });
+      await AuthService.instance.login('a@b.com', 'temporal1');
+      expect(AuthService.instance.mustChangePassword, isTrue);
+
+      final forbidden = jsonResponse(403, {
+        'success': false,
+        'message': 'Debes cambiar tu contraseña antes de continuar.',
+        'data': null,
+      });
+      expect(AuthService.isPasswordChangeRequiredResponse(forbidden), isTrue);
+      expect(
+          AuthService.isPasswordChangeRequiredResponse(
+              jsonResponse(403, {'success': false, 'message': 'No'})),
+          isFalse);
+    });
+
+    test('Sin contraseña temporal no redirige al cambio', () async {
+      seedSession(store, jwt(), 'r1');
+      await startAuth();
+      AuthGuard.hasUserData = () => true;
+      expect(AuthService.instance.mustChangePassword, isFalse);
+      expect(AuthGuard().redirect('/dashboard'), isNull);
     });
 
     test('RoleGuard: sin el rol redirige; con el rol deja pasar', () async {

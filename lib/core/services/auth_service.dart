@@ -148,6 +148,37 @@ class AuthService {
 
   bool hasAnyRole(Iterable<String> roles) => roles.any(hasRole);
 
+  /// El usuario entró con una contraseña temporal y debe cambiarla antes de
+  /// usar la app. El backend lo indica con el claim `pwd_change` del access
+  /// token (en login y en cada refresh) y responde 403 con la cabecera
+  /// `X-Password-Change-Required` a cualquier otra petición.
+  ///
+  /// Se combinan tres fuentes para no depender de una sola: el campo
+  /// `mustChangePassword` de la respuesta del login, el claim del token y
+  /// el 403 del backend (ver [markPasswordChangeRequired]).
+  bool get mustChangePassword {
+    if (_passwordChangeRequired) return true;
+    final claim = JwtPayload.decode(accessToken)?.claims['pwd_change'];
+    return claim == true || claim?.toString().toLowerCase() == 'true';
+  }
+
+  /// Marca de contraseña temporal recibida del login o de un 403.
+  static bool _passwordChangeRequired = false;
+
+  /// La capa HTTP llama a esto cuando el backend responde 403 porque hay
+  /// que cambiar la contraseña.
+  static void markPasswordChangeRequired() => _passwordChangeRequired = true;
+
+  /// `true` si [response] es el 403 de "debes cambiar tu contraseña"
+  /// (cabecera `X-Password-Change-Required` o, si el navegador no la
+  /// expone por CORS, el mensaje del backend).
+  static bool isPasswordChangeRequiredResponse(http.Response response) {
+    if (response.statusCode != 403) return false;
+    if (response.headers['x-password-change-required'] == 'true') return true;
+    final message = _message(_decode(response))?.toLowerCase() ?? '';
+    return message.contains('cambiar tu contraseña');
+  }
+
   /// Devuelve un access token vigente, renovandolo antes si ya expiro (asi
   /// se evita un 401 seguro). `null` si no hay sesion.
   Future<String?> validAccessToken() async {
@@ -211,6 +242,7 @@ class AuthService {
 
       if (ok && data is Map && tokens != null) {
         await _saveTokens(tokens);
+        _passwordChangeRequired = data['mustChangePassword'] == true;
         final user = Map<String, dynamic>.from(data)..remove('tokens');
         _events.add(AuthEvent.loggedIn);
         return {'success': true, 'message': json?['message'], 'data': user};
@@ -440,6 +472,7 @@ class AuthService {
   /// el evento `storage` y cierran sesion tambien.
   Future<void> logoutLocal() async {
     _tokens = null;
+    _passwordChangeRequired = false;
     _proactiveTimer?.cancel();
     _proactiveTimer = null;
     await _store.removeAll([...TokenKeys.tokens, TokenKeys.refreshLock]);
@@ -474,6 +507,7 @@ class AuthService {
       );
       final json = _decode(response);
       if (_isSuccess(response, json)) {
+        _passwordChangeRequired = false;
         final tokens = AuthTokens.tryParse(json?['data']);
         if (tokens != null) {
           await _saveTokens(tokens);
@@ -719,6 +753,20 @@ class AuthService {
     }
   }
 
+  /// Lleva a la pantalla de cambio obligatorio de contraseña (si no se
+  /// esta ya en ella). La usa la capa HTTP cuando el backend responde 403
+  /// con `X-Password-Change-Required`.
+  static void goToPasswordChange() {
+    if (Get.key.currentState == null) return;
+    final current = Get.currentRoute;
+    final currentPath = Uri.tryParse(current)?.path ?? current;
+    if (currentPath == AppRoutes.passwordChangeRequired ||
+        _authRoutes.contains(currentPath)) {
+      return;
+    }
+    Get.offAllNamed(AppRoutes.passwordChangeRequired);
+  }
+
   /// Ruta a la que volver tras el login (de `?returnUrl=`), si es valida.
   /// Se lee de los parametros de GetX o, si no, de [routeName] (el nombre
   /// de la ruta actual, p. ej. `ModalRoute.of(context)?.settings.name`).
@@ -731,7 +779,9 @@ class AuthService {
     if (raw == null || raw.isEmpty || !raw.startsWith('/')) return null;
     if (raw.startsWith('//')) return null;
     final path = Uri.tryParse(raw)?.path ?? raw;
-    if (_authRoutes.contains(path) || path == AppRoutes.biometricLock) {
+    if (_authRoutes.contains(path) ||
+        path == AppRoutes.biometricLock ||
+        path == AppRoutes.passwordChangeRequired) {
       return null;
     }
     return raw;
@@ -803,6 +853,7 @@ class AuthService {
     _storeSubscription = null;
     _tokens = null;
     _refreshing = null;
+    _passwordChangeRequired = false;
     _initialized = false;
     _ready = Completer<void>();
     await _events.close();

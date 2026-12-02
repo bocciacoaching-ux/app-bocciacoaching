@@ -6,6 +6,10 @@ abstract final class AppRoutes {
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
   static const String biometricLock = '/biometric-lock';
+
+  /// Cambio obligatorio de contraseña (el usuario entró con una
+  /// contraseña temporal asignada por un administrador).
+  static const String passwordChangeRequired = '/cambiar-contrasena';
   static const String home = '/home';
   static const String dashboard = '/dashboard';
   static const String athleteDashboard = '/athlete-dashboard';

@@ -13,6 +13,7 @@ import '../../../data/providers/statistics_provider.dart';
 import '../../../data/providers/onboarding_provider.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/utils/responsive_utils.dart';
+import '../../../core/utils/menu_navigation.dart';
 import '../../onboarding/views/onboarding_intro_screen.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/adaptive_layout.dart';
@@ -131,6 +132,18 @@ class _DashboardScreenState extends State<DashboardScreen>
         'trend': ((a['trend'] as num?)?.toInt() ?? 0) >= 0 ? 'up' : 'down',
       };
     }).toList();
+  }
+
+  /// Pestaña inicial pedida por el menú (p. ej. Evaluaciones / Mi
+  /// Calendario desde otra sección). Solo se aplica una vez.
+  bool _initialTabApplied = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialTabApplied) return;
+    _initialTabApplied = true;
+    _selectedIndex = DashboardTab.initialIndexOf(context);
   }
 
   @override

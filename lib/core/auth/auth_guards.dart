@@ -38,7 +38,15 @@ class AuthGuard extends GetMiddleware {
     final auth = AuthService.instance;
     final hasTokens = auth.isAuthenticated();
     final hasUser = hasUserData();
-    if (hasTokens && hasUser) return null;
+    if (hasTokens && hasUser) {
+      // Con contraseña temporal solo se permite la pantalla para cambiarla.
+      final path = Uri.tryParse(route ?? '')?.path ?? route;
+      if (auth.mustChangePassword &&
+          path != AppRoutes.passwordChangeRequired) {
+        return const RouteSettings(name: AppRoutes.passwordChangeRequired);
+      }
+      return null;
+    }
 
     // Habia algo de sesion (tokens o usuario) pero incompleta o vencida.
     final hadSession = hasTokens || hasUser || auth.tokens != null;

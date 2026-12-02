@@ -29,6 +29,12 @@ class _WellnessGateScreenState extends State<WellnessGateScreen> {
   }
 
   Future<void> _check() async {
+    // Contraseña temporal pendiente: primero hay que cambiarla.
+    if (AuthService.instance.mustChangePassword) {
+      Navigator.of(context).pushNamedAndRemoveUntil(
+          AppRoutes.passwordChangeRequired, (_) => false);
+      return;
+    }
     final provider = context.read<WellnessProvider>();
     // Tras el login siempre se consulta (otro dispositivo pudo responder).
     final status = await provider.checkToday(force: true);
@@ -41,6 +47,11 @@ class _WellnessGateScreenState extends State<WellnessGateScreen> {
         Navigator.of(context).pushNamedAndRemoveUntil(
             AppRoutes.athleteDashboard, (_) => false);
       case WellnessGateStatus.error:
+        // El 403 de contraseña temporal ya llevo a la pantalla de cambio.
+        if (AuthService.instance.mustChangePassword) {
+          Navigator.of(context).pushNamedAndRemoveUntil(
+              AppRoutes.passwordChangeRequired, (_) => false);
+        }
       case WellnessGateStatus.unknown:
       case WellnessGateStatus.checking:
         break; // La UI muestra el reintento.

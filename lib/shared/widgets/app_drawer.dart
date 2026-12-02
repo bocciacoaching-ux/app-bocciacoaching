@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/menu_navigation.dart';
 import '../../core/utils/navigation_helper.dart';
 import '../../core/routes/app_routes.dart';
 import 'app_scaffold.dart' show AppDrawerScope;
@@ -117,10 +118,8 @@ class AppDrawer extends StatelessWidget {
                             if (onHomeSelected != null) {
                               onHomeSelected!();
                             } else {
-                              final route =
-                                  NavigationHelper.dashboardRoute(context);
-                              Navigator.of(context).pushNamedAndRemoveUntil(
-                                  route, (r) => false);
+                              MenuNavigation.go(context,
+                                  NavigationHelper.dashboardRoute(context));
                             }
                           },
                         ),
@@ -137,8 +136,11 @@ class AppDrawer extends StatelessWidget {
                               if (onCalendarSelected != null) {
                                 onCalendarSelected!();
                               } else {
-                                Navigator.of(context)
-                                    .pushNamed('/athlete-calendar');
+                                // Mi Calendario es la 2.a pestaña del
+                                // dashboard del deportista.
+                                MenuNavigation.go(
+                                    context, AppRoutes.athleteDashboard,
+                                    arguments: DashboardTab.secondary);
                               }
                             },
                           ),
@@ -155,8 +157,10 @@ class AppDrawer extends StatelessWidget {
                               if (onEvaluationsSelected != null) {
                                 onEvaluationsSelected!();
                               } else {
-                                Navigator.of(context)
-                                    .pushNamed('/evaluations');
+                                // Evaluaciones es la 2.a pestaña del
+                                // dashboard del entrenador.
+                                MenuNavigation.go(context, AppRoutes.dashboard,
+                                    arguments: DashboardTab.secondary);
                               }
                             },
                           ),
@@ -171,8 +175,9 @@ class AppDrawer extends StatelessWidget {
                             onTap: () {
                               _close(context);
                               if (activeRoute != AppDrawerRoute.atletas) {
-                                Navigator.of(context).pushNamed(
-                                  '/athletes',
+                                MenuNavigation.go(
+                                  context,
+                                  AppRoutes.athletes,
                                   arguments: {
                                     'teamName': teamName,
                                     'teamFlag': teamFlag
@@ -196,8 +201,8 @@ class AppDrawer extends StatelessWidget {
                           onTap: () {
                             _close(context);
                             if (activeRoute != AppDrawerRoute.estadisticas) {
-                              Navigator.of(context)
-                                  .pushNamed('/statistics');
+                              MenuNavigation.go(
+                                  context, AppRoutes.statistics);
                             }
                           },
                         ),
@@ -210,7 +215,7 @@ class AppDrawer extends StatelessWidget {
                           onTap: () {
                             _close(context);
                             if (activeRoute != AppDrawerRoute.mapaCorporal) {
-                              Navigator.of(context).pushNamed('/body-map');
+                              MenuNavigation.go(context, AppRoutes.bodyMap);
                             }
                           },
                         ),
@@ -227,9 +232,11 @@ class AppDrawer extends StatelessWidget {
                           onTap: () {
                             _close(context);
                             if (activeRoute != AppDrawerRoute.bienestar) {
-                              Navigator.of(context).pushNamed(isAthlete
-                                  ? AppRoutes.wellnessHistory
-                                  : AppRoutes.teamWellness);
+                              MenuNavigation.go(
+                                  context,
+                                  isAthlete
+                                      ? AppRoutes.wellnessHistory
+                                      : AppRoutes.teamWellness);
                             }
                           },
                         ),
@@ -249,8 +256,8 @@ class AppDrawer extends StatelessWidget {
                               _close(context);
                               if (activeRoute !=
                                   AppDrawerRoute.macrociclos) {
-                                Navigator.of(context)
-                                    .pushNamed('/macrocycles');
+                                MenuNavigation.go(
+                                    context, AppRoutes.macrocycles);
                               }
                             },
                           ),
@@ -265,8 +272,8 @@ class AppDrawer extends StatelessWidget {
                               _close(context);
                               if (activeRoute !=
                                   AppDrawerRoute.entrenamiento) {
-                                Navigator.of(context)
-                                    .pushNamed('/microcycle-overview');
+                                MenuNavigation.go(
+                                    context, AppRoutes.microcycleOverview);
                               }
                             },
                           ),

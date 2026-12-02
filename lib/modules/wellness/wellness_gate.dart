@@ -15,6 +15,9 @@ abstract final class WellnessGate {
   /// pasar sin verificar.
   static Future<void> enforce(BuildContext context) async {
     if (!AuthService.instance.isAuthenticated()) return;
+    // Con contraseña temporal el backend rechaza todo (403): primero se
+    // cambia la contraseña y despues se pide el cuestionario.
+    if (AuthService.instance.mustChangePassword) return;
     if (!WellnessNavigation.isAthlete(context)) return;
     final provider = context.read<WellnessProvider>();
     final status = await provider.checkToday();

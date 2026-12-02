@@ -1,4 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:provider/provider.dart';
+import '../../data/providers/team_provider.dart';
 import 'app_routes.dart';
 
 // ── Módulo Auth ────────────────────────────────────────────────────
@@ -47,6 +50,7 @@ import '../../modules/shared/views/saremas_panel_screen.dart';
 import '../../modules/shared/views/strength_test_screen.dart';
 import '../../modules/shared/views/test_statistics_screen.dart';
 import '../../modules/shared/views/body_map_screen.dart';
+import '../../modules/shared/views/change_password_screen.dart';
 import '../auth/auth_guards.dart';
 import '../../modules/wellness/views/team_wellness_summary_screen.dart';
 import '../../modules/wellness/views/wellness_gate_screen.dart';
@@ -88,6 +92,11 @@ abstract final class AppPages {
       page: () => const ForgotPasswordScreen(),
     ),
     GetPage(
+      name: AppRoutes.passwordChangeRequired,
+      middlewares: RouteGuards.authenticated,
+      page: () => const ChangePasswordScreen(forced: true),
+    ),
+    GetPage(
       name: AppRoutes.biometricLock,
       // Sin guard: la pantalla valida/renueva la sesion por su cuenta.
       page: () => const BiometricLockScreen(),
@@ -96,16 +105,25 @@ abstract final class AppPages {
     // ── Home / Dashboard ─────────────────────────────────────────
     GetPage(
       name: AppRoutes.home,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
       middlewares: _gated,
       page: () => const HomeScreen(),
     ),
     GetPage(
       name: AppRoutes.dashboard,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
       middlewares: _gated,
       page: () => const DashboardScreen(),
     ),
     GetPage(
       name: AppRoutes.athleteDashboard,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
       middlewares: _gated,
       page: () => const AthleteDashboardScreen(),
     ),
@@ -139,6 +157,9 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.statistics,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
       middlewares: _gated,
       page: () => const StatisticsScreen(),
     ),
@@ -161,15 +182,24 @@ abstract final class AppPages {
     // ── Pantallas que reciben argumentos ──────────────────────────
     GetPage(
       name: AppRoutes.athletes,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
       middlewares: _gated,
-      page: () {
-        final args = Get.arguments as Map<String, dynamic>?;
+      // Los argumentos se leen de la propia ruta: al llegar desde el menu
+      // (que reemplaza la pila) Get.arguments puede no estar actualizado.
+      // Sin argumentos se usa el equipo seleccionado.
+      page: () => Builder(builder: (context) {
+        final raw = ModalRoute.of(context)?.settings.arguments ?? Get.arguments;
+        final args = raw is Map ? raw : null;
+        final team =
+            Provider.of<TeamProvider>(context, listen: false).selectedTeam;
         return AthletesScreen(
-          teamName: args?['teamName'] ?? 'Sin equipo',
-          teamFlag: args?['teamFlag'] ?? '',
-          teamSubtitle: args?['teamSubtitle'] ?? '',
+          teamName: (args?['teamName'] as String?) ?? team?.nameTeam ?? 'Sin equipo',
+          teamFlag: (args?['teamFlag'] as String?) ?? '',
+          teamSubtitle: (args?['teamSubtitle'] as String?) ?? team?.country ?? '',
         );
-      },
+      }),
     ),
     GetPage(
       name: AppRoutes.athleteProfile,
@@ -214,6 +244,9 @@ abstract final class AppPages {
     // ── Macrociclos ──────────────────────────────────────────────
     GetPage(
       name: AppRoutes.macrocycles,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
       middlewares: _gated,
       page: () => const MacrocycleListScreen(),
     ),
@@ -284,6 +317,9 @@ abstract final class AppPages {
     // ── Microciclo Overview (acceso directo) ─────────────────────
     GetPage(
       name: AppRoutes.microcycleOverview,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
       middlewares: _gated,
       page: () => const MicrocycleOverviewScreen(),
     ),
@@ -305,6 +341,9 @@ abstract final class AppPages {
     // ── Mapa corporal interactivo ────────────────────────────────
     GetPage(
       name: AppRoutes.bodyMap,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
       middlewares: _gated,
       page: () => const BodyMapScreen(),
     ),
@@ -340,6 +379,9 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.wellnessHistory,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
       middlewares: _gated,
       page: () {
         final args = Get.arguments;
@@ -349,6 +391,9 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.teamWellness,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
       middlewares:
           RouteGuards.withRoles(const [AppRoles.coach, AppRoles.admin]),
       page: () => const TeamWellnessSummaryScreen(),

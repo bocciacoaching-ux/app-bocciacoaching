@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/services/auth_service.dart';
+import '../../../core/network/app_messenger.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/navigation_helper.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
-  const ChangePasswordScreen({super.key});
+  /// `true` cuando el usuario entró con una contraseña temporal: no puede
+  /// volver atrás ni usar la app hasta cambiarla. Al terminar va a su
+  /// dashboard. `false` = cambio voluntario desde el perfil.
+  final bool forced;
+
+  const ChangePasswordScreen({super.key, this.forced = false});
 
   @override
   State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
@@ -80,6 +87,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
     setState(() => _loading = false);
 
     if (result['success'] == true) {
+      if (widget.forced) {
+        // Los tokens nuevos ya no traen la marca de contraseña temporal.
+        AppMessenger.show('Contraseña actualizada. ¡Bienvenido!');
+        NavigationHelper.goToDashboard(context);
+        return;
+      }
       setState(() => _success = true);
       _currentPasswordCtrl.clear();
       _newPasswordCtrl.clear();
@@ -254,7 +267,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
     final hasSpecial =
         newPwd.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>_\-]'));
 
-    return AppScaffold(
+    final forced = widget.forced;
+    final scaffold = AppScaffold(
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.background,
       // ── AppBar ──────────────────────────────────────────────────
@@ -270,11 +284,24 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
             fontSize: 16,
           ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.textSecondary, size: 20),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        automaticallyImplyLeading: false,
+        leading: forced
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                    color: AppColors.textSecondary, size: 20),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+        actions: [
+          if (forced)
+            TextButton.icon(
+              onPressed: _loading ? null : _logout,
+              icon: const Icon(Icons.logout_rounded, size: 18),
+              label: const Text('Salir'),
+              style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textSecondary),
+            ),
+        ],
       ),
 
       body: SafeArea(
@@ -309,12 +336,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               color: AppColors.primary, size: 24),
                         ),
                         const SizedBox(width: 14),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Actualiza tu contraseña',
+                                forced
+                                    ? 'Tu contraseña es temporal'
+                                    : 'Actualiza tu contraseña',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -323,7 +352,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               ),
                               SizedBox(height: 4),
                               Text(
-                                'Por tu seguridad, elige una contraseña fuerte que no uses en otros sitios.',
+                                forced
+                                    ? 'Un administrador te asignó una contraseña temporal. Crea una nueva para continuar.'
+                                    : 'Por tu seguridad, elige una contraseña fuerte que no uses en otros sitios.',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.neutral4,
@@ -353,7 +384,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             // ── Contraseña actual ─────────────────
-                            _label('Contraseña actual'),
+                            _label(forced
+                                ? 'Contraseña temporal'
+                                : 'Contraseña actual'),
                             TextFormField(
                               controller: _currentPasswordCtrl,
                               obscureText: _obscureCurrent,
@@ -411,6 +444,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                 }
                                 if (v.length < 8) {
                                   return 'Mínimo 8 caracteres';
+                                }
+                                // Politica del backend: al menos una letra
+                                // y un número.
+                                if (!v.contains(RegExp(r'[A-Za-zÀ-ÿ]')) ||
+                                    !v.contains(RegExp(r'[0-9]'))) {
+                                  return 'Debe tener al menos una letra y un número';
                                 }
                                 if (v == _currentPasswordCtrl.text) {
                                   return 'La nueva contraseña debe ser diferente a la actual';
@@ -516,7 +555,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               ),
                             ),
 
-                            if (_success) ...[
+                            if (_success && !forced) ...[
                               const SizedBox(height: 12),
                               // Botón secundario para volver
                               SizedBox(
@@ -571,5 +610,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         ),
       ),
     );
+
+    if (!forced) return scaffold;
+    // Obligatorio: "atrás" no sale de esta pantalla.
+    return PopScope(canPop: false, child: scaffold);
+  }
+
+  /// Cerrar sesión desde el cambio obligatorio (vuelve al login).
+  Future<void> _logout() async {
+    await AuthService.instance.logout();
   }
 }

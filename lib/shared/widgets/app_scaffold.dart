@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/menu_navigation.dart';
+import '../../core/utils/navigation_helper.dart';
 import '../../core/utils/responsive_utils.dart';
 
 /// Anchos maximos de contenido recomendados para pantallas grandes.
@@ -138,7 +140,12 @@ class AppScaffold extends StatelessWidget {
       appBar: appBar,
       body: body == null
           ? null
-          : ResponsiveContent(maxWidth: maxContentWidth, child: body!),
+          : drawer == null
+              ? ResponsiveContent(maxWidth: maxContentWidth, child: body!)
+              : _MenuBackHandler(
+                  child: ResponsiveContent(
+                      maxWidth: maxContentWidth, child: body!),
+                ),
       backgroundColor: backgroundColor,
       drawer: persistent ? null : drawer,
       endDrawer: endDrawer,
@@ -167,6 +174,44 @@ class AppScaffold extends StatelessWidget {
           Expanded(child: scaffold),
         ],
       ),
+    );
+  }
+}
+
+/// En una seccion del menu abierta como pantalla raiz (el menu reemplaza
+/// la pila, ver [MenuNavigation]), "atras" lleva a Inicio en lugar de
+/// cerrar la app. Si el menu esta abierto, primero lo cierra.
+///
+/// Va dentro del `Scaffold` para poder consultar su estado.
+class _MenuBackHandler extends StatelessWidget {
+  final Widget child;
+
+  const _MenuBackHandler({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final route = ModalRoute.of(context);
+    // Siempre se envuelve en PopScope (solo cambia canPop) para no
+    // reconstruir el contenido si cambia la condicion.
+    final isMenuRoot = route != null &&
+        route.isFirst &&
+        !MenuNavigation.isHomeRoute(route.settings.name);
+    return PopScope(
+      canPop: !isMenuRoot,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        final scaffold = Scaffold.maybeOf(context);
+        if (scaffold != null && scaffold.isDrawerOpen) {
+          scaffold.closeDrawer();
+          return;
+        }
+        if (scaffold != null && scaffold.isEndDrawerOpen) {
+          scaffold.closeEndDrawer();
+          return;
+        }
+        MenuNavigation.go(context, NavigationHelper.dashboardRoute(context));
+      },
+      child: child,
     );
   }
 }
