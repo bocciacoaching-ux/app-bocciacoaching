@@ -63,6 +63,12 @@ abstract final class AppPages {
   static List<GetMiddleware> get _gated =>
       [...RouteGuards.authenticated, WellnessGateMiddleware()];
 
+  /// Ruta para URLs que no existen: el splash decide a donde ir.
+  static final GetPage unknown = GetPage(
+    name: '/not-found',
+    page: () => const SplashScreen(),
+  );
+
   static final List<GetPage> pages = [
     // ── Auth ─────────────────────────────────────────────────────
     GetPage(

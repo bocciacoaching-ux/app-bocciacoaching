@@ -26,6 +26,31 @@ abstract final class AppMessenger {
   static void showTooManyRequests() =>
       show(tooManyRequestsMessage, isError: false);
 
+  /// Mensaje de sesion vencida (guards, arranque y refresh rechazado).
+  static const String sessionExpiredMessage =
+      'Tu sesión expiró. Inicia sesión de nuevo.';
+
+  /// Muestra el aviso despues del frame actual. Sirve cuando se llama
+  /// durante una navegacion (guards) o al arrancar, cuando el
+  /// ScaffoldMessenger todavia no existe: reintenta unos frames.
+  static void showAfterFrame(String message,
+      {bool isError = false, int attempts = 10}) {
+    final WidgetsBinding binding;
+    try {
+      binding = WidgetsBinding.instance;
+    } catch (_) {
+      return; // Sin binding (pruebas unitarias): no hay donde mostrarlo.
+    }
+    binding.addPostFrameCallback((_) {
+      if (key.currentState == null && attempts > 0) {
+        showAfterFrame(message, isError: isError, attempts: attempts - 1);
+        binding.scheduleFrame();
+        return;
+      }
+      show(message, isError: isError);
+    });
+  }
+
   static void show(String message, {bool isError = false}) {
     final now = DateTime.now();
     if (_lastMessage == message &&

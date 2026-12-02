@@ -7,6 +7,7 @@ import '../../../core/services/biometric_service.dart';
 import '../../../core/utils/navigation_helper.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/network/app_messenger.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -27,7 +28,8 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(const Duration(seconds: 4));
     if (!mounted) return;
 
-    // Cargar los datos del usuario guardados
+    // Los datos del usuario ya se cargaron en main(); se releen por si
+    // cambiaron (p. ej. otra pestana cerro o inicio sesion).
     final sessionProvider = context.read<SessionProvider>();
     await sessionProvider.loadSession();
 
@@ -65,10 +67,15 @@ class _SplashScreenState extends State<SplashScreen> {
       }
     }
 
-    // Sin sesión → limpiar restos y al login
-    if (hasUser || auth.tokens != null) await auth.logoutLocal();
+    // Sin sesión → limpiar restos y al login. Si había un usuario, avisar
+    // que la sesión expiró (y no dejarlo en una pantalla vacía).
+    final hadSession = hasUser || auth.tokens != null;
+    if (hadSession) await auth.logoutLocal();
     if (!mounted) return;
     Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+    if (hadSession) {
+      AppMessenger.showAfterFrame(AppMessenger.sessionExpiredMessage);
+    }
   }
 
   @override

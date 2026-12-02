@@ -77,6 +77,7 @@ void main() {
   });
 
   tearDown(() async {
+    AuthGuard.hasUserData = () => false;
     await AuthService.resetForTesting();
   });
 
@@ -342,9 +343,45 @@ void main() {
       expect(settings?.name, '/?returnUrl=%2Fstatistics');
     });
 
+    test('AuthGuard: tokens sin datos de usuario -> cierra sesion y al login',
+        () async {
+      seedSession(store, jwt(), 'r1');
+      await startAuth();
+      handler = (_) async => jsonResponse(200, {'success': true});
+      AuthGuard.hasUserData = () => false;
+
+      final settings = AuthGuard().redirect('/dashboard');
+      expect(settings?.name, '/?returnUrl=%2Fdashboard');
+      for (var i = 0; i < 50 && AuthService.instance.isAuthenticated(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(AuthService.instance.isAuthenticated(), isFalse);
+      expect(requests.single.url.path, endsWith('/v1/auth/logout'));
+    });
+
+    test('AuthGuard: usuario guardado sin tokens -> al login', () async {
+      await startAuth();
+      AuthGuard.hasUserData = () => true;
+      expect(AuthGuard().redirect('/dashboard')?.name,
+          '/?returnUrl=%2Fdashboard');
+    });
+
+    test('AuthGuard: refresh token vencido -> al login', () async {
+      seedSession(store, jwt(), 'r1');
+      store.values[TokenKeys.refreshTokenExpiresAt] = DateTime.now()
+          .toUtc()
+          .subtract(const Duration(minutes: 1))
+          .toIso8601String();
+      await startAuth();
+      AuthGuard.hasUserData = () => true;
+      expect(AuthGuard().redirect('/dashboard')?.name,
+          '/?returnUrl=%2Fdashboard');
+    });
+
     test('RoleGuard: sin el rol redirige; con el rol deja pasar', () async {
       seedSession(store, jwt(role: 'Coach'), 'r1');
       await startAuth();
+      AuthGuard.hasUserData = () => true;
       expect(AuthGuard().redirect('/x'), isNull);
       expect(RoleGuard(const [AppRoles.admin]).redirect('/admin')?.name,
           '/dashboard');

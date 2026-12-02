@@ -21,7 +21,13 @@ class SessionProvider extends ChangeNotifier {
   /// logout en otra pestana) se borran tambien los datos del usuario.
   SessionProvider() {
     _authSubscription = AuthService.events.listen(_onAuthEvent);
+    _current = this;
   }
+
+  /// Instancia en uso (la que se crea en `main`). La usan los guards de
+  /// ruta, que no tienen `BuildContext`.
+  static SessionProvider? _current;
+  static SessionProvider? get current => _current;
 
   Future<void> _onAuthEvent(AuthEvent event) async {
     switch (event) {
@@ -41,25 +47,32 @@ class SessionProvider extends ChangeNotifier {
   @override
   void dispose() {
     _authSubscription?.cancel();
+    if (identical(_current, this)) _current = null;
     super.dispose();
   }
 
   UserSession? get session => _session;
   bool get isLoggedIn => _session != null;
 
-  /// Carga la sesión guardada en disco al arrancar la app.
+  /// Carga la sesión guardada en disco. Se llama en `main` antes de
+  /// `runApp`, para que cualquier ruta (incluida una URL abierta o recargada
+  /// directamente en web, que no pasa por el splash) tenga el usuario.
   Future<void> loadSession() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_kSessionKey);
+    UserSession? loaded;
     if (raw != null) {
       try {
-        _session =
+        loaded =
             UserSession.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-        notifyListeners();
-      } catch (_) {
-        // Datos corruptos: se ignoran
+      } catch (e) {
+        debugPrint('[SessionProvider] sesión guardada inválida: $e');
         await prefs.remove(_kSessionKey);
       }
+    }
+    if (loaded?.toJson().toString() != _session?.toJson().toString()) {
+      _session = loaded;
+      notifyListeners();
     }
   }
 

@@ -30,6 +30,14 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // ── Datos del usuario: se cargan ANTES de restaurar los tokens ──
+  // En web, recargar o abrir una URL (p. ej. /dashboard) no pasa por el
+  // splash: si no se cargan aqui, la pantalla abre sin usuario. Se crea
+  // antes de AuthService.init para no perder el evento de sesion cerrada
+  // si el refresh inicial falla.
+  final sessionProvider = SessionProvider();
+  await sessionProvider.loadSession();
+
   // ── Inyección de dependencias globales (GetX) ──────────────────
   await _initServices();
 
@@ -40,7 +48,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ForceTestProvider()),
         ChangeNotifierProvider(create: (_) => DirectionTestProvider()),
         ChangeNotifierProvider(create: (_) => SaremasProvider()),
-        ChangeNotifierProvider(create: (_) => SessionProvider()),
+        ChangeNotifierProvider.value(value: sessionProvider),
         ChangeNotifierProvider(create: (_) => TeamProvider()),
         ChangeNotifierProvider(create: (_) => StatisticsProvider()),
         ChangeNotifierProvider(create: (_) => MacrocycleProvider()),

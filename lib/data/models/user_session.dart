@@ -41,22 +41,38 @@ class UserSession {
 
   String get fullName => '$firstName $lastName';
 
+  /// Acepta los nulos que puede devolver la API (`dni`, `lastName`,
+  /// `status` son opcionales en el backend). Solo `userId` y `rolId` son
+  /// obligatorios: sin ellos la sesion no sirve y se lanza [FormatException].
   factory UserSession.fromJson(Map<String, dynamic> json) {
+    String? str(String key) {
+      final value = json[key];
+      if (value == null) return null;
+      final text = value.toString();
+      return text.isEmpty ? null : text;
+    }
+
+    final userId = str('userId');
+    final rolId = str('rolId');
+    if (userId == null || rolId == null) {
+      throw const FormatException('Sesión de usuario incompleta');
+    }
+
     return UserSession(
-      userId: json['userId'] as String,
-      dni: json['dni'] as String,
-      firstName: json['firstName'] as String,
-      lastName: json['lastName'] as String,
-      email: json['email'] as String,
-      address: json['address'] as String?,
-      country: json['country'] as String?,
-      image: json['image'] as String?,
-      category: json['category'] as String?,
-      seniority: json['seniority'] as String?,
-      status: json['status'] as bool,
-      rolId: json['rolId'] as String,
-      createdAt: json['createdAt'] as String?,
-      updatedAt: json['updatedAt'] as String?,
+      userId: userId,
+      dni: str('dni') ?? '',
+      firstName: str('firstName') ?? '',
+      lastName: str('lastName') ?? '',
+      email: str('email') ?? '',
+      address: str('address'),
+      country: str('country'),
+      image: str('image'),
+      category: str('category'),
+      seniority: str('seniority'),
+      status: json['status'] is bool ? json['status'] as bool : true,
+      rolId: rolId,
+      createdAt: str('createdAt'),
+      updatedAt: str('updatedAt'),
     );
   }
 

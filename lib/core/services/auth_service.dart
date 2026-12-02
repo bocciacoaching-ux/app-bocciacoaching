@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 
@@ -102,10 +102,14 @@ class AuthService {
       final current = _tokens;
       if (current == null) return;
       if (current.isRefreshTokenExpired) {
-        await logoutLocal();
+        // Refresh token vencido: sesion terminada. Si la app abrio en una
+        // pantalla protegida (URL directa en web) se lleva al login.
+        await _endSession(true);
       } else if (current.accessToken.isEmpty || current.isAccessTokenExpired) {
-        // El splash decide la navegacion: aqui no se redirige.
-        await refresh(redirectOnFailure: false);
+        // Si el backend rechaza el refresh se cierra la sesion y se lleva al
+        // login con "Tu sesion expiro" (desde el splash no navega: el splash
+        // decide). Sin red se conserva la sesion (ver catch).
+        await refresh();
       } else {
         _scheduleProactiveRefresh();
       }
@@ -688,8 +692,21 @@ class AuthService {
   /// Lleva al login (`/?returnUrl=...`). No hace nada si la app aun no
   /// tiene navegador (arranque, pruebas) o si ya se esta en una ruta
   /// publica de autenticacion.
-  static void _goToLogin({required bool withReturnUrl}) {
-    if (Get.key.currentState == null) return;
+  static void _goToLogin({required bool withReturnUrl, int attempts = 20}) {
+    if (Get.key.currentState == null) {
+      // Arranque: el navegador aun no existe (p. ej. el refresh inicial
+      // fallo antes del primer frame). Se reintenta tras los siguientes
+      // frames para no dejar al usuario en una pantalla protegida sin
+      // sesion. En pruebas sin widgets no hay binding y no hace nada.
+      if (attempts <= 0) return;
+      try {
+        WidgetsBinding.instance
+          ..addPostFrameCallback((_) => _goToLogin(
+              withReturnUrl: withReturnUrl, attempts: attempts - 1))
+          ..scheduleFrame();
+      } catch (_) {}
+      return;
+    }
     final current = Get.currentRoute;
     final currentPath = Uri.tryParse(current)?.path ?? current;
     if (_authRoutes.contains(currentPath)) return;
@@ -698,7 +715,7 @@ class AuthService {
         : AppRoutes.login;
     Get.offAllNamed(target);
     if (withReturnUrl) {
-      AppMessenger.show('Tu sesión expiró. Inicia sesión de nuevo.');
+      AppMessenger.showAfterFrame(AppMessenger.sessionExpiredMessage);
     }
   }
 

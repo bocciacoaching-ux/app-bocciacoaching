@@ -28,6 +28,9 @@ class App extends StatelessWidget {
       theme: AppTheme.light,
       initialRoute: AppRoutes.splash,
       getPages: AppPages.pages,
+      // Una URL desconocida (o escrita a mano en web) pasa por el splash,
+      // que valida la sesion y lleva al dashboard o al login.
+      unknownRoute: AppPages.unknown,
       defaultTransition: Transition.cupertino,
       locale: const Locale('es', 'ES'),
       localizationsDelegates: const [
