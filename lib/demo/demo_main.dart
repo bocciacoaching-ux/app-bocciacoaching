@@ -52,6 +52,10 @@ void main() async {
     await prefs.remove(k);
   }
 
+  // Igual que main(): datos del usuario antes de restaurar los tokens.
+  final sessionProvider = SessionProvider();
+  await sessionProvider.loadSession();
+
   final storage = StorageService();
   await storage.init();
   Get.put(storage, permanent: true);
@@ -78,7 +82,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ForceTestProvider()),
         ChangeNotifierProvider(create: (_) => DirectionTestProvider()),
         ChangeNotifierProvider(create: (_) => SaremasProvider()),
-        ChangeNotifierProvider(create: (_) => SessionProvider()),
+        ChangeNotifierProvider.value(value: sessionProvider),
         ChangeNotifierProvider(create: (_) => TeamProvider()),
         ChangeNotifierProvider(create: (_) => StatisticsProvider()),
         ChangeNotifierProvider(create: (_) => MacrocycleProvider()),
@@ -96,6 +100,7 @@ void main() async {
         theme: AppTheme.light,
         initialRoute: AppRoutes.splash,
         getPages: pages,
+        unknownRoute: AppPages.unknown,
         defaultTransition: Transition.cupertino,
         locale: const Locale('es', 'ES'),
         localizationsDelegates: const [
