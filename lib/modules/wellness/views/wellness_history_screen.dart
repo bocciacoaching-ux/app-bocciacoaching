@@ -8,6 +8,8 @@ import '../../../data/providers/wellness_provider.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../wellness_navigation.dart';
+import '../wellness_followup.dart';
+import '../widgets/follow_up_widgets.dart';
 import '../widgets/readiness_style.dart';
 import '../widgets/wellness_history_chart.dart';
 
@@ -243,20 +245,27 @@ class _RecordTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.neutral8),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.calendar_today_outlined,
-                  size: 18, color: AppColors.neutral5),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(date,
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w600)),
+              Row(
+                children: [
+                  const Icon(Icons.calendar_today_outlined,
+                      size: 18, color: AppColors.neutral5),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(date,
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
+                  ),
+                  Flexible(child: ReadinessChip(assessment: record)),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.chevron_right_rounded,
+                      color: AppColors.neutral5),
+                ],
               ),
-              Flexible(child: ReadinessChip(assessment: record)),
-              const SizedBox(width: 6),
-              const Icon(Icons.chevron_right_rounded,
-                  color: AppColors.neutral5),
+              for (final alert in followUpAlerts(record.followUp))
+                FollowUpAlertLine(alert: alert),
             ],
           ),
         ),

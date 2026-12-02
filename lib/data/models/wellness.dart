@@ -286,6 +286,10 @@ class WellnessAssessment {
   final DateTime? updatedAt;
   final WellnessFeedback? feedback;
 
+  /// Preguntas de seguimiento (ramificaciones). `null` si el registro no
+  /// las tiene o el backend todavia no las devuelve.
+  final WellnessFollowUp? followUp;
+
   const WellnessAssessment({
     required this.dailyWellnessId,
     required this.athleteId,
@@ -306,6 +310,7 @@ class WellnessAssessment {
     this.createdAt,
     this.updatedAt,
     this.feedback,
+    this.followUp,
   });
 
   factory WellnessAssessment.fromJson(Map<String, dynamic> json) {
@@ -332,6 +337,7 @@ class WellnessAssessment {
       feedback: feedback is Map
           ? WellnessFeedback.fromJson(Map<String, dynamic>.from(feedback))
           : null,
+      followUp: WellnessFollowUp.tryParse(json['followUp']),
     );
   }
 
@@ -357,6 +363,7 @@ class WellnessAssessment {
         'createdAt': createdAt?.toIso8601String(),
         'updatedAt': updatedAt?.toIso8601String(),
         'feedback': feedback?.toJson(),
+        if (followUp != null) 'followUp': followUp!.toJson(),
       };
 
   /// Registro anterior a la escala McLean (`scaleVersion: 1`): sin semaforo
@@ -574,9 +581,21 @@ class WellnessAnswers {
   final Map<String, int> scores;
   final String? observations;
 
-  const WellnessAnswers({required this.scores, this.observations});
+  /// Respuestas de seguimiento (opcional). Solo se envia si tiene datos.
+  final WellnessFollowUp? followUp;
+
+  const WellnessAnswers({
+    required this.scores,
+    this.observations,
+    this.followUp,
+  });
 
   /// Cuerpo de `POST /wellness/me` y `PUT /wellness/{id}`.
+  ///
+  /// TODO(backend): `followUp` es un campo NUEVO que el backend debe
+  /// aceptar, guardar y devolver en `WellnessAssessment` (registro, historial
+  /// y resumen del equipo). Mientras no exista, se envia como campo extra y
+  /// la app tolera que la respuesta no lo traiga.
   Map<String, dynamic> toJson({String? teamId, bool includeTeam = true}) => {
         ...scores,
         'observations':
@@ -584,8 +603,181 @@ class WellnessAnswers {
                 ? null
                 : observations!.trim(),
         if (includeTeam) 'teamId': teamId,
+        if (followUp != null && !followUp!.isEmpty)
+          'followUp': followUp!.toJson(),
       };
 
   bool isCompleteFor(WellnessQuestionnaire questionnaire) =>
       questionnaire.items.every((q) => (scores[q.field] ?? 0) > 0);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Preguntas de seguimiento (ramificaciones del cuestionario)
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// TODO(backend): el backend todavia no soporta estos campos. Formato JSON
+// propuesto (camelCase), dentro de `followUp` en el envio y en
+// `WellnessAssessment`:
+//
+// {
+//   "painAreas": [{"id": "deltoides_der_f", "name": "Deltoides anterior derecho"}],
+//   "painSide": "unilateral" | "bilateral",
+//   "painIntensity": 0..10,
+//   "painNature": ["heaviness", "stiffness", "sharp", "burning"],
+//   "painBehavior": "onPressure" | "coldImproves" | "duringMovement" | "atRest",
+//   "fatigueType": "heaviness" | "mentalFog" | "lowEnergy",
+//   "stressSources": ["sport", "personal", "workStudy", "health"]
+// }
+//
+// Todo es opcional: los valores desconocidos se ignoran al leer.
+
+T? _enumByName<T extends Enum>(List<T> values, Object? name) {
+  final text = name?.toString();
+  if (text == null) return null;
+  for (final v in values) {
+    if (v.name == text) return v;
+  }
+  return null;
+}
+
+List<T> _enumList<T extends Enum>(List<T> values, Object? raw) => raw is List
+    ? [
+        for (final e in raw)
+          if (_enumByName(values, e) case final T v) v,
+      ]
+    : const [];
+
+/// Dolor en un solo lado o en ambos.
+enum PainSide { unilateral, bilateral }
+
+/// "¿Como describirias la sensacion en esta zona?".
+enum PainNature {
+  heaviness,
+  stiffness,
+
+  /// Bandera roja.
+  sharp,
+
+  /// Bandera roja.
+  burning;
+
+  bool get isRedFlag => this == sharp || this == burning;
+}
+
+/// "¿Cuando sientes mas molestia?".
+enum PainBehavior {
+  onPressure,
+  coldImproves,
+
+  /// Bandera roja.
+  duringMovement,
+
+  /// Bandera roja.
+  atRest;
+
+  bool get isRedFlag => this == duringMovement || this == atRest;
+}
+
+/// "¿Como describirias esta fatiga?".
+enum FatigueType { heaviness, mentalFog, lowEnergy }
+
+/// "¿Cual es la fuente principal de esta tension hoy?".
+enum StressSource { sport, personal, workStudy, health }
+
+/// Zona del mapa corporal marcada con dolor.
+class WellnessPainArea {
+  /// Id de la zona en el mapa corporal (`deltoides_der_f`).
+  final String id;
+
+  /// Nombre legible (`Deltoides anterior derecho`).
+  final String name;
+
+  const WellnessPainArea({required this.id, required this.name});
+
+  factory WellnessPainArea.fromJson(Map<String, dynamic> json) =>
+      WellnessPainArea(
+        id: _str(json['id']) ?? '',
+        name: _str(json['name']) ?? _str(json['id']) ?? '',
+      );
+
+  Map<String, dynamic> toJson() => {'id': id, 'name': name};
+
+  @override
+  bool operator ==(Object other) =>
+      other is WellnessPainArea && other.id == id && other.name == name;
+
+  @override
+  int get hashCode => Object.hash(id, name);
+}
+
+/// Respuestas de las preguntas de seguimiento. Inmutable; todos los campos
+/// son opcionales.
+class WellnessFollowUp {
+  final List<WellnessPainArea> painAreas;
+  final PainSide? painSide;
+
+  /// Escala visual analoga (EVA) 0..10.
+  final int? painIntensity;
+  final List<PainNature> painNature;
+  final PainBehavior? painBehavior;
+  final FatigueType? fatigueType;
+  final List<StressSource> stressSources;
+
+  const WellnessFollowUp({
+    this.painAreas = const [],
+    this.painSide,
+    this.painIntensity,
+    this.painNature = const [],
+    this.painBehavior,
+    this.fatigueType,
+    this.stressSources = const [],
+  });
+
+  static const empty = WellnessFollowUp();
+
+  /// Lee `followUp` si es un objeto; `null` en cualquier otro caso o si no
+  /// trae ningun dato.
+  static WellnessFollowUp? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    final f = WellnessFollowUp.fromJson(Map<String, dynamic>.from(raw));
+    return f.isEmpty ? null : f;
+  }
+
+  factory WellnessFollowUp.fromJson(Map<String, dynamic> json) {
+    final intensity = json['painIntensity'];
+    return WellnessFollowUp(
+      painAreas: _list(json['painAreas'], WellnessPainArea.fromJson)
+          .where((a) => a.id.isNotEmpty)
+          .toList(),
+      painSide: _enumByName(PainSide.values, json['painSide']),
+      painIntensity: intensity == null ? null : _int(intensity).clamp(0, 10),
+      painNature: _enumList(PainNature.values, json['painNature']),
+      painBehavior: _enumByName(PainBehavior.values, json['painBehavior']),
+      fatigueType: _enumByName(FatigueType.values, json['fatigueType']),
+      stressSources: _enumList(StressSource.values, json['stressSources']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        if (painAreas.isNotEmpty)
+          'painAreas': painAreas.map((e) => e.toJson()).toList(),
+        if (painSide != null) 'painSide': painSide!.name,
+        if (painIntensity != null) 'painIntensity': painIntensity,
+        if (painNature.isNotEmpty)
+          'painNature': painNature.map((e) => e.name).toList(),
+        if (painBehavior != null) 'painBehavior': painBehavior!.name,
+        if (fatigueType != null) 'fatigueType': fatigueType!.name,
+        if (stressSources.isNotEmpty)
+          'stressSources': stressSources.map((e) => e.name).toList(),
+      };
+
+  bool get hasPain => painAreas.isNotEmpty || painIntensity != null;
+
+  bool get isEmpty =>
+      !hasPain &&
+      painSide == null &&
+      painNature.isEmpty &&
+      painBehavior == null &&
+      fatigueType == null &&
+      stressSources.isEmpty;
 }

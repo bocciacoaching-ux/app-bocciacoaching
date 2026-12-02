@@ -11,7 +11,9 @@ import '../../../data/providers/team_provider.dart';
 import '../../../data/providers/wellness_provider.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../wellness_followup.dart';
 import '../wellness_navigation.dart';
+import '../widgets/follow_up_widgets.dart';
 import '../widgets/readiness_style.dart';
 
 /// Resumen diario del bienestar del equipo (entrenador):
@@ -31,6 +33,9 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
   bool _loading = false;
   String? _error;
   bool _forbidden = false;
+
+  /// Filtro de la lista (`null` = todos).
+  AthleteAttention? _filter;
 
   @override
   void initState() {
@@ -186,12 +191,37 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
       ];
     }
 
+    // Banderas rojas del seguimiento primero; el resto en el orden del
+    // backend (rojos primero).
+    bool isRed(WellnessAssessment a) =>
+        evaluatePainFlag(a.followUp) == FollowUpFlag.red;
+    final sorted = [
+      ...summary.assessments.where(isRed),
+      ...summary.assessments.where((a) => !isRed(a)),
+    ];
+    final visible = _filter == null
+        ? sorted
+        : sorted.where((a) => attentionFor(a) == _filter).toList();
+
     return [
       _Counters(summary: summary),
       const SizedBox(height: 16),
       if (summary.assessments.isNotEmpty) ...[
         const _SectionTitle('Respuestas'),
-        for (final a in summary.assessments) ...[
+        _AttentionFilter(
+          assessments: summary.assessments,
+          selected: _filter,
+          onChanged: (f) => setState(() => _filter = f),
+        ),
+        const SizedBox(height: 8),
+        if (visible.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Text('Ningún atleta en este filtro.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: AppColors.neutral3)),
+          ),
+        for (final a in visible) ...[
           _AssessmentTile(
             assessment: a,
             onTap: () => WellnessNavigation.openResult(context, a),
@@ -381,6 +411,9 @@ class _AssessmentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final alerts = assessment.feedback?.itemAlerts ?? const [];
+    final detail = followUpAlerts(assessment.followUp);
+    final redFlag =
+        detail.isNotEmpty && detail.first.flag == FollowUpFlag.red;
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(12),
@@ -392,7 +425,10 @@ class _AssessmentTile extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.neutral8),
+            border: Border.all(
+              color: redFlag ? ReadinessStyle.red : AppColors.neutral8,
+              width: redFlag ? 1.5 : 1,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -407,6 +443,8 @@ class _AssessmentTile extends StatelessWidget {
                   Flexible(child: ReadinessChip(assessment: assessment)),
                 ],
               ),
+              // Detalle del seguimiento (más grave primero).
+              for (final alert in detail) FollowUpAlertLine(alert: alert),
               for (final alert in alerts)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -428,6 +466,78 @@ class _AssessmentTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Filtros [Todos] [Banderas rojas] [En precaución] [Óptimos], con el
+/// número de atletas en cada uno.
+class _AttentionFilter extends StatelessWidget {
+  final List<WellnessAssessment> assessments;
+  final AthleteAttention? selected;
+  final ValueChanged<AthleteAttention?> onChanged;
+
+  const _AttentionFilter({
+    required this.assessments,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    int count(AthleteAttention a) =>
+        assessments.where((x) => attentionFor(x) == a).length;
+    final options = <(AthleteAttention?, String, IconData)>[
+      (null, 'Todos (${assessments.length})', Icons.groups_rounded),
+      (
+        AthleteAttention.redFlag,
+        'Banderas rojas (${count(AthleteAttention.redFlag)})',
+        Icons.report_rounded
+      ),
+      (
+        AthleteAttention.caution,
+        'En precaución (${count(AthleteAttention.caution)})',
+        Icons.warning_amber_rounded
+      ),
+      (
+        AthleteAttention.optimal,
+        'Óptimos (${count(AthleteAttention.optimal)})',
+        Icons.check_circle_rounded
+      ),
+    ];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 0,
+      children: [
+        for (final (value, label, icon) in options)
+          ChoiceChip(
+            selected: selected == value,
+            onSelected: (_) => onChanged(value),
+            avatar: Icon(icon,
+                size: 18,
+                color: switch (value) {
+                  AthleteAttention.redFlag => ReadinessStyle.red,
+                  AthleteAttention.caution => AppColors.warning,
+                  AthleteAttention.optimal => ReadinessStyle.green,
+                  _ => AppColors.neutral3,
+                }),
+            showCheckmark: false,
+            label: Text(label),
+            labelStyle: TextStyle(
+              fontSize: 13,
+              color: AppColors.neutral1,
+              fontWeight:
+                  selected == value ? FontWeight.w700 : FontWeight.w400,
+            ),
+            selectedColor: AppColors.primary20,
+            backgroundColor: AppColors.surface,
+            side: BorderSide(
+                color: selected == value
+                    ? AppColors.primary
+                    : AppColors.neutral7),
+            materialTapTargetSize: MaterialTapTargetSize.padded,
+          ),
+      ],
     );
   }
 }
