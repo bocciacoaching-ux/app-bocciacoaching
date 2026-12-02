@@ -478,9 +478,11 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                       child: const Text('Saltar introducción'),
                     ),
                   ),
+                // Con texto grande el panel puede no entrar: se desplaza.
                 Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 64),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 64, vertical: 88),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 460),
                       child: Column(
@@ -536,7 +538,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _DotsIndicator(count: _slides.length, index: _index, onTap: _goTo),
+        _DotsIndicator(count: _slides.length, index: _index),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -547,7 +549,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                   foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary40),
+                  side: const BorderSide(color: AppColors.primary),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -742,7 +744,8 @@ class _SlideText extends StatelessWidget {
               fontSize: 12,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.2,
-              color: AppColors.primary,
+              // primary (#477D9E) da 4,47:1 sobre blanco; este tono ~8:1.
+              color: AppColors.headerGradientTop,
             ),
           ),
           const SizedBox(height: 10),
@@ -1014,45 +1017,43 @@ class _StepRow extends StatelessWidget {
   }
 }
 
+/// Indicador de progreso. Es solo visual (se avanza con los botones o
+/// deslizando): así no hay objetivos táctiles de menos de 44 px. El lector
+/// de pantalla lo lee como «Paso X de N»; el paso actual se distingue
+/// también por la forma (más ancho), no solo por el color.
 class _DotsIndicator extends StatelessWidget {
   final int count;
   final int index;
-  final ValueChanged<int> onTap;
-  const _DotsIndicator({
-    required this.count,
-    required this.index,
-    required this.onTap,
-  });
+  const _DotsIndicator({required this.count, required this.index});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(count, (i) {
-        final active = i == index;
-        return Semantics(
-          button: true,
-          selected: active,
-          label: 'Ir al paso ${i + 1} de $count',
-          child: GestureDetector(
-            onTap: () => onTap(i),
-            behavior: HitTestBehavior.opaque,
-            child: Padding(
-              // Área táctil amplia (≈ 44 px de alto) para dedos con poca precisión.
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 18),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                width: active ? 28 : 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: active ? AppColors.primary : AppColors.neutral7,
-                  borderRadius: BorderRadius.circular(8),
-                ),
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      label: 'Paso ${index + 1} de $count',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(count, (i) {
+            final active = i == index;
+            return AnimatedContainer(
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              width: active ? 28 : 8,
+              height: 8,
+              decoration: BoxDecoration(
+                // neutral6 (#A5ABB3) en vez de neutral7: visible sobre blanco.
+                color: active ? AppColors.primary : AppColors.neutral6,
+                borderRadius: BorderRadius.circular(8),
               ),
-            ),
-          ),
-        );
-      }),
+            );
+          }),
+        ),
+      ),
     );
   }
 }
