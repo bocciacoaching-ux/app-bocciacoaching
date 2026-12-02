@@ -411,7 +411,10 @@ class _DemoStore {
 
   Map<String, dynamic> _wNew(String athleteId, DateTime day,
       Map<String, int> scores,
-      {String? teamId, String? observations, DateTime? createdAt}) {
+      {String? teamId,
+      String? observations,
+      DateTime? createdAt,
+      Map<String, dynamic>? followUp}) {
     final created = (createdAt ?? DateTime.now()).toUtc();
     final w = <String, dynamic>{
       'dailyWellnessId': _newId('99999999'),
@@ -424,6 +427,9 @@ class _DemoStore {
       'observations': observations,
       'createdAt': created.toIso8601String(),
       'updatedAt': null,
+      // Ramificaciones del cuestionario (campo nuevo; el backend real aún
+      // no lo tiene).
+      if (followUp != null) 'followUp': followUp,
     };
     _wCompute(w);
     return w;
@@ -452,6 +458,13 @@ class _DemoStore {
       });
     }
     return scores;
+  }
+
+  /// `followUp` del cuerpo, si es un objeto con datos.
+  Map<String, dynamic>? _wFollowUp(Map<String, dynamic>? body) {
+    final f = body?['followUp'];
+    if (f is! Map || f.isEmpty) return null;
+    return Map<String, dynamic>.from(f);
   }
 
   String? _wObs(Map<String, dynamic>? body) {
@@ -509,13 +522,38 @@ class _DemoStore {
       athletes[3].id: {'fatigue': 2, 'sleep': 1, 'musclePain': 2, 'stress': 2, 'mood': 3},
       athletes[5].id: {'fatigue': 4, 'sleep': 5, 'musclePain': 1, 'stress': 4, 'mood': 4},
     };
+    // Ramificaciones de hoy: Camila con dolor de ruta roja y Lucía con
+    // estrés (y dolor leve bilateral, ruta verde).
+    final todayFollowUp = <String, Map<String, dynamic>>{
+      athletes[5].id: {
+        'painAreas': [
+          {'id': 'deltoides_der_f', 'name': 'Deltoides anterior derecho'},
+        ],
+        'painSide': 'unilateral',
+        'painIntensity': 6,
+        'painNature': ['sharp'],
+        'painBehavior': 'duringMovement',
+      },
+      athletes[3].id: {
+        'painAreas': [
+          {'id': 'gemelo_izq', 'name': 'Gemelo izquierdo'},
+          {'id': 'gemelo_der', 'name': 'Gemelo derecho'},
+        ],
+        'painSide': 'bilateral',
+        'painIntensity': 3,
+        'painNature': ['heaviness'],
+        'painBehavior': 'coldImproves',
+        'stressSources': ['sport', 'workStudy'],
+      },
+    };
     var k = 0;
     todayScores.forEach((id, s) {
       k++;
       wellness.add(_wNew(id, today, s,
           teamId: _wTeamOf(id, null),
           observations: id == athletes[3].id ? 'Dormí muy poco por viaje.' : null,
-          createdAt: _now.subtract(Duration(minutes: 25 + k * 17))));
+          createdAt: _now.subtract(Duration(minutes: 25 + k * 17)),
+          followUp: todayFollowUp[id]));
     });
   }
 
@@ -1009,7 +1047,9 @@ class _DemoStore {
           final scores = _wAnswers(body);
           if (scores is _Status) return scores;
           final w = _wNew(_me, today, scores as Map<String, int>,
-              teamId: _wTeamOf(_me, body?['teamId']), observations: _wObs(body));
+              teamId: _wTeamOf(_me, body?['teamId']),
+              observations: _wObs(body),
+              followUp: _wFollowUp(body));
           wellness.add(w);
           return _Status(201, {'success': true, 'message': 'Registro creado', 'data': w});
         },
@@ -1054,6 +1094,12 @@ class _DemoStore {
           if (w == null) return _wNotFound('No se encontró el registro.');
           final scores = _wAnswers(body);
           if (scores is _Status) return scores;
+          final followUp = _wFollowUp(body);
+          if (followUp == null) {
+            w.remove('followUp');
+          } else {
+            w['followUp'] = followUp;
+          }
           w
             ..addAll(scores as Map<String, int>)
             ..['observations'] = _wObs(body)
