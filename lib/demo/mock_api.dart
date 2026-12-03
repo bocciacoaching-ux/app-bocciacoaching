@@ -104,6 +104,47 @@ class MockApiClient extends http.BaseClient {
       _current = u.first;
       return _tokens(u.first);
     },
+    // Funcionalidades por plan: en la demo, plan completo con todo habilitado.
+    'GET /v1/features/me': (req, body, m) {
+      const plan = {
+        'subscriptionTypeId': 'demo-plan-pro',
+        'name': 'Pro (demo)',
+        'monthlyPrice': 0,
+        'annualPrice': 0,
+        'isDefault': false,
+      };
+      final isAthlete = _current?.role == 'Athlete';
+      const coach = [
+        'coach.teams', 'coach.athletes', 'coach.evaluations.strength',
+        'coach.evaluations.direction', 'coach.evaluations.saremas',
+        'coach.statistics', 'coach.body_map', 'coach.wellness.team',
+        'coach.planning.macrocycles', 'coach.planning.macrocycles.export',
+        'coach.planning.training',
+      ];
+      const athlete = [
+        'athlete.calendar', 'athlete.statistics',
+        'athlete.wellness.history', 'athlete.body_map',
+      ];
+      return {
+        'plan': plan,
+        'planEndDate': DateTime.now().add(const Duration(days: 365)).toUtc().toIso8601String(),
+        'planIsTrial': false,
+        'features': [
+          for (final k in isAthlete ? athlete : coach)
+            {
+              'key': k,
+              'role': isAthlete ? 'Athlete' : 'Coach',
+              'group': k.split('.')[1],
+              'name': k,
+              'description': '',
+              'isCore': false,
+              'enabled': true,
+              'availableIn': [plan],
+            },
+        ],
+      };
+    },
+    'POST /v1/tickets': (req, body, m) => {'ticketId': 'demo-ticket'},
     'POST /v1/auth/logout': (req, body, m) => {},
     'POST /v1/auth/logout-all': (req, body, m) => {},
     'POST /v1/auth/change-password': (req, body, m) {
