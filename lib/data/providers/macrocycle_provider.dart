@@ -365,6 +365,7 @@ class MacrocycleProvider extends ChangeNotifier {
             endDate: e.endDate,
             location: e.location,
             notes: e.notes,
+            level: e.level?.name,
           ),
           'No se pudo agregar el evento ${e.name}.',
         );
@@ -383,6 +384,7 @@ class MacrocycleProvider extends ChangeNotifier {
             endDate: e.endDate,
             location: e.location,
             notes: e.notes,
+            level: e.level?.name,
           ),
           'No se pudo actualizar el evento ${e.name}.',
         );
@@ -441,7 +443,8 @@ class MacrocycleProvider extends ChangeNotifier {
       _sameDay(a.startDate, b.startDate) &&
       _sameDay(a.endDate, b.endDate) &&
       (a.location ?? '') == (b.location ?? '') &&
-      (a.notes ?? '') == (b.notes ?? '');
+      (a.notes ?? '') == (b.notes ?? '') &&
+      a.level == b.level;
 
   // ══════════════════════════════════════════════════════════════════
   // VISTA PREVIA DEL MACROCICLO

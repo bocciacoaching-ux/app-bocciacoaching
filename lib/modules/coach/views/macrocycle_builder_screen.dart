@@ -710,6 +710,10 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                         ),
                       ),
                     ),
+                    if (event.level != null) ...[
+                      const SizedBox(width: 6),
+                      EventLevelTag(event.level),
+                    ],
                     if (event.location != null &&
                         event.location!.isNotEmpty) ...[
                       const SizedBox(width: 8),
@@ -767,6 +771,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     DateTime? eventStart = editing?.startDate;
     DateTime? eventEnd = editing?.endDate;
     EventType selectedType = editing?.type ?? EventType.competencia;
+    EventLevel? selectedLevel = editing?.level;
 
     showDialog(
       context: context,
@@ -803,6 +808,13 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                       setDialogState(() => selectedType = value);
                     }
                   },
+                ),
+                const SizedBox(height: 12),
+
+                // Alcance
+                EventLevelPicker(
+                  value: selectedLevel,
+                  onChanged: (v) => setDialogState(() => selectedLevel = v),
                 ),
                 const SizedBox(height: 12),
 
@@ -914,6 +926,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                       DateTime.now().microsecondsSinceEpoch.toString(),
                   name: nameCtrl.text.trim(),
                   type: selectedType,
+                  level: selectedLevel,
                   startDate: eventStart!,
                   endDate: eventEnd!,
                   location: locationCtrl.text.trim().isNotEmpty

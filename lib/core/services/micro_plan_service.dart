@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../data/models/micro_plan.dart';
+import '../../data/models/throw_time.dart';
 import '../constants/app_config.dart';
 import '../network/http_logger.dart';
 
@@ -104,6 +105,60 @@ class MicroPlanService {
       'No se pudo consultar el VPM del equipo.',
     );
   }
+
+  // ── Prueba de tiempo (10 bolas) y VPM ─────────────────────────────
+
+  Future<MicroPlanResult<AthleteThrowTime>> throwTime(String athleteId) => _call(
+        () => HttpLogger.get(Uri.parse('$_base/athletes/$athleteId/throw-time'), showErrorNotices: false),
+        (d) => AthleteThrowTime.fromJson(d as Map<String, dynamic>),
+        'No se pudo consultar la prueba de tiempo.',
+      );
+
+  Future<MicroPlanResult<AthleteThrowTime>> saveThrowTimeTest(
+    String athleteId,
+    List<ThrowTime> throws, {
+    String? notes,
+    bool applyToVpm = true,
+  }) =>
+      _call(
+        () => HttpLogger.post(
+          Uri.parse('$_base/athletes/$athleteId/throw-time/tests'),
+          headers: _json,
+          showErrorNotices: false,
+          body: jsonEncode({
+            'throws': throws.map((t) => t.toJson()).toList(),
+            'notes': notes,
+            'applyToVpm': applyToVpm,
+          }),
+        ),
+        (d) => AthleteThrowTime.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar la prueba.',
+      );
+
+  Future<MicroPlanResult<AthleteThrowTime>> saveSessionReference(
+    String athleteId, {
+    required int sessionMinutes,
+    required int physicalMinutes,
+    required int theoryMinutes,
+    required int psychologyMinutes,
+    bool applyToVpm = true,
+  }) =>
+      _call(
+        () => HttpLogger.put(
+          Uri.parse('$_base/athletes/$athleteId/throw-time/session'),
+          headers: _json,
+          showErrorNotices: false,
+          body: jsonEncode({
+            'sessionMinutes': sessionMinutes,
+            'physicalMinutes': physicalMinutes,
+            'theoryMinutes': theoryMinutes,
+            'psychologyMinutes': psychologyMinutes,
+            'applyToVpm': applyToVpm,
+          }),
+        ),
+        (d) => AthleteThrowTime.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar la sesión de referencia.',
+      );
 
   Future<MicroPlanResult<T>> _call<T>(
     Future<http.Response> Function() request,

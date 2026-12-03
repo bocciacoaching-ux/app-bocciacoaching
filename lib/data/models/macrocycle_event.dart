@@ -13,6 +13,12 @@ class MacrocycleEvent {
   final String? notes;
   final String? macrocycleId;
 
+  /// Alcance del evento: local, regional, nacional o internacional.
+  final EventLevel? level;
+
+  /// Evento del macrociclo general del equipo del que viene (null = propio del atleta).
+  final String? teamEventId;
+
   const MacrocycleEvent({
     required this.id,
     this.macrocycleEventId,
@@ -23,6 +29,8 @@ class MacrocycleEvent {
     this.location,
     this.notes,
     this.macrocycleId,
+    this.level,
+    this.teamEventId,
   });
 
   /// Duración del evento en días.
@@ -38,6 +46,8 @@ class MacrocycleEvent {
     String? location,
     String? notes,
     String? macrocycleId,
+    EventLevel? level,
+    bool clearLevel = false,
   }) {
     return MacrocycleEvent(
       id: id ?? this.id,
@@ -49,6 +59,8 @@ class MacrocycleEvent {
       location: location ?? this.location,
       notes: notes ?? this.notes,
       macrocycleId: macrocycleId ?? this.macrocycleId,
+      level: clearLevel ? null : (level ?? this.level),
+      teamEventId: teamEventId,
     );
   }
 
@@ -62,6 +74,7 @@ class MacrocycleEvent {
         'location': location,
         'notes': notes,
         'macrocycleId': macrocycleId,
+        'level': level?.name,
       };
 
   /// JSON para CreateMacrocycleEventDto (sin id, macrocycleEventId, macrocycleId).
@@ -72,6 +85,7 @@ class MacrocycleEvent {
         'endDate': endDate.toIso8601String(),
         'location': location,
         'notes': notes,
+        'level': level?.name,
       };
 
   factory MacrocycleEvent.fromJson(Map<String, dynamic> json) {
@@ -85,7 +99,34 @@ class MacrocycleEvent {
       location: json['location'] as String?,
       notes: json['notes'] as String?,
       macrocycleId: json['macrocycleId']?.toString(),
+      level: EventLevel.parse(json['level']?.toString()),
+      teamEventId: json['teamEventId']?.toString(),
     );
+  }
+}
+
+/// Alcance de un evento.
+enum EventLevel {
+  local('Local'),
+  regional('Regional'),
+  nacional('Nacional'),
+  internacional('Internacional');
+
+  final String label;
+  const EventLevel(this.label);
+
+  /// Nivel a partir del texto de la API (null si no tiene).
+  static EventLevel? parse(String? value) {
+    final key = (value ?? '')
+        .trim()
+        .toLowerCase()
+        .replaceAll('á', 'a')
+        .replaceAll('í', 'i')
+        .replaceAll('ó', 'o');
+    for (final l in EventLevel.values) {
+      if (l.name == key) return l;
+    }
+    return null;
   }
 }
 

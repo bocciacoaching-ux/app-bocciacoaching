@@ -68,6 +68,21 @@ abstract final class MacroStyle {
         EventType.otro => AppColors.neutral4,
       };
 
+  /// Color del alcance del evento.
+  static Color level(EventLevel level) => switch (level) {
+        EventLevel.local => const Color(0xFF16A34A),
+        EventLevel.regional => const Color(0xFF0EA5E9),
+        EventLevel.nacional => const Color(0xFFF59E0B),
+        EventLevel.internacional => const Color(0xFF9333EA),
+      };
+
+  static IconData levelIcon(EventLevel level) => switch (level) {
+        EventLevel.local => Icons.location_city_outlined,
+        EventLevel.regional => Icons.map_outlined,
+        EventLevel.nacional => Icons.flag_outlined,
+        EventLevel.internacional => Icons.public_rounded,
+      };
+
   static IconData eventIcon(EventType type) => switch (type) {
         EventType.competencia => Icons.emoji_events_outlined,
         EventType.concentracion => Icons.groups_outlined,
@@ -88,6 +103,23 @@ abstract final class MacroStyle {
     ('Teórica', AppColors.error),
     ('Psicológica', AppColors.accent5),
   ];
+
+  /// Componentes que se planifican en minutos: física general, teórica y
+  /// psicológica (índices de [distribution]). Los demás van en lanzamientos.
+  static const minuteComponents = {0, 4, 5};
+
+  static bool isMinuteComponent(int i) => minuteComponents.contains(i);
+
+  /// Volumen de un componente en una sesión de [sessionMinutes]: minutos para
+  /// física general, teórica y psicológica; lanzamientos para el resto, según
+  /// lo que tarda el atleta en cada bola. Null si faltan datos.
+  static String? componentVolume(int i, double share, {int? sessionMinutes, double? secondsPerBall}) {
+    if (sessionMinutes == null || sessionMinutes <= 0 || share <= 0) return null;
+    final minutes = share * sessionMinutes;
+    if (isMinuteComponent(i)) return '${minutes.round()} min';
+    if (secondsPerBall == null || secondsPerBall <= 0) return '${minutes.round()} min';
+    return '${(minutes * 60 / secondsPerBall).round()} lanz.';
+  }
 
   static List<double> distributionValues(TrainingDistribution d) => [
         d.fisicaGeneral,
@@ -590,4 +622,51 @@ void showMacroSnack(BuildContext context, String message, {bool error = false, b
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ));
+}
+
+
+/// Etiqueta del alcance del evento (local, regional, nacional, internacional).
+class EventLevelTag extends StatelessWidget {
+  final EventLevel? level;
+  const EventLevelTag(this.level, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = level;
+    if (l == null) return const SizedBox.shrink();
+    return MacroTag(label: l.label, color: MacroStyle.level(l), icon: MacroStyle.levelIcon(l));
+  }
+}
+
+/// Selector del alcance del evento.
+class EventLevelPicker extends StatelessWidget {
+  final EventLevel? value;
+  final ValueChanged<EventLevel?> onChanged;
+  const EventLevelPicker({super.key, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('Alcance', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+      const SizedBox(height: 6),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final l in EventLevel.values)
+          ChoiceChip(
+            avatar: Icon(MacroStyle.levelIcon(l), size: 16, color: value == l ? AppColors.white : MacroStyle.level(l)),
+            label: Text(l.label),
+            selected: value == l,
+            showCheckmark: false,
+            selectedColor: MacroStyle.level(l),
+            backgroundColor: MacroStyle.level(l).withValues(alpha: 0.08),
+            side: BorderSide(color: MacroStyle.level(l).withValues(alpha: 0.4)),
+            labelStyle: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: value == l ? AppColors.white : MacroStyle.level(l),
+            ),
+            onSelected: (sel) => onChanged(sel ? l : null),
+          ),
+      ]),
+    ]);
+  }
 }

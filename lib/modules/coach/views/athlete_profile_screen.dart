@@ -9,6 +9,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../shared/views/evaluations_screen.dart'
     show EvaluationAthlete, EvaluationPicker;
 import 'athletes_screen.dart' show Athlete;
+import 'throw_time_screen.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
 // ---------------------------------------------------------------------------
@@ -79,6 +80,26 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                     children: [
                       _sectionTitle('Información'),
                       _buildInfoCard(),
+                      const SizedBox(height: 12),
+                      // Prueba de tiempo de 10 bolas → tiempo por bola → VPM.
+                      _Card(
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const CircleAvatar(
+                            backgroundColor: AppColors.primary10,
+                            child: Icon(Icons.timer_outlined, color: AppColors.primary),
+                          ),
+                          title: const Text('Cálculo del VPM',
+                              style: TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: const Text(
+                              'Prueba de tiempo de 10 bolas y sesión de referencia'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => ThrowTimeScreen(
+                                athleteId: athlete.id, athleteName: athlete.name),
+                          )),
+                        ),
+                      ),
                       const SizedBox(height: 24),
                       _sectionTitle('Rendimiento',
                           trailing: _loadingStats

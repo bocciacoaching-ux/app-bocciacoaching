@@ -12,6 +12,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../data/models/section_setup.dart';
 import '../widgets/macrocycle_style.dart';
 import '../widgets/section_setup_widgets.dart';
+import 'throw_time_screen.dart';
 
 /// "Planificar semana": genera las sesiones de un microciclo con el formato
 /// de la Selección (VPM → % del día → componentes → ejercicios), teniendo en
@@ -622,6 +623,17 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             ),
             TextButton(onPressed: _editBaseVpm, child: const Text('VPM base')),
+            IconButton(
+              tooltip: 'Prueba de tiempo (10 bolas)',
+              icon: const Icon(Icons.timer_outlined, color: AppColors.primary),
+              onPressed: () async {
+                await Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => ThrowTimeScreen(athleteId: plan.athleteId, athleteName: plan.athleteName),
+                ));
+                // Recalcula con el nuevo VPM si no hay cambios sin guardar.
+                if (mounted && !_dirty) _load();
+              },
+            ),
           ]),
           const SizedBox(height: 4),
           const Text('Lanzamientos de una sesión al 100 %. Cada día trabaja un % de este valor.',

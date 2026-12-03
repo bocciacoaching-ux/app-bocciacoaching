@@ -14,6 +14,7 @@ import '../../../shared/widgets/profile_menu_button.dart';
 import '../widgets/macrocycle_export_actions.dart';
 import '../widgets/macrocycle_style.dart';
 import 'mesocycle_distribution_screen.dart';
+import 'team_macrocycle_screen.dart';
 
 /// Lista de macrociclos del equipo seleccionado, agrupados por atleta.
 /// Permite crear, ver, exportar a Excel y eliminar.
@@ -85,6 +86,13 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
         title: const Text('Macrociclos', style: AppTextStyles.titleLarge),
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: 'Macrociclo general del equipo',
+            icon: const Icon(Icons.calendar_view_month_rounded, color: AppColors.primary),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const TeamMacrocycleListScreen()),
+            ),
+          ),
           IconButton(
             tooltip: 'Distribución por mesociclo',
             icon: const Icon(Icons.tune_rounded, color: AppColors.primary),

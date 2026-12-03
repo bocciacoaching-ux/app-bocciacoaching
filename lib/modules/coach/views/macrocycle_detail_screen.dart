@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/services/mesocycle_distribution_service.dart';
+import '../../../core/services/micro_plan_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/responsive_utils.dart';
@@ -10,12 +11,14 @@ import '../../../data/models/macrocycle.dart';
 import '../../../data/models/macrocycle_event.dart';
 import '../../../data/models/mesocycle.dart';
 import '../../../data/models/microcycle.dart';
+import '../../../data/models/throw_time.dart';
 import '../../../data/providers/macrocycle_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_export_actions.dart';
 import '../widgets/macrocycle_style.dart';
 import 'mesocycle_distribution_screen.dart';
 import 'micro_planner_screen.dart';
+import 'throw_time_screen.dart';
 
 /// Detalle de un macrociclo: resumen con la línea de tiempo de etapas,
 /// eventos, mesociclos, semanas y distribución del entrenamiento.
@@ -56,8 +59,25 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refresh();
       _loadMesoDistributions();
+      _loadThrowTime();
     });
   }
+
+  /// Sesión de referencia y tiempo por bola del atleta (para pasar los % a minutos y lanzamientos).
+  AthleteThrowTime? _throwTime;
+
+  Future<void> _loadThrowTime() async {
+    if (_macrocycle.athleteId.isEmpty) return;
+    final r = await MicroPlanService.instance.throwTime(_macrocycle.athleteId);
+    if (mounted && r.data != null) setState(() => _throwTime = r.data);
+  }
+
+  String? _volume(int i, double share) => MacroStyle.componentVolume(
+        i,
+        share,
+        sessionMinutes: _throwTime?.sessionMinutes,
+        secondsPerBall: _throwTime?.secondsPerBall,
+      );
 
   Future<void> _loadMesoDistributions() async {
     final map = await MesocycleDistributionService.instance.customMap();
@@ -832,6 +852,17 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
               children: [
                 Row(children: [
                   MacroTag(label: event.type.label, color: color),
+                  if (event.level != null) ...[
+                    const SizedBox(width: 6),
+                    EventLevelTag(event.level),
+                  ],
+                  if (event.teamEventId != null) ...[
+                    const SizedBox(width: 6),
+                    const Tooltip(
+                      message: 'Viene del macrociclo general del equipo: se actualiza al generar desde allá.',
+                      child: Icon(Icons.account_tree_outlined, size: 16, color: AppColors.primary),
+                    ),
+                  ],
                   if ((event.location ?? '').isNotEmpty) ...[
                     const SizedBox(width: 8),
                     const Icon(Icons.location_on_outlined, size: 13, color: AppColors.neutral5),
@@ -876,6 +907,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     DateTime? start = event?.startDate;
     DateTime? end = event?.endDate;
     var type = event?.type ?? EventType.competencia;
+    EventLevel? level = event?.level;
     String? error;
     final isNew = event == null;
     final first = _macrocycle.startDate;
@@ -912,6 +944,8 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                     );
                   }).toList(),
                 ),
+                const SizedBox(height: 14),
+                EventLevelPicker(value: level, onChanged: (v) => setD(() => level = v)),
                 const SizedBox(height: 14),
                 TextField(
                   controller: nameCtrl,
@@ -980,9 +1014,11 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 final updated = MacrocycleEvent(
                   id: event?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
                   macrocycleEventId: event?.macrocycleEventId,
+                  teamEventId: event?.teamEventId,
                   macrocycleId: event?.macrocycleId,
                   name: nameCtrl.text.trim(),
                   type: type,
+                  level: level,
                   startDate: start!,
                   endDate: end!,
                   location: locationCtrl.text.trim().isEmpty ? null : locationCtrl.text.trim(),
@@ -1648,10 +1684,44 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       }
     }
 
+    final tt = _throwTime;
     return MacroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Cómo se leen los volúmenes: minutos o lanzamientos.
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  tt == null
+                      ? 'Física general, teórica y psicológica se miden en minutos; física especial, técnica y '
+                          'táctica en lanzamientos.'
+                      : tt.secondsPerBall == null
+                          ? 'Sesión de ${tt.sessionMinutes} min. Física general, teórica y psicológica en minutos. '
+                              'Haz la prueba de tiempo de 10 bolas para ver física especial, técnica y táctica en lanzamientos.'
+                          : 'Por sesión de ${tt.sessionMinutes} min · ${tt.secondsPerBall!.toStringAsFixed(1)} s por bola: '
+                              'física general, teórica y psicológica en minutos; física especial, técnica y táctica en lanzamientos.',
+                  style: const TextStyle(fontSize: 12, color: AppColors.primary, height: 1.35),
+                ),
+              ),
+              TextButton(
+                onPressed: () async {
+                  await Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => ThrowTimeScreen(
+                        athleteId: _macrocycle.athleteId, athleteName: _macrocycle.athleteName),
+                  ));
+                  _loadThrowTime();
+                },
+                child: const Text('VPM'),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 14),
           const Text('Promedio de la temporada',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
@@ -1680,6 +1750,12 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                         style: const TextStyle(fontSize: 12, color: AppColors.textPrimary)),
                     Text('${(averages[i] * 100).round()}%',
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    if (_volume(i, averages[i]) != null)
+                      Text(' · ${_volume(i, averages[i])}',
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: MacroStyle.distribution[i].$2)),
                   ]),
                 ),
             ],
@@ -1700,7 +1776,8 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   child: Tooltip(
                     message: [
                       for (var i = 0; i < 6; i++)
-                        '${MacroStyle.distribution[i].$1}: ${(MacroStyle.distributionValues(mi.trainingDistribution)[i] * 100).round()}%',
+                        '${MacroStyle.distribution[i].$1}: ${(MacroStyle.distributionValues(mi.trainingDistribution)[i] * 100).round()}%'
+                        '${_volume(i, MacroStyle.distributionValues(mi.trainingDistribution)[i]) == null ? '' : ' · ${_volume(i, MacroStyle.distributionValues(mi.trainingDistribution)[i])}'}',
                     ].join('\n'),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(5),
