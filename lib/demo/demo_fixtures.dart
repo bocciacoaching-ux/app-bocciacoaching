@@ -1988,6 +1988,16 @@ class _DemoStore {
             MicrocycleTypeDto.defaultTypes.map((t) => t.toJson()).toList(),
 
         // ── Macrociclos ───────────────────────────────────────────────
+        // Lista liviana nueva de Oscar: en la demo se devuelven los
+        // macrociclos completos con sus conteos.
+        'GET /Macrocycle/GetTeamOverview/([^/]+)': (req, body, m) => macrocycles
+            .where((x) => x['teamId'] == m.group(1))
+            .map((x) => {
+                  ...x,
+                  'weekCount': (x['microcycles'] as List?)?.length ?? 0,
+                  'mesocycleCount': (x['mesocycles'] as List?)?.length ?? 0,
+                })
+            .toList(),
         'GET /Macrocycle/GetByTeam/([^/]+)': (req, body, m) => macrocycles
             .where((x) => x['teamId'] == m.group(1))
             .map(_macroSummary)
