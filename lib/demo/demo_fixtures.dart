@@ -531,23 +531,31 @@ class _DemoStore {
       athletes[5].id: {'fatigue': 4, 'sleep': 5, 'musclePain': 1, 'stress': 4, 'mood': 4},
     };
     // Ramificaciones de hoy: Camila con dolor de ruta roja y Lucía con
-    // estrés (y dolor leve bilateral, ruta verde).
+    // estrés (y dolor leve en ambos gemelos, ruta verde).
     final todayFollowUp = <String, Map<String, dynamic>>{
       athletes[5].id: {
         'painAreas': [
-          {'id': 'deltoides_der_f', 'name': 'Deltoides anterior derecho'},
+          {
+            'id': 'deltoides_f',
+            'name': 'Deltoides anterior',
+            'side': 'right',
+            'muscleIds': ['deltoides_der_f'],
+          },
         ],
-        'painSide': 'unilateral',
         'painIntensity': 6,
+        'painNote': 'Me duele al lanzar por arriba',
         'painNature': ['sharp'],
         'painBehavior': 'duringMovement',
       },
       athletes[3].id: {
         'painAreas': [
-          {'id': 'gemelo_izq', 'name': 'Gemelo izquierdo'},
-          {'id': 'gemelo_der', 'name': 'Gemelo derecho'},
+          {
+            'id': 'gemelo',
+            'name': 'Gemelo',
+            'side': 'both',
+            'muscleIds': ['gemelo_izq', 'gemelo_der'],
+          },
         ],
-        'painSide': 'bilateral',
         'painIntensity': 3,
         'painNature': ['heaviness'],
         'painBehavior': 'coldImproves',
