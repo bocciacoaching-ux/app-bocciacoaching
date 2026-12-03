@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +9,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../shared/views/evaluations_screen.dart'
     show EvaluationAthlete, EvaluationPicker;
 import 'athletes_screen.dart' show Athlete;
+import '../../../shared/widgets/user_avatar.dart';
 
 // ---------------------------------------------------------------------------
 // Perfil de un atleta: encabezado con la marca, información, rendimiento
@@ -703,51 +702,17 @@ class _Avatar extends StatelessWidget {
   final String? image;
   const _Avatar({required this.name, this.image});
 
-  ImageProvider? get _provider {
-    final value = image;
-    if (value == null || value.isEmpty) return null;
-    if (value.startsWith('http://') || value.startsWith('https://')) {
-      return NetworkImage(value);
-    }
-    try {
-      return MemoryImage(
-          base64Decode(value.contains(',') ? value.split(',').last : value));
-    } catch (_) {
-      return null;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final initials = name
-        .split(' ')
-        .where((w) => w.isNotEmpty)
-        .map((w) => w[0].toUpperCase())
-        .take(2)
-        .join();
-    final provider = _provider;
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: AppColors.white.withValues(alpha: 0.25),
-      ),
-      child: CircleAvatar(
-        radius: 42,
-        backgroundColor: AppColors.secondary,
-        backgroundImage: provider,
-        onBackgroundImageError: provider == null ? null : (_, __) {},
-        child: provider == null
-            ? Text(
-                initials,
-                style: const TextStyle(
-                  color: AppColors.headerGradientTop,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                ),
-              )
-            : null,
-      ),
+    return UserAvatar(
+      image: image,
+      name: name,
+      radius: 42,
+      fontSize: 28,
+      backgroundColor: AppColors.secondary,
+      foregroundColor: AppColors.headerGradientTop,
+      borderWidth: 3,
+      borderColor: AppColors.white.withValues(alpha: 0.25),
     );
   }
 }

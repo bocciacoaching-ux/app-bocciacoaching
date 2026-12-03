@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_dialog.dart';
 import '../../../data/models/athlete.dart';
 import '../../../data/models/team_member.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
 class TestDirectionPanelScreen extends StatefulWidget {
   const TestDirectionPanelScreen({super.key});
@@ -322,18 +323,13 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                   final member = options.elementAt(index);
                   return ListTile(
                     dense: true,
-                    leading: CircleAvatar(
+                    leading: UserAvatar(
+                      image: member.image,
+                      name: member.fullName,
                       radius: 16,
+                      fontSize: 12,
                       backgroundColor: AppColors.infoBg,
-                      child: Text(
-                        member.fullName.isNotEmpty
-                            ? member.fullName[0].toUpperCase()
-                            : '?',
-                        style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary),
-                      ),
+                      foregroundColor: AppColors.primary,
                     ),
                     title: Text(member.fullName,
                         style: const TextStyle(fontSize: 14)),

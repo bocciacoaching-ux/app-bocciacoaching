@@ -6,6 +6,7 @@ import '../../../core/routes/app_routes.dart';
 import '../../../data/models/training_session.dart';
 import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
 /// Pantalla de detalle de una sesión de entrenamiento.
 ///
@@ -407,10 +408,12 @@ class _TrainingSessionDetailScreenState
               width: 120,
               height: 120,
               color: AppColors.neutral8,
-              child: Image.network(
-                url,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Center(
+              // Evidencia como URL o base64.
+              child: AppImage(
+                source: url,
+                width: 120,
+                height: 120,
+                fallback: const Center(
                   child: Icon(
                     Icons.broken_image_outlined,
                     color: AppColors.neutral5,

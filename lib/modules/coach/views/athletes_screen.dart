@@ -13,6 +13,7 @@ import '../../../core/services/notification_service.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
 // ---------------------------------------------------------------------------
 // Modelo UI de atleta (construido a partir de TeamMember de la API)
@@ -703,27 +704,13 @@ class _AthleteCard extends StatelessWidget {
   }
 
   Widget _buildAvatar() {
-    final initials = athlete.name
-        .split(' ')
-        .where((w) => w.isNotEmpty)
-        .map((w) => w[0])
-        .take(2)
-        .join();
-
-    if (athlete.image != null && athlete.image!.isNotEmpty) {
-      return CircleAvatar(
-        radius: 38,
-        backgroundImage: NetworkImage(athlete.image!),
-        backgroundColor: AppColors.primary10,
-      );
-    }
-    return CircleAvatar(
+    return UserAvatar(
+      image: athlete.image,
+      name: athlete.name,
       radius: 38,
+      fontSize: 20,
       backgroundColor: AppColors.primary10,
-      child: Text(
-        initials,
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primary),
-      ),
+      foregroundColor: AppColors.primary,
     );
   }
 
@@ -845,28 +832,13 @@ class _AthleteListRow extends StatelessWidget {
   }
 
   Widget _buildAvatar() {
-    final initials = athlete.name
-        .split(' ')
-        .where((w) => w.isNotEmpty)
-        .map((w) => w[0])
-        .take(2)
-        .join();
-
-    if (athlete.image != null && athlete.image!.isNotEmpty) {
-      return CircleAvatar(
-        radius: 24,
-        backgroundImage: NetworkImage(athlete.image!),
-        backgroundColor: AppColors.primary10,
-        child: null,
-      );
-    }
-    return CircleAvatar(
+    return UserAvatar(
+      image: athlete.image,
+      name: athlete.name,
       radius: 24,
+      fontSize: 14,
       backgroundColor: AppColors.primary10,
-      child: Text(
-        initials,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primary),
-      ),
+      foregroundColor: AppColors.primary,
     );
   }
 
@@ -911,15 +883,14 @@ class _MiniAvatarStack extends StatelessWidget {
                 border: Border.all(color: AppColors.white, width: 1.5),
                 color: AppColors.primary10,
               ),
-              child: ClipOval(
-                child: m.image != null && m.image!.isNotEmpty
-                    ? Image.network(m.image!, fit: BoxFit.cover)
-                    : Center(
-                        child: Text(
-                          m.fullName.split(' ').where((w) => w.isNotEmpty).map((w) => w[0]).take(1).join(),
-                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.primary),
-                        ),
-                      ),
+              child: UserAvatar(
+                image: m.image,
+                name: m.fullName,
+                radius: (size - 3) / 2,
+                fontSize: 10,
+                maxInitials: 1,
+                backgroundColor: AppColors.primary10,
+                foregroundColor: AppColors.primary,
               ),
             ),
           );

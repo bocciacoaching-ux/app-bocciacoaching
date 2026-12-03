@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -30,7 +29,11 @@ import 'privacy_security_screen.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
+/// "Mi perfil": la misma pantalla para entrenador y deportista, con el
+/// encabezado de marca, el plan, el rol activo y la configuración de la
+/// cuenta agrupada por secciones.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -42,7 +45,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Cambio de rol en curso (deshabilita las opciones).
   bool _switchingRole = false;
 
-  /// Flag para saber si estamos subiendo una nueva foto rápida.
+  /// Subiendo o quitando la foto de perfil.
   bool _uploadingPhoto = false;
 
   // ── Biometría ──
@@ -76,7 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _toggleBiometric(bool value) async {
     if (value) {
-      // Al activar, verificamos que el usuario puede autenticarse
+      // Al activar, verificamos que el usuario puede autenticarse.
       final authenticated = await _biometricService.authenticate(
         reason: 'Autentícate para activar el desbloqueo con $_biometricLabel',
       );
@@ -85,90 +88,74 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await _biometricService.setBiometricEnabled(value);
     if (mounted) {
       setState(() => _biometricEnabled = value);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            value
-                ? '$_biometricLabel activado correctamente'
-                : '$_biometricLabel desactivado',
-          ),
-        ),
-      );
+      _snack(value ? '$_biometricLabel activado correctamente' : '$_biometricLabel desactivado',
+          success: value);
     }
   }
 
-  /// Devuelve las iniciales del nombre completo (máx. 2 letras).
+  // ── Datos del rol ──────────────────────────────────────────────────
+
   static String _initials(UserSession s) {
-    final parts = s.fullName.trim().split(RegExp(r'\s+'));
-    if (parts.length >= 2) {
-      return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-    }
-    return parts.first
-        .substring(0, parts.first.length.clamp(0, 2))
-        .toUpperCase();
+    final parts = s.fullName.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length >= 2) return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+    return parts.first.substring(0, parts.first.length.clamp(0, 2)).toUpperCase();
   }
 
-  /// Etiqueta legible del rol.
-  static String _roleLabel(String rolId) {
-    switch (rolId) {
-      case AppConstants.roleCoachId:
-        return 'Entrenador';
-      case AppConstants.roleAthleteId:
-        return 'Deportista';
-      case AppConstants.roleAdminId:
-        return 'Administrador';
-      default:
-        return 'Usuario';
-    }
+  static String _roleLabel(String rolId) => switch (rolId) {
+        AppConstants.roleCoachId => 'Entrenador',
+        AppConstants.roleAthleteId => 'Deportista',
+        AppConstants.roleAdminId => 'Administrador',
+        _ => 'Usuario',
+      };
+
+  static String _roleDescription(String rolId) => switch (rolId) {
+        AppConstants.roleCoachId => 'Equipos, evaluaciones y planificación',
+        AppConstants.roleAthleteId => 'Tu calendario, bienestar y estadísticas',
+        _ => 'Rol asignado a tu cuenta',
+      };
+
+  static IconData _roleIcon(String rolId) => switch (rolId) {
+        AppConstants.roleCoachId => Icons.sports_outlined,
+        AppConstants.roleAthleteId => Icons.directions_run_rounded,
+        _ => Icons.person_outline,
+      };
+
+  static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  static String? _memberSince(String? createdAt) {
+    final d = createdAt == null ? null : DateTime.tryParse(createdAt);
+    if (d == null || d.year < 2000) return null;
+    return 'Desde ${_months[d.month - 1]} ${d.year}';
   }
 
-  static String _roleDescription(String rolId) {
-    switch (rolId) {
-      case AppConstants.roleCoachId:
-        return 'Equipos, evaluaciones y planificación';
-      case AppConstants.roleAthleteId:
-        return 'Tu calendario, bienestar y estadísticas';
-      default:
-        return 'Rol asignado a tu cuenta';
-    }
-  }
-
-  static IconData _roleIcon(String rolId) {
-    switch (rolId) {
-      case AppConstants.roleCoachId:
-        return Icons.sports_outlined;
-      case AppConstants.roleAthleteId:
-        return Icons.directions_run_rounded;
-      default:
-        return Icons.person_outline;
-    }
-  }
+  // ══════════════════════════════════════════════════════════════════
+  // BUILD
+  // ══════════════════════════════════════════════════════════════════
 
   @override
   Widget build(BuildContext context) {
-    final session = context.watch<SessionProvider>().session;
-    final initials = session != null ? _initials(session) : '?';
-    final fullName = session?.fullName ?? 'Usuario';
-    final email = session?.email ?? '';
     final sessionProvider = context.watch<SessionProvider>();
-    final activeRoleId = session?.rolId;
+    final session = sessionProvider.session;
+    final isAthlete = session?.isAthlete ?? false;
     final availableRoleIds = sessionProvider.availableRoleIds;
     final canSwitchRole = sessionProvider.canSwitchRole;
-    final country = session?.country ?? '';
-    final category = session?.category ?? '';
 
     return AppScaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text('Mi Perfil',
-            style: TextStyle(
-                color: AppColors.textPrimary, fontWeight: FontWeight.bold)),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textSecondary),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        scrolledUnderElevation: 1,
+        centerTitle: true,
+        title: const Text('Mi perfil',
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+        leading: Navigator.of(context).canPop()
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
+                onPressed: () => Navigator.of(context).pop(),
+              )
+            : null,
       ),
       body: SafeArea(
         top: false,
@@ -176,302 +163,129 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: ResponsiveUtils.constrainedContainer(
           maxWidth: AppContentWidth.compact,
           child: ListView(
-            padding: EdgeInsets.fromLTRB(
-                16, 16, 16, 16 + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.of(context).padding.bottom),
             children: [
-            // ── User info card ─────────────────────────────────────────
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color.fromRGBO(0, 0, 0, 0.03),
-                    blurRadius: 6,
-                    offset: Offset(0, 2),
-                  ),
+              _header(session),
+              const SizedBox(height: 24),
+
+              // ── Plan ──
+              const _SectionTitle(title: 'Mi plan', icon: Icons.workspace_premium_outlined),
+              _planCard(context),
+              const SizedBox(height: 24),
+
+              // ── Rol activo (solo si tiene varios) ──
+              if (canSwitchRole) ...[
+                const _SectionTitle(
+                  title: 'Rol activo',
+                  icon: Icons.swap_horiz_rounded,
+                  subtitle: 'Tu cuenta tiene varios roles. Elige con cuál usar la app.',
+                ),
+                for (final rolId in availableRoleIds) ...[
+                  _roleOption(rolId, isActive: rolId == session?.rolId, enabled: !_switchingRole),
+                  const SizedBox(height: 10),
                 ],
-              ),
-              child: Row(
-                children: [
-                  // Avatar con botón cámara
-                  _buildAvatarWithCamera(session, initials),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          fullName,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          email,
-                          style: const TextStyle(
-                              color: AppColors.neutral4, fontSize: 12),
-                        ),
-                        if (country.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            country,
-                            style: const TextStyle(
-                                color: AppColors.neutral5, fontSize: 12),
-                          ),
-                        ],
-                        if (category.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary10,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              'Categoría: $category',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 10),
-                        // Botón "Editar perfil"
-                        SizedBox(
-                          height: 32,
-                          child: OutlinedButton.icon(
-                            onPressed: () async {
-                              final updated =
-                                  await Navigator.of(context).push<bool>(
-                                MaterialPageRoute(
-                                  builder: (_) => const EditProfileScreen(),
-                                ),
-                              );
-                              if (updated == true && mounted) {
-                                setState(() {});
-                              }
-                            },
-                            icon: const Icon(Icons.edit_outlined, size: 14),
-                            label: const Text('Editar perfil'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.primary,
-                              side: const BorderSide(
-                                  color: AppColors.primary, width: 1.2),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              textStyle: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                const SizedBox(height: 14),
+              ],
+
+              // ── Cuenta ──
+              const _SectionTitle(title: 'Cuenta', icon: Icons.manage_accounts_outlined),
+              _Group(children: [
+                _Tile(
+                  icon: Icons.edit_outlined,
+                  title: 'Editar información personal',
+                  subtitle: 'Nombre, documento, contacto${isAthlete ? ' y categoría' : ''}',
+                  onTap: _openEditProfile,
+                ),
+                _Tile(
+                  icon: Icons.photo_camera_outlined,
+                  title: 'Foto de perfil',
+                  subtitle: (session?.image ?? '').isEmpty ? 'Agrega una foto' : 'Cambiar o quitar la foto',
+                  onTap: _uploadingPhoto ? null : _onQuickPhotoTap,
+                  trailing: _uploadingPhoto
+                      ? const SizedBox(
+                          width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
+                      : null,
+                ),
+                _Tile(
+                  icon: Icons.lock_outline_rounded,
+                  title: 'Cambiar contraseña',
+                  onTap: () => _push(const ChangePasswordScreen()),
+                ),
+                if (!isAthlete)
+                  _Tile(
+                    icon: Icons.draw_outlined,
+                    title: 'Firma para informes',
+                    subtitle: 'Se agrega a los PDF de estadísticas',
+                    onTap: () {
+                      final userId = session?.userId;
+                      if (userId != null) showSignatureEditor(context, userId: userId);
+                    },
+                  ),
+              ]),
+              const SizedBox(height: 24),
+
+              // ── Preferencias y seguridad ──
+              const _SectionTitle(title: 'Preferencias y seguridad', icon: Icons.tune_rounded),
+              _Group(children: [
+                if (_biometricAvailable)
+                  _Tile(
+                    icon: Icons.fingerprint_rounded,
+                    title: 'Desbloqueo con $_biometricLabel',
+                    subtitle: _biometricEnabled ? 'Activado' : 'Desactivado',
+                    onTap: () => _toggleBiometric(!_biometricEnabled),
+                    trailing: Switch(
+                      value: _biometricEnabled,
+                      onChanged: _toggleBiometric,
+                      activeThumbColor: AppColors.white,
+                      activeTrackColor: AppColors.primary,
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            // ── Plan activo ────────────────────────────────────────────
-            const Text('Plan activo',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            const SizedBox(height: 12),
-            // Plan real (GET /v1/features/me): se actualiza al abrir el
-            // perfil, al volver a la app y al tocar la tarjeta.
-            _planCard(context),
-            const SizedBox(height: 24),
-
-            // ── Rol activo: roles asignados en el backend (token) ─────
-            const Text('Rol activo',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            const SizedBox(height: 4),
-            Text(
-              canSwitchRole
-                  ? 'Tu cuenta tiene varios roles. Elige con cuál quieres usar la app.'
-                  : 'Tu cuenta tiene un solo rol asignado.',
-              style: const TextStyle(
-                  fontSize: 12, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 12),
-            ...availableRoleIds.map((rolId) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _roleOption(
-                    rolId,
-                    isActive: rolId == activeRoleId,
-                    enabled: canSwitchRole && !_switchingRole,
-                  ),
-                )),
-            const SizedBox(height: 24),
-            // Settings section
-            const Text('Configuración',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            const SizedBox(height: 12),
-
-            // ── Desbloqueo biométrico ──
-            if (_biometricAvailable) _biometricToggle(),
-            if (_biometricAvailable) const SizedBox(height: 12),
-
-            _settingItem(
-              title: 'Foto de perfil',
-              icon: Icons.photo_camera_outlined,
-              onTap: () {
-                if (!_uploadingPhoto) _onQuickPhotoTap();
-              },
-            ),
-            const SizedBox(height: 12),
-            _settingItem(
-              title: 'Cambiar contraseña',
-              icon: Icons.lock_outline,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const ChangePasswordScreen(),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            if (!(context.watch<SessionProvider>().session?.isAthlete ?? true)) ...[
-              _settingItem(
-                title: 'Firma para informes',
-                icon: Icons.draw_outlined,
-                onTap: () {
-                  final userId = context.read<SessionProvider>().session?.userId;
-                  if (userId != null) showSignatureEditor(context, userId: userId);
-                },
-              ),
-              const SizedBox(height: 12),
-            ],
-            _settingItem(
-              title: 'Notificaciones',
-              icon: Icons.notifications_outlined,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const NotificationSettingsScreen(),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            _settingItem(
-              title: 'Privacidad y seguridad',
-              icon: Icons.privacy_tip_outlined,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const PrivacySecurityScreen(),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            _settingItem(
-              title: 'Ayuda y soporte',
-              icon: Icons.help_outline,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const HelpSupportScreen(),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
-            _settingItem(
-              title: 'Cerrar sesión',
-              icon: Icons.logout,
-              iconColor: AppColors.error,
-              onTap: () {
-                _showLogoutDialog(context);
-              },
-            ),
-            const SizedBox(height: 24),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-  /// Tarjeta del plan actual. Al tocarla muestra qué incluye (y qué está
-  /// bloqueado, con invitación a cambiar de plan).
-  Widget _planCard(BuildContext context) {
-    final features = context.watch<FeatureProvider>();
-    final plan = features.plan;
-    final isAthlete =
-        context.watch<SessionProvider>().session?.isAthlete ?? false;
-    final roleFeatures = features
-        .featuresForRole(isAthlete ? 'Athlete' : 'Coach')
-        .where((f) => !f.isCore)
-        .toList();
-    final enabled = roleFeatures.where((f) => f.enabled).length;
-
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () {
-          features.load(maxAge: const Duration(seconds: 10));
-          showPlanFeaturesSheet(context);
-        },
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.neutral8),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(8),
+                _Tile(
+                  icon: Icons.notifications_outlined,
+                  title: 'Notificaciones',
+                  onTap: () => _push(const NotificationSettingsScreen()),
                 ),
-                child: const Center(
-                  child: Icon(Icons.card_membership,
-                      color: AppColors.primary, size: 24),
+                _Tile(
+                  icon: Icons.privacy_tip_outlined,
+                  title: 'Privacidad y seguridad',
+                  onTap: () => _push(const PrivacySecurityScreen()),
+                ),
+              ]),
+              const SizedBox(height: 24),
+
+              // ── Soporte ──
+              const _SectionTitle(title: 'Soporte', icon: Icons.support_agent_rounded),
+              _Group(children: [
+                _Tile(
+                  icon: Icons.help_outline_rounded,
+                  title: 'Ayuda y soporte',
+                  subtitle: 'Preguntas frecuentes y tickets de soporte',
+                  onTap: () => _push(const HelpSupportScreen()),
+                ),
+              ]),
+              const SizedBox(height: 28),
+
+              // ── Cerrar sesión ──
+              SizedBox(
+                height: 50,
+                child: OutlinedButton.icon(
+                  onPressed: () => _showLogoutDialog(context),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.error,
+                    backgroundColor: AppColors.surface,
+                    side: BorderSide(color: AppColors.error.withValues(alpha: 0.4)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                  icon: const Icon(Icons.logout_rounded, size: 20),
+                  label: const Text('Cerrar sesión'),
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      plan?.name ?? (features.loaded ? 'Sin plan' : 'Cargando…'),
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 14),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      features.loaded
-                          ? [
-                              features.planValidityLabel,
-                              if (roleFeatures.isNotEmpty)
-                                '$enabled de ${roleFeatures.length} funcionalidades',
-                            ].join(' · ')
-                          : 'Consultando tu plan…',
-                      style: const TextStyle(
-                          color: AppColors.neutral4, fontSize: 12),
-                    ),
-                  ],
-                ),
+              const SizedBox(height: 16),
+              const Center(
+                child: Text('Boccia Coaching · v${AppConstants.appVersion}',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.neutral5)),
               ),
-              const Icon(Icons.arrow_forward_ios,
-                  size: 16, color: AppColors.neutral5),
             ],
           ),
         ),
@@ -479,69 +293,243 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _roleOption(String rolId,
-      {required bool isActive, required bool enabled}) {
-    final label = _roleLabel(rolId);
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: isActive || !enabled ? null : () => _switchRole(rolId),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isActive ? AppColors.primary : AppColors.neutral8,
-              width: isActive ? 2 : 1,
-            ),
+  // ── Encabezado de marca ────────────────────────────────────────────
+
+  Widget _header(UserSession? session) {
+    final fullName = (session?.fullName ?? '').trim();
+    final email = session?.email ?? '';
+    final country = session?.country ?? '';
+    final category = session?.category ?? '';
+    final since = _memberSince(session?.createdAt);
+    final rolId = session?.rolId ?? '';
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
-          child: Row(
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              _buildAvatarWithCamera(session, session != null ? _initials(session) : '?'),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      fullName.isEmpty ? 'Usuario' : fullName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: AppColors.white, fontSize: 20, fontWeight: FontWeight.bold, height: 1.2),
+                    ),
+                    if (email.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AppColors.accent1, fontSize: 13)),
+                    ],
+                    const SizedBox(height: 10),
+                    _HeaderChip(icon: _roleIcon(rolId), label: _roleLabel(rolId), highlight: true),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (country.isNotEmpty || category.isNotEmpty || since != null) ...[
+            const SizedBox(height: 14),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (country.isNotEmpty) _HeaderChip(icon: Icons.public_rounded, label: country),
+                  if (category.isNotEmpty) _HeaderChip(icon: Icons.emoji_events_outlined, label: 'Categoría $category'),
+                  if (since != null) _HeaderChip(icon: Icons.calendar_today_outlined, label: since),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _openEditProfile,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.white,
+                    foregroundColor: AppColors.headerGradientTop,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: const Text('Editar perfil'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              IconButton.filled(
+                tooltip: 'Cambiar foto',
+                onPressed: _uploadingPhoto ? null : _onQuickPhotoTap,
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.white.withValues(alpha: 0.16),
+                  foregroundColor: AppColors.white,
+                  padding: const EdgeInsets.all(12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: const Icon(Icons.photo_camera_outlined),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openEditProfile() async {
+    final updated = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+    );
+    if (updated == true && mounted) setState(() {});
+  }
+
+  void _push(Widget screen) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+
+  // ── Plan ──────────────────────────────────────────────────────────
+
+  /// Tarjeta del plan actual. Al tocarla muestra qué incluye (y qué está
+  /// bloqueado, con invitación a cambiar de plan).
+  Widget _planCard(BuildContext context) {
+    final features = context.watch<FeatureProvider>();
+    final plan = features.plan;
+    final isAthlete = context.watch<SessionProvider>().session?.isAthlete ?? false;
+    final roleFeatures =
+        features.featuresForRole(isAthlete ? 'Athlete' : 'Coach').where((f) => !f.isCore).toList();
+    final enabled = roleFeatures.where((f) => f.enabled).length;
+    final ratio = roleFeatures.isEmpty ? 0.0 : enabled / roleFeatures.length;
+
+    return _Card(
+      onTap: () {
+        features.load(maxAge: const Duration(seconds: 10));
+        showPlanFeaturesSheet(context);
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  color: isActive ? AppColors.primary10 : AppColors.neutral9,
-                  borderRadius: BorderRadius.circular(10),
+                  gradient: const LinearGradient(
+                    colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(_roleIcon(rolId),
-                    color: isActive ? AppColors.primary : AppColors.neutral4),
+                child: const Icon(Icons.workspace_premium_rounded, color: AppColors.white, size: 24),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 14)),
+                    Text(
+                      plan?.name ?? (features.loaded ? 'Sin plan' : 'Cargando…'),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    ),
                     const SizedBox(height: 2),
-                    Text(_roleDescription(rolId),
-                        style: const TextStyle(
-                            fontSize: 12, color: AppColors.textSecondary)),
+                    Text(
+                      features.loaded ? features.planValidityLabel : 'Consultando tu plan…',
+                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+                    ),
                   ],
                 ),
               ),
-              if (isActive)
-                const Icon(Icons.check_circle,
-                    color: AppColors.primary, size: 24)
-              else if (_switchingRole)
-                const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              else if (enabled)
-                const Text('Cambiar',
-                    style: TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13)),
+              const Text('Ver detalle',
+                  style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 12.5)),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
             ],
           ),
-        ),
+          if (features.loaded && roleFeatures.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Row(children: [
+              const Text('Funcionalidades incluidas',
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              const Spacer(),
+              Text('$enabled de ${roleFeatures.length}',
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            ]),
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: ratio,
+                minHeight: 6,
+                backgroundColor: AppColors.neutral8,
+                valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ── Rol ───────────────────────────────────────────────────────────
+
+  Widget _roleOption(String rolId, {required bool isActive, required bool enabled}) {
+    final label = _roleLabel(rolId);
+    return _Card(
+      onTap: isActive || !enabled ? null : () => _switchRole(rolId),
+      borderColor: isActive ? AppColors.primary : null,
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: isActive ? AppColors.primary : AppColors.neutral9,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(_roleIcon(rolId), color: isActive ? AppColors.white : AppColors.neutral4),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                const SizedBox(height: 2),
+                Text(_roleDescription(rolId),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              ],
+            ),
+          ),
+          if (isActive)
+            const _Pill(label: 'Activo', color: AppColors.primary)
+          else if (_switchingRole)
+            const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          else if (enabled)
+            const Text('Cambiar',
+                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 13)),
+        ],
       ),
     );
   }
@@ -573,8 +561,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!mounted) return;
     setState(() => _switchingRole = false);
     if (!changed) {
-      AppMessenger.show('No se pudo cambiar de rol. Inténtalo de nuevo.',
-          isError: true);
+      AppMessenger.show('No se pudo cambiar de rol. Inténtalo de nuevo.', isError: true);
       return;
     }
     teams.clear();
@@ -588,11 +575,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   // ── Avatar con botón cámara (cambio rápido de foto) ──────────────
+
   Widget _buildAvatarWithCamera(UserSession? session, String initials) {
     final imageProvider = _avatarImageProvider(session);
     return SizedBox(
-      width: 72,
-      height: 72,
+      width: 84,
+      height: 84,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -600,20 +588,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onTap: _uploadingPhoto ? null : _onQuickPhotoTap,
             child: Tooltip(
               message: 'Cambiar foto de perfil',
-              child: CircleAvatar(
-                radius: 32,
-                backgroundColor: AppColors.secondary,
-                backgroundImage: imageProvider,
-                child: imageProvider == null
-                    ? Text(
-                        initials,
-                        style: const TextStyle(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 20,
-                        ),
-                      )
-                    : null,
+              child: Container(
+                width: 84,
+                height: 84,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.white.withValues(alpha: 0.9),
+                ),
+                child: CircleAvatar(
+                  backgroundColor: AppColors.secondary,
+                  backgroundImage: imageProvider,
+                  onBackgroundImageError: imageProvider == null ? null : (_, __) {},
+                  child: imageProvider == null
+                      ? Text(initials,
+                          style: const TextStyle(
+                              color: AppColors.headerGradientTop, fontWeight: FontWeight.bold, fontSize: 26))
+                      : null,
+                ),
               ),
             ),
           ),
@@ -621,29 +613,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
             bottom: -2,
             right: -2,
             child: Material(
-              color: AppColors.primary,
-              shape: const CircleBorder(
-                side: BorderSide(color: AppColors.white, width: 2),
-              ),
+              color: AppColors.secondary,
+              shape: const CircleBorder(side: BorderSide(color: AppColors.white, width: 2)),
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: _uploadingPhoto ? null : _onQuickPhotoTap,
                 child: SizedBox(
-                  width: 28,
-                  height: 28,
+                  width: 30,
+                  height: 30,
                   child: _uploadingPhoto
                       ? const Padding(
-                          padding: EdgeInsets.all(6),
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.white,
-                          ),
+                          padding: EdgeInsets.all(7),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.headerGradientTop),
                         )
-                      : const Icon(
-                          Icons.photo_camera_rounded,
-                          size: 16,
-                          color: AppColors.white,
-                        ),
+                      : const Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.headerGradientTop),
                 ),
               ),
             ),
@@ -653,19 +636,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  ImageProvider? _avatarImageProvider(UserSession? session) {
-    final value = session?.image;
-    if (value == null || value.isEmpty) return null;
-    if (value.startsWith('http://') || value.startsWith('https://')) {
-      return NetworkImage(value);
-    }
-    final base64Str = value.contains(',') ? value.split(',').last : value;
-    try {
-      return MemoryImage(base64Decode(base64Str));
-    } catch (_) {
-      return null;
-    }
-  }
+  ImageProvider? _avatarImageProvider(UserSession? session) => AppImages.provider(session?.image);
 
   /// Cambiar, subir o quitar la foto de perfil (cámara / galería / quitar).
   /// Funciona igual en móvil y en web: se leen los bytes del [XFile].
@@ -675,31 +646,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (session == null) return;
 
     final hasPhoto = (session.image ?? '').isNotEmpty;
-    final choice =
-        await ProfileImagePicker.pickOrRemove(context, canRemove: hasPhoto);
+    final choice = await ProfileImagePicker.pickOrRemove(context, canRemove: hasPhoto);
     if (choice == null || !mounted) return;
 
     if (choice.remove) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Quitar foto de perfil'),
-          content: const Text(
-              'Se mostrarán tus iniciales en lugar de la foto. ¿Deseas continuar?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancelar'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              style: TextButton.styleFrom(foregroundColor: AppColors.error),
-              child: const Text('Quitar'),
-            ),
-          ],
-        ),
+      final confirmed = await AppDialog.destructive(
+        context,
+        title: 'Quitar foto de perfil',
+        message: 'Se mostrarán tus iniciales en lugar de la foto. ¿Deseas continuar?',
+        confirmLabel: 'Quitar',
+        icon: Icons.no_photography_outlined,
       );
-      if (confirmed != true || !mounted) return;
+      if (!confirmed || !mounted) return;
       setState(() => _uploadingPhoto = true);
       final result = await ProfilePhotoService.instance.remove();
       if (!mounted) return;
@@ -707,7 +665,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (result.success) {
         await sessionProvider.patchSession(image: '');
       }
-      _photoSnack(result.success ? 'Foto de perfil eliminada' : result.message);
+      _snack(result.success ? 'Foto de perfil eliminada' : result.message,
+          success: result.success, error: !result.success);
       return;
     }
 
@@ -715,7 +674,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final size = await ProfileImagePicker.sizeInBytes(file);
     if (!mounted) return;
     if (size > ProfilePhotoService.maxBytes) {
-      _photoSnack('La imagen es demasiado grande (máx. 2 MB).', error: true);
+      _snack('La imagen es demasiado grande (máx. 2 MB).', error: true);
       return;
     }
 
@@ -726,142 +685,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _uploadingPhoto = false);
-      _photoSnack('No se pudo procesar la imagen seleccionada.', error: true);
+      _snack('No se pudo procesar la imagen seleccionada.', error: true);
       return;
     }
 
-    final result =
-        await ProfilePhotoService.instance.upload(bytes, mimeType: file.mimeType);
+    final result = await ProfilePhotoService.instance.upload(bytes, mimeType: file.mimeType);
     if (!mounted) return;
     setState(() => _uploadingPhoto = false);
 
     if (result.success) {
       await sessionProvider.patchSession(image: result.image);
       if (!mounted) return;
-      _photoSnack('Foto de perfil actualizada');
+      _snack('Foto de perfil actualizada', success: true);
     } else {
-      _photoSnack(result.message ?? 'No se pudo actualizar la foto de perfil.',
-          error: true);
+      _snack(result.message ?? 'No se pudo actualizar la foto de perfil.', error: true);
     }
   }
 
-  void _photoSnack(String? message, {bool error = false}) {
+  void _snack(String? message, {bool error = false, bool success = false}) {
     if (message == null || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
         content: Text(message),
-        backgroundColor: error ? AppColors.error : AppColors.success,
-      ),
-    );
-  }
-
-  Widget _biometricToggle() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.03),
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withAlpha((0.12 * 255).round()),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Center(
-              child:
-                  Icon(Icons.fingerprint, color: AppColors.primary, size: 24),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Desbloqueo con $_biometricLabel',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 14),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  _biometricEnabled ? 'Activado' : 'Desactivado',
-                  style: TextStyle(
-                    color: _biometricEnabled
-                        ? AppColors.primary
-                        : AppColors.neutral5,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Switch(
-            value: _biometricEnabled,
-            onChanged: _toggleBiometric,
-            activeThumbColor: AppColors.primary,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _settingItem({
-    required String title,
-    required IconData icon,
-    Color iconColor = AppColors.primary,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.03),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: iconColor.withAlpha((0.12 * 255).round()),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Center(
-                child: Icon(icon, color: iconColor, size: 24),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(title,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 14)),
-            ),
-            const Icon(Icons.arrow_forward_ios,
-                size: 16, color: AppColors.neutral5),
-          ],
-        ),
-      ),
-    );
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: error
+            ? AppColors.error
+            : success
+                ? AppColors.success
+                : AppColors.neutral1,
+      ));
   }
 
   void _showLogoutDialog(BuildContext context) async {
@@ -878,7 +732,197 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await AuthService.instance.logout(navigate: false);
     teamProvider.clear();
     if (!context.mounted) return;
-    Navigator.of(context)
-        .pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+    Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
   }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// COMPONENTES DE LA PANTALLA (estilo de marca)
+// ════════════════════════════════════════════════════════════════════
+
+class _HeaderChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool highlight;
+  const _HeaderChip({required this.icon, required this.label, this.highlight = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = highlight ? AppColors.headerGradientTop : AppColors.white;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: highlight ? AppColors.secondary : AppColors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 14, color: fg),
+        const SizedBox(width: 6),
+        Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
+      ]),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final String? subtitle;
+  const _SectionTitle({required this.title, required this.icon, this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 2, bottom: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(9)),
+            child: Icon(icon, size: 17, color: AppColors.primary),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                if (subtitle != null)
+                  Text(subtitle!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tarjeta blanca con borde suave (opcionalmente tocable).
+class _Card extends StatelessWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  final Color? borderColor;
+  const _Card({required this.child, this.onTap, this.borderColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor ?? AppColors.neutral8, width: borderColor == null ? 1 : 1.5),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Grupo de opciones en una sola tarjeta, separadas por líneas.
+class _Group extends StatelessWidget {
+  final List<Widget> children;
+  const _Group({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(height: 1, indent: 64, color: AppColors.neutral8),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  final Color color;
+
+  const _Tile({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.onTap,
+    this.trailing,
+    this.color = AppColors.primary,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary)),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(subtitle!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              trailing ?? const Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  final String label;
+  final Color color;
+  const _Pill({required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+        child: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: color)),
+      );
 }

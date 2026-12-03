@@ -328,6 +328,10 @@ class HttpLogger {
       };
     }
     if (value is List) return value.map(_redact).toList();
+    // Imágenes en base64 y textos enormes: se acortan para no inundar la consola.
+    if (value is String && value.length > 300) {
+      return '${value.substring(0, 60)}… (${value.length} caracteres)';
+    }
     return value;
   }
 

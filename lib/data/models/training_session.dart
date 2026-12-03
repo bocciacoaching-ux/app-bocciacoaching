@@ -566,13 +566,19 @@ class AthleteSessionSummary {
     this.createdAt,
   });
 
+  /// Estado normalizado: la API lo envía en minúsculas ("programada",
+  /// "en_proceso", "terminada", "finalizada", "cancelada").
+  String get statusKey {
+    final s = (status ?? '').trim().toLowerCase().replaceAll(' ', '_');
+    return s == 'enproceso' ? 'en_proceso' : s;
+  }
+
   /// True si la sesión aún no se ha completado.
   bool get isPending =>
-      status == null || status == 'Programada' || status == 'EnProceso';
+      statusKey.isEmpty || statusKey == 'programada' || statusKey == 'pendiente' || statusKey == 'en_proceso';
 
   /// True si la sesión ya terminó o fue finalizada.
-  bool get isCompleted =>
-      status == 'Terminada' || status == 'Finalizada';
+  bool get isCompleted => statusKey == 'terminada' || statusKey == 'finalizada';
 
   Map<String, dynamic> toJson() => {
         'trainingSessionId': trainingSessionId,

@@ -13,6 +13,7 @@ import '../../../data/models/user_session.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/profile_image_picker.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
 /// Pantalla para editar la información personal del usuario
 /// (incluida la foto de perfil).
@@ -329,7 +330,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.secondary,
-                border: Border.all(color: AppColors.white, width: 3),
+                border: Border.all(color: AppColors.white.withValues(alpha: 0.9), width: 3),
                 boxShadow: [
                   BoxShadow(
                     color: const Color.fromRGBO(0, 0, 0, 0.08),
@@ -338,7 +339,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                 ],
                 image: bgImage != null
-                    ? DecorationImage(image: bgImage, fit: BoxFit.cover)
+                    ? DecorationImage(image: bgImage, fit: BoxFit.cover, onError: (_, __) {})
                     : null,
               ),
               alignment: Alignment.center,
@@ -406,18 +407,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-  static ImageProvider _imageProviderFromString(String value) {
-    if (value.startsWith('http://') || value.startsWith('https://')) {
-      return NetworkImage(value);
-    }
-    // Soporta tanto base64 puro como con prefijo data:image/...;base64,
-    final base64Str = value.contains(',') ? value.split(',').last : value;
-    try {
-      return MemoryImage(base64Decode(base64Str));
-    } catch (_) {
-      return const AssetImage('assets/images/isologo-vertical.png');
-    }
-  }
+  /// URL, base64 o data URL (ver [AppImages]).
+  static ImageProvider? _imageProviderFromString(String value) => AppImages.provider(value);
 
   static String _initials(UserSession s) {
     final parts = s.fullName.trim().split(RegExp(r'\s+'));
@@ -429,272 +420,317 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         .toUpperCase();
   }
 
+  /// Tarjeta de sección del formulario.
+  Widget _section({required String title, required IconData icon, required List<Widget> children}) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(9)),
+              child: Icon(icon, size: 17, color: AppColors.primary),
+            ),
+            const SizedBox(width: 10),
+            Text(title,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+          ]),
+          const SizedBox(height: 16),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _header(UserSession? session) {
+    final name = '${_firstNameCtrl.text} ${_lastNameCtrl.text}'.trim();
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          _buildAvatar(session),
+          const SizedBox(height: 12),
+          Text(
+            name.isEmpty ? 'Tu perfil' : name,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.white, fontSize: 19, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: _loading ? null : _onPickImage,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.white,
+              backgroundColor: AppColors.white.withValues(alpha: 0.14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+            icon: const Icon(Icons.image_outlined, size: 18),
+            label: Text(_pickedImage == null ? 'Cambiar foto de perfil' : 'Elegir otra imagen'),
+          ),
+          if (_pickedImage != null) ...[
+            const SizedBox(height: 6),
+            const Text('La nueva foto se guarda al tocar "Guardar cambios".',
+                style: TextStyle(color: AppColors.accent1, fontSize: 12)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _saveBar() {
+    return Container(
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
+      ),
+      child: ResponsiveUtils.constrainedContainer(
+        maxWidth: AppContentWidth.compact,
+        child: Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 48,
+                child: OutlinedButton(
+                  onPressed: _loading ? null : () => Navigator.of(context).pop(),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary30, width: 1.2),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                  child: const Text('Cancelar'),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: SizedBox(
+                height: 48,
+                child: FilledButton.icon(
+                  onPressed: _loading ? null : _submit,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.actionPrimaryDefault,
+                    disabledBackgroundColor: AppColors.actionPrimaryDisabled,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                  icon: _loading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2.2, color: AppColors.white),
+                        )
+                      : const Icon(Icons.check_rounded, size: 20),
+                  label: Text(_loading ? 'Guardando...' : 'Guardar cambios'),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = context.watch<SessionProvider>().session;
+    final isAthlete = session?.isAthlete ?? false;
 
     return AppScaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
+        scrolledUnderElevation: 1,
         centerTitle: true,
         title: const Text(
           'Editar perfil',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
+          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppColors.textSecondary, size: 20),
-          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.neutral3, size: 18),
+          onPressed: _loading ? null : () => Navigator.of(context).pop(),
         ),
       ),
-      body: SafeArea(
-        bottom: false,
-        child: ResponsiveUtils.constrainedContainer(
-          maxWidth: AppContentWidth.compact,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              20,
-              20,
-              20 + MediaQuery.of(context).padding.bottom,
-            ),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                _buildAvatar(session),
-                const SizedBox(height: 8),
-                Center(
-                  child: TextButton.icon(
-                    onPressed: _onPickImage,
-                    icon: const Icon(Icons.image_outlined, size: 18),
-                    label: Text(
-                      _pickedImage == null
-                          ? 'Cambiar foto de perfil'
-                          : 'Elegir otra imagen',
-                    ),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // ── Tarjeta del formulario ─────────────────────────
-                Material(
-                  elevation: 2,
-                  shadowColor: AppColors.primary20,
-                  borderRadius: BorderRadius.circular(20),
-                  color: AppColors.white,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
+      body: Column(
+        children: [
+          if (_loading) const LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              child: ResponsiveUtils.constrainedContainer(
+                maxWidth: AppContentWidth.compact,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  child: Form(
+                    key: _formKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _label('Nombre'),
-                        TextFormField(
-                          controller: _firstNameCtrl,
-                          textInputAction: TextInputAction.next,
-                          textCapitalization: TextCapitalization.words,
-                          decoration: _decoration(
-                            hint: 'Tu nombre',
-                            prefixIcon: Icons.person_outline_rounded,
-                          ),
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) {
-                              return 'Introduce tu nombre';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 18),
-                        _label('Apellidos'),
-                        TextFormField(
-                          controller: _lastNameCtrl,
-                          textInputAction: TextInputAction.next,
-                          textCapitalization: TextCapitalization.words,
-                          decoration: _decoration(
-                            hint: 'Tus apellidos',
-                            prefixIcon: Icons.badge_outlined,
-                          ),
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) {
-                              return 'Introduce tus apellidos';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 18),
-                        _label('Correo electrónico'),
-                        TextFormField(
-                          controller: _emailCtrl,
-                          textInputAction: TextInputAction.next,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: _decoration(
-                            hint: 'nombre@correo.com',
-                            prefixIcon: Icons.mail_outline_rounded,
-                          ),
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) {
-                              return 'Introduce tu correo';
-                            }
-                            final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                                .hasMatch(v.trim());
-                            if (!ok) return 'Correo no válido';
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 18),
-                        _label('Documento (DNI)'),
-                        TextFormField(
-                          controller: _dniCtrl,
-                          textInputAction: TextInputAction.next,
-                          keyboardType: TextInputType.text,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                                RegExp(r'[A-Za-z0-9\-]')),
-                            LengthLimitingTextInputFormatter(20),
+                        _header(session),
+                        const SizedBox(height: 20),
+
+                        // ── Datos personales ──
+                        _section(
+                          title: 'Datos personales',
+                          icon: Icons.person_outline_rounded,
+                          children: [
+                            _label('Nombre'),
+                            TextFormField(
+                              controller: _firstNameCtrl,
+                              textInputAction: TextInputAction.next,
+                              textCapitalization: TextCapitalization.words,
+                              onChanged: (_) => setState(() {}),
+                              decoration: _decoration(hint: 'Tu nombre', prefixIcon: Icons.person_outline_rounded),
+                              validator: (v) => v == null || v.trim().isEmpty ? 'Introduce tu nombre' : null,
+                            ),
+                            const SizedBox(height: 16),
+                            _label('Apellidos'),
+                            TextFormField(
+                              controller: _lastNameCtrl,
+                              textInputAction: TextInputAction.next,
+                              textCapitalization: TextCapitalization.words,
+                              onChanged: (_) => setState(() {}),
+                              decoration: _decoration(hint: 'Tus apellidos', prefixIcon: Icons.badge_outlined),
+                              validator: (v) => v == null || v.trim().isEmpty ? 'Introduce tus apellidos' : null,
+                            ),
+                            const SizedBox(height: 16),
+                            _label('Documento (DNI)'),
+                            TextFormField(
+                              controller: _dniCtrl,
+                              textInputAction: TextInputAction.next,
+                              keyboardType: TextInputType.text,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9\-]')),
+                                LengthLimitingTextInputFormatter(20),
+                              ],
+                              decoration:
+                                  _decoration(hint: 'Número de documento', prefixIcon: Icons.credit_card_outlined),
+                              validator: (v) => v == null || v.trim().isEmpty ? 'Introduce tu documento' : null,
+                            ),
                           ],
-                          decoration: _decoration(
-                            hint: 'Número de documento',
-                            prefixIcon: Icons.credit_card_outlined,
-                          ),
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) {
-                              return 'Introduce tu documento';
-                            }
-                            return null;
-                          },
                         ),
-                        const SizedBox(height: 18),
-                        _label('País', required: false),
-                        TextFormField(
-                          controller: _countryCtrl,
-                          textInputAction: TextInputAction.next,
-                          textCapitalization: TextCapitalization.words,
-                          decoration: _decoration(
-                            hint: 'País de residencia',
-                            prefixIcon: Icons.public_rounded,
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        _label('Dirección', required: false),
-                        TextFormField(
-                          controller: _addressCtrl,
-                          textInputAction: TextInputAction.next,
-                          textCapitalization: TextCapitalization.sentences,
-                          decoration: _decoration(
-                            hint: 'Calle, ciudad, etc.',
-                            prefixIcon: Icons.location_on_outlined,
-                          ),
-                        ),
-                        if (session?.isAthlete ?? false) ...[
-                          const SizedBox(height: 18),
-                          _label('Categoría', required: false),
-                          TextFormField(
-                            controller: _categoryCtrl,
-                            textInputAction: TextInputAction.done,
-                            textCapitalization: TextCapitalization.characters,
-                            decoration: _decoration(
-                              hint: 'Ej. BC1, BC2, BC3, BC4',
-                              prefixIcon: Icons.sports_kabaddi_outlined,
+                        const SizedBox(height: 16),
+
+                        // ── Contacto y ubicación ──
+                        _section(
+                          title: 'Contacto y ubicación',
+                          icon: Icons.contact_mail_outlined,
+                          children: [
+                            _label('Correo electrónico'),
+                            TextFormField(
+                              controller: _emailCtrl,
+                              textInputAction: TextInputAction.next,
+                              keyboardType: TextInputType.emailAddress,
+                              decoration:
+                                  _decoration(hint: 'nombre@correo.com', prefixIcon: Icons.mail_outline_rounded),
+                              validator: (v) {
+                                if (v == null || v.trim().isEmpty) return 'Introduce tu correo';
+                                final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim());
+                                return ok ? null : 'Correo no válido';
+                              },
                             ),
-                          ),
-                        ],
-                        const SizedBox(height: 22),
-                        if (_errorMessage != null) ...[
-                          _errorBanner(_errorMessage!),
+                            const SizedBox(height: 16),
+                            _label('País', required: false),
+                            TextFormField(
+                              controller: _countryCtrl,
+                              textInputAction: TextInputAction.next,
+                              textCapitalization: TextCapitalization.words,
+                              decoration: _decoration(hint: 'País de residencia', prefixIcon: Icons.public_rounded),
+                            ),
+                            const SizedBox(height: 16),
+                            _label('Dirección', required: false),
+                            TextFormField(
+                              controller: _addressCtrl,
+                              textInputAction: isAthlete ? TextInputAction.next : TextInputAction.done,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration:
+                                  _decoration(hint: 'Calle, ciudad, etc.', prefixIcon: Icons.location_on_outlined),
+                            ),
+                          ],
+                        ),
+
+                        // ── Perfil deportivo (deportista) ──
+                        if (isAthlete) ...[
                           const SizedBox(height: 16),
+                          _section(
+                            title: 'Perfil deportivo',
+                            icon: Icons.emoji_events_outlined,
+                            children: [
+                              _label('Categoría', required: false),
+                              TextFormField(
+                                controller: _categoryCtrl,
+                                textInputAction: TextInputAction.done,
+                                textCapitalization: TextCapitalization.characters,
+                                decoration: _decoration(
+                                  hint: 'Ej. BC1, BC2, BC3, BC4',
+                                  prefixIcon: Icons.sports_kabaddi_outlined,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Tu entrenador usa la categoría para organizar evaluaciones y estadísticas.',
+                                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              ),
+                            ],
+                          ),
                         ],
-                        SizedBox(
-                          height: 50,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.actionPrimaryDefault,
-                              foregroundColor: AppColors.white,
-                              disabledBackgroundColor:
-                                  AppColors.actionPrimaryDisabled,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              textStyle: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            onPressed: _loading ? null : _submit,
-                            child: _loading
-                                ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.5,
-                                      color: AppColors.white,
-                                    ),
-                                  )
-                                : const Text('Guardar cambios'),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          height: 50,
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.primary,
-                              side: const BorderSide(
-                                  color: AppColors.primary, width: 1.5),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              textStyle: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
+
+                        if (_errorMessage != null) ...[
+                          const SizedBox(height: 16),
+                          _errorBanner(_errorMessage!),
+                        ],
+                        const SizedBox(height: 16),
+                        const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.shield_outlined, size: 14, color: AppColors.neutral5),
+                            SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Tu información viaja cifrada de forma segura.',
+                                style: TextStyle(fontSize: 11.5, color: AppColors.neutral5),
                               ),
                             ),
-                            onPressed: _loading
-                                ? null
-                                : () => Navigator.of(context).pop(),
-                            child: const Text('Cancelar'),
-                          ),
+                          ],
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.shield_outlined,
-                        size: 14, color: AppColors.neutral5),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Tu información viaja cifrada de forma segura.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.neutral5,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+          _saveBar(),
+        ],
       ),
-    ),
-  );
-}
+    );
+  }
 }

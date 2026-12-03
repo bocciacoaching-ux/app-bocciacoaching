@@ -17,6 +17,8 @@ import '../../../core/utils/menu_navigation.dart';
 import '../../onboarding/views/onboarding_intro_screen.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/adaptive_layout.dart';
+import '../../../data/providers/notification_provider.dart';
+import '../widgets/coach_team_home.dart';
 
 // Widget para el logo BOCCIA COACHING
 class BocciaLogo extends StatelessWidget {
@@ -49,7 +51,6 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen>
     with WidgetsBindingObserver {
-  int _notificationCount = 3;
 
   // 0 = Inicio (Dashboard), 1 = Entrenamiento (Evaluaciones)
   int _selectedIndex = 0;
@@ -150,10 +151,12 @@ class _DashboardScreenState extends State<DashboardScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadTeams();
-      _loadDashboardData();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       maybeShowOnboardingIntro(context);
+      _loadNotifications();
+      // Primero el equipo: así los indicadores se piden ya filtrados por él.
+      await _loadTeams();
+      if (mounted) _loadDashboardData();
     });
   }
 
@@ -168,6 +171,12 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (state == AppLifecycleState.resumed) {
       _loadDashboardData();
     }
+  }
+
+  void _loadNotifications() {
+    final session = context.read<SessionProvider>().session;
+    if (session == null) return;
+    context.read<NotificationProvider>().fetchForUser(userId: session.userId, isCoach: session.isCoach);
   }
 
   Future<void> _loadTeams() async {
@@ -251,6 +260,8 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildNotificationButton() {
+    // Notificaciones sin leer reales (antes era un número fijo).
+    final notificationCount = context.watch<NotificationProvider>().unreadCount;
     return Stack(
       children: [
         IconButton(
@@ -260,7 +271,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           icon: const Icon(Icons.notifications_none,
               color: AppColors.textSecondary),
         ),
-        if (_notificationCount > 0)
+        if (notificationCount > 0)
           Positioned(
             right: 8,
             top: 8,
@@ -271,7 +282,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 shape: BoxShape.circle,
               ),
               child: Text(
-                '$_notificationCount',
+                notificationCount > 9 ? '9+' : '$notificationCount',
                 style: const TextStyle(
                     color: AppColors.white,
                     fontSize: 10,
@@ -284,6 +295,18 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildMobileLayout() {
+    // Inicio con datos reales del equipo (GET /v1/teams/{id}/home). Si la
+    // API aún no tiene ese endpoint, CoachTeamHome muestra el resumen anterior.
+    if (!_isNewUser) {
+      return ResponsiveUtils.constrainedContainer(
+        child: CoachTeamHome(
+          quickActions: _buildQuickActions(),
+          onOpenEvaluations: () => setState(() => _selectedIndex = 1),
+          onRefresh: _loadDashboardData,
+          fallback: _buildContent,
+        ),
+      );
+    }
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(16, 8, 16, 8 + bottomPadding),

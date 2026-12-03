@@ -5,6 +5,7 @@ import '../../data/providers/team_provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/routes/app_routes.dart';
+import 'user_avatar.dart';
 
 /// Modelo de datos para un equipo en el selector (legacy / datos estáticos).
 class TeamOption {
@@ -490,15 +491,12 @@ class _TeamItem extends StatelessWidget {
 
   Widget _buildAvatar() {
     if (team.image != null && team.image!.isNotEmpty) {
-      return ClipRRect(
+      return AppImage(
+        source: team.image,
+        width: 36,
+        height: 36,
         borderRadius: BorderRadius.circular(6),
-        child: Image.network(
-          team.image!,
-          width: 36,
-          height: 36,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _fallbackAvatar(),
-        ),
+        fallback: _fallbackAvatar(),
       );
     }
     return _fallbackAvatar();

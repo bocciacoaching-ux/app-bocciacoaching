@@ -381,7 +381,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
         _emptyDay(provider)
       else
         for (final s in sessions) ...[
-          _SessionCard(session: s, color: _statusColor(s), statusLabel: _statusLabel(s.status)),
+          _SessionCard(session: s, color: _statusColor(s), statusLabel: _statusLabel(s)),
           const SizedBox(height: 10),
         ],
     ];
@@ -433,18 +433,18 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
 
   // ── Helpers ────────────────────────────────────────────────────────
 
-  static Color _statusColor(AthleteSessionSummary s) => switch (s.status) {
-        'Terminada' || 'Finalizada' => AppColors.success,
-        'EnProceso' => AppColors.warning,
-        'Cancelada' => AppColors.error,
+  static Color _statusColor(AthleteSessionSummary s) => switch (s.statusKey) {
+        'terminada' || 'finalizada' => AppColors.success,
+        'en_proceso' => AppColors.warning,
+        'cancelada' => AppColors.error,
         _ => AppColors.primary,
       };
 
-  static String _statusLabel(String? status) => switch (status) {
-        'Terminada' => 'Terminada',
-        'Finalizada' => 'Finalizada',
-        'EnProceso' => 'En proceso',
-        'Cancelada' => 'Cancelada',
+  static String _statusLabel(AthleteSessionSummary s) => switch (s.statusKey) {
+        'terminada' => 'Terminada',
+        'finalizada' => 'Finalizada',
+        'en_proceso' => 'En proceso',
+        'cancelada' => 'Cancelada',
         _ => 'Programada',
       };
 }

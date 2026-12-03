@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import 'user_avatar.dart';
 
 /// Chip del AppBar que muestra el equipo activo y abre el end-drawer
 /// de cambio de equipo al ser pulsado.
@@ -95,27 +96,18 @@ class TeamSelectorChip extends StatelessWidget {
 
   Widget _buildAvatar() {
     if (teamImageUrl != null && teamImageUrl!.isNotEmpty) {
-      return ClipRRect(
+      return AppImage(
+        source: teamImageUrl,
+        width: _avatarSize,
+        height: _avatarSize,
         borderRadius: BorderRadius.circular(6),
-        child: Image.network(
-          teamImageUrl!,
-          width: _avatarSize,
-          height: _avatarSize,
-          fit: BoxFit.cover,
-          loadingBuilder: (context, child, progress) {
-            if (progress == null) return child;
-            return _placeholder(
-              child: const SizedBox(
-                width: 14,
-                height: 14,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.primary,
-                ),
-              ),
-            );
-          },
-          errorBuilder: (_, __, ___) => _fallbackAvatar(),
+        fallback: _fallbackAvatar(),
+        loading: _placeholder(
+          child: const SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+          ),
         ),
       );
     }

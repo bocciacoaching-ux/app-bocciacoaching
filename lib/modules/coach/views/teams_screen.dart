@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
 class TeamsScreen extends StatefulWidget {
   const TeamsScreen({super.key});
@@ -458,15 +459,12 @@ class _TeamCard extends StatelessWidget {
 
   Widget _buildAvatar() {
     if (team.image != null && team.image!.isNotEmpty) {
-      return ClipRRect(
+      return AppImage(
+        source: team.image,
+        width: 52,
+        height: 52,
         borderRadius: BorderRadius.circular(10),
-        child: Image.network(
-          team.image!,
-          width: 52,
-          height: 52,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _fallback(),
-        ),
+        fallback: _fallback(),
       );
     }
     return _fallback();

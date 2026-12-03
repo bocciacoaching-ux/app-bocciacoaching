@@ -9,6 +9,7 @@ import 'feature_lock.dart';
 import '../../core/utils/navigation_helper.dart';
 import '../../core/routes/app_routes.dart';
 import 'app_scaffold.dart' show AppDrawerScope;
+import 'user_avatar.dart';
 
 /// Rutas que tienen entrada en el menú lateral.
 enum AppDrawerRoute {
@@ -330,13 +331,6 @@ class AppDrawer extends StatelessWidget {
                             ? 'Deportista'
                             : 'Usuario')
                     : '';
-                // Iniciales (máx. 2 letras)
-                final parts = fullName.trim().split(RegExp(r'\s+'));
-                final initials = parts.length >= 2
-                    ? '${parts.first[0]}${parts.last[0]}'.toUpperCase()
-                    : fullName
-                        .substring(0, fullName.length.clamp(0, 2))
-                        .toUpperCase();
 
                 return Container(
                   decoration: const BoxDecoration(
@@ -353,24 +347,11 @@ class AppDrawer extends StatelessWidget {
                     },
                     child: Row(
                       children: [
-                        CircleAvatar(
+                        UserAvatar(
+                          image: session?.image,
+                          name: fullName,
                           radius: 20,
-                          backgroundColor: AppColors.secondary,
-                          backgroundImage: (session?.image != null &&
-                                  session!.image!.isNotEmpty)
-                              ? NetworkImage(session.image!)
-                              : null,
-                          child: (session?.image == null ||
-                                  session!.image!.isEmpty)
-                              ? Text(
-                                  initials,
-                                  style: const TextStyle(
-                                    color: AppColors.actionSecondaryInverted,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                )
-                              : null,
+                          fontSize: 13,
                         ),
                         const SizedBox(width: 12),
                         Expanded(

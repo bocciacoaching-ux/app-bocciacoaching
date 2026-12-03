@@ -3,11 +3,11 @@ import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../../data/providers/feature_provider.dart';
 import '../../data/providers/team_provider.dart';
-import '../../data/models/user_session.dart';
 import '../../core/theme/app_colors.dart';
 import 'app_dialog.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/routes/app_routes.dart';
+import 'user_avatar.dart';
 
 /// Botón de menú de perfil compartido por todas las pantallas.
 ///
@@ -24,15 +24,6 @@ class ProfileMenuButton extends StatefulWidget {
 }
 
 class _ProfileMenuButtonState extends State<ProfileMenuButton> {
-  /// Calcula las iniciales a partir del nombre completo (máx. 2 letras).
-  static String _initials(UserSession s) {
-    final parts = s.fullName.trim().split(RegExp(r'\s+'));
-    if (parts.length >= 2) {
-      return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-    }
-    return s.fullName.substring(0, s.fullName.length.clamp(0, 2)).toUpperCase();
-  }
-
   Future<void> _onSelected(String value) async {
     if (value == 'profile') {
       Navigator.of(context).pushNamed('/profile');
@@ -59,7 +50,6 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
   @override
   Widget build(BuildContext context) {
     final session = context.watch<SessionProvider>().session;
-    final initials = session != null ? _initials(session) : '?';
     final fullName = session?.fullName ?? 'Usuario';
     final email = session?.email ?? '';
     // Plan real del usuario (GET /v1/features/me), no un texto fijo.
@@ -86,22 +76,11 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  CircleAvatar(
+                  UserAvatar(
+                    image: session?.image,
+                    name: session?.fullName ?? '',
                     radius: 20,
-                    backgroundColor: AppColors.secondary,
-                    backgroundImage: (session?.image != null && session!.image!.isNotEmpty)
-                        ? NetworkImage(session.image!)
-                        : null,
-                    child: (session?.image == null || session!.image!.isEmpty)
-                        ? Text(
-                            initials,
-                            style: const TextStyle(
-                              color: AppColors.actionSecondaryInverted,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          )
-                        : null,
+                    fontSize: 13,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -227,22 +206,11 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
         ),
       ],
       // ── Avatar del botón (trigger) ───────────────────────────────
-      child: CircleAvatar(
+      child: UserAvatar(
+        image: session?.image,
+        name: session?.fullName ?? '',
         radius: 18,
-        backgroundColor: AppColors.secondary,
-        backgroundImage: (session?.image != null && session!.image!.isNotEmpty)
-            ? NetworkImage(session.image!)
-            : null,
-        child: (session?.image == null || session!.image!.isEmpty)
-            ? Text(
-                initials,
-                style: const TextStyle(
-                  color: AppColors.actionSecondaryInverted,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                ),
-              )
-            : null,
+        fontSize: 14,
       ),
     );
   }
