@@ -19,6 +19,14 @@ extension StatsPdfSectionLabel on StatsPdfSection {
       };
 }
 
+/// Firma que se agrega al final del informe.
+class StatsPdfSignature {
+  final Uint8List image;
+  final String name;
+  final String role;
+  const StatsPdfSignature({required this.image, required this.name, this.role = 'Entrenador'});
+}
+
 /// Genera los informes de estadisticas en PDF con el membrete de la marca:
 /// cabecera con el logo horizontal, pie con numeracion de paginas y marca de
 /// agua con el isotipo (solo el simbolo, sin el texto "Boccia Coaching").
@@ -62,6 +70,7 @@ class StatsPdfBuilder {
       StatsPdfSection.saremas,
     },
     AthleteReport? athlete,
+    StatsPdfSignature? signature,
   }) async {
     await _loadAssets();
     final doc = _newDocument('Estadísticas - ${report.teamName}');
@@ -96,6 +105,7 @@ class StatsPdfBuilder {
     if (sections.contains(StatsPdfSection.atleta) && athlete != null) {
       body.addAll(_atleta(athlete));
     }
+    if (signature != null) body.add(_signatureBlock(signature, report.generatedAt));
 
     doc.addPage(_page(
       headerTitle: 'Informe de estadísticas',
@@ -108,7 +118,7 @@ class StatsPdfBuilder {
 
   /// Informe individual de un atleta (lo usa tambien el rol atleta).
   Future<Uint8List> buildAthleteReport(AthleteReport athlete,
-      {String? teamName}) async {
+      {String? teamName, StatsPdfSignature? signature}) async {
     await _loadAssets();
     final now = DateTime.now();
     final doc = _newDocument('Estadísticas - ${athlete.athleteName}');
@@ -124,6 +134,7 @@ class StatsPdfBuilder {
           chips: [if (teamName != null && teamName.isNotEmpty) teamName],
         ),
         ..._atleta(athlete, withTitle: false),
+        if (signature != null) _signatureBlock(signature, now),
       ],
     ));
     return doc.save();
@@ -671,6 +682,32 @@ class StatsPdfBuilder {
             'Tendencia: ${_trendLabel(a.saremas.trend)}'),
       ],
     ];
+  }
+
+  /// Bloque de firma: imagen sobre una línea, nombre, cargo y fecha.
+  pw.Widget _signatureBlock(StatsPdfSignature s, DateTime date) {
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(top: 28),
+      alignment: pw.Alignment.centerLeft,
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        mainAxisSize: pw.MainAxisSize.min,
+        children: [
+          pw.Container(
+            width: 220,
+            height: 70,
+            alignment: pw.Alignment.bottomLeft,
+            child: pw.Image(pw.MemoryImage(s.image), fit: pw.BoxFit.contain),
+          ),
+          pw.Container(width: 220, height: 0.8, color: _text),
+          pw.SizedBox(height: 4),
+          pw.Text(s.name,
+              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: _dark)),
+          pw.Text(s.role, style: pw.TextStyle(fontSize: 8.5, color: _muted)),
+          pw.Text('Fecha: ${formatShortDate(date)}', style: pw.TextStyle(fontSize: 8.5, color: _muted)),
+        ],
+      ),
+    );
   }
 
   // ════════════════════════════════════════════════════════════════════

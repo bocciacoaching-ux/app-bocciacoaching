@@ -21,6 +21,7 @@ import '../../../core/utils/responsive_utils.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/profile_image_picker.dart';
+import '../../../shared/widgets/signature_editor.dart';
 import 'change_password_screen.dart';
 import 'edit_profile_screen.dart';
 import 'help_support_screen.dart';
@@ -331,6 +332,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               },
             ),
             const SizedBox(height: 12),
+            if (!(context.watch<SessionProvider>().session?.isAthlete ?? true)) ...[
+              _settingItem(
+                title: 'Firma para informes',
+                icon: Icons.draw_outlined,
+                onTap: () {
+                  final userId = context.read<SessionProvider>().session?.userId;
+                  if (userId != null) showSignatureEditor(context, userId: userId);
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
             _settingItem(
               title: 'Notificaciones',
               icon: Icons.notifications_outlined,

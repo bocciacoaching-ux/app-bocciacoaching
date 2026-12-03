@@ -18,6 +18,8 @@ import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/team_end_drawer.dart';
 import '../../../shared/widgets/team_selector_chip.dart';
 import 'strength_evaluations_view.dart';
+import '../../../core/services/signature_service.dart';
+import '../../../shared/widgets/signature_editor.dart';
 
 /// Estadisticas del equipo (entrenador) o del propio atleta (rol atleta),
 /// con exportacion a PDF membreteado.
@@ -187,25 +189,47 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       return;
     }
 
-    final sections = await _askSections();
-    if (sections == null || sections.isEmpty) return;
+    // Firma del entrenador (opcional) y su preferencia guardada.
+    final signatures = SignatureService.instance;
+    final signature = await signatures.get(session.userId);
+    final includeDefault = await signatures.includeByDefault(session.userId);
+    if (!mounted) return;
 
+    final options = await _askExportOptions(
+      userId: session.userId,
+      signature: signature,
+      includeSignature: includeDefault,
+    );
+    if (options == null || options.sections.isEmpty) return;
+    if (options.signature != null) {
+      await signatures.setIncludeByDefault(session.userId, options.includeSignature);
+    }
+
+    final sections = options.sections;
     final withAthlete = sections.contains(StatsPdfSection.atleta);
     if (withAthlete && _athlete == null) {
       _snack('Elige un atleta en la pestaña "Atleta" para incluirlo.');
       return;
     }
+    final pdfSignature = options.includeSignature && options.signature != null
+        ? StatsPdfSignature(image: options.signature!, name: session.fullName.trim())
+        : null;
     await _generate(
       () => StatsPdfBuilder().buildTeamReport(
         report,
         sections: sections.toSet(),
         athlete: withAthlete ? _athlete : null,
+        signature: pdfSignature,
       ),
       'Estadisticas_${_slug(report.teamName)}',
     );
   }
 
-  Future<List<StatsPdfSection>?> _askSections() {
+  Future<_ExportOptions?> _askExportOptions({
+    required String userId,
+    required Uint8List? signature,
+    required bool includeSignature,
+  }) {
     final selected = <StatsPdfSection>{
       StatsPdfSection.resumen,
       StatsPdfSection.fuerza,
@@ -213,48 +237,93 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       StatsPdfSection.saremas,
       if (_athlete != null) StatsPdfSection.atleta,
     };
-    return showDialog<List<StatsPdfSection>>(
+    var sig = signature;
+    var include = includeSignature && signature != null;
+
+    return showDialog<_ExportOptions>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
           title: const Text('Exportar estadísticas en PDF'),
           content: SizedBox(
-            width: 380,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Elige las secciones del informe. El PDF lleva el membrete '
-                  'de Boccia Coaching.',
-                  style: Theme.of(ctx)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: AppColors.textSecondary),
-                ),
-                const SizedBox(height: 8),
-                for (final s in StatsPdfSection.values)
-                  CheckboxListTile(
+            width: 400,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Elige las secciones del informe. El PDF lleva el membrete '
+                    'de Boccia Coaching.',
+                    style: Theme.of(ctx)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: AppColors.textSecondary),
+                  ),
+                  const SizedBox(height: 8),
+                  for (final s in StatsPdfSection.values)
+                    CheckboxListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: AppColors.primary,
+                      value: selected.contains(s),
+                      enabled: s != StatsPdfSection.atleta || _athlete != null,
+                      title: Text(s == StatsPdfSection.atleta && _athlete != null
+                          ? '${s.label}: ${_athlete!.athleteName}'
+                          : s.label),
+                      subtitle: s == StatsPdfSection.atleta && _athlete == null
+                          ? const Text('Elige un atleta en la pestaña "Atleta"')
+                          : null,
+                      onChanged: (v) => setLocal(() {
+                        if (v == true) {
+                          selected.add(s);
+                        } else {
+                          selected.remove(s);
+                        }
+                      }),
+                    ),
+                  const Divider(height: 24),
+                  // ── Firma del entrenador ─────────────────────────
+                  SwitchListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    activeColor: AppColors.primary,
-                    value: selected.contains(s),
-                    enabled: s != StatsPdfSection.atleta || _athlete != null,
-                    title: Text(s == StatsPdfSection.atleta && _athlete != null
-                        ? '${s.label}: ${_athlete!.athleteName}'
-                        : s.label),
-                    subtitle: s == StatsPdfSection.atleta && _athlete == null
-                        ? const Text('Elige un atleta en la pestaña "Atleta"')
-                        : null,
-                    onChanged: (v) => setLocal(() {
-                      if (v == true) {
-                        selected.add(s);
-                      } else {
-                        selected.remove(s);
-                      }
-                    }),
+                    value: include,
+                    onChanged: sig == null ? null : (v) => setLocal(() => include = v),
+                    title: const Text('Incluir mi firma'),
+                    subtitle: Text(sig == null
+                        ? 'Aún no has cargado tu firma.'
+                        : 'Se agrega al final del informe con tu nombre.'),
                   ),
-              ],
+                  Row(
+                    children: [
+                      if (sig != null)
+                        Container(
+                          height: 48,
+                          width: 140,
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.neutral7),
+                          ),
+                          child: Image.memory(sig!, fit: BoxFit.contain),
+                        ),
+                      const Spacer(),
+                      TextButton.icon(
+                        onPressed: () async {
+                          final updated = await showSignatureEditor(ctx, userId: userId);
+                          setLocal(() {
+                            sig = updated;
+                            include = updated != null;
+                          });
+                        },
+                        icon: const Icon(Icons.draw_outlined, size: 18),
+                        label: Text(sig == null ? 'Cargar firma' : 'Cambiar firma'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -268,9 +337,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   ? null
                   : () => Navigator.pop(
                         ctx,
-                        StatsPdfSection.values
-                            .where(selected.contains)
-                            .toList(),
+                        _ExportOptions(
+                          sections: StatsPdfSection.values.where(selected.contains).toList(),
+                          includeSignature: include && sig != null,
+                          signature: sig,
+                        ),
                       ),
               icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
               label: const Text('Generar PDF'),
@@ -1140,6 +1211,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         .replaceAll(RegExp(r'\s+'), '_');
     return cleaned.isEmpty ? 'informe' : cleaned;
   }
+}
+
+/// Opciones elegidas en el diálogo de exportación.
+class _ExportOptions {
+  final List<StatsPdfSection> sections;
+  final bool includeSignature;
+  final Uint8List? signature;
+  const _ExportOptions({required this.sections, required this.includeSignature, this.signature});
 }
 
 InputDecoration _fieldDecoration(String label) => InputDecoration(
