@@ -52,7 +52,9 @@ class FollowUpAlertLine extends StatelessWidget {
     };
     return Semantics(
       container: true,
-      label: '$prefix${alert.text}',
+      label: alert.note == null
+          ? '$prefix${alert.text}'
+          : '$prefix${alert.text}. Nota del atleta: ${alert.note}',
       excludeSemantics: true,
       child: Container(
         width: double.infinity,
@@ -71,22 +73,41 @@ class FollowUpAlertLine extends StatelessWidget {
             Icon(style.icon, size: 18, color: style.color),
             const SizedBox(width: 6),
             Expanded(
-              child: Text.rich(
-                TextSpan(children: [
-                  if (prefix.isNotEmpty)
-                    TextSpan(
-                        text: prefix,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
-                  TextSpan(text: alert.text),
-                ]),
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 18 / 13,
-                  color: AppColors.neutral1,
-                  fontWeight: alert.flag == FollowUpFlag.red
-                      ? FontWeight.w600
-                      : FontWeight.w400,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    TextSpan(children: [
+                      if (prefix.isNotEmpty)
+                        TextSpan(
+                            text: prefix,
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w700)),
+                      TextSpan(text: alert.text),
+                    ]),
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 18 / 13,
+                      color: AppColors.neutral1,
+                      fontWeight: alert.flag == FollowUpFlag.red
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                    ),
+                  ),
+                  if (alert.note != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        '«${alert.note}»',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 18 / 13,
+                          fontStyle: FontStyle.italic,
+                          color: AppColors.neutral2,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],
@@ -97,7 +118,7 @@ class FollowUpAlertLine extends StatelessWidget {
 }
 
 /// Resumen del seguimiento para la pantalla de resultado: bandera calculada
-/// y respuestas (zonas, lado, intensidad, sensación, cuándo, fatiga y
+/// y respuestas (zonas con su lado, intensidad, nota, sensación, cuándo, fatiga y
 /// fuentes de tensión).
 class FollowUpSummaryCard extends StatelessWidget {
   final WellnessFollowUp followUp;
@@ -115,14 +136,14 @@ class FollowUpSummaryCard extends StatelessWidget {
     final flag = evaluatePainFlag(f);
     final rows = <(String, String)>[
       if (f.painAreas.isNotEmpty)
-        ('Zonas con dolor', f.painAreas.map((a) => a.name).join(', ')),
-      if (f.painSide != null)
-        ('Lado', '${f.painSide!.label} (${f.painSide!.hint.toLowerCase()})'),
+        ('Zonas con dolor', painAreasText(f.painAreas)),
       if (f.painIntensity != null)
         (
           'Intensidad',
           '${f.painIntensity}/10 · ${painIntensityLabel(f.painIntensity!)}'
         ),
+      if (f.trimmedPainNote != null)
+        ('Dónde se siente más', '«${f.trimmedPainNote}»'),
       if (f.painNature.isNotEmpty)
         ('Sensación', f.painNature.map((n) => n.label).join(' · ')),
       if (f.painBehavior != null) ('Cuándo molesta', f.painBehavior!.label),
