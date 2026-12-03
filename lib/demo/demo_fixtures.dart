@@ -91,6 +91,25 @@ class _DemoStore {
   final notifications = <Map<String, dynamic>>[];
   final profileEdits = <String, Map<String, dynamic>>{};
 
+  /// VPM base definido por el entrenador (atleta → lanzamientos).
+  final vpmBase = <String, int>{};
+
+  /// Plantillas propias de microciclo (tipo → plantilla).
+  final customTemplates = <String, Map<String, dynamic>>{};
+
+  /// Firma del usuario (data URL).
+  final signatures = <String, String>{};
+
+  /// Modo entrenamiento: estado de cada ejercicio, inicio y duración de
+  /// las sesiones y XP ganada en la demo.
+  final sectionStatus = <String, String>{};
+  final trainingStarted = <String, DateTime>{};
+  final trainingSeconds = <String, int>{};
+  final trainingXpBonus = <String, int>{};
+
+  /// Distribución por tipo de mesociclo definida por el entrenador.
+  final mesoCustom = <String, Map<String, dynamic>>{};
+
   DateTime get _now => DateTime.now();
 
   _DemoAthlete? athleteById(String id) {
@@ -1370,7 +1389,7 @@ class _DemoStore {
   /// Para usuarios sin equipo, las estadísticas generales salen vacías
   /// (si no, los cálculos sin teamId devolverían los datos de todos).
   Map<String, _Handler> routes() {
-    final raw = _routesRaw();
+    final raw = {...planningRoutes(), ...trainingRoutes(), ..._routesRaw()};
     const empty = <String, Object>{
       'GET /Statistics/DashboardIndicators': {
         'totalAthletes': 0,
