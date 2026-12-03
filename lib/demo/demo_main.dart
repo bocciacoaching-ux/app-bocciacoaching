@@ -1,5 +1,7 @@
 // MODO DEMO — solo para la vista previa local. No se versiona.
 // Arranca la app sin Firebase y con una API simulada (ver mock_api.dart).
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -21,6 +23,7 @@ import '../core/services/time_zone_service.dart';
 import '../core/theme/app_theme.dart';
 import '../data/providers/athlete_session_provider.dart';
 import '../data/providers/direction_test_provider.dart';
+import '../data/providers/feature_provider.dart';
 import '../data/providers/force_test_provider.dart';
 import '../data/providers/macrocycle_provider.dart';
 import '../data/providers/microcycle_type_provider.dart';
@@ -63,6 +66,10 @@ void main() async {
   await AuthService.instance.init();
   await TimeZoneService.instance.init();
 
+  // Funcionalidades por plan (igual que main()).
+  final featureProvider = FeatureProvider();
+  unawaited(AuthService.ready.then((_) => featureProvider.load()));
+
   final pages = AppPages.pages.map((p) {
     if (p.name != AppRoutes.login) return p;
     return GetPage(
@@ -83,6 +90,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => DirectionTestProvider()),
         ChangeNotifierProvider(create: (_) => SaremasProvider()),
         ChangeNotifierProvider.value(value: sessionProvider),
+        ChangeNotifierProvider.value(value: featureProvider),
         ChangeNotifierProvider(create: (_) => TeamProvider()),
         ChangeNotifierProvider(create: (_) => StatisticsProvider()),
         ChangeNotifierProvider(create: (_) => MacrocycleProvider()),
