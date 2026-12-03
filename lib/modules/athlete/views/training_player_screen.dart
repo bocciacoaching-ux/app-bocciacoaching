@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../../core/services/athlete_training_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/athlete_training.dart';
+import '../../coach/widgets/section_setup_widgets.dart';
 
 /// Modo entrenamiento estilo Duolingo: cada ejercicio de la sesión es una
 /// tarjeta. Deslizar a la derecha = lo hice; a la izquierda = no lo hice.
@@ -667,6 +668,11 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                       child: Text('lanzamientos', style: TextStyle(fontSize: 15, color: AppColors.textSecondary)),
                     ),
                   ]),
+                  // Montaje: modalidad, cajón, color, distancia y manos (p. ej. Der 60 % · Izq 40 %).
+                  if (!s.setup.isEmpty) ...[
+                    const SizedBox(height: 14),
+                    Center(child: SectionSetupChips(setup: s.setup, throws: s.throws, dense: false)),
+                  ],
                   const Spacer(),
                   if ((s.observation ?? '').isNotEmpty &&
                       s.observation != 'Diagonal propia' &&

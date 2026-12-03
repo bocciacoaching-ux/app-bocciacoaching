@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/training_session.dart';
+import '../models/section_setup.dart';
 import '../../core/services/training_session_service.dart';
 
 /// Provider que gestiona el estado de las sesiones de entrenamiento.
@@ -267,6 +268,7 @@ class TrainingSessionProvider extends ChangeNotifier {
     DateTime? startTime,
     DateTime? endTime,
     String? observation,
+    SectionSetup? setup,
   }) async {
     try {
       final section = await _service.addSection(
@@ -277,6 +279,7 @@ class TrainingSessionProvider extends ChangeNotifier {
         startTime: startTime,
         endTime: endTime,
         observation: observation,
+        setup: setup,
       );
       if (section != null && _currentSession != null) {
         // Recargar la sesión completa para reflejar el cambio

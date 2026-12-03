@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/services/effectiveness_service.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../data/models/effectiveness.dart';
+import '../../../data/models/section_setup.dart';
 import '../../../data/models/training_session.dart';
 import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../widgets/section_setup_widgets.dart';
 
 /// Pantalla completa para agregar o editar una sección de sesión.
 ///
@@ -44,7 +48,25 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
   TimeOfDay? _endTime;
   bool _isSaving = false;
 
+  /// Montaje en la cancha: modalidad, cajón, color, distancia y manos.
+  late SectionSetup _setup;
+
+  /// Efectividad actual del atleta dueño de la sesión.
+  AthleteEffectiveness? _eff;
+  bool _effLoading = true;
+
   bool get _isEditing => widget.section != null;
+
+  /// propulsion | saremas | 2x1 | escenarios (según el nombre de la parte).
+  String? get _componentKey => componentKeyFromPartName(widget.partName);
+  bool get _isTwoByOne => _componentKey == '2x1';
+
+  int get _throws => int.tryParse(_throwsCtrl.text) ?? 0;
+
+  CodeEffectiveness? get _effItem {
+    final (code, name) = splitSectionName(_nameCtrl.text);
+    return _eff?.find(componentKey: _componentKey, code: code, name: name);
+  }
 
   @override
   void initState() {
@@ -56,6 +78,10 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
     _obsCtrl = TextEditingController(text: s?.observation ?? '');
     _isOwnDiagonal = s?.isOwnDiagonal ?? true;
     _selectedStatus = s?.status;
+    _setup = s?.setup ?? SectionSetup.individualRed;
+    _nameCtrl.addListener(_onTextChanged);
+    _throwsCtrl.addListener(_onTextChanged);
+    _loadEffectiveness();
 
     if (s?.startTime != null) {
       _startTime =
@@ -65,6 +91,31 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
       _endTime =
           TimeOfDay(hour: s!.endTime!.hour, minute: s.endTime!.minute);
     }
+  }
+
+  void _onTextChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _loadEffectiveness() async {
+    final data = await EffectivenessService.instance.forSessionPart(widget.sessionPartId);
+    if (!mounted) return;
+    setState(() {
+      _eff = data;
+      _effLoading = false;
+    });
+  }
+
+  void _showEffectiveness() {
+    final (_, name) = splitSectionName(_nameCtrl.text);
+    showEffectivenessPopup(
+      context,
+      title: name.isEmpty ? (widget.partName ?? 'Ejercicio') : name,
+      data: _eff,
+      item: _effItem,
+      componentKey: _componentKey,
+      distance: _setup.distance,
+    );
   }
 
   @override
@@ -105,10 +156,14 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
                 const SizedBox(height: 20),
               ],
               _buildNameField(),
+              const SizedBox(height: 12),
+              _buildEffectivenessCard(),
               const SizedBox(height: 20),
               _buildThrowsField(),
               const SizedBox(height: 20),
               _buildDiagonalSelector(),
+              const SizedBox(height: 20),
+              _buildSetupCard(),
               const SizedBox(height: 20),
               _buildTimeFields(),
               const SizedBox(height: 20),
@@ -195,6 +250,88 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
           decoration: _inputDecoration(
             hint: 'Ej. 12',
             prefixIcon: Icons.sports_baseball_outlined,
+          ).copyWith(
+            helperText: _isTwoByOne
+                ? 'En 2x1 el volumen es par (cada repetición son 2 lanzamientos). Un impar se sube al par siguiente.'
+                : null,
+            helperMaxLines: 2,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── Efectividad actual del atleta ────────────────────────────────
+
+  Widget _buildEffectivenessCard() {
+    final item = _effItem;
+    final p = item?.atDistance(_setup.distance) ?? item?.percent;
+    final color = effectivenessColor(p);
+    final (_, name) = splitSectionName(_nameCtrl.text);
+    final String text;
+    if (_effLoading) {
+      text = 'Consultando la efectividad del atleta…';
+    } else if (_eff == null) {
+      text = 'No se pudo consultar la efectividad del atleta.';
+    } else if (p == null) {
+      text = name.isEmpty
+          ? 'Escribe el ejercicio (p. ej. "FUE · Control de fuerza") para ver su efectividad.'
+          : 'Sin evaluación que mida este ejercicio todavía.';
+    } else {
+      final where = item!.atDistance(_setup.distance) != null
+          ? ' en distancia ${SectionSetup.distanceLabel(_setup.distance).toLowerCase()}'
+          : '';
+      text = '${item.name}: ${p.round()} %$where';
+    }
+    return Material(
+      color: color.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: _effLoading ? null : _showEffectiveness,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withValues(alpha: 0.35)),
+          ),
+          child: Row(children: [
+            Icon(Icons.insights_rounded, color: color),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('Efectividad actual del atleta',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                Text(text, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: p == null ? AppColors.textPrimary : color)),
+              ]),
+            ),
+            if (!_effLoading) const Text('Ver', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary)),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  // ── Montaje en la cancha ─────────────────────────────────────────
+
+  Widget _buildSetupCard() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _fieldLabel('Montaje en la cancha'),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.neutral7),
+          ),
+          child: SectionSetupEditor(
+            value: _setup,
+            throws: _throws,
+            onChanged: (v) => setState(() => _setup = v),
           ),
         ),
       ],
@@ -465,7 +602,9 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
     setState(() => _isSaving = true);
 
     final provider = context.read<TrainingSessionProvider>();
-    final throws = int.tryParse(_throwsCtrl.text) ?? 0;
+    var throws = int.tryParse(_throwsCtrl.text) ?? 0;
+    // 2x1: cada repetición son dos lanzamientos, el volumen queda par.
+    if (_isTwoByOne && throws.isOdd) throws++;
     final now = DateTime.now();
 
     DateTime? startDt;
@@ -490,6 +629,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
         startTime: startDt,
         endTime: endDt,
         observation: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
+        setup: _setup,
       );
       result = await provider.updateSection(updated);
     } else {
@@ -501,6 +641,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
         startTime: startDt,
         endTime: endDt,
         observation: _obsCtrl.text.trim().isEmpty ? null : _obsCtrl.text.trim(),
+        setup: _setup,
       );
     }
 

@@ -6,6 +6,8 @@
 //
 // Alineado al swagger v1 de BocciaCoaching API.
 
+import 'section_setup.dart';
+
 // ─────────────────────────────────────────────────────────────────────
 // SessionSection — sección dentro de una parte de sesión
 // ─────────────────────────────────────────────────────────────────────
@@ -36,6 +38,9 @@ class SessionSection {
   final DateTime? startTime;
   final DateTime? endTime;
   final String? observation;
+
+  /// Montaje en la cancha: modalidad, cajón, color, distancia y manos.
+  final SectionSetup setup;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -49,6 +54,7 @@ class SessionSection {
     this.startTime,
     this.endTime,
     this.observation,
+    this.setup = SectionSetup.empty,
     this.createdAt,
     this.updatedAt,
   });
@@ -63,6 +69,7 @@ class SessionSection {
     DateTime? startTime,
     DateTime? endTime,
     String? observation,
+    SectionSetup? setup,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -76,6 +83,7 @@ class SessionSection {
       startTime: startTime ?? this.startTime,
       endTime: endTime ?? this.endTime,
       observation: observation ?? this.observation,
+      setup: setup ?? this.setup,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -92,6 +100,7 @@ class SessionSection {
         'startTime': startTime?.toIso8601String(),
         'endTime': endTime?.toIso8601String(),
         'observation': observation,
+        ...setup.toJson(),
         'createdAt': createdAt?.toIso8601String(),
         'updatedAt': updatedAt?.toIso8601String(),
       };
@@ -105,6 +114,7 @@ class SessionSection {
         if (startTime != null) 'startTime': startTime!.toIso8601String(),
         if (endTime != null) 'endTime': endTime!.toIso8601String(),
         'observation': observation,
+        ...setup.toJson(),
       };
 
   /// JSON para UpdateSessionSectionDto (actualizar sección).
@@ -117,6 +127,9 @@ class SessionSection {
         if (startTime != null) 'startTime': startTime!.toIso8601String(),
         if (endTime != null) 'endTime': endTime!.toIso8601String(),
         'observation': observation,
+        // El montaje se envía completo (vacío = sin definir).
+        'replaceSetup': true,
+        ...setup.toJson(),
       };
 
   factory SessionSection.fromJson(Map<String, dynamic> json) {
@@ -134,6 +147,7 @@ class SessionSection {
           ? DateTime.parse(json['endTime'] as String)
           : null,
       observation: json['observation'] as String?,
+      setup: SectionSetup.fromJson(json),
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : null,
@@ -218,6 +232,7 @@ class SessionPart {
                 'startTime': s.startTime!.toIso8601String(),
               if (s.endTime != null) 'endTime': s.endTime!.toIso8601String(),
               'observation': s.observation,
+              ...s.setup.toJson(),
             }).toList(),
       };
 

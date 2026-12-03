@@ -2,6 +2,8 @@
 /// sesión en formato de tarjetas.
 library;
 
+import 'section_setup.dart';
+
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 String _s(Object? v) => v?.toString() ?? '';
 DateTime? _date(Object? v) => v == null ? null : DateTime.tryParse(v.toString());
@@ -132,6 +134,9 @@ class TrainingSection {
   final bool ownDiagonal;
   final String? observation;
 
+  /// Montaje en la cancha (modalidad, cajón, color, distancia, manos).
+  final SectionSetup setup;
+
   /// pendiente | terminada | no_realizada
   String status;
 
@@ -146,6 +151,7 @@ class TrainingSection {
     required this.observation,
     required this.status,
     required this.partName,
+    this.setup = SectionSetup.empty,
   });
 
   bool get isPending => status == 'pendiente';
@@ -214,6 +220,7 @@ class TrainingPlayer {
               throws: _i(s['throws']),
               ownDiagonal: s['ownDiagonal'] == true,
               observation: s['observation']?.toString(),
+              setup: SectionSetup.fromJson(s),
               status: _s(s['status']).isEmpty ? 'pendiente' : _s(s['status']),
               partName: _s(p['name']),
             ),

@@ -7,6 +7,8 @@
 /// componente entre sus ejercicios.
 library;
 
+import 'section_setup.dart';
+
 double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 String _s(Object? v) => v?.toString() ?? '';
@@ -49,12 +51,16 @@ class MicroPlanSection {
   final double weight;
   bool ownDiagonal;
 
+  /// Montaje en la cancha: modalidad, cajón, color, distancia y manos.
+  SectionSetup setup;
+
   MicroPlanSection({
     required this.code,
     required this.name,
     required this.throws,
     required this.weight,
     required this.ownDiagonal,
+    this.setup = SectionSetup.empty,
   });
 
   factory MicroPlanSection.fromJson(Map<String, dynamic> j) => MicroPlanSection(
@@ -63,6 +69,7 @@ class MicroPlanSection {
         throws: _i(j['throws']),
         weight: _d(j['weight']),
         ownDiagonal: j['ownDiagonal'] == true,
+        setup: SectionSetup.fromJson(j),
       );
 
   Map<String, dynamic> toJson() => {
@@ -71,6 +78,7 @@ class MicroPlanSection {
         'throws': throws,
         'weight': weight,
         'ownDiagonal': ownDiagonal,
+        ...setup.toJson(),
       };
 }
 
@@ -86,9 +94,21 @@ class MicroPlanComponent {
 
   int get throws => sections.fold(0, (a, s) => a + s.throws);
 
+  /// En el 2x1 cada repetición son dos lanzamientos: el volumen va en pares.
+  bool get isTwoByOne => key == '2x1';
+
   /// Reparte [total] entre los ejercicios según su peso en la plantilla (o
   /// según lo que ya tenían, si la plantilla no les da peso).
   void setThrows(int total) {
+    if (isTwoByOne) {
+      // Se reparten pares de lanzamientos para que cada ejercicio quede par.
+      _distribute(total ~/ 2, factor: 2);
+      return;
+    }
+    _distribute(total);
+  }
+
+  void _distribute(int total, {int factor = 1}) {
     final templateWeights = [for (final s in sections) s.weight];
     final current = [for (final s in sections) s.throws.toDouble()];
     final weights = templateWeights.any((w) => w > 0)
@@ -96,7 +116,7 @@ class MicroPlanComponent {
         : (current.any((w) => w > 0) ? current : List<double>.filled(sections.length, 1));
     final parts = distributeThrows(total, weights);
     for (var i = 0; i < sections.length; i++) {
-      sections[i].throws = parts[i];
+      sections[i].throws = parts[i] * factor;
     }
   }
 

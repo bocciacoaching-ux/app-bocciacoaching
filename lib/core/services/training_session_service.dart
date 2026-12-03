@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../network/http_logger.dart';
 import '../constants/app_config.dart';
 import '../../data/models/training_session.dart';
+import '../../data/models/section_setup.dart';
 
 /// Servicio HTTP para el controlador TrainingSession del backend.
 ///
@@ -200,6 +201,7 @@ class TrainingSessionService {
     DateTime? startTime,
     DateTime? endTime,
     String? observation,
+    SectionSetup? setup,
   }) async {
     try {
       final body = {
@@ -210,6 +212,7 @@ class TrainingSessionService {
         if (startTime != null) 'startTime': startTime.toIso8601String(),
         if (endTime != null) 'endTime': endTime.toIso8601String(),
         'observation': observation,
+        if (setup != null) ...setup.toJson(),
       };
       final response = await HttpLogger.post(
         Uri.parse('$_base/TrainingSession/AddSection'),
@@ -240,6 +243,7 @@ class TrainingSessionService {
       startTime: section.startTime,
       endTime: section.endTime,
       observation: section.observation,
+      setup: section.setup,
     );
   }
 
@@ -255,6 +259,7 @@ class TrainingSessionService {
     DateTime? startTime,
     DateTime? endTime,
     String? observation,
+    SectionSetup? setup,
   }) async {
     try {
       final body = {
@@ -266,6 +271,8 @@ class TrainingSessionService {
         if (startTime != null) 'startTime': startTime.toIso8601String(),
         if (endTime != null) 'endTime': endTime.toIso8601String(),
         'observation': observation,
+        // Con montaje se reemplaza completo (vacío = sin definir); sin él no se toca.
+        if (setup != null) ...{'replaceSetup': true, ...setup.toJson()},
       };
       final response = await HttpLogger.put(
         Uri.parse('$_base/TrainingSession/UpdateSection'),
@@ -299,6 +306,7 @@ class TrainingSessionService {
       startTime: section.startTime,
       endTime: section.endTime,
       observation: section.observation,
+      setup: section.setup,
     );
   }
 

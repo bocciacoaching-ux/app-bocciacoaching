@@ -7,6 +7,7 @@ import '../../../data/models/training_session.dart';
 import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../widgets/section_setup_widgets.dart';
 
 /// Pantalla de detalle de una sesión de entrenamiento.
 ///
@@ -663,6 +664,10 @@ class _TrainingSessionDetailScreenState
               ),
             ],
           ),
+          if (!section.setup.isEmpty) ...[
+            const SizedBox(height: 8),
+            SectionSetupChips(setup: section.setup, throws: section.numberOfThrows),
+          ],
           if (section.observation != null &&
               section.observation!.isNotEmpty) ...[
             const SizedBox(height: 8),

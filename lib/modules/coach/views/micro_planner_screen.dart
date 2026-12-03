@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/services/effectiveness_service.dart';
 import '../../../core/services/micro_plan_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
+import '../../../data/models/effectiveness.dart';
 import '../../../data/models/micro_plan.dart';
 import '../../../data/models/microcycle.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../data/models/section_setup.dart';
 import '../widgets/macrocycle_style.dart';
+import '../widgets/section_setup_widgets.dart';
 
 /// "Planificar semana": genera las sesiones de un microciclo con el formato
 /// de la Selección (VPM → % del día → componentes → ejercicios), teniendo en
@@ -35,6 +39,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   bool _dirty = false;
   bool _replaceExisting = true;
   int _dayIndex = 0;
+
+  /// Efectividad actual del atleta por ejercicio (para el popup).
+  AthleteEffectiveness? _eff;
+  bool _effLoading = false;
 
   static Color componentColor(String key) => switch (key) {
         'propulsion' => AppColors.primary,
@@ -75,6 +83,64 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         _dayIndex = i < 0 ? 0 : i;
       }
       _error = result.data == null ? result.error : null;
+    });
+    final athleteId = result.data?.athleteId ?? '';
+    if (athleteId.isNotEmpty && _eff?.athleteId != athleteId) _loadEffectiveness(athleteId);
+  }
+
+  Future<void> _loadEffectiveness(String athleteId) async {
+    setState(() => _effLoading = true);
+    final data = await EffectivenessService.instance.forAthlete(athleteId);
+    if (!mounted) return;
+    setState(() {
+      _eff = data;
+      _effLoading = false;
+    });
+  }
+
+  void _showEffectiveness(MicroPlanComponent c, MicroPlanSection s) {
+    showEffectivenessPopup(
+      context,
+      title: s.name,
+      data: _eff,
+      item: _eff?.find(componentKey: c.key, code: s.code, name: s.name),
+      componentKey: c.key,
+      distance: s.setup.distance,
+    );
+  }
+
+  Future<void> _editSetup(MicroPlanSection s) async {
+    final result = await showSectionSetupSheet(
+      context,
+      title: '${s.code} · ${s.name}',
+      initial: s.setup,
+      throws: s.throws,
+    );
+    if (result == null) return;
+    setState(() {
+      s.setup = result;
+      _dirty = true;
+    });
+  }
+
+  /// Aplica el mismo montaje a todos los ejercicios del día.
+  Future<void> _editDaySetup(MicroPlanDay day) async {
+    final all = [for (final c in day.components) ...c.sections];
+    if (all.isEmpty) return;
+    final first = all.first.setup;
+    final same = all.every((s) => s.setup == first);
+    final result = await showSectionSetupSheet(
+      context,
+      title: 'Montaje de todo el ${day.label.toLowerCase()}',
+      initial: same ? first : SectionSetup.individualRed,
+      applyLabel: 'Aplicar a ${all.length} ejercicios',
+    );
+    if (result == null) return;
+    setState(() {
+      for (final s in all) {
+        s.setup = result;
+      }
+      _dirty = true;
     });
   }
 
@@ -757,6 +823,12 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     _dirty = true;
                   }),
                 ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () => _editDaySetup(day),
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: const Text('Montaje del día: modalidad, cajón, color, distancia y manos'),
+                ),
               ],
             ],
           ),
@@ -818,9 +890,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
 
   Widget _sectionRow(MicroPlanComponent c, MicroPlanSection s, Color color) {
     final isPropulsion = c.key == 'propulsion';
+    final step = c.isTwoByOne ? 2 : 1;
+    final eff = _eff?.find(componentKey: c.key, code: s.code, name: s.name);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(children: [
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
           width: 46,
           padding: const EdgeInsets.symmetric(vertical: 3),
@@ -831,7 +905,16 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         const SizedBox(width: 8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.name, style: const TextStyle(fontSize: 13)),
+            Row(children: [
+              Flexible(child: Text(s.name, style: const TextStyle(fontSize: 13))),
+              const SizedBox(width: 6),
+              EffectivenessBadge(
+                item: eff,
+                distance: s.setup.distance,
+                loading: _effLoading,
+                onTap: () => _showEffectiveness(c, s),
+              ),
+            ]),
             if (!isPropulsion)
               GestureDetector(
                 onTap: () => setState(() {
@@ -843,19 +926,41 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   style: const TextStyle(fontSize: 11, color: AppColors.primary, decoration: TextDecoration.underline),
                 ),
               ),
+            const SizedBox(height: 3),
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => _editSetup(s),
+              child: s.setup.isEmpty
+                  ? const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 2),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.tune_rounded, size: 14, color: AppColors.primary),
+                        SizedBox(width: 4),
+                        Text('Definir montaje',
+                            style: TextStyle(fontSize: 11.5, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                      ]),
+                    )
+                  : SectionSetupChips(setup: s.setup, throws: s.throws),
+            ),
           ]),
         ),
         _stepper(
           value: s.throws,
+          step: step,
           onChanged: (v) => setState(() {
             s.throws = v;
             _dirty = true;
           }),
           onTapValue: () async {
-            final v = await _askNumber(title: s.name, label: 'Lanzamientos', initial: s.throws);
+            final v = await _askNumber(
+              title: s.name,
+              label: 'Lanzamientos',
+              initial: s.throws,
+              help: c.isTwoByOne ? 'En el 2x1 el volumen va en pares: si escribes un impar se sube al par siguiente.' : null,
+            );
             if (v != null && v >= 0) {
               setState(() {
-                s.throws = v;
+                s.throws = c.isTwoByOne && v.isOdd ? v + 1 : v;
                 _dirty = true;
               });
             }
@@ -865,7 +970,12 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     );
   }
 
-  Widget _stepper({required int value, required ValueChanged<int> onChanged, required VoidCallback onTapValue}) {
+  Widget _stepper({
+    required int value,
+    required ValueChanged<int> onChanged,
+    required VoidCallback onTapValue,
+    int step = 1,
+  }) {
     Widget btn(IconData icon, VoidCallback? onTap) => SizedBox(
           width: 32,
           height: 32,
@@ -879,7 +989,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     return Container(
       decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        btn(Icons.remove_rounded, value > 0 ? () => onChanged(value - 1) : null),
+        btn(Icons.remove_rounded, value > 0 ? () => onChanged(value - step < 0 ? 0 : value - step) : null),
         InkWell(
           onTap: onTapValue,
           child: SizedBox(
@@ -887,7 +997,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             child: Text('$value', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ),
-        btn(Icons.add_rounded, () => onChanged(value + 1)),
+        btn(Icons.add_rounded, () => onChanged(value + step)),
       ]),
     );
   }

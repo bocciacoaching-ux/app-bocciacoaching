@@ -1,0 +1,172 @@
+/// Montaje de un ejercicio en la cancha: modalidad, cajón de lanzamiento,
+/// color de las bolas, distancia del objetivo y reparto de los lanzamientos
+/// entre la mano derecha y la izquierda (p. ej. 60-40).
+///
+/// Viaja "plano" en el JSON de la API (`modality`, `box`, `ballColor`,
+/// `distance`, `rightHandPercent`).
+library;
+
+class SectionSetup {
+  /// individual | pares | equipos
+  final String? modality;
+
+  /// Cajón 1-6 (individual 3-4, pares 2-5, equipos 1-6).
+  final int? box;
+
+  /// roja | azul
+  final String? ballColor;
+
+  /// corta | media | larga
+  final String? distance;
+
+  /// % de lanzamientos con la mano derecha (el resto con la izquierda).
+  final int? rightHandPercent;
+
+  const SectionSetup({this.modality, this.box, this.ballColor, this.distance, this.rightHandPercent});
+
+  static const empty = SectionSetup();
+
+  /// Montaje por defecto del planificador: individual, bolas rojas, cajón 3.
+  static const individualRed = SectionSetup(modality: 'individual', box: 3, ballColor: 'roja');
+
+  static const modalities = ['individual', 'pares', 'equipos'];
+  static const colors = ['roja', 'azul'];
+  static const distances = ['corta', 'media', 'larga'];
+
+  bool get isEmpty =>
+      modality == null && box == null && ballColor == null && distance == null && rightHandPercent == null;
+
+  /// Cajones permitidos por modalidad (reglamento BISFed).
+  static List<int> boxesFor(String? modality) => switch (modality) {
+        'pares' => const [2, 3, 4, 5],
+        'equipos' => const [1, 2, 3, 4, 5, 6],
+        _ => const [3, 4],
+      };
+
+  /// Cajón habitual según modalidad y color (individual: roja 3, azul 4).
+  static int defaultBox(String? modality, String? color) {
+    final blue = color == 'azul';
+    return switch (modality) {
+      'pares' => blue ? 3 : 2,
+      'equipos' => blue ? 2 : 1,
+      _ => blue ? 4 : 3,
+    };
+  }
+
+  /// Copia; los parámetros `clearX` dejan ese valor sin definir.
+  SectionSetup copyWith({
+    String? modality,
+    int? box,
+    String? ballColor,
+    String? distance,
+    int? rightHandPercent,
+    bool clearBox = false,
+    bool clearColor = false,
+    bool clearDistance = false,
+    bool clearHand = false,
+    bool clearModality = false,
+  }) =>
+      SectionSetup(
+        modality: clearModality ? null : (modality ?? this.modality),
+        box: clearBox ? null : (box ?? this.box),
+        ballColor: clearColor ? null : (ballColor ?? this.ballColor),
+        distance: clearDistance ? null : (distance ?? this.distance),
+        rightHandPercent: clearHand ? null : (rightHandPercent ?? this.rightHandPercent),
+      );
+
+  /// Cambia la modalidad y ajusta el cajón si ya no es válido.
+  SectionSetup withModality(String value) {
+    final valid = boxesFor(value);
+    final nextBox = box != null && valid.contains(box) ? box : defaultBox(value, ballColor);
+    return SectionSetup(
+      modality: value,
+      box: nextBox,
+      ballColor: ballColor,
+      distance: distance,
+      rightHandPercent: rightHandPercent,
+    );
+  }
+
+  /// Lanzamientos con cada mano para [throws] (derecha, izquierda).
+  (int, int) handSplit(int throws) {
+    final right = ((throws * (rightHandPercent ?? 100)) / 100).round();
+    return (right, throws - right);
+  }
+
+  factory SectionSetup.fromJson(Map<String, dynamic> j) {
+    String? str(Object? v) {
+      final s = v?.toString().trim().toLowerCase();
+      return s == null || s.isEmpty ? null : s;
+    }
+
+    int? integer(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}');
+
+    return SectionSetup(
+      modality: str(j['modality']),
+      box: integer(j['box']),
+      ballColor: str(j['ballColor']),
+      distance: str(j['distance']),
+      rightHandPercent: integer(j['rightHandPercent']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'modality': modality,
+        'box': box,
+        'ballColor': ballColor,
+        'distance': distance,
+        'rightHandPercent': rightHandPercent,
+      };
+
+  // ── Textos ───────────────────────────────────────────────────────
+
+  static String modalityLabel(String? m) => switch (m) {
+        'pares' => 'Pares',
+        'equipos' => 'Equipos',
+        'individual' => 'Individual',
+        _ => 'Sin modalidad',
+      };
+
+  static String colorLabel(String? c) => switch (c) {
+        'azul' => 'Azul',
+        'roja' => 'Roja',
+        _ => 'Sin color',
+      };
+
+  static String distanceLabel(String? d) => switch (d) {
+        'corta' => 'Corta',
+        'media' => 'Media',
+        'larga' => 'Larga',
+        _ => 'Sin distancia',
+      };
+
+  /// Texto del reparto de manos: "Der 60 % · Izq 40 %".
+  String? get handLabel {
+    final r = rightHandPercent;
+    if (r == null) return null;
+    if (r == 100) return 'Solo mano derecha';
+    if (r == 0) return 'Solo mano izquierda';
+    return 'Der $r % · Izq ${100 - r} %';
+  }
+
+  /// Resumen corto para listas: "Individual · Cajón 3 · Roja · Media · D60/I40".
+  String summary() => [
+        if (modality != null) modalityLabel(modality),
+        if (box != null) 'Cajón $box',
+        if (ballColor != null) colorLabel(ballColor),
+        if (distance != null) distanceLabel(distance),
+        if (rightHandPercent != null) 'D$rightHandPercent/I${100 - rightHandPercent!}',
+      ].join(' · ');
+
+  @override
+  bool operator ==(Object other) =>
+      other is SectionSetup &&
+      other.modality == modality &&
+      other.box == box &&
+      other.ballColor == ballColor &&
+      other.distance == distance &&
+      other.rightHandPercent == rightHandPercent;
+
+  @override
+  int get hashCode => Object.hash(modality, box, ballColor, distance, rightHandPercent);
+}
