@@ -605,6 +605,29 @@ class _SelectedPanel extends StatelessWidget {
     required this.onOpenList,
   });
 
+  Widget _zoneChip(String id, String name) {
+    final isBack = viewOfMuscle(id) == BodyView.back;
+    return InputChip(
+      onPressed: () => onTapChip(id),
+      backgroundColor: const Color(0x1AE53935),
+      side: const BorderSide(color: Color(0x33E53935)),
+      avatar: Icon(
+        isBack ? Icons.flip_to_back_rounded : Icons.flip_to_front_rounded,
+        size: 16,
+        color: const Color(0xFFB71C1C),
+      ),
+      tooltip: isBack ? 'Vista posterior' : 'Vista frontal',
+      label: Text(name),
+      labelStyle: const TextStyle(
+        color: Color(0xFFB71C1C),
+        fontWeight: FontWeight.w600,
+      ),
+      deleteIcon: const Icon(Icons.close, size: 16),
+      deleteIconColor: const Color(0xFFB71C1C),
+      onDeleted: () => onRemove(id),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -629,7 +652,10 @@ class _SelectedPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          // Alto fijo también en el encabezado (aparezca o no «Limpiar»).
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
             children: [
               const Icon(Icons.healing, size: 18, color: AppColors.primary),
               const SizedBox(width: 8),
@@ -649,59 +675,43 @@ class _SelectedPanel extends StatelessWidget {
                 ),
             ],
           ),
-          if (selected.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Aún no has seleccionado ninguna zona.',
-                      style: TextStyle(color: AppColors.neutral5),
+          ),
+          // Una sola fila de alto fijo (vacía o con chips): el panel no
+          // crece al agregar zonas y el cuerpo conserva su tamaño. Con varias
+          // zonas, los chips se deslizan de lado.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: selected.isEmpty
+                ? SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        const Text(
+                          'Aún no marcaste zonas.',
+                          style: TextStyle(color: AppColors.neutral5),
+                        ),
+                        const SizedBox(width: 8),
+                        TextButton.icon(
+                          onPressed: onOpenList,
+                          icon: const Icon(Icons.format_list_bulleted_rounded,
+                              size: 18),
+                          label: const Text('Elegir de la lista'),
+                        ),
+                      ],
+                    ),
+                  )
+                : SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final e in selected.entries) ...[
+                          _zoneChip(e.key, e.value),
+                          const SizedBox(width: 8),
+                        ],
+                      ],
                     ),
                   ),
-                  TextButton.icon(
-                    onPressed: onOpenList,
-                    icon: const Icon(Icons.format_list_bulleted_rounded,
-                        size: 18),
-                    label: const Text('Elegir de la lista'),
-                  ),
-                ],
-              ),
-            )
-          else
-            Flexible(
-              child: SingleChildScrollView(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: selected.entries.map((e) {
-                    final isBack = viewOfMuscle(e.key) == BodyView.back;
-                    return InputChip(
-                      onPressed: () => onTapChip(e.key),
-                      backgroundColor: const Color(0x1AE53935),
-                      side: const BorderSide(color: Color(0x33E53935)),
-                      avatar: Icon(
-                        isBack
-                            ? Icons.flip_to_back_rounded
-                            : Icons.flip_to_front_rounded,
-                        size: 16,
-                        color: const Color(0xFFB71C1C),
-                      ),
-                      tooltip: isBack ? 'Vista posterior' : 'Vista frontal',
-                      label: Text(e.value),
-                      labelStyle: const TextStyle(
-                        color: Color(0xFFB71C1C),
-                        fontWeight: FontWeight.w600,
-                      ),
-                      deleteIcon: const Icon(Icons.close, size: 16),
-                      deleteIconColor: const Color(0xFFB71C1C),
-                      onDeleted: () => onRemove(e.key),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ),
+          ),
         ],
       ),
       ),
