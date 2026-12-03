@@ -620,14 +620,30 @@ class WellnessAnswers {
 // `WellnessAssessment`:
 //
 // {
-//   "painAreas": [{"id": "deltoides_der_f", "name": "Deltoides anterior derecho"}],
-//   "painSide": "unilateral" | "bilateral",
+//   "painAreas": [
+//     {"id": "deltoides_f", "name": "Deltoides anterior", "side": "right",
+//      "muscleIds": ["deltoides_der_f"]},
+//     {"id": "gemelo", "name": "Gemelo", "side": "both",
+//      "muscleIds": ["gemelo_izq", "gemelo_der"]}
+//   ],
 //   "painIntensity": 0..10,
+//   "painNote": "Mas fuerte en el hombro derecho",   // opcional, max. 200
 //   "painNature": ["heaviness", "stiffness", "sharp", "burning"],
 //   "painBehavior": "onPressure" | "coldImproves" | "duringMovement" | "atRest",
 //   "fatigueType": "heaviness" | "mentalFog" | "lowEnergy",
 //   "stressSources": ["sport", "personal", "workStudy", "health"]
 // }
+//
+// Cada elemento de `painAreas` es una ZONA (un musculo con sus dos lados
+// agrupados), no un musculo suelto:
+// - `id`: clave de la zona = id del mapa corporal sin `_der`/`_izq`
+//   (`deltoides_der_f` → `deltoides_f`).
+// - `name`: nombre de la zona sin el lado (`Deltoides anterior`).
+// - `side`: `right` | `left` (unilateral), `both` (ambos lados marcados) o
+//   `central` (musculo sin lado, p. ej. recto abdominal).
+// - `muscleIds`: ids exactos marcados en el mapa (para volver a pintarlos).
+// El lado se deriva del mapa: no hay selector manual. `painSide` (formato
+// anterior) ya no se envia y se ignora al leer.
 //
 // Todo es opcional: los valores desconocidos se ignoran al leer.
 
@@ -647,8 +663,23 @@ List<T> _enumList<T extends Enum>(List<T> values, Object? raw) => raw is List
       ]
     : const [];
 
-/// Dolor en un solo lado o en ambos.
-enum PainSide { unilateral, bilateral }
+/// Lado de una zona con dolor, derivado de los musculos marcados en el mapa.
+enum PainAreaSide {
+  /// Solo el lado derecho (unilateral).
+  right,
+
+  /// Solo el lado izquierdo (unilateral).
+  left,
+
+  /// Ambos lados del mismo musculo (bilateral).
+  both,
+
+  /// Musculo central, sin lado (recto abdominal, lumbar, cuello...).
+  central;
+
+  /// Un solo lado del cuerpo.
+  bool get isUnilateral => this == right || this == left;
+}
 
 /// "¿Como describirias la sensacion en esta zona?".
 enum PainNature {
@@ -684,40 +715,179 @@ enum FatigueType { heaviness, mentalFog, lowEnergy }
 /// "¿Cual es la fuente principal de esta tension hoy?".
 enum StressSource { sport, personal, workStudy, health }
 
-/// Zona del mapa corporal marcada con dolor.
+/// Longitud maxima de la nota opcional sobre donde se siente mas el dolor.
+const int kPainNoteMaxLength = 200;
+
+/// Lado de un musculo del mapa segun su id: los musculos pares llevan el
+/// segmento `der` o `izq` (`deltoides_der_f`, `gemelo_izq`); el resto son
+/// centrales.
+PainAreaSide painMuscleSide(String muscleId) {
+  final parts = muscleId.split('_');
+  if (parts.contains('der')) return PainAreaSide.right;
+  if (parts.contains('izq')) return PainAreaSide.left;
+  return PainAreaSide.central;
+}
+
+/// Clave de la zona de un musculo: su id sin el segmento de lado
+/// (`deltoides_der_f` y `deltoides_izq_f` → `deltoides_f`).
+String painZoneId(String muscleId) =>
+    muscleId.split('_').where((p) => p != 'der' && p != 'izq').join('_');
+
+final _sideWord = RegExp(r'\s+(derech|izquierd)(o|a)s?\b', caseSensitive: false);
+
+/// Nombre de la zona: la etiqueta del musculo sin la palabra del lado
+/// (`Mano derecha (palma)` → `Mano (palma)`, `Aductores derechos` →
+/// `Aductores`).
+String painZoneName(String muscleLabel) =>
+    muscleLabel.replaceAll(_sideWord, '').replaceAll(RegExp(r'\s+'), ' ').trim();
+
+PainAreaSide _sideOf(Iterable<String> muscleIds) {
+  var right = false, left = false;
+  for (final id in muscleIds) {
+    switch (painMuscleSide(id)) {
+      case PainAreaSide.right:
+        right = true;
+      case PainAreaSide.left:
+        left = true;
+      case PainAreaSide.both:
+      case PainAreaSide.central:
+        break;
+    }
+  }
+  if (right && left) return PainAreaSide.both;
+  if (right) return PainAreaSide.right;
+  if (left) return PainAreaSide.left;
+  return PainAreaSide.central;
+}
+
+/// Zona del cuerpo con dolor: un musculo con los lados marcados agrupados.
 class WellnessPainArea {
-  /// Id de la zona en el mapa corporal (`deltoides_der_f`).
+  /// Clave de la zona (`deltoides_f`, `gemelo`, `abdomen`).
   final String id;
 
-  /// Nombre legible (`Deltoides anterior derecho`).
+  /// Nombre legible sin el lado (`Deltoides anterior`).
   final String name;
 
-  const WellnessPainArea({required this.id, required this.name});
+  /// Lado derivado de [muscleIds].
+  final PainAreaSide side;
 
-  factory WellnessPainArea.fromJson(Map<String, dynamic> json) =>
-      WellnessPainArea(
-        id: _str(json['id']) ?? '',
-        name: _str(json['name']) ?? _str(json['id']) ?? '',
-      );
+  /// Ids del mapa corporal marcados en esta zona (`deltoides_der_f`).
+  final List<String> muscleIds;
 
-  Map<String, dynamic> toJson() => {'id': id, 'name': name};
+  const WellnessPainArea({
+    required this.id,
+    required this.name,
+    required this.side,
+    this.muscleIds = const [],
+  });
+
+  /// Agrupa los musculos marcados en el mapa (id → etiqueta) por zona, en el
+  /// orden en que aparecen. Ambos lados del mismo musculo → [PainAreaSide.both].
+  static List<WellnessPainArea> fromMuscles(Map<String, String> muscles) {
+    final ids = <String, List<String>>{};
+    final names = <String, String>{};
+    muscles.forEach((muscleId, label) {
+      final zone = painZoneId(muscleId);
+      (ids[zone] ??= []).add(muscleId);
+      names.putIfAbsent(zone, () => painZoneName(label));
+    });
+    return [
+      for (final zone in ids.keys)
+        WellnessPainArea(
+          id: zone,
+          name: names[zone]!.isEmpty ? zone : names[zone]!,
+          side: _sideOf(ids[zone]!),
+          muscleIds: List.unmodifiable(ids[zone]!),
+        ),
+    ];
+  }
+
+  /// Lee una zona. Tolera el formato anterior (`{id, name}` de un musculo
+  /// suelto, p. ej. `deltoides_der_f`): lo convierte en su zona.
+  factory WellnessPainArea.fromJson(Map<String, dynamic> json) {
+    final rawId = _str(json['id']) ?? '';
+    final rawName = _str(json['name']) ?? rawId;
+    final listed = json['muscleIds'];
+    final muscleIds = listed is List
+        ? [
+            for (final m in listed)
+              if (m != null && m.toString().isNotEmpty) m.toString(),
+          ]
+        : <String>[];
+    if (muscleIds.isEmpty && rawId.isNotEmpty) muscleIds.add(rawId);
+    final derived = _sideOf(muscleIds);
+    final given = _enumByName(PainAreaSide.values, json['side']);
+    final name = painZoneName(rawName);
+    return WellnessPainArea(
+      id: painZoneId(rawId),
+      name: name.isEmpty ? painZoneId(rawId) : name,
+      side: derived == PainAreaSide.central
+          ? (given ?? PainAreaSide.central)
+          : derived,
+      muscleIds: List.unmodifiable(muscleIds),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'side': side.name,
+        if (muscleIds.isNotEmpty) 'muscleIds': muscleIds,
+      };
 
   @override
   bool operator ==(Object other) =>
-      other is WellnessPainArea && other.id == id && other.name == name;
+      other is WellnessPainArea &&
+      other.id == id &&
+      other.name == name &&
+      other.side == side &&
+      _sameList(other.muscleIds, muscleIds);
 
   @override
-  int get hashCode => Object.hash(id, name);
+  int get hashCode => Object.hash(id, name, side, Object.hashAll(muscleIds));
+}
+
+bool _sameList(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+/// Une zonas repetidas (p. ej. datos antiguos con `gemelo_izq` y
+/// `gemelo_der` por separado) en una sola zona con ambos lados.
+List<WellnessPainArea> _mergeZones(List<WellnessPainArea> areas) {
+  final byId = <String, WellnessPainArea>{};
+  for (final a in areas) {
+    final prev = byId[a.id];
+    if (prev == null) {
+      byId[a.id] = a;
+      continue;
+    }
+    final ids = {...prev.muscleIds, ...a.muscleIds}.toList();
+    final side = _sideOf(ids);
+    byId[a.id] = WellnessPainArea(
+      id: a.id,
+      name: prev.name,
+      side: side == PainAreaSide.central ? prev.side : side,
+      muscleIds: List.unmodifiable(ids),
+    );
+  }
+  return byId.values.toList();
 }
 
 /// Respuestas de las preguntas de seguimiento. Inmutable; todos los campos
 /// son opcionales.
 class WellnessFollowUp {
+  /// Zonas con dolor (agrupadas por musculo, con su lado).
   final List<WellnessPainArea> painAreas;
-  final PainSide? painSide;
 
-  /// Escala visual analoga (EVA) 0..10.
+  /// Escala visual analoga (EVA) 0..10, general para todas las zonas.
   final int? painIntensity;
+
+  /// Nota libre opcional: donde se siente mas o si es un dolor general.
+  final String? painNote;
   final List<PainNature> painNature;
   final PainBehavior? painBehavior;
   final FatigueType? fatigueType;
@@ -725,8 +895,8 @@ class WellnessFollowUp {
 
   const WellnessFollowUp({
     this.painAreas = const [],
-    this.painSide,
     this.painIntensity,
+    this.painNote,
     this.painNature = const [],
     this.painBehavior,
     this.fatigueType,
@@ -745,12 +915,14 @@ class WellnessFollowUp {
 
   factory WellnessFollowUp.fromJson(Map<String, dynamic> json) {
     final intensity = json['painIntensity'];
+    final note = _str(json['painNote'])?.trim();
     return WellnessFollowUp(
-      painAreas: _list(json['painAreas'], WellnessPainArea.fromJson)
-          .where((a) => a.id.isNotEmpty)
-          .toList(),
-      painSide: _enumByName(PainSide.values, json['painSide']),
+      painAreas: _mergeZones(
+          _list(json['painAreas'], WellnessPainArea.fromJson)
+              .where((a) => a.id.isNotEmpty)
+              .toList()),
       painIntensity: intensity == null ? null : _int(intensity).clamp(0, 10),
+      painNote: (note == null || note.isEmpty) ? null : note,
       painNature: _enumList(PainNature.values, json['painNature']),
       painBehavior: _enumByName(PainBehavior.values, json['painBehavior']),
       fatigueType: _enumByName(FatigueType.values, json['fatigueType']),
@@ -758,11 +930,17 @@ class WellnessFollowUp {
     );
   }
 
+  /// Nota sin espacios sobrantes; `null` si queda vacia.
+  String? get trimmedPainNote {
+    final t = painNote?.trim();
+    return (t == null || t.isEmpty) ? null : t;
+  }
+
   Map<String, dynamic> toJson() => {
         if (painAreas.isNotEmpty)
           'painAreas': painAreas.map((e) => e.toJson()).toList(),
-        if (painSide != null) 'painSide': painSide!.name,
         if (painIntensity != null) 'painIntensity': painIntensity,
+        if (trimmedPainNote != null) 'painNote': trimmedPainNote,
         if (painNature.isNotEmpty)
           'painNature': painNature.map((e) => e.name).toList(),
         if (painBehavior != null) 'painBehavior': painBehavior!.name,
@@ -775,7 +953,7 @@ class WellnessFollowUp {
 
   bool get isEmpty =>
       !hasPain &&
-      painSide == null &&
+      trimmedPainNote == null &&
       painNature.isEmpty &&
       painBehavior == null &&
       fatigueType == null &&

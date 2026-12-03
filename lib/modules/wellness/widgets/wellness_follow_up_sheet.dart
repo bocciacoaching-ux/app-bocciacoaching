@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/wellness.dart';
+import '../../../shared/widgets/body_muscle_shapes.dart';
 import '../../shared/views/body_map_screen.dart';
 import '../wellness_followup.dart';
 import 'readiness_style.dart';
@@ -43,8 +44,8 @@ WellnessFollowUp pruneFollowUp(
   final pain = branches.contains(FollowUpBranch.pain);
   return WellnessFollowUp(
     painAreas: pain ? f.painAreas : const [],
-    painSide: pain ? f.painSide : null,
     painIntensity: pain ? f.painIntensity : null,
+    painNote: pain ? f.trimmedPainNote : null,
     painNature: pain ? f.painNature : const [],
     painBehavior: pain ? f.painBehavior : null,
     fatigueType:
@@ -55,7 +56,8 @@ WellnessFollowUp pruneFollowUp(
 }
 
 /// Hoja con una sección por rama activa. El dolor exige al menos una zona y
-/// la intensidad; fatiga y estrés son opcionales (botón «Omitir»).
+/// la intensidad; fatiga y estrés son opcionales (botón «Omitir»). El lado de
+/// cada zona sale del mapa corporal (no hay selector de lado).
 class WellnessFollowUpSheet extends StatefulWidget {
   final Set<FollowUpBranch> branches;
   final WellnessFollowUp initial;
@@ -71,11 +73,15 @@ class WellnessFollowUpSheet extends StatefulWidget {
 }
 
 class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
-  late final Map<String, String> _areas = {
-    for (final a in widget.initial.painAreas) a.id: a.name,
+  /// Músculos marcados en el mapa (id → etiqueta). Es la fuente de verdad
+  /// de las zonas y de su lado.
+  late final Map<String, String> _muscles = {
+    for (final a in widget.initial.painAreas)
+      for (final id in a.muscleIds)
+        id: findMuscleDef(id)?.label ?? a.name,
   };
-  late PainSide? _side = widget.initial.painSide;
-  late bool _sideChosen = widget.initial.painSide != null;
+  late final TextEditingController _note =
+      TextEditingController(text: widget.initial.trimmedPainNote ?? '');
   late int? _intensity = widget.initial.painIntensity;
   late final Set<PainNature> _nature = {...widget.initial.painNature};
   late PainBehavior? _behavior = widget.initial.painBehavior;
@@ -86,16 +92,21 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
   bool get _askFatigue => widget.branches.contains(FollowUpBranch.fatigue);
   bool get _askStress => widget.branches.contains(FollowUpBranch.stress);
 
+  List<WellnessPainArea> get _zones => WellnessPainArea.fromMuscles(_muscles);
+
   bool get _painComplete =>
-      !_askPain || (_areas.isNotEmpty && _intensity != null);
+      !_askPain || (_muscles.isNotEmpty && _intensity != null);
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
 
   WellnessFollowUp _collect() => WellnessFollowUp(
-        painAreas: [
-          for (final e in _areas.entries)
-            WellnessPainArea(id: e.key, name: e.value),
-        ],
-        painSide: _side,
+        painAreas: _zones,
         painIntensity: _intensity,
+        painNote: _note.text.trim().isEmpty ? null : _note.text.trim(),
         painNature: PainNature.values.where(_nature.contains).toList(),
         painBehavior: _behavior,
         fatigueType: _fatigue,
@@ -104,26 +115,32 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
 
   Future<void> _pickAreas() async {
     final picked =
-        await BodyMapScreen.pick(context, initialSelection: Map.of(_areas));
+        await BodyMapScreen.pick(context, initialSelection: Map.of(_muscles));
     if (picked == null || !mounted) return;
     setState(() {
-      _areas
+      _muscles
         ..clear()
         ..addAll(picked);
-      _suggestSide();
     });
   }
 
-  void _removeArea(String id) => setState(() {
-        _areas.remove(id);
-        _suggestSide();
+  /// Quitar una zona quita todos sus músculos (ambos lados si los hay).
+  void _removeZone(WellnessPainArea zone) => setState(() {
+        zone.muscleIds.forEach(_muscles.remove);
       });
 
-  /// Mientras el atleta no elija el lado, se propone según las zonas.
-  void _suggestSide() {
-    if (_sideChosen) return;
-    _side = suggestPainSide(
-        _areas.entries.map((e) => WellnessPainArea(id: e.key, name: e.value)));
+  /// Completa la nota con una frase rápida (la añade si ya hay texto).
+  void _fillNote(String phrase) {
+    final current = _note.text.trim();
+    if (current.toLowerCase().contains(phrase.toLowerCase())) return;
+    var next = current.isEmpty ? phrase : '$current; ${phrase.toLowerCase()}';
+    if (next.length > kPainNoteMaxLength) {
+      next = next.substring(0, kPainNoteMaxLength);
+    }
+    _note.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
   }
 
   @override
@@ -218,13 +235,91 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
 
   // ── Dolor ────────────────────────────────────────────────────────────
 
+  /// Nota opcional bajo la intensidad: dónde se siente más o si es general.
+  Widget _buildNoteField(List<WellnessPainArea> zones) {
+    final quick = <(String, String)>[
+      ('Es general', 'Es un dolor general'),
+      if (zones.length > 1)
+        for (final z in zones.take(3))
+          ('Más en ${z.name}', 'Más fuerte en ${z.inlineLabel}'),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _Question('¿Dónde se siente más?', hint: 'Opcional'),
+        Semantics(
+          label: '¿Dónde se siente más? Opcional',
+          child: TextField(
+            controller: _note,
+            minLines: 1,
+            maxLines: 3,
+            maxLength: kPainNoteMaxLength,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            style: const TextStyle(fontSize: 14, color: AppColors.neutral1),
+            decoration: InputDecoration(
+              hintText:
+                  'Ej.: más fuerte en el hombro derecho, o es un dolor general',
+              hintMaxLines: 2,
+              hintStyle:
+                  const TextStyle(fontSize: 14, color: AppColors.neutral3),
+              isDense: true,
+              filled: true,
+              fillColor: AppColors.surface,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: AppColors.neutral7),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(color: AppColors.neutral7),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide:
+                    const BorderSide(color: AppColors.primary, width: 1.5),
+              ),
+            ),
+          ),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 0,
+          children: [
+            for (final (label, phrase) in quick)
+              Semantics(
+                button: true,
+                label: 'Añadir a la nota: $phrase',
+                excludeSemantics: true,
+                onTap: () => _fillNote(phrase),
+                child: ActionChip(
+                  avatar: const Icon(Icons.add_rounded,
+                      size: 16, color: AppColors.primary),
+                  label: Text(label),
+                  labelStyle:
+                      const TextStyle(fontSize: 13, color: AppColors.neutral1),
+                  backgroundColor: AppColors.surface,
+                  side: const BorderSide(color: AppColors.neutral7),
+                  onPressed: () => _fillNote(phrase),
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildPainSection() {
+    final zones = _zones;
     return _SectionCard(
       title: 'Dolor muscular',
       badge: 'Obligatorio',
       children: [
         const _Question('¿Dónde te duele?'),
-        if (_areas.isEmpty)
+        if (_muscles.isEmpty)
           SizedBox(
             height: 48,
             child: OutlinedButton.icon(
@@ -244,19 +339,34 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
             spacing: 8,
             runSpacing: 4,
             children: [
-              for (final e in _areas.entries)
+              for (final zone in zones)
                 InputChip(
-                  label: Text(e.value),
+                  label: Text.rich(TextSpan(children: [
+                    TextSpan(
+                      text: zone.name,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    if (zone.side.label != null)
+                      TextSpan(text: ' · ${zone.side.label}'),
+                  ])),
                   labelStyle:
                       const TextStyle(fontSize: 14, color: AppColors.neutral1),
                   backgroundColor: AppColors.primary10,
                   side: const BorderSide(color: AppColors.primary30),
                   deleteIcon: const Icon(Icons.close_rounded, size: 18),
-                  deleteButtonTooltipMessage: 'Quitar ${e.value}',
-                  onDeleted: () => _removeArea(e.key),
+                  deleteButtonTooltipMessage: 'Quitar ${zone.chipLabel}',
+                  onDeleted: () => _removeZone(zone),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                 ),
             ],
+          ),
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: Text(
+              'El lado sale de lo que marcaste en el mapa.',
+              style: TextStyle(
+                  fontSize: 12, height: 16 / 12, color: AppColors.neutral3),
+            ),
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -268,33 +378,14 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
             ),
           ),
         ],
-        const SizedBox(height: 8),
-        const _Question('¿En un lado o en ambos?'),
-        Row(
-          children: [
-            for (final side in PainSide.values) ...[
-              if (side != PainSide.values.first) const SizedBox(width: 8),
-              Expanded(
-                child: _ChoiceTile(
-                  label: side.label,
-                  subtitle: side.hint,
-                  selected: _side == side,
-                  single: true,
-                  onTap: () => setState(() {
-                    _side = side;
-                    _sideChosen = true;
-                  }),
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 4),
         const _Question('Intensidad del dolor (EVA 0–10)'),
         _EvaSlider(
           value: _intensity,
           onChanged: (v) => setState(() => _intensity = v),
         ),
+        const SizedBox(height: 12),
+        _buildNoteField(zones),
         const SizedBox(height: 12),
         const _Question('¿Cómo describirías la sensación en esta zona?',
             hint: 'Puedes marcar varias'),
@@ -559,14 +650,12 @@ class _Question extends StatelessWidget {
 /// si no, casilla. El estado se ve con icono y borde, no solo con color.
 class _ChoiceTile extends StatelessWidget {
   final String label;
-  final String? subtitle;
   final bool selected;
   final bool single;
   final VoidCallback onTap;
 
   const _ChoiceTile({
     required this.label,
-    this.subtitle,
     required this.selected,
     required this.single,
     required this.onTap,
@@ -588,7 +677,7 @@ class _ChoiceTile extends StatelessWidget {
         checked: selected,
         selected: selected,
         inMutuallyExclusiveGroup: single,
-        label: subtitle == null ? label : '$label, $subtitle',
+        label: label,
         excludeSemantics: true,
         onTap: onTap,
         child: Material(
@@ -619,28 +708,15 @@ class _ChoiceTile extends StatelessWidget {
                             selected ? AppColors.primary : AppColors.neutral4),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            label,
-                            style: TextStyle(
-                              fontSize: 14,
-                              height: 18 / 14,
-                              fontWeight:
-                                  selected ? FontWeight.w600 : FontWeight.w400,
-                              color: AppColors.neutral1,
-                            ),
-                          ),
-                          if (subtitle != null)
-                            Text(
-                              subtitle!,
-                              style: const TextStyle(
-                                  fontSize: 12,
-                                  height: 16 / 12,
-                                  color: AppColors.neutral3),
-                            ),
-                        ],
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 18 / 14,
+                          fontWeight:
+                              selected ? FontWeight.w600 : FontWeight.w400,
+                          color: AppColors.neutral1,
+                        ),
                       ),
                     ),
                   ],

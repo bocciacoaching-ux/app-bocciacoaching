@@ -94,30 +94,34 @@ bool isJointArea(String id) {
   return joints.any(id.contains);
 }
 
-/// Calcula la bandera del dolor con las reglas del producto:
+/// Calcula la bandera del dolor con las reglas del producto. El lado se
+/// evalúa por zona (derivado del mapa corporal):
 ///
-/// - **Ruta roja**: unilateral + (punzante o quemazón) + (duele en
-///   movimiento o en reposo) + intensidad > 5.
-/// - **Precaución**: dolor unilateral en una zona articular con intensidad
-///   > 4, o al menos un descriptor de alarma (punzante, quemazón, en
-///   movimiento, en reposo) sin cumplir toda la ruta roja.
-/// - **Ruta verde**: bilateral + pesantez (sin descriptores de alarma) +
-///   mejora al calentar + intensidad < 5.
+/// - **Ruta roja**: al menos una zona unilateral + (punzante o quemazón) +
+///   (duele en movimiento o en reposo) + intensidad > 5.
+/// - **Precaución**: alguna zona articular unilateral con intensidad > 4,
+///   o al menos un descriptor de alarma (punzante, quemazón, en movimiento,
+///   en reposo) sin cumplir toda la ruta roja.
+/// - **Ruta verde**: todas las zonas en ambos lados (o centrales) +
+///   pesantez (sin descriptores de alarma) + mejora al calentar +
+///   intensidad < 5.
 FollowUpFlag evaluatePainFlag(WellnessFollowUp? f) {
   if (f == null || !f.hasPain) return FollowUpFlag.none;
   final intensity = f.painIntensity ?? 0;
-  final unilateral = f.painSide == PainSide.unilateral;
+  final unilateralZones = f.painAreas.where((a) => a.side.isUnilateral);
+  final anyUnilateral = unilateralZones.isNotEmpty;
   final redNature = f.painNature.any((n) => n.isRedFlag);
   final redBehavior = f.painBehavior?.isRedFlag ?? false;
 
-  if (unilateral && redNature && redBehavior && intensity > 5) {
+  if (anyUnilateral && redNature && redBehavior && intensity > 5) {
     return FollowUpFlag.red;
   }
   final jointCaution =
-      unilateral && intensity > 4 && f.painAreas.any((a) => isJointArea(a.id));
+      intensity > 4 && unilateralZones.any((a) => isJointArea(a.id));
   if (jointCaution || redNature || redBehavior) return FollowUpFlag.caution;
 
-  if (f.painSide == PainSide.bilateral &&
+  if (f.painAreas.isNotEmpty &&
+      !anyUnilateral &&
       f.painNature.contains(PainNature.heaviness) &&
       f.painBehavior == PainBehavior.coldImproves &&
       intensity < 5) {
@@ -136,42 +140,45 @@ String painFlagMessage(FollowUpFlag flag) => switch (flag) {
       FollowUpFlag.none => '',
     };
 
-/// Sugiere el lado según las zonas: si alguna zona tiene su par del otro
-/// lado (derecho/izquierdo) o es central, bilateral; si todas son de un
-/// solo lado, unilateral. `null` si no hay zonas.
-PainSide? suggestPainSide(Iterable<WellnessPainArea> areas) {
-  if (areas.isEmpty) return null;
-  var right = false, left = false, center = false;
-  for (final a in areas) {
-    final id = a.id;
-    if (id.contains('_der')) {
-      right = true;
-    } else if (id.contains('_izq')) {
-      left = true;
-    } else {
-      center = true;
-    }
-  }
-  if (right && left) return PainSide.bilateral;
-  if (center) return PainSide.bilateral;
-  return PainSide.unilateral;
-}
+/// Une textos de forma natural: «A», «A y B», «A, B y C».
+String joinNatural(List<String> items) => switch (items.length) {
+      0 => '',
+      1 => items.first,
+      _ =>
+        '${items.sublist(0, items.length - 1).join(', ')} y ${items.last}',
+    };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Textos
 // ─────────────────────────────────────────────────────────────────────────────
 
-extension PainSideText on PainSide {
-  String get label => switch (this) {
-        PainSide.unilateral => 'Unilateral',
-        PainSide.bilateral => 'Bilateral',
-      };
-
-  String get hint => switch (this) {
-        PainSide.unilateral => 'Un solo lado',
-        PainSide.bilateral => 'Ambos lados',
+extension PainAreaSideText on PainAreaSide {
+  /// Texto del lado («lado derecho», «ambos lados»); `null` si es central.
+  /// Se usa «lado …» para que concuerde con cualquier zona (rodilla,
+  /// gemelo, aductores).
+  String? get label => switch (this) {
+        PainAreaSide.right => 'lado derecho',
+        PainAreaSide.left => 'lado izquierdo',
+        PainAreaSide.both => 'ambos lados',
+        PainAreaSide.central => null,
       };
 }
+
+extension WellnessPainAreaText on WellnessPainArea {
+  /// Para chips y filas: «Deltoides anterior · lado derecho», «Recto
+  /// abdominal».
+  String get chipLabel =>
+      side.label == null ? name : '$name · ${side.label}';
+
+  /// Para frases: «Deltoides anterior (lado derecho)», «Recto abdominal».
+  String get inlineLabel =>
+      side.label == null ? name : '$name (${side.label})';
+}
+
+/// Zonas con su lado unidas de forma natural: «Deltoides anterior (lado
+/// derecho) y Gemelo (ambos lados)».
+String painAreasText(List<WellnessPainArea> areas) =>
+    joinNatural([for (final a in areas) a.inlineLabel]);
 
 extension PainNatureText on PainNature {
   String get label => switch (this) {
@@ -245,39 +252,39 @@ String painIntensityLabel(int v) => switch (v) {
       _ => 'Máximo dolor',
     };
 
-/// Una línea de alerta para el entrenador.
+/// Una línea de alerta para el entrenador. [note] es la nota libre del
+/// atleta (se muestra entre comillas debajo del texto).
 class FollowUpAlert {
   final FollowUpFlag flag;
   final String text;
-  const FollowUpAlert(this.flag, this.text);
+  final String? note;
+  const FollowUpAlert(this.flag, this.text, {this.note});
 
   @override
   bool operator ==(Object other) =>
-      other is FollowUpAlert && other.flag == flag && other.text == text;
+      other is FollowUpAlert &&
+      other.flag == flag &&
+      other.text == text &&
+      other.note == note;
 
   @override
-  int get hashCode => Object.hash(flag, text);
+  int get hashCode => Object.hash(flag, text, note);
 }
 
 /// Líneas de alerta detalladas del seguimiento, la más grave primero. Por
-/// ejemplo: «Reporta dolor unilateral en Deltoides anterior derecho (6/10) ·
-/// Punzante · Interrumpe el lanzamiento — evaluación clínica recomendada».
+/// ejemplo: «Dolor en Deltoides anterior (lado derecho) y Gemelo (ambos
+/// lados) · 6/10 · Punzante · Interrumpe el lanzamiento — evaluación
+/// clínica recomendada», con la nota del atleta aparte.
 List<FollowUpAlert> followUpAlerts(WellnessFollowUp? f) {
   if (f == null || f.isEmpty) return const [];
   final alerts = <FollowUpAlert>[];
   if (f.hasPain) {
     final flag = evaluatePainFlag(f);
-    final side = switch (f.painSide) {
-      PainSide.unilateral => ' unilateral',
-      PainSide.bilateral => ' bilateral',
-      null => '',
-    };
-    final where = f.painAreas.isEmpty
-        ? ''
-        : ' en ${f.painAreas.map((a) => a.name).join(', ')}';
-    final intensity = f.painIntensity == null ? '' : ' (${f.painIntensity}/10)';
+    final where =
+        f.painAreas.isEmpty ? '' : ' en ${painAreasText(f.painAreas)}';
     final parts = [
-      'Reporta dolor$side$where$intensity',
+      'Dolor$where',
+      if (f.painIntensity != null) '${f.painIntensity}/10',
       ...f.painNature.map((n) => n.short),
       if (f.painBehavior != null) f.painBehavior!.short,
     ];
@@ -287,7 +294,8 @@ List<FollowUpAlert> followUpAlerts(WellnessFollowUp? f) {
       FollowUpFlag.green => ' — probable fatiga muscular (DOMS)',
       FollowUpFlag.none => '',
     };
-    alerts.add(FollowUpAlert(flag, '${parts.join(' · ')}$suffix'));
+    alerts.add(FollowUpAlert(flag, '${parts.join(' · ')}$suffix',
+        note: f.trimmedPainNote));
   }
   if (f.fatigueType != null) {
     alerts.add(
