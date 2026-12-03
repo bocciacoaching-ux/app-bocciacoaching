@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
@@ -5,7 +7,7 @@ import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/body_map_widget.dart';
 import '../../../shared/widgets/body_muscle_shapes.dart'
-    show kFrontMuscles, kBackMuscles, viewOfMuscle;
+    show kBackMuscles, kBodyBackAsset, kBodyFrontAsset, kFrontMuscles, viewOfMuscle;
 
 /// Pantalla interactiva del cuerpo humano.
 ///
@@ -84,6 +86,15 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Ambas caras precargadas: el giro frente/espalda no muestra un hueco
+    // mientras se decodifica la imagen.
+    precacheImage(const AssetImage(kBodyFrontAsset), context);
+    precacheImage(const AssetImage(kBodyBackAsset), context);
+  }
+
+  @override
   void dispose() {
     _zoom
       ..removeListener(_onZoomChanged)
@@ -128,6 +139,36 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
     if (view == _view) return;
     setState(() => _view = view);
     _resetZoom();
+  }
+
+  /// Giro tipo tarjeta: la cara que sale rota hasta 90° y la que entra
+  /// aparece desde 90°, con una leve perspectiva.
+  Widget _flipTransition(Widget child, Animation<double> animation) {
+    final rotation = Tween<double>(begin: math.pi, end: 0).animate(animation);
+    return AnimatedBuilder(
+      animation: rotation,
+      child: child,
+      builder: (context, w) {
+        final isOutgoing = w!.key != ValueKey(_view);
+        // La cara que entra solo se ve en la segunda mitad del giro.
+        final angle =
+            isOutgoing ? rotation.value : math.min(rotation.value, math.pi / 2);
+        // Pasados los 90° la cara quedaría espejada: se oculta.
+        final hidden = angle >= math.pi / 2 - 0.0001;
+        // Gira hacia un lado al ir a la espalda y hacia el otro al volver.
+        final dir = _view == BodyView.back ? 1.0 : -1.0;
+        return Opacity(
+          opacity: hidden ? 0 : 1,
+          child: Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0012)
+              ..rotateY(angle * dir),
+            child: w,
+          ),
+        );
+      },
+    );
   }
 
   void _flip() => _setView(
@@ -262,12 +303,32 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                         maxScale: 4,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: HumanBodyMap(
-                            view: _view,
-                            selectedMuscles: _selected.keys.toSet(),
-                            onMuscleTap: (m) => _toggle(m.id, m.label),
-                            showHints: _showHints,
-                            focusedMuscle: _focused,
+                          // Al cambiar frente/espalda el cuerpo gira sobre su
+                          // eje vertical (sin animación con «reducir
+                          // movimiento»).
+                          child: AnimatedSwitcher(
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 550),
+                            switchInCurve: Curves.easeInOutCubic,
+                            switchOutCurve: Curves.easeInOutCubic,
+                            transitionBuilder: _flipTransition,
+                            layoutBuilder: (current, previous) => Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                // La cara que se va no recibe toques.
+                                ...previous.map((w) => IgnorePointer(child: w)),
+                                if (current != null) current,
+                              ],
+                            ),
+                            child: HumanBodyMap(
+                              key: ValueKey(_view),
+                              view: _view,
+                              selectedMuscles: _selected.keys.toSet(),
+                              onMuscleTap: (m) => _toggle(m.id, m.label),
+                              showHints: _showHints,
+                              focusedMuscle: _focused,
+                            ),
                           ),
                         ),
                       ),
@@ -561,7 +622,10 @@ class _SelectedPanel extends StatelessWidget {
         ],
       ),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-      child: Column(
+      // Altura máxima fija: con letra grande el contenido se desplaza en vez
+      // de cortarse.
+      child: SingleChildScrollView(
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -639,6 +703,7 @@ class _SelectedPanel extends StatelessWidget {
               ),
             ),
         ],
+      ),
       ),
     );
   }
