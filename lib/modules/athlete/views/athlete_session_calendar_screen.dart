@@ -12,6 +12,7 @@ import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../coach/widgets/macrocycle_style.dart';
+import 'training_player_screen.dart';
 
 /// "Mi Calendario" del atleta: sesiones planificadas por su entrenador.
 ///
@@ -526,6 +527,23 @@ class _SessionCard extends StatelessWidget {
               if (session.totalParts > 0) _info(Icons.segment_rounded, '${session.totalParts} partes'),
             ],
           ),
+          if (!session.isCompleted && session.statusKey != 'cancelada') ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => TrainingPlayerScreen(sessionId: session.trainingSessionId),
+                )),
+                style: FilledButton.styleFrom(
+                  backgroundColor: session.statusKey == 'en_proceso' ? AppColors.warning : const Color(0xFF22C55E),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: Icon(session.statusKey == 'en_proceso' ? Icons.play_circle_fill_rounded : Icons.bolt_rounded, size: 18),
+                label: Text(session.statusKey == 'en_proceso' ? 'Continuar entrenamiento' : 'Entrenar'),
+              ),
+            ),
+          ],
           if (session.throwPercentage > 0) ...[
             const SizedBox(height: 12),
             Row(children: [

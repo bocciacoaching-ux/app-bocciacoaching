@@ -36,6 +36,7 @@ abstract final class MenuNavigation {
     AppRoutes.athleteDashboard,
     AppRoutes.athletes,
     AppRoutes.myEvaluations,
+    AppRoutes.athleteTraining,
     AppRoutes.statistics,
     AppRoutes.bodyMap,
     AppRoutes.wellnessHistory,

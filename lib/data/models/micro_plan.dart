@@ -1,0 +1,438 @@
+/// Plan de un microciclo (semana) generado por la API y editable en la app
+/// (`GET/POST /api/v1/microcycles/{id}/plan`).
+///
+/// Modelo del formato de la Selección: el VPM (volumen máximo de práctica) es
+/// el 100 % de una sesión; cada día toma un % del VPM; ese volumen se reparte
+/// entre Propulsión, SAREMAS+, 2x1 y Escenarios de juego, y dentro de cada
+/// componente entre sus ejercicios.
+library;
+
+double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
+int _i(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+String _s(Object? v) => v?.toString() ?? '';
+DateTime? _date(Object? v) => v == null ? null : DateTime.tryParse(v.toString());
+List<Map<String, dynamic>> _list(Object? v) =>
+    v is List ? v.whereType<Map<String, dynamic>>().toList() : const [];
+Map<String, dynamic> _map(Object? v) => v is Map<String, dynamic> ? v : const {};
+
+/// Reparte [total] según [weights] con el método del mayor resto (la suma es exacta).
+List<int> distributeThrows(int total, List<double> weights) {
+  final result = List<int>.filled(weights.length, 0);
+  if (total <= 0 || weights.isEmpty) return result;
+  final sum = weights.where((w) => w > 0).fold<double>(0, (a, b) => a + b);
+  if (sum <= 0) {
+    result[0] = total;
+    return result;
+  }
+  final raw = [for (final w in weights) w > 0 ? total * w / sum : 0.0];
+  for (var i = 0; i < raw.length; i++) {
+    result[i] = raw[i].floor();
+  }
+  var left = total - result.fold<int>(0, (a, b) => a + b);
+  final order = [for (var i = 0; i < raw.length; i++) if (weights[i] > 0) i]
+    ..sort((a, b) {
+      final c = (raw[b] - raw[b].floor()).compareTo(raw[a] - raw[a].floor());
+      return c != 0 ? c : a.compareTo(b);
+    });
+  for (final i in order) {
+    if (left <= 0) break;
+    result[i]++;
+    left--;
+  }
+  return result;
+}
+
+class MicroPlanSection {
+  final String code;
+  final String name;
+  int throws;
+  final double weight;
+  bool ownDiagonal;
+
+  MicroPlanSection({
+    required this.code,
+    required this.name,
+    required this.throws,
+    required this.weight,
+    required this.ownDiagonal,
+  });
+
+  factory MicroPlanSection.fromJson(Map<String, dynamic> j) => MicroPlanSection(
+        code: _s(j['code']),
+        name: _s(j['name']),
+        throws: _i(j['throws']),
+        weight: _d(j['weight']),
+        ownDiagonal: j['ownDiagonal'] == true,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'code': code,
+        'name': name,
+        'throws': throws,
+        'weight': weight,
+        'ownDiagonal': ownDiagonal,
+      };
+}
+
+class MicroPlanComponent {
+  final String key;
+  final String name;
+
+  /// Parte del día que le corresponde (0..1) en la plantilla.
+  double percent;
+  final List<MicroPlanSection> sections;
+
+  MicroPlanComponent({required this.key, required this.name, required this.percent, required this.sections});
+
+  int get throws => sections.fold(0, (a, s) => a + s.throws);
+
+  /// Reparte [total] entre los ejercicios según su peso en la plantilla (o
+  /// según lo que ya tenían, si la plantilla no les da peso).
+  void setThrows(int total) {
+    final templateWeights = [for (final s in sections) s.weight];
+    final current = [for (final s in sections) s.throws.toDouble()];
+    final weights = templateWeights.any((w) => w > 0)
+        ? templateWeights
+        : (current.any((w) => w > 0) ? current : List<double>.filled(sections.length, 1));
+    final parts = distributeThrows(total, weights);
+    for (var i = 0; i < sections.length; i++) {
+      sections[i].throws = parts[i];
+    }
+  }
+
+  factory MicroPlanComponent.fromJson(Map<String, dynamic> j) => MicroPlanComponent(
+        key: _s(j['key']),
+        name: _s(j['name']),
+        percent: _d(j['percent']),
+        sections: _list(j['sections']).map(MicroPlanSection.fromJson).toList(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'key': key,
+        'name': name,
+        'percent': percent,
+        'throws': throws,
+        'sections': sections.map((s) => s.toJson()).toList(),
+      };
+}
+
+class MicroPlanDay {
+  final String day;
+  final String label;
+  final DateTime? date;
+  double percent;
+  int duration;
+  bool ownDiagonal;
+  final bool blocked;
+  final String? note;
+  final List<MicroPlanComponent> components;
+
+  MicroPlanDay({
+    required this.day,
+    required this.label,
+    required this.date,
+    required this.percent,
+    required this.duration,
+    required this.ownDiagonal,
+    required this.blocked,
+    required this.note,
+    required this.components,
+  });
+
+  int get throws => components.fold(0, (a, c) => a + c.throws);
+
+  /// Ajusta el volumen del día a [vpm] × [newPercent] respetando el reparto
+  /// actual entre componentes.
+  void setVolume(int vpm, double newPercent) {
+    percent = newPercent;
+    final target = (vpm * newPercent).round();
+    final current = throws;
+    final weights = current > 0
+        ? [for (final c in components) c.throws.toDouble()]
+        : [for (final c in components) c.percent];
+    final parts = distributeThrows(target, weights);
+    for (var i = 0; i < components.length; i++) {
+      components[i].setThrows(parts[i]);
+    }
+  }
+
+  factory MicroPlanDay.fromJson(Map<String, dynamic> j) => MicroPlanDay(
+        day: _s(j['day']),
+        label: _s(j['label']),
+        date: _date(j['date']),
+        percent: _d(j['percent']),
+        duration: _i(j['duration']),
+        ownDiagonal: j['ownDiagonal'] == true,
+        blocked: j['blocked'] == true,
+        note: j['note']?.toString(),
+        components: _list(j['components']).map(MicroPlanComponent.fromJson).toList(),
+      );
+}
+
+class MicroPlanEvent {
+  final String name;
+  final String type;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  const MicroPlanEvent(this.name, this.type, this.startDate, this.endDate);
+}
+
+class MicroPlanContext {
+  final int weekNumber;
+  final int totalWeeks;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final String microcycleType;
+  final String? periodName;
+  final String? periodType;
+  final String? mesocycleName;
+  final String? mesocycleType;
+  final int weekInMesocycle;
+  final int mesocycleWeeks;
+  final bool hasPeakPerformance;
+  final String? focus;
+  final List<String> notes;
+  final List<MicroPlanEvent> events;
+
+  const MicroPlanContext({
+    this.weekNumber = 0,
+    this.totalWeeks = 0,
+    this.startDate,
+    this.endDate,
+    this.microcycleType = '',
+    this.periodName,
+    this.periodType,
+    this.mesocycleName,
+    this.mesocycleType,
+    this.weekInMesocycle = 0,
+    this.mesocycleWeeks = 0,
+    this.hasPeakPerformance = false,
+    this.focus,
+    this.notes = const [],
+    this.events = const [],
+  });
+
+  factory MicroPlanContext.fromJson(Map<String, dynamic> j) => MicroPlanContext(
+        weekNumber: _i(j['weekNumber']),
+        totalWeeks: _i(j['totalWeeks']),
+        startDate: _date(j['startDate']),
+        endDate: _date(j['endDate']),
+        microcycleType: _s(j['microcycleType']),
+        periodName: j['periodName']?.toString(),
+        periodType: j['periodType']?.toString(),
+        mesocycleName: j['mesocycleName']?.toString(),
+        mesocycleType: j['mesocycleType']?.toString(),
+        weekInMesocycle: _i(j['weekInMesocycle']),
+        mesocycleWeeks: _i(j['mesocycleWeeks']),
+        hasPeakPerformance: j['hasPeakPerformance'] == true,
+        focus: j['focus']?.toString(),
+        notes: (j['notes'] is List) ? (j['notes'] as List).map((e) => '$e').toList() : const [],
+        events: _list(j['events'])
+            .map((e) => MicroPlanEvent(_s(e['name']), _s(e['type']), _date(e['startDate']), _date(e['endDate'])))
+            .toList(),
+      );
+}
+
+class MicroPlanVpm {
+  final int base;
+  final bool baseIsSuggested;
+  final String baseSource;
+  final double stageFactor;
+  final String stageLabel;
+  final double progressionFactor;
+  final int calculated;
+  final bool isOverride;
+
+  const MicroPlanVpm({
+    this.base = 0,
+    this.baseIsSuggested = true,
+    this.baseSource = '',
+    this.stageFactor = 1,
+    this.stageLabel = '',
+    this.progressionFactor = 1,
+    this.calculated = 0,
+    this.isOverride = false,
+  });
+
+  factory MicroPlanVpm.fromJson(Map<String, dynamic> j) => MicroPlanVpm(
+        base: _i(j['base']),
+        baseIsSuggested: j['baseIsSuggested'] == true,
+        baseSource: _s(j['baseSource']),
+        stageFactor: _d(j['stageFactor']),
+        stageLabel: _s(j['stageLabel']),
+        progressionFactor: _d(j['progressionFactor']),
+        calculated: _i(j['final']),
+        isOverride: j['isOverride'] == true,
+      );
+}
+
+class MicroPlanExisting {
+  final String id;
+  final String day;
+  final String status;
+  final int throws;
+  const MicroPlanExisting(this.id, this.day, this.status, this.throws);
+  bool get isScheduled => status.trim().toLowerCase() == 'programada';
+}
+
+class MicroPlan {
+  final String microcycleId;
+  final String macrocycleId;
+  final String macrocycleName;
+  final String athleteId;
+  final String athleteName;
+  final MicroPlanContext context;
+  final MicroPlanVpm vpm;
+  final String templateKey;
+  final String templateName;
+  final bool templateIsCustom;
+  final List<MicroPlanDay> days;
+  final List<MicroPlanExisting> existing;
+
+  /// VPM de la semana que se usa en la app (puede editarse).
+  int weekVpm;
+
+  MicroPlan({
+    required this.microcycleId,
+    required this.macrocycleId,
+    required this.macrocycleName,
+    required this.athleteId,
+    required this.athleteName,
+    required this.context,
+    required this.vpm,
+    required this.templateKey,
+    required this.templateName,
+    required this.templateIsCustom,
+    required this.days,
+    required this.existing,
+    required this.weekVpm,
+  });
+
+  int get weekThrows => days.fold(0, (a, d) => a + d.throws);
+
+  /// Cambia el VPM de la semana y escala todos los días.
+  void setVpm(int value) {
+    weekVpm = value;
+    for (final d in days) {
+      if (!d.blocked) d.setVolume(value, d.percent);
+    }
+  }
+
+  factory MicroPlan.fromJson(Map<String, dynamic> j) {
+    final vpm = MicroPlanVpm.fromJson(_map(j['vpm']));
+    return MicroPlan(
+      microcycleId: _s(j['microcycleId']),
+      macrocycleId: _s(j['macrocycleId']),
+      macrocycleName: _s(j['macrocycleName']),
+      athleteId: _s(j['athleteId']),
+      athleteName: _s(j['athleteName']),
+      context: MicroPlanContext.fromJson(_map(j['context'])),
+      vpm: vpm,
+      templateKey: _s(j['templateKey']),
+      templateName: _s(j['templateName']),
+      templateIsCustom: j['templateIsCustom'] == true,
+      days: _list(j['days']).map(MicroPlanDay.fromJson).toList(),
+      existing: _list(j['existing'])
+          .map((e) => MicroPlanExisting(_s(e['trainingSessionId']), _s(e['day']), _s(e['status']), _i(e['throws'])))
+          .toList(),
+      weekVpm: vpm.calculated,
+    );
+  }
+
+  Map<String, dynamic> toSaveJson({required bool replaceExisting}) => {
+        'vpm': weekVpm,
+        'replaceExisting': replaceExisting,
+        'days': [
+          for (final d in days)
+            if (!d.blocked && d.throws > 0)
+              {
+                'day': d.day,
+                'percent': weekVpm <= 0 ? 0 : d.throws / weekVpm,
+                'duration': d.duration,
+                'components': d.components.map((c) => c.toJson()).toList(),
+              },
+        ],
+      };
+
+  /// Plantilla con lo que el entrenador dejó en esta semana: % de cada día,
+  /// reparto por componente y peso de cada ejercicio (suma de la semana).
+  Map<String, dynamic> toTemplateJson() {
+    final keys = days.isEmpty ? <String>[] : days.first.components.map((c) => c.key).toList();
+    return {
+      'typeKey': templateKey,
+      'name': templateName,
+      'days': [
+        for (final d in days)
+          {
+            'day': d.day,
+            'percent': d.blocked ? d.percent : (weekVpm <= 0 ? 0 : d.throws / weekVpm),
+            'ownDiagonal': d.ownDiagonal,
+            'components': [
+              for (final c in d.components)
+                {'key': c.key, 'percent': d.throws > 0 ? c.throws / d.throws : c.percent},
+            ],
+          },
+      ],
+      'components': [
+        for (final key in keys)
+          () {
+            final all = days.expand((d) => d.components.where((c) => c.key == key)).toList();
+            final first = all.first;
+            return {
+              'key': key,
+              'name': first.name,
+              'sections': [
+                for (var i = 0; i < first.sections.length; i++)
+                  () {
+                    final total = all.fold<int>(0, (a, c) => a + (i < c.sections.length ? c.sections[i].throws : 0));
+                    return {
+                      'code': first.sections[i].code,
+                      'name': first.sections[i].name,
+                      'weight': total > 0 ? total.toDouble() : (all.every((c) => c.throws == 0) ? first.sections[i].weight : 0.0),
+                    };
+                  }(),
+              ],
+            };
+          }(),
+      ],
+    };
+  }
+}
+
+class MicroPlanSaveResult {
+  final int created;
+  final int replaced;
+  final List<String> skipped;
+  final String? message;
+  const MicroPlanSaveResult(this.created, this.replaced, this.skipped, this.message);
+}
+
+class AthleteVpmInfo {
+  final String athleteId;
+  final String athleteName;
+  final String? category;
+  final int baseVpm;
+  final bool isSuggested;
+  final String source;
+  const AthleteVpmInfo(this.athleteId, this.athleteName, this.category, this.baseVpm, this.isSuggested, this.source);
+
+  factory AthleteVpmInfo.fromJson(Map<String, dynamic> j) => AthleteVpmInfo(
+        _s(j['athleteId']),
+        _s(j['athleteName']),
+        j['category']?.toString(),
+        _i(j['baseVpm']),
+        j['isSuggested'] == true,
+        _s(j['source']),
+      );
+}
+
+/// Tipos de microciclo con plantilla (clave de la API → nombre).
+const microTemplateTypes = <String, String>{
+  'ordinario': 'Ordinario',
+  'choque': 'Choque (volumen)',
+  'activacion': 'Activación',
+  'competitivo': 'Competitivo',
+  'recuperacion': 'Recuperación',
+  'descarga': 'Descarga',
+  'evaluacion': 'Evaluación',
+};

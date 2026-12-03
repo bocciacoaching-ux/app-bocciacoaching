@@ -21,6 +21,7 @@ import '../../onboarding/views/onboarding_intro_screen.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/adaptive_layout.dart';
 import '../../wellness/widgets/wellness_today_card.dart';
+import '../widgets/training_streak_card.dart';
 
 /// Dashboard específico para el rol de **atleta**.
 ///
@@ -290,6 +291,10 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         const SizedBox(height: 20),
 
         // ── Acciones rápidas ────────────────────────────────────────
+        // ── Racha de entrenamiento ─────────────────────────────────
+        const TrainingStreakCard(),
+        const SizedBox(height: 16),
+
         _buildQuickActions(),
         const SizedBox(height: 20),
 

@@ -21,6 +21,7 @@ enum AppDrawerRoute {
   entrenamiento,
   miCalendario,
   misEvaluaciones,
+  entrenar,
   mapaCorporal,
   bienestar,
 }
@@ -147,6 +148,22 @@ class AppDrawer extends StatelessWidget {
                                 MenuNavigation.go(
                                     context, AppRoutes.athleteDashboard,
                                     arguments: DashboardTab.secondary);
+                              }
+                            },
+                          ),
+                        // Atleta: modo entrenamiento con racha.
+                        if (isAthlete)
+                          _item(
+                            context,
+                            icon: Icons.local_fire_department_outlined,
+                            activeIcon: Icons.local_fire_department,
+                            label: 'Entrenar',
+                            featureKey: FeatureKeys.athleteCalendar,
+                            active: activeRoute == AppDrawerRoute.entrenar,
+                            onTap: () {
+                              _close(context);
+                              if (activeRoute != AppDrawerRoute.entrenar) {
+                                MenuNavigation.go(context, AppRoutes.athleteTraining);
                               }
                             },
                           ),

@@ -1,0 +1,470 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/services/athlete_training_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive_utils.dart';
+import '../../../data/models/athlete_training.dart';
+import '../../../data/models/microcycle.dart';
+import '../../../shared/widgets/app_drawer.dart';
+import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
+import '../../coach/widgets/macrocycle_style.dart';
+import 'training_player_screen.dart';
+
+/// "Entrenar": racha, nivel y la sesión de hoy del deportista. Desde aquí se
+/// abre el modo entrenamiento (tarjetas que se deslizan).
+class TrainingHubScreen extends StatefulWidget {
+  const TrainingHubScreen({super.key});
+
+  @override
+  State<TrainingHubScreen> createState() => _TrainingHubScreenState();
+}
+
+class _TrainingHubScreenState extends State<TrainingHubScreen> {
+  TrainingStreak? _streak;
+  String? _error;
+  bool _loading = true;
+
+  static const flame = Color(0xFFFF8A00);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    final r = await AthleteTrainingService.instance.streak();
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      if (r.data != null) _streak = r.data;
+      _error = r.data == null ? r.error : null;
+    });
+  }
+
+  Future<void> _open(TrainingSessionCard s) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TrainingPlayerScreen(sessionId: s.id)));
+    if (mounted) _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppScaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        title: const Text('Entrenar',
+            style: TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 18)),
+        actions: const [ProfileMenuButton(), SizedBox(width: 8)],
+      ),
+      drawer: AppDrawer(activeRoute: AppDrawerRoute.entrenar, teamName: '', teamFlag: ''),
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: ResponsiveUtils.constrainedContainer(
+          maxWidth: 760,
+          child: RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: _load,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 32 + MediaQuery.of(context).padding.bottom),
+              children: _content(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _content() {
+    final s = _streak;
+    if (s == null) {
+      if (_loading) {
+        return const [
+          SizedBox(height: 140),
+          Center(child: CircularProgressIndicator(color: AppColors.primary)),
+        ];
+      }
+      return [
+        const SizedBox(height: 60),
+        MacroCard(
+          padding: const EdgeInsets.all(24),
+          child: Column(children: [
+            const Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
+            const SizedBox(height: 10),
+            Text(_error ?? 'No se pudo cargar tu progreso.', textAlign: TextAlign.center),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: _load,
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: const Text('Reintentar'),
+            ),
+          ]),
+        ),
+      ];
+    }
+
+    return [
+      _streakHero(s),
+      const SizedBox(height: 14),
+      _levelCard(s),
+      const SizedBox(height: 20),
+      if (s.current != null) ...[
+        MacroSectionTitle(
+          title: s.current!.inProgress ? 'Sesión en curso' : 'Tu sesión de hoy',
+          icon: Icons.sports_handball_rounded,
+          subtitle: s.current!.inProgress ? 'Retómala donde la dejaste' : 'Desliza cada ejercicio a medida que lo haces',
+        ),
+        _sessionCta(s.current!, primary: true),
+        const SizedBox(height: 20),
+      ] else
+        _noSessionToday(s),
+      if (s.upcoming.isNotEmpty) ...[
+        MacroSectionTitle(
+          title: 'Próximas sesiones',
+          icon: Icons.upcoming_outlined,
+          subtitle: '${s.upcoming.length} programadas por tu entrenador',
+        ),
+        for (final u in s.upcoming) ...[
+          _sessionRow(u),
+          const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 12),
+      ],
+      _statsRow(s),
+      if (s.recent.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        const MacroSectionTitle(title: 'Completadas', icon: Icons.history_rounded),
+        for (final r in s.recent) ...[
+          _sessionRow(r),
+          const SizedBox(height: 8),
+        ],
+      ],
+    ];
+  }
+
+  // ── Racha ─────────────────────────────────────────────────────────
+
+  Widget _streakHero(TrainingStreak s) {
+    const labels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: 0.25), blurRadius: 14, offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0.6, end: 1),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.elasticOut,
+              builder: (_, v, child) => Transform.scale(scale: v, child: child),
+              child: Container(
+                width: 74,
+                height: 74,
+                decoration: BoxDecoration(
+                  color: s.currentStreak > 0 ? flame.withValues(alpha: 0.18) : AppColors.white.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.local_fire_department_rounded,
+                    size: 48, color: s.currentStreak > 0 ? flame : AppColors.white.withValues(alpha: 0.5)),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${s.currentStreak}',
+                    style: const TextStyle(color: AppColors.white, fontSize: 40, fontWeight: FontWeight.w900, height: 1)),
+                Text(s.currentStreak == 1 ? 'sesión seguida' : 'sesiones seguidas',
+                    style: const TextStyle(color: AppColors.accent1, fontSize: 14, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 6),
+                Text(s.message, style: const TextStyle(color: AppColors.white, fontSize: 13, height: 1.3)),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (var i = 0; i < 7; i++)
+                _dayDot(labels[i], i < s.week.length ? s.week[i] : const StreakDay(null, 'rest', false)),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(children: [
+            const Icon(Icons.emoji_events_outlined, size: 16, color: AppColors.accent1),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'Mejor racha: ${s.bestStreak} · Semana: ${s.weekCompleted}/${s.weekScheduled}',
+                style: const TextStyle(color: AppColors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (s.streakAtRisk)
+              const MacroHeaderChip(icon: Icons.warning_amber_rounded, label: 'En riesgo', highlight: true),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  Widget _dayDot(String label, StreakDay d) {
+    final (Color bg, Widget icon) = switch (d.state) {
+      'done' => (flame, const Icon(Icons.local_fire_department_rounded, size: 18, color: AppColors.white)),
+      'in_progress' => (AppColors.secondary, const Icon(Icons.timelapse_rounded, size: 18, color: AppColors.headerGradientTop)),
+      'missed' => (AppColors.white.withValues(alpha: 0.12), Icon(Icons.close_rounded, size: 16, color: AppColors.white.withValues(alpha: 0.6))),
+      'pending' => (AppColors.white.withValues(alpha: 0.18), const Icon(Icons.sports_handball_rounded, size: 16, color: AppColors.white)),
+      _ => (Colors.transparent, Container(width: 5, height: 5, decoration: BoxDecoration(color: AppColors.white.withValues(alpha: 0.35), shape: BoxShape.circle))),
+    };
+    return Column(children: [
+      Text(label,
+          style: TextStyle(
+              color: d.isToday ? AppColors.white : AppColors.accent1.withValues(alpha: 0.8),
+              fontSize: 12,
+              fontWeight: d.isToday ? FontWeight.w900 : FontWeight.w600)),
+      const SizedBox(height: 6),
+      Container(
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: bg,
+          shape: BoxShape.circle,
+          border: d.isToday ? Border.all(color: AppColors.white, width: 2) : null,
+        ),
+        child: icon,
+      ),
+    ]);
+  }
+
+  // ── Nivel ─────────────────────────────────────────────────────────
+
+  Widget _levelCard(TrainingStreak s) {
+    final ratio = s.levelGoal == 0 ? 0.0 : (s.levelXp / s.levelGoal).clamp(0.0, 1.0);
+    return MacroCard(
+      child: Row(children: [
+        Container(
+          width: 48,
+          height: 48,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(colors: [AppColors.accent2, Color(0xFFFF8A00)]),
+            shape: BoxShape.circle,
+          ),
+          child: Text('${s.level}',
+              style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w900, fontSize: 20)),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Text('Nivel ${s.level}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              const Spacer(),
+              Text('${s.levelXp} / ${s.levelGoal} XP',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+            ]),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: ratio),
+                duration: const Duration(milliseconds: 900),
+                curve: Curves.easeOutCubic,
+                builder: (_, v, __) => LinearProgressIndicator(
+                  value: v,
+                  minHeight: 10,
+                  backgroundColor: AppColors.neutral8,
+                  valueColor: const AlwaysStoppedAnimation(AppColors.accent2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text('+10 XP por ejercicio · +50 XP por sesión terminada · ${s.xp} XP en total',
+                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  // ── Sesiones ──────────────────────────────────────────────────────
+
+  Widget _sessionCta(TrainingSessionCard s, {required bool primary}) {
+    final type = MicrocycleType.parse(s.microcycleType);
+    final progress = s.sections == 0 ? 0.0 : s.sectionsDone / s.sections;
+    return MacroCard(
+      accent: s.inProgress ? AppColors.warning : AppColors.primary,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_dayTitle(s), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              const SizedBox(height: 2),
+              Text('${s.macrocycleName} · Semana ${s.microcycleNumber}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+            ]),
+          ),
+          MacroTag(label: type.label, color: MacroStyle.micro(type)),
+        ]),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          _pill(Icons.sports_baseball_outlined, '${s.throws} lanzamientos'),
+          _pill(Icons.checklist_rounded, '${s.sections} ejercicios'),
+          if (s.duration > 0) _pill(Icons.timer_outlined, '~${s.duration} min'),
+        ]),
+        if (s.inProgress && s.sections > 0) ...[
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              backgroundColor: AppColors.neutral8,
+              valueColor: const AlwaysStoppedAnimation(AppColors.success),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text('${s.sectionsDone} de ${s.sections} ejercicios hechos',
+              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        ],
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 52,
+          child: FilledButton.icon(
+            onPressed: () => _open(s),
+            style: FilledButton.styleFrom(
+              backgroundColor: s.inProgress ? AppColors.warning : AppColors.success,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            icon: Icon(s.inProgress ? Icons.play_circle_fill_rounded : Icons.bolt_rounded),
+            label: Text(s.inProgress ? 'Continuar' : '¡Entrenar ahora!'),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _noSessionToday(TrainingStreak s) {
+    final next = s.upcoming.isEmpty ? null : s.upcoming.first;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: MacroCard(
+        child: Row(children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
+            child: const Icon(Icons.self_improvement_rounded, color: AppColors.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Hoy no tienes sesión', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              Text(
+                next == null
+                    ? 'Tu entrenador aún no ha programado más sesiones.'
+                    : 'La próxima es el ${_dayTitle(next).toLowerCase()}. Descansa y recupera.',
+                style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _sessionRow(TrainingSessionCard s) {
+    final color = s.isDone ? AppColors.success : (s.inProgress ? AppColors.warning : AppColors.primary);
+    return MacroCard(
+      padding: const EdgeInsets.all(12),
+      onTap: () => _open(s),
+      child: Row(children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+          child: Icon(s.isDone ? Icons.local_fire_department_rounded : Icons.event_rounded, color: s.isDone ? flame : color),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_dayTitle(s), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+            Text(
+              s.isDone
+                  ? '${s.sectionsDone}/${s.sections} ejercicios'
+                      '${s.durationSeconds != null ? ' · ${formatElapsed(s.durationSeconds!)}' : ''}'
+                  : '${s.throws} lanzamientos · ${s.sections} ejercicios',
+              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
+          ]),
+        ),
+        Icon(s.isDone ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
+            color: s.isDone ? AppColors.success : AppColors.neutral6),
+      ]),
+    );
+  }
+
+  Widget _statsRow(TrainingStreak s) {
+    Widget tile(IconData icon, String value, String label, Color color) => Expanded(
+          child: MacroCard(
+            padding: const EdgeInsets.all(12),
+            child: Column(children: [
+              Icon(icon, color: color),
+              const SizedBox(height: 6),
+              Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+              Text(label, textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            ]),
+          ),
+        );
+    return Row(children: [
+      tile(Icons.check_circle_outline_rounded, '${s.totalCompleted}', 'sesiones', AppColors.success),
+      const SizedBox(width: 10),
+      tile(Icons.timer_outlined, '${s.totalMinutes}', 'minutos', AppColors.primary),
+      const SizedBox(width: 10),
+      tile(Icons.sports_baseball_outlined, '${s.totalThrows}', 'lanzamientos', AppColors.accent6),
+    ]);
+  }
+
+  Widget _pill(IconData icon, String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(20)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 14, color: AppColors.neutral4),
+          const SizedBox(width: 5),
+          Text(text, style: const TextStyle(fontSize: 12, color: AppColors.neutral3)),
+        ]),
+      );
+
+  static const _days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  static String _dayTitle(TrainingSessionCard s) {
+    final d = s.date;
+    if (d == null) return s.dayOfWeek;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(d.year, d.month, d.day);
+    final diff = day.difference(today).inDays;
+    final base = '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
+    if (diff == 0) return 'Hoy · $base';
+    if (diff == 1) return 'Mañana · $base';
+    return base;
+  }
+}

@@ -7,6 +7,7 @@ import '../../../data/models/microcycle.dart';
 import '../../../data/models/training_session.dart';
 import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import 'micro_planner_screen.dart';
 
 /// Pantalla que lista las sesiones de entrenamiento de un microciclo,
 /// organizadas por día de la semana.
@@ -53,6 +54,14 @@ class _TrainingSessionListScreenState
           overflow: TextOverflow.ellipsis,
         ),
         centerTitle: true,
+        actions: [
+          if (widget.microcycle.microcycleId != null)
+            IconButton(
+              tooltip: 'Planificar semana (generar sesiones)',
+              icon: const Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
+              onPressed: () => _openPlanner(context),
+            ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _navigateToCreateSession(context),
@@ -114,6 +123,26 @@ class _TrainingSessionListScreenState
               ),
             ),
             const SizedBox(height: 32),
+            if (widget.microcycle.microcycleId != null) ...[
+              ElevatedButton.icon(
+                onPressed: () => _openPlanner(context),
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: const Text('Planificar semana'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.actionPrimaryDefault,
+                  foregroundColor: AppColors.white,
+                  minimumSize: const Size(200, 48),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Genera las sesiones con el VPM del atleta y la plantilla del tipo de semana.',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 16),
+            ],
             ElevatedButton.icon(
               onPressed: () => _navigateToCreateSession(context),
               icon: const Icon(Icons.add),
@@ -494,6 +523,20 @@ class _TrainingSessionListScreenState
   }
 
   // ── Navegación ───────────────────────────────────────────────────
+
+  /// Generador del microciclo (plantilla + VPM + momento del macrociclo).
+  void _openPlanner(BuildContext context) {
+    final id = widget.microcycle.microcycleId;
+    if (id == null) return;
+    Navigator.of(context)
+        .push<bool>(MaterialPageRoute(
+            builder: (_) => MicroPlannerScreen(microcycleId: id, title: 'Semana ${widget.microcycle.number}')))
+        .then((created) {
+      if (created == true && context.mounted) {
+        context.read<TrainingSessionProvider>().loadSessionsForMicrocycle(id);
+      }
+    });
+  }
 
   void _navigateToCreateSession(BuildContext context) {
     Navigator.of(context).pushNamed(

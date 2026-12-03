@@ -1,0 +1,128 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../../data/models/micro_plan.dart';
+import '../constants/app_config.dart';
+import '../network/http_logger.dart';
+
+/// Resultado genérico: dato o mensaje de error.
+class MicroPlanResult<T> {
+  final T? data;
+  final String? error;
+  final String? message;
+  const MicroPlanResult({this.data, this.error, this.message});
+  bool get ok => error == null;
+}
+
+/// Planificación del microciclo (`/api/v1/microcycles/{id}/plan`,
+/// `/api/v1/micro-templates`, `/api/v1/athletes/{id}/vpm`).
+class MicroPlanService {
+  MicroPlanService._();
+  static final MicroPlanService instance = MicroPlanService._();
+
+  String get _base => '${AppConfig.baseUrl}/v1';
+  static const _json = {'Content-Type': 'application/json'};
+
+  /// Plan sugerido de la semana. [vpm] reemplaza el calculado y [type] usa
+  /// la plantilla de otro tipo de microciclo.
+  Future<MicroPlanResult<MicroPlan>> preview(String microcycleId, {int? vpm, String? type}) {
+    final query = {
+      if (vpm != null) 'vpm': '$vpm',
+      if (type != null && type.isNotEmpty) 'type': type,
+    };
+    final uri = Uri.parse('$_base/microcycles/$microcycleId/plan').replace(queryParameters: query.isEmpty ? null : query);
+    return _call(() => HttpLogger.get(uri, showErrorNotices: false),
+        (d) => MicroPlan.fromJson(d as Map<String, dynamic>), 'No se pudo generar el plan de la semana.');
+  }
+
+  Future<MicroPlanResult<MicroPlanSaveResult>> save(MicroPlan plan, {required bool replaceExisting}) {
+    return _call(
+      () => HttpLogger.post(
+        Uri.parse('$_base/microcycles/${plan.microcycleId}/plan'),
+        headers: _json,
+        showErrorNotices: false,
+        body: jsonEncode(plan.toSaveJson(replaceExisting: replaceExisting)),
+      ),
+      (d) {
+        final m = d as Map<String, dynamic>;
+        return MicroPlanSaveResult(
+          (m['created'] as num?)?.toInt() ?? 0,
+          (m['replaced'] as num?)?.toInt() ?? 0,
+          (m['skipped'] is List) ? (m['skipped'] as List).map((e) => '$e').toList() : const [],
+          null,
+        );
+      },
+      'No se pudieron crear las sesiones.',
+    );
+  }
+
+  /// Guarda lo que quedó en esta semana como plantilla propia de su tipo.
+  Future<MicroPlanResult<bool>> saveAsTemplate(MicroPlan plan) {
+    return _call(
+      () => HttpLogger.put(
+        Uri.parse('$_base/micro-templates/${plan.templateKey}'),
+        headers: _json,
+        showErrorNotices: false,
+        body: jsonEncode(plan.toTemplateJson()),
+      ),
+      (_) => true,
+      'No se pudo guardar la plantilla.',
+    );
+  }
+
+  Future<MicroPlanResult<bool>> resetTemplate(String typeKey) {
+    return _call(
+      () => HttpLogger.delete(Uri.parse('$_base/micro-templates/$typeKey'), showErrorNotices: false),
+      (_) => true,
+      'No se pudo restaurar la plantilla.',
+    );
+  }
+
+  Future<MicroPlanResult<AthleteVpmInfo>> getVpm(String athleteId) {
+    return _call(() => HttpLogger.get(Uri.parse('$_base/athletes/$athleteId/vpm'), showErrorNotices: false),
+        (d) => AthleteVpmInfo.fromJson(d as Map<String, dynamic>), 'No se pudo consultar el VPM.');
+  }
+
+  Future<MicroPlanResult<AthleteVpmInfo>> setVpm(String athleteId, int baseVpm) {
+    return _call(
+      () => HttpLogger.put(
+        Uri.parse('$_base/athletes/$athleteId/vpm'),
+        headers: _json,
+        showErrorNotices: false,
+        body: jsonEncode({'baseVpm': baseVpm}),
+      ),
+      (d) => AthleteVpmInfo.fromJson(d as Map<String, dynamic>),
+      'No se pudo guardar el VPM.',
+    );
+  }
+
+  Future<MicroPlanResult<List<AthleteVpmInfo>>> teamVpm(String teamId) {
+    return _call(
+      () => HttpLogger.get(Uri.parse('$_base/teams/$teamId/vpm'), showErrorNotices: false),
+      (d) => (d as List).whereType<Map<String, dynamic>>().map(AthleteVpmInfo.fromJson).toList(),
+      'No se pudo consultar el VPM del equipo.',
+    );
+  }
+
+  Future<MicroPlanResult<T>> _call<T>(
+    Future<http.Response> Function() request,
+    T Function(Object? data) parse,
+    String fallback,
+  ) async {
+    try {
+      final res = await request();
+      final body = res.body.isEmpty ? null : jsonDecode(res.body);
+      final message = body is Map ? body['message']?.toString() : null;
+      if (res.statusCode >= 200 && res.statusCode < 300 && body is Map && body['success'] != false) {
+        return MicroPlanResult(data: parse(body['data']), message: message);
+      }
+      if (res.statusCode == 404 && message == null || res.statusCode == 405) {
+        return const MicroPlanResult(error: 'El servidor aún no tiene la planificación de microciclos. Despliega la API.');
+      }
+      return MicroPlanResult(error: message ?? fallback);
+    } catch (_) {
+      return const MicroPlanResult(error: 'No se pudo conectar con el servidor. Revisa tu conexión.');
+    }
+  }
+}

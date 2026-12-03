@@ -63,6 +63,7 @@ import '../../modules/wellness/views/wellness_questionnaire_screen.dart';
 import '../../modules/wellness/views/wellness_result_screen.dart';
 import '../../modules/wellness/wellness_gate.dart';
 import '../../modules/wellness/wellness_navigation.dart';
+import '../../modules/athlete/views/training_hub_screen.dart';
 /// Páginas de la aplicación registradas con GetX.
 /// Usa las pantallas originales (*_screen.dart) para mantener la funcionalidad.
 abstract final class AppPages {
@@ -159,6 +160,14 @@ abstract final class AppPages {
       middlewares: _gated,
       // El atleta no crea evaluaciones: EvaluationsScreen le muestra las suyas.
       page: () => const EvaluationsScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.athleteTraining,
+      // Opción del menú del atleta: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.athleteCalendar)],
+      page: () => const TrainingHubScreen(),
     ),
     GetPage(
       name: AppRoutes.myEvaluations,

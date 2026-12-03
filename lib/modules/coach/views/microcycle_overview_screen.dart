@@ -12,6 +12,7 @@ import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import 'micro_planner_screen.dart';
 
 /// Pantalla de acceso directo que muestra el microciclo actual y el
 /// próximo por cada atleta del equipo, con acceso rápido a sesiones
@@ -487,6 +488,28 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
+
+                // Generar la semana con la plantilla y el VPM del atleta.
+                if (micro.microcycleId != null) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => MicroPlannerScreen(
+                          microcycleId: micro.microcycleId!,
+                          title: 'Semana ${micro.number}',
+                        ),
+                      )),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                      label: const Text('Planificar semana'),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
 
                 // Acciones rápidas
                 Row(

@@ -15,6 +15,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_export_actions.dart';
 import '../widgets/macrocycle_style.dart';
 import 'mesocycle_distribution_screen.dart';
+import 'micro_planner_screen.dart';
 
 /// Detalle de un macrociclo: resumen con la línea de tiempo de etapas,
 /// eventos, mesociclos, semanas y distribución del entrenamiento.
@@ -1423,14 +1424,28 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                     : const Text('—', style: TextStyle(color: AppColors.neutral6))),
                 DataCell(
                   mi.microcycleId != null
-                      ? TextButton.icon(
-                          icon: const Icon(Icons.fitness_center_rounded, size: 16),
-                          label: const Text('Ver'),
-                          onPressed: _isEditing
-                              ? null
-                              : () => Navigator.of(context)
-                                  .pushNamed(AppRoutes.trainingSessions, arguments: mi),
-                        )
+                      ? Row(mainAxisSize: MainAxisSize.min, children: [
+                          TextButton.icon(
+                            icon: const Icon(Icons.fitness_center_rounded, size: 16),
+                            label: const Text('Ver'),
+                            onPressed: _isEditing
+                                ? null
+                                : () => Navigator.of(context)
+                                    .pushNamed(AppRoutes.trainingSessions, arguments: mi),
+                          ),
+                          IconButton(
+                            tooltip: 'Planificar semana',
+                            icon: const Icon(Icons.auto_awesome_outlined, size: 18, color: AppColors.primary),
+                            onPressed: _isEditing
+                                ? null
+                                : () => Navigator.of(context).push(MaterialPageRoute(
+                                      builder: (_) => MicroPlannerScreen(
+                                        microcycleId: mi.microcycleId!,
+                                        title: 'Semana ${mi.number}',
+                                      ),
+                                    )),
+                          ),
+                        ])
                       : const Tooltip(
                           message: 'Disponible al guardar el macrociclo',
                           child: Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.neutral6),
