@@ -155,9 +155,36 @@ class DirectionTestProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Registra donde paso la bola y deduce automaticamente hacia que lado se
+  /// desvio. El tablero se dibuja desde la vista del atleta: la mitad
+  /// izquierda (x < 50) es la izquierda del atleta.
   void setSelection(double x, double y, int score) {
     _currentSelection = Offset(x, y);
     _currentScore = score;
+    final side = deviationFor(x, score);
+    _deviatedLeft = side == DirectionDeviation.left;
+    _deviatedRight = side == DirectionDeviation.right;
+    notifyListeners();
+  }
+
+  /// Lado de la desviacion segun la posicion (0-100 del ancho) y el puntaje.
+  /// La zona del jack (5 puntos) se considera centrada, sin desviacion.
+  static DirectionDeviation deviationFor(double x, int score) {
+    if (score >= 5) return DirectionDeviation.none;
+    return x < 50 ? DirectionDeviation.left : DirectionDeviation.right;
+  }
+
+  DirectionDeviation get currentDeviation => _deviatedLeft
+      ? DirectionDeviation.left
+      : _deviatedRight
+          ? DirectionDeviation.right
+          : DirectionDeviation.none;
+
+  /// Correccion manual del lado (si la deteccion automatica no coincide con
+  /// lo observado en la cancha).
+  void setDeviation(DirectionDeviation side) {
+    _deviatedLeft = side == DirectionDeviation.left;
+    _deviatedRight = side == DirectionDeviation.right;
     notifyListeners();
   }
 
@@ -494,3 +521,6 @@ class DirectionTestProvider extends ChangeNotifier {
     );
   }
 }
+
+/// Lado hacia el que se desvio la bola en la prueba de direccion.
+enum DirectionDeviation { none, left, right }

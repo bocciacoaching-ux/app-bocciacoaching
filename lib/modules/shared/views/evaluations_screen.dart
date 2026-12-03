@@ -1,23 +1,168 @@
-import '../../../core/features/feature_keys.dart';
-import '../../../shared/widgets/feature_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../data/models/active_evaluation.dart';
+
+import '../../../core/features/feature_keys.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive_utils.dart';
 import '../../../data/models/active_direction_evaluation.dart';
+import '../../../data/models/active_evaluation.dart';
 import '../../../data/models/active_saremas_evaluation.dart';
-import '../../../data/providers/force_test_provider.dart';
 import '../../../data/providers/direction_test_provider.dart';
+import '../../../data/providers/force_test_provider.dart';
 import '../../../data/providers/saremas_provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/utils/responsive_utils.dart';
 import '../../../shared/widgets/app_dialog.dart';
-import '../../../shared/widgets/info_card.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/feature_lock.dart';
+import '../../../shared/widgets/info_card.dart';
 
-/// Widget reutilizable con el contenido de evaluaciones (sin Scaffold),
-/// para poder embeberse dentro del DashboardScreen.
+/// Tipos de evaluacion disponibles.
+enum _EvalKind { fuerza, direccion, saremas }
+
+/// Datos visuales y de negocio de cada tipo de evaluacion.
+class _EvalInfo {
+  final _EvalKind kind;
+  final String tag;
+  final String title;
+  final String description;
+  final IconData icon;
+  final Color color;
+  final Color bgColor;
+  final int totalThrows;
+  final List<String> highlights;
+  final String featureKey;
+  final String route;
+
+  const _EvalInfo({
+    required this.kind,
+    required this.tag,
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.color,
+    required this.bgColor,
+    required this.totalThrows,
+    required this.highlights,
+    required this.featureKey,
+    required this.route,
+  });
+}
+
+const _evaluations = <_EvalInfo>[
+  _EvalInfo(
+    kind: _EvalKind.fuerza,
+    tag: 'FUERZA',
+    title: 'Control de fuerza',
+    description:
+        'Mide la capacidad del atleta para dosificar la fuerza del lanzamiento '
+        'en distancias corta, media y larga.',
+    icon: Icons.fitness_center_rounded,
+    color: AppColors.distanceShort,
+    bgColor: AppColors.distanceShortBg,
+    totalThrows: 36,
+    highlights: ['36 lanzamientos', '3 distancias', 'Efectividad y precisión'],
+    featureKey: FeatureKeys.coachEvalStrength,
+    route: '/force-test-module',
+  ),
+  _EvalInfo(
+    kind: _EvalKind.direccion,
+    tag: 'DIRECCIÓN',
+    title: 'Control de dirección',
+    description:
+        'Evalúa la precisión lateral del lanzamiento y la tendencia a desviar '
+        'la bola hacia la izquierda o la derecha.',
+    icon: Icons.explore_rounded,
+    color: AppColors.distanceMedium,
+    bgColor: AppColors.distanceMediumBg,
+    totalThrows: 36,
+    highlights: ['36 lanzamientos', '3 distancias', 'Desviación izq./der.'],
+    featureKey: FeatureKeys.coachEvalDirection,
+    route: '/direction-test-module',
+  ),
+  _EvalInfo(
+    kind: _EvalKind.saremas,
+    tag: 'SAREMAS+',
+    title: 'Evaluación SAREMAS+',
+    description:
+        'Valora la técnica del lanzamiento en cuatro diagonales, puntuando '
+        'cada componente técnico.',
+    icon: Icons.track_changes_rounded,
+    color: AppColors.distanceLong,
+    bgColor: AppColors.distanceLongBg,
+    totalThrows: 28,
+    highlights: ['28 lanzamientos', '4 diagonales', 'Puntaje sobre 140'],
+    featureKey: FeatureKeys.coachEvalSaremas,
+    route: '/saremas-test-module',
+  ),
+];
+
+/// Resumen comun de una evaluacion pendiente, sea del tipo que sea.
+class _Pending {
+  final String id;
+  final String name;
+  final String createdBy;
+  final List<String> athletes;
+  final int throwsDone;
+  final int totalThrows;
+  final DateTime? date;
+  final Object source;
+
+  const _Pending({
+    required this.id,
+    required this.name,
+    required this.createdBy,
+    required this.athletes,
+    required this.throwsDone,
+    required this.totalThrows,
+    required this.date,
+    required this.source,
+  });
+
+  double get progress =>
+      totalThrows <= 0 ? 0 : (throwsDone / totalThrows).clamp(0.0, 1.0);
+
+  factory _Pending.force(ActiveEvaluation e) => _Pending(
+        id: e.assessStrengthId,
+        name: e.description,
+        createdBy: e.createdByCoachName,
+        athletes: e.athletes.map((a) => a.athleteName).toList(),
+        throwsDone: e.completedThrowsCount,
+        totalThrows: 36,
+        date: DateTime.tryParse(e.evaluationDate),
+        source: e,
+      );
+
+  factory _Pending.direction(ActiveDirectionEvaluation e) => _Pending(
+        id: e.assessDirectionId,
+        name: e.description,
+        createdBy: e.createdByCoachName,
+        athletes: e.athletes.map((a) => a.athleteName).toList(),
+        throwsDone: e.completedThrowsCount,
+        totalThrows: 36,
+        date: DateTime.tryParse(e.evaluationDate),
+        source: e,
+      );
+
+  factory _Pending.saremas(ActiveSaremasEvaluation e) => _Pending(
+        id: e.saremasEvalId,
+        name: e.description ?? '',
+        createdBy: '',
+        athletes:
+            e.athletes.map((a) => a.name ?? 'Atleta').toList(),
+        throwsDone: e.athletes.fold<int>(0, (s, a) => s + a.throws_.length),
+        totalThrows: 28,
+        date: e.evaluationDate,
+        source: e,
+      );
+}
+
+/// Contenido de la seccion de evaluaciones (sin Scaffold), para embeberse
+/// dentro del DashboardScreen.
+///
+/// Al entrar consulta si hay evaluaciones pendientes del equipo y las marca
+/// en cada tarjeta. Al elegir una evaluacion con una prueba pendiente se
+/// pregunta si se continua o se cancela; si no hay, se confirma el inicio.
 class EvaluationsBody extends StatefulWidget {
   const EvaluationsBody({super.key});
 
@@ -26,1254 +171,885 @@ class EvaluationsBody extends StatefulWidget {
 }
 
 class _EvaluationsBodyState extends State<EvaluationsBody> {
-  /// `null` = no se ha consultado o no hay evaluación activa (fuerza).
-  ActiveEvaluation? _activeEval;
+  final Map<_EvalKind, _Pending?> _pending = {};
+  final Set<_EvalKind> _checking = {};
+  String? _checkedTeamId;
+  bool _initialCheckDone = false;
 
-  /// `null` = no se ha consultado o no hay evaluación activa (dirección).
-  ActiveDirectionEvaluation? _activeDirectionEval;
+  String get _coachId =>
+      context.read<SessionProvider>().session?.userId ?? '';
 
-  /// `null` = no se ha consultado o no hay evaluación activa (SAREMAS+).
-  ActiveSaremasEvaluation? _activeSaremasEval;
+  String get _teamId =>
+      context.read<TeamProvider>().selectedTeam?.teamId ?? '';
 
-  /// `true` mientras se ejecuta la petición GET para fuerza.
-  bool _checking = false;
-
-  /// `true` mientras se ejecuta la petición GET para dirección.
-  bool _checkingDirection = false;
-
-  /// `true` mientras se ejecuta la petición GET para SAREMAS+.
-  bool _checkingSaremas = false;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshAll());
+  }
 
   // ─────────────────────────────────────────────────────────────────
-  //  Clic en la tarjeta de Evaluación de Fuerza
+  //  Consulta de evaluaciones pendientes
   // ─────────────────────────────────────────────────────────────────
-  Future<void> _onForceCardTap() async {
-    // Evitar doble tap mientras carga
-    if (_checking) return;
 
-    setState(() {
-      _checking = true;
-      _activeEval = null;
-    });
-
-    final provider = context.read<ForceTestProvider>();
-    final session = context.read<SessionProvider>().session;
-    final team = context.read<TeamProvider>().selectedTeam;
-
-    final coachId = session?.userId ?? '';
-    final teamId = team?.teamId ?? '';
-
-    final result = await provider.checkForActiveEvaluation(teamId, coachId);
-
+  Future<void> _refreshAll() async {
     if (!mounted) return;
-
-    if (result != null) {
-      // Hay una evaluación activa → mostrar la card con info
+    final teamId = _teamId;
+    _checkedTeamId = teamId;
+    if (teamId.isEmpty) {
       setState(() {
-        _activeEval = result;
-        _checking = false;
+        _pending.clear();
+        _initialCheckDone = true;
       });
-    } else {
-      // No hay evaluación activa → confirmar antes de navegar al setup
-      setState(() {
-        _activeEval = null;
-        _checking = false;
-      });
-      if (!mounted) return;
-      final confirmed = await AppDialog.confirm(
-        context,
-        title: 'Nueva evaluación',
-        message:
-            '¿Deseas iniciar una nueva evaluación de fuerza? Asegúrate de tener a los atletas listos.',
-        confirmLabel: 'Iniciar',
-        icon: Icons.assignment_add,
-      );
-      if (!confirmed || !mounted) return;
-      await provider.resetForNewEvaluation();
-      if (!mounted) return;
-      Navigator.of(context).pushNamed('/force-test-module');
+      return;
     }
+    await Future.wait(_EvalKind.values.map(_check));
+    if (mounted) setState(() => _initialCheckDone = true);
+  }
+
+  Future<_Pending?> _check(_EvalKind kind) async {
+    setState(() => _checking.add(kind));
+    final teamId = _teamId;
+    final coachId = _coachId;
+    _Pending? result;
+    try {
+      switch (kind) {
+        case _EvalKind.fuerza:
+          final e = await context
+              .read<ForceTestProvider>()
+              .checkForActiveEvaluation(teamId, coachId);
+          result = e == null ? null : _Pending.force(e);
+        case _EvalKind.direccion:
+          final e = await context
+              .read<DirectionTestProvider>()
+              .checkForActiveEvaluation(teamId, coachId);
+          result = e == null ? null : _Pending.direction(e);
+        case _EvalKind.saremas:
+          final e = await context
+              .read<SaremasProvider>()
+              .checkForActiveEvaluation(teamId, coachId);
+          result = e == null ? null : _Pending.saremas(e);
+      }
+    } catch (e) {
+      debugPrint('[Evaluaciones] Error consultando ${kind.name}: $e');
+    }
+    if (mounted) {
+      setState(() {
+        _checking.remove(kind);
+        _pending[kind] = result;
+      });
+    }
+    return result;
   }
 
   // ─────────────────────────────────────────────────────────────────
-  //  Continuar la evaluación activa
+  //  Acciones
   // ─────────────────────────────────────────────────────────────────
-  Future<void> _continueActiveEvaluation() async {
-    final provider = context.read<ForceTestProvider>();
-    await provider.resumeEvaluation(_activeEval!);
+
+  Future<void> _onSelect(_EvalInfo info) async {
+    if (_checking.contains(info.kind)) return;
+    if (_teamId.isEmpty) {
+      _snack('Selecciona un equipo antes de iniciar una evaluación.');
+      return;
+    }
+
+    // Siempre se vuelve a consultar: otro entrenador pudo crearla o
+    // terminarla mientras tanto.
+    final pending = await _check(info.kind);
     if (!mounted) return;
-    // Limpiar estado para que al volver la card desaparezca
-    setState(() => _activeEval = null);
-    Navigator.of(context).pushNamed('/force-test-module');
-  }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Descartar la card (volver al estado normal sin navegar)
-  // ─────────────────────────────────────────────────────────────────
-  void _dismissActiveCard() {
-    setState(() => _activeEval = null);
-  }
+    if (pending != null) {
+      final action = await _askPendingAction(info, pending);
+      if (!mounted || action == null) return;
+      if (action == _PendingAction.continuar) {
+        await _continue(info, pending);
+      } else {
+        await _cancel(info, pending);
+      }
+      return;
+    }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Descartar la evaluación pendiente de fuerza definitivamente
-  // ─────────────────────────────────────────────────────────────────
-  Future<void> _discardActiveEvaluation() async {
     final confirmed = await AppDialog.confirm(
       context,
-      title: 'Descartar evaluación',
-      message:
-          '¿Estás seguro de que deseas descartar esta evaluación? Se perderán todos los lanzamientos registrados y no podrás recuperarlos.',
-      confirmLabel: 'Descartar',
-      icon: Icons.delete_outline_rounded,
+      title: 'Nueva evaluación',
+      message: '¿Deseas iniciar una nueva evaluación de '
+          '${info.title.toLowerCase().replaceFirst('evaluación ', '')}? '
+          'Asegúrate de tener a los atletas listos.',
+      confirmLabel: 'Iniciar',
+      icon: info.icon,
     );
     if (!confirmed || !mounted) return;
 
-    final provider = context.read<ForceTestProvider>();
-    final session = context.read<SessionProvider>().session;
-    final coachId = session?.userId ?? '';
-    final evalId = _activeEval?.assessStrengthId;
-
-    if (evalId != null) {
-      await provider.cancelEvaluation(
-        assessStrengthId: evalId,
-        coachId: coachId,
-        reason: 'Descartada por el coach desde la pantalla de evaluaciones',
-      );
-    } else {
-      await provider.resetForNewEvaluation();
+    switch (info.kind) {
+      case _EvalKind.fuerza:
+        await context.read<ForceTestProvider>().resetForNewEvaluation();
+      case _EvalKind.direccion:
+        await context.read<DirectionTestProvider>().resetForNewEvaluation();
+      case _EvalKind.saremas:
+        await context.read<SaremasProvider>().resetForNewEvaluation();
     }
-
     if (!mounted) return;
-    setState(() => _activeEval = null);
+    await Navigator.of(context).pushNamed(info.route);
+    if (mounted) _refreshAll();
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Clic en la tarjeta de Evaluación de Control de Dirección
-  // ─────────────────────────────────────────────────────────────────
-  Future<void> _onDirectionCardTap() async {
-    if (_checkingDirection) return;
-
-    setState(() {
-      _checkingDirection = true;
-      _activeDirectionEval = null;
-    });
-
-    final provider = context.read<DirectionTestProvider>();
-    final session = context.read<SessionProvider>().session;
-    final team = context.read<TeamProvider>().selectedTeam;
-
-    final coachId = session?.userId ?? '';
-    final teamId = team?.teamId ?? '';
-
-    final result = await provider.checkForActiveEvaluation(teamId, coachId);
-
-    if (!mounted) return;
-
-    if (result != null) {
-      // Hay una evaluación activa → mostrar la card con info
-      setState(() {
-        _activeDirectionEval = result;
-        _checkingDirection = false;
-      });
-    } else {
-      // No hay evaluación activa → confirmar antes de navegar al setup
-      setState(() {
-        _activeDirectionEval = null;
-        _checkingDirection = false;
-      });
-      if (!mounted) return;
-      final confirmed = await AppDialog.confirm(
-        context,
-        title: 'Nueva evaluación',
-        message:
-            '¿Deseas iniciar una nueva evaluación de control de dirección? Asegúrate de tener a los atletas listos.',
-        confirmLabel: 'Iniciar',
-        icon: Icons.sports_rounded,
-      );
-      if (!confirmed || !mounted) return;
-      await provider.resetForNewEvaluation();
-      if (!mounted) return;
-      Navigator.of(context).pushNamed('/direction-test-module');
+  Future<void> _continue(_EvalInfo info, _Pending p) async {
+    switch (info.kind) {
+      case _EvalKind.fuerza:
+        await context
+            .read<ForceTestProvider>()
+            .resumeEvaluation(p.source as ActiveEvaluation);
+      case _EvalKind.direccion:
+        await context
+            .read<DirectionTestProvider>()
+            .resumeEvaluation(p.source as ActiveDirectionEvaluation);
+      case _EvalKind.saremas:
+        await context
+            .read<SaremasProvider>()
+            .resumeEvaluation(p.source as ActiveSaremasEvaluation);
     }
-  }
-
-  // ─────────────────────────────────────────────────────────────────
-  //  Continuar la evaluación de dirección activa
-  // ─────────────────────────────────────────────────────────────────
-  Future<void> _continueActiveDirectionEvaluation() async {
-    final provider = context.read<DirectionTestProvider>();
-    await provider.resumeEvaluation(_activeDirectionEval!);
     if (!mounted) return;
-    setState(() => _activeDirectionEval = null);
-    Navigator.of(context).pushNamed('/direction-test-module');
+    await Navigator.of(context).pushNamed(info.route);
+    if (mounted) _refreshAll();
   }
 
-  // ─────────────────────────────────────────────────────────────────
-  //  Descartar la card de dirección
-  // ─────────────────────────────────────────────────────────────────
-  void _dismissActiveDirectionCard() {
-    setState(() => _activeDirectionEval = null);
-  }
-
-  // ─────────────────────────────────────────────────────────────────
-  //  Descartar la evaluación pendiente de dirección definitivamente
-  // ─────────────────────────────────────────────────────────────────
-  Future<void> _discardActiveDirectionEvaluation() async {
-    final confirmed = await AppDialog.confirm(
+  Future<void> _cancel(_EvalInfo info, _Pending p) async {
+    final confirmed = await AppDialog.destructive(
       context,
-      title: 'Descartar evaluación',
-      message:
-          '¿Estás seguro de que deseas descartar esta evaluación de dirección? Se perderán todos los lanzamientos registrados y no podrás recuperarlos.',
-      confirmLabel: 'Descartar',
-      icon: Icons.delete_outline_rounded,
+      title: 'Cancelar evaluación',
+      message: 'Se cancelará la evaluación pendiente'
+          '${p.name.isNotEmpty ? ' "${p.name}"' : ''} y se perderán los '
+          '${p.throwsDone} lanzamientos registrados. Esta acción no se puede '
+          'deshacer.',
+      confirmLabel: 'Cancelar evaluación',
     );
     if (!confirmed || !mounted) return;
 
-    final provider = context.read<DirectionTestProvider>();
-    final session = context.read<SessionProvider>().session;
-    final coachId = session?.userId ?? '';
-    final evalId = _activeDirectionEval?.assessDirectionId;
-
-    if (evalId != null) {
-      await provider.cancelEvaluation(
-        assessDirectionId: evalId,
-        coachId: coachId,
-        reason: 'Descartada por el coach desde la pantalla de evaluaciones',
-      );
-    } else {
-      await provider.resetForNewEvaluation();
+    const reason = 'Cancelada por el entrenador desde la pantalla de evaluaciones';
+    final coachId = _coachId;
+    var ok = true;
+    try {
+      switch (info.kind) {
+        case _EvalKind.fuerza:
+          ok = await context.read<ForceTestProvider>().cancelEvaluation(
+              assessStrengthId: p.id, coachId: coachId, reason: reason);
+        case _EvalKind.direccion:
+          ok = await context.read<DirectionTestProvider>().cancelEvaluation(
+              assessDirectionId: p.id, coachId: coachId, reason: reason);
+        case _EvalKind.saremas:
+          final provider = context.read<SaremasProvider>();
+          await provider.resumeEvaluation(p.source as ActiveSaremasEvaluation);
+          await provider.cancelEvaluation(coachId, reason: reason);
+          await provider.resetForNewEvaluation();
+      }
+    } catch (e) {
+      debugPrint('[Evaluaciones] Error cancelando ${info.kind.name}: $e');
+      ok = false;
     }
-
     if (!mounted) return;
-    setState(() => _activeDirectionEval = null);
-  }
-
-  // ─────────────────────────────────────────────────────────────────
-  //  Clic en la tarjeta de Evaluación SAREMAS+
-  // ─────────────────────────────────────────────────────────────────
-  Future<void> _onSaremasCardTap() async {
-    if (_checkingSaremas) return;
-
-    setState(() {
-      _checkingSaremas = true;
-      _activeSaremasEval = null;
-    });
-
-    final provider = context.read<SaremasProvider>();
-    final session = context.read<SessionProvider>().session;
-    final team = context.read<TeamProvider>().selectedTeam;
-
-    final coachId = session?.userId ?? '';
-    final teamId = team?.teamId ?? '';
-
-    final result = await provider.checkForActiveEvaluation(teamId, coachId);
-
+    await _check(info.kind);
     if (!mounted) return;
+    final stillPending = _pending[info.kind] != null;
+    _snack(ok && !stillPending
+        ? 'Evaluación cancelada. Ya puedes iniciar una nueva.'
+        : 'No se pudo cancelar la evaluación. Intenta de nuevo.');
+  }
 
-    if (result != null) {
-      setState(() {
-        _activeSaremasEval = result;
-        _checkingSaremas = false;
-      });
-    } else {
-      setState(() {
-        _activeSaremasEval = null;
-        _checkingSaremas = false;
-      });
-      if (!mounted) return;
-      final confirmed = await AppDialog.confirm(
-        context,
-        title: 'Nueva evaluación',
-        message:
-            '¿Deseas iniciar una nueva evaluación SAREMAS+? Son 28 lanzamientos en 4 diagonales.',
-        confirmLabel: 'Iniciar',
-        icon: Icons.star_rounded,
-      );
-      if (!confirmed || !mounted) return;
-      await provider.resetForNewEvaluation();
-      if (!mounted) return;
-      Navigator.of(context).pushNamed('/saremas-test-module');
-    }
+  Future<_PendingAction?> _askPendingAction(_EvalInfo info, _Pending p) {
+    return showDialog<_PendingAction>(
+      context: context,
+      builder: (ctx) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(20, 20, 12, 16),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.headerGradientTop,
+                      AppColors.headerGradientBottom,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.white.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.pending_actions_rounded,
+                          color: AppColors.white),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Evaluación pendiente',
+                              style: TextStyle(
+                                  color: AppColors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 2),
+                          Text(info.title,
+                              style: const TextStyle(
+                                  color: AppColors.accent1, fontSize: 13)),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Cerrar',
+                      onPressed: () => Navigator.pop(ctx),
+                      icon: const Icon(Icons.close, color: AppColors.white),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Este equipo ya tiene una evaluación sin terminar. '
+                      '¿Quieres continuarla o cancelarla para empezar una nueva?',
+                      style: TextStyle(
+                          fontSize: 14,
+                          height: 1.45,
+                          color: AppColors.textPrimary),
+                    ),
+                    const SizedBox(height: 16),
+                    _PendingSummary(pending: p, color: info.color),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () =>
+                            Navigator.pop(ctx, _PendingAction.cancelar),
+                        icon: const Icon(Icons.block_rounded, size: 18),
+                        label: const Text('Cancelarla'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.error,
+                          side: const BorderSide(color: AppColors.neutral7),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: ElevatedButton.icon(
+                        onPressed: () =>
+                            Navigator.pop(ctx, _PendingAction.continuar),
+                        icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                        label: const Text('Continuar',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _snack(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   // ─────────────────────────────────────────────────────────────────
-  //  Continuar la evaluación SAREMAS+ activa
+  //  UI
   // ─────────────────────────────────────────────────────────────────
-  Future<void> _continueActiveSaremasEvaluation() async {
-    final provider = context.read<SaremasProvider>();
-    await provider.resumeEvaluation(_activeSaremasEval!);
-    if (!mounted) return;
-    setState(() => _activeSaremasEval = null);
-    Navigator.of(context).pushNamed('/saremas-test-module');
-  }
-
-  // ─────────────────────────────────────────────────────────────────
-  //  Descartar la card de SAREMAS+
-  // ─────────────────────────────────────────────────────────────────
-  void _dismissActiveSaremasCard() {
-    setState(() => _activeSaremasEval = null);
-  }
 
   @override
   Widget build(BuildContext context) {
+    final team = context.watch<TeamProvider>().selectedTeam;
+
+    // Si cambia el equipo, se vuelven a consultar las pendientes.
+    if (_initialCheckDone && (team?.teamId ?? '') != (_checkedTeamId ?? '')) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _refreshAll());
+    }
+
+    final pendingCount = _pending.values.where((p) => p != null).length;
+
     return SafeArea(
       top: false,
       bottom: false,
       child: ResponsiveUtils.constrainedContainer(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            24.0,
-            24.0,
-            24.0,
-            24.0 + MediaQuery.of(context).padding.bottom,
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: _refreshAll,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+                16, 16, 16, 24 + MediaQuery.of(context).padding.bottom),
+            children: [
+              _Header(
+                teamName: team?.nameTeam,
+                pendingCount: pendingCount,
+                checking: !_initialCheckDone,
+              ),
+              const SizedBox(height: 20),
+              const Padding(
+                padding: EdgeInsets.only(left: 4, bottom: 10),
+                child: Text(
+                  'Elige una evaluación',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.black,
+                  ),
+                ),
+              ),
+              LayoutBuilder(builder: (context, c) {
+                final wide = c.maxWidth >= 900;
+                final cards = [
+                  for (final info in _evaluations)
+                    FeatureLocked(
+                      featureKey: info.featureKey,
+                      child: _EvaluationCard(
+                        info: info,
+                        pending: _pending[info.kind],
+                        checking: _checking.contains(info.kind),
+                        onTap: () => _onSelect(info),
+                        onContinue: _pending[info.kind] == null
+                            ? null
+                            : () => _continue(info, _pending[info.kind]!),
+                        onCancel: _pending[info.kind] == null
+                            ? null
+                            : () => _cancel(info, _pending[info.kind]!),
+                      ),
+                    ),
+                ];
+                if (!wide) {
+                  return Column(
+                    children: [
+                      for (final c in cards) ...[
+                        c,
+                        const SizedBox(height: 14),
+                      ],
+                    ],
+                  );
+                }
+                return IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < cards.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 14),
+                        Expanded(child: cards[i]),
+                      ],
+                    ],
+                  ),
+                );
+              }),
+              const SizedBox(height: 18),
+              const InfoCard.info(
+                title: 'Sobre las evaluaciones',
+                message:
+                    'Cada equipo puede tener una sola evaluación en curso por '
+                    'tipo. Si dejas una a medias, podrás continuarla después '
+                    'desde aquí o cancelarla para empezar otra.',
+                margin: EdgeInsets.zero,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _PendingAction { continuar, cancelar }
+
+// ════════════════════════════════════════════════════════════════════
+// WIDGETS
+// ════════════════════════════════════════════════════════════════════
+
+class _Header extends StatelessWidget {
+  final String? teamName;
+  final int pendingCount;
+  final bool checking;
+
+  const _Header({
+    required this.teamName,
+    required this.pendingCount,
+    required this.checking,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Evaluaciones',
+                  style: TextStyle(
+                    color: AppColors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  teamName == null
+                      ? 'Selecciona un equipo para empezar'
+                      : 'Mide el rendimiento de $teamName',
+                  style: const TextStyle(
+                      color: AppColors.accent1, fontSize: 13.5, height: 1.3),
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _HeaderChip(
+                      icon: Icons.assignment_outlined,
+                      label: '${_evaluations.length} pruebas disponibles',
+                    ),
+                    if (checking)
+                      const _HeaderChip(
+                        icon: Icons.sync_rounded,
+                        label: 'Revisando pendientes…',
+                      )
+                    else
+                      _HeaderChip(
+                        icon: pendingCount > 0
+                            ? Icons.pending_actions_rounded
+                            : Icons.check_circle_outline_rounded,
+                        label: pendingCount == 0
+                            ? 'Sin pendientes'
+                            : pendingCount == 1
+                                ? '1 evaluación pendiente'
+                                : '$pendingCount evaluaciones pendientes',
+                        highlight: pendingCount > 0,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: AppColors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Icon(Icons.analytics_outlined,
+                color: AppColors.white, size: 32),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeaderChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool highlight;
+
+  const _HeaderChip({
+    required this.icon,
+    required this.label,
+    this.highlight = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: highlight
+            ? AppColors.secondary
+            : AppColors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon,
+              size: 15,
+              color: highlight ? AppColors.headerGradientTop : AppColors.white),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: highlight ? AppColors.headerGradientTop : AppColors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EvaluationCard extends StatelessWidget {
+  final _EvalInfo info;
+  final _Pending? pending;
+  final bool checking;
+  final VoidCallback onTap;
+  final VoidCallback? onContinue;
+  final VoidCallback? onCancel;
+
+  const _EvaluationCard({
+    required this.info,
+    required this.pending,
+    required this.checking,
+    required this.onTap,
+    this.onContinue,
+    this.onCancel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pending;
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: checking ? null : onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: p != null ? info.color.withValues(alpha: 0.45) : AppColors.neutral8,
+              width: p != null ? 1.5 : 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.black.withValues(alpha: 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            // ── Tarjeta Evaluación de Fuerza ──────────────────────
-            // Con candado si el plan no la incluye (FeatureLocked).
-            FeatureLocked(
-              featureKey: FeatureKeys.coachEvalStrength,
-              child: GestureDetector(
-                onTap: _checking ? null : _onForceCardTap,
-                child: _buildForceEvaluationCard(),
+              Container(height: 4, color: info.color),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: info.bgColor,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Icon(info.icon, color: info.color, size: 26),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  _Tag(label: info.tag, color: info.color),
+                                  if (p != null) ...[
+                                    const SizedBox(width: 6),
+                                    const _Tag(
+                                      label: 'PENDIENTE',
+                                      color: AppColors.warning,
+                                      icon: Icons.schedule_rounded,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                info.title,
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.black,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: checking
+                              ? CircularProgressIndicator(
+                                  strokeWidth: 2, color: info.color)
+                              : const Icon(Icons.chevron_right_rounded,
+                                  color: AppColors.neutral5),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      checking
+                          ? 'Verificando evaluaciones pendientes…'
+                          : info.description,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        height: 1.45,
+                        color: checking ? info.color : AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final h in info.highlights)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: AppColors.neutral9,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              h,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.neutral3,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (p != null) ...[
+                      const SizedBox(height: 14),
+                      _PendingSummary(pending: p, color: info.color),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: onCancel,
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.error,
+                                side:
+                                    const BorderSide(color: AppColors.neutral7),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                              ),
+                              child: const Text('Cancelar'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            flex: 2,
+                            child: ElevatedButton.icon(
+                              onPressed: onContinue,
+                              icon: const Icon(Icons.play_arrow_rounded,
+                                  size: 20),
+                              label: const Text('Continuar',
+                                  style:
+                                      TextStyle(fontWeight: FontWeight.bold)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: AppColors.white,
+                                elevation: 0,
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
-
-            // ── Card de evaluación activa (aparece después del clic) ─
-            if (_activeEval != null) ...[
-              const SizedBox(height: 16),
-              _buildActiveEvaluationCard(_activeEval!),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-            const SizedBox(height: 24),
+class _Tag extends StatelessWidget {
+  final String label;
+  final Color color;
+  final IconData? icon;
 
-            // ── Tarjeta Evaluación de Control de Dirección ─────────
-            FeatureLocked(
-              featureKey: FeatureKeys.coachEvalDirection,
-              child: GestureDetector(
-                onTap: _checkingDirection ? null : _onDirectionCardTap,
-                child: _buildDirectionEvaluationCard(),
-              ),
+  const _Tag({required this.label, required this.color, this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: color),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+              color: color,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-            // ── Card de evaluación de dirección activa ─────────────
-            if (_activeDirectionEval != null) ...[
-              const SizedBox(height: 16),
-              _buildActiveDirectionEvaluationCard(_activeDirectionEval!),
+/// Resumen de la evaluacion pendiente: nombre, quien la creo, atletas y
+/// progreso de lanzamientos.
+class _PendingSummary extends StatelessWidget {
+  final _Pending pending;
+  final Color color;
+
+  const _PendingSummary({required this.pending, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pending;
+    String two(int n) => n.toString().padLeft(2, '0');
+    final date = p.date == null
+        ? null
+        : '${two(p.date!.toLocal().day)}/${two(p.date!.toLocal().month)}/'
+            '${p.date!.toLocal().year}';
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.neutral9,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (p.name.trim().isNotEmpty)
+            _row(Icons.edit_note_rounded, p.name.trim()),
+          if (date != null) _row(Icons.event_outlined, 'Iniciada el $date'),
+          if (p.createdBy.trim().isNotEmpty)
+            _row(Icons.person_pin_outlined, 'Creada por ${p.createdBy}'),
+          if (p.athletes.isNotEmpty)
+            _row(Icons.groups_outlined, p.athletes.join(', ')),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Text('Progreso',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary)),
+              const Spacer(),
+              Text('${p.throwsDone} / ${p.totalThrows} lanzamientos',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: color)),
             ],
-
-            const SizedBox(height: 24),
-
-            // ── Tarjeta Evaluación SAREMAS+ ────────────────────────
-            FeatureLocked(
-              featureKey: FeatureKeys.coachEvalSaremas,
-              child: GestureDetector(
-                onTap: _onSaremasCardTap,
-                child: _buildSaremasEvaluationCard(),
-              ),
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: p.progress,
+              minHeight: 7,
+              backgroundColor: AppColors.neutral8,
+              valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
+          ),
+        ],
+      ),
+    );
+  }
 
-            // ── Card de evaluación SAREMAS+ activa ─────────────────
-            if (_activeSaremasEval != null) ...[
-              const SizedBox(height: 16),
-              _buildActiveSaremasEvaluationCard(_activeSaremasEval!),
-            ],
-
-            const SizedBox(height: 32),
-
-            // ── Info ───────────────────────────────────────────────
-            const InfoCard.info(
-              title: 'Información sobre las evaluaciones',
-              message:
-                  'Las evaluaciones están diseñadas para medir el rendimiento de los atletas de forma precisa y objetiva. Selecciona la evaluación apropiada según tus objetivos de entrenamiento.',
-              margin: EdgeInsets.zero,
+  Widget _row(IconData icon, String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 16, color: AppColors.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(text,
+                  style: const TextStyle(
+                      fontSize: 13, color: AppColors.textPrimary)),
             ),
           ],
         ),
-      ),
-    ),
-  );
-}
-
-  // ─────────────────────────────────────────────────────────────────
-  //  Tarjeta de Evaluación de Fuerza con indicador de loading
-  // ─────────────────────────────────────────────────────────────────
-  Widget _buildForceEvaluationCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('⚡', style: TextStyle(fontSize: 24)),
-              Row(
-                children: [
-                  if (_checking)
-                    Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      width: 18,
-                      height: 18,
-                      child: const CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(AppColors.primary),
-                      ),
-                    ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.infoBg,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'FUERZA',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Evaluación de control de fuerza',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: AppColors.black,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _checking
-                ? 'Verificando evaluaciones pendientes…'
-                : 'Descripción de la evaluación de fuerza, con detalles sobre su estructura y objetivos.',
-            style: TextStyle(
-              fontSize: 14,
-              color: _checking ? AppColors.primary : AppColors.textSecondary,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─────────────────────────────────────────────────────────────────
-  //  Card: evaluación activa pendiente
-  // ─────────────────────────────────────────────────────────────────
-  Widget _buildActiveEvaluationCard(ActiveEvaluation eval) {
-    final athleteNames = eval.athletes.map((a) => a.athleteName).join(', ');
-    final throwsDone = eval.completedThrowsCount;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary30, width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.primary20,
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Encabezado ────────────────────────────────────────────
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppColors.primary, AppColors.actionPrimaryActive],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(14),
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary20,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.pending_actions_rounded,
-                    color: AppColors.white,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    'Evaluación pendiente',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                    ),
-                  ),
-                ),
-                // Botón cerrar
-                GestureDetector(
-                  onTap: _dismissActiveCard,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary20,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Icon(
-                      Icons.close,
-                      color: AppColors.white,
-                      size: 16,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // ── Cuerpo ────────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _infoRow(Icons.edit_note_rounded, 'Nombre', eval.description),
-                const SizedBox(height: 10),
-                _infoRow(Icons.groups_rounded, 'Equipo', eval.teamName),
-                if (athleteNames.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  _infoRow(
-                      Icons.person_outline_rounded, 'Atletas', athleteNames),
-                ],
-                const SizedBox(height: 10),
-                _infoRow(
-                  Icons.sports_rounded,
-                  'Lanzamientos',
-                  '$throwsDone registrados',
-                ),
-                const SizedBox(height: 16),
-
-                // ── Barra de progreso ──────────────────────────────
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Progreso',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    Text(
-                      '$throwsDone / 36 tiros',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: throwsDone / 36,
-                    minHeight: 7,
-                    backgroundColor: AppColors.neutral8,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      AppColors.secondary,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // ── Aviso ──────────────────────────────────────────
-                const InfoCard.info(
-                  message:
-                      'No puedes crear una nueva prueba mientras tengas una pendiente.',
-                  margin: EdgeInsets.zero,
-                ),
-
-                const SizedBox(height: 16),
-
-                // ── Botones ────────────────────────────────────────
-                Row(
-                  children: [
-                    // Botón descartar
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _discardActiveEvaluation,
-                        icon:
-                            const Icon(Icons.delete_outline_rounded, size: 18),
-                        label: const Text(
-                          'Descartar',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.neutral3,
-                          side: const BorderSide(color: AppColors.neutral7),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    // Botón continuar
-                    Expanded(
-                      flex: 2,
-                      child: ElevatedButton.icon(
-                        onPressed: _continueActiveEvaluation,
-                        icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                        label: const Text(
-                          'CONTINUAR',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          elevation: 0,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _infoRow(IconData icon, String label, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 17, color: AppColors.primary),
-        const SizedBox(width: 8),
-        Text(
-          '$label: ',
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: AppColors.neutral2,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ─────────────────────────────────────────────────────────────────
-  //  Tarjeta de Evaluación de Control de Dirección con loading
-  // ─────────────────────────────────────────────────────────────────
-  Widget _buildDirectionEvaluationCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('🎯', style: TextStyle(fontSize: 24)),
-              Row(
-                children: [
-                  if (_checkingDirection)
-                    Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      width: 18,
-                      height: 18,
-                      child: const CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          AppColors.accent4,
-                        ),
-                      ),
-                    ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.accent4x10,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'TÉCNICA',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.accent4,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Evaluación de control de dirección',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: AppColors.black,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _checkingDirection
-                ? 'Verificando evaluaciones pendientes…'
-                : 'Descripción de la evaluación de control de dirección, con detalles sobre su estructura y objetivos.',
-            style: TextStyle(
-              fontSize: 14,
-              color: _checkingDirection
-                  ? AppColors.accent4
-                  : AppColors.textSecondary,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─────────────────────────────────────────────────────────────────
-  //  Card: evaluación de dirección activa pendiente
-  // ─────────────────────────────────────────────────────────────────
-  Widget _buildActiveDirectionEvaluationCard(ActiveDirectionEvaluation eval) {
-    final athleteNames = eval.athletes.map((a) => a.athleteName).join(', ');
-    final throwsDone = eval.completedThrowsCount;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border:
-            Border.all(color: AppColors.accent4.withValues(alpha: 0.35), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.accent4.withValues(alpha: 0.12),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Encabezado ────────────────────────────────────────────
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.accent4,
-                  AppColors.accent4.withValues(alpha: 0.75),
-                ],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(14),
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: AppColors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.pending_actions_rounded,
-                    color: AppColors.white,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    'Evaluación de dirección pendiente',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                    ),
-                  ),
-                ),
-                // Botón cerrar
-                GestureDetector(
-                  onTap: _dismissActiveDirectionCard,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: AppColors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Icon(
-                      Icons.close,
-                      color: AppColors.white,
-                      size: 16,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // ── Cuerpo ────────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _infoRow(Icons.edit_note_rounded, 'Nombre', eval.description),
-                const SizedBox(height: 10),
-                _infoRow(Icons.groups_rounded, 'Equipo', eval.teamName),
-                if (athleteNames.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  _infoRow(
-                      Icons.person_outline_rounded, 'Atletas', athleteNames),
-                ],
-                const SizedBox(height: 10),
-                _infoRow(
-                  Icons.sports_rounded,
-                  'Lanzamientos',
-                  '$throwsDone registrados',
-                ),
-                const SizedBox(height: 16),
-
-                // ── Barra de progreso ──────────────────────────────
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Progreso',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    Text(
-                      '$throwsDone / 36 tiros',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.accent4,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: throwsDone / 36,
-                    minHeight: 7,
-                    backgroundColor: AppColors.neutral8,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      AppColors.accent4,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                const InfoCard.info(
-                  message:
-                      'No puedes crear una nueva prueba mientras tengas una pendiente.',
-                  margin: EdgeInsets.zero,
-                ),
-
-                const SizedBox(height: 16),
-
-                // ── Botones (Descartar / Continuar) ───────────────
-                Row(
-                  children: [
-                    // Botón descartar
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _discardActiveDirectionEvaluation,
-                        icon:
-                            const Icon(Icons.delete_outline_rounded, size: 18),
-                        label: const Text(
-                          'Descartar',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.neutral3,
-                          side: const BorderSide(color: AppColors.neutral7),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    // Botón continuar
-                    Expanded(
-                      flex: 2,
-                      child: ElevatedButton.icon(
-                        onPressed: _continueActiveDirectionEvaluation,
-                        icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                        label: const Text(
-                          'CONTINUAR',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.accent4,
-                          foregroundColor: AppColors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          elevation: 0,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─────────────────────────────────────────────────────────────────
-  //  Tarjeta de Evaluación SAREMAS+
-  // ─────────────────────────────────────────────────────────────────
-  Widget _buildSaremasEvaluationCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('⭐', style: TextStyle(fontSize: 24)),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.accent5x25,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'SAREMAS+',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.accent5,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Evaluación SAREMAS+',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: AppColors.black,
-            ),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Evaluación integral de 28 lanzamientos en 4 diagonales, con punteo por componente técnico.',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─────────────────────────────────────────────────────────────────
-  //  Card: evaluación SAREMAS+ activa pendiente
-  // ─────────────────────────────────────────────────────────────────
-  Widget _buildActiveSaremasEvaluationCard(ActiveSaremasEvaluation eval) {
-    final athleteNames =
-        eval.athletes.map((a) => a.name ?? 'Atleta ${a.athleteId}').join(', ');
-    final throwsDone =
-        eval.athletes.fold<int>(0, (sum, a) => sum + a.throws_.length);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border:
-            Border.all(color: AppColors.accent5.withValues(alpha: 0.35), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.accent5.withValues(alpha: 0.12),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Encabezado ────────────────────────────────────────────
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.accent5,
-                  AppColors.accent5.withValues(alpha: 0.75),
-                ],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(14),
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: AppColors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.pending_actions_rounded,
-                    color: AppColors.white,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    'Evaluación SAREMAS+ Pendiente',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                    ),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: _dismissActiveSaremasCard,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: AppColors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Icon(
-                      Icons.close,
-                      color: AppColors.white,
-                      size: 16,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // ── Cuerpo ────────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _infoRow(Icons.edit_note_rounded, 'Nombre',
-                    eval.description ?? 'Evaluación SAREMAS+'),
-                const SizedBox(height: 10),
-                _infoRow(
-                    Icons.groups_rounded, 'Equipo', 'Equipo ${eval.teamId}'),
-                if (athleteNames.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  _infoRow(
-                      Icons.person_outline_rounded, 'Atletas', athleteNames),
-                ],
-                const SizedBox(height: 10),
-                _infoRow(
-                  Icons.sports_rounded,
-                  'Lanzamientos',
-                  '$throwsDone registrados',
-                ),
-                const SizedBox(height: 16),
-
-                // ── Barra de progreso ──────────────────────────────
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Progreso',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    Text(
-                      '$throwsDone / 28 tiros',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.accent5,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: throwsDone / 28,
-                    minHeight: 7,
-                    backgroundColor: AppColors.neutral8,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      AppColors.accent5,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                const InfoCard.info(
-                  message:
-                      'No puedes crear una nueva prueba mientras tengas una pendiente.',
-                  margin: EdgeInsets.zero,
-                ),
-
-                const SizedBox(height: 16),
-
-                // ── Botón continuar ────────────────────────────────
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: _continueActiveSaremasEvaluation,
-                    icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                    label: const Text(
-                      'CONTINUAR EVALUACIÓN',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.accent5,
-                      foregroundColor: AppColors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 0,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─────────────────────────────────────────────────────────────────
-  //  Tarjeta genérica de tipo de evaluación (reservada para uso futuro)
-  // ─────────────────────────────────────────────────────────────────
+      );
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -1290,10 +1066,12 @@ class _EvaluationsScreenState extends State<EvaluationsScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Evaluaciones'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.black,
+        elevation: 0,
       ),
       body: const EvaluationsBody(),
     );

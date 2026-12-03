@@ -613,10 +613,11 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
 
   Widget _buildAthleteStatsCard(Map<String, dynamic> stats) {
     final athleteName = stats['athleteName'] ?? 'Atleta';
+    // La API devuelve los porcentajes en escala 0-100.
     final effectiveness =
-        ((stats['effectivenessPercentage'] as num?)?.toDouble() ?? 0) * 100;
+        (stats['effectivenessPercentage'] as num?)?.toDouble() ?? 0;
     final accuracy =
-        ((stats['accuracyPercentage'] as num?)?.toDouble() ?? 0) * 100;
+        (stats['accuracyPercentage'] as num?)?.toDouble() ?? 0;
     final effectiveThrow = (stats['effectiveThrow'] as num?)?.toInt() ?? 0;
     final failedThrow = (stats['failedThrow'] as num?)?.toInt() ?? 0;
     final totalThrows = effectiveThrow + failedThrow;
@@ -626,20 +627,18 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
     final longThrow = (stats['longThrow'] as num?)?.toInt() ?? 0;
 
     final shortEffectiveness =
-        ((stats['shortEffectivenessPercentage'] as num?)?.toDouble() ?? 0) *
-            100;
+        (stats['shortEffectivenessPercentage'] as num?)?.toDouble() ?? 0;
     final mediumEffectiveness =
-        ((stats['mediumEffectivenessPercentage'] as num?)?.toDouble() ?? 0) *
-            100;
+        (stats['mediumEffectivenessPercentage'] as num?)?.toDouble() ?? 0;
     final longEffectiveness =
-        ((stats['longEffectivenessPercentage'] as num?)?.toDouble() ?? 0) * 100;
+        (stats['longEffectivenessPercentage'] as num?)?.toDouble() ?? 0;
 
     final shortAccuracy =
-        ((stats['shortAccuracyPercentage'] as num?)?.toDouble() ?? 0) * 100;
+        (stats['shortAccuracyPercentage'] as num?)?.toDouble() ?? 0;
     final mediumAccuracy =
-        ((stats['mediumAccuracyPercentage'] as num?)?.toDouble() ?? 0) * 100;
+        (stats['mediumAccuracyPercentage'] as num?)?.toDouble() ?? 0;
     final longAccuracy =
-        ((stats['longAccuracyPercentage'] as num?)?.toDouble() ?? 0) * 100;
+        (stats['longAccuracyPercentage'] as num?)?.toDouble() ?? 0;
 
     final shortThrowAccuracy =
         (stats['shortThrowAccuracy'] as num?)?.toDouble() ?? 0;
@@ -765,8 +764,8 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 const SizedBox(height: 12),
                 _buildDistanceStatRow(
                   'Corta',
-                  shortThrow,
-                  (shortThrow * shortEffectiveness / 100).round(),
+                  _throwsPerRange,
+                  shortThrow, // aciertos (puntaje >= 3) en este rango
                   shortEffectiveness,
                   shortAccuracy,
                   shortThrowAccuracy,
@@ -776,8 +775,8 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 const SizedBox(height: 10),
                 _buildDistanceStatRow(
                   'Media',
-                  mediumThrow,
-                  (mediumThrow * mediumEffectiveness / 100).round(),
+                  _throwsPerRange,
+                  mediumThrow, // aciertos (puntaje >= 3) en este rango
                   mediumEffectiveness,
                   mediumAccuracy,
                   mediumThrowAccuracy,
@@ -787,8 +786,8 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 const SizedBox(height: 10),
                 _buildDistanceStatRow(
                   'Larga',
-                  longThrow,
-                  (longThrow * longEffectiveness / 100).round(),
+                  _throwsPerRange,
+                  longThrow, // aciertos (puntaje >= 3) en este rango
                   longEffectiveness,
                   longAccuracy,
                   longThrowAccuracy,
@@ -941,6 +940,9 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
       ],
     );
   }
+
+  /// La prueba tiene 36 lanzamientos: 12 por rango de distancia.
+  static const int _throwsPerRange = 12;
 
   Widget _buildDistanceStatRow(
     String label,

@@ -500,6 +500,16 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                           ),
                                         ),
                                       ),
+                                      const SizedBox(height: 12),
+                                      SizedBox(
+                                        width: targetSize,
+                                        child: _DeviationIndicator(
+                                          hasSelection:
+                                              provider.currentScore != null,
+                                          deviation: provider.currentDeviation,
+                                          onChanged: provider.setDeviation,
+                                        ),
+                                      ),
                                     ],
                                   );
                                 },
@@ -911,5 +921,123 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
       default:
         return AppColors.neutral5;
     }
+  }
+}
+
+/// Muestra hacia que lado se desvio la bola (detectado automaticamente segun
+/// donde se marco el lanzamiento) y permite corregirlo con un toque.
+class _DeviationIndicator extends StatelessWidget {
+  final bool hasSelection;
+  final DirectionDeviation deviation;
+  final ValueChanged<DirectionDeviation> onChanged;
+
+  const _DeviationIndicator({
+    required this.hasSelection,
+    required this.deviation,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final message = !hasSelection
+        ? 'Marca dónde pasó la bola para detectar la desviación.'
+        : switch (deviation) {
+            DirectionDeviation.left =>
+              'La bola se desvió hacia la IZQUIERDA del atleta.',
+            DirectionDeviation.right =>
+              'La bola se desvió hacia la DERECHA del atleta.',
+            DirectionDeviation.none => 'Lanzamiento centrado, sin desviación.',
+          };
+
+    Widget option(DirectionDeviation value, IconData icon, String label) {
+      final selected = hasSelection && deviation == value;
+      final color = value == DirectionDeviation.none
+          ? AppColors.success
+          : AppColors.warning;
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: hasSelection ? () => onChanged(value) : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: selected ? color.withValues(alpha: 0.14) : AppColors.surface,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: selected ? color : AppColors.neutral7,
+                width: selected ? 1.6 : 1,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon,
+                    size: 18,
+                    color: selected ? color : AppColors.neutral5),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                      color: selected ? color : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.swap_horiz_rounded,
+                size: 18, color: AppColors.primary),
+            const SizedBox(width: 6),
+            const Text(
+              'Desviación',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            ),
+            const SizedBox(width: 6),
+            if (hasSelection)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.primary10,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Text(
+                  'automática',
+                  style: TextStyle(fontSize: 10.5, color: AppColors.primary),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            option(DirectionDeviation.left, Icons.west_rounded, 'Izquierda'),
+            const SizedBox(width: 8),
+            option(DirectionDeviation.none, Icons.adjust_rounded, 'Centro'),
+            const SizedBox(width: 8),
+            option(DirectionDeviation.right, Icons.east_rounded, 'Derecha'),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          message,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+      ],
+    );
   }
 }

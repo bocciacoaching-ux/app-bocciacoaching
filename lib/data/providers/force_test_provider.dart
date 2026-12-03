@@ -120,9 +120,54 @@ class ForceTestProvider extends ChangeNotifier {
       debugPrint('[ForceTestProvider] Error leyendo la evaluación activa: $e');
     }
 
+    // Respaldo: versiones anteriores de la API solo devolvían la evaluación
+    // activa del propio entrenador, aunque la creación se bloquea para todo
+    // el equipo. Se busca una evaluación en estado "A" en el listado del
+    // equipo y se cargan sus detalles.
+    final fallback = await _findActiveInTeamEvaluations(teamId);
+
     _isLoading = false;
     notifyListeners();
-    return null;
+    return fallback;
+  }
+
+  Future<ActiveEvaluation?> _findActiveInTeamEvaluations(String teamId) async {
+    if (teamId.isEmpty) return null;
+    try {
+      final list = await _service.getTeamEvaluations(teamId);
+      final data = list?['data'];
+      if (data is! List) return null;
+      final active = data
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .where((e) => e['state']?.toString() == 'A')
+          .toList()
+        ..sort((a, b) => (b['createdAt']?.toString() ?? '')
+            .compareTo(a['createdAt']?.toString() ?? ''));
+      if (active.isEmpty) return null;
+
+      final id = (active.first['assessStrengthId'] ?? active.first['id'])
+          ?.toString();
+      if (id == null || id.isEmpty) return null;
+
+      final details = await _service.getEvaluationDetails(id);
+      final d = details?['data'];
+      final json = d is Map
+          ? Map<String, dynamic>.from(d)
+          : Map<String, dynamic>.from(active.first);
+      return ActiveEvaluation.fromJson({
+        ...json,
+        'assessStrengthId': json['assessStrengthId'] ?? id,
+        'state': 'A',
+        'createdByCoachId': json['createdByCoachId'] ?? json['coachId'],
+        'createdByCoachName': json['createdByCoachName'] ?? json['coachName'],
+        'createdByCoachEmail':
+            json['createdByCoachEmail'] ?? json['coachEmail'],
+      });
+    } catch (e) {
+      debugPrint('[ForceTestProvider] Error buscando evaluación activa: $e');
+      return null;
+    }
   }
 
   /// Reanuda una evaluación activa existente: restaura el estado del provider
