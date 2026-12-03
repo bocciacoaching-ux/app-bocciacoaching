@@ -1,3 +1,5 @@
+import '../../../core/features/feature_keys.dart';
+import '../../../shared/widgets/feature_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:provider/provider.dart';
@@ -480,6 +482,8 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
   }
 
   Future<void> _exportMacro(BuildContext context, Macrocycle macro) async {
+    // Exportar a Excel depende del plan (candado + invitacion a cambiar).
+    if (!FeatureGate.check(context, FeatureKeys.coachMacrocyclesExport)) return;
     try {
       showDialog(
         context: context,
@@ -601,6 +605,8 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
   }
 
   Future<void> _shareMacro(BuildContext context, Macrocycle macro) async {
+    // Exportar a Excel depende del plan (candado + invitacion a cambiar).
+    if (!FeatureGate.check(context, FeatureKeys.coachMacrocyclesExport)) return;
     try {
       showDialog(
         context: context,

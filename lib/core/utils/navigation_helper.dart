@@ -33,4 +33,20 @@ abstract final class NavigationHelper {
       route == AppRoutes.athleteDashboard ? AppRoutes.wellnessGate : route,
     );
   }
+
+  /// Abre el dashboard del rol activo dejando la pila limpia (p. ej. tras
+  /// cambiar de rol desde el perfil). El deportista pasa por el gate de
+  /// bienestar.
+  static void restartAtDashboard(BuildContext context) {
+    if (AuthService.instance.mustChangePassword) {
+      Navigator.of(context).pushNamedAndRemoveUntil(
+          AppRoutes.passwordChangeRequired, (_) => false);
+      return;
+    }
+    final route = dashboardRoute(context);
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      route == AppRoutes.athleteDashboard ? AppRoutes.wellnessGate : route,
+      (_) => false,
+    );
+  }
 }

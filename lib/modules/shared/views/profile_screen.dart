@@ -5,6 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
+import '../../../data/providers/feature_provider.dart';
+import '../../../shared/widgets/feature_lock.dart';
+import '../../../data/providers/statistics_provider.dart';
+import '../../../data/providers/athlete_session_provider.dart';
+import '../../../data/providers/training_session_provider.dart';
+import '../../../data/providers/wellness_provider.dart';
+import '../../../core/network/app_messenger.dart';
+import '../../../core/utils/navigation_helper.dart';
 import '../../../data/models/user_session.dart';
 import '../../../core/services/biometric_service.dart';
 import '../../../core/services/user_service.dart';
@@ -30,7 +38,8 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  String _activeRole = 'Entrenador';
+  /// Cambio de rol en curso (deshabilita las opciones).
+  bool _switchingRole = false;
 
   /// Flag para saber si estamos subiendo una nueva foto rápida.
   bool _uploadingPhoto = false;
@@ -45,6 +54,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _loadBiometricState();
+    // Trae el plan actual (puede haberlo cambiado un administrador).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<FeatureProvider>().load();
+    });
   }
 
   Future<void> _loadBiometricState() async {
@@ -101,14 +114,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
         return 'Entrenador';
       case AppConstants.roleAthleteId:
         return 'Deportista';
+      case AppConstants.roleAdminId:
+        return 'Administrador';
       default:
         return 'Usuario';
     }
   }
 
-  /// Lista de roles disponibles según los rolIds que devuelve la API.
-  static List<String> _availableRoles(List<String> rolIds) {
-    return rolIds.map(_roleLabel).toList();
+  static String _roleDescription(String rolId) {
+    switch (rolId) {
+      case AppConstants.roleCoachId:
+        return 'Equipos, evaluaciones y planificación';
+      case AppConstants.roleAthleteId:
+        return 'Tu calendario, bienestar y estadísticas';
+      default:
+        return 'Rol asignado a tu cuenta';
+    }
+  }
+
+  static IconData _roleIcon(String rolId) {
+    switch (rolId) {
+      case AppConstants.roleCoachId:
+        return Icons.sports_outlined;
+      case AppConstants.roleAthleteId:
+        return Icons.directions_run_rounded;
+      default:
+        return Icons.person_outline;
+    }
   }
 
   @override
@@ -117,18 +149,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final initials = session != null ? _initials(session) : '?';
     final fullName = session?.fullName ?? 'Usuario';
     final email = session?.email ?? '';
-    final rolLabel = session != null ? _roleLabel(session.rolId) : '';
-    final availableRoles =
-        session != null ? _availableRoles([session.rolId]) : <String>[];
+    final sessionProvider = context.watch<SessionProvider>();
+    final activeRoleId = session?.rolId;
+    final availableRoleIds = sessionProvider.availableRoleIds;
+    final canSwitchRole = sessionProvider.canSwitchRole;
     final country = session?.country ?? '';
     final category = session?.category ?? '';
-
-    // Sincronizar rol activo con el que devuelve la API
-    if (session != null && _activeRole != rolLabel) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() => _activeRole = rolLabel);
-      });
-    }
 
     return AppScaffold(
       backgroundColor: AppColors.background,
@@ -254,66 +280,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            // ── Plan Activo ────────────────────────────────────────────
-            const Text('Plan Activo',
+            // ── Plan activo ────────────────────────────────────────────
+            const Text('Plan activo',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color.fromRGBO(0, 0, 0, 0.03),
-                    blurRadius: 6,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary10,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Center(
-                      child: Icon(Icons.card_membership,
-                          color: AppColors.primary, size: 24),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Premium Pro',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 14)),
-                        SizedBox(height: 4),
-                        Text('Válido hasta 31 dic 2026',
-                            style: TextStyle(
-                                color: AppColors.neutral4, fontSize: 12)),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.arrow_forward_ios,
-                      size: 16, color: AppColors.neutral5),
-                ],
-              ),
-            ),
+            // Plan real (GET /v1/features/me): se actualiza al abrir el
+            // perfil, al volver a la app y al tocar la tarjeta.
+            _planCard(context),
             const SizedBox(height: 24),
 
-            // ── Rol Activo (según la API) ──────────────────────────────
-            const Text('Rol Activo',
+            // ── Rol activo: roles asignados en el backend (token) ─────
+            const Text('Rol activo',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 4),
+            Text(
+              canSwitchRole
+                  ? 'Tu cuenta tiene varios roles. Elige con cuál quieres usar la app.'
+                  : 'Tu cuenta tiene un solo rol asignado.',
+              style: const TextStyle(
+                  fontSize: 12, color: AppColors.textSecondary),
+            ),
             const SizedBox(height: 12),
-            ...availableRoles.map((role) => Padding(
+            ...availableRoleIds.map((rolId) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: _roleOption(role, _activeRole == role),
+                  child: _roleOption(
+                    rolId,
+                    isActive: rolId == activeRoleId,
+                    enabled: canSwitchRole && !_switchingRole,
+                  ),
                 )),
             const SizedBox(height: 24),
             // Settings section
@@ -389,42 +383,188 @@ class _ProfileScreenState extends State<ProfileScreen> {
   );
 }
 
-  Widget _roleOption(String role, bool isActive) {
-    return GestureDetector(
-      onTap: () {
-        setState(() => _activeRole = role);
-      },
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
-          border:
-              isActive ? Border.all(color: AppColors.primary, width: 2) : null,
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.03),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.person_outline, color: AppColors.primary),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(role,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 14)),
-            ),
-            if (isActive)
-              const Icon(Icons.check_circle,
-                  color: AppColors.primary, size: 24),
-          ],
+  /// Tarjeta del plan actual. Al tocarla muestra qué incluye (y qué está
+  /// bloqueado, con invitación a cambiar de plan).
+  Widget _planCard(BuildContext context) {
+    final features = context.watch<FeatureProvider>();
+    final plan = features.plan;
+    final isAthlete =
+        context.watch<SessionProvider>().session?.isAthlete ?? false;
+    final roleFeatures = features
+        .featuresForRole(isAthlete ? 'Athlete' : 'Coach')
+        .where((f) => !f.isCore)
+        .toList();
+    final enabled = roleFeatures.where((f) => f.enabled).length;
+
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () {
+          features.load(maxAge: const Duration(seconds: 10));
+          showPlanFeaturesSheet(context);
+        },
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.neutral8),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.primary10,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Center(
+                  child: Icon(Icons.card_membership,
+                      color: AppColors.primary, size: 24),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      plan?.name ?? (features.loaded ? 'Sin plan' : 'Cargando…'),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      features.loaded
+                          ? [
+                              features.planValidityLabel,
+                              if (roleFeatures.isNotEmpty)
+                                '$enabled de ${roleFeatures.length} funcionalidades',
+                            ].join(' · ')
+                          : 'Consultando tu plan…',
+                      style: const TextStyle(
+                          color: AppColors.neutral4, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.arrow_forward_ios,
+                  size: 16, color: AppColors.neutral5),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  Widget _roleOption(String rolId,
+      {required bool isActive, required bool enabled}) {
+    final label = _roleLabel(rolId);
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: isActive || !enabled ? null : () => _switchRole(rolId),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isActive ? AppColors.primary : AppColors.neutral8,
+              width: isActive ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: isActive ? AppColors.primary10 : AppColors.neutral9,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(_roleIcon(rolId),
+                    color: isActive ? AppColors.primary : AppColors.neutral4),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 14)),
+                    const SizedBox(height: 2),
+                    Text(_roleDescription(rolId),
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+              if (isActive)
+                const Icon(Icons.check_circle,
+                    color: AppColors.primary, size: 24)
+              else if (_switchingRole)
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else if (enabled)
+                const Text('Cambiar',
+                    style: TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Cambia el rol activo y abre el inicio de ese rol.
+  Future<void> _switchRole(String rolId) async {
+    final label = _roleLabel(rolId);
+    final confirmed = await AppDialog.confirm(
+      context,
+      title: 'Cambiar a $label',
+      message: 'Verás la app como ${label.toLowerCase()}. Puedes volver a '
+          'cambiar cuando quieras desde tu perfil.',
+      confirmLabel: 'Cambiar',
+      icon: Icons.swap_horiz_rounded,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() => _switchingRole = true);
+    final sessionProvider = context.read<SessionProvider>();
+    // Datos que dependen del rol (equipos, estadísticas, sesiones, gate de
+    // bienestar): se descartan para que el nuevo inicio los cargue.
+    final teams = context.read<TeamProvider>();
+    final statistics = context.read<StatisticsProvider>();
+    final athleteSessions = context.read<AthleteSessionProvider>();
+    final trainingSessions = context.read<TrainingSessionProvider>();
+    final wellness = context.read<WellnessProvider>();
+
+    final changed = await sessionProvider.switchRole(rolId);
+    if (!mounted) return;
+    setState(() => _switchingRole = false);
+    if (!changed) {
+      AppMessenger.show('No se pudo cambiar de rol. Inténtalo de nuevo.',
+          isError: true);
+      return;
+    }
+    teams.clear();
+    statistics.clear();
+    athleteSessions.clear();
+    trainingSessions.clear();
+    wellness.clear();
+
+    AppMessenger.showAfterFrame('Ahora usas la app como ${label.toLowerCase()}');
+    NavigationHelper.restartAtDashboard(context);
   }
 
   // ── Avatar con botón cámara (cambio rápido de foto) ──────────────

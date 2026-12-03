@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/services/auth_service.dart';
 import '../models/user_session.dart';
 
@@ -10,6 +11,10 @@ class SessionProvider extends ChangeNotifier {
   static const _kSessionKey = 'user_session';
   static const _kEmailKey = 'user_email';
   static const _kPasswordKey = 'user_password';
+
+  /// Rol que el usuario eligio usar (por usuario), para recordarlo entre
+  /// sesiones.
+  static const _kPreferredRolePrefix = 'preferred_role_';
 
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
@@ -80,10 +85,76 @@ class SessionProvider extends ChangeNotifier {
   Future<void> saveSession(Map<String, dynamic> data) async {
     // Los tokens nunca se guardan junto al usuario.
     final user = Map<String, dynamic>.from(data)..remove('tokens');
-    _session = UserSession.fromJson(user);
+    var session = UserSession.fromJson(user);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kSessionKey, jsonEncode(_session!.toJson()));
+
+    // Si el usuario tiene varios roles y la ultima vez eligio otro, se
+    // vuelve a abrir con ese (si todavia lo tiene asignado).
+    final preferred =
+        prefs.getString('$_kPreferredRolePrefix${session.userId}');
+    if (preferred != null &&
+        preferred != session.rolId &&
+        _tokenRoleIds().contains(preferred)) {
+      session = session.copyWith(rolId: preferred);
+    }
+
+    _session = session;
+    await prefs.setString(_kSessionKey, jsonEncode(session.toJson()));
     notifyListeners();
+  }
+
+  // ── Roles ───────────────────────────────────────────────────────
+
+  /// Roles con interfaz propia en la app y el orden en que se muestran.
+  static const List<String> appRoleIds = [
+    AppConstants.roleCoachId,
+    AppConstants.roleAthleteId,
+  ];
+
+  /// GUID del rol a partir del nombre que viaja en el token (`role`).
+  static String? roleIdFromName(String name) =>
+      switch (name.trim().toLowerCase()) {
+        'admin' => AppConstants.roleAdminId,
+        'coach' => AppConstants.roleCoachId,
+        'athlete' => AppConstants.roleAthleteId,
+        _ => null,
+      };
+
+  /// Roles del usuario segun el access token (todos los que tiene
+  /// asignados en el backend).
+  static Set<String> _tokenRoleIds() => AuthService.instance
+      .getRoles()
+      .map(roleIdFromName)
+      .whereType<String>()
+      .toSet();
+
+  /// Roles entre los que el usuario puede cambiar: entrenador y/o
+  /// deportista (segun el token) mas el rol activo. Si el token aun se esta
+  /// renovando, al menos aparece el rol activo.
+  List<String> get availableRoleIds {
+    final current = _session;
+    if (current == null) return const [];
+    final owned = {current.rolId, ..._tokenRoleIds()};
+    return [
+      ...appRoleIds.where(owned.contains),
+      if (!appRoleIds.contains(current.rolId)) current.rolId,
+    ];
+  }
+
+  /// `true` si el usuario puede alternar entre mas de un rol.
+  bool get canSwitchRole => availableRoleIds.length > 1;
+
+  /// Cambia el rol activo (entrenador / deportista). Solo cambia la
+  /// interfaz: los permisos los da el backend segun TODOS los roles del
+  /// token. Se recuerda para los siguientes inicios de sesion.
+  Future<bool> switchRole(String rolId) async {
+    final current = _session;
+    if (current == null || current.rolId == rolId) return false;
+    if (!availableRoleIds.contains(rolId)) return false;
+    await updateSession(current.copyWith(rolId: rolId));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('$_kPreferredRolePrefix${current.userId}', rolId);
+    return true;
   }
 
   /// Reemplaza la sesión actual por una nueva instancia (ya construida)

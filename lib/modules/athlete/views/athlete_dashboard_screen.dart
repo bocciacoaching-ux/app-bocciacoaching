@@ -9,6 +9,8 @@ import '../../../shared/widgets/team_end_drawer.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../core/utils/menu_navigation.dart';
+import '../../../core/features/feature_guard.dart';
+import '../../../core/features/feature_keys.dart';
 import '../../../data/models/training_session.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
@@ -186,7 +188,11 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         top: false,
         bottom: false,
         child: _selectedIndex == 1
-            ? const AthleteSessionCalendarScreen(embedded: true)
+            // Mi Calendario depende del plan: si no lo incluye, candado.
+            ? FeatureLockedView(
+                keyFor: (_) => FeatureKeys.athleteCalendar,
+                child: const AthleteSessionCalendarScreen(embedded: true),
+              )
             : _buildMobileLayout(),
       ),
     );

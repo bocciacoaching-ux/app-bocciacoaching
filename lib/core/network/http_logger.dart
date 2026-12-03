@@ -42,6 +42,10 @@ class HttpLogger {
   /// pruebas (p. ej. por un `MockClient` de `package:http/testing.dart`).
   static http.Client client = http.Client();
 
+  /// Lo asigna `FeatureProvider`: el backend respondio 403 porque el plan
+  /// del usuario no incluye una funcionalidad (cabecera `X-Feature-Locked`).
+  static void Function(String featureKey)? onFeatureLocked;
+
   // ── GET ──────────────────────────────────────────────────────────
   static Future<http.Response> get(
     Uri url, {
@@ -175,10 +179,18 @@ class HttpLogger {
         // salvo el cambio de contraseña. Se lleva a esa pantalla en lugar
         // de mostrar "No tienes permisos". (En web la cabecera solo se lee
         // si la API la expone por CORS; por eso tambien se mira el token.)
+        final lockedFeature = response.headers['x-feature-locked'];
         if (AuthService.isPasswordChangeRequiredResponse(response) ||
             auth.mustChangePassword) {
           AuthService.markPasswordChangeRequired();
           AuthService.goToPasswordChange();
+        } else if (lockedFeature != null && lockedFeature.isNotEmpty) {
+          // Funcionalidad fuera del plan: la UI la muestra con candado.
+          onFeatureLocked?.call(lockedFeature);
+          if (showErrorNotices) {
+            AppMessenger.show(_serverMessage(response) ??
+                'Esta funcionalidad no está incluida en tu plan.');
+          }
         } else if (showErrorNotices) {
           AppMessenger.showForbidden();
         }
@@ -186,6 +198,16 @@ class HttpLogger {
         if (showErrorNotices) AppMessenger.showTooManyRequests();
     }
     return response;
+  }
+
+  static String? _serverMessage(http.Response response) {
+    try {
+      final json = jsonDecode(response.body);
+      final message = json is Map ? json['message']?.toString() : null;
+      return (message == null || message.isEmpty) ? null : message;
+    } catch (_) {
+      return null;
+    }
   }
 
   static Future<http.Response> _execute(

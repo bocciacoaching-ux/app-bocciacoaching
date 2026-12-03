@@ -18,6 +18,7 @@ abstract final class AppConstants {
   // ── Roles (uuid) ─────────────────────────────────────────────────
   // NOTA: El backend usa GUIDs para los roles. Sustituye estos valores por
   // los identificadores reales devueltos por `/api/Rol/GetAll`.
+  static const String roleAdminId = '00000000-0000-0000-0000-000000000001';
   static const String roleCoachId = '00000000-0000-0000-0000-000000000002';
   static const String roleAthleteId = '00000000-0000-0000-0000-000000000003';
 }

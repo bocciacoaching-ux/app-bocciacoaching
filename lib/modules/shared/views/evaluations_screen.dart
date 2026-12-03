@@ -1,3 +1,5 @@
+import '../../../core/features/feature_keys.dart';
+import '../../../shared/widgets/feature_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../data/models/active_evaluation.dart';
@@ -329,9 +331,13 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
             // ── Tarjeta Evaluación de Fuerza ──────────────────────
-            GestureDetector(
-              onTap: _checking ? null : _onForceCardTap,
-              child: _buildForceEvaluationCard(),
+            // Con candado si el plan no la incluye (FeatureLocked).
+            FeatureLocked(
+              featureKey: FeatureKeys.coachEvalStrength,
+              child: GestureDetector(
+                onTap: _checking ? null : _onForceCardTap,
+                child: _buildForceEvaluationCard(),
+              ),
             ),
 
             // ── Card de evaluación activa (aparece después del clic) ─
@@ -343,9 +349,12 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
             const SizedBox(height: 24),
 
             // ── Tarjeta Evaluación de Control de Dirección ─────────
-            GestureDetector(
-              onTap: _checkingDirection ? null : _onDirectionCardTap,
-              child: _buildDirectionEvaluationCard(),
+            FeatureLocked(
+              featureKey: FeatureKeys.coachEvalDirection,
+              child: GestureDetector(
+                onTap: _checkingDirection ? null : _onDirectionCardTap,
+                child: _buildDirectionEvaluationCard(),
+              ),
             ),
 
             // ── Card de evaluación de dirección activa ─────────────
@@ -357,9 +366,12 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
             const SizedBox(height: 24),
 
             // ── Tarjeta Evaluación SAREMAS+ ────────────────────────
-            GestureDetector(
-              onTap: _onSaremasCardTap,
-              child: _buildSaremasEvaluationCard(),
+            FeatureLocked(
+              featureKey: FeatureKeys.coachEvalSaremas,
+              child: GestureDetector(
+                onTap: _onSaremasCardTap,
+                child: _buildSaremasEvaluationCard(),
+              ),
             ),
 
             // ── Card de evaluación SAREMAS+ activa ─────────────────

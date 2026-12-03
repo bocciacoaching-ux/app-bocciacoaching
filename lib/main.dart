@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:get/get.dart';
@@ -13,6 +15,7 @@ import 'data/providers/force_test_provider.dart';
 import 'data/providers/macrocycle_provider.dart';
 import 'data/providers/saremas_provider.dart';
 import 'data/providers/session_provider.dart';
+import 'data/providers/feature_provider.dart';
 import 'data/providers/team_provider.dart';
 import 'data/providers/statistics_provider.dart';
 import 'data/providers/training_session_provider.dart';
@@ -41,6 +44,11 @@ void main() async {
   // ── Inyección de dependencias globales (GetX) ──────────────────
   await _initServices();
 
+  // ── Funcionalidades por plan (candados). Se recargan solas al iniciar
+  // sesion; si ya habia sesion, se cargan cuando termine de restaurarse.
+  final featureProvider = FeatureProvider();
+  unawaited(AuthService.ready.then((_) => featureProvider.load()));
+
   // ── MultiProvider para compatibilidad con pantallas existentes ─
   runApp(
     MultiProvider(
@@ -49,6 +57,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => DirectionTestProvider()),
         ChangeNotifierProvider(create: (_) => SaremasProvider()),
         ChangeNotifierProvider.value(value: sessionProvider),
+        ChangeNotifierProvider.value(value: featureProvider),
         ChangeNotifierProvider(create: (_) => TeamProvider()),
         ChangeNotifierProvider(create: (_) => StatisticsProvider()),
         ChangeNotifierProvider(create: (_) => MacrocycleProvider()),

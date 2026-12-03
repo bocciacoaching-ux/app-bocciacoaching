@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/features/feature_keys.dart';
 import '../../core/utils/menu_navigation.dart';
+import '../../data/providers/feature_provider.dart';
+import 'feature_lock.dart';
 import '../../core/utils/navigation_helper.dart';
 import '../../core/routes/app_routes.dart';
 import 'app_scaffold.dart' show AppDrawerScope;
@@ -130,6 +133,7 @@ class AppDrawer extends StatelessWidget {
                             icon: Icons.calendar_month_outlined,
                             activeIcon: Icons.calendar_month,
                             label: 'Mi Calendario',
+                            featureKey: FeatureKeys.athleteCalendar,
                             active: activeRoute == AppDrawerRoute.miCalendario,
                             onTap: () {
                               _close(context);
@@ -171,6 +175,7 @@ class AppDrawer extends StatelessWidget {
                             icon: Icons.group_outlined,
                             activeIcon: Icons.group,
                             label: 'Atletas',
+                            featureKey: FeatureKeys.coachAthletes,
                             active: activeRoute == AppDrawerRoute.atletas,
                             onTap: () {
                               _close(context);
@@ -197,6 +202,8 @@ class AppDrawer extends StatelessWidget {
                           label: isAthlete
                               ? 'Mis Estadísticas'
                               : 'Estadísticas',
+                          featureKey:
+                              FeatureKeys.statistics(isAthlete: isAthlete),
                           active: activeRoute == AppDrawerRoute.estadisticas,
                           onTap: () {
                             _close(context);
@@ -211,6 +218,8 @@ class AppDrawer extends StatelessWidget {
                           icon: Icons.accessibility_new_outlined,
                           activeIcon: Icons.accessibility_new,
                           label: 'Mapa corporal',
+                          featureKey:
+                              FeatureKeys.bodyMap(isAthlete: isAthlete),
                           active: activeRoute == AppDrawerRoute.mapaCorporal,
                           onTap: () {
                             _close(context);
@@ -228,6 +237,8 @@ class AppDrawer extends StatelessWidget {
                           label: isAthlete
                               ? 'Mi bienestar'
                               : 'Bienestar del equipo',
+                          featureKey:
+                              FeatureKeys.wellness(isAthlete: isAthlete),
                           active: activeRoute == AppDrawerRoute.bienestar,
                           onTap: () {
                             _close(context);
@@ -250,6 +261,7 @@ class AppDrawer extends StatelessWidget {
                             icon: Icons.calendar_month_outlined,
                             activeIcon: Icons.calendar_month,
                             label: 'Macrociclos',
+                            featureKey: FeatureKeys.coachMacrocycles,
                             active:
                                 activeRoute == AppDrawerRoute.macrociclos,
                             onTap: () {
@@ -266,6 +278,7 @@ class AppDrawer extends StatelessWidget {
                             icon: Icons.fitness_center_outlined,
                             activeIcon: Icons.fitness_center,
                             label: 'Entrenamiento',
+                            featureKey: FeatureKeys.coachTraining,
                             active:
                                 activeRoute == AppDrawerRoute.entrenamiento,
                             onTap: () {
@@ -285,10 +298,14 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
 
-            // ── Footer: perfil del usuario ──────────────────────────────
-            Builder(
+            // ── Footer: perfil del usuario y plan actual ────────────────
+            // Al mostrarse el menu se revisa si cambio el plan (p. ej. lo
+            // asigno un administrador desde el back office).
+            _RefreshPlanOnShow(
+              child: Builder(
               builder: (ctx) {
                 final session = ctx.watch<SessionProvider>().session;
+                final planName = ctx.watch<FeatureProvider>().plan?.name;
                 final fullName = session?.fullName ?? 'Usuario';
                 final rolLabel = session != null
                     ? (session.isCoach
@@ -354,12 +371,17 @@ class AppDrawer extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              if (rolLabel.isNotEmpty)
+                              if (rolLabel.isNotEmpty || planName != null)
                                 Text(
-                                  '$rolLabel · Plan Premium',
+                                  [
+                                    if (rolLabel.isNotEmpty) rolLabel,
+                                    if (planName != null) 'Plan $planName',
+                                  ].join(' · '),
                                   style: const TextStyle(
                                       fontSize: 11,
                                       color: AppColors.textSecondary),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                             ],
                           ),
@@ -371,6 +393,7 @@ class AppDrawer extends StatelessWidget {
                   ),
                 );
               },
+              ),
             ),
           ],
         ),
@@ -403,7 +426,18 @@ class AppDrawer extends StatelessWidget {
     bool active = false,
     String? badge,
     VoidCallback? onTap,
+    String? featureKey,
   }) {
+    // Funcionalidad fuera del plan: candado y, al tocarla, invitacion a
+    // cambiar de plan en lugar de navegar.
+    final locked = featureKey != null &&
+        context.watch<FeatureProvider>().isLocked(featureKey);
+    if (locked) {
+      onTap = () {
+        _close(context);
+        showUpgradeSheet(context, featureKey!);
+      };
+    }
     final Color iconColor = active ? AppColors.primary : AppColors.neutral4;
     final Color textColor = active ? AppColors.primary : AppColors.neutral2;
     final IconData displayIcon =
@@ -456,6 +490,10 @@ class AppDrawer extends StatelessWidget {
                 ),
               ),
             ),
+            if (locked) ...[
+              const FeatureLockIcon(size: 14),
+              const SizedBox(width: 10),
+            ],
             if (badge != null) ...[
               Container(
                 margin: const EdgeInsets.only(right: 10),
@@ -490,4 +528,31 @@ class AppDrawer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Refresca el plan del usuario cada vez que se muestra el menu (si los
+/// datos tienen mas de un minuto), para reflejar cambios hechos desde el
+/// back office.
+class _RefreshPlanOnShow extends StatefulWidget {
+  final Widget child;
+  const _RefreshPlanOnShow({required this.child});
+
+  @override
+  State<_RefreshPlanOnShow> createState() => _RefreshPlanOnShowState();
+}
+
+class _RefreshPlanOnShowState extends State<_RefreshPlanOnShow> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context
+          .read<FeatureProvider>()
+          .load(maxAge: const Duration(minutes: 1));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

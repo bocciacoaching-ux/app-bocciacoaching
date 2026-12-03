@@ -1,3 +1,5 @@
+import '../../../core/features/feature_keys.dart';
+import '../../../shared/widgets/feature_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:provider/provider.dart';
@@ -1264,6 +1266,8 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
   // ══════════════════════════════════════════════════════════════════════
 
   Future<void> _exportToExcel(BuildContext context) async {
+    // Exportar a Excel depende del plan (candado + invitacion a cambiar).
+    if (!FeatureGate.check(context, FeatureKeys.coachMacrocyclesExport)) return;
     try {
       showDialog(context: context, barrierDismissible: false, builder: (ctx) => const AlertDialog(
         content: Row(children: [CircularProgressIndicator(color: AppColors.primary), SizedBox(width: 20), Text('Exportando a Excel...')]),
@@ -1279,6 +1283,8 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
   }
 
   Future<void> _shareAsExcel(BuildContext context) async {
+    // Exportar a Excel depende del plan (candado + invitacion a cambiar).
+    if (!FeatureGate.check(context, FeatureKeys.coachMacrocyclesExport)) return;
     try {
       showDialog(context: context, barrierDismissible: false, builder: (ctx) => const AlertDialog(
         content: Row(children: [CircularProgressIndicator(color: AppColors.primary), SizedBox(width: 20), Text('Preparando archivo...')]),

@@ -52,6 +52,8 @@ import '../../modules/shared/views/test_statistics_screen.dart';
 import '../../modules/shared/views/body_map_screen.dart';
 import '../../modules/shared/views/change_password_screen.dart';
 import '../auth/auth_guards.dart';
+import '../features/feature_guard.dart';
+import '../features/feature_keys.dart';
 import '../../modules/wellness/views/team_wellness_summary_screen.dart';
 import '../../modules/wellness/views/wellness_gate_screen.dart';
 import '../../modules/wellness/views/wellness_history_screen.dart';
@@ -139,7 +141,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.teamForm,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachTeams)],
       page: () {
         final team = Get.arguments is Team ? Get.arguments as Team : null;
         return TeamFormScreen(team: team);
@@ -160,22 +162,22 @@ abstract final class AppPages {
       // Opción del menú: cambia sin animación (ver MenuNavigation).
       transition: Transition.noTransition,
       transitionDuration: Duration.zero,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard((a) => FeatureKeys.statistics(isAthlete: a))],
       page: () => const StatisticsScreen(),
     ),
     GetPage(
       name: AppRoutes.forceTestModule,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachEvalStrength)],
       page: () => const TestForcePanelScreen(),
     ),
     GetPage(
       name: AppRoutes.directionTestModule,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachEvalDirection)],
       page: () => const TestDirectionPanelScreen(),
     ),
     GetPage(
       name: AppRoutes.saremasTestModule,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachEvalSaremas)],
       page: () => const SaremasPanelScreen(),
     ),
 
@@ -185,7 +187,7 @@ abstract final class AppPages {
       // Opción del menú: cambia sin animación (ver MenuNavigation).
       transition: Transition.noTransition,
       transitionDuration: Duration.zero,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachAthletes)],
       // Los argumentos se leen de la propia ruta: al llegar desde el menu
       // (que reemplaza la pila) Get.arguments puede no estar actualizado.
       // Sin argumentos se usa el equipo seleccionado.
@@ -203,7 +205,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.athleteProfile,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachAthletes)],
       page: () {
         final athlete = Get.arguments as Athlete;
         return AthleteProfileScreen(athlete: athlete);
@@ -247,17 +249,17 @@ abstract final class AppPages {
       // Opción del menú: cambia sin animación (ver MenuNavigation).
       transition: Transition.noTransition,
       transitionDuration: Duration.zero,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachMacrocycles)],
       page: () => const MacrocycleListScreen(),
     ),
     GetPage(
       name: AppRoutes.macrocycleBuilder,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachMacrocycles)],
       page: () => const MacrocycleBuilderScreen(),
     ),
     GetPage(
       name: AppRoutes.macrocycleDetail,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachMacrocycles)],
       page: () {
         final macrocycle = Get.arguments as Macrocycle;
         return MacrocycleDetailScreen(macrocycle: macrocycle);
@@ -267,7 +269,7 @@ abstract final class AppPages {
     // ── Sesiones de Entrenamiento ────────────────────────────────
     GetPage(
       name: AppRoutes.trainingSessions,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachTraining)],
       page: () {
         final microcycle = Get.arguments as Microcycle;
         return TrainingSessionListScreen(microcycle: microcycle);
@@ -275,7 +277,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.trainingSessionDetail,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard((a) => a ? FeatureKeys.athleteCalendar : FeatureKeys.coachTraining)],
       page: () {
         final sessionId = Get.arguments as String;
         return TrainingSessionDetailScreen(sessionId: sessionId);
@@ -283,7 +285,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.trainingSessionForm,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachTraining)],
       page: () {
         final args = Get.arguments as Map<String, dynamic>;
         final session = args['session'] as TrainingSession?;
@@ -300,7 +302,7 @@ abstract final class AppPages {
     // ── Sección de Sesión ────────────────────────────────────────
     GetPage(
       name: AppRoutes.sectionForm,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachTraining)],
       page: () {
         final args = Get.arguments as Map<String, dynamic>;
         final sessionPartId = args['sessionPartId'] as String;
@@ -320,14 +322,14 @@ abstract final class AppPages {
       // Opción del menú: cambia sin animación (ver MenuNavigation).
       transition: Transition.noTransition,
       transitionDuration: Duration.zero,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachTraining)],
       page: () => const MicrocycleOverviewScreen(),
     ),
 
     // ── Calendario del atleta ────────────────────────────────────
     GetPage(
       name: AppRoutes.athleteCalendar,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.athleteCalendar)],
       page: () => const AthleteSessionCalendarScreen(),
     ),
 
@@ -344,7 +346,7 @@ abstract final class AppPages {
       // Opción del menú: cambia sin animación (ver MenuNavigation).
       transition: Transition.noTransition,
       transitionDuration: Duration.zero,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard((a) => FeatureKeys.bodyMap(isAthlete: a))],
       page: () => const BodyMapScreen(),
     ),
 
@@ -382,7 +384,7 @@ abstract final class AppPages {
       // Opción del menú: cambia sin animación (ver MenuNavigation).
       transition: Transition.noTransition,
       transitionDuration: Duration.zero,
-      middlewares: _gated,
+      middlewares: [..._gated, FeatureGuard((a) => FeatureKeys.wellness(isAthlete: a))],
       page: () {
         final args = Get.arguments;
         return WellnessHistoryScreen(
@@ -394,8 +396,10 @@ abstract final class AppPages {
       // Opción del menú: cambia sin animación (ver MenuNavigation).
       transition: Transition.noTransition,
       transitionDuration: Duration.zero,
-      middlewares:
-          RouteGuards.withRoles(const [AppRoles.coach, AppRoles.admin]),
+      middlewares: [
+        ...RouteGuards.withRoles(const [AppRoles.coach, AppRoles.admin]),
+        FeatureGuard.fixed(FeatureKeys.coachWellnessTeam),
+      ],
       page: () => const TeamWellnessSummaryScreen(),
     ),
   ];

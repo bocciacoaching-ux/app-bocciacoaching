@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
+import '../../data/providers/feature_provider.dart';
 import '../../data/providers/team_provider.dart';
 import '../../data/models/user_session.dart';
 import '../../core/theme/app_colors.dart';
@@ -61,9 +62,12 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
     final initials = session != null ? _initials(session) : '?';
     final fullName = session?.fullName ?? 'Usuario';
     final email = session?.email ?? '';
+    // Plan real del usuario (GET /v1/features/me), no un texto fijo.
+    final features = context.watch<FeatureProvider>();
 
     return PopupMenuButton<String>(
       onSelected: _onSelected,
+      onOpened: () => features.load(maxAge: const Duration(minutes: 1)),
       color: AppColors.surface,
       elevation: 4,
       shadowColor: AppColors.black.withValues(alpha: 0.10),
@@ -140,24 +144,24 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
               color: AppColors.primary10,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.card_membership_outlined, size: 16, color: AppColors.primary),
-                SizedBox(width: 8),
+                const Icon(Icons.card_membership_outlined, size: 16, color: AppColors.primary),
+                const SizedBox(width: 8),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Plan Premium Pro',
-                      style: TextStyle(
+                      features.plan != null ? 'Plan ${features.plan!.name}' : 'Plan',
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 11,
                         color: AppColors.primary,
                       ),
                     ),
                     Text(
-                      'Válido hasta 31 dic 2026',
-                      style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                      features.loaded ? features.planValidityLabel : 'Cargando…',
+                      style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
                     ),
                   ],
                 ),
