@@ -9,6 +9,7 @@ import '../../../shared/widgets/statistics_panel.dart';
 import '../../../data/models/athlete.dart';
 import '../../../data/models/team_member.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/app_dialog.dart';
 
 class TestForcePanelScreen extends StatefulWidget {
   const TestForcePanelScreen({super.key});
@@ -179,21 +180,58 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
     final coachId = sessionProvider.session?.userId ?? '';
     final teamId = teamProvider.selectedTeam?.teamId ?? '';
 
+    // ── 1) Si ya hay una evaluación de fuerza pendiente, ofrecer continuarla
+    //       (el servidor no permite crear otra mientras exista una activa).
+    if (await _offerResumeIfActive(provider, teamId, coachId)) return;
+    if (!mounted || !context.mounted) return;
+
+    // ── 2) No hay pendiente → crear la nueva evaluación ──────────────
     try {
       await provider.startNewEvaluation(
         _evalNameController.text,
         teamId,
         coachId,
       );
-    } catch (_) {
-      if (mounted && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Iniciando en modo local (API no disponible)'),
-          ),
-        );
-      }
+    } on EvaluationStartException catch (e) {
+      if (!mounted || !context.mounted) return;
+      // Pudo crearse una activa entre tanto (otro dispositivo/entrenador).
+      if (await _offerResumeIfActive(provider, teamId, coachId)) return;
+      if (!mounted || !context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message), backgroundColor: AppColors.error),
+      );
     }
+  }
+
+  /// Si el equipo tiene una evaluación de fuerza activa, pregunta si se
+  /// desea continuarla. Devuelve `true` si existía (se haya reanudado o no).
+  Future<bool> _offerResumeIfActive(
+    ForceTestProvider provider,
+    String teamId,
+    String coachId,
+  ) async {
+    final activeEval = await provider.checkForActiveEvaluation(teamId, coachId);
+    if (activeEval == null || !mounted || !context.mounted) return false;
+
+    final createdBy = activeEval.createdByCoachId == coachId
+        ? ''
+        : ' (creada por ${activeEval.createdByCoachName})';
+    final shouldResume = await AppDialog.warning(
+      context,
+      title: 'Evaluación pendiente',
+      message:
+          'Ya existe una evaluación de fuerza pendiente para este equipo$createdBy '
+          'con ${activeEval.completedThrowsCount} lanzamientos registrados. '
+          '¿Deseas continuarla? No es posible crear una nueva mientras exista una pendiente; '
+          'si deseas iniciar otra, primero descarta la activa desde la pantalla de evaluaciones.',
+      confirmLabel: 'Continuar pendiente',
+      cancelLabel: 'Cancelar',
+      icon: Icons.assignment_late_outlined,
+    );
+    if (shouldResume && mounted) {
+      await provider.resumeEvaluation(activeEval);
+    }
+    return true;
   }
 
   Widget _buildAthleteSearch(ForceTestProvider provider) {

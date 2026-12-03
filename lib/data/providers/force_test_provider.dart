@@ -114,8 +114,10 @@ class ForceTestProvider extends ChangeNotifier {
         notifyListeners();
         return activeEval;
       }
-    } catch (_) {
-      // Si falla la verificación, se permite continuar sin evaluación activa
+    } catch (e) {
+      // Si falla la verificación (p. ej. datos inesperados), se registra para
+      // poder diagnosticarlo y se continúa sin evaluación activa.
+      debugPrint('[ForceTestProvider] Error leyendo la evaluación activa: $e');
     }
 
     _isLoading = false;
@@ -244,13 +246,19 @@ class ForceTestProvider extends ChangeNotifier {
         teamId: teamId,
         coachId: coachId,
       );
-      final id = result != null ? (result['data']?['assessStrengthId'] as String?) : null;
-      if (id != null) {
-        _assessStrengthId = id;
-      } else {
-        // Fallback for demo purposes if API fails
-        _assessStrengthId = DateTime.now().millisecondsSinceEpoch.toString();
+      final id = result != null
+          ? (result['data']?['assessStrengthId'])?.toString()
+          : null;
+      if (id == null || id.isEmpty) {
+        // Antes se inventaba un id local "de demo": los lanzamientos no se
+        // guardaban y, si ya habia una evaluacion activa, se perdia en
+        // silencio. Ahora se informa el motivo.
+        throw EvaluationStartException(
+          (result?['message'] as String?) ??
+              'No se pudo crear la evaluación. Revisa tu conexión e inténtalo de nuevo.',
+        );
       }
+      _assessStrengthId = id;
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('assessStrengthId', _assessStrengthId!);
@@ -268,10 +276,15 @@ class ForceTestProvider extends ChangeNotifier {
       _currentShotIndex = 0;
       _completedThrows = [];
       _resetCurrentShotState();
-    } catch (e) {
-      // Final fallback to ensure we always advance
-      _assessStrengthId = DateTime.now().millisecondsSinceEpoch.toString();
+    } on EvaluationStartException {
+      _isLoading = false;
       notifyListeners();
+      rethrow;
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      throw EvaluationStartException(
+          'No se pudo crear la evaluación. Revisa tu conexión e inténtalo de nuevo.');
     }
 
     _isLoading = false;
@@ -415,4 +428,13 @@ class ForceTestProvider extends ChangeNotifier {
       totalPoints: current.totalPoints + score,
     );
   }
+}
+
+/// No se pudo iniciar la evaluacion en el servidor (p. ej. ya hay una activa).
+class EvaluationStartException implements Exception {
+  final String message;
+  const EvaluationStartException(this.message);
+
+  @override
+  String toString() => message;
 }

@@ -1,16 +1,27 @@
+
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../../core/reports/report_file_saver.dart';
+import '../../../core/reports/stats_pdf_builder.dart';
+import '../../../core/reports/stats_report_models.dart';
+import '../../../core/services/stats_report_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
-import '../../../data/providers/statistics_provider.dart';
 import '../../../shared/widgets/app_drawer.dart';
-import '../../../shared/widgets/profile_menu_button.dart';
-import '../../../shared/widgets/team_selector_chip.dart';
-import '../../../shared/widgets/team_end_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
+import '../../../shared/widgets/team_end_drawer.dart';
+import '../../../shared/widgets/team_selector_chip.dart';
+import 'strength_evaluations_view.dart';
 
+/// Estadisticas del equipo (entrenador) o del propio atleta (rol atleta),
+/// con exportacion a PDF membreteado.
+///
+/// Pestanas del entrenador: Resumen, Fuerza, Direccion, SAREMAS+ y Atleta.
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
 
@@ -20,842 +31,1181 @@ class StatisticsScreen extends StatefulWidget {
 
 class _StatisticsScreenState extends State<StatisticsScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final StatsReportService _service = StatsReportService();
+
+  // Informe del equipo.
+  TeamReport? _report;
+  String? _loadedTeamId;
+  bool _loading = false;
+  String? _error;
+
+  // Pestana Fuerza: 0 = analisis, 1 = evaluaciones.
+  int _strengthMode = 0;
+
+  // Pestana Direccion / SAREMAS+: evaluacion elegida.
+  EvaluationAthletes? _direction;
+  bool _directionLoading = false;
+  SaremasEvaluationStats? _saremas;
+  bool _saremasLoading = false;
+
+  // Pestana Atleta (o vista del rol atleta).
+  String? _athleteId;
+  AthleteReport? _athlete;
+  bool _athleteLoading = false;
+
+  bool _exporting = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadData());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _init());
   }
 
-  Future<void> _loadData() async {
-    final teamProvider = context.read<TeamProvider>();
+  Future<void> _init() async {
+    final session = context.read<SessionProvider>().session;
+    if (session == null) return;
+    if (session.isAthlete) {
+      await _loadAthlete(session.userId, session.fullName);
+      return;
+    }
+    final teams = context.read<TeamProvider>();
+    if (teams.selectedTeam == null) {
+      await teams.fetchTeams(session.userId);
+    }
+    await _loadTeam();
+  }
+
+  Future<void> _loadTeam({bool force = false}) async {
+    final team = context.read<TeamProvider>().selectedTeam;
+    final session = context.read<SessionProvider>().session;
+    if (team == null || session == null) return;
+    if (!force && _loadedTeamId == team.teamId && (_report != null || _loading)) {
+      return;
+    }
+
+    final teamChanged = _loadedTeamId != team.teamId;
+    setState(() {
+      _loading = true;
+      _error = null;
+      _loadedTeamId = team.teamId;
+      if (teamChanged) {
+        _report = null;
+        _athlete = null;
+        _athleteId = null;
+        _direction = null;
+        _saremas = null;
+      }
+    });
+    try {
+      final report = await _service.fetchTeamReport(
+        teamId: team.teamId,
+        teamName: team.nameTeam,
+        coachId: session.userId,
+      );
+      if (!mounted || _loadedTeamId != team.teamId) return;
+      setState(() {
+        _report = report;
+        _direction = report.lastDirection;
+        _saremas = report.lastSaremas;
+        _loading = false;
+      });
+      if (_athleteId != null) {
+        await _loadAthlete(_athleteId!, _athlete?.athleteName ?? '');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'No se pudieron cargar las estadísticas. Intenta de nuevo.';
+      });
+    }
+  }
+
+  Future<void> _loadAthlete(String athleteId, String name) async {
+    setState(() {
+      _athleteId = athleteId;
+      _athleteLoading = true;
+    });
+    final report = await _service.fetchAthleteReport(
+      athleteId: athleteId,
+      athleteName: name,
+      team: _report,
+    );
+    if (!mounted || _athleteId != athleteId) return;
+    setState(() {
+      _athlete = report;
+      _athleteLoading = false;
+    });
+  }
+
+  Future<void> _selectDirection(EvaluationSummary e) async {
+    setState(() => _directionLoading = true);
+    final data = await _service.directionEvaluation(e);
+    if (!mounted) return;
+    setState(() {
+      _direction = data;
+      _directionLoading = false;
+    });
+  }
+
+  Future<void> _selectSaremas(EvaluationSummary e) async {
+    setState(() => _saremasLoading = true);
+    final data = await _service.saremasEvaluation(e);
+    if (!mounted) return;
+    setState(() {
+      _saremas = data;
+      _saremasLoading = false;
+    });
+  }
+
+  // ════════════════════════════════════════════════════════════════════
+  // EXPORTAR PDF
+  // ════════════════════════════════════════════════════════════════════
+
+  Future<void> _exportPdf() async {
+    if (_exporting) return;
     final session = context.read<SessionProvider>().session;
     if (session == null) return;
 
-    // Cargar equipos si no se han cargado
-    await teamProvider.fetchTeams(session.userId);
+    if (session.isAthlete) {
+      final athlete = _athlete;
+      if (athlete == null) {
+        _snack('Aún no hay datos para exportar.');
+        return;
+      }
+      await _generate(
+        () => StatsPdfBuilder().buildAthleteReport(athlete),
+        'Estadisticas_${_slug(athlete.athleteName)}',
+      );
+      return;
+    }
 
-    // Cargar evaluaciones del equipo seleccionado
-    final selectedTeam = teamProvider.selectedTeam;
-    if (selectedTeam != null) {
-      await context
-          .read<StatisticsProvider>()
-          .fetchTeamEvaluations(selectedTeam.teamId);
+    final report = _report;
+    if (report == null) {
+      _snack('Aún no hay datos para exportar.');
+      return;
+    }
+
+    final sections = await _askSections();
+    if (sections == null || sections.isEmpty) return;
+
+    final withAthlete = sections.contains(StatsPdfSection.atleta);
+    if (withAthlete && _athlete == null) {
+      _snack('Elige un atleta en la pestaña "Atleta" para incluirlo.');
+      return;
+    }
+    await _generate(
+      () => StatsPdfBuilder().buildTeamReport(
+        report,
+        sections: sections.toSet(),
+        athlete: withAthlete ? _athlete : null,
+      ),
+      'Estadisticas_${_slug(report.teamName)}',
+    );
+  }
+
+  Future<List<StatsPdfSection>?> _askSections() {
+    final selected = <StatsPdfSection>{
+      StatsPdfSection.resumen,
+      StatsPdfSection.fuerza,
+      StatsPdfSection.direccion,
+      StatsPdfSection.saremas,
+      if (_athlete != null) StatsPdfSection.atleta,
+    };
+    return showDialog<List<StatsPdfSection>>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('Exportar estadísticas en PDF'),
+          content: SizedBox(
+            width: 380,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Elige las secciones del informe. El PDF lleva el membrete '
+                  'de Boccia Coaching.',
+                  style: Theme.of(ctx)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 8),
+                for (final s in StatsPdfSection.values)
+                  CheckboxListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: AppColors.primary,
+                    value: selected.contains(s),
+                    enabled: s != StatsPdfSection.atleta || _athlete != null,
+                    title: Text(s == StatsPdfSection.atleta && _athlete != null
+                        ? '${s.label}: ${_athlete!.athleteName}'
+                        : s.label),
+                    subtitle: s == StatsPdfSection.atleta && _athlete == null
+                        ? const Text('Elige un atleta en la pestaña "Atleta"')
+                        : null,
+                    onChanged: (v) => setLocal(() {
+                      if (v == true) {
+                        selected.add(s);
+                      } else {
+                        selected.remove(s);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              onPressed: selected.isEmpty
+                  ? null
+                  : () => Navigator.pop(
+                        ctx,
+                        StatsPdfSection.values
+                            .where(selected.contains)
+                            .toList(),
+                      ),
+              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+              label: const Text('Generar PDF'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _generate(
+      Future<Uint8List> Function() build, String baseName) async {
+    setState(() => _exporting = true);
+    try {
+      final bytes = await build();
+      final now = DateTime.now();
+      final stamp = '${now.year}${now.month.toString().padLeft(2, '0')}'
+          '${now.day.toString().padLeft(2, '0')}';
+      final fileName = '${baseName}_$stamp.pdf';
+      final path = await saveReportFile(bytes, fileName);
+      if (!mounted) return;
+      if (reportDownloadsDirectly || path == null) {
+        _snack('Informe descargado: $fileName');
+      } else {
+        _showSavedSheet(path, fileName);
+      }
+    } catch (e) {
+      debugPrint('[Statistics] Error generando PDF: $e');
+      if (mounted) _snack('No se pudo generar el PDF. Intenta de nuevo.');
+    } finally {
+      if (mounted) setState(() => _exporting = false);
     }
   }
 
-  Future<void> _onTeamChanged() async {
-    final teamProvider = context.read<TeamProvider>();
-    final selectedTeam = teamProvider.selectedTeam;
-    if (selectedTeam != null) {
-      final statsProvider = context.read<StatisticsProvider>();
-      statsProvider.clear();
-      await statsProvider.fetchTeamEvaluations(selectedTeam.teamId);
-    }
+  void _showSavedSheet(String path, String fileName) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Informe generado',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              Text(fileName,
+                  style: const TextStyle(color: AppColors.textSecondary)),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const Icon(Icons.open_in_new, color: AppColors.primary),
+                title: const Text('Abrir PDF'),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  final ok = await openReportFile(path);
+                  if (!ok && mounted) {
+                    _snack('No hay una aplicación para abrir PDF. '
+                        'Usa "Compartir".');
+                  }
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.share_outlined, color: AppColors.primary),
+                title: const Text('Compartir'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  shareReportFile(path, text: 'Informe de estadísticas');
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
+
+  void _snack(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  // ════════════════════════════════════════════════════════════════════
+  // BUILD
+  // ════════════════════════════════════════════════════════════════════
 
   @override
   Widget build(BuildContext context) {
+    final isAthlete =
+        context.watch<SessionProvider>().session?.isAthlete ?? false;
     final teamProvider = context.watch<TeamProvider>();
     final selected = teamProvider.selectedTeam;
-    final selectedName = selected?.nameTeam ?? 'Sin equipo';
-    final selectedCountry = selected?.country ?? '';
 
-    return AppScaffold(
+    // Si el equipo cambio por otra via (drawer lateral), recargar.
+    if (!isAthlete &&
+        selected != null &&
+        selected.teamId != _loadedTeamId &&
+        !_loading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadTeam();
+      });
+    }
+
+    final exportButton = IconButton(
+      tooltip: 'Exportar PDF',
+      onPressed: _exporting ? null : _exportPdf,
+      icon: _exporting
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: AppColors.primary),
+            )
+          : const Icon(Icons.picture_as_pdf_outlined, color: AppColors.primary),
+    );
+
+    final scaffold = AppScaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: TeamSelectorChip(
-          teamName: selectedName,
-          teamFlag: '',
-          teamSubtitle: selectedCountry,
-          teamImageUrl: selected?.image,
-          onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
-        ),
-        actions: const [
-          ProfileMenuButton(),
-          SizedBox(width: 8),
-        ],
+        title: isAthlete
+            ? const Text('Mis estadísticas',
+                style: TextStyle(
+                    color: AppColors.black, fontWeight: FontWeight.bold))
+            : TeamSelectorChip(
+                teamName: selected?.nameTeam ?? 'Sin equipo',
+                teamFlag: '',
+                teamSubtitle: selected?.country ?? '',
+                teamImageUrl: selected?.image,
+                onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+              ),
+        actions: [exportButton, const ProfileMenuButton(), const SizedBox(width: 8)],
+        bottom: isAthlete
+            ? null
+            : const TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                labelColor: AppColors.primary,
+                unselectedLabelColor: AppColors.textSecondary,
+                indicatorColor: AppColors.primary,
+                tabs: [
+                  Tab(text: 'Resumen'),
+                  Tab(text: 'Fuerza'),
+                  Tab(text: 'Dirección'),
+                  Tab(text: 'SAREMAS+'),
+                  Tab(text: 'Atleta'),
+                ],
+              ),
       ),
       drawer: AppDrawer(
         activeRoute: AppDrawerRoute.estadisticas,
-        teamName: selectedName,
+        teamName: selected?.nameTeam ?? 'Sin equipo',
         teamFlag: '',
       ),
-      endDrawer: TeamEndDrawer(
-        onTeamSelected: (team) {
-          teamProvider.selectTeam(team);
-          _onTeamChanged();
-        },
-      ),
+      endDrawer: isAthlete
+          ? null
+          : TeamEndDrawer(
+              // El cambio de equipo lo detecta `build` y recarga el informe.
+              onTeamSelected: (team) => teamProvider.selectTeam(team),
+            ),
       body: SafeArea(
         top: false,
         bottom: false,
         child: ResponsiveUtils.constrainedContainer(
-          child: _buildBody(),
+          child: isAthlete ? _athleteSelfBody() : _coachBody(selected == null),
         ),
       ),
     );
+
+    return isAthlete
+        ? scaffold
+        : DefaultTabController(length: 5, child: scaffold);
   }
 
-  Widget _buildBody() {
-    final statsProvider = context.watch<StatisticsProvider>();
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-
-    // Si se seleccionó una evaluación, mostrar su detalle
-    if (statsProvider.selectedEvaluationId != null) {
-      return _buildEvaluationDetail(statsProvider, bottomPadding);
+  Widget _coachBody(bool noTeam) {
+    if (noTeam) {
+      return const _EmptyState(
+        icon: Icons.groups_outlined,
+        message: 'Selecciona un equipo para ver sus estadísticas.',
+      );
     }
+    if (_loading && _report == null) {
+      return const Center(
+          child: CircularProgressIndicator(color: AppColors.primary));
+    }
+    if (_error != null && _report == null) {
+      return _EmptyState(
+        icon: Icons.cloud_off_outlined,
+        message: _error!,
+        actionLabel: 'Reintentar',
+        onAction: () => _loadTeam(force: true),
+      );
+    }
+    final r = _report;
+    if (r == null) return const SizedBox.shrink();
 
-    // Mostrar lista de evaluaciones
-    return _buildEvaluationsList(statsProvider, bottomPadding);
-  }
-
-  // ════════════════════════════════════════════════════════════════════
-  // LISTA DE EVALUACIONES
-  // ════════════════════════════════════════════════════════════════════
-
-  Widget _buildEvaluationsList(
-      StatisticsProvider statsProvider, double bottomPadding) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return TabBarView(
       children: [
-        // Header
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Estadísticas',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.black,
-                    ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Selecciona una evaluación para ver sus estadísticas',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: AppColors.textSecondary),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-
-        // Contenido
-        Expanded(
-          child: _buildEvaluationsContent(statsProvider, bottomPadding),
-        ),
+        _scroll(_resumenTab(r)),
+        _fuerzaTab(r),
+        _scroll(_direccionTab(r)),
+        _scroll(_saremasTab(r)),
+        _scroll(_atletaTab(r)),
       ],
     );
   }
 
-  Widget _buildEvaluationsContent(
-      StatisticsProvider statsProvider, double bottomPadding) {
-    if (statsProvider.isLoadingEvaluations) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
-      );
-    }
-
-    if (statsProvider.evaluationsStatus == StatsLoadingStatus.error) {
-      return _buildErrorState(
-        statsProvider.evaluationsError ?? 'Error desconocido',
-        onRetry: _loadData,
-      );
-    }
-
-    if (statsProvider.evaluations.isEmpty) {
-      return _buildEmptyState();
-    }
-
+  Widget _scroll(List<Widget> children) {
+    final bottom = MediaQuery.of(context).padding.bottom;
     return RefreshIndicator(
       color: AppColors.primary,
-      onRefresh: _loadData,
-      child: ListView.builder(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + bottomPadding),
-        itemCount: statsProvider.evaluations.length,
-        itemBuilder: (context, index) {
-          final eval = statsProvider.evaluations[index];
-          return _buildEvaluationCard(eval);
-        },
+      onRefresh: () => _loadTeam(force: true),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottom),
+        children: [
+          if (_loading) const LinearProgressIndicator(color: AppColors.primary),
+          ...children,
+        ],
       ),
     );
   }
 
-  Widget _buildEvaluationCard(Map<String, dynamic> evaluation) {
-    final id = evaluation['id'] ?? evaluation['assessStrengthId'] ?? 0;
-    final description = evaluation['description'] ?? 'Evaluación #$id';
-    final date = evaluation['evaluationDate'] ?? evaluation['createdAt'] ?? '';
-    final state = evaluation['state'] ?? 'Completada';
-    final teamId = evaluation['teamId'];
+  // ──────────────────────────────────────────────────────────────────
+  // RESUMEN
+  // ──────────────────────────────────────────────────────────────────
 
-    // Determinar color del estado
-    Color stateColor;
-    Color stateBgColor;
-    IconData stateIcon;
-    switch (state.toString().toLowerCase()) {
-      case 'activa':
-      case 'active':
-      case 'en curso':
-        stateColor = AppColors.warning;
-        stateBgColor = AppColors.warningBg;
-        stateIcon = Icons.timer_outlined;
-        break;
-      case 'completada':
-      case 'completed':
-      case 'finalizada':
-        stateColor = AppColors.success;
-        stateBgColor = AppColors.successBg;
-        stateIcon = Icons.check_circle_outline;
-        break;
-      default:
-        stateColor = AppColors.info;
-        stateBgColor = AppColors.infoBg;
-        stateIcon = Icons.info_outline;
-    }
-
-    // Formatear fecha
-    String formattedDate = '';
-    if (date.isNotEmpty) {
-      try {
-        final parsedDate = DateTime.parse(date);
-        formattedDate =
-            '${parsedDate.day.toString().padLeft(2, '0')}/${parsedDate.month.toString().padLeft(2, '0')}/${parsedDate.year}';
-      } catch (_) {
-        formattedDate = date;
-      }
-    }
-
-    return GestureDetector(
-      onTap: () {
-        context.read<StatisticsProvider>().fetchFullEvaluationData(id);
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.neutral8,
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+  List<Widget> _resumenTab(TeamReport r) {
+    final i = r.indicators;
+    return [
+      _KpiGrid(children: [
+        _Kpi('Atletas', '${i.totalAthletes}', Icons.groups_outlined),
+        _Kpi('Atletas activos', '${i.activeAthletes}',
+            Icons.directions_run_outlined),
+        _Kpi('Pruebas completadas', '${i.completedTests}',
+            Icons.task_alt_outlined),
+        _Kpi('Promedio general', pct(i.generalAverage), Icons.insights_outlined),
+        _Kpi('Evaluaciones', '${r.totalEvaluations}',
+            Icons.assignment_outlined),
+      ]),
+      const SizedBox(height: 12),
+      _KpiGrid(children: [
+        _Kpi('Fuerza', '${r.strengthEvaluations.length}',
+            Icons.fitness_center_outlined,
+            color: AppColors.distanceShort),
+        _Kpi('Dirección', '${r.directionEvaluations.length}',
+            Icons.explore_outlined,
+            color: AppColors.distanceMedium),
+        _Kpi('SAREMAS+', '${r.saremasEvaluations.length}',
+            Icons.track_changes_outlined,
+            color: AppColors.distanceLong),
+        _Kpi('Tareas pendientes', '${i.pendingTasks}',
+            Icons.pending_actions_outlined,
+            color: AppColors.warning),
+      ]),
+      _SectionCard(
+        title: 'Evolución mensual',
+        subtitle: 'Rendimiento promedio de las pruebas por mes',
+        child: r.monthly.isEmpty
+            ? const _InlineEmpty('Sin datos de evolución todavía.')
+            : _LineChartCard(
+                labels: r.monthly.map((m) => m.label).toList(),
+                series: [
+                  _Series('Rendimiento',
+                      r.monthly.map((m) => m.averagePerformance).toList(),
+                      AppColors.primary),
+                ],
+                maxY: 100,
+                suffix: '%',
+              ),
+      ),
+      if (r.monthly.isNotEmpty)
+        _SectionCard(
+          title: 'Pruebas realizadas por mes',
+          child: _HBarList(items: [
+            for (final m in r.monthly)
+              _BarItem(m.label, m.testsCount.toDouble(),
+                  _max(r.monthly.map((e) => e.testsCount.toDouble())),
+                  '${m.testsCount}', AppColors.secondary),
+          ]),
         ),
-        child: Row(
-          children: [
-            // Ícono
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.primary10,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.assessment_outlined,
-                color: AppColors.primary,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 14),
-            // Info
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      _SectionCard(
+        title: 'Atletas con mejor rendimiento',
+        child: r.topAthletes.isEmpty
+            ? const _InlineEmpty('Aún no hay atletas evaluados.')
+            : Column(
                 children: [
-                  Text(
-                    description,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                  for (var k = 0; k < r.topAthletes.length; k++)
+                    _RankTile(
+                      position: k + 1,
+                      name: r.topAthletes[k].athleteName,
+                      subtitle: 'Última evaluación: '
+                          '${formatShortDate(r.topAthletes[k].lastEvaluationDate)}',
+                      value: num1(r.topAthletes[k].performanceScore),
+                      onTap: () => _goToAthlete(r.topAthletes[k].athleteId,
+                          r.topAthletes[k].athleteName),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      if (formattedDate.isNotEmpty) ...[
-                        Icon(Icons.calendar_today_outlined,
-                            size: 12, color: AppColors.textSecondary),
-                        const SizedBox(width: 4),
-                        Text(
-                          formattedDate,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                      ],
-                      if (teamId != null) ...[
-                        Icon(Icons.group_outlined,
-                            size: 12, color: AppColors.textSecondary),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Equipo #$teamId',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
+                ],
+              ),
+      ),
+      _SectionCard(
+        title: 'Pruebas recientes',
+        child: r.recentTests.isEmpty
+            ? const _InlineEmpty('No hay pruebas recientes.')
+            : _DataTableCard(
+                headers: const ['Fecha', 'Atleta', 'Prueba', 'Resultado', 'Estado'],
+                rows: [
+                  for (final t in r.recentTests)
+                    [
+                      formatShortDate(t.testDate),
+                      t.athleteName,
+                      t.testType,
+                      num1(t.score),
+                      t.status,
                     ],
-                  ),
                 ],
               ),
-            ),
-            const SizedBox(width: 8),
-            // Estado badge
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: stateBgColor,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(stateIcon, size: 12, color: stateColor),
-                  const SizedBox(width: 4),
-                  Text(
-                    state,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: stateColor,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 4),
-            const Icon(Icons.arrow_forward_ios,
-                size: 14, color: AppColors.neutral6),
-          ],
-        ),
       ),
-    );
+    ];
   }
 
-  // ════════════════════════════════════════════════════════════════════
-  // DETALLE DE EVALUACIÓN
-  // ════════════════════════════════════════════════════════════════════
+  void _goToAthlete(String id, String name) {
+    if (id.isEmpty) return;
+    DefaultTabController.maybeOf(_scaffoldKey.currentContext ?? context)
+        ?.animateTo(4);
+    _loadAthlete(id, name);
+  }
 
-  Widget _buildEvaluationDetail(
-      StatisticsProvider statsProvider, double bottomPadding) {
+  // ──────────────────────────────────────────────────────────────────
+  // FUERZA
+  // ──────────────────────────────────────────────────────────────────
+
+  Widget _fuerzaTab(TeamReport r) {
+    final toggle = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: SegmentedButton<int>(
+        segments: const [
+          ButtonSegment(
+              value: 0,
+              icon: Icon(Icons.bar_chart_outlined),
+              label: Text('Análisis')),
+          ButtonSegment(
+              value: 1,
+              icon: Icon(Icons.list_alt_outlined),
+              label: Text('Evaluaciones')),
+        ],
+        selected: {_strengthMode},
+        onSelectionChanged: (s) => setState(() => _strengthMode = s.first),
+      ),
+    );
+
+    if (_strengthMode == 1) {
+      return Column(
+        children: [
+          toggle,
+          Expanded(child: StrengthEvaluationsView(teamId: r.teamId)),
+        ],
+      );
+    }
+
+    final s = r.strength;
+    final a = s.averages;
     return Column(
       children: [
-        // Barra de navegación de vuelta
-        Container(
-          padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(
-              bottom: BorderSide(color: AppColors.neutral8),
-            ),
-          ),
-          child: Row(
-            children: [
-              IconButton(
-                onPressed: () {
-                  context.read<StatisticsProvider>().clearSelectedEvaluation();
-                },
-                icon: const Icon(Icons.arrow_back_ios_new,
-                    size: 18, color: AppColors.textPrimary),
+        toggle,
+        Expanded(
+          child: _scroll([
+            if (s.isEmpty)
+              const _EmptyState(
+                icon: Icons.fitness_center_outlined,
+                message: 'No hay resultados de la prueba de fuerza para este '
+                    'equipo.',
+                compact: true,
+              )
+            else ...[
+              _KpiGrid(children: [
+                _Kpi('Efectividad', pct(a.effectiveness),
+                    Icons.check_circle_outline,
+                    color: AppColors.success),
+                _Kpi('Precisión', pct(a.accuracy), Icons.gps_fixed,
+                    color: AppColors.primary),
+                _Kpi('Efectivos (prom.)', num1(a.effectiveThrows),
+                    Icons.thumb_up_alt_outlined),
+                _Kpi('Fallidos (prom.)', num1(a.failedThrows),
+                    Icons.close_rounded,
+                    color: AppColors.error),
+                _Kpi('Atletas', '${s.athletes.length}', Icons.groups_outlined),
+              ]),
+              _SectionCard(
+                title: 'Rendimiento por distancia',
+                subtitle: 'Promedio del equipo',
+                child: _DistanceChart(
+                  effectiveness: a.effectivenessByDistance,
+                  accuracy: a.accuracyByDistance,
+                ),
               ),
-              Text(
-                'Evaluación #${statsProvider.selectedEvaluationId}',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+              _SectionCard(
+                title: 'Ranking por efectividad',
+                child: _HBarList(items: [
+                  for (final at in s.athletes)
+                    _BarItem(at.athleteName, at.effectiveness, 100,
+                        pct(at.effectiveness), AppColors.primary,
+                        onTap: () => _goToAthlete(at.athleteId, at.athleteName)),
+                ]),
+              ),
+              _SectionCard(
+                title: 'Ranking por precisión',
+                child: _HBarList(items: [
+                  for (final at in [...s.athletes]
+                    ..sort((x, y) => y.accuracy.compareTo(x.accuracy)))
+                    _BarItem(at.athleteName, at.accuracy, 100,
+                        pct(at.accuracy), AppColors.distanceMedium),
+                ]),
+              ),
+              _SectionCard(
+                title: 'Detalle por atleta',
+                child: _DataTableCard(
+                  headers: const [
+                    'Atleta',
+                    'Efectividad',
+                    'Precisión',
+                    'Efectivos',
+                    'Fallidos',
+                    'Corta',
+                    'Media',
+                    'Larga',
+                  ],
+                  rows: [
+                    for (final at in s.athletes)
+                      [
+                        at.athleteName,
+                        pct(at.effectiveness),
+                        pct(at.accuracy),
+                        '${at.effectiveThrows}',
+                        '${at.failedThrows}',
+                        pct(at.effectivenessByDistance.short, decimals: 0),
+                        pct(at.effectivenessByDistance.medium, decimals: 0),
+                        pct(at.effectivenessByDistance.long, decimals: 0),
+                      ],
+                  ],
                 ),
               ),
             ],
-          ),
-        ),
-        // Contenido
-        Expanded(
-          child: _buildDetailContent(statsProvider, bottomPadding),
+          ]),
         ),
       ],
     );
   }
 
-  Widget _buildDetailContent(
-      StatisticsProvider statsProvider, double bottomPadding) {
-    final isLoading =
-        statsProvider.isLoadingStats || statsProvider.isLoadingDetails;
+  // ──────────────────────────────────────────────────────────────────
+  // DIRECCION
+  // ──────────────────────────────────────────────────────────────────
 
-    if (isLoading) {
-      return const Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularProgressIndicator(color: AppColors.primary),
-            SizedBox(height: 16),
-            Text(
-              'Cargando estadísticas...',
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
-          ],
+  List<Widget> _direccionTab(TeamReport r) {
+    if (r.directionEvaluations.isEmpty) {
+      return const [
+        _EmptyState(
+          icon: Icons.explore_outlined,
+          message: 'No hay evaluaciones de dirección para este equipo.',
+          compact: true,
         ),
-      );
+      ];
     }
-
-    if (statsProvider.statsStatus == StatsLoadingStatus.error) {
-      return _buildErrorState(
-        statsProvider.statsError ?? 'Error al cargar estadísticas',
-        onRetry: () => statsProvider
-            .fetchFullEvaluationData(statsProvider.selectedEvaluationId!),
-      );
-    }
-
-    final statsList = statsProvider.evaluationStatsList;
-    final details = statsProvider.evaluationDetails;
-
-    if (statsList.isEmpty && details == null) {
-      return _buildErrorState('No hay datos disponibles para esta evaluación.',
-          onRetry: () => statsProvider
-              .fetchFullEvaluationData(statsProvider.selectedEvaluationId!));
-    }
-
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Info de la evaluación (desde details) ─────────
-          if (details != null) ...[
-            _buildEvaluationInfoHeader(details),
-            const SizedBox(height: 24),
-          ],
-
-          // ── Estadísticas por atleta ──────────────────────
-          if (statsList.isNotEmpty) ...[
-            _sectionTitle('Resumen por Atleta'),
-            const SizedBox(height: 12),
-            ...statsList
-                .map((athleteStats) => _buildAthleteStatsCard(athleteStats)),
-            const SizedBox(height: 24),
-          ],
-
-          // ── Detalles de tiros ────────────────────────────
-          if (details != null) ...[
-            _buildThrowsSection(details),
-            const SizedBox(height: 24),
-          ],
-        ],
+    final d = _direction;
+    final avg = d?.averages;
+    final totalDev = (d?.deviatedLeft ?? 0) + (d?.deviatedRight ?? 0);
+    return [
+      _EvaluationPicker(
+        evaluations: r.directionEvaluations,
+        selectedId: d?.evaluation.id,
+        loading: _directionLoading,
+        onChanged: _selectDirection,
       ),
-    );
+      const SizedBox(height: 12),
+      if (d == null || d.athletes.isEmpty)
+        const _InlineEmpty('Esta evaluación no tiene resultados todavía.')
+      else ...[
+        _KpiGrid(children: [
+          _Kpi('Efectividad', pct(avg!.effectiveness),
+              Icons.check_circle_outline,
+              color: AppColors.success),
+          _Kpi('Precisión', pct(avg.accuracy), Icons.gps_fixed),
+          _Kpi('Desv. izquierda', '${d.deviatedLeft}', Icons.west,
+              color: AppColors.warning),
+          _Kpi('Desv. derecha', '${d.deviatedRight}', Icons.east,
+              color: AppColors.warning),
+          _Kpi('Atletas', '${d.athletes.length}', Icons.groups_outlined),
+        ]),
+        _SectionCard(
+          title: 'Tendencia de desviación',
+          subtitle: totalDev == 0
+              ? 'Sin lanzamientos desviados'
+              : 'Total de lanzamientos desviados: $totalDev',
+          child: _DeviationBar(left: d.deviatedLeft, right: d.deviatedRight),
+        ),
+        _SectionCard(
+          title: 'Rendimiento por distancia',
+          child: _DistanceChart(
+            effectiveness: avg.effectivenessByDistance,
+            accuracy: avg.accuracyByDistance,
+          ),
+        ),
+        _SectionCard(
+          title: 'Ranking por efectividad',
+          child: _HBarList(items: [
+            for (final at in d.athletes)
+              _BarItem(at.athleteName, at.effectiveness, 100,
+                  pct(at.effectiveness), AppColors.primary),
+          ]),
+        ),
+        _SectionCard(
+          title: 'Detalle por atleta',
+          child: _DataTableCard(
+            headers: const [
+              'Atleta',
+              'Efectividad',
+              'Precisión',
+              'Efectivos',
+              'Fallidos',
+              'Desv. izq.',
+              'Desv. der.',
+            ],
+            rows: [
+              for (final at in d.athletes)
+                [
+                  at.athleteName,
+                  pct(at.effectiveness),
+                  pct(at.accuracy),
+                  '${at.effectiveThrows}',
+                  '${at.failedThrows}',
+                  '${at.deviatedLeft} (${pct(at.deviatedLeftPct, decimals: 0)})',
+                  '${at.deviatedRight} (${pct(at.deviatedRightPct, decimals: 0)})',
+                ],
+            ],
+          ),
+        ),
+      ],
+    ];
   }
 
-  // ════════════════════════════════════════════════════════════════════
-  // HEADER DE EVALUACIÓN
-  // ════════════════════════════════════════════════════════════════════
+  // ──────────────────────────────────────────────────────────────────
+  // SAREMAS+
+  // ──────────────────────────────────────────────────────────────────
 
-  Widget _buildEvaluationInfoHeader(Map<String, dynamic> details) {
-    final description = details['description'] ?? '';
-    final teamName = details['teamName'] ?? '';
-    final coachName = details['coachName'] ?? '';
-    final stateName = details['stateName'] ?? details['state'] ?? '';
-    final dateStr = details['evaluationDate'] ?? '';
-    String formattedDate = '';
-    if (dateStr.isNotEmpty) {
-      try {
-        final d = DateTime.parse(dateStr);
-        formattedDate =
-            '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
-      } catch (_) {
-        formattedDate = dateStr;
-      }
+  List<Widget> _saremasTab(TeamReport r) {
+    final t = r.saremas;
+    if (t.isEmpty && r.saremasEvaluations.isEmpty) {
+      return const [
+        _EmptyState(
+          icon: Icons.track_changes_outlined,
+          message: 'No hay evaluaciones SAREMAS+ para este equipo.',
+          compact: true,
+        ),
+      ];
     }
-
-    final athletes = details['athletes'] as List<dynamic>? ?? [];
-
-    // State badge colors
-    Color stateColor;
-    Color stateBgColor;
-    IconData stateIcon;
-    switch (stateName.toString().toLowerCase()) {
-      case 'activa':
-      case 'active':
-      case 'en curso':
-        stateColor = AppColors.warning;
-        stateBgColor = AppColors.warningBg;
-        stateIcon = Icons.timer_outlined;
-        break;
-      case 'completada':
-      case 'completed':
-      case 'finalizada':
-        stateColor = AppColors.success;
-        stateBgColor = AppColors.successBg;
-        stateIcon = Icons.check_circle_outline;
-        break;
-      default:
-        stateColor = AppColors.info;
-        stateBgColor = AppColors.infoBg;
-        stateIcon = Icons.info_outline;
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.neutral7,
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.assessment_rounded,
-                    color: AppColors.primary, size: 24),
+    final s = _saremas;
+    return [
+      _KpiGrid(children: [
+        _Kpi('Evaluaciones', '${t.totalEvaluations}', Icons.assignment_outlined),
+        _Kpi('Completadas', '${t.completedEvaluations}', Icons.task_alt,
+            color: AppColors.success),
+        _Kpi('Promedio equipo', num1(t.averageTeamScore), Icons.insights,
+            color: AppColors.distanceMedium),
+        _Kpi('Atletas', '${t.athletes.length}', Icons.groups_outlined),
+      ]),
+      if (t.athletes.isNotEmpty) ...[
+        _SectionCard(
+          title: 'Puntaje promedio por atleta',
+          child: _HBarList(items: [
+            for (final at in t.athletes)
+              _BarItem(
+                at.athleteName,
+                at.averageScore,
+                _max(t.athletes.map((e) => e.averageScore)),
+                num1(at.averageScore),
+                AppColors.distanceMedium,
+                onTap: () => _goToAthlete(at.athleteId, at.athleteName),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      description.isNotEmpty
-                          ? description
-                          : 'Evaluación de Fuerza',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.black,
-                      ),
-                    ),
-                    if (formattedDate.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(Icons.calendar_today_outlined,
-                              size: 12, color: AppColors.textSecondary),
-                          const SizedBox(width: 4),
-                          Text(
-                            formattedDate,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
+          ]),
+        ),
+        _SectionCard(
+          title: 'Resumen por atleta',
+          child: _DataTableCard(
+            headers: const [
+              'Atleta',
+              'Evaluaciones',
+              'Promedio',
+              'Mejor',
+              'Última',
+            ],
+            rows: [
+              for (final at in t.athletes)
+                [
+                  at.athleteName,
+                  '${at.evaluationsCompleted}',
+                  num1(at.averageScore),
+                  at.bestScore?.toString() ?? '-',
+                  formatShortDate(at.lastEvaluationDate),
+                ],
+            ],
+          ),
+        ),
+      ],
+      if (r.saremasEvaluations.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        _EvaluationPicker(
+          evaluations: r.saremasEvaluations,
+          selectedId: s?.evaluation.id,
+          loading: _saremasLoading,
+          onChanged: _selectSaremas,
+        ),
+        const SizedBox(height: 12),
+        if (s == null)
+          const _InlineEmpty('Esta evaluación no tiene estadísticas todavía.')
+        else ...[
+          _KpiGrid(children: [
+            _Kpi(
+                'Puntaje total',
+                '${num1(s.totalScore, decimals: 0)}/'
+                    '${num1(s.maxPossibleScore, decimals: 0)}',
+                Icons.emoji_events_outlined),
+            _Kpi('Logro', pct(s.scorePct), Icons.percent,
+                color: AppColors.success),
+            _Kpi('Prom. por lanzamiento', num1(s.averageScore, decimals: 2),
+                Icons.analytics_outlined),
+            _Kpi('Lanzamientos', '${s.throwsCompleted}',
+                Icons.sports_handball_outlined),
+            if (s.averageDistance != null)
+              _Kpi('Distancia media', '${num1(s.averageDistance, decimals: 2)} m',
+                  Icons.straighten),
+          ]),
+          if (s.byDiagonal.isNotEmpty)
+            _SectionCard(
+              title: 'Promedio por diagonal',
+              child: _HBarList(items: [
+                for (final b in s.byDiagonal)
+                  _BarItem(prettyStatsKey(b.key), b.average, 4,
+                      num1(b.average, decimals: 2), AppColors.primary),
+              ]),
+            ),
+          if (s.byComponent.isNotEmpty)
+            _SectionCard(
+              title: 'Promedio por componente',
+              child: _HBarList(items: [
+                for (final b in s.byComponent)
+                  _BarItem(prettyStatsKey(b.key), b.average, 4,
+                      num1(b.average, decimals: 2), AppColors.distanceMedium),
+              ]),
+            ),
+          if (s.byBlock.isNotEmpty)
+            _SectionCard(
+              title: 'Puntaje por bloque',
+              child: _DataTableCard(
+                headers: const ['Bloque', 'Total', 'Promedio'],
+                rows: [
+                  for (final b in s.byBlock)
+                    [
+                      prettyStatsKey(b.key),
+                      num1(b.total, decimals: 0),
+                      num1(b.average, decimals: 2),
                     ],
-                  ],
-                ),
+                ],
               ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: stateBgColor,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(stateIcon, size: 13, color: stateColor),
-                    const SizedBox(width: 4),
-                    Text(
-                      stateName,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: stateColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Divider(color: AppColors.neutral8, height: 1),
-          const SizedBox(height: 16),
-          // Info row: Equipo + Entrenador
-          Row(
-            children: [
-              Expanded(
-                child:
-                    _headerInfoChip(Icons.group_outlined, 'Equipo', teamName),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _headerInfoChip(
-                    Icons.person_outline, 'Entrenador', coachName),
-              ),
-            ],
-          ),
-          if (athletes.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            _headerInfoChip(
-              Icons.sports_rounded,
-              'Atletas',
-              athletes
-                  .map((a) => a['athleteName'] ?? '')
-                  .where((n) => n.isNotEmpty)
-                  .join(', '),
             ),
-          ],
+          if (s.failureTags.isNotEmpty)
+            _SectionCard(
+              title: 'Causas de fallo más frecuentes',
+              child: _HBarList(items: [
+                for (final f in s.failureTags.take(10))
+                  _BarItem(prettyStatsKey(f.key), f.value.toDouble(),
+                      s.failureTags.first.value.toDouble(), '${f.value}',
+                      AppColors.warning),
+              ]),
+            ),
         ],
+      ],
+    ];
+  }
+
+  // ──────────────────────────────────────────────────────────────────
+  // ATLETA
+  // ──────────────────────────────────────────────────────────────────
+
+  List<Widget> _atletaTab(TeamReport r) {
+    final athletes = r.knownAthletes;
+    if (athletes.isEmpty) {
+      return const [
+        _EmptyState(
+          icon: Icons.person_search_outlined,
+          message: 'Aún no hay atletas con evaluaciones en este equipo.',
+          compact: true,
+        ),
+      ];
+    }
+    final ids = athletes.map((e) => e.key).toSet();
+    return [
+      DropdownButtonFormField<String>(
+        key: ValueKey('athlete-${r.teamId}-$_athleteId'),
+        initialValue: ids.contains(_athleteId) ? _athleteId : null,
+        isExpanded: true,
+        decoration: _fieldDecoration('Atleta'),
+        hint: const Text('Elige un atleta'),
+        items: [
+          for (final a in athletes)
+            DropdownMenuItem(value: a.key, child: Text(a.value)),
+        ],
+        onChanged: (id) {
+          if (id == null) return;
+          final name = athletes.firstWhere((e) => e.key == id).value;
+          _loadAthlete(id, name);
+        },
+      ),
+      const SizedBox(height: 12),
+      if (_athleteId == null)
+        const _InlineEmpty('Elige un atleta para ver su informe individual.')
+      else if (_athleteLoading && _athlete == null)
+        const Padding(
+          padding: EdgeInsets.all(32),
+          child: Center(
+              child: CircularProgressIndicator(color: AppColors.primary)),
+        )
+      else if (_athlete != null) ...[
+        if (_athleteLoading)
+          const LinearProgressIndicator(color: AppColors.primary),
+        ..._athleteContent(_athlete!),
+      ],
+    ];
+  }
+
+  Widget _athleteSelfBody() {
+    final bottom = MediaQuery.of(context).padding.bottom;
+    final session = context.read<SessionProvider>().session;
+    if (_athlete == null) {
+      return _athleteLoading
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.primary))
+          : const _EmptyState(
+              icon: Icons.insights_outlined,
+              message: 'Aún no hay estadísticas para mostrar.',
+            );
+    }
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () => _loadAthlete(
+          session?.userId ?? _athleteId ?? '', session?.fullName ?? ''),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottom),
+        children: _athleteContent(_athlete!),
       ),
     );
   }
 
-  Widget _headerInfoChip(IconData icon, String label, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 16, color: AppColors.primary),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value.isNotEmpty ? value : '—',
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+  List<Widget> _athleteContent(AthleteReport a) {
+    final d = a.dashboard;
+    return [
+      _AthleteHeader(name: a.athleteName, dashboard: d),
+      const SizedBox(height: 12),
+      _KpiGrid(children: [
+        _Kpi('Eval. fuerza', '${d.strengthEvaluations}',
+            Icons.fitness_center_outlined),
+        _Kpi('Última fuerza', pct(d.strengthLastScore), Icons.bolt_outlined,
+            color: AppColors.distanceShort),
+        _Kpi('Efectividad media', pct(d.strengthAverageEffectiveness),
+            Icons.check_circle_outline,
+            color: AppColors.success),
+        _Kpi('Eval. dirección', '${d.directionEvaluations}',
+            Icons.explore_outlined),
+        _Kpi('Última dirección', pct(d.directionLastScore), Icons.near_me,
+            color: AppColors.distanceMedium),
+        _Kpi('Eval. SAREMAS+', '${d.saremasEvaluations}',
+            Icons.track_changes_outlined),
+        _Kpi('Último SAREMAS+', d.saremasLastTotalScore?.toString() ?? '-',
+            Icons.emoji_events_outlined,
+            color: AppColors.distanceLong),
+        _Kpi('Promedio SAREMAS+', num1(d.saremasAverageScore),
+            Icons.insights_outlined),
+      ]),
+      if (a.lastStrength != null)
+        _SectionCard(
+          title: 'Último resultado de fuerza por distancia',
+          child: _DistanceChart(
+            effectiveness: a.lastStrength!.effectivenessByDistance,
+            accuracy: a.lastStrength!.accuracyByDistance,
           ),
         ),
-      ],
-    );
+      _SectionCard(
+        title: 'Evolución en la prueba de fuerza',
+        subtitle: a.strengthHistory.length >= 2
+            ? 'Variación de efectividad: '
+                '${a.strengthTrend >= 0 ? '+' : ''}'
+                '${a.strengthTrend.toStringAsFixed(1)} puntos'
+            : null,
+        child: a.strengthHistory.isEmpty
+            ? const _InlineEmpty('Sin evaluaciones de fuerza.')
+            : _LineChartCard(
+                labels: [
+                  for (var k = 0; k < a.strengthHistory.length; k++)
+                    a.strengthHistory[k].date != null
+                        ? formatShortDate(a.strengthHistory[k].date)
+                        : 'Eval. ${k + 1}',
+                ],
+                series: [
+                  _Series(
+                      'Efectividad',
+                      a.strengthHistory.map((e) => e.effectiveness).toList(),
+                      AppColors.primary),
+                  _Series(
+                      'Precisión',
+                      a.strengthHistory.map((e) => e.accuracy).toList(),
+                      AppColors.distanceMedium),
+                ],
+                maxY: 100,
+                suffix: '%',
+              ),
+      ),
+      _SectionCard(
+        title: 'Evolución en SAREMAS+',
+        subtitle: a.saremas.points.isEmpty
+            ? null
+            : 'Promedio general ${num1(a.saremas.overallAverage)} · '
+                '${_trendText(a.saremas.trend)}',
+        child: a.saremas.points.isEmpty
+            ? const _InlineEmpty('Sin evaluaciones SAREMAS+.')
+            : _LineChartCard(
+                labels: a.saremas.points
+                    .map((p) => formatShortDate(p.date))
+                    .toList(),
+                series: [
+                  _Series(
+                      'Puntaje total',
+                      a.saremas.points
+                          .map((p) => p.totalScore.toDouble())
+                          .toList(),
+                      AppColors.distanceLong),
+                ],
+                maxY: 140,
+              ),
+      ),
+    ];
   }
 
-  // ════════════════════════════════════════════════════════════════════
-  // TARJETA DE ESTADÍSTICAS POR ATLETA
-  // ════════════════════════════════════════════════════════════════════
+  // ──────────────────────────────────────────────────────────────────
+  // UTILIDADES
+  // ──────────────────────────────────────────────────────────────────
 
-  Widget _buildAthleteStatsCard(Map<String, dynamic> stats) {
-    final athleteName = stats['athleteName'] ?? 'Atleta';
-    final effectiveness =
-        ((stats['effectivenessPercentage'] as num?)?.toDouble() ?? 0) * 100;
-    final accuracy =
-        ((stats['accuracyPercentage'] as num?)?.toDouble() ?? 0) * 100;
-    final effectiveThrow = (stats['effectiveThrow'] as num?)?.toInt() ?? 0;
-    final failedThrow = (stats['failedThrow'] as num?)?.toInt() ?? 0;
-    final totalThrows = effectiveThrow + failedThrow;
+  static String _trendText(double t) {
+    if (t > 0.05) return 'tendencia en mejora';
+    if (t < -0.05) return 'tendencia en descenso';
+    return 'tendencia estable';
+  }
 
-    final shortThrow = (stats['shortThrow'] as num?)?.toInt() ?? 0;
-    final mediumThrow = (stats['mediumThrow'] as num?)?.toInt() ?? 0;
-    final longThrow = (stats['longThrow'] as num?)?.toInt() ?? 0;
+  static double _max(Iterable<double> values) {
+    if (values.isEmpty) return 1;
+    final m = values.reduce((a, b) => a > b ? a : b);
+    return m <= 0 ? 1 : m;
+  }
 
-    final shortEffectiveness =
-        ((stats['shortEffectivenessPercentage'] as num?)?.toDouble() ?? 0) *
-            100;
-    final mediumEffectiveness =
-        ((stats['mediumEffectivenessPercentage'] as num?)?.toDouble() ?? 0) *
-            100;
-    final longEffectiveness =
-        ((stats['longEffectivenessPercentage'] as num?)?.toDouble() ?? 0) * 100;
+  static String _slug(String s) {
+    final cleaned = s
+        .replaceAll(RegExp(r'[^A-Za-z0-9áéíóúÁÉÍÓÚñÑ _-]'), '')
+        .trim()
+        .replaceAll(RegExp(r'\s+'), '_');
+    return cleaned.isEmpty ? 'informe' : cleaned;
+  }
+}
 
-    final shortAccuracy =
-        ((stats['shortAccuracyPercentage'] as num?)?.toDouble() ?? 0) * 100;
-    final mediumAccuracy =
-        ((stats['mediumAccuracyPercentage'] as num?)?.toDouble() ?? 0) * 100;
-    final longAccuracy =
-        ((stats['longAccuracyPercentage'] as num?)?.toDouble() ?? 0) * 100;
+InputDecoration _fieldDecoration(String label) => InputDecoration(
+      labelText: label,
+      filled: true,
+      fillColor: AppColors.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.neutral7),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.neutral7),
+      ),
+    );
 
-    final shortThrowAccuracy =
-        (stats['shortThrowAccuracy'] as num?)?.toDouble() ?? 0;
-    final mediumThrowAccuracy =
-        (stats['mediumThrowAccuracy'] as num?)?.toDouble() ?? 0;
-    final longThrowAccuracy =
-        (stats['longThrowAccuracy'] as num?)?.toDouble() ?? 0;
+// ════════════════════════════════════════════════════════════════════
+// WIDGETS
+// ════════════════════════════════════════════════════════════════════
 
+class _Kpi extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color color;
+
+  const _Kpi(this.label, this.value, this.icon,
+      {this.color = AppColors.primary});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.neutral7,
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.neutral8),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          // ── Header del atleta ─────────────────────────────
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppColors.primary, AppColors.actionPrimaryActive],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: AppColors.primary20,
-                  child: Text(
-                    _getInitials(athleteName),
-                    style: const TextStyle(
-                      color: AppColors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    athleteName,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary20,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '$totalThrows tiros',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            child: Icon(icon, color: color, size: 20),
           ),
-
-          Padding(
-            padding: const EdgeInsets.all(20),
+          const SizedBox(width: 10),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ── Indicadores principales ──────────────────
-                Row(
-                  children: [
-                    Expanded(
-                      child: _circularIndicator(
-                        'Efectividad',
-                        effectiveness,
-                        AppColors.primary,
-                        AppColors.primary10,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: _circularIndicator(
-                        'Precisión',
-                        accuracy,
-                        AppColors.accent5,
-                        AppColors.accent5x25,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // ── Tiros efectivos vs fallidos ──────────────
-                _buildThrowsSummaryRow(effectiveThrow, failedThrow),
-                const SizedBox(height: 20),
-
-                // ── Rendimiento por distancia ────────────────
-                const Text(
-                  'Rendimiento por Distancia',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.black,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _buildDistanceStatRow(
-                  'Corta',
-                  shortThrow,
-                  (shortThrow * shortEffectiveness / 100).round(),
-                  shortEffectiveness,
-                  shortAccuracy,
-                  shortThrowAccuracy,
-                  AppColors.distanceShort,
-                  AppColors.distanceShortBg,
-                ),
-                const SizedBox(height: 10),
-                _buildDistanceStatRow(
-                  'Media',
-                  mediumThrow,
-                  (mediumThrow * mediumEffectiveness / 100).round(),
-                  mediumEffectiveness,
-                  mediumAccuracy,
-                  mediumThrowAccuracy,
-                  AppColors.distanceMedium,
-                  AppColors.distanceMediumBg,
-                ),
-                const SizedBox(height: 10),
-                _buildDistanceStatRow(
-                  'Larga',
-                  longThrow,
-                  (longThrow * longEffectiveness / 100).round(),
-                  longEffectiveness,
-                  longAccuracy,
-                  longThrowAccuracy,
-                  AppColors.distanceLong,
-                  AppColors.distanceLongBg,
-                ),
+                Text(value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.black)),
+                Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 11.5, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -863,660 +1213,744 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ),
     );
   }
+}
 
-  // ════════════════════════════════════════════════════════════════════
-  // WIDGETS DE INDICADORES
-  // ════════════════════════════════════════════════════════════════════
+class _KpiGrid extends StatelessWidget {
+  final List<Widget> children;
+  const _KpiGrid({required this.children});
 
-  Widget _circularIndicator(
-      String label, double percentage, Color color, Color bgColor) {
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final cols = c.maxWidth >= 1000
+          ? 5
+          : c.maxWidth >= 720
+              ? 4
+              : c.maxWidth >= 480
+                  ? 3
+                  : 2;
+      const gap = 10.0;
+      final w = (c.maxWidth - gap * (cols - 1)) / cols;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [for (final k in children) SizedBox(width: w, child: k)],
+      );
+    });
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final Widget child;
+
+  const _SectionCard({required this.title, this.subtitle, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
+      margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        children: [
-          SizedBox(
-            width: 80,
-            height: 80,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(
-                  width: 80,
-                  height: 80,
-                  child: CircularProgressIndicator(
-                    value: percentage / 100,
-                    strokeWidth: 8,
-                    backgroundColor: bgColor,
-                    valueColor: AlwaysStoppedAnimation<Color>(color),
-                    strokeCap: StrokeCap.round,
-                  ),
-                ),
-                Text(
-                  '${percentage.toStringAsFixed(1)}%',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildThrowsSummaryRow(int effective, int failed) {
-    final total = effective + failed;
-    final effectivePercent = total > 0 ? effective / total : 0.0;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.neutral9,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _throwCountChip(
-                  Icons.check_circle_rounded,
-                  'Efectivos',
-                  effective,
-                  AppColors.success,
-                ),
-              ),
-              Container(
-                width: 1,
-                height: 40,
-                color: AppColors.neutral7,
-              ),
-              Expanded(
-                child: _throwCountChip(
-                  Icons.cancel_rounded,
-                  'Fallidos',
-                  failed,
-                  AppColors.error,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: effectivePercent,
-              minHeight: 8,
-              backgroundColor: AppColors.errorBg,
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppColors.success),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _throwCountChip(IconData icon, String label, int count, Color color) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: 20, color: color),
-        const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$count',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
-            ),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 11,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDistanceStatRow(
-    String label,
-    int throws,
-    int hits,
-    double effectiveness,
-    double accuracy,
-    double throwAccuracy,
-    Color color,
-    Color bgColor,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.neutral8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Distancia $label',
+          Text(title,
+              style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.black)),
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(subtitle!,
                 style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: bgColor,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '$hits/$throws aciertos',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-              ),
-            ],
-          ),
+                    fontSize: 12, color: AppColors.textSecondary)),
+          ],
           const SizedBox(height: 12),
-          // Barra de efectividad
-          Row(
-            children: [
-              const SizedBox(
-                width: 75,
-                child: Text(
-                  'Efectividad',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textSecondary,
-                  ),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _BarItem {
+  final String label;
+  final double value;
+  final double max;
+  final String display;
+  final Color color;
+  final VoidCallback? onTap;
+
+  const _BarItem(this.label, this.value, this.max, this.display, this.color,
+      {this.onTap});
+}
+
+class _HBarList extends StatelessWidget {
+  final List<_BarItem> items;
+  const _HBarList({required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (final it in items)
+          InkWell(
+            onTap: it.onTap,
+            borderRadius: BorderRadius.circular(6),
+            child: Tooltip(
+              message: '${it.label}: ${it.display}',
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 130,
+                      child: Text(it.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 12.5, color: AppColors.textPrimary)),
+                    ),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: Stack(
+                          children: [
+                            Container(height: 12, color: AppColors.neutral9),
+                            FractionallySizedBox(
+                              alignment: Alignment.centerLeft,
+                              widthFactor: it.max <= 0
+                                  ? 0
+                                  : (it.value / it.max).clamp(0.0, 1.0),
+                              child:
+                                  Container(height: 12, color: it.color),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 56,
+                      child: Text(it.display,
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary)),
+                    ),
+                  ],
                 ),
               ),
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: effectiveness / 100,
-                    minHeight: 6,
-                    backgroundColor: AppColors.neutral8,
-                    valueColor: AlwaysStoppedAnimation<Color>(color),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 48,
-                child: Text(
-                  '${effectiveness.toStringAsFixed(1)}%',
-                  textAlign: TextAlign.end,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: 6),
-          // Barra de precisión
-          Row(
-            children: [
-              const SizedBox(
-                width: 75,
-                child: Text(
-                  'Precisión',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: accuracy / 100,
-                    minHeight: 6,
-                    backgroundColor: AppColors.neutral8,
-                    valueColor: AlwaysStoppedAnimation<Color>(color),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 48,
-                child: Text(
-                  '${accuracy.toStringAsFixed(1)}%',
-                  textAlign: TextAlign.end,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
+      ],
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  final String label;
+  final Color color;
+  const _LegendDot(this.label, this.color);
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+                color: color, borderRadius: BorderRadius.circular(3)),
           ),
-          if (throwAccuracy > 0) ...[
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                const SizedBox(width: 75),
-                Expanded(
-                  child: Text(
-                    'Puntaje prom: ${throwAccuracy.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: AppColors.textSecondary,
+          const SizedBox(width: 6),
+          Text(label,
+              style:
+                  const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        ],
+      );
+}
+
+/// Efectividad y precision por distancia (barras agrupadas).
+class _DistanceChart extends StatelessWidget {
+  final DistanceTriple effectiveness;
+  final DistanceTriple accuracy;
+
+  const _DistanceChart({required this.effectiveness, required this.accuracy});
+
+  static const _names = ['Corta', 'Media', 'Larga'];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Wrap(spacing: 16, children: [
+          _LegendDot('Efectividad', AppColors.primary),
+          _LegendDot('Precisión', AppColors.secondary),
+        ]),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 200,
+          child: BarChart(
+            BarChartData(
+              maxY: 100,
+              minY: 0,
+              alignment: BarChartAlignment.spaceAround,
+              gridData: FlGridData(
+                drawVerticalLine: false,
+                horizontalInterval: 25,
+                getDrawingHorizontalLine: (_) =>
+                    FlLine(color: AppColors.neutral8, strokeWidth: 1),
+              ),
+              borderData: FlBorderData(show: false),
+              titlesData: FlTitlesData(
+                topTitles:
+                    AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles:
+                    AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 36,
+                    interval: 25,
+                    getTitlesWidget: (v, meta) => Text('${v.toInt()}%',
+                        style: const TextStyle(
+                            fontSize: 10, color: AppColors.textSecondary)),
+                  ),
+                ),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 26,
+                    getTitlesWidget: (v, meta) => Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(_names[v.toInt().clamp(0, 2)],
+                          style: const TextStyle(
+                              fontSize: 12, color: AppColors.textPrimary)),
                     ),
                   ),
                 ),
+              ),
+              barTouchData: BarTouchData(
+                touchTooltipData: BarTouchTooltipData(
+                  getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
+                    '${ri == 0 ? 'Efectividad' : 'Precisión'}\n'
+                    '${rod.toY.toStringAsFixed(1)}%',
+                    const TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+                ),
+              ),
+              barGroups: [
+                for (var k = 0; k < 3; k++)
+                  BarChartGroupData(
+                    x: k,
+                    barsSpace: 4,
+                    barRods: [
+                      BarChartRodData(
+                        toY: effectiveness.values[k].clamp(0, 100).toDouble(),
+                        color: AppColors.primary,
+                        width: 18,
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(4)),
+                      ),
+                      BarChartRodData(
+                        toY: accuracy.values[k].clamp(0, 100).toDouble(),
+                        color: AppColors.secondary,
+                        width: 18,
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(4)),
+                      ),
+                    ],
+                  ),
               ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Series {
+  final String name;
+  final List<double> values;
+  final Color color;
+  const _Series(this.name, this.values, this.color);
+}
+
+class _LineChartCard extends StatelessWidget {
+  final List<String> labels;
+  final List<_Series> series;
+  final double maxY;
+  final String suffix;
+
+  const _LineChartCard({
+    required this.labels,
+    required this.series,
+    required this.maxY,
+    this.suffix = '',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final dataMax = series
+        .expand((s) => s.values)
+        .fold<double>(0, (a, b) => a > b ? a : b);
+    final top = dataMax > maxY ? dataMax * 1.1 : maxY;
+    final step = labels.length > 8 ? (labels.length / 6).ceil() : 1;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (series.length > 1) ...[
+          Wrap(spacing: 16, children: [
+            for (final s in series) _LegendDot(s.name, s.color),
+          ]),
+          const SizedBox(height: 12),
+        ],
+        SizedBox(
+          height: 220,
+          child: LineChart(
+            LineChartData(
+              minY: 0,
+              maxY: top,
+              minX: 0,
+              maxX: (labels.length - 1).clamp(1, 1000).toDouble(),
+              gridData: FlGridData(
+                drawVerticalLine: false,
+                horizontalInterval: top / 4,
+                getDrawingHorizontalLine: (_) =>
+                    FlLine(color: AppColors.neutral8, strokeWidth: 1),
+              ),
+              borderData: FlBorderData(show: false),
+              titlesData: FlTitlesData(
+                topTitles:
+                    AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                rightTitles:
+                    AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 38,
+                    interval: top / 4,
+                    getTitlesWidget: (v, meta) => Text(
+                        '${v.toStringAsFixed(0)}$suffix',
+                        style: const TextStyle(
+                            fontSize: 10, color: AppColors.textSecondary)),
+                  ),
+                ),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    interval: 1,
+                    reservedSize: 28,
+                    getTitlesWidget: (v, meta) {
+                      final i = v.round();
+                      if (v != i.toDouble() ||
+                          i < 0 ||
+                          i >= labels.length ||
+                          i % step != 0) {
+                        return const SizedBox.shrink();
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(labels[i],
+                            style: const TextStyle(
+                                fontSize: 10,
+                                color: AppColors.textSecondary)),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              lineTouchData: LineTouchData(
+                touchTooltipData: LineTouchTooltipData(
+                  getTooltipItems: (spots) => [
+                    for (final s in spots)
+                      LineTooltipItem(
+                        '${series[s.barIndex].name}: '
+                        '${s.y.toStringAsFixed(1)}$suffix',
+                        const TextStyle(color: Colors.white, fontSize: 12),
+                      ),
+                  ],
+                ),
+              ),
+              lineBarsData: [
+                for (final s in series)
+                  LineChartBarData(
+                    spots: [
+                      for (var k = 0; k < s.values.length; k++)
+                        FlSpot(k.toDouble(), s.values[k]),
+                    ],
+                    isCurved: true,
+                    preventCurveOverShooting: true,
+                    color: s.color,
+                    barWidth: 2.5,
+                    dotData: FlDotData(
+                      show: true,
+                      getDotPainter: (spot, p, bar, i) => FlDotCirclePainter(
+                        radius: 4,
+                        color: s.color,
+                        strokeWidth: 2,
+                        strokeColor: AppColors.surface,
+                      ),
+                    ),
+                    belowBarData: BarAreaData(
+                      show: series.length == 1,
+                      color: s.color.withValues(alpha: 0.10),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DeviationBar extends StatelessWidget {
+  final int left;
+  final int right;
+  const _DeviationBar({required this.left, required this.right});
+
+  @override
+  Widget build(BuildContext context) {
+    final total = left + right;
+    final lf = total == 0 ? 0.5 : left / total;
+    return Column(
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.west, size: 16, color: AppColors.warning),
+            const SizedBox(width: 4),
+            Text('Izquierda $left',
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            const Spacer(),
+            Text('Derecha $right',
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(width: 4),
+            const Icon(Icons.east, size: 16, color: AppColors.distanceLong),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: SizedBox(
+            height: 16,
+            child: total == 0
+                ? Container(color: AppColors.neutral8)
+                : Row(
+                    children: [
+                      Expanded(
+                        flex: (lf * 1000).round().clamp(1, 999),
+                        child: Container(color: AppColors.warning),
+                      ),
+                      const SizedBox(width: 2),
+                      Expanded(
+                        flex: ((1 - lf) * 1000).round().clamp(1, 999),
+                        child: Container(color: AppColors.distanceLong),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          total == 0
+              ? 'Sin desviaciones registradas'
+              : left == right
+                  ? 'Desviación equilibrada'
+                  : 'Tendencia a desviar hacia la '
+                      '${left > right ? 'izquierda' : 'derecha'} '
+                      '(${(100 * (left > right ? lf : 1 - lf)).toStringAsFixed(0)}%)',
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+      ],
+    );
+  }
+}
+
+class _DataTableCard extends StatelessWidget {
+  final List<String> headers;
+  final List<List<String>> rows;
+  const _DataTableCard({required this.headers, required this.rows});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: DataTable(
+        headingRowHeight: 38,
+        dataRowMinHeight: 36,
+        dataRowMaxHeight: 44,
+        columnSpacing: 20,
+        horizontalMargin: 8,
+        headingRowColor: WidgetStateProperty.all(AppColors.primary10),
+        headingTextStyle: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppColors.headerGradientTop,
+            fontSize: 12.5),
+        dataTextStyle:
+            const TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+        columns: [for (final h in headers) DataColumn(label: Text(h))],
+        rows: [
+          for (final r in rows)
+            DataRow(cells: [for (final c in r) DataCell(Text(c))]),
+        ],
+      ),
+    );
+  }
+}
+
+class _RankTile extends StatelessWidget {
+  final int position;
+  final String name;
+  final String subtitle;
+  final String value;
+  final VoidCallback? onTap;
+
+  const _RankTile({
+    required this.position,
+    required this.name,
+    required this.subtitle,
+    required this.value,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final medal = switch (position) {
+      1 => AppColors.accent2,
+      2 => AppColors.neutral6,
+      3 => AppColors.warning,
+      _ => AppColors.primary30,
+    };
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      onTap: onTap,
+      leading: CircleAvatar(
+        backgroundColor: medal,
+        foregroundColor: Colors.white,
+        child: Text('$position',
+            style: const TextStyle(fontWeight: FontWeight.bold)),
+      ),
+      title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
+      trailing: Text(value,
+          style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.primary)),
+    );
+  }
+}
+
+class _EvaluationPicker extends StatelessWidget {
+  final List<EvaluationSummary> evaluations;
+  final String? selectedId;
+  final bool loading;
+  final ValueChanged<EvaluationSummary> onChanged;
+
+  const _EvaluationPicker({
+    required this.evaluations,
+    required this.selectedId,
+    required this.loading,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ids = evaluations.map((e) => e.id).toSet();
+    return Row(
+      children: [
+        Expanded(
+          child: DropdownButtonFormField<String>(
+            key: ValueKey('eval-${ids.join(',')}-$selectedId'),
+            initialValue: ids.contains(selectedId) ? selectedId : null,
+            isExpanded: true,
+            decoration: _fieldDecoration('Evaluación'),
+            hint: const Text('Elige una evaluación'),
+            items: [
+              for (final e in evaluations)
+                DropdownMenuItem(
+                  value: e.id,
+                  child: Text(
+                    '${formatShortDate(e.date)} · ${e.title} (${e.stateLabel})',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: loading
+                ? null
+                : (id) {
+                    if (id == null) return;
+                    onChanged(evaluations.firstWhere((e) => e.id == id));
+                  },
+          ),
+        ),
+        if (loading) ...[
+          const SizedBox(width: 12),
+          const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+                strokeWidth: 2, color: AppColors.primary),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _AthleteHeader extends StatelessWidget {
+  final String name;
+  final AthleteDashboard dashboard;
+  const _AthleteHeader({required this.name, required this.dashboard});
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = (dashboard.macrocycleProgress ?? 0) / 100;
+    final initials = name
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .take(2)
+        .map((p) => p[0].toUpperCase())
+        .join();
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 26,
+            backgroundColor: AppColors.secondary,
+            foregroundColor: AppColors.headerGradientTop,
+            child: Text(initials.isEmpty ? '?' : initials,
+                style: const TextStyle(fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(
+                  dashboard.activeMacrocycleName == null
+                      ? 'Sin macrociclo activo'
+                      : '${dashboard.activeMacrocycleName}'
+                          '${dashboard.currentPeriod != null ? ' · ${dashboard.currentPeriod}' : ''}',
+                  style: const TextStyle(color: AppColors.accent1, fontSize: 12.5),
+                ),
+                if (dashboard.macrocycleProgress != null) ...[
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: progress.clamp(0.0, 1.0),
+                      minHeight: 6,
+                      backgroundColor: Colors.white24,
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                      'Avance del macrociclo: '
+                      '${pct(dashboard.macrocycleProgress, decimals: 0)}',
+                      style: const TextStyle(
+                          color: AppColors.accent1, fontSize: 11.5)),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InlineEmpty extends StatelessWidget {
+  final String message;
+  const _InlineEmpty(this.message);
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.neutral9,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(message,
+            style: const TextStyle(color: AppColors.textSecondary)),
+      );
+}
+
+class _EmptyState extends StatelessWidget {
+  final IconData icon;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final bool compact;
+
+  const _EmptyState({
+    required this.icon,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    this.compact = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Padding(
+      padding: EdgeInsets.all(compact ? 24 : 32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: const BoxDecoration(
+              color: AppColors.primary10,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 36, color: AppColors.primary),
+          ),
+          const SizedBox(height: 14),
+          Text(message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textSecondary)),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 14),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              onPressed: onAction,
+              child: Text(actionLabel!),
             ),
           ],
         ],
       ),
     );
-  }
-
-  // ════════════════════════════════════════════════════════════════════
-  // SECCIÓN DE TIROS (desde GetEvaluationDetails)
-  // ════════════════════════════════════════════════════════════════════
-
-  Widget _buildThrowsSection(Map<String, dynamic> details) {
-    final throws = details['throws'] as List<dynamic>? ?? [];
-
-    if (throws.isEmpty) return const SizedBox.shrink();
-
-    // Agrupar por atleta
-    final Map<String, List<Map<String, dynamic>>> throwsByAthlete = {};
-    for (final t in throws) {
-      final data = t as Map<String, dynamic>;
-      final name = data['athleteName'] ?? 'Atleta';
-      throwsByAthlete.putIfAbsent(name, () => []).add(data);
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionTitle('Detalle de Lanzamientos'),
-        const SizedBox(height: 12),
-        ...throwsByAthlete.entries.map((entry) {
-          return Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.neutral8,
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header del atleta
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 16,
-                        backgroundColor: AppColors.secondary,
-                        child: Text(
-                          _getInitials(entry.key),
-                          style: const TextStyle(
-                            color: AppColors.actionSecondaryInverted,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          entry.key,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary10,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '${entry.value.length} tiros',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(color: AppColors.neutral8, height: 1),
-                // Tabla de tiros
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-                  child: _buildThrowsTable(entry.value),
-                ),
-              ],
-            ),
-          );
-        }),
-      ],
-    );
-  }
-
-  // ════════════════════════════════════════════════════════════════════
-  // TABLA DE TIROS
-  // ════════════════════════════════════════════════════════════════════
-
-  Widget _buildThrowsTable(List<dynamic> throws) {
-    return Table(
-      border: TableBorder(
-        horizontalInside: BorderSide(color: AppColors.neutral8, width: 1),
-      ),
-      columnWidths: const {
-        0: FlexColumnWidth(1),
-        1: FlexColumnWidth(1),
-        2: FlexColumnWidth(1.2),
-        3: FlexColumnWidth(1),
-        4: FlexColumnWidth(1),
-      },
-      children: [
-        // Header
-        TableRow(
-          decoration: BoxDecoration(
-            color: AppColors.primary10,
-            borderRadius: BorderRadius.circular(6),
-          ),
-          children: const [
-            _TableHeader('Cajón'),
-            _TableHeader('Tiro'),
-            _TableHeader('Distancia'),
-            _TableHeader('Score'),
-            _TableHeader('Estado'),
-          ],
-        ),
-        // Rows
-        ...throws.map((t) {
-          final throwData = t as Map<String, dynamic>;
-          final score = throwData['scoreObtained'];
-          final status = throwData['status'];
-          return TableRow(
-            children: [
-              _TableCell('${throwData['boxNumber'] ?? '-'}'),
-              _TableCell('${throwData['throwOrder'] ?? '-'}'),
-              _TableCell('${throwData['targetDistance'] ?? '-'}'),
-              _TableCell(
-                '${score ?? '-'}',
-                color: _getScoreColor(score),
-              ),
-              _TableCell(
-                status == true ? '✓' : '✗',
-                color: status == true ? AppColors.success : AppColors.error,
-              ),
-            ],
-          );
-        }),
-      ],
-    );
-  }
-
-  // ════════════════════════════════════════════════════════════════════
-  // ESTADOS VACÍO Y ERROR
-  // ════════════════════════════════════════════════════════════════════
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: AppColors.primary10,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Icon(
-                Icons.bar_chart_outlined,
-                color: AppColors.primary,
-                size: 36,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Sin evaluaciones',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Aún no hay evaluaciones para este equipo.\nRealiza una evaluación para ver las estadísticas.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () => Navigator.of(context).pushNamed('/evaluations'),
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Nueva Evaluación'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildErrorState(String message, {VoidCallback? onRetry}) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.errorBg,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Icon(
-                Icons.error_outline_rounded,
-                color: AppColors.error,
-                size: 32,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Error',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-                height: 1.4,
-              ),
-            ),
-            if (onRetry != null) ...[
-              const SizedBox(height: 20),
-              OutlinedButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Reintentar'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ════════════════════════════════════════════════════════════════════
-  // HELPERS
-  // ════════════════════════════════════════════════════════════════════
-
-  Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        color: AppColors.black,
-      ),
-    );
-  }
-
-  String _getInitials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.length >= 2) {
-      return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
-    }
-    return name.substring(0, name.length.clamp(0, 2)).toUpperCase();
-  }
-
-  Color _getScoreColor(dynamic score) {
-    if (score == null) return AppColors.textPrimary;
-    final val = double.tryParse('$score') ?? 0;
-    if (val >= 4) return AppColors.success;
-    if (val >= 2) return AppColors.warning;
-    return AppColors.error;
-  }
-}
-
-// ══════════════════════════════════════════════════════════════════════
-// WIDGETS AUXILIARES PARA TABLA
-// ══════════════════════════════════════════════════════════════════════
-
-class _TableHeader extends StatelessWidget {
-  final String text;
-  const _TableHeader(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-          color: AppColors.primary,
-        ),
-      ),
-    );
-  }
-}
-
-class _TableCell extends StatelessWidget {
-  final String text;
-  final Color? color;
-  const _TableCell(this.text, {this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: color != null ? FontWeight.bold : FontWeight.normal,
-          color: color ?? AppColors.textPrimary,
-        ),
-      ),
-    );
+    return compact ? content : Center(child: content);
   }
 }

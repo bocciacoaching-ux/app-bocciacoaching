@@ -15,11 +15,11 @@ class ActiveEvaluationAthlete {
 
   factory ActiveEvaluationAthlete.fromJson(Map<String, dynamic> json) {
     return ActiveEvaluationAthlete(
-      athleteId: json['athleteId'] ?? 0,
-      athleteName: json['athleteName'] ?? '',
-      athleteEmail: json['athleteEmail'] ?? '',
-      coachId: json['coachId'] ?? 0,
-      coachName: json['coachName'] ?? '',
+      athleteId: json['athleteId']?.toString() ?? '',
+      athleteName: json['athleteName']?.toString() ?? '',
+      athleteEmail: json['athleteEmail']?.toString() ?? '',
+      coachId: json['coachId']?.toString() ?? '',
+      coachName: json['coachName']?.toString() ?? '',
     );
   }
 }
@@ -53,17 +53,17 @@ class ActiveEvaluationThrow {
 
   factory ActiveEvaluationThrow.fromJson(Map<String, dynamic> json) {
     return ActiveEvaluationThrow(
-      evaluationDetailStrengthId: json['evaluationDetailStrengthId'] ?? 0,
-      boxNumber: json['boxNumber'] ?? 0,
-      throwOrder: json['throwOrder'] ?? 0,
+      evaluationDetailStrengthId: json['evaluationDetailStrengthId']?.toString() ?? '',
+      boxNumber: (json['boxNumber'] as num?)?.toInt() ?? 0,
+      throwOrder: (json['throwOrder'] as num?)?.toInt() ?? 0,
       targetDistance: (json['targetDistance'] as num?)?.toDouble() ?? 0.0,
       scoreObtained: (json['scoreObtained'] as num?)?.toDouble() ?? 0.0,
-      observations: json['observations'] ?? '',
-      status: json['status'] ?? true,
-      athleteId: json['athleteId'] ?? 0,
-      athleteName: json['athleteName'] ?? '',
-      createdAt: json['createdAt'] as String?,
-      updatedAt: json['updatedAt'] as String?,
+      observations: json['observations']?.toString() ?? '',
+      status: json['status'] != false,
+      athleteId: json['athleteId']?.toString() ?? '',
+      athleteName: json['athleteName']?.toString() ?? '',
+      createdAt: json['createdAt']?.toString(),
+      updatedAt: json['updatedAt']?.toString(),
     );
   }
 }
@@ -101,17 +101,17 @@ class ActiveEvaluation {
 
   factory ActiveEvaluation.fromJson(Map<String, dynamic> json) {
     return ActiveEvaluation(
-      assessStrengthId: json['assessStrengthId'] ?? 0,
-      evaluationDate: json['evaluationDate'] ?? '',
-      description: json['description'] ?? '',
-      state: json['state'] ?? '',
-      teamId: json['teamId'] ?? 0,
-      teamName: json['teamName'] ?? '',
-      createdByCoachId: json['createdByCoachId'] ?? 0,
-      createdByCoachName: json['createdByCoachName'] ?? '',
-      createdByCoachEmail: json['createdByCoachEmail'] ?? '',
-      createdAt: json['createdAt'] as String?,
-      updatedAt: json['updatedAt'] as String?,
+      assessStrengthId: json['assessStrengthId']?.toString() ?? '',
+      evaluationDate: json['evaluationDate']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      state: json['state']?.toString() ?? '',
+      teamId: json['teamId']?.toString() ?? '',
+      teamName: json['teamName']?.toString() ?? '',
+      createdByCoachId: json['createdByCoachId']?.toString() ?? '',
+      createdByCoachName: json['createdByCoachName']?.toString() ?? '',
+      createdByCoachEmail: json['createdByCoachEmail']?.toString() ?? '',
+      createdAt: json['createdAt']?.toString(),
+      updatedAt: json['updatedAt']?.toString(),
       athletes: (json['athletes'] as List?)
               ?.map((a) => ActiveEvaluationAthlete.fromJson(a as Map<String, dynamic>))
               .toList() ??
