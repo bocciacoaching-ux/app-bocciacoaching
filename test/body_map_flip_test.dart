@@ -1,6 +1,5 @@
 import 'package:boccia_coaching_app/modules/shared/views/body_map_screen.dart';
 import 'package:boccia_coaching_app/shared/widgets/body_map_widget.dart';
-import 'package:boccia_coaching_app/shared/widgets/body_muscle_shapes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -53,5 +52,21 @@ void main() {
     expect(find.byWidgetPredicate((w) => w is HumanBodyMap), findsOneWidget);
     expect(find.byWidgetPredicate(
         (w) => w is HumanBodyMap && w.view == BodyView.back), findsOneWidget);
+  });
+
+  testWidgets('Agregar zonas no achica el cuerpo', (tester) async {
+    await _pump(tester, reduceMotion: true);
+    final before = tester.getSize(find.byType(HumanBodyMap));
+    final origin = tester.getTopLeft(find.byType(HumanBodyMap));
+    // Tres toques en zonas distintas del frente.
+    for (final p in const [Offset(0.5, 0.35), Offset(0.4, 0.62), Offset(0.6, 0.62)]) {
+      await tester.tapAt(origin + Offset(before.width * p.dx, before.height * p.dy));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(InputChip), findsWidgets);
+    expect(tester.getSize(find.byType(HumanBodyMap)), before);
+    // Deja vencer el aviso de confirmación del último toque.
+    await tester.pump(const Duration(seconds: 5));
   });
 }
