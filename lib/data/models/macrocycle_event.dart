@@ -79,10 +79,7 @@ class MacrocycleEvent {
       id: (json['macrocycleEventId'] ?? json['id'] ?? '').toString(),
       macrocycleEventId: json['macrocycleEventId']?.toString(),
       name: json['name'] as String,
-      type: EventType.values.firstWhere(
-        (e) => e.name == json['type'],
-        orElse: () => EventType.competencia,
-      ),
+      type: EventType.parse(json['type']?.toString()),
       startDate: DateTime.parse(json['startDate'] as String),
       endDate: DateTime.parse(json['endDate'] as String),
       location: json['location'] as String?,
@@ -99,8 +96,19 @@ enum EventType {
   campus('Campus'),
   evaluacion('Evaluación'),
   descanso('Descanso'),
+  controlTecnico('Control técnico'),
+  intercambio('Intercambio'),
   otro('Otro');
 
   final String label;
   const EventType(this.label);
+
+  /// Tipo a partir del texto de la API; los desconocidos quedan como "otro".
+  static EventType parse(String? value) {
+    final key = (value ?? '').trim().toLowerCase();
+    for (final t in EventType.values) {
+      if (t.name.toLowerCase() == key) return t;
+    }
+    return EventType.otro;
+  }
 }

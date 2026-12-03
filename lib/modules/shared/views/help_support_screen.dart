@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import 'support/my_tickets_screen.dart';
 
 class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
@@ -101,6 +102,32 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             padding: EdgeInsets.fromLTRB(
                 16, 20, 16, 20 + MediaQuery.of(context).padding.bottom),
             children: [
+              // ── Tickets de soporte ───────────────────────────────────
+              _sectionTitle('Soporte técnico'),
+              const SizedBox(height: 12),
+              _contactCard(
+                icon: Icons.bug_report_outlined,
+                iconColor: AppColors.error,
+                title: 'Reportar una falla',
+                subtitle: 'Crea un ticket y adjunta capturas de pantalla',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const MyTicketsScreen(openCreate: true),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _contactCard(
+                icon: Icons.confirmation_number_outlined,
+                iconColor: AppColors.primary,
+                title: 'Mis tickets',
+                subtitle: 'Consulta el estado y responde al equipo de soporte',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MyTicketsScreen()),
+                ),
+              ),
+              const SizedBox(height: 28),
+
               // ── Contacto rápido ──────────────────────────────────────
               _sectionTitle('Contactar soporte'),
               const SizedBox(height: 12),

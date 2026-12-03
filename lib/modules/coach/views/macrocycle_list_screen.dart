@@ -1,23 +1,22 @@
-import '../../../core/features/feature_keys.dart';
-import '../../../shared/widgets/feature_lock.dart';
 import 'package:flutter/material.dart';
-import 'package:open_filex/open_filex.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
+
+import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/responsive_utils.dart';
 import '../../../data/models/macrocycle.dart';
 import '../../../data/providers/macrocycle_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_drawer.dart';
-import '../../../shared/widgets/profile_menu_button.dart';
-import '../../../core/routes/app_routes.dart';
-import '../../../core/utils/responsive_utils.dart';
-import '../../coach/services/macrocycle_excel_export.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
+import '../widgets/macrocycle_export_actions.dart';
+import '../widgets/macrocycle_style.dart';
+import 'mesocycle_distribution_screen.dart';
 
-/// Pantalla que lista todos los macrociclos creados.
-/// Permite ver, crear y eliminar macrociclos.
+/// Lista de macrociclos del equipo seleccionado, agrupados por atleta.
+/// Permite crear, ver, exportar a Excel y eliminar.
 class MacrocycleListScreen extends StatefulWidget {
   const MacrocycleListScreen({super.key});
 
@@ -25,684 +24,584 @@ class MacrocycleListScreen extends StatefulWidget {
   State<MacrocycleListScreen> createState() => _MacrocycleListScreenState();
 }
 
+enum _Filter { all, active, upcoming, finished }
+
 class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  _Filter _filter = _Filter.all;
+
+  /// Equipo de la última carga pedida (para recargar si cambia).
+  String? _requestedTeamId;
+  bool _requested = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final teamId = context.read<TeamProvider>().selectedTeam?.teamId;
-      context.read<MacrocycleProvider>().loadMacrocycles(teamId: teamId);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+  }
+
+  Future<void> _reload() {
+    final teamId = context.read<TeamProvider>().selectedTeam?.teamId;
+    _requestedTeamId = teamId;
+    _requested = true;
+    return context.read<MacrocycleProvider>().loadMacrocycles(teamId: teamId);
+  }
+
+  Future<void> _openBuilder() async {
+    await Navigator.of(context).pushNamed(AppRoutes.macrocycleBuilder);
+  }
+
+  Future<void> _openDetail(Macrocycle macro) async {
+    await Navigator.of(context).pushNamed(AppRoutes.macrocycleDetail, arguments: macro);
   }
 
   @override
   Widget build(BuildContext context) {
+    final team = context.watch<TeamProvider>().selectedTeam;
+    final provider = context.watch<MacrocycleProvider>();
+
+    // Si cambia el equipo seleccionado, se recarga la lista.
+    if (_requested && team?.teamId != _requestedTeamId) {
+      _requestedTeamId = team?.teamId;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _reload();
+      });
+    }
+
     return AppScaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.background,
-      drawer: const AppDrawer(
-        activeRoute: AppDrawerRoute.macrociclos,
-      ),
+      drawer: const AppDrawer(activeRoute: AppDrawerRoute.macrociclos),
       appBar: AppBar(
         backgroundColor: AppColors.white,
         elevation: 0,
+        scrolledUnderElevation: 1,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : IconButton(
                 icon: const Icon(Icons.menu, color: AppColors.neutral3),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
-        title: const Text(
-          'Macrociclos',
-          style: AppTextStyles.titleLarge,
-        ),
+        title: const Text('Macrociclos', style: AppTextStyles.titleLarge),
         centerTitle: true,
-        actions: const [
-          ProfileMenuButton(),
-          SizedBox(width: 8),
+        actions: [
+          IconButton(
+            tooltip: 'Distribución por mesociclo',
+            icon: const Icon(Icons.tune_rounded, color: AppColors.primary),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const MesocycleDistributionScreen()),
+            ),
+          ),
+          const ProfileMenuButton(),
+          const SizedBox(width: 8),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context).pushNamed(
-          AppRoutes.macrocycleBuilder,
-        ),
-        backgroundColor: AppColors.actionPrimaryDefault,
-        foregroundColor: AppColors.white,
-        icon: const Icon(Icons.add),
-        label: const Text('Nuevo Macro'),
-      ),
-      body: Consumer<MacrocycleProvider>(
-        builder: (context, provider, _) {
-          if (provider.isLoading) {
-            return const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primary,
-              ),
-            );
-          }
-
-          if (!provider.hasMacrocycles) {
-            return _buildEmptyState(context);
-          }
-
-          return ResponsiveUtils.constrainedContainer(
-            maxWidth: AppContentWidth.medium,
-            child: _buildMacrocycleList(context, provider),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: const BoxDecoration(
-                color: AppColors.primary10,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.calendar_month_outlined,
-                size: 64,
-                color: AppColors.primary,
-              ),
+      floatingActionButton: provider.isOffline || team == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _openBuilder,
+              backgroundColor: AppColors.actionPrimaryDefault,
+              foregroundColor: AppColors.white,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Nuevo macrociclo'),
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'Sin macrociclos',
-              style: AppTextStyles.headlineMedium,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Crea tu primer macrociclo para planificar\nel entrenamiento de tus atletas.',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 32),
-            ElevatedButton.icon(
-              onPressed: () => Navigator.of(context).pushNamed(
-                AppRoutes.macrocycleBuilder,
-              ),
-              icon: const Icon(Icons.add),
-              label: const Text('Crear Macrociclo'),
-            ),
-          ],
+      body: ResponsiveUtils.constrainedContainer(
+        maxWidth: AppContentWidth.medium,
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: _reload,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+                16, 16, 16, 96 + MediaQuery.of(context).padding.bottom),
+            children: [
+              _header(provider, team?.nameTeam),
+              const SizedBox(height: 16),
+              if (provider.isOffline && provider.hasMacrocycles) ...[
+                _offlineBanner(),
+                const SizedBox(height: 12),
+              ],
+              ..._content(provider, team != null),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildMacrocycleList(
-      BuildContext context, MacrocycleProvider provider) {
-    // Agrupar por atleta
-    final grouped = <String, List<Macrocycle>>{};
-    for (final macro in provider.macrocycles) {
-      final key = macro.athleteName.isEmpty
-          ? 'Sin asignar'
-          : macro.athleteName;
-      grouped.putIfAbsent(key, () => []).add(macro);
+  // ── Encabezado ───────────────────────────────────────────────────
+
+  Widget _header(MacrocycleProvider provider, String? teamName) {
+    final macros = provider.macrocycles;
+    final active = macros.where((m) => MacroStyle.status(m) == MacroStatus.active).length;
+    final athletes = macros.map((m) => m.athleteId).toSet().length;
+    return MacroHeader(
+      title: 'Macrociclos',
+      subtitle: teamName == null
+          ? 'Selecciona un equipo para planificar su temporada'
+          : 'Planificación de la temporada de $teamName',
+      icon: Icons.calendar_month_outlined,
+      chips: [
+        MacroHeaderChip(
+          icon: Icons.layers_outlined,
+          label: provider.isLoading
+              ? 'Cargando…'
+              : macros.length == 1
+                  ? '1 macrociclo'
+                  : '${macros.length} macrociclos',
+        ),
+        MacroHeaderChip(
+          icon: Icons.play_circle_outline_rounded,
+          label: active == 1 ? '1 en curso' : '$active en curso',
+          highlight: active > 0,
+        ),
+        MacroHeaderChip(
+          icon: Icons.people_outline,
+          label: athletes == 1 ? '1 atleta' : '$athletes atletas',
+        ),
+      ],
+    );
+  }
+
+  Widget _offlineBanner() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.warningBg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off_rounded, color: AppColors.warning, size: 20),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Sin conexión: estás viendo la última copia guardada. No se pueden crear ni editar macrociclos.',
+              style: TextStyle(fontSize: 12.5, color: AppColors.warning, height: 1.35),
+            ),
+          ),
+          TextButton(onPressed: _reload, child: const Text('Reintentar')),
+        ],
+      ),
+    );
+  }
+
+  // ── Contenido ────────────────────────────────────────────────────
+
+  List<Widget> _content(MacrocycleProvider provider, bool hasTeam) {
+    if (provider.isLoading && !provider.hasMacrocycles) {
+      return const [
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 48),
+          child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+        ),
+      ];
+    }
+    if (!provider.hasMacrocycles) {
+      if (!hasTeam || provider.errorMessage != null) {
+        return [
+          _emptyState(
+            icon: hasTeam ? Icons.cloud_off_rounded : Icons.groups_outlined,
+            title: hasTeam ? 'No se pudieron cargar' : 'Sin equipo seleccionado',
+            message: provider.errorMessage ??
+                'Elige un equipo en el menú para ver y crear sus macrociclos.',
+            action: hasTeam
+                ? OutlinedButton.icon(
+                    onPressed: _reload,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Reintentar'),
+                  )
+                : null,
+          ),
+        ];
+      }
+      return [
+        _emptyState(
+          icon: Icons.calendar_month_outlined,
+          title: 'Aún no hay macrociclos',
+          message:
+              'Crea el primero: eliges el atleta, las fechas de la temporada y sus eventos, y la app calcula etapas, mesociclos y semanas.',
+          action: FilledButton.icon(
+            onPressed: _openBuilder,
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Crear macrociclo'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            ),
+          ),
+        ),
+      ];
     }
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        // Resumen
-        _buildSummaryCards(provider),
-        const SizedBox(height: 20),
+    final filtered = provider.macrocycles.where((m) {
+      final status = MacroStyle.status(m);
+      return switch (_filter) {
+        _Filter.all => true,
+        _Filter.active => status == MacroStatus.active,
+        _Filter.upcoming => status == MacroStatus.upcoming,
+        _Filter.finished => status == MacroStatus.finished,
+      };
+    }).toList();
 
-        // Lista agrupada por atleta
-        for (final entry in grouped.entries) ...[
-          _sectionHeader(entry.key, entry.value.length),
-          const SizedBox(height: 8),
-          ...entry.value.map((macro) => _buildMacrocycleCard(
-                context,
-                macro,
-                provider,
-              )),
-          const SizedBox(height: 16),
-        ],
+    final grouped = <String, List<Macrocycle>>{};
+    for (final macro in filtered) {
+      final key = macro.athleteName.trim().isEmpty ? 'Sin atleta' : macro.athleteName.trim();
+      grouped.putIfAbsent(key, () => []).add(macro);
+    }
+    final athletes = grouped.keys.toList()..sort();
+
+    return [
+      _filters(provider),
+      const SizedBox(height: 14),
+      if (filtered.isEmpty)
+        _emptyState(
+          icon: Icons.filter_alt_off_outlined,
+          title: 'Sin resultados',
+          message: 'No hay macrociclos con este filtro.',
+        ),
+      for (final athlete in athletes) ...[
+        _athleteHeader(athlete, grouped[athlete]!.length),
+        for (final macro in grouped[athlete]!) _macroCard(macro, provider),
+        const SizedBox(height: 10),
       ],
-    );
-  }
-
-  Widget _buildSummaryCards(MacrocycleProvider provider) {
-    final total = provider.macrocycles.length;
-    final athletes = provider.macrocycles
-        .map((m) => m.athleteId)
-        .toSet()
-        .length;
-
-    return Row(
-      children: [
-        Expanded(
-          child: _summaryCard(
-            icon: Icons.calendar_month,
-            label: 'Macrociclos',
-            value: '$total',
-            color: AppColors.primary,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _summaryCard(
-            icon: Icons.people_outline,
-            label: 'Atletas',
-            value: '$athletes',
-            color: AppColors.accent5,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _summaryCard({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: AppTextStyles.headlineMedium.copyWith(
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              Text(
-                label,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _sectionHeader(String title, int count) {
-    return Row(
-      children: [
-        const Icon(Icons.person_outline,
-            size: 18, color: AppColors.primary),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: AppTextStyles.titleMedium.copyWith(
-            color: AppColors.textPrimary,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(
-            color: AppColors.primary10,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            '$count',
-            style: AppTextStyles.bodySmall.copyWith(
-              color: AppColors.primary,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMacrocycleCard(
-    BuildContext context,
-    Macrocycle macro,
-    MacrocycleProvider provider,
-  ) {
-    final months = [
-      'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-      'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
     ];
-    final startStr =
-        '${macro.startDate.day} ${months[macro.startDate.month - 1]} ${macro.startDate.year}';
-    final endStr =
-        '${macro.endDate.day} ${months[macro.endDate.month - 1]} ${macro.endDate.year}';
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.neutral8),
-      ),
-      color: AppColors.surface,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.of(context).pushNamed(
-          AppRoutes.macrocycleDetail,
-          arguments: macro,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Título y acciones
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary10,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(
-                      Icons.calendar_month,
-                      color: AppColors.primary,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          macro.name,
-                          style: AppTextStyles.titleMedium.copyWith(
-                            fontSize: 15,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '$startStr — $endStr',
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_vert,
-                        color: AppColors.neutral5, size: 20),
-                    onSelected: (value) {
-                      if (value == 'delete') {
-                        _confirmDelete(context, macro, provider);
-                      } else if (value == 'view') {
-                        Navigator.of(context).pushNamed(
-                          AppRoutes.macrocycleDetail,
-                          arguments: macro,
-                        );
-                      } else if (value == 'export') {
-                        _exportMacro(context, macro);
-                      } else if (value == 'share') {
-                        _shareMacro(context, macro);
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      const PopupMenuItem(
-                        value: 'view',
-                        child: Row(
-                          children: [
-                            Icon(Icons.visibility_outlined,
-                                size: 18, color: AppColors.neutral3),
-                            SizedBox(width: 8),
-                            Text('Ver detalle'),
-                          ],
-                        ),
-                      ),
-                      const PopupMenuItem(
-                        value: 'export',
-                        child: Row(
-                          children: [
-                            Icon(Icons.file_download_outlined,
-                                size: 18, color: AppColors.success),
-                            SizedBox(width: 8),
-                            Text('Exportar Excel'),
-                          ],
-                        ),
-                      ),
-                      const PopupMenuItem(
-                        value: 'share',
-                        child: Row(
-                          children: [
-                            Icon(Icons.share_outlined,
-                                size: 18, color: AppColors.primary),
-                            SizedBox(width: 8),
-                            Text('Compartir'),
-                          ],
-                        ),
-                      ),
-                      const PopupMenuDivider(),
-                      const PopupMenuItem(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(Icons.delete_outline,
-                                size: 18, color: AppColors.error),
-                            SizedBox(width: 8),
-                            Text('Eliminar',
-                                style: TextStyle(color: AppColors.error)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              // Stats chips
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  _statChip(
-                    Icons.date_range,
-                    '${macro.totalWeeks} semanas',
-                    AppColors.primary,
-                  ),
-                  _statChip(
-                    Icons.layers_outlined,
-                    '${macro.periods.length} etapas',
-                    AppColors.accent5,
-                  ),
-                  _statChip(
-                    Icons.view_week_outlined,
-                    '${macro.mesocycles.length} mesociclos',
-                    AppColors.accent6,
-                  ),
-                  _statChip(
-                    Icons.event_outlined,
-                    '${macro.events.length} eventos',
-                    AppColors.accent2,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
-  Widget _statChip(IconData icon, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(20),
-      ),
+  Widget _filters(MacrocycleProvider provider) {
+    int count(MacroStatus s) =>
+        provider.macrocycles.where((m) => MacroStyle.status(m) == s).length;
+    final options = <(_Filter, String)>[
+      (_Filter.all, 'Todos (${provider.macrocycles.length})'),
+      (_Filter.active, 'En curso (${count(MacroStatus.active)})'),
+      (_Filter.upcoming, 'Próximos (${count(MacroStatus.upcoming)})'),
+      (_Filter.finished, 'Finalizados (${count(MacroStatus.finished)})'),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: color,
+          for (final (value, label) in options)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(label),
+                selected: _filter == value,
+                showCheckmark: false,
+                selectedColor: AppColors.primary,
+                backgroundColor: AppColors.surface,
+                labelStyle: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: _filter == value ? AppColors.white : AppColors.textPrimary,
+                ),
+                side: BorderSide(
+                    color: _filter == value ? AppColors.primary : AppColors.neutral7),
+                onSelected: (_) => setState(() => _filter = value),
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  Future<void> _exportMacro(BuildContext context, Macrocycle macro) async {
-    // Exportar a Excel depende del plan (candado + invitacion a cambiar).
-    if (!FeatureGate.check(context, FeatureKeys.coachMacrocyclesExport)) return;
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (ctx) => const AlertDialog(
-          content: Row(
-            children: [
-              CircularProgressIndicator(color: AppColors.primary),
-              SizedBox(width: 20),
-              Text('Exportando a Excel...'),
-            ],
+  Widget _athleteHeader(String name, int count) {
+    final initials = name
+        .split(' ')
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+    return Padding(
+      padding: const EdgeInsets.only(left: 2, bottom: 10, top: 4),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 16,
+            backgroundColor: AppColors.secondary,
+            child: Text(initials,
+                style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.headerGradientTop)),
           ),
-        ),
-      );
-
-      final filePath = await MacrocycleExcelExport.exportToExcel(macro);
-
-      if (!context.mounted) return;
-      Navigator.of(context).pop();
-
-      final fileName = filePath.split('/').last;
-
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(name,
+                style: const TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.black)),
           ),
-          title: const Row(
-            children: [
-              Icon(Icons.check_circle, color: AppColors.success),
-              SizedBox(width: 8),
-              Expanded(child: Text('Exportado exitosamente')),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
+          MacroTag(label: '$count', color: AppColors.primary),
+        ],
+      ),
+    );
+  }
+
+  Widget _macroCard(Macrocycle macro, MacrocycleProvider provider) {
+    final status = MacroStyle.status(macro);
+    final week = MacroStyle.currentWeek(macro);
+    final totalWeeks = macro.microcycles.isEmpty ? macro.totalWeeks : macro.microcycles.length;
+    final today = DateTime.now();
+    final nextEvent = ([...macro.events]..sort((a, b) => a.startDate.compareTo(b.startDate)))
+        .where((e) => !e.endDate.isBefore(DateTime(today.year, today.month, today.day)))
+        .firstOrNull;
+
+    String progressText;
+    switch (status) {
+      case MacroStatus.active:
+        progressText = 'Semana ${week ?? '-'} de $totalWeeks';
+      case MacroStatus.upcoming:
+        final days = DateTime(macro.startDate.year, macro.startDate.month, macro.startDate.day)
+            .difference(DateTime(today.year, today.month, today.day))
+            .inDays;
+        progressText = days == 1 ? 'Empieza mañana' : 'Empieza en $days días';
+      case MacroStatus.finished:
+        progressText = 'Finalizó el ${MacroStyle.dateYear(macro.endDate)}';
+    }
+
+    return MacroCard(
+      margin: const EdgeInsets.only(bottom: 12),
+      accent: status.color,
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
+      onTap: () => _openDetail(macro),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('El archivo se ha guardado correctamente:'),
-              const SizedBox(height: 10),
               Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(10),
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  color: AppColors.neutral9,
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.primary10,
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                child: Row(
+                child: const Icon(Icons.calendar_month_rounded,
+                    color: AppColors.primary, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.description_outlined,
-                        size: 20, color: AppColors.success),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        fileName,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    MacroTag(label: status.label.toUpperCase(), color: status.color, icon: status.icon),
+                    const SizedBox(height: 6),
+                    Text(
+                      macro.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.black),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      MacroStyle.range(macro.startDate, macro.endDate),
+                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                     ),
                   ],
                 ),
               ),
+              _menu(macro, provider),
             ],
           ),
-          actionsAlignment: MainAxisAlignment.spaceBetween,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cerrar'),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextButton.icon(
-                  onPressed: () async {
-                    Navigator.of(ctx).pop();
-                    await OpenFilex.open(filePath);
-                  },
-                  icon: const Icon(Icons.open_in_new, size: 18),
-                  label: const Text('Abrir'),
+                const SizedBox(height: 14),
+                MacroPeriodBar(macrocycle: macro, height: 10),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(status.icon, size: 14, color: status.color),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(progressText,
+                          style: TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.w600, color: status.color)),
+                    ),
+                    Text('$totalWeeks semanas',
+                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  ],
                 ),
-                const SizedBox(width: 4),
-                FilledButton.icon(
-                  onPressed: () async {
-                    Navigator.of(ctx).pop();
-                    await _shareExcelFile(context, macro, filePath);
-                  },
-                  icon: const Icon(Icons.share_outlined, size: 18),
-                  label: const Text('Compartir'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _pill(Icons.layers_outlined, '${macro.periods.length} etapas'),
+                    _pill(Icons.view_week_outlined, '${macro.mesocycles.length} mesociclos'),
+                    _pill(Icons.event_outlined, '${macro.events.length} eventos'),
+                  ],
+                ),
+                if (nextEvent != null) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: MacroStyle.event(nextEvent.type).withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(MacroStyle.eventIcon(nextEvent.type),
+                            size: 16, color: MacroStyle.event(nextEvent.type)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Próximo: ${nextEvent.name} · ${MacroStyle.date(nextEvent.startDate)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+                          ),
+                        ),
+                        MacroTag(
+                          label: nextEvent.type.label,
+                          color: MacroStyle.event(nextEvent.type),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
-          ],
-        ),
-      );
-    } catch (e) {
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error al exportar: $e'),
-            backgroundColor: AppColors.error,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
           ),
-        );
-      }
-    }
-  }
-
-  Future<void> _shareMacro(BuildContext context, Macrocycle macro) async {
-    // Exportar a Excel depende del plan (candado + invitacion a cambiar).
-    if (!FeatureGate.check(context, FeatureKeys.coachMacrocyclesExport)) return;
-    try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (ctx) => const AlertDialog(
-          content: Row(
-            children: [
-              CircularProgressIndicator(color: AppColors.primary),
-              SizedBox(width: 20),
-              Text('Preparando archivo...'),
-            ],
-          ),
-        ),
-      );
-
-      final filePath = await MacrocycleExcelExport.exportToExcel(macro);
-
-      if (!context.mounted) return;
-      Navigator.of(context).pop();
-
-      await _shareExcelFile(context, macro, filePath);
-    } catch (e) {
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error al compartir: $e'),
-            backgroundColor: AppColors.error,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _shareExcelFile(
-    BuildContext context,
-    Macrocycle macro,
-    String filePath,
-  ) async {
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile(filePath)],
-        subject: 'Macrociclo: ${macro.name}',
-        text:
-            'Macrociclo de ${macro.athleteName} — '
-            '${macro.startDate.day}/${macro.startDate.month}/${macro.startDate.year} '
-            'al ${macro.endDate.day}/${macro.endDate.month}/${macro.endDate.year}',
+        ],
       ),
     );
   }
 
-  void _confirmDelete(
-    BuildContext context,
-    Macrocycle macro,
-    MacrocycleProvider provider,
-  ) {
-    showDialog(
+  Widget _pill(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.neutral9,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: AppColors.neutral4),
+          const SizedBox(width: 5),
+          Text(label,
+              style: const TextStyle(
+                  fontSize: 11.5, fontWeight: FontWeight.w500, color: AppColors.neutral3)),
+        ],
+      ),
+    );
+  }
+
+  Widget _menu(Macrocycle macro, MacrocycleProvider provider) {
+    PopupMenuItem<String> item(String value, IconData icon, String label, {Color? color}) =>
+        PopupMenuItem<String>(
+          value: value,
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: color ?? AppColors.neutral3),
+              const SizedBox(width: 10),
+              Text(label, style: TextStyle(color: color)),
+            ],
+          ),
+        );
+    return PopupMenuButton<String>(
+      tooltip: 'Opciones',
+      icon: const Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      onSelected: (value) {
+        switch (value) {
+          case 'view':
+            _openDetail(macro);
+          case 'export':
+            exportMacrocycleToExcel(context, macro);
+          case 'share':
+            exportMacrocycleToExcel(context, macro, share: true);
+          case 'delete':
+            _confirmDelete(macro, provider);
+        }
+      },
+      itemBuilder: (_) => [
+        item('view', Icons.visibility_outlined, 'Ver detalle'),
+        item('export', Icons.table_view_outlined, 'Exportar a Excel', color: AppColors.success),
+        item('share', Icons.share_outlined, 'Compartir Excel'),
+        if (!provider.isOffline) ...[
+          const PopupMenuDivider(),
+          item('delete', Icons.delete_outline_rounded, 'Eliminar', color: AppColors.error),
+        ],
+      ],
+    );
+  }
+
+  Widget _emptyState({
+    required IconData icon,
+    required String title,
+    required String message,
+    Widget? action,
+  }) {
+    return MacroCard(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: const BoxDecoration(
+              color: AppColors.primary10,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 40, color: AppColors.primary),
+          ),
+          const SizedBox(height: 16),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.black)),
+          const SizedBox(height: 8),
+          Text(message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13.5, color: AppColors.textSecondary, height: 1.45)),
+          if (action != null) ...[
+            const SizedBox(height: 20),
+            action,
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirmDelete(Macrocycle macro, MacrocycleProvider provider) async {
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 32),
         title: const Text('Eliminar macrociclo'),
         content: Text(
-          '¿Estás seguro de que deseas eliminar "${macro.name}"?\n'
+          'Se eliminará "${macro.name}" de ${macro.athleteName} con sus etapas, mesociclos, '
+          'semanas y las sesiones de entrenamiento programadas en ellas.\n\n'
           'Esta acción no se puede deshacer.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
+            onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Cancelar'),
           ),
-          TextButton(
-            onPressed: () {
-              provider.deleteMacrocycle(macro.id);
-              Navigator.of(ctx).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Macrociclo "${macro.name}" eliminado'),
-                  backgroundColor: AppColors.primary,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              );
-            },
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             child: const Text('Eliminar'),
           ),
         ],
       ),
+    );
+    if (confirmed != true || !mounted) return;
+    final error = await provider.deleteMacrocycle(macro);
+    if (!mounted) return;
+    showMacroSnack(
+      context,
+      error ?? 'Macrociclo "${macro.name}" eliminado',
+      error: error != null,
+      success: error == null,
     );
   }
 }

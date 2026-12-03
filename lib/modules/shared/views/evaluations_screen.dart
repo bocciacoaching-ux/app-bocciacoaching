@@ -7,6 +7,7 @@ import '../../../core/utils/responsive_utils.dart';
 import '../../../data/models/active_direction_evaluation.dart';
 import '../../../data/models/active_evaluation.dart';
 import '../../../data/models/active_saremas_evaluation.dart';
+import '../../../data/models/athlete.dart' as model;
 import '../../../data/providers/direction_test_provider.dart';
 import '../../../data/providers/force_test_provider.dart';
 import '../../../data/providers/saremas_provider.dart';
@@ -164,7 +165,15 @@ class _Pending {
 /// en cada tarjeta. Al elegir una evaluacion con una prueba pendiente se
 /// pregunta si se continua o se cancela; si no hay, se confirma el inicio.
 class EvaluationsBody extends StatefulWidget {
-  const EvaluationsBody({super.key});
+  /// Atleta que se agrega automáticamente al iniciar una evaluación nueva
+  /// (cuando se abre desde el perfil del atleta).
+  final EvaluationAthlete? athlete;
+
+  /// `true` = solo las tarjetas, sin encabezado ni scroll propio, para
+  /// insertarlas dentro de otra pantalla.
+  final bool embedded;
+
+  const EvaluationsBody({super.key, this.athlete, this.embedded = false});
 
   @override
   State<EvaluationsBody> createState() => _EvaluationsBodyState();
@@ -269,12 +278,14 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
       return;
     }
 
+    final athlete = widget.athlete;
     final confirmed = await AppDialog.confirm(
       context,
       title: 'Nueva evaluación',
       message: '¿Deseas iniciar una nueva evaluación de '
-          '${info.title.toLowerCase().replaceFirst('evaluación ', '')}? '
-          'Asegúrate de tener a los atletas listos.',
+          '${info.title.toLowerCase().replaceFirst('evaluación ', '')}'
+          '${athlete == null ? '' : ' para ${athlete.name}'}? '
+          '${athlete == null ? 'Asegúrate de tener a los atletas listos.' : 'Podrás agregar más atletas antes de empezar.'}',
       confirmLabel: 'Iniciar',
       icon: info.icon,
     );
@@ -289,6 +300,18 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
         await context.read<SaremasProvider>().resetForNewEvaluation();
     }
     if (!mounted) return;
+    if (athlete != null) {
+      final selected =
+          model.Athlete(id: athlete.id, name: athlete.name, teamId: _teamId);
+      switch (info.kind) {
+        case _EvalKind.fuerza:
+          context.read<ForceTestProvider>().addAthlete(selected);
+        case _EvalKind.direccion:
+          context.read<DirectionTestProvider>().addAthlete(selected);
+        case _EvalKind.saremas:
+          context.read<SaremasProvider>().addAthlete(selected);
+      }
+    }
     await Navigator.of(context).pushNamed(info.route);
     if (mounted) _refreshAll();
   }
@@ -504,6 +527,8 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
 
     final pendingCount = _pending.values.where((p) => p != null).length;
 
+    if (widget.embedded) return _cards();
+
     return SafeArea(
       top: false,
       bottom: false,
@@ -533,48 +558,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                   ),
                 ),
               ),
-              LayoutBuilder(builder: (context, c) {
-                final wide = c.maxWidth >= 900;
-                final cards = [
-                  for (final info in _evaluations)
-                    FeatureLocked(
-                      featureKey: info.featureKey,
-                      child: _EvaluationCard(
-                        info: info,
-                        pending: _pending[info.kind],
-                        checking: _checking.contains(info.kind),
-                        onTap: () => _onSelect(info),
-                        onContinue: _pending[info.kind] == null
-                            ? null
-                            : () => _continue(info, _pending[info.kind]!),
-                        onCancel: _pending[info.kind] == null
-                            ? null
-                            : () => _cancel(info, _pending[info.kind]!),
-                      ),
-                    ),
-                ];
-                if (!wide) {
-                  return Column(
-                    children: [
-                      for (final c in cards) ...[
-                        c,
-                        const SizedBox(height: 14),
-                      ],
-                    ],
-                  );
-                }
-                return IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < cards.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 14),
-                        Expanded(child: cards[i]),
-                      ],
-                    ],
-                  ),
-                );
-              }),
+              _cards(),
               const SizedBox(height: 18),
               const InfoCard.info(
                 title: 'Sobre las evaluaciones',
@@ -590,9 +574,74 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
       ),
     );
   }
+
+  Widget _cards() {
+    return LayoutBuilder(builder: (context, c) {
+      final wide = c.maxWidth >= 900;
+      final cards = [
+        for (final info in _evaluations)
+          FeatureLocked(
+            featureKey: info.featureKey,
+            child: _EvaluationCard(
+              info: info,
+              pending: _pending[info.kind],
+              checking: _checking.contains(info.kind),
+              onTap: () => _onSelect(info),
+              onContinue: _pending[info.kind] == null
+                  ? null
+                  : () => _continue(info, _pending[info.kind]!),
+              onCancel: _pending[info.kind] == null
+                  ? null
+                  : () => _cancel(info, _pending[info.kind]!),
+            ),
+          ),
+      ];
+      if (!wide) {
+        return Column(
+          children: [
+            for (var i = 0; i < cards.length; i++) ...[
+              if (i > 0) const SizedBox(height: 14),
+              cards[i],
+            ],
+          ],
+        );
+      }
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < cards.length; i++) ...[
+              if (i > 0) const SizedBox(width: 14),
+              Expanded(child: cards[i]),
+            ],
+          ],
+        ),
+      );
+    });
+  }
 }
 
 enum _PendingAction { continuar, cancelar }
+
+/// Atleta preseleccionado al iniciar una evaluación desde su perfil.
+class EvaluationAthlete {
+  final String id;
+  final String name;
+  const EvaluationAthlete({required this.id, required this.name});
+}
+
+/// Tarjetas de evaluación (fuerza, dirección y SAREMAS+) con el mismo
+/// diseño y comportamiento que la sección Evaluaciones del menú: detectan
+/// evaluaciones pendientes del equipo y permiten continuarlas o cancelarlas.
+/// Si se pasa [athlete], queda agregado al iniciar una evaluación nueva.
+class EvaluationPicker extends StatelessWidget {
+  final EvaluationAthlete? athlete;
+  const EvaluationPicker({super.key, this.athlete});
+
+  @override
+  Widget build(BuildContext context) =>
+      EvaluationsBody(athlete: athlete, embedded: true);
+}
 
 // ════════════════════════════════════════════════════════════════════
 // WIDGETS

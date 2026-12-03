@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -39,6 +39,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   /// Imagen seleccionada localmente pendiente de subir.
   XFile? _pickedImage;
+
+  /// Bytes de [_pickedImage] (se leen con XFile para que funcione también en web).
+  Uint8List? _pickedBytes;
 
   /// URL/Base64 actual mostrado en el avatar (puede provenir de la API).
   String? _currentImage;
@@ -95,12 +98,32 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       return;
     }
 
+    final Uint8List bytes;
+    try {
+      bytes = await file.readAsBytes();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo leer la imagen seleccionada.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
     if (!mounted) return;
-    setState(() => _pickedImage = file);
+    setState(() {
+      _pickedImage = file;
+      _pickedBytes = bytes;
+    });
   }
 
   void _removePickedImage() {
-    setState(() => _pickedImage = null);
+    setState(() {
+      _pickedImage = null;
+      _pickedBytes = null;
+    });
   }
 
   // ── Guardar cambios ──────────────────────────────────────────────
@@ -119,7 +142,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     String? imageBase64;
     if (_pickedImage != null) {
       try {
-        final bytes = await File(_pickedImage!.path).readAsBytes();
+        final bytes = _pickedBytes ?? await _pickedImage!.readAsBytes();
         imageBase64 = base64Encode(bytes);
       } catch (_) {
         setState(() =>
@@ -285,8 +308,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   // ── Avatar con cámara ────────────────────────────────────────────
   Widget _buildAvatar(UserSession? session) {
     ImageProvider? bgImage;
-    if (_pickedImage != null) {
-      bgImage = FileImage(File(_pickedImage!.path));
+    if (_pickedBytes != null) {
+      bgImage = MemoryImage(_pickedBytes!);
     } else if (_currentImage != null && _currentImage!.isNotEmpty) {
       bgImage = _imageProviderFromString(_currentImage!);
     }

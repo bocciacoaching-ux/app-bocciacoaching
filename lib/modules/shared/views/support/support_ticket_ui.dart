@@ -1,0 +1,460 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../../core/services/support_ticket_service.dart';
+import '../../../../core/theme/app_colors.dart';
+
+// ═══════════════════════════════════════════════════════════════════
+// Etiquetas y colores
+// ═══════════════════════════════════════════════════════════════════
+
+abstract final class TicketLabels {
+  static const categories = <String, String>{
+    'ErrorTecnico': 'Falla técnica',
+    'Evaluaciones': 'Evaluaciones',
+    'Cuenta': 'Cuenta',
+    'Suscripcion': 'Suscripción',
+    'Otro': 'Otro',
+  };
+
+  static const categoryIcons = <String, IconData>{
+    'ErrorTecnico': Icons.bug_report_outlined,
+    'Evaluaciones': Icons.assignment_outlined,
+    'Cuenta': Icons.person_outline_rounded,
+    'Suscripcion': Icons.workspace_premium_outlined,
+    'Otro': Icons.help_outline_rounded,
+  };
+
+  /// Prioridades que puede elegir el usuario ("Urgente" la asigna soporte).
+  static const priorities = <String, String>{
+    'Baja': 'Baja',
+    'Media': 'Media',
+    'Alta': 'Alta',
+  };
+
+  static const statuses = <String, String>{
+    'Abierto': 'Abierto',
+    'EnProgreso': 'En progreso',
+    'EsperandoUsuario': 'Esperando tu respuesta',
+    'Resuelto': 'Resuelto',
+    'Cerrado': 'Cerrado',
+  };
+
+  static String category(String v) => categories[v] ?? v;
+  static String status(String v) => statuses[v] ?? v;
+  static String priority(String v) => v == 'Urgente' ? 'Urgente' : (priorities[v] ?? v);
+
+  static ({Color fg, Color bg}) statusColors(String status) => switch (status) {
+        'Abierto' => (fg: AppColors.info, bg: AppColors.infoBg),
+        'EnProgreso' => (fg: AppColors.primary, bg: AppColors.primary10),
+        'EsperandoUsuario' => (fg: AppColors.warning, bg: AppColors.warningBg),
+        'Resuelto' => (fg: AppColors.success, bg: AppColors.successBg),
+        _ => (fg: AppColors.textSecondary, bg: AppColors.neutral8),
+      };
+
+  static Color priorityColor(String p) => switch (p) {
+        'Urgente' => AppColors.error,
+        'Alta' => AppColors.warning,
+        'Media' => AppColors.info,
+        _ => AppColors.textSecondary,
+      };
+}
+
+String formatTicketDate(DateTime? d, {bool withTime = true}) {
+  if (d == null) return '';
+  String two(int n) => n.toString().padLeft(2, '0');
+  final date = '${two(d.day)}/${two(d.month)}/${d.year}';
+  return withTime ? '$date ${two(d.hour)}:${two(d.minute)}' : date;
+}
+
+/// "hace 5 min", "hace 3 h", "ayer"... o la fecha si es más antiguo.
+String relativeTicketDate(DateTime? d) {
+  if (d == null) return '';
+  final diff = DateTime.now().difference(d);
+  if (diff.inMinutes < 1) return 'ahora';
+  if (diff.inMinutes < 60) return 'hace ${diff.inMinutes} min';
+  if (diff.inHours < 24) return 'hace ${diff.inHours} h';
+  if (diff.inDays == 1) return 'ayer';
+  if (diff.inDays < 7) return 'hace ${diff.inDays} días';
+  return formatTicketDate(d, withTime: false);
+}
+
+class TicketStatusChip extends StatelessWidget {
+  final String status;
+  final bool dense;
+  const TicketStatusChip({super.key, required this.status, this.dense = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = TicketLabels.statusColors(status);
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: dense ? 8 : 10, vertical: dense ? 3 : 5),
+      decoration: BoxDecoration(
+        color: c.bg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        TicketLabels.status(status),
+        style: TextStyle(
+          color: c.fg,
+          fontSize: dense ? 11 : 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// Selección de imágenes
+// ═══════════════════════════════════════════════════════════════════
+
+abstract final class TicketImagePicker {
+  static final ImagePicker _picker = ImagePicker();
+
+  /// Pregunta cámara o galería y devuelve las imágenes elegidas, ya
+  /// comprimidas (máx. 1600 px, calidad 75). [remaining] es cuántas se
+  /// pueden agregar todavía.
+  static Future<List<PendingTicketImage>> pick(
+    BuildContext context, {
+    required int remaining,
+  }) async {
+    if (remaining <= 0) {
+      _snack(context,
+          'Puedes adjuntar hasta ${SupportTicketService.maxImagesPerSend} imágenes por envío.');
+      return const [];
+    }
+
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.neutral7,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text('Adjuntar imágenes',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              const SizedBox(height: 4),
+              Text(
+                'Capturas de pantalla o fotos de la falla (máx. $remaining)',
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+                title: const Text('Elegir de la galería'),
+                onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+                title: const Text('Tomar foto'),
+                onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (source == null) return const [];
+
+    List<XFile> files;
+    try {
+      if (source == ImageSource.gallery) {
+        files = await _picker.pickMultiImage(
+          maxWidth: 1600,
+          maxHeight: 1600,
+          imageQuality: 75,
+        );
+      } else {
+        final one = await _picker.pickImage(
+          source: ImageSource.camera,
+          maxWidth: 1600,
+          maxHeight: 1600,
+          imageQuality: 75,
+        );
+        files = one == null ? const [] : [one];
+      }
+    } catch (e) {
+      if (context.mounted) _snack(context, 'No se pudo acceder a las imágenes: $e');
+      return const [];
+    }
+
+    if (files.length > remaining) {
+      if (context.mounted) {
+        _snack(context, 'Solo se agregaron $remaining imágenes (máximo ${SupportTicketService.maxImagesPerSend}).');
+      }
+      files = files.take(remaining).toList();
+    }
+
+    final result = <PendingTicketImage>[];
+    var skipped = 0;
+    for (final f in files) {
+      final Uint8List bytes;
+      try {
+        bytes = await f.readAsBytes();
+      } catch (_) {
+        skipped++;
+        continue;
+      }
+      final mime = _mimeOf(f, bytes);
+      if (mime == null || bytes.length > SupportTicketService.maxImageBytes) {
+        skipped++;
+        continue;
+      }
+      result.add(PendingTicketImage(
+        fileName: f.name.isEmpty ? 'imagen.jpg' : f.name,
+        mimeType: mime,
+        bytes: bytes,
+      ));
+    }
+    if (skipped > 0 && context.mounted) {
+      _snack(context,
+          '$skipped imagen(es) no se agregaron: deben ser PNG, JPG o WebP de máximo 3 MB.');
+    }
+    return result;
+  }
+
+  /// Tipo real según la firma del archivo.
+  static String? _mimeOf(XFile f, Uint8List b) {
+    if (b.length >= 4 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47) {
+      return 'image/png';
+    }
+    if (b.length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) return 'image/jpeg';
+    if (b.length >= 12 && b[0] == 0x52 && b[1] == 0x49 && b[8] == 0x57 && b[9] == 0x45) {
+      return 'image/webp';
+    }
+    return null;
+  }
+
+  static void _snack(BuildContext context, String text) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
+    );
+  }
+}
+
+/// Fila de miniaturas de las imágenes pendientes de enviar, con botón para
+/// quitar cada una.
+class PendingImagesStrip extends StatelessWidget {
+  final List<PendingTicketImage> images;
+  final ValueChanged<int> onRemove;
+  final double size;
+
+  const PendingImagesStrip({
+    super.key,
+    required this.images,
+    required this.onRemove,
+    this.size = 72,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (images.isEmpty) return const SizedBox.shrink();
+    return SizedBox(
+      height: size + 8,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.only(top: 8),
+        itemCount: images.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, i) => Stack(
+          clipBehavior: Clip.none,
+          children: [
+            GestureDetector(
+              onTap: () => showTicketImageViewer(context, images[i].bytes, images[i].fileName),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.memory(images[i].bytes,
+                    width: size, height: size, fit: BoxFit.cover),
+              ),
+            ),
+            Positioned(
+              top: -6,
+              right: -6,
+              child: Material(
+                color: AppColors.error,
+                shape: const CircleBorder(
+                    side: BorderSide(color: AppColors.white, width: 2)),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => onRemove(i),
+                  child: const Padding(
+                    padding: EdgeInsets.all(3),
+                    child: Icon(Icons.close_rounded, size: 14, color: AppColors.white),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// Imágenes adjuntas ya guardadas
+// ═══════════════════════════════════════════════════════════════════
+
+/// Miniatura de un adjunto del ticket. La imagen se descarga con el token
+/// del usuario (el endpoint está protegido) y se guarda en caché.
+class TicketAttachmentThumb extends StatefulWidget {
+  final String ticketId;
+  final SupportTicketAttachment attachment;
+  final double size;
+
+  const TicketAttachmentThumb({
+    super.key,
+    required this.ticketId,
+    required this.attachment,
+    this.size = 96,
+  });
+
+  @override
+  State<TicketAttachmentThumb> createState() => _TicketAttachmentThumbState();
+}
+
+class _TicketAttachmentThumbState extends State<TicketAttachmentThumb> {
+  late Future<Uint8List?> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    _future = SupportTicketService.instance
+        .attachmentBytes(widget.ticketId, widget.attachment.attachmentId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = widget.size;
+    return FutureBuilder<Uint8List?>(
+      future: _future,
+      builder: (context, snap) {
+        Widget child;
+        VoidCallback? onTap;
+        if (snap.connectionState != ConnectionState.done) {
+          child = const Center(
+            child: SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          );
+        } else if (snap.data == null) {
+          child = const Center(
+            child: Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
+          );
+          onTap = () => setState(_load);
+        } else {
+          final bytes = snap.data!;
+          child = Image.memory(bytes, width: size, height: size, fit: BoxFit.cover);
+          onTap = () => showTicketImageViewer(context, bytes, widget.attachment.fileName);
+        }
+        return Tooltip(
+          message: widget.attachment.fileName,
+          child: GestureDetector(
+            onTap: onTap,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                width: size,
+                height: size,
+                color: AppColors.neutral8,
+                child: child,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class TicketAttachmentsWrap extends StatelessWidget {
+  final String ticketId;
+  final List<SupportTicketAttachment> attachments;
+  final double size;
+
+  const TicketAttachmentsWrap({
+    super.key,
+    required this.ticketId,
+    required this.attachments,
+    this.size = 88,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (attachments.isEmpty) return const SizedBox.shrink();
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: attachments
+          .map((a) => TicketAttachmentThumb(
+                key: ValueKey(a.attachmentId),
+                ticketId: ticketId,
+                attachment: a,
+                size: size,
+              ))
+          .toList(),
+    );
+  }
+}
+
+/// Visor a pantalla completa con zoom.
+Future<void> showTicketImageViewer(BuildContext context, Uint8List bytes, String title) {
+  return showDialog<void>(
+    context: context,
+    barrierColor: Colors.black87,
+    builder: (ctx) => Dialog.fullscreen(
+      backgroundColor: Colors.black,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: InteractiveViewer(
+              minScale: 1,
+              maxScale: 5,
+              child: Center(child: Image.memory(bytes, fit: BoxFit.contain)),
+            ),
+          ),
+          SafeArea(
+            child: Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.close_rounded, color: Colors.white),
+                  onPressed: () => Navigator.of(ctx).pop(),
+                ),
+                Expanded(
+                  child: Text(
+                    title,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}

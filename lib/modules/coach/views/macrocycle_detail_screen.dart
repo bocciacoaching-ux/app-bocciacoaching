@@ -1,10 +1,8 @@
-import '../../../core/features/feature_keys.dart';
-import '../../../shared/widgets/feature_lock.dart';
 import 'package:flutter/material.dart';
-import 'package:open_filex/open_filex.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
+
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/mesocycle_distribution_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/responsive_utils.dart';
@@ -13,569 +11,696 @@ import '../../../data/models/macrocycle_event.dart';
 import '../../../data/models/mesocycle.dart';
 import '../../../data/models/microcycle.dart';
 import '../../../data/providers/macrocycle_provider.dart';
-import '../../coach/services/macrocycle_excel_export.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../widgets/macrocycle_export_actions.dart';
+import '../widgets/macrocycle_style.dart';
+import 'mesocycle_distribution_screen.dart';
 
-/// Pantalla de detalle de un macrociclo con vista completa,
-/// opción de exportar a Excel y edición inline de todos los componentes.
+/// Detalle de un macrociclo: resumen con la línea de tiempo de etapas,
+/// eventos, mesociclos, semanas y distribución del entrenamiento.
+///
+/// En modo edición los cambios se acumulan y al guardar se envían a la API
+/// (etapas, mesociclos, semanas, eventos y datos generales); luego se
+/// recarga el macrociclo tal como quedó en el servidor.
 class MacrocycleDetailScreen extends StatefulWidget {
   final Macrocycle macrocycle;
 
   const MacrocycleDetailScreen({super.key, required this.macrocycle});
 
   @override
-  State<MacrocycleDetailScreen> createState() =>
-      _MacrocycleDetailScreenState();
+  State<MacrocycleDetailScreen> createState() => _MacrocycleDetailScreenState();
 }
 
 class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
+  /// Versión guardada en el servidor (base para comparar los cambios).
+  late Macrocycle _original;
+
+  /// Versión que se muestra (con los cambios en curso).
   late Macrocycle _macrocycle;
+
   bool _isEditing = false;
   bool _hasChanges = false;
+  bool _saving = false;
+  bool _refreshing = false;
+
+  /// Porcentajes por tipo de mesociclo definidos por el entrenador.
+  Map<MesocycleType, TrainingDistribution> _mesoDistributions = const {};
 
   @override
   void initState() {
     super.initState();
+    _original = widget.macrocycle;
     _macrocycle = widget.macrocycle;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refresh();
+      _loadMesoDistributions();
+    });
   }
 
-  void _updateMacrocycle(Macrocycle updated) {
+  Future<void> _loadMesoDistributions() async {
+    final map = await MesocycleDistributionService.instance.customMap();
+    if (mounted) setState(() => _mesoDistributions = map);
+  }
+
+  Future<void> _openMesoDistributions() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const MesocycleDistributionScreen()),
+    );
+    if (!mounted) return;
+    await _loadMesoDistributions();
+    await _refresh();
+  }
+
+  /// Reemplaza los porcentajes de todas las semanas por los de su tipo de mesociclo.
+  Future<void> _applyMesoDistributions() async {
+    final id = _original.macrocycleId;
+    if (id == null || id.isEmpty) return;
+    if (_mesoDistributions.isEmpty) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: const Text('Sin distribución definida'),
+          content: const Text(
+              'Aún no has definido los porcentajes por tipo de mesociclo. ¿Quieres definirlos ahora?'),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Ahora no')),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              child: const Text('Definir'),
+            ),
+          ],
+        ),
+      );
+      if (go == true && mounted) await _openMesoDistributions();
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: const Icon(Icons.tune_rounded, color: AppColors.primary, size: 30),
+        title: const Text('Aplicar distribución por mesociclo'),
+        content: Text(
+          'Las semanas de "${_original.name}" tomarán los porcentajes que definiste para su tipo de mesociclo '
+          '(${_mesoDistributions.keys.map((t) => t.label).join(', ')}). '
+          'Se reemplazan los porcentajes actuales de esas semanas.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            child: const Text('Aplicar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _saving = true);
+    final result = await MesocycleDistributionService.instance.applyTo(id);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (result.ok) await _refresh();
+    if (!mounted) return;
+    showMacroSnack(context, result.ok ? (result.message ?? 'Distribución aplicada') : result.error!,
+        error: !result.ok, success: result.ok);
+  }
+
+  bool get _synced => (_original.macrocycleId ?? '').isNotEmpty;
+
+  /// Trae la versión más reciente del servidor (ids de semanas, cambios
+  /// hechos desde otro dispositivo...).
+  Future<void> _refresh() async {
+    final id = _original.macrocycleId;
+    if (id == null || id.isEmpty || _hasChanges) return;
+    setState(() => _refreshing = true);
+    final fresh = await context.read<MacrocycleProvider>().refreshOne(id);
+    if (!mounted) return;
     setState(() {
-      _macrocycle = updated.copyWith(updatedAt: DateTime.now());
+      _refreshing = false;
+      if (fresh != null && !_hasChanges) {
+        _original = fresh;
+        _macrocycle = fresh;
+      }
+    });
+  }
+
+  void _update(Macrocycle updated) {
+    setState(() {
+      _macrocycle = updated;
       _hasChanges = true;
     });
   }
 
-  Future<void> _saveMacrocycle() async {
-    await context.read<MacrocycleProvider>().updateMacrocycle(_macrocycle);
-    if (!mounted) return;
+  Future<bool> _save() async {
+    if (_saving) return false;
+    setState(() => _saving = true);
+    final provider = context.read<MacrocycleProvider>();
+    final error = await provider.saveChanges(_original, _macrocycle);
+    if (!mounted) return false;
+
+    final id = _original.macrocycleId;
+    final fresh = provider.macrocycles.where((m) => m.macrocycleId == id).firstOrNull;
     setState(() {
-      _hasChanges = false;
-      _isEditing = false;
+      _saving = false;
+      if (fresh != null) {
+        _original = fresh;
+        _macrocycle = fresh;
+      }
+      if (error == null) {
+        _hasChanges = false;
+        _isEditing = false;
+      }
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Macrociclo actualizado exitosamente'),
-        backgroundColor: AppColors.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+    showMacroSnack(
+      context,
+      error ?? 'Cambios guardados. La estructura se recalculó con los eventos.',
+      error: error != null,
+      success: error == null,
     );
+    return error == null;
   }
 
-  Future<bool> _onWillPop() async {
+  void _cancelEdit() {
+    setState(() {
+      _macrocycle = _original;
+      _isEditing = false;
+      _hasChanges = false;
+    });
+  }
+
+  Future<bool> _confirmLeave() async {
     if (!_hasChanges) return true;
-    final result = await showDialog<bool>(
+    final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: const Text('Cambios sin guardar'),
-        content: const Text('¿Deseas guardar los cambios antes de salir?'),
+        content: const Text('¿Quieres guardar los cambios antes de salir?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
+            onPressed: () => Navigator.of(ctx).pop('discard'),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: const Text('Descartar'),
           ),
-          ElevatedButton(
-            onPressed: () async {
-              await _saveMacrocycle();
-              if (ctx.mounted) Navigator.of(ctx).pop(true);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.success,
-              foregroundColor: AppColors.white,
-            ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Seguir editando'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop('save'),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
             child: const Text('Guardar'),
           ),
         ],
       ),
     );
-    return result ?? false;
+    if (result == 'discard') return true;
+    if (result == 'save') return _save();
+    return false;
   }
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !_hasChanges,
-      onPopInvokedWithResult: (didPop, result) async {
+      onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        final shouldPop = await _onWillPop();
-        if (shouldPop && context.mounted) {
-          Navigator.of(context).pop();
-        }
+        if (await _confirmLeave() && context.mounted) Navigator.of(context).pop();
       },
       child: AppScaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
-          backgroundColor: AppColors.white,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.neutral3),
-            onPressed: () async {
-              if (_hasChanges) {
-                final shouldPop = await _onWillPop();
-                if (shouldPop && context.mounted) {
-                  Navigator.of(context).pop();
-                }
-              } else {
-                Navigator.of(context).pop();
-              }
-            },
-          ),
-          title: Text(
-            _macrocycle.name,
-            style: AppTextStyles.titleLarge.copyWith(fontSize: 18),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          centerTitle: true,
-          actions: [
-            if (_isEditing) ...[
-              if (_hasChanges)
-                IconButton(
-                  icon: const Icon(Icons.save_outlined, color: AppColors.success),
-                  tooltip: 'Guardar cambios',
-                  onPressed: _saveMacrocycle,
+        appBar: _appBar(),
+        body: Column(
+          children: [
+            if (_saving || _refreshing)
+              const LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
+            Expanded(
+              child: ResponsiveUtils.constrainedContainer(
+                child: RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: _refresh,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                        16, 16, 16, 32 + MediaQuery.of(context).padding.bottom),
+                    children: _sections(),
+                  ),
                 ),
-              IconButton(
-                icon: const Icon(Icons.close, color: AppColors.error),
-                tooltip: 'Cancelar edición',
-                onPressed: () {
-                  setState(() {
-                    _macrocycle = widget.macrocycle;
-                    _isEditing = false;
-                    _hasChanges = false;
-                  });
-                },
               ),
-            ] else ...[
-              IconButton(
-                icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
-                tooltip: 'Editar macrociclo',
-                onPressed: () => setState(() => _isEditing = true),
-              ),
-              IconButton(
-                icon: const Icon(Icons.share_outlined, color: AppColors.primary),
-                tooltip: 'Compartir',
-                onPressed: () => _shareAsExcel(context),
-              ),
-              IconButton(
-                icon: const Icon(Icons.file_download_outlined, color: AppColors.primary),
-                tooltip: 'Exportar a Excel',
-                onPressed: () => _exportToExcel(context),
-              ),
-            ],
-            const SizedBox(width: 4),
+            ),
+            if (_isEditing && _hasChanges) _saveBar(),
           ],
         ),
-        body: SafeArea(
-          top: false,
-          bottom: false,
-          child: ResponsiveUtils.constrainedContainer(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (_isEditing) ...[
-                    _buildEditModeBanner(),
-                    const SizedBox(height: 12),
-                  ],
-                  _buildHeaderCard(),
-                  const SizedBox(height: 16),
-                  _buildTimelineBar(),
-                  const SizedBox(height: 20),
-                  _sectionTitle('Etapas / Períodos', Icons.layers_outlined),
-                  const SizedBox(height: 8),
-                  ..._macrocycle.periods.asMap().entries.map(
-                        (entry) => _buildPeriodCard(entry.value, entry.key)),
-                  const SizedBox(height: 20),
-                  _sectionTitle('Eventos', Icons.event_outlined),
-                  const SizedBox(height: 8),
-                  if (_isEditing) ...[
-                    _buildAddEventButton(),
-                    const SizedBox(height: 8),
-                  ],
-                  if (_macrocycle.events.isEmpty)
-                    _emptySection('Sin eventos registrados')
-                  else
-                    ..._macrocycle.events.asMap().entries.map(
-                          (entry) => _buildEventCard(entry.value, entry.key)),
-                  const SizedBox(height: 20),
-                  _sectionTitle('Mesociclos', Icons.view_week_outlined),
-                  const SizedBox(height: 8),
-                  ..._macrocycle.mesocycles.asMap().entries.map(
-                        (entry) => _buildMesocycleCard(entry.value, entry.key)),
-                  const SizedBox(height: 20),
-                  _sectionTitle('Microciclos (Semanas)', Icons.grid_view_outlined),
-                  const SizedBox(height: 8),
-                  if (_isEditing) ...[
-                    _buildMicrocycleLegend(),
-                    const SizedBox(height: 8),
-                  ],
-                  _buildMicrocycleTable(),
-                  const SizedBox(height: 20),
-                  _sectionTitle('Distribución de Entrenamiento', Icons.pie_chart_outline),
-                  const SizedBox(height: 8),
-                  _buildTrainingDistributionSection(),
-                  const SizedBox(height: 20),
-                  if (_macrocycle.notes != null && _macrocycle.notes!.isNotEmpty) ...[
-                    _sectionTitle('Notas', Icons.notes_outlined),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.neutral8),
-                      ),
-                      child: Text(_macrocycle.notes!, style: AppTextStyles.bodyMedium),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-                  if (_isEditing && _hasChanges) ...[
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: _saveMacrocycle,
-                        icon: const Icon(Icons.save_outlined),
-                        label: const Text('Guardar Cambios'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.success,
-                          foregroundColor: AppColors.white,
-                          minimumSize: const Size(0, 52),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  if (!_isEditing)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () => _exportToExcel(context),
-                            icon: const Icon(Icons.file_download_outlined),
-                            label: const Text('Exportar'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.success,
-                              foregroundColor: AppColors.white,
-                              minimumSize: const Size(0, 52),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () => _shareAsExcel(context),
-                            icon: const Icon(Icons.share_outlined),
-                            label: const Text('Compartir'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: AppColors.white,
-                              minimumSize: const Size(0, 52),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  const SizedBox(height: 32),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
 
-  // ══════════════════════════════════════════════════════════════════════
-  // BANNER DE EDICIÓN
-  // ══════════════════════════════════════════════════════════════════════
-
-  Widget _buildEditModeBanner() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+  PreferredSizeWidget _appBar() {
+    return AppBar(
+      backgroundColor: AppColors.white,
+      elevation: 0,
+      scrolledUnderElevation: 1,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
+        onPressed: () async {
+          if (await _confirmLeave() && mounted) Navigator.of(context).pop();
+        },
       ),
-      child: Row(
-        children: [
-          const Icon(Icons.edit, color: AppColors.primary, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Modo edición activo — Toca cualquier elemento para editarlo',
-              style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-              ),
+      title: Text(
+        _isEditing ? 'Editando macrociclo' : 'Macrociclo',
+        style: AppTextStyles.titleLarge.copyWith(fontSize: 18),
+      ),
+      centerTitle: true,
+      actions: [
+        if (_isEditing)
+          TextButton(
+            onPressed: _saving ? null : _cancelEdit,
+            child: const Text('Cancelar'),
+          )
+        else ...[
+          if (_synced)
+            IconButton(
+              icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
+              tooltip: 'Editar',
+              onPressed: () => setState(() => _isEditing = true),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ══════════════════════════════════════════════════════════════════════
-  // HEADER
-  // ══════════════════════════════════════════════════════════════════════
-
-  Widget _buildHeaderCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.calendar_month, color: AppColors.white, size: 28),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  _macrocycle.name,
-                  style: AppTextStyles.titleLarge.copyWith(color: AppColors.white),
+          PopupMenuButton<String>(
+            tooltip: 'Exportar y distribución',
+            icon: const Icon(Icons.more_vert_rounded, color: AppColors.primary),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            onSelected: (v) {
+              switch (v) {
+                case 'meso':
+                  _openMesoDistributions();
+                case 'apply':
+                  _applyMesoDistributions();
+                default:
+                  exportMacrocycleToExcel(context, _macrocycle, share: v == 'share');
+              }
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(
+                value: 'export',
+                child: ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.table_view_outlined, color: AppColors.success),
+                  title: Text('Exportar a Excel'),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _headerInfo(Icons.person_outline, 'Atleta', _macrocycle.athleteName),
-          const SizedBox(height: 6),
-          _headerInfo(Icons.date_range_outlined, 'Período',
-              '${_formatDateFull(_macrocycle.startDate)} — ${_formatDateFull(_macrocycle.endDate)}'),
-          const SizedBox(height: 6),
-          _headerInfo(Icons.timer_outlined, 'Duración',
-              '${_macrocycle.totalWeeks} semanas (${_macrocycle.totalDays} días)'),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              _headerChip('${_macrocycle.periods.length} Etapas'),
-              _headerChip('${_macrocycle.mesocycles.length} Mesociclos'),
-              _headerChip('${_macrocycle.microcycles.length} Microciclos'),
-              _headerChip('${_macrocycle.events.length} Eventos'),
+              const PopupMenuItem(
+                value: 'share',
+                child: ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.share_outlined),
+                  title: Text('Compartir Excel'),
+                ),
+              ),
+              const PopupMenuDivider(),
+              const PopupMenuItem(
+                value: 'meso',
+                child: ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.tune_rounded, color: AppColors.primary),
+                  title: Text('Distribución por mesociclo'),
+                ),
+              ),
+              if (_synced)
+                const PopupMenuItem(
+                  value: 'apply',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.sync_alt_rounded, color: AppColors.primary),
+                    title: Text('Aplicar mi distribución a este macrociclo'),
+                  ),
+                ),
             ],
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _headerInfo(IconData icon, String label, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, color: AppColors.white.withValues(alpha: 0.8), size: 16),
-        const SizedBox(width: 8),
-        Text('$label: ', style: TextStyle(color: AppColors.white.withValues(alpha: 0.7), fontSize: 13)),
-        Expanded(
-          child: Text(value, style: const TextStyle(color: AppColors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-        ),
+        const SizedBox(width: 4),
       ],
     );
   }
 
-  Widget _headerChip(String label) {
+  Widget _saveBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(label, style: const TextStyle(color: AppColors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-    );
-  }
-
-  // ══════════════════════════════════════════════════════════════════════
-  // TIMELINE BAR
-  // ══════════════════════════════════════════════════════════════════════
-
-  Widget _buildTimelineBar() {
-    final totalDays = _macrocycle.totalDays;
-    if (totalDays <= 0) return const SizedBox.shrink();
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
+      padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.of(context).padding.bottom),
+      decoration: const BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.neutral8),
+        boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text('Distribución del Macrociclo',
-              style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: SizedBox(
-              height: 28,
-              child: Row(
-                children: _macrocycle.periods.map((p) {
-                  final pDays = p.endDate.difference(p.startDate).inDays + 1;
-                  final fraction = pDays / totalDays;
-                  return Expanded(
-                    flex: (fraction * 1000).round().clamp(1, 1000),
-                    child: Tooltip(
-                      message: '${p.name}\n${p.weeks} semanas',
-                      child: Container(
-                        color: _colorForPeriod(p.type),
-                        child: Center(
-                          child: Text(p.name.split(' ').first,
-                              style: const TextStyle(color: AppColors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                              overflow: TextOverflow.ellipsis),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
+          const Icon(Icons.edit_note_rounded, color: AppColors.warning),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text('Tienes cambios sin guardar',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 12,
-            runSpacing: 4,
-            children: _macrocycle.periods.map((p) {
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(width: 10, height: 10, decoration: BoxDecoration(color: _colorForPeriod(p.type), borderRadius: BorderRadius.circular(2))),
-                  const SizedBox(width: 4),
-                  Text(p.name, style: const TextStyle(fontSize: 10)),
-                ],
-              );
-            }).toList(),
+          FilledButton.icon(
+            onPressed: _saving ? null : _save,
+            icon: _saving
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white),
+                  )
+                : const Icon(Icons.save_outlined, size: 18),
+            label: Text(_saving ? 'Guardando…' : 'Guardar'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
           ),
         ],
       ),
     );
   }
 
-  // ══════════════════════════════════════════════════════════════════════
-  // PERÍODOS (ETAPAS) — CON EDICIÓN
-  // ══════════════════════════════════════════════════════════════════════
-
-  Widget _buildPeriodCard(MacrocyclePeriod period, int index) {
-    final color = _colorForPeriod(period.type);
-    return GestureDetector(
-      onTap: _isEditing ? () => _showEditPeriodDialog(period, index) : null,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border(left: BorderSide(color: color, width: 4)),
+  List<Widget> _sections() {
+    final m = _macrocycle;
+    final events = [...m.events]..sort((a, b) => a.startDate.compareTo(b.startDate));
+    return [
+      if (!_synced) ...[
+        _notice(
+          Icons.cloud_off_rounded,
+          AppColors.warning,
+          'Este macrociclo solo está en este dispositivo y no se puede editar. Créalo de nuevo para guardarlo en el servidor.',
         ),
-        child: Row(
+        const SizedBox(height: 12),
+      ],
+      if (_isEditing) ...[
+        _notice(
+          Icons.touch_app_outlined,
+          AppColors.primary,
+          'Toca una etapa, evento, mesociclo o semana para editarlo. Los eventos recalculan la estructura al guardar.',
+        ),
+        const SizedBox(height: 12),
+      ],
+      _header(),
+      const SizedBox(height: 24),
+
+      MacroSectionTitle(
+        title: 'Etapas',
+        icon: Icons.layers_outlined,
+        subtitle: '${m.periods.length} etapas de la temporada',
+      ),
+      ...m.periods.asMap().entries.map((e) => _periodCard(e.value, e.key)),
+      const SizedBox(height: 18),
+
+      MacroSectionTitle(
+        title: 'Eventos',
+        icon: Icons.event_outlined,
+        subtitle: 'Competencias, concentraciones, evaluaciones…',
+        trailing: _isEditing
+            ? TextButton.icon(
+                onPressed: () => _eventDialog(),
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Agregar'),
+              )
+            : null,
+      ),
+      if (events.isEmpty)
+        _empty('Sin eventos registrados')
+      else
+        ...events.map(_eventCard),
+      const SizedBox(height: 18),
+
+      MacroSectionTitle(
+        title: 'Mesociclos',
+        icon: Icons.view_week_outlined,
+        subtitle: 'Bloques de hasta 4 semanas y su distribución',
+        trailing: _isEditing
+            ? null
+            : TextButton.icon(
+                onPressed: _openMesoDistributions,
+                icon: const Icon(Icons.tune_rounded, size: 18),
+                label: const Text('Porcentajes'),
+              ),
+      ),
+      ...m.mesocycles.asMap().entries.map((e) => _mesoCard(e.value, e.key)),
+      const SizedBox(height: 18),
+
+      MacroSectionTitle(
+        title: 'Semanas (microciclos)',
+        icon: Icons.grid_view_rounded,
+        subtitle: _isEditing ? 'Toca el tipo de una semana para cambiarlo' : 'Tipo de cada semana y sus sesiones',
+      ),
+      _microLegend(),
+      const SizedBox(height: 10),
+      _microTable(),
+      const SizedBox(height: 18),
+
+      const MacroSectionTitle(
+        title: 'Distribución del entrenamiento',
+        icon: Icons.stacked_bar_chart_rounded,
+        subtitle: 'Porcentaje de cada componente por semana',
+      ),
+      _distribution(),
+      if ((m.notes ?? '').trim().isNotEmpty) ...[
+        const SizedBox(height: 18),
+        const MacroSectionTitle(title: 'Notas', icon: Icons.notes_outlined),
+        MacroCard(child: Text(m.notes!.trim(), style: AppTextStyles.bodyMedium)),
+      ],
+      const SizedBox(height: 24),
+      if (!_isEditing)
+        Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-              child: Icon(Icons.layers_outlined, color: color, size: 20),
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () => exportMacrocycleToExcel(context, _macrocycle),
+                icon: const Icon(Icons.table_view_outlined),
+                label: const Text('Exportar a Excel'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  minimumSize: const Size(0, 52),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(period.name, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: color)),
-                  const SizedBox(height: 2),
-                  Text('${_formatDate(period.startDate)} — ${_formatDate(period.endDate)}',
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-                ],
+              child: OutlinedButton.icon(
+                onPressed: () => exportMacrocycleToExcel(context, _macrocycle, share: true),
+                icon: const Icon(Icons.share_outlined),
+                label: const Text('Compartir'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary),
+                  minimumSize: const Size(0, 52),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
-              child: Text('${period.weeks} sem.', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color)),
-            ),
-            if (_isEditing) ...[
-              const SizedBox(width: 4),
-              Icon(Icons.edit_outlined, size: 16, color: color.withValues(alpha: 0.6)),
-            ],
           ],
         ),
+    ];
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // ENCABEZADO
+  // ══════════════════════════════════════════════════════════════════
+
+  Widget _header() {
+    final m = _macrocycle;
+    final status = MacroStyle.status(m);
+    final week = MacroStyle.currentWeek(m);
+    final weeks = m.microcycles.isEmpty ? m.totalWeeks : m.microcycles.length;
+    return MacroHeader(
+      title: m.name,
+      subtitle: '${m.athleteName.isEmpty ? 'Sin atleta' : m.athleteName} · ${MacroStyle.range(m.startDate, m.endDate)}',
+      icon: Icons.calendar_month_rounded,
+      chips: [
+        MacroHeaderChip(icon: status.icon, label: status.label, highlight: status == MacroStatus.active),
+        if (week != null) MacroHeaderChip(icon: Icons.today_outlined, label: 'Semana $week de $weeks'),
+        MacroHeaderChip(icon: Icons.date_range_outlined, label: '$weeks semanas · ${m.totalDays} días'),
+        MacroHeaderChip(icon: Icons.event_outlined, label: '${m.events.length} eventos'),
+      ],
+      bottom: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MacroPeriodBar(macrocycle: m, height: 24, showLabels: true),
+                const SizedBox(height: 8),
+                MacroPeriodLegend(periods: m.periods),
+              ],
+            ),
+          ),
+          if (_isEditing) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _generalDialog,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: const Text('Editar nombre, fechas y notas'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.white,
+                side: BorderSide(color: AppColors.white.withValues(alpha: 0.6)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 
-  void _showEditPeriodDialog(MacrocyclePeriod period, int index) {
-    PeriodType selectedType = period.type;
-    showDialog(
+  Widget _notice(IconData icon, Color color, String text) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(text,
+                style: TextStyle(fontSize: 12.5, color: color, fontWeight: FontWeight.w600, height: 1.35)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _empty(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.neutral9,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Text(message,
+          textAlign: TextAlign.center,
+          style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary)),
+    );
+  }
+
+  Widget _editHint() => const Padding(
+        padding: EdgeInsets.only(left: 6),
+        child: Icon(Icons.edit_outlined, size: 16, color: AppColors.neutral5),
+      );
+
+  // ══════════════════════════════════════════════════════════════════
+  // ETAPAS
+  // ══════════════════════════════════════════════════════════════════
+
+  Widget _periodCard(MacrocyclePeriod period, int index) {
+    final color = MacroStyle.period(period.type);
+    return MacroCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      onTap: _isEditing ? () => _periodDialog(period, index) : null,
+      child: Row(
+        children: [
+          Container(
+            width: 6,
+            height: 44,
+            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(period.name,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5)),
+                const SizedBox(height: 2),
+                Text(MacroStyle.range(period.startDate, period.endDate),
+                    style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+              ],
+            ),
+          ),
+          MacroTag(label: '${period.weeks} sem.', color: color),
+          if (_isEditing) _editHint(),
+        ],
+      ),
+    );
+  }
+
+  void _periodDialog(MacrocyclePeriod period, int index) {
+    var selected = period.type;
+    final nameCtrl = TextEditingController(text: period.name);
+    showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text('Editar Etapa'),
+        builder: (ctx, setD) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: const Text('Editar etapa'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Fechas: ${_formatDate(period.startDate)} — ${_formatDate(period.endDate)}',
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-                const SizedBox(height: 4),
-                Text('${period.weeks} semanas', style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+                Text('${MacroStyle.range(period.startDate, period.endDate)} · ${period.weeks} semanas',
+                    style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                 const SizedBox(height: 16),
-                const Text('Tipo de período:', style: TextStyle(fontWeight: FontWeight.w600)),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Nombre de la etapa'),
+                ),
+                const SizedBox(height: 16),
+                const Text('Tipo', style: TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
-                RadioGroup<PeriodType>(
-                  groupValue: selectedType,
-                  onChanged: (value) {
-                    if (value != null) setDialogState(() => selectedType = value);
-                  },
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: PeriodType.values.map((type) {
-                      final typeColor = _colorForPeriod(type);
-                      return RadioListTile<PeriodType>(
-                        contentPadding: EdgeInsets.zero,
-                        title: Row(children: [
-                          Container(width: 14, height: 14, decoration: BoxDecoration(color: typeColor, borderRadius: BorderRadius.circular(3))),
-                          const SizedBox(width: 8),
-                          Text(type.label, style: const TextStyle(fontSize: 14)),
-                        ]),
-                        value: type,
-                        activeColor: typeColor,
-                      );
-                    }).toList(),
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: PeriodType.values.map((t) {
+                    final c = MacroStyle.period(t);
+                    final sel = t == selected;
+                    return ChoiceChip(
+                      label: Text(t.label),
+                      selected: sel,
+                      showCheckmark: false,
+                      selectedColor: c,
+                      backgroundColor: c.withValues(alpha: 0.08),
+                      labelStyle: TextStyle(
+                          color: sel ? AppColors.white : c, fontWeight: FontWeight.w600, fontSize: 12.5),
+                      side: BorderSide(color: c.withValues(alpha: 0.5)),
+                      onSelected: (_) => setD(() {
+                        if (nameCtrl.text.trim() == selected.label) nameCtrl.text = t.label;
+                        selected = t;
+                      }),
+                    );
+                  }).toList(),
                 ),
               ],
             ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-            ElevatedButton(
+            FilledButton(
               onPressed: () {
-                final updatedPeriod = period.copyWith(type: selectedType, name: selectedType.label);
-                final updatedPeriods = List<MacrocyclePeriod>.from(_macrocycle.periods);
-                updatedPeriods[index] = updatedPeriod;
-                _updateMacrocycle(_macrocycle.copyWith(periods: updatedPeriods));
+                final name = nameCtrl.text.trim().isEmpty ? selected.label : nameCtrl.text.trim();
+                final periods = List<MacrocyclePeriod>.from(_macrocycle.periods);
+                periods[index] = period.copyWith(type: selected, name: name);
+                // Las semanas muestran el nombre de su etapa.
+                final micros = _macrocycle.microcycles
+                    .map((mi) => mi.periodName == period.name ? mi.copyWith(periodName: name) : mi)
+                    .toList();
+                _update(_macrocycle.copyWith(periods: periods, microcycles: micros));
                 Navigator.of(ctx).pop();
               },
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-              child: const Text('Guardar'),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              child: const Text('Aplicar'),
             ),
           ],
         ),
@@ -583,160 +708,202 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     );
   }
 
-  // ══════════════════════════════════════════════════════════════════════
-  // EVENTOS (COMPETENCIAS) — CON EDICIÓN
-  // ══════════════════════════════════════════════════════════════════════
+  // ══════════════════════════════════════════════════════════════════
+  // EVENTOS
+  // ══════════════════════════════════════════════════════════════════
 
-  Widget _buildAddEventButton() {
-    return OutlinedButton.icon(
-      onPressed: () => _showAddEditEventDialog(),
-      icon: const Icon(Icons.add, size: 18),
-      label: const Text('Agregar evento'),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.primary,
-        side: const BorderSide(color: AppColors.primary),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        minimumSize: const Size(double.infinity, 40),
-      ),
-    );
-  }
-
-  Widget _buildEventCard(MacrocycleEvent event, int index) {
-    final color = _colorForEventType(event.type);
-    return GestureDetector(
-      onTap: _isEditing ? () => _showAddEditEventDialog(event: event, index: index) : null,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.neutral8),
-        ),
-        child: Row(
-          children: [
-            Container(width: 4, height: 44, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
-                      child: Text(event.type.label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color)),
+  Widget _eventCard(MacrocycleEvent event) {
+    final color = MacroStyle.event(event.type);
+    return MacroCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      onTap: _isEditing ? () => _eventDialog(event: event) : null,
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(MacroStyle.eventIcon(event.type), color: color, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  MacroTag(label: event.type.label, color: color),
+                  if ((event.location ?? '').isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    const Icon(Icons.location_on_outlined, size: 13, color: AppColors.neutral5),
+                    Flexible(
+                      child: Text(' ${event.location}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
                     ),
-                    if (event.location != null) ...[
-                      const SizedBox(width: 8),
-                      const Icon(Icons.location_on_outlined, size: 12, color: AppColors.neutral5),
-                      Text(' ${event.location}', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                    ],
-                  ]),
-                  const SizedBox(height: 4),
-                  Text(event.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  Text('${_formatDate(event.startDate)} – ${_formatDate(event.endDate)} (${event.durationDays} días)',
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-                ],
-              ),
+                  ],
+                ]),
+                const SizedBox(height: 4),
+                Text(event.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                Text(
+                  '${MacroStyle.range(event.startDate, event.endDate)} · ${event.durationDays} ${event.durationDays == 1 ? 'día' : 'días'}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
+              ],
             ),
-            if (_isEditing)
-              IconButton(
-                onPressed: () => _deleteEvent(index),
-                icon: const Icon(Icons.delete_outline, color: AppColors.error, size: 20),
-                tooltip: 'Eliminar evento',
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-              ),
-          ],
-        ),
+          ),
+          if (_isEditing)
+            IconButton(
+              onPressed: () => _deleteEvent(event),
+              icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
+              tooltip: 'Eliminar evento',
+            ),
+        ],
       ),
     );
   }
 
-  void _deleteEvent(int index) {
-    final events = List<MacrocycleEvent>.from(_macrocycle.events);
-    events.removeAt(index);
-    _updateMacrocycle(_macrocycle.copyWith(events: events));
+  void _deleteEvent(MacrocycleEvent event) {
+    _update(_macrocycle.copyWith(
+      events: _macrocycle.events.where((e) => e.id != event.id).toList(),
+    ));
   }
 
-  void _showAddEditEventDialog({MacrocycleEvent? event, int? index}) {
+  void _eventDialog({MacrocycleEvent? event}) {
     final nameCtrl = TextEditingController(text: event?.name ?? '');
     final locationCtrl = TextEditingController(text: event?.location ?? '');
     final notesCtrl = TextEditingController(text: event?.notes ?? '');
-    DateTime? eventStart = event?.startDate;
-    DateTime? eventEnd = event?.endDate;
-    EventType selectedType = event?.type ?? EventType.competencia;
+    DateTime? start = event?.startDate;
+    DateTime? end = event?.endDate;
+    var type = event?.type ?? EventType.competencia;
+    String? error;
     final isNew = event == null;
+    final first = _macrocycle.startDate;
+    final last = _macrocycle.endDate;
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text(isNew ? 'Agregar Evento' : 'Editar Evento'),
+        builder: (ctx, setD) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: Text(isNew ? 'Agregar evento' : 'Editar evento'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DropdownButtonFormField<EventType>(
-                  initialValue: selectedType,
-                  decoration: const InputDecoration(labelText: 'Tipo de evento', prefixIcon: Icon(Icons.category_outlined)),
-                  items: EventType.values.map((t) => DropdownMenuItem(value: t, child: Text(t.label))).toList(),
-                  onChanged: (value) { if (value != null) setDialogState(() => selectedType = value); },
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: EventType.values.map((t) {
+                    final c = MacroStyle.event(t);
+                    final sel = t == type;
+                    return ChoiceChip(
+                      avatar: Icon(MacroStyle.eventIcon(t), size: 16, color: sel ? AppColors.white : c),
+                      label: Text(t.label),
+                      selected: sel,
+                      showCheckmark: false,
+                      selectedColor: c,
+                      backgroundColor: c.withValues(alpha: 0.08),
+                      labelStyle: TextStyle(
+                          color: sel ? AppColors.white : c, fontWeight: FontWeight.w600, fontSize: 12),
+                      side: BorderSide(color: c.withValues(alpha: 0.4)),
+                      onSelected: (_) => setD(() => type = t),
+                    );
+                  }).toList(),
                 ),
-                const SizedBox(height: 12),
-                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nombre del evento', hintText: 'Ej: Panamericano 2026', prefixIcon: Icon(Icons.edit))),
-                const SizedBox(height: 12),
-                TextField(controller: locationCtrl, decoration: const InputDecoration(labelText: 'Ubicación (opcional)', hintText: 'Ej: Lima, Perú', prefixIcon: Icon(Icons.location_on_outlined))),
-                const SizedBox(height: 12),
-                TextField(controller: notesCtrl, decoration: const InputDecoration(labelText: 'Notas (opcional)', prefixIcon: Icon(Icons.notes_outlined)), maxLines: 2),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: nameCtrl,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                      labelText: 'Nombre del evento', hintText: 'Ej.: Campeonato Nacional'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: locationCtrl,
+                  decoration: const InputDecoration(labelText: 'Lugar (opcional)', hintText: 'Ej.: Bogotá'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: notesCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(labelText: 'Notas (opcional)'),
+                ),
+                const SizedBox(height: 14),
                 Row(children: [
-                  Expanded(child: _dialogDateButton(ctx: ctx, label: 'Inicio', date: eventStart, onTap: () async {
-                    final picked = await showDatePicker(context: ctx, initialDate: eventStart ?? _macrocycle.startDate,
-                        firstDate: _macrocycle.startDate.subtract(const Duration(days: 365)),
-                        lastDate: _macrocycle.endDate.add(const Duration(days: 365)));
-                    if (picked != null) setDialogState(() => eventStart = picked);
-                  })),
+                  Expanded(
+                    child: _dateButton('Inicio', start, () async {
+                      final picked = await showDatePicker(
+                        context: ctx,
+                        initialDate: _clamp(start ?? first, first, last),
+                        firstDate: first,
+                        lastDate: last,
+                      );
+                      if (picked != null) {
+                        setD(() {
+                          start = picked;
+                          if (end != null && end!.isBefore(picked)) end = picked;
+                        });
+                      }
+                    }),
+                  ),
                   const SizedBox(width: 8),
-                  Expanded(child: _dialogDateButton(ctx: ctx, label: 'Fin', date: eventEnd, onTap: () async {
-                    final picked = await showDatePicker(context: ctx, initialDate: eventEnd ?? eventStart ?? _macrocycle.startDate,
-                        firstDate: eventStart ?? _macrocycle.startDate.subtract(const Duration(days: 365)),
-                        lastDate: _macrocycle.endDate.add(const Duration(days: 365)));
-                    if (picked != null) setDialogState(() => eventEnd = picked);
-                  })),
+                  Expanded(
+                    child: _dateButton('Fin', end, () async {
+                      final from = start ?? first;
+                      final picked = await showDatePicker(
+                        context: ctx,
+                        initialDate: _clamp(end ?? from, from, last),
+                        firstDate: from,
+                        lastDate: last,
+                      );
+                      if (picked != null) setD(() => end = picked);
+                    }),
+                  ),
                 ]),
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  Text(error!, style: const TextStyle(color: AppColors.error, fontSize: 12.5)),
+                ],
               ],
             ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-            ElevatedButton(
+            FilledButton(
               onPressed: () {
-                if (nameCtrl.text.trim().isEmpty || eventStart == null || eventEnd == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: const Text('Completa nombre y fechas del evento'),
-                    backgroundColor: AppColors.warning, behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ));
+                if (nameCtrl.text.trim().isEmpty || start == null || end == null) {
+                  setD(() => error = 'Completa el nombre y las fechas del evento.');
                   return;
                 }
-                final updatedEvent = MacrocycleEvent(
-                  id: event?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-                  name: nameCtrl.text.trim(), type: selectedType,
-                  startDate: eventStart!, endDate: eventEnd!,
-                  location: locationCtrl.text.trim().isNotEmpty ? locationCtrl.text.trim() : null,
-                  notes: notesCtrl.text.trim().isNotEmpty ? notesCtrl.text.trim() : null,
+                final updated = MacrocycleEvent(
+                  id: event?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+                  macrocycleEventId: event?.macrocycleEventId,
+                  macrocycleId: event?.macrocycleId,
+                  name: nameCtrl.text.trim(),
+                  type: type,
+                  startDate: start!,
+                  endDate: end!,
+                  location: locationCtrl.text.trim().isEmpty ? null : locationCtrl.text.trim(),
+                  notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
                 );
                 final events = List<MacrocycleEvent>.from(_macrocycle.events);
-                if (isNew) { events.add(updatedEvent); } else { events[index!] = updatedEvent; }
-                _updateMacrocycle(_macrocycle.copyWith(events: events));
+                final i = events.indexWhere((e) => e.id == event?.id);
+                if (i >= 0) {
+                  events[i] = updated;
+                } else {
+                  events.add(updated);
+                }
+                _update(_macrocycle.copyWith(events: events));
                 Navigator.of(ctx).pop();
               },
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-              child: Text(isNew ? 'Agregar' : 'Guardar'),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              child: Text(isNew ? 'Agregar' : 'Aplicar'),
             ),
           ],
         ),
@@ -744,128 +911,319 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     );
   }
 
-  Widget _dialogDateButton({required BuildContext ctx, required String label, required DateTime? date, required VoidCallback onTap}) {
+  static DateTime _clamp(DateTime d, DateTime min, DateTime max) =>
+      d.isBefore(min) ? min : (d.isAfter(max) ? max : d);
+
+  Widget _dateButton(String label, DateTime? date, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.neutral7)),
+        decoration: BoxDecoration(
+          color: AppColors.neutral9,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: date != null ? AppColors.primary : AppColors.neutral7),
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+          Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
           const SizedBox(height: 2),
-          Text(date != null ? _formatDate(date) : 'Seleccionar',
-              style: TextStyle(fontSize: 13, fontWeight: date != null ? FontWeight.w600 : FontWeight.w400, color: date != null ? AppColors.textPrimary : AppColors.neutral5)),
+          Text(
+            date != null ? MacroStyle.dateYear(date) : 'Seleccionar',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: date != null ? FontWeight.w600 : FontWeight.w400,
+              color: date != null ? AppColors.textPrimary : AppColors.neutral5,
+            ),
+          ),
         ]),
       ),
     );
   }
 
-  // ══════════════════════════════════════════════════════════════════════
-  // MESOCICLOS — CON EDICIÓN
-  // ══════════════════════════════════════════════════════════════════════
+  // ══════════════════════════════════════════════════════════════════
+  // DATOS GENERALES
+  // ══════════════════════════════════════════════════════════════════
 
-  Widget _buildMesocycleCard(Mesocycle meso, int index) {
-    return GestureDetector(
-      onTap: _isEditing ? () => _showEditMesocycleDialog(meso, index) : null,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.neutral8)),
-        child: Row(
-          children: [
-            Container(
-              width: 36, height: 36,
-              decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(8)),
-              child: Center(child: Text('M${meso.number}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primary))),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(meso.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  const SizedBox(height: 2),
-                  Text('${_formatDate(meso.startDate)} – ${_formatDate(meso.endDate)} · ${meso.weeks} semanas',
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-                  const SizedBox(height: 2),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(color: _colorForMesocycleType(meso.type).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
-                    child: Text(meso.type.label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: _colorForMesocycleType(meso.type))),
+  void _generalDialog() {
+    final nameCtrl = TextEditingController(text: _macrocycle.name);
+    final notesCtrl = TextEditingController(text: _macrocycle.notes ?? '');
+    var start = _macrocycle.startDate;
+    var end = _macrocycle.endDate;
+    String? error;
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: const Text('Datos del macrociclo'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nombre')),
+                const SizedBox(height: 14),
+                Row(children: [
+                  Expanded(
+                    child: _dateButton('Inicio', start, () async {
+                      final picked = await showDatePicker(
+                        context: ctx,
+                        initialDate: start,
+                        firstDate: DateTime(start.year - 2),
+                        lastDate: DateTime(end.year + 2, 12, 31),
+                      );
+                      if (picked != null) setD(() => start = picked);
+                    }),
                   ),
-                  if (meso.objective != null) ...[
-                    const SizedBox(height: 2),
-                    Text(meso.objective!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.accent6, fontStyle: FontStyle.italic)),
-                  ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _dateButton('Fin', end, () async {
+                      final picked = await showDatePicker(
+                        context: ctx,
+                        initialDate: end,
+                        firstDate: start,
+                        lastDate: DateTime(end.year + 3, 12, 31),
+                      );
+                      if (picked != null) setD(() => end = picked);
+                    }),
+                  ),
+                ]),
+                const SizedBox(height: 8),
+                const Text(
+                  'La fecha de inicio se ajusta al lunes de esa semana. Si acortas el macrociclo, no puede quedar por fuera una semana con sesiones.',
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: notesCtrl,
+                  maxLines: 3,
+                  decoration: const InputDecoration(labelText: 'Notas (opcional)'),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  Text(error!, style: const TextStyle(color: AppColors.error, fontSize: 12.5)),
                 ],
-              ),
+              ],
             ),
-            if (_isEditing) const Icon(Icons.edit_outlined, size: 16, color: AppColors.neutral5),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
+            FilledButton(
+              onPressed: () {
+                if (nameCtrl.text.trim().isEmpty) {
+                  setD(() => error = 'El nombre es requerido.');
+                  return;
+                }
+                if (!end.isAfter(start)) {
+                  setD(() => error = 'La fecha de fin debe ser posterior a la de inicio.');
+                  return;
+                }
+                _update(_macrocycle.copyWith(
+                  name: nameCtrl.text.trim(),
+                  startDate: start,
+                  endDate: end,
+                  notes: notesCtrl.text.trim(),
+                ));
+                Navigator.of(ctx).pop();
+              },
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              child: const Text('Aplicar'),
+            ),
           ],
         ),
       ),
     );
   }
 
-  void _showEditMesocycleDialog(Mesocycle meso, int index) {
-    MesocycleType selectedType = meso.type;
-    final objectiveCtrl = TextEditingController(text: meso.objective ?? '');
-    final nameCtrl = TextEditingController(text: meso.name);
+  // ══════════════════════════════════════════════════════════════════
+  // MESOCICLOS
+  // ══════════════════════════════════════════════════════════════════
 
-    showDialog(
+  Widget _mesoCard(Mesocycle meso, int index) {
+    final color = MacroStyle.meso(meso.type);
+    return MacroCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      onTap: _isEditing ? () => _mesoDialog(meso, index) : null,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            alignment: Alignment.center,
+            child: Text('M${meso.number}',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: color)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(meso.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                const SizedBox(height: 2),
+                Text('${MacroStyle.range(meso.startDate, meso.endDate)} · ${meso.weeks} semanas',
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, runSpacing: 4, children: [
+                  MacroTag(label: meso.type.label, color: color),
+                  if (_mesoDistributions.containsKey(meso.type))
+                    const MacroTag(
+                        label: 'Tu distribución', color: AppColors.success, icon: Icons.tune_rounded),
+                ]),
+                const SizedBox(height: 8),
+                _mesoDistributionBar(meso),
+                if ((meso.objective ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.flag_outlined, size: 14, color: AppColors.neutral5),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(meso.objective!,
+                            style: const TextStyle(fontSize: 12.5, color: AppColors.neutral3, height: 1.35)),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (_isEditing) _editHint(),
+        ],
+      ),
+    );
+  }
+
+  /// Promedio de los porcentajes de las semanas del mesociclo.
+  static List<double> mesoAverage(Macrocycle m, Mesocycle meso) {
+    final weeks = m.microcycles.where((mi) =>
+        mi.mesocycleName == meso.name ||
+        (!mi.startDate.isBefore(meso.startDate) && !mi.startDate.isAfter(meso.endDate)));
+    final list = weeks.toList();
+    final avg = List<double>.filled(6, 0);
+    if (list.isEmpty) return avg;
+    for (final mi in list) {
+      final v = MacroStyle.distributionValues(mi.trainingDistribution);
+      for (var i = 0; i < 6; i++) {
+        avg[i] += v[i] / list.length;
+      }
+    }
+    return avg;
+  }
+
+  Widget _mesoDistributionBar(Mesocycle meso) {
+    final avg = mesoAverage(_macrocycle, meso);
+    if (avg.every((v) => v == 0)) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox(
+            height: 10,
+            child: Row(children: [
+              for (var i = 0; i < 6; i++)
+                if (avg[i] > 0)
+                  Expanded(
+                    flex: (avg[i] * 100).round().clamp(1, 100),
+                    child: Container(
+                      margin: EdgeInsets.only(left: i == 0 ? 0 : 1),
+                      color: MacroStyle.distribution[i].$2,
+                    ),
+                  ),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          [
+            for (var i = 0; i < 6; i++)
+              if (avg[i] > 0) '${_short[i]} ${(avg[i] * 100).round()}%',
+          ].join(' · '),
+          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+        ),
+      ],
+    );
+  }
+
+  static const _short = ['FG', 'FE', 'Téc', 'Tác', 'Teo', 'Psi'];
+
+  void _mesoDialog(Mesocycle meso, int index) {
+    var selected = meso.type;
+    final nameCtrl = TextEditingController(text: meso.name);
+    final objectiveCtrl = TextEditingController(text: meso.objective ?? '');
+    showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        builder: (ctx, setD) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           title: Text('Editar ${meso.name}'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${_formatDate(meso.startDate)} — ${_formatDate(meso.endDate)} · ${meso.weeks} semanas',
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-                const SizedBox(height: 16),
-                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nombre del mesociclo', prefixIcon: Icon(Icons.edit))),
-                const SizedBox(height: 12),
-                const Text('Tipo de mesociclo:', style: TextStyle(fontWeight: FontWeight.w600)),
+                Text('${MacroStyle.range(meso.startDate, meso.endDate)} · ${meso.weeks} semanas',
+                    style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                const SizedBox(height: 14),
+                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nombre')),
+                const SizedBox(height: 14),
+                const Text('Tipo', style: TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
-                RadioGroup<MesocycleType>(
-                  groupValue: selectedType,
-                  onChanged: (value) { if (value != null) setDialogState(() => selectedType = value); },
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: MesocycleType.values.map((type) {
-                      return RadioListTile<MesocycleType>(
-                        contentPadding: EdgeInsets.zero, dense: true,
-                        title: Text(type.label, style: const TextStyle(fontSize: 13)),
-                        value: type, activeColor: AppColors.primary,
-                      );
-                    }).toList(),
-                  ),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: MesocycleType.values.map((t) {
+                    final c = MacroStyle.meso(t);
+                    final sel = t == selected;
+                    return ChoiceChip(
+                      label: Text(t.label),
+                      selected: sel,
+                      showCheckmark: false,
+                      selectedColor: c,
+                      backgroundColor: c.withValues(alpha: 0.08),
+                      labelStyle: TextStyle(
+                          color: sel ? AppColors.white : c, fontWeight: FontWeight.w600, fontSize: 12),
+                      side: BorderSide(color: c.withValues(alpha: 0.4)),
+                      onSelected: (_) => setD(() => selected = t),
+                    );
+                  }).toList(),
                 ),
-                const SizedBox(height: 12),
-                TextField(controller: objectiveCtrl, decoration: const InputDecoration(labelText: 'Objetivo', hintText: 'Objetivo del mesociclo', prefixIcon: Icon(Icons.flag_outlined)), maxLines: 2),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: objectiveCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(labelText: 'Objetivo'),
+                ),
               ],
             ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-            ElevatedButton(
+            FilledButton(
               onPressed: () {
-                final updatedMeso = meso.copyWith(
-                  name: nameCtrl.text.trim().isNotEmpty ? nameCtrl.text.trim() : meso.name,
-                  type: selectedType,
-                  objective: objectiveCtrl.text.trim().isNotEmpty ? objectiveCtrl.text.trim() : null,
-                );
+                final name = nameCtrl.text.trim().isEmpty ? meso.name : nameCtrl.text.trim();
                 final mesocycles = List<Mesocycle>.from(_macrocycle.mesocycles);
-                mesocycles[index] = updatedMeso;
-                _updateMacrocycle(_macrocycle.copyWith(mesocycles: mesocycles));
+                mesocycles[index] = meso.copyWith(
+                  name: name,
+                  type: selected,
+                  objective: objectiveCtrl.text.trim(),
+                );
+                final micros = _macrocycle.microcycles
+                    .map((mi) => mi.mesocycleName == meso.name ? mi.copyWith(mesocycleName: name) : mi)
+                    .toList();
+                _update(_macrocycle.copyWith(mesocycles: mesocycles, microcycles: micros));
                 Navigator.of(ctx).pop();
               },
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-              child: const Text('Guardar'),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              child: const Text('Aplicar'),
             ),
           ],
         ),
@@ -873,262 +1231,288 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     );
   }
 
-  // ══════════════════════════════════════════════════════════════════════
-  // MICROCICLOS — LEYENDA Y TABLA CON EDICIÓN
-  // ══════════════════════════════════════════════════════════════════════
+  // ══════════════════════════════════════════════════════════════════
+  // SEMANAS (MICROCICLOS)
+  // ══════════════════════════════════════════════════════════════════
 
-  Widget _buildMicrocycleLegend() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Leyenda de Microciclos (toca una semana en la tabla para cambiar su tipo)',
-              style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8, runSpacing: 6,
-            children: MicrocycleType.values.map((type) {
-              final color = _colorForMicrocycleType(type);
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8), border: Border.all(color: color.withValues(alpha: 0.4))),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
-                  const SizedBox(width: 6),
-                  Text(type.label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
-                ]),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
+  Widget _microLegend() {
+    final used = <MicrocycleType>{for (final mi in _macrocycle.microcycles) mi.type};
+    final types = _isEditing ? MicrocycleType.values : MicrocycleType.values.where(used.contains);
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final t in types) MacroTag(label: t.label, color: MacroStyle.micro(t)),
+      ],
     );
   }
 
-  Widget _buildMicrocycleTable() {
-    if (_macrocycle.microcycles.isEmpty) return _emptySection('Sin microciclos calculados');
+  Widget _microTable() {
+    final micros = _macrocycle.microcycles;
+    if (micros.isEmpty) return _empty('Sin semanas calculadas');
+    final today = DateTime.now();
+    bool isCurrent(Microcycle mi) {
+      final d = DateTime(today.year, today.month, today.day);
+      return !d.isBefore(DateTime(mi.startDate.year, mi.startDate.month, mi.startDate.day)) &&
+          !d.isAfter(DateTime(mi.endDate.year, mi.endDate.month, mi.endDate.day));
+    }
 
+    const head = TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.headerGradientTop);
     return Container(
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.neutral8)),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.neutral8),
+        boxShadow: MacroStyle.cardShadow,
+      ),
+      clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
           headingRowColor: WidgetStateProperty.all(AppColors.primary10),
-          columnSpacing: 20, dataRowMinHeight: 40, dataRowMaxHeight: 56,
+          columnSpacing: 18,
+          horizontalMargin: 14,
+          dataRowMinHeight: 44,
+          dataRowMaxHeight: 56,
           columns: const [
-            DataColumn(label: Text('#', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Semana', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Período', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Mesociclo', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Tipo', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Fechas', style: TextStyle(fontWeight: FontWeight.bold))),
-            DataColumn(label: Text('Sesiones', style: TextStyle(fontWeight: FontWeight.bold))),
+            DataColumn(label: Text('#', style: head)),
+            DataColumn(label: Text('Fechas', style: head)),
+            DataColumn(label: Text('Tipo', style: head)),
+            DataColumn(label: Text('Etapa', style: head)),
+            DataColumn(label: Text('Mesociclo', style: head)),
+            DataColumn(label: Text('Pico', style: head)),
+            DataColumn(label: Text('Sesiones', style: head)),
           ],
-          rows: _macrocycle.microcycles.asMap().entries.map((entry) {
-            final micro = entry.value;
-            final idx = entry.key;
-            return DataRow(cells: [
-              DataCell(Text('${micro.number}')),
-              DataCell(Text('Sem ${micro.weekNumber}')),
-              DataCell(Text(micro.periodName ?? '-', style: const TextStyle(fontSize: 12))),
-              DataCell(Text(micro.mesocycleName ?? '-', style: const TextStyle(fontSize: 12))),
-              DataCell(
-                GestureDetector(
-                  onTap: _isEditing ? () => _showEditMicrocycleDialog(micro, idx) : null,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: _colorForMicrocycleType(micro.type).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(6),
-                      border: _isEditing ? Border.all(color: _colorForMicrocycleType(micro.type).withValues(alpha: 0.5), width: 1.5) : null,
+          rows: micros.asMap().entries.map((entry) {
+            final mi = entry.value;
+            final color = MacroStyle.micro(mi.type);
+            final current = isCurrent(mi);
+            return DataRow(
+              color: current ? WidgetStateProperty.all(AppColors.secondary20) : null,
+              cells: [
+                DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text('${mi.number}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                  if (current) ...[
+                    const SizedBox(width: 6),
+                    const MacroTag(label: 'HOY', color: AppColors.headerGradientTop),
+                  ],
+                ])),
+                DataCell(Text(MacroStyle.range(mi.startDate, mi.endDate),
+                    style: const TextStyle(fontSize: 12))),
+                DataCell(
+                  InkWell(
+                    onTap: _isEditing ? () => _microDialog(mi, entry.key) : null,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(20),
+                        border: _isEditing ? Border.all(color: color.withValues(alpha: 0.6)) : null,
+                      ),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(mi.type.label,
+                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: color)),
+                        if (_isEditing) ...[
+                          const SizedBox(width: 4),
+                          Icon(Icons.edit, size: 11, color: color),
+                        ],
+                      ]),
                     ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text(micro.type.label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: _colorForMicrocycleType(micro.type))),
-                      if (_isEditing) ...[const SizedBox(width: 4), Icon(Icons.edit, size: 10, color: _colorForMicrocycleType(micro.type))],
-                    ]),
                   ),
                 ),
-              ),
-              DataCell(Text('${_formatDate(micro.startDate)} – ${_formatDate(micro.endDate)}', style: const TextStyle(fontSize: 12))),
-              DataCell(
-                micro.microcycleId != null
-                    ? IconButton(
-                        icon: const Icon(Icons.fitness_center, size: 18, color: AppColors.primary),
-                        tooltip: 'Ver sesiones',
-                        onPressed: () => Navigator.of(context).pushNamed(
-                          AppRoutes.trainingSessions,
-                          arguments: micro,
+                DataCell(Text(mi.periodName ?? '—', style: const TextStyle(fontSize: 12))),
+                DataCell(Text(mi.mesocycleName ?? '—', style: const TextStyle(fontSize: 12))),
+                DataCell(mi.hasPeakPerformance
+                    ? const Icon(Icons.trending_up_rounded, size: 18, color: AppColors.error)
+                    : const Text('—', style: TextStyle(color: AppColors.neutral6))),
+                DataCell(
+                  mi.microcycleId != null
+                      ? TextButton.icon(
+                          icon: const Icon(Icons.fitness_center_rounded, size: 16),
+                          label: const Text('Ver'),
+                          onPressed: _isEditing
+                              ? null
+                              : () => Navigator.of(context)
+                                  .pushNamed(AppRoutes.trainingSessions, arguments: mi),
+                        )
+                      : const Tooltip(
+                          message: 'Disponible al guardar el macrociclo',
+                          child: Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.neutral6),
                         ),
-                      )
-                    : const Icon(Icons.block, size: 16, color: AppColors.neutral6),
-              ),
-            ]);
+                ),
+              ],
+            );
           }).toList(),
         ),
       ),
     );
   }
 
-  void _showEditMicrocycleDialog(Microcycle micro, int index) {
-    MicrocycleType selectedType = micro.type;
-    late TrainingDistribution distribution = micro.trainingDistribution;
-    bool useCustomDistribution = false;
+  void _microDialog(Microcycle micro, int index) {
+    var selected = micro.type;
+    var peak = micro.hasPeakPerformance;
+    var custom = false;
+    final ctrls = MacroStyle.distributionValues(micro.trainingDistribution)
+        .map((v) => TextEditingController(text: (v * 100).round().toString()))
+        .toList();
 
-    final fisGenCtrl = TextEditingController(text: (distribution.fisicaGeneral * 100).round().toString());
-    final fisEspCtrl = TextEditingController(text: (distribution.fisicaEspecial * 100).round().toString());
-    final tecCtrl = TextEditingController(text: (distribution.tecnica * 100).round().toString());
-    final tacCtrl = TextEditingController(text: (distribution.tactica * 100).round().toString());
-    final teoCtrl = TextEditingController(text: (distribution.teorica * 100).round().toString());
-    final psiCtrl = TextEditingController(text: (distribution.psicologica * 100).round().toString());
-
-    void updateControllersFromType(MicrocycleType type) {
-      final d = TrainingDistribution.forMicrocycleType(type);
-      fisGenCtrl.text = (d.fisicaGeneral * 100).round().toString();
-      fisEspCtrl.text = (d.fisicaEspecial * 100).round().toString();
-      tecCtrl.text = (d.tecnica * 100).round().toString();
-      tacCtrl.text = (d.tactica * 100).round().toString();
-      teoCtrl.text = (d.teorica * 100).round().toString();
-      psiCtrl.text = (d.psicologica * 100).round().toString();
+    void fillFrom(MicrocycleType t) {
+      final values = MacroStyle.distributionValues(TrainingDistribution.forMicrocycleType(t));
+      for (var i = 0; i < ctrls.length; i++) {
+        ctrls[i].text = (values[i] * 100).round().toString();
+      }
     }
 
-    int currentTotal() {
-      return (int.tryParse(fisGenCtrl.text) ?? 0) + (int.tryParse(fisEspCtrl.text) ?? 0) +
-          (int.tryParse(tecCtrl.text) ?? 0) + (int.tryParse(tacCtrl.text) ?? 0) +
-          (int.tryParse(teoCtrl.text) ?? 0) + (int.tryParse(psiCtrl.text) ?? 0);
-    }
+    int total() => ctrls.fold(0, (sum, c) => sum + (int.tryParse(c.text) ?? 0));
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          final total = currentTotal();
-          final isValid = total == 100;
+        builder: (ctx, setD) {
+          final sum = total();
+          final valid = sum == 100;
           return AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            title: Text('Editar Micro ${micro.number} (Sem ${micro.weekNumber})'),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            title: Text('Semana ${micro.number}'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${_formatDate(micro.startDate)} — ${_formatDate(micro.endDate)}',
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-                  const SizedBox(height: 16),
-                  const Text('Tipo de microciclo:', style: TextStyle(fontWeight: FontWeight.w600)),
+                  Text(MacroStyle.range(micro.startDate, micro.endDate),
+                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                  const SizedBox(height: 14),
+                  const Text('Tipo de microciclo', style: TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   Wrap(
-                    spacing: 6, runSpacing: 6,
-                    children: MicrocycleType.values.map((type) {
-                      final color = _colorForMicrocycleType(type);
-                      final isSelected = type == selectedType;
-                      return GestureDetector(
-                        onTap: () {
-                          setDialogState(() {
-                            selectedType = type;
-                            if (!useCustomDistribution) updateControllersFromType(type);
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: isSelected ? color : color.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: color, width: isSelected ? 2 : 1),
-                          ),
-                          child: Text(type.label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isSelected ? AppColors.white : color)),
-                        ),
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: MicrocycleType.values.map((t) {
+                      final c = MacroStyle.micro(t);
+                      final sel = t == selected;
+                      return ChoiceChip(
+                        label: Text(t.label),
+                        selected: sel,
+                        showCheckmark: false,
+                        selectedColor: c,
+                        backgroundColor: c.withValues(alpha: 0.08),
+                        labelStyle: TextStyle(
+                            color: sel ? AppColors.white : c, fontWeight: FontWeight.w600, fontSize: 12),
+                        side: BorderSide(color: c.withValues(alpha: 0.4)),
+                        onSelected: (_) => setD(() {
+                          selected = t;
+                          if (!custom) fillFrom(t);
+                        }),
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Flexible(
-                        child: Text(
-                          'Distribución de entrenamiento:',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Custom',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: useCustomDistribution ? AppColors.primary : AppColors.neutral5,
-                            ),
-                          ),
-                          Switch(
-                            value: useCustomDistribution,
-                            activeThumbColor: AppColors.primary,
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            onChanged: (value) {
-                              setDialogState(() {
-                                useCustomDistribution = value;
-                                if (!value) updateControllersFromType(selectedType);
-                              });
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    value: peak,
+                    title: const Text('Pico de rendimiento'),
+                    onChanged: (v) => setD(() => peak = v),
                   ),
-                  const SizedBox(height: 8),
-                  _percentageField('Física General', fisGenCtrl, AppColors.accent3, enabled: useCustomDistribution, onChanged: () => setDialogState(() {})),
-                  _percentageField('Física Especial', fisEspCtrl, AppColors.accent6, enabled: useCustomDistribution, onChanged: () => setDialogState(() {})),
-                  _percentageField('Técnica', tecCtrl, AppColors.success, enabled: useCustomDistribution, onChanged: () => setDialogState(() {})),
-                  _percentageField('Táctica', tacCtrl, AppColors.accent2, enabled: useCustomDistribution, onChanged: () => setDialogState(() {})),
-                  _percentageField('Teórica', teoCtrl, AppColors.error, enabled: useCustomDistribution, onChanged: () => setDialogState(() {})),
-                  _percentageField('Psicológica', psiCtrl, AppColors.accent5, enabled: useCustomDistribution, onChanged: () => setDialogState(() {})),
-                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    value: custom,
+                    title: const Text('Distribución personalizada'),
+                    subtitle: const Text('Si no, se usa la del tipo de microciclo'),
+                    onChanged: (v) => setD(() {
+                      custom = v;
+                      if (!v) fillFrom(selected);
+                    }),
+                  ),
+                  for (var i = 0; i < ctrls.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(children: [
+                        Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            color: MacroStyle.distribution[i].$2,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(MacroStyle.distribution[i].$1,
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  color: custom ? AppColors.textPrimary : AppColors.textSecondary)),
+                        ),
+                        SizedBox(
+                          width: 70,
+                          child: TextField(
+                            controller: ctrls[i],
+                            enabled: custom,
+                            keyboardType: TextInputType.number,
+                            textAlign: TextAlign.center,
+                            decoration: const InputDecoration(
+                              isDense: true,
+                              suffixText: '%',
+                              contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                              border: OutlineInputBorder(),
+                            ),
+                            onChanged: (_) => setD(() {}),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isValid ? AppColors.success.withValues(alpha: 0.1) : AppColors.error.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      color: valid ? AppColors.successBg : AppColors.errorBg,
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text('Total:', style: TextStyle(fontWeight: FontWeight.bold, color: isValid ? AppColors.success : AppColors.error)),
-                      Text('$total%', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: isValid ? AppColors.success : AppColors.error)),
+                    child: Row(children: [
+                      Expanded(
+                        child: Text(valid ? 'Total' : 'Los porcentajes deben sumar 100%',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 12.5,
+                                color: valid ? AppColors.success : AppColors.error)),
+                      ),
+                      Text('$sum%',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                              color: valid ? AppColors.success : AppColors.error)),
                     ]),
                   ),
-                  if (!isValid)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 4),
-                      child: Text('Los porcentajes deben sumar 100%', style: TextStyle(fontSize: 11, color: AppColors.error)),
-                    ),
                 ],
               ),
             ),
             actions: [
               TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-              ElevatedButton(
-                onPressed: isValid ? () {
-                  final newDistribution = TrainingDistribution(
-                    fisicaGeneral: (int.tryParse(fisGenCtrl.text) ?? 0) / 100,
-                    fisicaEspecial: (int.tryParse(fisEspCtrl.text) ?? 0) / 100,
-                    tecnica: (int.tryParse(tecCtrl.text) ?? 0) / 100,
-                    tactica: (int.tryParse(tacCtrl.text) ?? 0) / 100,
-                    teorica: (int.tryParse(teoCtrl.text) ?? 0) / 100,
-                    psicologica: (int.tryParse(psiCtrl.text) ?? 0) / 100,
-                  );
-                  final updatedMicro = micro.copyWith(type: selectedType, trainingDistribution: newDistribution);
-                  final microcycles = List<Microcycle>.from(_macrocycle.microcycles);
-                  microcycles[index] = updatedMicro;
-                  _updateMacrocycle(_macrocycle.copyWith(microcycles: microcycles));
-                  Navigator.of(ctx).pop();
-                } : null,
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                child: const Text('Guardar'),
+              FilledButton(
+                onPressed: valid
+                    ? () {
+                        double v(int i) => (int.tryParse(ctrls[i].text) ?? 0) / 100;
+                        final micros = List<Microcycle>.from(_macrocycle.microcycles);
+                        micros[index] = micro.copyWith(
+                          type: selected,
+                          hasPeakPerformance: peak,
+                          trainingDistribution: TrainingDistribution(
+                            fisicaGeneral: v(0),
+                            fisicaEspecial: v(1),
+                            tecnica: v(2),
+                            tactica: v(3),
+                            teorica: v(4),
+                            psicologica: v(5),
+                          ),
+                        );
+                        _update(_macrocycle.copyWith(microcycles: micros));
+                        Navigator.of(ctx).pop();
+                      }
+                    : null,
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                child: const Text('Aplicar'),
               ),
             ],
           );
@@ -1137,304 +1521,108 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     );
   }
 
-  Widget _percentageField(String label, TextEditingController controller, Color color, {required bool enabled, required VoidCallback onChanged}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(children: [
-        Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
-        const SizedBox(width: 8),
-        Expanded(child: Text(label, style: TextStyle(fontSize: 12, color: enabled ? AppColors.textPrimary : AppColors.textSecondary))),
-        SizedBox(
-          width: 60,
-          child: TextField(
-            controller: controller, enabled: enabled,
-            keyboardType: TextInputType.number, textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: enabled ? color : AppColors.neutral5),
-            decoration: InputDecoration(
-              isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
-              suffixText: '%', suffixStyle: TextStyle(fontSize: 11, color: enabled ? color : AppColors.neutral5),
-            ),
-            onChanged: (_) => onChanged(),
-          ),
-        ),
-      ]),
-    );
-  }
+  // ══════════════════════════════════════════════════════════════════
+  // DISTRIBUCIÓN
+  // ══════════════════════════════════════════════════════════════════
 
-  // ══════════════════════════════════════════════════════════════════════
-  // DISTRIBUCIÓN DE ENTRENAMIENTO
-  // ══════════════════════════════════════════════════════════════════════
+  Widget _distribution() {
+    final micros = _macrocycle.microcycles;
+    if (micros.isEmpty) return _empty('Sin semanas para mostrar la distribución');
 
-  Widget _buildTrainingDistributionSection() {
-    if (_macrocycle.microcycles.isEmpty) return _emptySection('Sin microciclos para mostrar distribución');
+    // Promedio de la temporada por componente.
+    final averages = List<double>.filled(6, 0);
+    for (final mi in micros) {
+      final values = MacroStyle.distributionValues(mi.trainingDistribution);
+      for (var i = 0; i < 6; i++) {
+        averages[i] += values[i] / micros.length;
+      }
+    }
 
-    final categories = [
-      ('FISICA GENERAL', AppColors.accent3, (TrainingDistribution d) => d.fisicaGeneral),
-      ('FISICA ESPECIAL', AppColors.accent6, (TrainingDistribution d) => d.fisicaEspecial),
-      ('TÉCNICA', AppColors.success, (TrainingDistribution d) => d.tecnica),
-      ('TÁTICA', AppColors.accent2, (TrainingDistribution d) => d.tactica),
-      ('TEÓRICA', AppColors.error, (TrainingDistribution d) => d.teorica),
-      ('PSICOLÓGICA', AppColors.accent5, (TrainingDistribution d) => d.psicologica),
-    ];
-
-    return Column(children: [
-      Wrap(
-        spacing: 12, runSpacing: 6,
-        children: categories.map((cat) {
-          return Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 12, height: 12, decoration: BoxDecoration(color: cat.$2, borderRadius: BorderRadius.circular(3))),
-            const SizedBox(width: 4),
-            Text(cat.$1, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
-          ]);
-        }).toList(),
-      ),
-      const SizedBox(height: 12),
-      Container(
-        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.neutral8)),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            headingRowColor: WidgetStateProperty.all(AppColors.primary10),
-            columnSpacing: 12, dataRowMinHeight: 36, dataRowMaxHeight: 44,
-            columns: [
-              const DataColumn(label: Text('Categoría', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
-              ..._macrocycle.microcycles.map((micro) => DataColumn(label: Text('S${micro.number}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10)))),
+    return MacroCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Promedio de la temporada',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < 6; i++)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: MacroStyle.distribution[i].$2.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: MacroStyle.distribution[i].$2,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text('${MacroStyle.distribution[i].$1} ',
+                        style: const TextStyle(fontSize: 12, color: AppColors.textPrimary)),
+                    Text('${(averages[i] * 100).round()}%',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  ]),
+                ),
             ],
-            rows: categories.map((cat) {
-              return DataRow(cells: [
-                DataCell(Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(color: cat.$2.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(4)),
-                  child: Text(cat.$1, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: cat.$2)),
-                )),
-                ..._macrocycle.microcycles.map((micro) {
-                  final value = cat.$3(micro.trainingDistribution);
-                  return DataCell(Text('${(value * 100).round()}%', style: TextStyle(fontSize: 10, color: value > 0 ? AppColors.neutral2 : AppColors.neutral6)));
-                }),
-              ]);
-            }).toList(),
           ),
-        ),
-      ),
-      const SizedBox(height: 16),
-      Container(
-        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.neutral8)),
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Distribución por Semana', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10),
-            ..._macrocycle.microcycles.map((micro) {
-              final dist = micro.trainingDistribution;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(children: [
-                  SizedBox(width: 38, child: Text('S${micro.number}', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600))),
-                  Expanded(
+          const Divider(height: 26),
+          const Text('Por semana', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          for (final mi in micros)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(children: [
+                SizedBox(
+                  width: 36,
+                  child: Text('S${mi.number}',
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                ),
+                Expanded(
+                  child: Tooltip(
+                    message: [
+                      for (var i = 0; i < 6; i++)
+                        '${MacroStyle.distribution[i].$1}: ${(MacroStyle.distributionValues(mi.trainingDistribution)[i] * 100).round()}%',
+                    ].join('\n'),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: SizedBox(height: 18, child: Row(children: [
-                        _stackedSegment(dist.fisicaGeneral, categories[0].$2),
-                        _stackedSegment(dist.fisicaEspecial, categories[1].$2),
-                        _stackedSegment(dist.tecnica, categories[2].$2),
-                        _stackedSegment(dist.tactica, categories[3].$2),
-                        _stackedSegment(dist.teorica, categories[4].$2),
-                        _stackedSegment(dist.psicologica, categories[5].$2),
-                      ])),
+                      borderRadius: BorderRadius.circular(5),
+                      child: SizedBox(
+                        height: 16,
+                        child: Row(children: [
+                          for (var i = 0; i < 6; i++)
+                            if (MacroStyle.distributionValues(mi.trainingDistribution)[i] > 0)
+                              Expanded(
+                                flex: (MacroStyle.distributionValues(mi.trainingDistribution)[i] * 100).round().clamp(1, 100),
+                                child: Container(
+                                  margin: EdgeInsets.only(left: i == 0 ? 0 : 1),
+                                  color: MacroStyle.distribution[i].$2,
+                                ),
+                              ),
+                        ]),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  SizedBox(width: 28, child: Text(micro.type.label.substring(0, 3), style: const TextStyle(fontSize: 8, color: AppColors.neutral4))),
-                ]),
-              );
-            }),
-          ],
-        ),
-      ),
-    ]);
-  }
-
-  Widget _stackedSegment(double fraction, Color color) {
-    if (fraction <= 0) return const SizedBox.shrink();
-    return Expanded(flex: (fraction * 100).round(), child: Container(color: color));
-  }
-
-  // ══════════════════════════════════════════════════════════════════════
-  // EXPORT
-  // ══════════════════════════════════════════════════════════════════════
-
-  Future<void> _exportToExcel(BuildContext context) async {
-    // Exportar a Excel depende del plan (candado + invitacion a cambiar).
-    if (!FeatureGate.check(context, FeatureKeys.coachMacrocyclesExport)) return;
-    try {
-      showDialog(context: context, barrierDismissible: false, builder: (ctx) => const AlertDialog(
-        content: Row(children: [CircularProgressIndicator(color: AppColors.primary), SizedBox(width: 20), Text('Exportando a Excel...')]),
-      ));
-      final filePath = await MacrocycleExcelExport.exportToExcel(_macrocycle);
-      if (context.mounted) { Navigator.of(context).pop(); _showExportSuccessDialog(context, filePath); }
-    } catch (e) {
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error al exportar: $e'), backgroundColor: AppColors.error, behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))));
-      }
-    }
-  }
-
-  Future<void> _shareAsExcel(BuildContext context) async {
-    // Exportar a Excel depende del plan (candado + invitacion a cambiar).
-    if (!FeatureGate.check(context, FeatureKeys.coachMacrocyclesExport)) return;
-    try {
-      showDialog(context: context, barrierDismissible: false, builder: (ctx) => const AlertDialog(
-        content: Row(children: [CircularProgressIndicator(color: AppColors.primary), SizedBox(width: 20), Text('Preparando archivo...')]),
-      ));
-      final filePath = await MacrocycleExcelExport.exportToExcel(_macrocycle);
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        await SharePlus.instance.share(ShareParams(
-          files: [XFile(filePath)],
-          subject: 'Macrociclo: ${_macrocycle.name}',
-          text: 'Macrociclo de ${_macrocycle.athleteName} — '
-              '${_macrocycle.startDate.day}/${_macrocycle.startDate.month}/${_macrocycle.startDate.year} '
-              'al ${_macrocycle.endDate.day}/${_macrocycle.endDate.month}/${_macrocycle.endDate.year}',
-        ));
-      }
-    } catch (e) {
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error al compartir: $e'), backgroundColor: AppColors.error, behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))));
-      }
-    }
-  }
-
-  void _showExportSuccessDialog(BuildContext context, String filePath) {
-    final fileName = filePath.split('/').last;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(children: [Icon(Icons.check_circle, color: AppColors.success), SizedBox(width: 8), Expanded(child: Text('Exportado exitosamente'))]),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('El archivo se ha guardado correctamente:'),
-          const SizedBox(height: 10),
-          Container(
-            width: double.infinity, padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(8)),
-            child: Row(children: [
-              const Icon(Icons.description_outlined, size: 20, color: AppColors.success),
-              const SizedBox(width: 8),
-              Expanded(child: Text(fileName, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600), maxLines: 2, overflow: TextOverflow.ellipsis)),
-            ]),
-          ),
-        ]),
-        actionsAlignment: MainAxisAlignment.spaceBetween,
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cerrar')),
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            TextButton.icon(onPressed: () { Navigator.of(ctx).pop(); _openExcelFile(filePath); }, icon: const Icon(Icons.open_in_new, size: 18), label: const Text('Abrir')),
-            const SizedBox(width: 4),
-            FilledButton.icon(onPressed: () { Navigator.of(ctx).pop(); _shareFile(context, filePath); },
-              icon: const Icon(Icons.share_outlined, size: 18), label: const Text('Compartir'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary)),
-          ]),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 74,
+                  child: Text(mi.type.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 10.5, color: MacroStyle.micro(mi.type), fontWeight: FontWeight.w600)),
+                ),
+              ]),
+            ),
         ],
       ),
     );
-  }
-
-  Future<void> _openExcelFile(String filePath) async {
-    try {
-      final result = await OpenFilex.open(filePath);
-      if (result.type != ResultType.done) debugPrint('Error al abrir archivo: ${result.message}');
-    } catch (e) { debugPrint('Error al abrir archivo: $e'); }
-  }
-
-  Future<void> _shareFile(BuildContext context, String filePath) async {
-    try {
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile(filePath)],
-        subject: 'Macrociclo: ${_macrocycle.name}',
-        text: 'Macrociclo de ${_macrocycle.athleteName} — '
-            '${_macrocycle.startDate.day}/${_macrocycle.startDate.month}/${_macrocycle.startDate.year} '
-            'al ${_macrocycle.endDate.day}/${_macrocycle.endDate.month}/${_macrocycle.endDate.year}',
-      ));
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error al compartir: $e'), backgroundColor: AppColors.error, behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))));
-      }
-    }
-  }
-
-  // ══════════════════════════════════════════════════════════════════════
-  // HELPERS
-  // ══════════════════════════════════════════════════════════════════════
-
-  Widget _sectionTitle(String title, IconData icon) {
-    return Row(children: [
-      Icon(icon, size: 20, color: AppColors.primary),
-      const SizedBox(width: 8),
-      Text(title, style: AppTextStyles.titleMedium.copyWith(fontSize: 16)),
-    ]);
-  }
-
-  Widget _emptySection(String message) {
-    return Container(
-      width: double.infinity, padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
-      child: Center(child: Text(message, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary))),
-    );
-  }
-
-  Color _colorForPeriod(PeriodType type) {
-    switch (type) {
-      case PeriodType.preparatorioGeneral: return AppColors.accent3;
-      case PeriodType.preparatorioEspecial: return AppColors.accent6;
-      case PeriodType.competitivo: return AppColors.error;
-      case PeriodType.transicion: return AppColors.success;
-    }
-  }
-
-  Color _colorForEventType(EventType type) {
-    switch (type) {
-      case EventType.competencia: return AppColors.error;
-      case EventType.concentracion: return AppColors.accent6;
-      case EventType.campus: return AppColors.accent5;
-      case EventType.evaluacion: return AppColors.accent3;
-      case EventType.descanso: return AppColors.success;
-      case EventType.otro: return AppColors.neutral4;
-    }
-  }
-
-  Color _colorForMicrocycleType(MicrocycleType type) {
-    switch (type) {
-      case MicrocycleType.ordinario: return AppColors.primary;
-      case MicrocycleType.choque: return AppColors.accent4;
-      case MicrocycleType.recuperacion: return AppColors.success;
-      case MicrocycleType.activacion: return AppColors.accent2;
-      case MicrocycleType.competitivo: return AppColors.error;
-      case MicrocycleType.transitorio: return AppColors.accent5;
-    }
-  }
-
-  Color _colorForMesocycleType(MesocycleType type) {
-    switch (type) {
-      case MesocycleType.introductorio: return AppColors.accent3;
-      case MesocycleType.desarrollador: return AppColors.primary;
-      case MesocycleType.estabilizador: return AppColors.accent6;
-      case MesocycleType.competitivo: return AppColors.error;
-      case MesocycleType.recuperacion: return AppColors.success;
-      case MesocycleType.precompetitivo: return AppColors.accent2;
-    }
-  }
-
-  String _formatDate(DateTime date) {
-    final months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    return '${date.day} ${months[date.month - 1]}';
-  }
-
-  String _formatDateFull(DateTime date) {
-    final months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 }

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -19,15 +17,35 @@ abstract final class ProfileImagePicker {
   ///
   /// La imagen se comprime automáticamente (máx. 1024px, calidad 80) para
   /// reducir el tamaño antes de enviarla a la API.
-  static Future<XFile?> pick(BuildContext context) async {
-    final source = await showModalBottomSheet<ImageSource>(
+  static Future<XFile?> pick(BuildContext context) async =>
+      (await pickOrRemove(context))?.file;
+
+  /// Igual que [pick], pero si [canRemove] es `true` el menú muestra además
+  /// "Quitar foto actual". Devuelve `null` si el usuario cancela.
+  static Future<ProfilePhotoChoice?> pickOrRemove(
+    BuildContext context, {
+    bool canRemove = false,
+  }) async {
+    final action = await showModalBottomSheet<_SheetAction>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: false,
-      builder: (ctx) => const _SourcePickerSheet(),
+      builder: (ctx) => _SourcePickerSheet(canRemove: canRemove),
     );
 
-    if (source == null) return null;
+    if (action == null) return null;
+    if (action == _SheetAction.remove) {
+      return const ProfilePhotoChoice._(file: null, remove: true);
+    }
+    if (!context.mounted) return null;
+    final file = await _pickFrom(
+      context,
+      action == _SheetAction.camera ? ImageSource.camera : ImageSource.gallery,
+    );
+    return file == null ? null : ProfilePhotoChoice._(file: file, remove: false);
+  }
+
+  static Future<XFile?> _pickFrom(BuildContext context, ImageSource source) async {
 
     try {
       final picked = await _picker.pickImage(
@@ -53,13 +71,24 @@ abstract final class ProfileImagePicker {
 
   /// Devuelve el tamaño en bytes del archivo seleccionado (útil para
   /// validar antes de subir).
-  static Future<int> sizeInBytes(XFile file) async {
-    return File(file.path).length();
-  }
+  ///
+  /// Usa la API de [XFile] (no `dart:io`), así que funciona también en web.
+  static Future<int> sizeInBytes(XFile file) => file.length();
 }
 
+/// Resultado de [ProfileImagePicker.pickOrRemove]: una imagen nueva o la
+/// petición de quitar la foto actual.
+class ProfilePhotoChoice {
+  final XFile? file;
+  final bool remove;
+  const ProfilePhotoChoice._({required this.file, required this.remove});
+}
+
+enum _SheetAction { camera, gallery, remove }
+
 class _SourcePickerSheet extends StatelessWidget {
-  const _SourcePickerSheet();
+  final bool canRemove;
+  const _SourcePickerSheet({this.canRemove = false});
 
   @override
   Widget build(BuildContext context) {
@@ -120,15 +149,25 @@ class _SourcePickerSheet extends StatelessWidget {
                 icon: Icons.photo_camera_rounded,
                 title: 'Tomar foto',
                 subtitle: 'Usa la cámara del dispositivo',
-                onTap: () => Navigator.of(context).pop(ImageSource.camera),
+                onTap: () => Navigator.of(context).pop(_SheetAction.camera),
               ),
               const SizedBox(height: 10),
               _SourceOption(
                 icon: Icons.photo_library_rounded,
                 title: 'Elegir de la galería',
                 subtitle: 'Selecciona una foto existente',
-                onTap: () => Navigator.of(context).pop(ImageSource.gallery),
+                onTap: () => Navigator.of(context).pop(_SheetAction.gallery),
               ),
+              if (canRemove) ...[
+                const SizedBox(height: 10),
+                _SourceOption(
+                  icon: Icons.delete_outline_rounded,
+                  title: 'Quitar foto actual',
+                  subtitle: 'Volver a mostrar tus iniciales',
+                  danger: true,
+                  onTap: () => Navigator.of(context).pop(_SheetAction.remove),
+                ),
+              ],
               const SizedBox(height: 10),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
@@ -154,12 +193,14 @@ class _SourceOption extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final bool danger;
 
   const _SourceOption({
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.danger = false,
   });
 
   @override
@@ -180,10 +221,14 @@ class _SourceOption extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.primary10,
+                color: danger
+                    ? AppColors.error.withAlpha(25)
+                    : AppColors.primary10,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, color: AppColors.primary, size: 22),
+              child: Icon(icon,
+                  color: danger ? AppColors.error : AppColors.primary,
+                  size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -192,10 +237,10 @@ class _SourceOption extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: danger ? AppColors.error : AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),

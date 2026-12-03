@@ -1,25 +1,30 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/services/macrocycle_service.dart';
 import '../models/macrocycle.dart';
 import '../models/macrocycle_event.dart';
-import '../models/macrocycle_summary.dart';
 import '../models/mesocycle.dart';
 import '../models/microcycle.dart';
-import '../../core/services/macrocycle_service.dart';
 
-/// Provider que gestiona el estado de los macrociclos.
+/// Estado de los macrociclos del equipo seleccionado.
 ///
-/// Maneja la persistencia local, cálculo de períodos, mesociclos
-/// y microciclos, así como la lista completa de macrociclos.
+/// La API es la fuente de verdad: lo que se crea o edita se envía al
+/// servidor y la lista se actualiza con lo que este responde. Se guarda una
+/// copia local por equipo solo para mostrar algo si no hay conexión
+/// ([isOffline]); en ese modo no se permite crear ni editar.
 class MacrocycleProvider extends ChangeNotifier {
-  static const _kStorageKey = 'macrocycles_data';
+  static const _kStoragePrefix = 'macrocycles_data';
 
   final MacrocycleService _service = MacrocycleService();
 
   List<Macrocycle> _macrocycles = [];
   bool _isLoading = false;
+  bool _isOffline = false;
   String? _errorMessage;
+  String? _teamId;
 
   // ── Getters ────────────────────────────────────────────────────────
 
@@ -28,199 +33,354 @@ class MacrocycleProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get hasMacrocycles => _macrocycles.isNotEmpty;
 
+  /// `true` si la lista viene de la copia local porque la API no respondió.
+  bool get isOffline => _isOffline;
+
+  /// Equipo de la última carga.
+  String? get teamId => _teamId;
+
   /// Retorna macrociclos filtrados por atleta.
   List<Macrocycle> macrocyclesForAthlete(String athleteId) =>
       _macrocycles.where((m) => m.athleteId == athleteId).toList();
 
-  // ── Persistencia ───────────────────────────────────────────────────
+  // ── Carga ──────────────────────────────────────────────────────────
 
-  /// Carga los macrociclos desde la API (por equipo) con fallback a local.
+  /// Carga los macrociclos del equipo desde la API (en paralelo). Si la API
+  /// no responde, muestra la última copia local de ese mismo equipo.
   Future<void> loadMacrocycles({String? teamId}) async {
     _isLoading = true;
     _errorMessage = null;
+    _teamId = teamId;
     notifyListeners();
 
-    try {
-      // Intentar cargar desde la API si se tiene teamId
-      if (teamId != null) {
-        final List<MacrocycleSummaryDto>? summaries = await _service.getByTeam(teamId);
-        if (summaries != null && summaries.isNotEmpty) {
-          // Obtener cada macrociclo completo por su ID
-          final fullMacrocycles = <Macrocycle>[];
-          for (final summary in summaries) {
-            if (summary.macrocycleId != null) {
-              final full = await _service.getById(summary.macrocycleId!);
-              if (full != null) {
-                fullMacrocycles.add(full);
-              }
-            }
-          }
-          if (fullMacrocycles.isNotEmpty) {
-            _macrocycles = fullMacrocycles;
-            // Sincronizar a local
-            await _save();
-            _isLoading = false;
-            notifyListeners();
-            return;
-          }
-        }
-      }
+    if (teamId == null || teamId.isEmpty) {
+      _macrocycles = [];
+      _isOffline = false;
+      _isLoading = false;
+      _errorMessage = 'Selecciona un equipo para ver sus macrociclos.';
+      notifyListeners();
+      return;
+    }
 
-      // Fallback: cargar desde SharedPreferences
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_kStorageKey);
-      if (raw != null) {
-        final list = jsonDecode(raw) as List<dynamic>;
-        _macrocycles = list
-            .map((e) => Macrocycle.fromJson(e as Map<String, dynamic>))
+    try {
+      final summaries = await _service.getByTeam(teamId);
+      if (summaries == null) {
+        await _loadFromCache(teamId);
+      } else {
+        final ids = summaries
+            .map((s) => s.macrocycleId)
+            .whereType<String>()
+            .where((id) => id.isNotEmpty)
             .toList();
+        final full = await Future.wait(ids.map(_service.getById));
+        _macrocycles = full.whereType<Macrocycle>().toList()
+          ..sort((a, b) => b.startDate.compareTo(a.startDate));
+        _isOffline = false;
+        await _saveCache();
       }
     } catch (e) {
-      // Si la API falla, intentar cargar localmente
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        final raw = prefs.getString(_kStorageKey);
-        if (raw != null) {
-          final list = jsonDecode(raw) as List<dynamic>;
-          _macrocycles = list
-              .map((e) => Macrocycle.fromJson(e as Map<String, dynamic>))
-              .toList();
-        }
-      } catch (localError) {
-        _errorMessage = 'Error al cargar macrociclos: $localError';
-      }
+      debugPrint('[MacrocycleProvider] loadMacrocycles error: $e');
+      await _loadFromCache(teamId);
     }
 
     _isLoading = false;
     notifyListeners();
   }
 
-  /// Guarda los macrociclos en SharedPreferences.
-  Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
-    final data = _macrocycles.map((m) => m.toJson()).toList();
-    await prefs.setString(_kStorageKey, jsonEncode(data));
+  /// Vuelve a pedir un macrociclo a la API y lo reemplaza en la lista.
+  Future<Macrocycle?> refreshOne(String macrocycleId) async {
+    final fresh = await _service.getById(macrocycleId);
+    if (fresh != null) {
+      _replace(fresh);
+      await _saveCache();
+      notifyListeners();
+    }
+    return fresh;
   }
 
-  // ── CRUD ───────────────────────────────────────────────────────────
-
-  /// Agrega un macrociclo nuevo: envía a la API y persiste localmente.
-  ///
-  /// Retorna `null` si se creó con éxito, o un mensaje de error del backend.
-  Future<String?> addMacrocycle(Macrocycle macrocycle) async {
-    // Intentar crear en la API
+  Future<void> _loadFromCache(String teamId) async {
+    _isOffline = true;
     try {
-      final result = await _service.create(
-        name: macrocycle.name,
-        athleteId: macrocycle.athleteId,
-        athleteName: macrocycle.athleteName,
-        coachId: macrocycle.coachId ?? '',
-        teamId: macrocycle.teamId ?? '',
-        startDate: macrocycle.startDate,
-        endDate: macrocycle.endDate,
-        notes: macrocycle.notes,
-        events: macrocycle.events
-            .map((e) => e.toCreateJson())
-            .toList(),
-        mesocycles: macrocycle.mesocycles
-            .map((m) => m.toCreateJson())
-            .toList(),
-        microcycles: macrocycle.microcycles
-            .map((m) => m.toCreateJson())
-            .toList(),
-      );
-      if (result != null) {
-        if (result['success'] == true && result['data'] != null) {
-          final apiId = result['data']['macrocycleId']?.toString();
-          if (apiId != null) {
-            // Actualizar el macrociclo con el ID de la API
-            final updated = macrocycle.copyWith(macrocycleId: apiId);
-            _macrocycles.add(updated);
-            await _save();
-            notifyListeners();
-            return null; // éxito
-          }
-        }
-        // La API respondió con success: false
-        final msg = result['message'] as String? ?? 'Error desconocido del servidor';
-        _errorMessage = msg;
-        notifyListeners();
-        return msg;
-      }
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_cacheKey(teamId));
+      _macrocycles = raw == null
+          ? []
+          : (jsonDecode(raw) as List<dynamic>)
+              .map((e) => Macrocycle.fromJson(e as Map<String, dynamic>))
+              .toList();
+      _errorMessage = _macrocycles.isEmpty
+          ? 'No se pudieron cargar los macrociclos. Revisa tu conexión.'
+          : null;
     } catch (e) {
-      debugPrint('[MacrocycleProvider] addMacrocycle error: $e');
+      _macrocycles = [];
+      _errorMessage = 'No se pudieron cargar los macrociclos. Revisa tu conexión.';
+    }
+  }
+
+  String _cacheKey(String teamId) => '${_kStoragePrefix}_$teamId';
+
+  Future<void> _saveCache() async {
+    final team = _teamId;
+    if (team == null || team.isEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _cacheKey(team),
+        jsonEncode(_macrocycles.map((m) => m.toJson()).toList()),
+      );
+    } catch (_) {
+      // La copia local es solo de respaldo.
+    }
+  }
+
+  void _replace(Macrocycle updated) {
+    final index = _macrocycles.indexWhere((m) =>
+        m.id == updated.id ||
+        (m.macrocycleId != null && m.macrocycleId == updated.macrocycleId));
+    if (index >= 0) {
+      _macrocycles[index] = updated;
+    } else {
+      _macrocycles.insert(0, updated);
+    }
+  }
+
+  // ── Crear / editar / eliminar ──────────────────────────────────────
+
+  static const _offlineMessage =
+      'No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.';
+
+  /// Mensaje de error de una respuesta de la API, o `null` si salió bien.
+  static String? _errorOf(Map<String, dynamic>? response, String fallback) {
+    if (response == null) return _offlineMessage;
+    if (response['success'] == true) return null;
+    final message = response['message']?.toString();
+    return (message == null || message.isEmpty) ? fallback : message;
+  }
+
+  /// Crea el macrociclo en la API. Devuelve `null` si salió bien o el
+  /// mensaje de error. Ya no se guarda "solo en local": un macrociclo que no
+  /// existe en el servidor no se puede editar ni tener sesiones.
+  Future<String?> addMacrocycle(Macrocycle macrocycle) async {
+    final result = await _service.create(
+      name: macrocycle.name,
+      athleteId: macrocycle.athleteId,
+      athleteName: macrocycle.athleteName,
+      coachId: macrocycle.coachId ?? '',
+      teamId: macrocycle.teamId ?? '',
+      startDate: macrocycle.startDate,
+      endDate: macrocycle.endDate,
+      notes: macrocycle.notes,
+      events: macrocycle.events.map((e) => e.toCreateJson()).toList(),
+      microcycles: macrocycle.microcycles.map((m) => m.toCreateJson()).toList(),
+    );
+    final error = _errorOf(result, 'No se pudo crear el macrociclo.');
+    if (error != null) return error;
+
+    final data = result!['data'];
+    Macrocycle? created;
+    if (data is Map<String, dynamic>) {
+      try {
+        created = Macrocycle.fromJson(data);
+      } catch (e) {
+        debugPrint('[MacrocycleProvider] respuesta de Create no legible: $e');
+      }
+    }
+    final id = data is Map ? data['macrocycleId']?.toString() : null;
+    created ??= id == null ? null : await _service.getById(id);
+    if (created != null) {
+      _replace(created);
+      _macrocycles.sort((a, b) => b.startDate.compareTo(a.startDate));
+      await _saveCache();
+      notifyListeners();
+    }
+    return null;
+  }
+
+  /// Guarda en la API los cambios hechos en el detalle comparando [original]
+  /// con [edited]: etapas, mesociclos y microciclos editados, eventos nuevos,
+  /// modificados o eliminados y los datos generales. Al final recarga el
+  /// macrociclo desde el servidor (que recalcula la estructura).
+  ///
+  /// Devuelve `null` si todo salió bien o el primer error.
+  Future<String?> saveChanges(Macrocycle original, Macrocycle edited) async {
+    final macroId = original.macrocycleId;
+    if (macroId == null || macroId.isEmpty) {
+      return 'Este macrociclo no está guardado en el servidor. Vuelve a crearlo.';
+    }
+    final errors = <String>[];
+    void check(Map<String, dynamic>? r, String fallback) {
+      final e = _errorOf(r, fallback);
+      if (e != null) errors.add(e);
     }
 
-    // Fallback: guardar solo localmente
-    _macrocycles.add(macrocycle);
-    await _save();
+    // 1. Etapas (antes de cambiar fechas o eventos, que las recalculan).
+    for (final p in edited.periods) {
+      final before = original.periods
+          .where((o) => o.macrocyclePeriodId == p.macrocyclePeriodId)
+          .firstOrNull;
+      if (p.macrocyclePeriodId == null || before == null) continue;
+      if (before.name != p.name || before.type != p.type) {
+        check(
+          await _service.updatePeriod(
+            macrocyclePeriodId: p.macrocyclePeriodId!,
+            name: p.name,
+            type: p.type.name,
+          ),
+          'No se pudo actualizar la etapa ${p.name}.',
+        );
+      }
+    }
+
+    // 2. Mesociclos.
+    for (final m in edited.mesocycles) {
+      final before = original.mesocycles
+          .where((o) => o.mesocycleId == m.mesocycleId)
+          .firstOrNull;
+      if (m.mesocycleId == null || before == null) continue;
+      if (before.name != m.name ||
+          before.type != m.type ||
+          (before.objective ?? '') != (m.objective ?? '')) {
+        check(
+          await _service.updateMesocycle(
+            mesocycleId: m.mesocycleId!,
+            name: m.name,
+            type: m.type.name,
+            objective: m.objective ?? '',
+          ),
+          'No se pudo actualizar ${m.name}.',
+        );
+      }
+    }
+
+    // 3. Microciclos (tipo, distribución y pico de rendimiento).
+    for (final micro in edited.microcycles) {
+      final before = original.microcycles
+          .where((o) => o.microcycleId == micro.microcycleId)
+          .firstOrNull;
+      if (micro.microcycleId == null || before == null) continue;
+      final typeChanged = before.type != micro.type;
+      final distChanged = jsonEncode(before.trainingDistribution.toJson()) !=
+          jsonEncode(micro.trainingDistribution.toJson());
+      final peakChanged = before.hasPeakPerformance != micro.hasPeakPerformance;
+      if (typeChanged || distChanged || peakChanged) {
+        check(
+          await _service.updateMicrocycle(
+            microcycleId: micro.microcycleId!,
+            macrocycleId: macroId,
+            type: typeChanged ? micro.type.name : null,
+            hasPeakPerformance: peakChanged ? micro.hasPeakPerformance : null,
+            trainingDistribution:
+                distChanged || typeChanged ? micro.trainingDistribution.toJson() : null,
+          ),
+          'No se pudo actualizar la semana ${micro.number}.',
+        );
+      }
+    }
+
+    // 4. Eventos.
+    final originalById = {
+      for (final e in original.events)
+        if (e.macrocycleEventId != null) e.macrocycleEventId!: e,
+    };
+    final keptIds = <String>{};
+    for (final e in edited.events) {
+      final serverId = e.macrocycleEventId;
+      if (serverId == null) {
+        check(
+          await _service.addEvent(
+            macrocycleId: macroId,
+            name: e.name,
+            type: e.type.name,
+            startDate: e.startDate,
+            endDate: e.endDate,
+            location: e.location,
+            notes: e.notes,
+          ),
+          'No se pudo agregar el evento ${e.name}.',
+        );
+        continue;
+      }
+      keptIds.add(serverId);
+      final before = originalById[serverId];
+      if (before != null && !_sameEvent(before, e)) {
+        check(
+          await _service.updateEvent(
+            macrocycleEventId: serverId,
+            macrocycleId: macroId,
+            name: e.name,
+            type: e.type.name,
+            startDate: e.startDate,
+            endDate: e.endDate,
+            location: e.location,
+            notes: e.notes,
+          ),
+          'No se pudo actualizar el evento ${e.name}.',
+        );
+      }
+    }
+    for (final id in originalById.keys.where((id) => !keptIds.contains(id))) {
+      check(await _service.deleteEvent(id),
+          'No se pudo eliminar el evento ${originalById[id]!.name}.');
+    }
+
+    // 5. Datos generales.
+    if (original.name != edited.name ||
+        (original.notes ?? '') != (edited.notes ?? '') ||
+        !_sameDay(original.startDate, edited.startDate) ||
+        !_sameDay(original.endDate, edited.endDate)) {
+      check(
+        await _service.update(
+          macrocycleId: macroId,
+          name: edited.name,
+          athleteId: edited.athleteId,
+          athleteName: edited.athleteName,
+          coachId: edited.coachId ?? original.coachId ?? '',
+          teamId: edited.teamId ?? original.teamId ?? '',
+          startDate: edited.startDate,
+          endDate: edited.endDate,
+          notes: edited.notes,
+        ),
+        'No se pudieron guardar los datos del macrociclo.',
+      );
+    }
+
+    await refreshOne(macroId);
+    return errors.isEmpty ? null : errors.first;
+  }
+
+  /// Elimina el macrociclo en la API. Devuelve `null` si salió bien.
+  Future<String?> deleteMacrocycle(Macrocycle macrocycle) async {
+    final macroId = macrocycle.macrocycleId;
+    if (macroId != null && macroId.isNotEmpty) {
+      final error = _errorOf(
+          await _service.delete(macroId), 'No se pudo eliminar el macrociclo.');
+      if (error != null) return error;
+    }
+    _macrocycles.removeWhere((m) => m.id == macrocycle.id);
+    await _saveCache();
     notifyListeners();
     return null;
   }
 
-  /// Actualiza un macrociclo existente: envía a la API y persiste localmente.
-  Future<void> updateMacrocycle(Macrocycle macrocycle) async {
-    final index = _macrocycles.indexWhere((m) => m.id == macrocycle.id);
-    if (index >= 0) {
-      // Intentar actualizar en la API si tiene macrocycleId
-      if (macrocycle.macrocycleId != null) {
-        try {
-          await _service.update(
-            macrocycleId: macrocycle.macrocycleId!,
-            name: macrocycle.name,
-            athleteId: macrocycle.athleteId,
-            athleteName: macrocycle.athleteName,
-            coachId: macrocycle.coachId ?? '',
-            teamId: macrocycle.teamId ?? '',
-            startDate: macrocycle.startDate,
-            endDate: macrocycle.endDate,
-            notes: macrocycle.notes,
-            events: macrocycle.events
-                .map((e) => e.toJson())
-                .toList(),
-          );
-        } catch (_) {
-          // Continuamos con persistencia local
-        }
-      }
+  static bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
-      _macrocycles[index] = macrocycle;
-      await _save();
-      notifyListeners();
-    }
-  }
-
-  /// Elimina un macrociclo por ID: llama a la API y lo remueve localmente.
-  Future<void> deleteMacrocycle(String id) async {
-    final target = _macrocycles.firstWhere(
-      (m) => m.id == id,
-      orElse: () => _macrocycles.first,
-    );
-
-    // Si tiene macrocycleId de la API, eliminarlo allí también
-    if (target.macrocycleId != null) {
-      try {
-        await _service.delete(target.macrocycleId!);
-      } catch (_) {
-        // Continuamos con eliminación local
-      }
-    }
-
-    _macrocycles.removeWhere((m) => m.id == id);
-    await _save();
-    notifyListeners();
-  }
+  static bool _sameEvent(MacrocycleEvent a, MacrocycleEvent b) =>
+      a.name == b.name &&
+      a.type == b.type &&
+      _sameDay(a.startDate, b.startDate) &&
+      _sameDay(a.endDate, b.endDate) &&
+      (a.location ?? '') == (b.location ?? '') &&
+      (a.notes ?? '') == (b.notes ?? '');
 
   // ══════════════════════════════════════════════════════════════════
-  // LÓGICA DE CÁLCULO DEL MACROCICLO
+  // VISTA PREVIA DEL MACROCICLO
   // ══════════════════════════════════════════════════════════════════
+  //
+  // Mismas reglas que el servidor (MacrocycleService.cs): así lo que el
+  // entrenador ve antes de guardar es lo que queda guardado.
 
-  /// Construye un macrociclo completo a partir de los datos base.
-  ///
-  /// Calcula automáticamente:
-  /// 1. Los microciclos (semanas) entre startDate y endDate.
-  /// 2. Los períodos (etapas) basados en los eventos.
-  /// 3. Los mesociclos agrupando microciclos en bloques de 4 semanas.
+  /// Construye la vista previa de un macrociclo a partir de los datos base.
   static Macrocycle buildMacrocycle({
     required String id,
     required String athleteId,
@@ -232,54 +392,44 @@ class MacrocycleProvider extends ChangeNotifier {
     String? coachId,
     String? teamId,
     String? notes,
+    Map<MesocycleType, TrainingDistribution> mesoDistributions = const {},
   }) {
-    // Normalizar fechas al inicio de semana (lunes)
-    final normalizedStart = _startOfWeek(startDate);
-    final normalizedEnd = endDate;
+    final start = _startOfWeek(startDate);
+    final end = DateTime(endDate.year, endDate.month, endDate.day);
 
-    // 1. Calcular microciclos (semanas)
-    final microcycles =
-        _calculateMicrocycles(normalizedStart, normalizedEnd, events);
-
-    // 2. Calcular períodos (etapas)
-    final periods =
-        _calculatePeriods(normalizedStart, normalizedEnd, events);
-
-    // 3. Calcular mesociclos
+    final microcycles = _calculateMicrocycles(start, end, events);
+    final periods = _calculatePeriods(start, end, events);
     final mesocycles = _calculateMesocycles(microcycles, periods);
-
-    // Asignar período y mesociclo a cada microciclo
-    final enrichedMicrocycles = _enrichMicrocycles(
-      microcycles,
-      periods,
-      mesocycles,
-    );
+    final enriched = _enrichMicrocycles(microcycles, periods, mesocycles, mesoDistributions);
 
     return Macrocycle(
       id: id,
       athleteId: athleteId,
       athleteName: athleteName,
       name: name,
-      startDate: normalizedStart,
-      endDate: normalizedEnd,
+      startDate: start,
+      endDate: end,
       coachId: coachId,
       teamId: teamId,
       events: events,
       periods: periods,
       mesocycles: mesocycles,
-      microcycles: enrichedMicrocycles,
+      microcycles: enriched,
       notes: notes,
       createdAt: DateTime.now(),
     );
   }
 
-  /// Lunes más reciente (o el mismo día si ya es lunes).
-  static DateTime _startOfWeek(DateTime date) {
-    final diff = date.weekday - DateTime.monday;
-    return DateTime(date.year, date.month, date.day - diff);
-  }
+  /// Lunes de la semana (o el mismo día si ya es lunes).
+  static DateTime _startOfWeek(DateTime date) =>
+      DateTime(date.year, date.month, date.day - (date.weekday - DateTime.monday));
 
-  /// Calcula los microciclos (uno por semana) entre dos fechas.
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  static bool _overlaps(MacrocycleEvent e, DateTime start, DateTime end) =>
+      !_day(e.startDate).isAfter(end) && !_day(e.endDate).isBefore(start);
+
+  /// Un microciclo por semana (lunes a domingo) entre las dos fechas.
   static List<Microcycle> _calculateMicrocycles(
     DateTime start,
     DateTime end,
@@ -287,233 +437,157 @@ class MacrocycleProvider extends ChangeNotifier {
   ) {
     final microcycles = <Microcycle>[];
     var current = start;
-    int number = 1;
-    int weekNum = _weekOfYear(start);
-
-    while (current.isBefore(end) || current.isAtSameMomentAs(end)) {
-      final weekEnd = current.add(const Duration(days: 6));
-      final actualEnd = weekEnd.isAfter(end) ? end : weekEnd;
-
-      // Determinar tipo según eventos de la semana
-      final type = _microcycleTypeForWeek(current, actualEnd, events);
-
+    var number = 1;
+    while (current.isBefore(end)) {
+      var weekEnd = DateTime(current.year, current.month, current.day + 6);
+      if (weekEnd.isAfter(end)) weekEnd = end;
+      final type = _microcycleTypeForWeek(current, weekEnd, events);
       microcycles.add(Microcycle(
         number: number,
         startDate: current,
-        endDate: actualEnd,
-        weekNumber: weekNum,
+        endDate: weekEnd,
+        weekNumber: _isoWeek(current),
         type: type,
+        hasPeakPerformance: events.any((e) =>
+            e.type == EventType.competencia && _overlaps(e, current, weekEnd)),
       ));
-
-      current = current.add(const Duration(days: 7));
+      current = DateTime(current.year, current.month, current.day + 7);
       number++;
-      weekNum++;
     }
-
     return microcycles;
   }
 
-  /// Determina el tipo de microciclo según los eventos que caen en esa semana.
+  /// Tipo de la semana según los eventos (misma prioridad que el servidor).
   static MicrocycleType _microcycleTypeForWeek(
     DateTime weekStart,
     DateTime weekEnd,
     List<MacrocycleEvent> events,
   ) {
-    for (final event in events) {
-      // Si el evento se solapa con la semana
-      if (event.startDate.isBefore(weekEnd.add(const Duration(days: 1))) &&
-          event.endDate
-              .isAfter(weekStart.subtract(const Duration(days: 1)))) {
-        switch (event.type) {
-          case EventType.competencia:
-            return MicrocycleType.competitivo;
-          case EventType.descanso:
-            return MicrocycleType.recuperacion;
-          case EventType.evaluacion:
-            return MicrocycleType.activacion;
-          default:
-            break;
-        }
-      }
+    final week = events.where((e) => _overlaps(e, weekStart, weekEnd)).toList();
+    bool has(EventType t) => week.any((e) => e.type == t);
+    if (has(EventType.competencia)) return MicrocycleType.competitivo;
+    if (has(EventType.evaluacion)) return MicrocycleType.evaluacion;
+    if (has(EventType.descanso)) return MicrocycleType.recuperacion;
+    if (has(EventType.campus)) return MicrocycleType.choque;
+    if (has(EventType.concentracion)) return MicrocycleType.activacion;
+
+    final next = events
+        .where((e) =>
+            e.type == EventType.competencia && _day(e.startDate).isAfter(weekEnd))
+        .toList()
+      ..sort((a, b) => a.startDate.compareTo(b.startDate));
+    if (next.isNotEmpty &&
+        _day(next.first.startDate).difference(weekStart).inDays <= 14) {
+      return MicrocycleType.activacion;
     }
     return MicrocycleType.ordinario;
   }
 
-  /// Calcula las etapas / períodos del macrociclo.
-  ///
-  /// Distribución basada en los eventos:
-  /// - Desde el inicio hasta 2 semanas antes de la primera competencia → Preparatorio General
-  /// - 2 semanas antes de cada competencia → Preparatorio Especial
-  /// - Semanas de competencia → Competitivo
-  /// - Después de la última competencia → Transición
+  static int _weeksBetween(DateTime a, DateTime b) =>
+      (b.difference(a).inDays / 7).ceil();
+
+  /// Etapas: Preparatorio General, Preparatorio Especial (2 semanas antes de
+  /// la primera competencia), Competitivo (de la primera a la última
+  /// competencia) y Transición.
   static List<MacrocyclePeriod> _calculatePeriods(
     DateTime start,
     DateTime end,
     List<MacrocycleEvent> events,
   ) {
-    final competitions = events
-        .where((e) => e.type == EventType.competencia)
-        .toList()
+    final comps = events.where((e) => e.type == EventType.competencia).toList()
       ..sort((a, b) => a.startDate.compareTo(b.startDate));
 
-    final periods = <MacrocyclePeriod>[];
-    final totalWeeks =
-        (end.difference(start).inDays / 7).ceil().clamp(1, 999);
+    if (comps.isEmpty) {
+      return [
+        MacrocyclePeriod(
+          name: PeriodType.preparatorioGeneral.label,
+          type: PeriodType.preparatorioGeneral,
+          startDate: start,
+          endDate: end,
+          weeks: _weeksBetween(start, end),
+        ),
+      ];
+    }
 
-    if (competitions.isEmpty) {
-      // Sin competencias: todo es preparatorio general
+    final periods = <MacrocyclePeriod>[];
+    final firstStart = _day(comps.first.startDate);
+    final lastEnd = comps.map((c) => _day(c.endDate)).reduce((a, b) => a.isAfter(b) ? a : b);
+    final twoWeeksBefore = DateTime(firstStart.year, firstStart.month, firstStart.day - 14);
+
+    if (twoWeeksBefore.isAfter(start)) {
       periods.add(MacrocyclePeriod(
         name: PeriodType.preparatorioGeneral.label,
         type: PeriodType.preparatorioGeneral,
         startDate: start,
-        endDate: end,
-        weeks: totalWeeks,
+        endDate: twoWeeksBefore.subtract(const Duration(days: 1)),
+        weeks: _weeksBetween(start, twoWeeksBefore).clamp(1, 999),
       ));
-      return periods;
-    }
-
-    var currentDate = start;
-
-    for (int i = 0; i < competitions.length; i++) {
-      final comp = competitions[i];
-      final preCompStart =
-          comp.startDate.subtract(const Duration(days: 14));
-
-      // Preparatorio General/Especial antes de la competencia
-      if (currentDate.isBefore(preCompStart)) {
-        // Preparatorio General
-        final prepGenEnd =
-            preCompStart.subtract(const Duration(days: 1));
-        if (currentDate.isBefore(prepGenEnd) ||
-            currentDate.isAtSameMomentAs(prepGenEnd)) {
-          final weeks =
-              (prepGenEnd.difference(currentDate).inDays / 7).ceil();
-          if (weeks > 0) {
-            periods.add(MacrocyclePeriod(
-              name: i == 0
-                  ? PeriodType.preparatorioGeneral.label
-                  : PeriodType.preparatorioEspecial.label,
-              type: i == 0
-                  ? PeriodType.preparatorioGeneral
-                  : PeriodType.preparatorioEspecial,
-              startDate: currentDate,
-              endDate: prepGenEnd,
-              weeks: weeks,
-            ));
-            currentDate =
-                prepGenEnd.add(const Duration(days: 1));
-          }
-        }
-
-        // Preparatorio Especial (2 semanas antes)
-        final prepEspEnd =
-            comp.startDate.subtract(const Duration(days: 1));
-        final prepEspWeeks =
-            (prepEspEnd.difference(currentDate).inDays / 7).ceil();
-        if (prepEspWeeks > 0) {
-          periods.add(MacrocyclePeriod(
-            name: PeriodType.preparatorioEspecial.label,
-            type: PeriodType.preparatorioEspecial,
-            startDate: currentDate,
-            endDate: prepEspEnd,
-            weeks: prepEspWeeks,
-          ));
-          currentDate = prepEspEnd.add(const Duration(days: 1));
-        }
-      }
-
-      // Período Competitivo
-      final compWeeks =
-          (comp.endDate.difference(comp.startDate).inDays / 7).ceil().clamp(1, 999);
       periods.add(MacrocyclePeriod(
-        name: PeriodType.competitivo.label,
-        type: PeriodType.competitivo,
-        startDate: comp.startDate,
-        endDate: comp.endDate,
-        weeks: compWeeks,
+        name: PeriodType.preparatorioEspecial.label,
+        type: PeriodType.preparatorioEspecial,
+        startDate: twoWeeksBefore,
+        endDate: firstStart.subtract(const Duration(days: 1)),
+        weeks: 2,
       ));
-      currentDate = comp.endDate.add(const Duration(days: 1));
     }
 
-    // Transición: después de la última competencia hasta el final
-    if (currentDate.isBefore(end) ||
-        currentDate.isAtSameMomentAs(end)) {
-      final transWeeks =
-          (end.difference(currentDate).inDays / 7).ceil().clamp(1, 999);
+    periods.add(MacrocyclePeriod(
+      name: PeriodType.competitivo.label,
+      type: PeriodType.competitivo,
+      startDate: firstStart,
+      endDate: lastEnd,
+      weeks: _weeksBetween(firstStart, lastEnd).clamp(1, 999),
+    ));
+
+    if (lastEnd.isBefore(end)) {
+      final transStart = lastEnd.add(const Duration(days: 1));
       periods.add(MacrocyclePeriod(
         name: PeriodType.transicion.label,
         type: PeriodType.transicion,
-        startDate: currentDate,
+        startDate: transStart,
         endDate: end,
-        weeks: transWeeks,
+        weeks: _weeksBetween(transStart, end).clamp(1, 999),
       ));
     }
-
     return periods;
   }
 
-  /// Calcula mesociclos agrupando microciclos en bloques de 4 semanas
-  /// alineados a los períodos.
+  /// Mesociclos de hasta 4 semanas dentro de cada etapa.
   static List<Mesocycle> _calculateMesocycles(
     List<Microcycle> microcycles,
     List<MacrocyclePeriod> periods,
   ) {
-    if (microcycles.isEmpty) return [];
-
     final mesocycles = <Mesocycle>[];
-    int mesoNumber = 1;
-    int microIndex = 0;
-    const weeksPerMeso = 4;
-
+    var number = 1;
     for (final period in periods) {
-      // Microciclos que caen en este período
-      final periodMicros = <Microcycle>[];
-      while (microIndex < microcycles.length) {
-        final micro = microcycles[microIndex];
-        if (micro.startDate.isBefore(
-                period.endDate.add(const Duration(days: 1))) &&
-            micro.endDate.isAfter(
-                period.startDate.subtract(const Duration(days: 1)))) {
-          periodMicros.add(micro);
-          microIndex++;
-        } else {
-          break;
-        }
-      }
-
-      // Agrupar en mesociclos de ~4 semanas
-      for (int i = 0; i < periodMicros.length; i += weeksPerMeso) {
-        final end = (i + weeksPerMeso <= periodMicros.length)
-            ? i + weeksPerMeso
-            : periodMicros.length;
-        final chunk = periodMicros.sublist(i, end);
-
-        if (chunk.isEmpty) continue;
-
-        final mesoType = _mesoTypeFromPeriod(period.type);
-
+      final micros = microcycles
+          .where((m) =>
+              !m.startDate.isBefore(period.startDate) &&
+              !m.startDate.isAfter(period.endDate))
+          .toList();
+      for (var i = 0; i < micros.length; i += 4) {
+        final block = micros.sublist(i, (i + 4).clamp(0, micros.length));
+        final type = _mesoTypeFromPeriod(period.type, isFirst: i == 0);
+        final typeName = type.name[0].toUpperCase() + type.name.substring(1);
         mesocycles.add(Mesocycle(
-          number: mesoNumber,
-          name: 'Meso $mesoNumber – ${mesoType.label}',
-          type: mesoType,
-          startDate: chunk.first.startDate,
-          endDate: chunk.last.endDate,
-          weeks: chunk.length,
-          objective: _defaultObjective(mesoType),
+          number: number,
+          name: 'Meso $number – $typeName',
+          type: type,
+          startDate: block.first.startDate,
+          endDate: block.last.endDate,
+          weeks: block.length,
+          objective: _defaultObjective(type),
         ));
-
-        mesoNumber++;
+        number++;
       }
     }
-
     return mesocycles;
   }
 
-  /// Tipo de mesociclo según el período al que pertenece.
-  static MesocycleType _mesoTypeFromPeriod(PeriodType periodType) {
-    switch (periodType) {
+  static MesocycleType _mesoTypeFromPeriod(PeriodType type, {required bool isFirst}) {
+    switch (type) {
       case PeriodType.preparatorioGeneral:
-        return MesocycleType.desarrollador;
+        return isFirst ? MesocycleType.introductorio : MesocycleType.desarrollador;
       case PeriodType.preparatorioEspecial:
         return MesocycleType.precompetitivo;
       case PeriodType.competitivo:
@@ -523,67 +597,54 @@ class MacrocycleProvider extends ChangeNotifier {
     }
   }
 
-  /// Objetivo por defecto según el tipo de mesociclo.
   static String _defaultObjective(MesocycleType type) {
     switch (type) {
       case MesocycleType.introductorio:
-        return 'Adaptación y evaluación inicial';
+        return 'Adaptación y acondicionamiento base';
       case MesocycleType.desarrollador:
         return 'Desarrollo de capacidades físicas y técnicas';
       case MesocycleType.estabilizador:
-        return 'Consolidación de las cargas de trabajo';
+        return 'Estabilización y consolidación de logros';
       case MesocycleType.competitivo:
-        return 'Máximo rendimiento competitivo';
+        return 'Rendimiento máximo en competencia';
       case MesocycleType.recuperacion:
-        return 'Regeneración y descanso activo';
+        return 'Recuperación y regeneración';
       case MesocycleType.precompetitivo:
-        return 'Preparación específica para la competencia';
+        return 'Preparación específica para competencia';
     }
   }
 
-  /// Enriquece microciclos con el nombre de su período y mesociclo,
-  /// y asigna la distribución de entrenamiento según el tipo de microciclo.
+  /// Nombre de etapa y mesociclo de cada semana, y su distribución: la que
+  /// el entrenador definió para el tipo de mesociclo o, si no la definió, la
+  /// del tipo de microciclo (igual que el servidor).
   static List<Microcycle> _enrichMicrocycles(
     List<Microcycle> microcycles,
     List<MacrocyclePeriod> periods,
     List<Mesocycle> mesocycles,
+    Map<MesocycleType, TrainingDistribution> mesoDistributions,
   ) {
     return microcycles.map((micro) {
-      String? periodName;
-      String? mesoName;
-
-      for (final period in periods) {
-        if (!micro.startDate.isAfter(period.endDate) &&
-            !micro.endDate.isBefore(period.startDate)) {
-          periodName = period.name;
-          break;
-        }
-      }
-
-      for (final meso in mesocycles) {
-        if (!micro.startDate.isAfter(meso.endDate) &&
-            !micro.endDate.isBefore(meso.startDate)) {
-          mesoName = meso.name;
-          break;
-        }
-      }
-
-      // Asignar distribución de entrenamiento según tipo de microciclo
-      final distribution =
-          TrainingDistribution.forMicrocycleType(micro.type);
-
+      final day = micro.startDate;
+      final period = periods
+              .where((p) => !day.isBefore(p.startDate) && !day.isAfter(p.endDate))
+              .firstOrNull ??
+          periods.where((p) => !p.startDate.isAfter(micro.endDate)).lastOrNull;
+      final meso = mesocycles
+          .where((m) => !day.isBefore(m.startDate) && !day.isAfter(m.endDate))
+          .firstOrNull;
       return micro.copyWith(
-        periodName: periodName,
-        mesocycleName: mesoName,
-        trainingDistribution: distribution,
+        periodName: period?.name,
+        mesocycleName: meso?.name,
+        trainingDistribution: (meso == null ? null : mesoDistributions[meso.type]) ??
+            TrainingDistribution.forMicrocycleType(micro.type),
       );
     }).toList();
   }
 
-  /// Número de la semana del año.
-  static int _weekOfYear(DateTime date) {
-    final firstDayOfYear = DateTime(date.year, 1, 1);
-    final daysDiff = date.difference(firstDayOfYear).inDays;
-    return (daysDiff / 7).ceil() + 1;
+  /// Número de semana ISO 8601 (igual que el servidor).
+  static int _isoWeek(DateTime date) {
+    final thursday = date.add(Duration(days: 4 - date.weekday));
+    final firstJan = DateTime(thursday.year, 1, 1);
+    return thursday.difference(firstJan).inDays ~/ 7 + 1;
   }
 }

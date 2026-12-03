@@ -133,7 +133,6 @@ class MacrocycleService {
     String? notes,
     required String coachId,
     required String teamId,
-    List<Map<String, dynamic>>? events,
   }) async {
     try {
       final response = await HttpLogger.put(
@@ -149,7 +148,6 @@ class MacrocycleService {
           'notes': notes,
           'coachId': coachId,
           'teamId': teamId,
-          if (events != null) 'events': events,
         }),
       );
       if (response.statusCode == 200) {
@@ -188,6 +186,7 @@ class MacrocycleService {
     required DateTime endDate,
     String? location,
     String? notes,
+    String? level,
   }) async {
     try {
       final response = await HttpLogger.post(
@@ -197,6 +196,7 @@ class MacrocycleService {
           'macrocycleId': macrocycleId,
           'name': name,
           'type': type,
+          'level': level,
           'startDate': startDate.toIso8601String(),
           'endDate': endDate.toIso8601String(),
           'location': location,
@@ -224,6 +224,7 @@ class MacrocycleService {
     required DateTime endDate,
     String? location,
     String? notes,
+    String? level,
   }) async {
     try {
       final response = await HttpLogger.put(
@@ -234,6 +235,7 @@ class MacrocycleService {
           'macrocycleId': macrocycleId,
           'name': name,
           'type': type,
+          'level': level,
           'startDate': startDate.toIso8601String(),
           'endDate': endDate.toIso8601String(),
           'location': location,
@@ -276,6 +278,7 @@ class MacrocycleService {
     String? type,
     bool? hasPeakPerformance,
     Map<String, dynamic>? trainingDistribution,
+    String? microcycleTypeId,
   }) async {
     try {
       final response = await HttpLogger.put(
@@ -289,6 +292,7 @@ class MacrocycleService {
             'hasPeakPerformance': hasPeakPerformance,
           if (trainingDistribution != null)
             'trainingDistribution': trainingDistribution,
+          if (microcycleTypeId != null) 'microcycleTypeId': microcycleTypeId,
         }),
       );
       if (response.statusCode == 200) {
@@ -296,6 +300,51 @@ class MacrocycleService {
       }
       return null;
     } catch (_) {
+      return null;
+    }
+  }
+
+  // ─── PUT /api/Macrocycle/UpdatePeriod ────────────────────────────
+  /// Cambia nombre o tipo de una etapa. Retorna el macrociclo completo.
+  Future<Map<String, dynamic>?> updatePeriod({
+    required String macrocyclePeriodId,
+    String? name,
+    String? type,
+  }) =>
+      _put('UpdatePeriod', {
+        'macrocyclePeriodId': macrocyclePeriodId,
+        if (name != null) 'name': name,
+        if (type != null) 'type': type,
+      });
+
+  // ─── PUT /api/Macrocycle/UpdateMesocycle ─────────────────────────
+  /// Cambia nombre, tipo u objetivo de un mesociclo.
+  Future<Map<String, dynamic>?> updateMesocycle({
+    required String mesocycleId,
+    String? name,
+    String? type,
+    String? objective,
+  }) =>
+      _put('UpdateMesocycle', {
+        'mesocycleId': mesocycleId,
+        if (name != null) 'name': name,
+        if (type != null) 'type': type,
+        if (objective != null) 'objective': objective,
+      });
+
+  Future<Map<String, dynamic>?> _put(String action, Map<String, dynamic> body) async {
+    try {
+      final response = await HttpLogger.put(
+        Uri.parse('$_base/Macrocycle/$action'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      }
+      return null;
+    } catch (e) {
+      debugPrint('[MacrocycleService] $action error: $e');
       return null;
     }
   }

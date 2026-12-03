@@ -1,871 +1,935 @@
-import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:excel/excel.dart';
-import 'package:path_provider/path_provider.dart';
+
+import '../../../core/reports/report_file_saver.dart';
 import '../../../data/models/macrocycle.dart';
 import '../../../data/models/macrocycle_event.dart';
+import '../../../data/models/mesocycle.dart';
 import '../../../data/models/microcycle.dart';
 
-/// Servicio de exportación de un macrociclo a formato Excel (.xlsx).
+/// Resultado de exportar: la ruta del archivo (móvil/escritorio) o `null`
+/// cuando el navegador lo descargó directamente (web).
+class MacrocycleExportResult {
+  final String fileName;
+  final String? filePath;
+  const MacrocycleExportResult({required this.fileName, this.filePath});
+
+  bool get downloadedInBrowser => filePath == null;
+}
+
+/// Exporta un macrociclo a Excel (.xlsx) con el membrete de Boccia Coaching.
 ///
-/// Genera un archivo con una sola hoja en formato idéntico al
-/// "Macro formato 2026.xlsx" de referencia, incluyendo:
-/// - Título del macrociclo
-/// - Fila de meses
-/// - Fila de semanas (números)
-/// - Filas de fechas de inicio/fin de cada semana
-/// - Fila de eventos (Local, CN, CI)
-/// - Fila de Etapa (G1, E1, P1, C1, etc.)
-/// - Fila de Mesociclo (MB, ME, MP, MCP, TO)
-/// - Fila de Microciclo (μ1–μ7)
-/// - Fila de Pico de Rendimiento
-/// - Filas de porcentajes de categorías de entrenamiento
-/// - Fila de TOTAL (suma = 1)
-/// - Leyenda
+/// Hoja "Plan anual": membrete de la marca, ficha del macrociclo y la
+/// planilla semanal en formato "Macro 2026" (meses, semanas, eventos,
+/// etapas, mesociclos, microciclos, pico de rendimiento, escala de carga,
+/// distribución de entrenamiento y leyenda).
+///
+/// Hoja "Resumen": el mismo membrete y tablas de etapas, mesociclos,
+/// eventos y microciclos.
+///
+/// Funciona en web (descarga el archivo) y en móvil/escritorio (lo guarda y
+/// devuelve la ruta para abrirlo o compartirlo).
 class MacrocycleExcelExport {
-  /// Exporta el macrociclo a un archivo Excel y retorna la ruta del archivo.
-  static Future<String> exportToExcel(Macrocycle macrocycle) async {
-    final excel = Excel.createExcel();
+  static const xlsxMimeType =
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-    // Crear la hoja principal con el nombre del atleta
-    final sheetName = macrocycle.athleteName.isNotEmpty
-        ? macrocycle.athleteName.toUpperCase()
-        : 'MACROCICLO';
-    final sheet = excel[sheetName];
+  // ── Colores de la marca ────────────────────────────────────────────
+  static const _navy = '#2F536A';
+  static const _blue = '#477D9E';
+  static const _aqua = '#A9D9DB';
+  static const _cream = '#F2F7ED';
+  static const _ink = '#2C3A4B';
+  static const _muted = '#6D7580';
+  static const _line = '#DADEE3';
+  static const _zebra = '#F4F6F9';
 
-    // Eliminar hoja por defecto
-    if (excel.sheets.containsKey('Sheet1')) {
-      excel.delete('Sheet1');
-    }
+  static ExcelColor _c(String hex) => ExcelColor.fromHexString(hex);
 
-    // Construir toda la información en una sola hoja
-    _buildSingleSheet(sheet, macrocycle);
-
-    // Guardar archivo
-    final dir = await getApplicationDocumentsDirectory();
-    final sanitizedName = macrocycle.name
-        .replaceAll(RegExp(r'[^\w\s-]'), '')
-        .replaceAll(' ', '_');
-    final fileName =
-        'Macrociclo_${sanitizedName}_${macrocycle.startDate.year}.xlsx';
-    final filePath = '${dir.path}/$fileName';
-
-    final fileBytes = excel.save();
-    if (fileBytes != null) {
-      final file = File(filePath);
-      await file.writeAsBytes(fileBytes);
-    }
-
-    return filePath;
+  /// Genera el archivo y lo guarda (o descarga en web).
+  static Future<MacrocycleExportResult> exportToExcel(
+    Macrocycle macrocycle, {
+    String? coachName,
+    String? teamName,
+    Map<MesocycleType, TrainingDistribution> mesoDistributions = const {},
+  }) async {
+    final bytes = buildBytes(macrocycle,
+        coachName: coachName, teamName: teamName, mesoDistributions: mesoDistributions);
+    final fileName = fileNameFor(macrocycle);
+    final path = await saveReportFile(
+      Uint8List.fromList(bytes),
+      fileName,
+      mimeType: xlsxMimeType,
+    );
+    return MacrocycleExportResult(fileName: fileName, filePath: path);
   }
 
-  // ══════════════════════════════════════════════════════════════════════
-  // CONSTRUIR HOJA ÚNICA (formato Macro 2026)
-  // ══════════════════════════════════════════════════════════════════════
+  static String fileNameFor(Macrocycle m) {
+    String clean(String s) => s
+        .trim()
+        .replaceAll(RegExp(r'[^\wÁÉÍÓÚáéíóúÑñÜü\s-]'), '')
+        .replaceAll(RegExp(r'\s+'), '_');
+    final athlete = clean(m.athleteName);
+    return 'Macrociclo_${clean(m.name)}${athlete.isEmpty ? '' : '_$athlete'}_${m.startDate.year}.xlsx';
+  }
 
-  static void _buildSingleSheet(Sheet sheet, Macrocycle macrocycle) {
-    final micros = macrocycle.microcycles;
-    final totalWeeks = micros.length;
+  /// Bytes del .xlsx (sin guardar).
+  static List<int> buildBytes(
+    Macrocycle macrocycle, {
+    String? coachName,
+    String? teamName,
+    Map<MesocycleType, TrainingDistribution> mesoDistributions = const {},
+  }) {
+    final excel = Excel.createExcel();
+    final defaultSheet = excel.getDefaultSheet() ?? 'Sheet1';
 
-    // Columna A = etiquetas, columnas B en adelante = semanas
-    // colOffset = 1 (col B = index 1)
-    const colOffset = 1;
+    final plan = excel['Plan anual'];
+    final summary = excel['Resumen'];
+    if (defaultSheet != 'Plan anual' && excel.sheets.containsKey(defaultSheet)) {
+      excel.delete(defaultSheet);
+    }
+    excel.setDefaultSheet('Plan anual');
 
-    // ── Estilos ──────────────────────────────────────────────────────
-    final titleStyle = CellStyle(
+    final info = _Info(macrocycle, coachName: coachName, teamName: teamName);
+    _buildPlanSheet(plan, macrocycle, info, mesoDistributions);
+    _buildSummarySheet(summary, macrocycle, info, mesoDistributions);
+
+    return excel.encode() ?? <int>[];
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // MEMBRETE
+  // ══════════════════════════════════════════════════════════════════
+
+  /// Dibuja el membrete en las filas 0-8 y devuelve la siguiente fila libre.
+  static int _letterhead(Sheet sheet, int lastCol, _Info info, String subtitle) {
+    // Fila 0: marca
+    _merge(sheet, 0, 0, lastCol, 0);
+    _set(sheet, 0, 0, 'BOCCIA COACHING', CellStyle(
       bold: true,
-      fontSize: 14,
-      fontColorHex: ExcelColor.fromHexString('#FFFFFF'),
-      backgroundColorHex: ExcelColor.fromHexString('#2F536A'),
-      horizontalAlign: HorizontalAlign.Center,
-    );
+      fontSize: 20,
+      fontColorHex: _c('#FFFFFF'),
+      backgroundColorHex: _c(_navy),
+      horizontalAlign: HorizontalAlign.Left,
+      verticalAlign: VerticalAlign.Center,
+    ));
+    sheet.setRowHeight(0, 34);
 
-    final headerStyle = CellStyle(
-      bold: true,
-      fontSize: 10,
-      fontColorHex: ExcelColor.fromHexString('#FFFFFF'),
-      backgroundColorHex: ExcelColor.fromHexString('#477D9E'),
-      horizontalAlign: HorizontalAlign.Center,
-    );
+    // Fila 1: subtítulo
+    _merge(sheet, 0, 1, lastCol, 1);
+    _set(sheet, 0, 1, subtitle, CellStyle(
+      italic: true,
+      fontSize: 11,
+      fontColorHex: _c(_cream),
+      backgroundColorHex: _c(_blue),
+      verticalAlign: VerticalAlign.Center,
+    ));
+    sheet.setRowHeight(1, 20);
 
+    // Fila 2: franja aguamarina
+    _merge(sheet, 0, 2, lastCol, 2);
+    _set(sheet, 0, 2, '', CellStyle(backgroundColorHex: _c(_aqua)));
+    sheet.setRowHeight(2, 5);
+
+    // Filas 4-7: ficha en dos columnas
+    final mid = (lastCol + 1) ~/ 2;
+    final rows = <(String, String, String, String)>[
+      ('Macrociclo', info.name, 'Atleta', info.athlete),
+      ('Período', info.period, 'Duración', info.duration),
+      ('Equipo', info.team, 'Entrenador', info.coach),
+      ('Etapas / mesociclos', info.structure, 'Generado', info.generated),
+    ];
     final labelStyle = CellStyle(
       bold: true,
       fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#F4F6F9'),
+      fontColorHex: _c(_navy),
+      backgroundColorHex: _c(_cream),
+      bottomBorder: _border(),
     );
-
-    final dataStyle = CellStyle(
-      fontSize: 9,
-      horizontalAlign: HorizontalAlign.Center,
-    );
-
-    final percentStyle = CellStyle(
-      fontSize: 9,
-      horizontalAlign: HorizontalAlign.Center,
-    );
-
-    final months = [
-      'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
-      'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
-    ];
-
-    // ─── ROW 0: Título del Macrociclo ────────────────────────────────
-    int currentRow = 0;
-    if (totalWeeks > 0) {
-      sheet.merge(
-        CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow),
-        CellIndex.indexByColumnRow(
-            columnIndex: colOffset + totalWeeks - 1, rowIndex: currentRow),
-      );
-    }
-    _setCellValue(sheet, 0, currentRow,
-        'MACROCICLO DE BOCCIA ${macrocycle.name.toUpperCase()} ${macrocycle.startDate.year}',
-        titleStyle);
-
-    // ─── ROW 1: Meses ────────────────────────────────────────────────
-    currentRow = 1;
-    _setCellValue(sheet, 0, currentRow, 'Meses', labelStyle);
-    if (micros.isNotEmpty) {
-      // 1) Agrupar semanas consecutivas por mes
-      final List<List<int>> monthGroups = []; // [month, year, startIdx, endIdx]
-      int groupStart = 0;
-      int groupMonth = micros[0].startDate.month;
-      int groupYear = micros[0].startDate.year;
-      for (int i = 1; i < totalWeeks; i++) {
-        final m = micros[i].startDate.month;
-        final y = micros[i].startDate.year;
-        if (m != groupMonth || y != groupYear) {
-          monthGroups.add([groupMonth, groupYear, groupStart, i - 1]);
-          groupStart = i;
-          groupMonth = m;
-          groupYear = y;
-        }
-      }
-      // Último grupo
-      monthGroups.add([groupMonth, groupYear, groupStart, totalWeeks - 1]);
-
-      // 2) Escribir y mergear cada grupo
-      for (final g in monthGroups) {
-        final gMonth = g[0];
-        final gStartIdx = g[2];
-        final gEndIdx = g[3];
-        final colStart = colOffset + gStartIdx;
-        final colEnd = colOffset + gEndIdx;
-        if (colEnd > colStart) {
-          sheet.merge(
-            CellIndex.indexByColumnRow(columnIndex: colStart, rowIndex: currentRow),
-            CellIndex.indexByColumnRow(columnIndex: colEnd, rowIndex: currentRow),
-          );
-        }
-        _setCellValue(sheet, colStart, currentRow,
-            months[gMonth - 1], headerStyle);
-      }
-    }
-
-    // ─── ROW 2: Semanas (números) ────────────────────────────────────
-    currentRow = 2;
-    _setCellValue(sheet, 0, currentRow, 'Semanas', labelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      _setCellValue(
-          sheet, colOffset + i, currentRow, '${i + 1}', dataStyle);
-    }
-
-    // ─── ROW 3: Fecha inicio de cada semana ──────────────────────────
-    currentRow = 3;
-    _setCellValue(sheet, 0, currentRow, 'Fecha Inicio', labelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final d = micros[i].startDate;
-      _setCellValue(sheet, colOffset + i, currentRow,
-          '${d.day}', dataStyle);
-    }
-
-    // ─── ROW 4: Fecha fin de cada semana ─────────────────────────────
-    currentRow = 4;
-    _setCellValue(sheet, 0, currentRow, 'Fecha Fin', labelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final d = micros[i].endDate;
-      _setCellValue(sheet, colOffset + i, currentRow,
-          '${d.day}', dataStyle);
-    }
-
-    // ─── ROW 5: Eventos locales ──────────────────────────────────────
-    currentRow = 5;
-    _setCellValue(sheet, 0, currentRow, 'Local', labelStyle);
-
-    // ─── ROW 6: Campeonato Nacional ──────────────────────────────────
-    currentRow = 6;
-    _setCellValue(
-        sheet, 0, currentRow, 'Campeonato Nacional', labelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final micro = micros[i];
-      for (final event in macrocycle.events) {
-        if (event.type == EventType.competencia &&
-            !micro.startDate.isAfter(event.endDate) &&
-            !micro.endDate.isBefore(event.startDate)) {
-          final eventStyle = CellStyle(
-            fontSize: 9,
-            bold: true,
-            fontColorHex: ExcelColor.fromHexString('#C0392B'),
-            horizontalAlign: HorizontalAlign.Center,
-          );
-          _setCellValue(sheet, colOffset + i, currentRow, 'CN', eventStyle);
-          break;
-        }
-      }
-    }
-
-    // ─── ROW 7: Campeonato Internacional ─────────────────────────────
-    currentRow = 7;
-    _setCellValue(
-        sheet, 0, currentRow, 'Campeonato Internacional', labelStyle);
-
-    // ─── ROW 8: Etapa ────────────────────────────────────────────────
-    currentRow = 8;
-    _setCellValue(sheet, 0, currentRow, 'Etapa', labelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final periodName = micros[i].periodName ?? '';
-      final abbrev = _periodAbbrev(periodName, i, micros);
-      if (abbrev.isNotEmpty) {
-        final color = _periodColor(periodName);
-        final style = CellStyle(
-          fontSize: 9,
-          bold: true,
-          backgroundColorHex: color,
-          horizontalAlign: HorizontalAlign.Center,
-        );
-        _setCellValue(sheet, colOffset + i, currentRow, abbrev, style);
-      }
-    }
-
-    // ─── ROW 9: Mesociclo ────────────────────────────────────────────
-    currentRow = 9;
-    _setCellValue(sheet, 0, currentRow, 'Mesociclo', labelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final mesoName = micros[i].mesocycleName ?? '';
-      final abbrev = _mesoAbbrev(mesoName);
-      if (abbrev.isNotEmpty) {
-        _setCellValue(
-            sheet, colOffset + i, currentRow, abbrev, dataStyle);
-      }
-    }
-
-    // ─── ROW 10: Microciclo ──────────────────────────────────────────
-    currentRow = 10;
-    _setCellValue(sheet, 0, currentRow, 'Microciclo', labelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final micro = micros[i];
-      final microLabel = _microTypeLabel(micro.type);
-      final color = _excelColorForMicrocycleType(micro.type);
-      final style = CellStyle(
-        fontSize: 9,
-        backgroundColorHex: color,
-        horizontalAlign: HorizontalAlign.Center,
-      );
-      _setCellValue(
-          sheet, colOffset + i, currentRow, microLabel, style);
-    }
-
-    // ─── ROW 11: Pico de Rendimiento ─────────────────────────────────
-    currentRow = 11;
-    _setCellValue(
-        sheet, 0, currentRow, 'Pico de Rendimiento', labelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      if (micros[i].type == MicrocycleType.competitivo) {
-        final peakStyle = CellStyle(
-          fontSize: 9,
-          bold: true,
-          fontColorHex: ExcelColor.fromHexString('#E74C3C'),
-          backgroundColorHex: ExcelColor.fromHexString('#FADBD8'),
-          horizontalAlign: HorizontalAlign.Center,
-        );
-        _setCellValue(sheet, colOffset + i, currentRow, 'X', peakStyle);
-      }
-    }
-
-    // ─── ROW 12: Evaluaciones ────────────────────────────────────────
-    currentRow = 12;
-    _setCellValue(sheet, 0, currentRow, 'Evaluaciones COA', labelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final micro = micros[i];
-      for (final event in macrocycle.events) {
-        if (event.type == EventType.evaluacion &&
-            !micro.startDate.isAfter(event.endDate) &&
-            !micro.endDate.isBefore(event.startDate)) {
-          _setCellValue(sheet, colOffset + i, currentRow, 'X', dataStyle);
-          break;
-        }
-      }
-    }
-
-    // ─── ROW 13: Controles Técnicos ──────────────────────────────────
-    currentRow = 13;
-    _setCellValue(
-        sheet, 0, currentRow, 'Controles Técnicos', labelStyle);
-
-    // ─── ROW 14: Intercambios ────────────────────────────────────────
-    currentRow = 14;
-    _setCellValue(sheet, 0, currentRow, 'Intercambios', labelStyle);
-
-    // ─── ROWS 15-25: Escala gráfica de porcentajes con barras ─────────
-    // Cada fila = un nivel de porcentaje (100%, 90%, ..., 0%).
-    // El color y nivel de llenado dependen del tipo de μ y de si la
-    // semana tiene evento de competencia:
-    //   - Verde (#00B050): μ normales, llena hasta el % del tipo de μ.
-    //   - Amarillo (#FFFF00): μ5 (Choque 2 Intensidad) llena 100%.
-    //   - Rojo (#FF0000): semanas con competencia (CN/CI) llena 100%.
-    final greenBarStyle = CellStyle(
-      fontSize: 8,
-      backgroundColorHex: ExcelColor.fromHexString('#00B050'),
-      horizontalAlign: HorizontalAlign.Center,
-    );
-    final yellowBarStyle = CellStyle(
-      fontSize: 8,
-      backgroundColorHex: ExcelColor.fromHexString('#FFFF00'),
-      horizontalAlign: HorizontalAlign.Center,
-    );
-    final redBarStyle = CellStyle(
-      fontSize: 8,
-      backgroundColorHex: ExcelColor.fromHexString('#FF0000'),
-      horizontalAlign: HorizontalAlign.Center,
-    );
-    final emptyScaleStyle = CellStyle(
-      fontSize: 8,
-      horizontalAlign: HorizontalAlign.Center,
-    );
-
-    // Pre-calcular el porcentaje de barra y color por semana
-    final List<int> barPctPerWeek = [];
-    final List<CellStyle> barStylePerWeek = [];
-    for (int i = 0; i < totalWeeks; i++) {
-      final micro = micros[i];
-      // Detectar si la semana tiene evento de competencia (CN o CI)
-      bool hasCompetition = false;
-      for (final event in macrocycle.events) {
-        if (event.type == EventType.competencia &&
-            !micro.startDate.isAfter(event.endDate) &&
-            !micro.endDate.isBefore(event.startDate)) {
-          hasCompetition = true;
-          break;
-        }
-      }
-
-      if (hasCompetition) {
-        // Semana de competencia → rojo, 100%
-        barPctPerWeek.add(100);
-        barStylePerWeek.add(redBarStyle);
-      } else if (micro.type == MicrocycleType.competitivo) {
-        // μ5 (Choque 2 Intensidad) → amarillo, 100%
-        barPctPerWeek.add(100);
-        barStylePerWeek.add(yellowBarStyle);
-      } else {
-        // Otros tipos → verde, porcentaje según tipo de μ
-        barPctPerWeek.add(_barPercentForMicrocycleType(micro.type));
-        barStylePerWeek.add(greenBarStyle);
-      }
-    }
-
-    for (int s = 0; s <= 10; s++) {
-      currentRow = 15 + s;
-      final pctThreshold = (10 - s) * 10; // 100, 90, 80, ..., 0
-      _setCellValue(sheet, 0, currentRow, '$pctThreshold%',
-          CellStyle(fontSize: 8, horizontalAlign: HorizontalAlign.Center));
-      for (int i = 0; i < totalWeeks; i++) {
-        final weekBarPct = barPctPerWeek[i];
-        // Llenar si el porcentaje del μ es mayor al umbral.
-        // Para 0%: llenar si hay barra (weekBarPct > 0).
-        final shouldFill = pctThreshold == 0
-            ? weekBarPct > 0
-            : weekBarPct >= pctThreshold;
-        if (shouldFill) {
-          _setCellValue(
-              sheet, colOffset + i, currentRow, '', barStylePerWeek[i]);
-        } else {
-          _setCellValue(sheet, colOffset + i, currentRow, '', emptyScaleStyle);
-        }
-      }
-    }
-
-    // ─── ROW 26: FÍSICA GENERAL ──────────────────────────────────────
-    currentRow = 26;
-    final fgLabelStyle = CellStyle(
-      bold: true,
+    final valueStyle = CellStyle(
       fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#D6EAF8'),
+      fontColorHex: _c(_ink),
+      bottomBorder: _border(),
     );
-    _setCellValue(sheet, 0, currentRow, 'FISICA GENERAL', fgLabelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final dist = micros[i].trainingDistribution;
-      _setCellValue(sheet, colOffset + i, currentRow,
-          '${(dist.fisicaGeneral * 100).round()}%', percentStyle);
+    for (var i = 0; i < rows.length; i++) {
+      final r = 4 + i;
+      final (l1, v1, l2, v2) = rows[i];
+      final labelEnd1 = lastCol >= 13 ? 1 : 0;
+      _merge(sheet, 0, r, labelEnd1, r);
+      _set(sheet, 0, r, l1, labelStyle);
+      _merge(sheet, labelEnd1 + 1, r, mid - 1, r);
+      _set(sheet, labelEnd1 + 1, r, v1, valueStyle);
+      final labelEnd2 = lastCol >= 13 ? mid + 1 : mid;
+      _merge(sheet, mid, r, labelEnd2, r);
+      _set(sheet, mid, r, l2, labelStyle);
+      _merge(sheet, labelEnd2 + 1, r, lastCol, r);
+      _set(sheet, labelEnd2 + 1, r, v2, valueStyle);
+      sheet.setRowHeight(r, 18);
     }
 
-    // ─── ROW 27: FÍSICA ESPECIAL ─────────────────────────────────────
-    currentRow = 27;
-    final feLabelStyle = CellStyle(
-      bold: true,
-      fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#E8DAEF'),
+    sheet.headerFooter = HeaderFooter(
+      oddHeader: '&L&"-,Bold"BOCCIA COACHING&R${_hf(info.name)} · ${_hf(info.athlete)}',
+      oddFooter: '&LGenerado con Boccia Coaching el ${_hf(info.generated)}&RPágina &P de &N',
     );
-    _setCellValue(
-        sheet, 0, currentRow, 'FISICA ESPECIAL', feLabelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final dist = micros[i].trainingDistribution;
-      _setCellValue(sheet, colOffset + i, currentRow,
-          '${(dist.fisicaEspecial * 100).round()}%', percentStyle);
-    }
-
-    // ─── ROW 28: TÉCNICA ─────────────────────────────────────────────
-    currentRow = 28;
-    final tecLabelStyle = CellStyle(
-      bold: true,
-      fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#D5F5E3'),
-    );
-    _setCellValue(sheet, 0, currentRow, 'TÉCNICA', tecLabelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final dist = micros[i].trainingDistribution;
-      _setCellValue(
-          sheet, colOffset + i, currentRow, '${(dist.tecnica * 100).round()}%', percentStyle);
-    }
-
-    // ─── ROW 29: TÁTICA ──────────────────────────────────────────────
-    currentRow = 29;
-    final tacLabelStyle = CellStyle(
-      bold: true,
-      fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#FEF9E7'),
-    );
-    _setCellValue(sheet, 0, currentRow, 'TÁTICA', tacLabelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final dist = micros[i].trainingDistribution;
-      _setCellValue(
-          sheet, colOffset + i, currentRow, '${(dist.tactica * 100).round()}%', percentStyle);
-    }
-
-    // ─── ROW 30: TEÓRICA ─────────────────────────────────────────────
-    currentRow = 30;
-    final teoLabelStyle = CellStyle(
-      bold: true,
-      fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#FADBD8'),
-    );
-    _setCellValue(sheet, 0, currentRow, 'TEÓRICA', teoLabelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final dist = micros[i].trainingDistribution;
-      _setCellValue(
-          sheet, colOffset + i, currentRow, '${(dist.teorica * 100).round()}%', percentStyle);
-    }
-
-    // ─── ROW 31: PSICOLÓGICA ─────────────────────────────────────────
-    currentRow = 31;
-    final psiLabelStyle = CellStyle(
-      bold: true,
-      fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#D1F2EB'),
-    );
-    _setCellValue(sheet, 0, currentRow, 'PSICOLÓGICA', psiLabelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final dist = micros[i].trainingDistribution;
-      _setCellValue(sheet, colOffset + i, currentRow,
-          '${(dist.psicologica * 100).round()}%', percentStyle);
-    }
-
-    // ─── ROW 32: TOTAL ───────────────────────────────────────────────
-    currentRow = 32;
-    final totalLabelStyle = CellStyle(
-      bold: true,
-      fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#2F536A'),
-      fontColorHex: ExcelColor.fromHexString('#FFFFFF'),
-    );
-    final totalCellStyle = CellStyle(
-      bold: true,
-      fontSize: 9,
-      backgroundColorHex: ExcelColor.fromHexString('#2F536A'),
-      fontColorHex: ExcelColor.fromHexString('#FFFFFF'),
-      horizontalAlign: HorizontalAlign.Center,
-    );
-    _setCellValue(sheet, 0, currentRow, 'TOTAL', totalLabelStyle);
-    for (int i = 0; i < totalWeeks; i++) {
-      final dist = micros[i].trainingDistribution;
-      _setCellValue(
-          sheet, colOffset + i, currentRow, '${(dist.total * 100).round()}%', totalCellStyle);
-    }
-
-    // ─── ROW 33: Espacio ─────────────────────────────────────────────
-    currentRow = 33;
-
-    // ─── ROW 34-41: LEYENDA (formato compacto) ──────────────────────
-    // Columnas: A=Etapa abrev, B=Etapa nombre, C=Meso abrev, D=Meso nombre,
-    //           E=Micro abrev, F=Micro nombre, G-L=LUN-SAB, M=% total
-    // Colores de días: Cyan (#00FFFF), Magenta (#FF00FF), Amarillo (#FFFF00),
-    //                  Blanco, y combinaciones según la imagen de referencia.
-
-    currentRow = 34;
-    _setCellValue(sheet, 0, currentRow, 'LEGENDA:', CellStyle(
-      bold: true, fontSize: 10,
-    ));
-
-    // Encabezados de días (columnas 6-11) y % (columna 12)
-    final dayHeaderStyle = CellStyle(
-      bold: true, fontSize: 9,
-      horizontalAlign: HorizontalAlign.Center,
-    );
-    final dayNames = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB'];
-    for (int d = 0; d < dayNames.length; d++) {
-      _setCellValue(sheet, 6 + d, currentRow, dayNames[d], dayHeaderStyle);
-    }
-
-    // Estilos para colores de días por fila (según imagen)
-    final cyanBg = CellStyle(
-      fontSize: 9, horizontalAlign: HorizontalAlign.Center,
-      backgroundColorHex: ExcelColor.fromHexString('#00FFFF'),
-    );
-    final magentaBg = CellStyle(
-      fontSize: 9, horizontalAlign: HorizontalAlign.Center,
-      backgroundColorHex: ExcelColor.fromHexString('#FF00FF'),
-    );
-    final yellowBg = CellStyle(
-      fontSize: 9, horizontalAlign: HorizontalAlign.Center,
-      backgroundColorHex: ExcelColor.fromHexString('#FFFF00'),
-    );
-    final whiteBg = CellStyle(
-      fontSize: 9, horizontalAlign: HorizontalAlign.Center,
-    );
-    final pctStyle = CellStyle(
-      fontSize: 9, horizontalAlign: HorizontalAlign.Center,
-    );
-    final legendLabelStyle = CellStyle(fontSize: 9);
-    final legendBoldStyle = CellStyle(bold: true, fontSize: 9);
-
-    // ── Fila 1: T0 – TRANSICION / MR – MESOCICLO DE RECUPERACION / μ1 – MICROCICLO INCORPORACION
-    currentRow = 35;
-    _setCellValue(sheet, 0, currentRow, 'T0', CellStyle(
-      bold: true, fontSize: 9,
-      backgroundColorHex: ExcelColor.fromHexString('#D1F2EB'),
-    ));
-    _setCellValue(sheet, 1, currentRow, 'TRANSICION', legendLabelStyle);
-    _setCellValue(sheet, 2, currentRow, 'MR', legendBoldStyle);
-    _setCellValue(sheet, 3, currentRow, 'MESOCICLO DE RECUPERACION', legendLabelStyle);
-    _setCellValue(sheet, 4, currentRow, 'μ1', legendBoldStyle);
-    _setCellValue(sheet, 5, currentRow, 'MICROCICLO INCORPORACION', legendLabelStyle);
-    // Días: 30% 60% 30% 60% 30% (vacío) → promedio 42%
-    _setCellValue(sheet, 6, currentRow, '30%', cyanBg);
-    _setCellValue(sheet, 7, currentRow, '60%', magentaBg);
-    _setCellValue(sheet, 8, currentRow, '30%', cyanBg);
-    _setCellValue(sheet, 9, currentRow, '60%', magentaBg);
-    _setCellValue(sheet, 10, currentRow, '30%', cyanBg);
-    _setCellValue(sheet, 11, currentRow, '', whiteBg);
-    _setCellValue(sheet, 12, currentRow, '42%', pctStyle);
-
-    // ── Fila 2: G1 – PREPARACION GENERAL / MI – MESOCICLO DE INCORPORACION / μ2 – MICROCICLO ORDINÁRIO
-    currentRow = 36;
-    _setCellValue(sheet, 0, currentRow, 'G1', CellStyle(
-      bold: true, fontSize: 9,
-      backgroundColorHex: ExcelColor.fromHexString('#D6EAF8'),
-    ));
-    _setCellValue(sheet, 1, currentRow, 'PREPARACION GENERAL', legendLabelStyle);
-    _setCellValue(sheet, 2, currentRow, 'MI', legendBoldStyle);
-    _setCellValue(sheet, 3, currentRow, 'MESOCICLO DE INCORPORACION', legendLabelStyle);
-    _setCellValue(sheet, 4, currentRow, 'μ2', legendBoldStyle);
-    _setCellValue(sheet, 5, currentRow, 'MICROCICLO ORDINÁRIO', legendLabelStyle);
-    // Días: 60% 30% 60% 30% 60% (vacío) → promedio 48%
-    _setCellValue(sheet, 6, currentRow, '60%', cyanBg);
-    _setCellValue(sheet, 7, currentRow, '30%', magentaBg);
-    _setCellValue(sheet, 8, currentRow, '60%', cyanBg);
-    _setCellValue(sheet, 9, currentRow, '30%', magentaBg);
-    _setCellValue(sheet, 10, currentRow, '60%', cyanBg);
-    _setCellValue(sheet, 11, currentRow, '', whiteBg);
-    _setCellValue(sheet, 12, currentRow, '48%', pctStyle);
-
-    // ── Fila 3: E1 – PREPARACION ESPECIAL / MB – MESOCICLO DE BASE / μ3 – MICROCICLO ESTABILIZADOR
-    currentRow = 37;
-    _setCellValue(sheet, 0, currentRow, 'E1', CellStyle(
-      bold: true, fontSize: 9,
-      backgroundColorHex: ExcelColor.fromHexString('#E8DAEF'),
-    ));
-    _setCellValue(sheet, 1, currentRow, 'PREPARACION ESPECIAL', legendLabelStyle);
-    _setCellValue(sheet, 2, currentRow, 'MB', legendBoldStyle);
-    _setCellValue(sheet, 3, currentRow, 'MESOCICLO DE BASE', legendLabelStyle);
-    _setCellValue(sheet, 4, currentRow, 'μ3', legendBoldStyle);
-    _setCellValue(sheet, 5, currentRow, 'MICROCICLO ESTABILIZADOR', legendLabelStyle);
-    // Días: 70% 40% 70% 40% 70% (vacío) → promedio 58%
-    _setCellValue(sheet, 6, currentRow, '70%', cyanBg);
-    _setCellValue(sheet, 7, currentRow, '40%', magentaBg);
-    _setCellValue(sheet, 8, currentRow, '70%', cyanBg);
-    _setCellValue(sheet, 9, currentRow, '40%', magentaBg);
-    _setCellValue(sheet, 10, currentRow, '70%', cyanBg);
-    _setCellValue(sheet, 11, currentRow, '', whiteBg);
-    _setCellValue(sheet, 12, currentRow, '58%', pctStyle);
-
-    // ── Fila 4: P1 – PRECOMPETITIVO / ME – MESOCICLO DE ESTABILIZACION / μ4 – MICROCICLO DE CHOQUE 1 VOLUMEN
-    currentRow = 38;
-    _setCellValue(sheet, 0, currentRow, 'P1', CellStyle(
-      bold: true, fontSize: 9,
-      backgroundColorHex: ExcelColor.fromHexString('#FADBD8'),
-    ));
-    _setCellValue(sheet, 1, currentRow, 'PRECOMPETITIVO', legendLabelStyle);
-    _setCellValue(sheet, 2, currentRow, 'ME', legendBoldStyle);
-    _setCellValue(sheet, 3, currentRow, 'MESOCICLO DE ESTABILIZACION', legendLabelStyle);
-    _setCellValue(sheet, 4, currentRow, 'μ4', legendBoldStyle);
-    _setCellValue(sheet, 5, currentRow, 'MICROCICLO DE CHOQUE 1 VOLUMEN', legendLabelStyle);
-    // Días: 80% 20% 80% 20% 80% (vacío) → promedio 56%
-    _setCellValue(sheet, 6, currentRow, '80%', yellowBg);
-    _setCellValue(sheet, 7, currentRow, '20%', cyanBg);
-    _setCellValue(sheet, 8, currentRow, '80%', yellowBg);
-    _setCellValue(sheet, 9, currentRow, '20%', cyanBg);
-    _setCellValue(sheet, 10, currentRow, '80%', yellowBg);
-    _setCellValue(sheet, 11, currentRow, '', whiteBg);
-    _setCellValue(sheet, 12, currentRow, '56%', pctStyle);
-
-    // ── Fila 5: C1 – COMPETITIVO / MC – MESOCICLO DE CONTROL / μ5 – MICROCICLO DE CHOQUE 2 INTENSIDAD
-    currentRow = 39;
-    _setCellValue(sheet, 0, currentRow, 'C1', CellStyle(
-      bold: true, fontSize: 9,
-      backgroundColorHex: ExcelColor.fromHexString('#D5F5E3'),
-    ));
-    _setCellValue(sheet, 1, currentRow, 'COMPETITIVO', legendLabelStyle);
-    _setCellValue(sheet, 2, currentRow, 'MC', legendBoldStyle);
-    _setCellValue(sheet, 3, currentRow, 'MESOCICLO DE CONTROL', legendLabelStyle);
-    _setCellValue(sheet, 4, currentRow, 'μ5', legendBoldStyle);
-    _setCellValue(sheet, 5, currentRow, 'MICROCICLO DE CHOQUE 2 INTENSIDAD', legendLabelStyle);
-    // Días: 100% 10% 100% 10% 100% (vacío) → promedio 64%
-    _setCellValue(sheet, 6, currentRow, '100%', yellowBg);
-    _setCellValue(sheet, 7, currentRow, '10%', cyanBg);
-    _setCellValue(sheet, 8, currentRow, '100%', yellowBg);
-    _setCellValue(sheet, 9, currentRow, '10%', cyanBg);
-    _setCellValue(sheet, 10, currentRow, '100%', yellowBg);
-    _setCellValue(sheet, 11, currentRow, '', whiteBg);
-    _setCellValue(sheet, 12, currentRow, '64%', pctStyle);
-
-    // ── Fila 6: CN – CAMPEONATO NACIONAL / MP – MESOCICLO PRÉ COMPETITIVO / μ6 – MICROCICLO DE CHOQUE 3 COMPETENCIA
-    currentRow = 40;
-    _setCellValue(sheet, 0, currentRow, 'CN', CellStyle(
-      bold: true, fontSize: 9,
-      fontColorHex: ExcelColor.fromHexString('#C0392B'),
-    ));
-    _setCellValue(sheet, 1, currentRow, 'CAMPEONATO NACIONAL', legendLabelStyle);
-    _setCellValue(sheet, 2, currentRow, 'MP', legendBoldStyle);
-    _setCellValue(sheet, 3, currentRow, 'MESOCICLO PRÉ COMPETITIVO', legendLabelStyle);
-    _setCellValue(sheet, 4, currentRow, 'μ6', legendBoldStyle);
-    _setCellValue(sheet, 5, currentRow, 'MICROCICLO DE CHOQUE 3 COMPETENCIA', legendLabelStyle);
-    // Días: 100% 100% 100% 100% 100% 100% → promedio 100%
-    final competitionDayBg = CellStyle(
-      fontSize: 9, horizontalAlign: HorizontalAlign.Center,
-      backgroundColorHex: ExcelColor.fromHexString('#660066'),
-      fontColorHex: ExcelColor.fromHexString('#808080'),
-    );
-    _setCellValue(sheet, 6, currentRow, '100%', competitionDayBg);
-    _setCellValue(sheet, 7, currentRow, '100%', competitionDayBg);
-    _setCellValue(sheet, 8, currentRow, '100%', competitionDayBg);
-    _setCellValue(sheet, 9, currentRow, '100%', competitionDayBg);
-    _setCellValue(sheet, 10, currentRow, '100%', competitionDayBg);
-    _setCellValue(sheet, 11, currentRow, '100%', competitionDayBg);
-    _setCellValue(sheet, 12, currentRow, '100%', pctStyle);
-
-    // ── Fila 7: CI – CAMPEONATO INTERNACIONAL / MCP – MESOCICLO COMPETITIVO / μ7 – MICROCICLO DE RECUPERACION
-    currentRow = 41;
-    _setCellValue(sheet, 0, currentRow, 'CI', CellStyle(
-      bold: true, fontSize: 9,
-      fontColorHex: ExcelColor.fromHexString('#8E44AD'),
-    ));
-    _setCellValue(sheet, 1, currentRow, 'CAMPEONATO INTERNACIONAL', legendLabelStyle);
-    _setCellValue(sheet, 2, currentRow, 'MCP', legendBoldStyle);
-    _setCellValue(sheet, 3, currentRow, 'MESOCICLO COMPETITIVO', legendLabelStyle);
-    _setCellValue(sheet, 4, currentRow, 'μ7', legendBoldStyle);
-    _setCellValue(sheet, 5, currentRow, 'MICROCICLO DE RECUPERACION', legendLabelStyle);
-    // Días: 70% 40% 20% 70% 40% 20% → promedio 43%
-    final recoveryDayBg = CellStyle(
-      fontSize: 9, horizontalAlign: HorizontalAlign.Center,
-      backgroundColorHex: ExcelColor.fromHexString('#800080'),
-    );
-    _setCellValue(sheet, 6, currentRow, '70%', recoveryDayBg);
-    _setCellValue(sheet, 7, currentRow, '40%', recoveryDayBg);
-    _setCellValue(sheet, 8, currentRow, '20%', recoveryDayBg);
-    _setCellValue(sheet, 9, currentRow, '70%', recoveryDayBg);
-    _setCellValue(sheet, 10, currentRow, '40%', recoveryDayBg);
-    _setCellValue(sheet, 11, currentRow, '20%', recoveryDayBg);
-    _setCellValue(sheet, 12, currentRow, '43%', pctStyle);
-
-    // ─── Ajustar anchos de columna ───────────────────────────────────
-    sheet.setColumnWidth(0, 25);
-    for (int i = 0; i < totalWeeks; i++) {
-      sheet.setColumnWidth(colOffset + i, 6);
-    }
-    // Columnas extra para leyenda (C=2, D=3, E=4, F=5 se usan en la leyenda)
-    // Asegurar que tengan ancho adecuado si no fueron cubiertas por semanas
-    if (totalWeeks < 2) sheet.setColumnWidth(2, 6);
-    if (totalWeeks < 3) sheet.setColumnWidth(3, 30);
-    if (totalWeeks < 4) sheet.setColumnWidth(4, 6);
-    if (totalWeeks < 5) sheet.setColumnWidth(5, 35);
-    // Columnas de días (G-L = 6-11) y total (M = 12)
-    for (int d = 6; d <= 11; d++) {
-      if (totalWeeks < d) sheet.setColumnWidth(d, 8);
-    }
-    if (totalWeeks < 12) sheet.setColumnWidth(12, 8);
+    return 9;
   }
 
-  // ══════════════════════════════════════════════════════════════════════
-  // HELPERS
-  // ══════════════════════════════════════════════════════════════════════
+  /// Pie con la firma de la marca.
+  static void _footer(Sheet sheet, int row, int lastCol, _Info info) {
+    _merge(sheet, 0, row, lastCol, row);
+    _set(sheet, 0, row, '', CellStyle(backgroundColorHex: _c(_aqua)));
+    sheet.setRowHeight(row, 4);
+    _merge(sheet, 0, row + 1, lastCol, row + 1);
+    _set(sheet, 0, row + 1,
+        'Documento generado con Boccia Coaching · ${info.generated}',
+        CellStyle(italic: true, fontSize: 9, fontColorHex: _c(_muted)));
+  }
 
-  static void _setCellValue(
+  // ══════════════════════════════════════════════════════════════════
+  // HOJA 1: PLAN ANUAL (formato Macro 2026)
+  // ══════════════════════════════════════════════════════════════════
+
+  static void _buildPlanSheet(
     Sheet sheet,
-    int col,
-    int row,
-    String value,
-    CellStyle style,
+    Macrocycle m,
+    _Info info,
+    Map<MesocycleType, TrainingDistribution> mesoDistributions,
   ) {
-    final cell =
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: row));
+    final micros = m.microcycles;
+    final weeks = micros.length;
+    const c0 = 1; // columna B = primera semana
+    final lastCol = (c0 + weeks - 1) < 13 ? 13 : c0 + weeks - 1;
+
+    var row = _letterhead(sheet, lastCol, info,
+        'Planificación deportiva · Plan anual del macrociclo');
+
+    // Título de la planilla
+    _merge(sheet, 0, row, lastCol, row);
+    _set(sheet, 0, row,
+        'MACROCICLO DE BOCCIA ${m.name.toUpperCase()} ${m.startDate.year}',
+        CellStyle(
+          bold: true,
+          fontSize: 13,
+          fontColorHex: _c('#FFFFFF'),
+          backgroundColorHex: _c(_navy),
+          horizontalAlign: HorizontalAlign.Center,
+          verticalAlign: VerticalAlign.Center,
+        ));
+    sheet.setRowHeight(row, 22);
+    row++;
+
+    final label = CellStyle(
+      bold: true,
+      fontSize: 10,
+      fontColorHex: _c(_navy),
+      backgroundColorHex: _c(_zebra),
+      leftBorder: _border(),
+      rightBorder: _border(),
+      bottomBorder: _border(),
+    );
+    CellStyle cell({String? bg, String? fg, bool bold = false, int size = 9}) => CellStyle(
+          fontSize: size,
+          bold: bold,
+          fontColorHex: _c(fg ?? _ink),
+          backgroundColorHex: bg == null ? ExcelColor.none : _c(bg),
+          horizontalAlign: HorizontalAlign.Center,
+          verticalAlign: VerticalAlign.Center,
+          leftBorder: _border(),
+          rightBorder: _border(),
+          bottomBorder: _border(),
+        );
+    final header = CellStyle(
+      bold: true,
+      fontSize: 10,
+      fontColorHex: _c('#FFFFFF'),
+      backgroundColorHex: _c(_blue),
+      horizontalAlign: HorizontalAlign.Center,
+      leftBorder: _border('#FFFFFF'),
+    );
+
+    // ── Meses ──
+    _set(sheet, 0, row, 'Meses', label);
+    if (weeks > 0) {
+      var start = 0;
+      for (var i = 1; i <= weeks; i++) {
+        final changed = i == weeks ||
+            micros[i].startDate.month != micros[start].startDate.month ||
+            micros[i].startDate.year != micros[start].startDate.year;
+        if (!changed) continue;
+        if (i - 1 > start) _merge(sheet, c0 + start, row, c0 + i - 1, row);
+        _set(sheet, c0 + start, row, _monthNames[micros[start].startDate.month - 1], header);
+        start = i;
+      }
+    }
+    row++;
+
+    // ── Semanas y fechas ──
+    _set(sheet, 0, row, 'Semanas', label);
+    _set(sheet, 0, row + 1, 'Fecha inicio', label);
+    _set(sheet, 0, row + 2, 'Fecha fin', label);
+    for (var i = 0; i < weeks; i++) {
+      final current = _isCurrentWeek(micros[i]);
+      final bg = current ? _aqua : null;
+      _setInt(sheet, c0 + i, row, micros[i].number, cell(bold: true, bg: bg));
+      _setInt(sheet, c0 + i, row + 1, micros[i].startDate.day, cell(bg: bg));
+      _setInt(sheet, c0 + i, row + 2, micros[i].endDate.day, cell(bg: bg));
+    }
+    row += 3;
+
+    // ── Eventos ──
+    final eventRows = <(String, bool Function(MacrocycleEvent), String, String)>[
+      ('Concentraciones / campus', (e) => e.type == EventType.concentracion || e.type == EventType.campus, 'L', '#6366F1'),
+      ('Competencias', (e) => e.type == EventType.competencia, 'CN', '#C0392B'),
+      ('Evaluaciones COA', (e) => e.type == EventType.evaluacion, 'X', '#0EA5E9'),
+      ('Controles técnicos', (e) => e.type == EventType.controlTecnico, 'X', _blue),
+      ('Intercambios', (e) => e.type == EventType.intercambio, 'X', '#14B8A6'),
+      ('Descanso', (e) => e.type == EventType.descanso, 'D', '#1B9337'),
+    ];
+    for (final (name, match, mark, color) in eventRows) {
+      _set(sheet, 0, row, name, label);
+      for (var i = 0; i < weeks; i++) {
+        final hit = m.events.any((e) => match(e) && _overlaps(e, micros[i]));
+        _set(sheet, c0 + i, row, hit ? mark : '',
+            hit ? cell(bold: true, fg: color) : cell());
+      }
+      row++;
+    }
+
+    // ── Etapa ──
+    _set(sheet, 0, row, 'Etapa', label);
+    for (var i = 0; i < weeks; i++) {
+      final type = _periodTypeOf(m, micros[i]);
+      _set(sheet, c0 + i, row, _periodAbbrev(micros, i),
+          cell(bold: true, bg: _periodHex(type)));
+    }
+    row++;
+
+    // ── Mesociclo ──
+    _set(sheet, 0, row, 'Mesociclo', label);
+    for (var i = 0; i < weeks; i++) {
+      final meso = _mesoOf(m, micros[i]);
+      _set(sheet, c0 + i, row, meso == null ? _mesoAbbrevFromName(micros[i].mesocycleName ?? '') : _mesoAbbrev(meso.type), cell());
+    }
+    row++;
+
+    // ── Microciclo ──
+    _set(sheet, 0, row, 'Microciclo', label);
+    for (var i = 0; i < weeks; i++) {
+      _set(sheet, c0 + i, row, _microLabel(micros[i].type),
+          cell(bg: _microHex(micros[i].type), bold: true));
+    }
+    row++;
+
+    // ── Pico de rendimiento ──
+    _set(sheet, 0, row, 'Pico de rendimiento', label);
+    for (var i = 0; i < weeks; i++) {
+      final peak = micros[i].hasPeakPerformance || micros[i].type == MicrocycleType.competitivo;
+      _set(sheet, c0 + i, row, peak ? '▲' : '',
+          peak ? cell(bold: true, fg: '#C0392B', bg: '#FADBD8') : cell());
+    }
+    row++;
+
+    // ── Escala de carga (barras) ──
+    final barPct = <int>[];
+    final barHex = <String>[];
+    for (final micro in micros) {
+      final competition = m.events.any((e) => e.type == EventType.competencia && _overlaps(e, micro));
+      if (competition) {
+        barPct.add(100);
+        barHex.add('#E74C3C');
+      } else if (micro.type == MicrocycleType.competitivo || micro.type == MicrocycleType.choque) {
+        barPct.add(micro.type == MicrocycleType.competitivo ? 100 : _barPercent(micro.type));
+        barHex.add('#EAB308');
+      } else {
+        barPct.add(_barPercent(micro.type));
+        barHex.add(_blue);
+      }
+    }
+    _merge(sheet, 0, row, lastCol, row);
+    _set(sheet, 0, row, 'CARGA DE ENTRENAMIENTO', CellStyle(
+      bold: true,
+      fontSize: 10,
+      fontColorHex: _c(_navy),
+      backgroundColorHex: _c(_cream),
+    ));
+    row++;
+    for (var s = 0; s <= 10; s++) {
+      final threshold = (10 - s) * 10;
+      _set(sheet, 0, row, '$threshold%',
+          CellStyle(fontSize: 8, fontColorHex: _c(_muted), horizontalAlign: HorizontalAlign.Right));
+      for (var i = 0; i < weeks; i++) {
+        final fill = threshold == 0 ? barPct[i] > 0 : barPct[i] >= threshold;
+        _set(sheet, c0 + i, row, '',
+            CellStyle(backgroundColorHex: fill ? _c(barHex[i]) : ExcelColor.none,
+                leftBorder: _border('#FFFFFF'), rightBorder: _border('#FFFFFF')));
+      }
+      sheet.setRowHeight(row, 9);
+      row++;
+    }
+    row++;
+
+    // ── Distribución del entrenamiento ──
+    _merge(sheet, 0, row, lastCol, row);
+    _set(sheet, 0, row, 'DISTRIBUCIÓN DEL ENTRENAMIENTO (%)', CellStyle(
+      bold: true,
+      fontSize: 10,
+      fontColorHex: _c(_navy),
+      backgroundColorHex: _c(_cream),
+    ));
+    row++;
+    final categories = <(String, String, double Function(TrainingDistribution))>[
+      ('FÍSICA GENERAL', '#D6EAF8', (d) => d.fisicaGeneral),
+      ('FÍSICA ESPECIAL', '#E0E7FF', (d) => d.fisicaEspecial),
+      ('TÉCNICA', '#D5F5E3', (d) => d.tecnica),
+      ('TÁCTICA', '#FEF9E7', (d) => d.tactica),
+      ('TEÓRICA', '#FADBD8', (d) => d.teorica),
+      ('PSICOLÓGICA', '#D1F2EB', (d) => d.psicologica),
+    ];
+    // Fila con el mesociclo de cada semana (los porcentajes salen de su tipo
+    // cuando el entrenador definió la distribución por mesociclo).
+    _set(sheet, 0, row, 'Tipo de mesociclo', label);
+    for (var i = 0; i < weeks; i++) {
+      final meso = _mesoOf(m, micros[i]);
+      _set(sheet, c0 + i, row, meso == null ? '' : _mesoAbbrev(meso.type),
+          cell(bold: true, bg: meso != null && mesoDistributions.containsKey(meso.type) ? '#D5F5E3' : null));
+    }
+    row++;
+    for (final (name, bg, value) in categories) {
+      _set(sheet, 0, row, name, CellStyle(
+        bold: true,
+        fontSize: 9,
+        fontColorHex: _c(_ink),
+        backgroundColorHex: _c(bg),
+        leftBorder: _border(),
+        bottomBorder: _border(),
+      ));
+      for (var i = 0; i < weeks; i++) {
+        _set(sheet, c0 + i, row, '${(value(micros[i].trainingDistribution) * 100).round()}%', cell());
+      }
+      row++;
+    }
+    final totalStyle = CellStyle(
+      bold: true,
+      fontSize: 9,
+      fontColorHex: _c('#FFFFFF'),
+      backgroundColorHex: _c(_navy),
+      horizontalAlign: HorizontalAlign.Center,
+    );
+    _set(sheet, 0, row, 'TOTAL', totalStyle);
+    for (var i = 0; i < weeks; i++) {
+      _set(sheet, c0 + i, row, '${(micros[i].trainingDistribution.total * 100).round()}%', totalStyle);
+    }
+    row += 2;
+
+    row = _legend(sheet, row, lastCol);
+    _footer(sheet, row + 1, lastCol, info);
+
+    // Anchos
+    sheet.setColumnWidth(0, 26);
+    for (var col = 1; col <= lastCol; col++) {
+      sheet.setColumnWidth(col, col < c0 + weeks ? 6.5 : 9.0);
+    }
+  }
+
+  /// Leyenda de abreviaturas. Devuelve la siguiente fila libre.
+  static int _legend(Sheet sheet, int row, int lastCol) {
+    _merge(sheet, 0, row, lastCol, row);
+    _set(sheet, 0, row, 'LEYENDA', CellStyle(
+      bold: true,
+      fontSize: 10,
+      fontColorHex: _c('#FFFFFF'),
+      backgroundColorHex: _c(_blue),
+    ));
+    row++;
+
+    final heads = ['Etapa', '', 'Meso', '', 'Micro', '', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'Prom.'];
+    for (var i = 0; i < heads.length; i++) {
+      _set(sheet, i, row, heads[i], CellStyle(
+        bold: true,
+        fontSize: 9,
+        fontColorHex: _c(_navy),
+        backgroundColorHex: _c(_zebra),
+        horizontalAlign: HorizontalAlign.Center,
+      ));
+    }
+    row++;
+
+    // (etapa, nombre etapa, color etapa, meso, nombre meso, micro, nombre micro, días, promedio)
+    final rows = <(String, String, String, String, String, String, String, List<String>, String)>[
+      ('TO', 'TRANSICIÓN', '#E3F1F1', 'MR', 'MESOCICLO DE RECUPERACIÓN', 'μ1', 'MICROCICLO INCORPORACIÓN', ['30%', '60%', '30%', '60%', '30%', ''], '42%'),
+      ('G1', 'PREPARACIÓN GENERAL', '#DCE7EF', 'MI', 'MESOCICLO DE INCORPORACIÓN', 'μ2', 'MICROCICLO ORDINARIO', ['60%', '30%', '60%', '30%', '60%', ''], '48%'),
+      ('E1', 'PREPARACIÓN ESPECIAL', '#D0F1ED', 'MB', 'MESOCICLO DE BASE', 'μ3', 'MICROCICLO ESTABILIZADOR', ['70%', '40%', '70%', '40%', '70%', ''], '58%'),
+      ('P1', 'PRECOMPETITIVO', '#D0F1ED', 'ME', 'MESOCICLO DE ESTABILIZACIÓN', 'μ4', 'MICROCICLO DE CHOQUE 1 VOLUMEN', ['80%', '20%', '80%', '20%', '80%', ''], '56%'),
+      ('C1', 'COMPETITIVO', '#FADBD8', 'MC', 'MESOCICLO DE CONTROL', 'μ5', 'MICROCICLO DE CHOQUE 2 INTENSIDAD', ['100%', '10%', '100%', '10%', '100%', ''], '64%'),
+      ('CN', 'CAMPEONATO NACIONAL', '#FFFFFF', 'MP', 'MESOCICLO PRECOMPETITIVO', 'μ6', 'MICROCICLO DE CHOQUE 3 COMPETENCIA', ['100%', '100%', '100%', '100%', '100%', '100%'], '100%'),
+      ('CI', 'CAMPEONATO INTERNACIONAL', '#FFFFFF', 'MCP', 'MESOCICLO COMPETITIVO', 'μ7', 'MICROCICLO DE RECUPERACIÓN', ['70%', '40%', '20%', '70%', '40%', '20%'], '43%'),
+      ('', '', '#FFFFFF', '', '', 'EV', 'MICROCICLO DE EVALUACIÓN', ['', '', '', '', '', ''], ''),
+      ('', '', '#FFFFFF', '', '', 'DE', 'MICROCICLO DE DESCARGA', ['', '', '', '', '', ''], ''),
+    ];
+    final text = CellStyle(fontSize: 9, fontColorHex: _c(_ink), bottomBorder: _border());
+    final bold = CellStyle(fontSize: 9, bold: true, fontColorHex: _c(_navy), bottomBorder: _border());
+    for (final (stage, stageName, stageBg, meso, mesoName, micro, microName, days, avg) in rows) {
+      _set(sheet, 0, row, stage, CellStyle(
+        fontSize: 9,
+        bold: true,
+        fontColorHex: _c(_navy),
+        backgroundColorHex: _c(stageBg),
+        bottomBorder: _border(),
+      ));
+      _set(sheet, 1, row, stageName, text);
+      _set(sheet, 2, row, meso, bold);
+      _set(sheet, 3, row, mesoName, text);
+      _set(sheet, 4, row, micro, bold);
+      _set(sheet, 5, row, microName, text);
+      for (var d = 0; d < days.length; d++) {
+        final value = days[d];
+        final pct = int.tryParse(value.replaceAll('%', '')) ?? 0;
+        _set(sheet, 6 + d, row, value, CellStyle(
+          fontSize: 9,
+          horizontalAlign: HorizontalAlign.Center,
+          fontColorHex: _c(pct >= 90 ? '#FFFFFF' : _ink),
+          backgroundColorHex: value.isEmpty ? ExcelColor.none : _c(_intensityHex(pct)),
+          bottomBorder: _border(),
+        ));
+      }
+      _set(sheet, 12, row, avg, CellStyle(
+        fontSize: 9,
+        bold: true,
+        horizontalAlign: HorizontalAlign.Center,
+        bottomBorder: _border(),
+      ));
+      row++;
+    }
+    return row;
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // HOJA 2: RESUMEN
+  // ══════════════════════════════════════════════════════════════════
+
+  static void _buildSummarySheet(
+    Sheet sheet,
+    Macrocycle m,
+    _Info info,
+    Map<MesocycleType, TrainingDistribution> mesoDistributions,
+  ) {
+    const lastCol = 13;
+    var row = _letterhead(sheet, lastCol, info, 'Planificación deportiva · Resumen del macrociclo');
+
+    final head = CellStyle(
+      bold: true,
+      fontSize: 10,
+      fontColorHex: _c('#FFFFFF'),
+      backgroundColorHex: _c(_blue),
+      horizontalAlign: HorizontalAlign.Center,
+      verticalAlign: VerticalAlign.Center,
+    );
+    CellStyle body(int index, {bool center = false, String? fg, bool bold = false}) => CellStyle(
+          fontSize: 9,
+          bold: bold,
+          fontColorHex: _c(fg ?? _ink),
+          backgroundColorHex: index.isOdd ? _c(_zebra) : ExcelColor.none,
+          horizontalAlign: center ? HorizontalAlign.Center : HorizontalAlign.Left,
+          verticalAlign: VerticalAlign.Center,
+          textWrapping: TextWrapping.WrapText,
+          bottomBorder: _border(),
+        );
+
+    int section(String title, List<String> columns, List<List<String>> data,
+        {List<int>? spans, String? Function(int row, int col)? color}) {
+      _merge(sheet, 0, row, lastCol, row);
+      _set(sheet, 0, row, title.toUpperCase(), CellStyle(
+        bold: true,
+        fontSize: 11,
+        fontColorHex: _c(_navy),
+        backgroundColorHex: _c(_cream),
+        bottomBorder: Border(borderStyle: BorderStyle.Medium, borderColorHex: _c(_aqua)),
+      ));
+      sheet.setRowHeight(row, 20);
+      row++;
+      final widths = spans ?? List.filled(columns.length, 1);
+      var col = 0;
+      for (var i = 0; i < columns.length; i++) {
+        if (widths[i] > 1) _merge(sheet, col, row, col + widths[i] - 1, row);
+        _set(sheet, col, row, columns[i], head);
+        col += widths[i];
+      }
+      row++;
+      if (data.isEmpty) {
+        _merge(sheet, 0, row, lastCol, row);
+        _set(sheet, 0, row, 'Sin registros', body(0, fg: _muted));
+        row++;
+      }
+      for (var r = 0; r < data.length; r++) {
+        col = 0;
+        for (var i = 0; i < columns.length; i++) {
+          if (widths[i] > 1) _merge(sheet, col, row, col + widths[i] - 1, row);
+          final fg = color?.call(r, i);
+          _set(sheet, col, row, data[r][i],
+              body(r, center: widths[i] == 1, fg: fg, bold: fg != null));
+          col += widths[i];
+        }
+        row++;
+      }
+      return row + 1;
+    }
+
+    row = section(
+      'Etapas',
+      ['Etapa', 'Tipo', 'Inicio', 'Fin', 'Semanas'],
+      [
+        for (final p in m.periods)
+          [p.name, p.type.label, _date(p.startDate), _date(p.endDate), '${p.weeks}'],
+      ],
+      spans: [4, 3, 2, 2, 3],
+    );
+
+    row = section(
+      'Mesociclos',
+      ['#', 'Mesociclo', 'Tipo', 'Inicio', 'Fin', 'Sem.', 'Objetivo'],
+      [
+        for (final ms in m.mesocycles)
+          ['${ms.number}', ms.name, ms.type.label, _date(ms.startDate), _date(ms.endDate), '${ms.weeks}', ms.objective ?? ''],
+      ],
+      spans: [1, 3, 2, 2, 2, 1, 3],
+    );
+
+    // Porcentaje promedio de cada componente en las semanas de cada mesociclo.
+    String pct(double v) => '${(v * 100).round()}%';
+    row = section(
+      'Distribución por mesociclo (%)',
+      ['#', 'Mesociclo', 'Tipo', 'Sem.', 'Física general', 'Física especial', 'Técnica', 'Táctica', 'Teórica', 'Psicológica'],
+      [
+        for (final ms in m.mesocycles)
+          () {
+            final avg = _mesoAverage(m, ms);
+            return [
+              '${ms.number}',
+              ms.name,
+              ms.type.label + (mesoDistributions.containsKey(ms.type) ? ' ✓' : ''),
+              '${ms.weeks}',
+              for (final v in avg) pct(v),
+            ];
+          }(),
+      ],
+      spans: [1, 3, 2, 1, 1, 1, 1, 1, 1, 2],
+    );
+
+    if (mesoDistributions.isNotEmpty) {
+      final defined = MesocycleType.values.where(mesoDistributions.containsKey).toList();
+      row = section(
+        'Distribución definida por el entrenador para cada tipo de mesociclo',
+        ['Tipo de mesociclo', 'Física general', 'Física especial', 'Técnica', 'Táctica', 'Teórica', 'Psicológica', 'Total'],
+        [
+          for (final t in defined)
+            [
+              t.label,
+              pct(mesoDistributions[t]!.fisicaGeneral),
+              pct(mesoDistributions[t]!.fisicaEspecial),
+              pct(mesoDistributions[t]!.tecnica),
+              pct(mesoDistributions[t]!.tactica),
+              pct(mesoDistributions[t]!.teorica),
+              pct(mesoDistributions[t]!.psicologica),
+              pct(mesoDistributions[t]!.total),
+            ],
+        ],
+        spans: [3, 2, 2, 1, 1, 1, 2, 2],
+      );
+    }
+
+    final events = [...m.events]..sort((a, b) => a.startDate.compareTo(b.startDate));
+    row = section(
+      'Eventos',
+      ['Evento', 'Tipo', 'Inicio', 'Fin', 'Días', 'Lugar', 'Notas'],
+      [
+        for (final e in events)
+          [e.name, e.type.label, _date(e.startDate), _date(e.endDate), '${e.durationDays}', e.location ?? '', e.notes ?? ''],
+      ],
+      spans: [3, 2, 2, 2, 1, 2, 2],
+      color: (r, c) => c == 1 ? _eventHex(events[r].type) : null,
+    );
+
+    row = section(
+      'Microciclos',
+      ['#', 'Sem.', 'Inicio', 'Fin', 'Etapa', 'Mesociclo', 'Tipo', 'Pico', 'FG', 'FE', 'TÉC', 'TÁC', 'TEO', 'PSI'],
+      [
+        for (final mi in m.microcycles)
+          [
+            '${mi.number}',
+            '${mi.weekNumber}',
+            _date(mi.startDate),
+            _date(mi.endDate),
+            mi.periodName ?? '',
+            mi.mesocycleName ?? '',
+            mi.type.label,
+            mi.hasPeakPerformance ? 'Sí' : '',
+            for (final v in [
+              mi.trainingDistribution.fisicaGeneral,
+              mi.trainingDistribution.fisicaEspecial,
+              mi.trainingDistribution.tecnica,
+              mi.trainingDistribution.tactica,
+              mi.trainingDistribution.teorica,
+              mi.trainingDistribution.psicologica,
+            ])
+              '${(v * 100).round()}%',
+          ],
+      ],
+      color: (r, c) => c == 6 ? _microTextHex(m.microcycles[r].type) : null,
+    );
+
+    if ((m.notes ?? '').trim().isNotEmpty) {
+      row = section('Notas', ['Observaciones'], [[m.notes!.trim()]], spans: [lastCol + 1]);
+    }
+
+    _footer(sheet, row, lastCol, info);
+
+    sheet.setColumnWidth(0, 14);
+    for (var c = 1; c <= lastCol; c++) {
+      sheet.setColumnWidth(c, 11);
+    }
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // HELPERS
+  // ══════════════════════════════════════════════════════════════════
+
+  static Border _border([String hex = _line]) =>
+      Border(borderStyle: BorderStyle.Thin, borderColorHex: _c(hex));
+
+  static void _merge(Sheet sheet, int c1, int r1, int c2, int r2) {
+    if (c2 <= c1 && r2 <= r1) return;
+    sheet.merge(
+      CellIndex.indexByColumnRow(columnIndex: c1, rowIndex: r1),
+      CellIndex.indexByColumnRow(columnIndex: c2, rowIndex: r2),
+    );
+  }
+
+  static void _set(Sheet sheet, int col, int row, String value, CellStyle style) {
+    final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: row));
     cell.value = TextCellValue(value);
     cell.cellStyle = style;
   }
 
-  /// Abreviatura del período para la fila de Etapa.
-  static String _periodAbbrev(
-      String periodName, int index, List<Microcycle> micros) {
-    // Detectar cambio de período respecto al anterior
-    if (index > 0 && micros[index].periodName == micros[index - 1].periodName) {
-      return ''; // Solo poner la etiqueta en la primera semana del período
-    }
+  static void _setInt(Sheet sheet, int col, int row, int value, CellStyle style) {
+    final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: row));
+    cell.value = IntCellValue(value);
+    cell.cellStyle = style;
+  }
 
-    final lower = periodName.toLowerCase();
-    if (lower.contains('general')) {
-      // Contar cuántos bloques de este tipo ya hubo
-      int count = 1;
-      for (int j = 0; j < index; j++) {
-        if ((micros[j].periodName ?? '').toLowerCase().contains('general') &&
-            (j == 0 ||
-                micros[j].periodName != micros[j - 1].periodName)) {
-          count++;
-        }
-      }
-      return 'G$count';
-    } else if (lower.contains('especial')) {
-      int count = 1;
-      for (int j = 0; j < index; j++) {
-        if ((micros[j].periodName ?? '').toLowerCase().contains('especial') &&
-            (j == 0 ||
-                micros[j].periodName != micros[j - 1].periodName)) {
-          count++;
-        }
-      }
-      return 'E$count';
-    } else if (lower.contains('competitivo')) {
-      int count = 1;
-      for (int j = 0; j < index; j++) {
-        if ((micros[j].periodName ?? '').toLowerCase().contains('competitivo') &&
-            (j == 0 ||
-                micros[j].periodName != micros[j - 1].periodName)) {
-          count++;
-        }
-      }
-      return 'C$count';
-    } else if (lower.contains('transición') || lower.contains('transicion')) {
-      return 'TO';
-    } else if (lower.contains('precompetitivo') || lower.contains('pre')) {
-      int count = 1;
-      for (int j = 0; j < index; j++) {
-        final pn = (micros[j].periodName ?? '').toLowerCase();
-        if ((pn.contains('precompetitivo') || pn.contains('pre')) &&
-            (j == 0 ||
-                micros[j].periodName != micros[j - 1].periodName)) {
-          count++;
-        }
-      }
-      return 'P$count';
+  /// Texto seguro para el encabezado/pie de impresión (el & es especial).
+  static String _hf(String s) => s.replaceAll('&', '&&');
+
+  static const _monthNames = [
+    'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+    'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE',
+  ];
+
+  static String _date(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  static bool _overlaps(MacrocycleEvent e, Microcycle micro) =>
+      !_day(micro.startDate).isAfter(_day(e.endDate)) &&
+      !_day(micro.endDate).isBefore(_day(e.startDate));
+
+  static bool _isCurrentWeek(Microcycle micro) {
+    final today = _day(DateTime.now());
+    return !today.isBefore(_day(micro.startDate)) && !today.isAfter(_day(micro.endDate));
+  }
+
+  static PeriodType? _periodTypeOf(Macrocycle m, Microcycle micro) {
+    for (final p in m.periods) {
+      if (p.name == micro.periodName) return p.type;
     }
+    final day = _day(micro.startDate);
+    for (final p in m.periods) {
+      if (!day.isBefore(_day(p.startDate)) && !day.isAfter(_day(p.endDate))) return p.type;
+    }
+    return null;
+  }
+
+  /// Promedio de los porcentajes de las semanas de un mesociclo.
+  static List<double> _mesoAverage(Macrocycle m, Mesocycle meso) {
+    final weeks = m.microcycles
+        .where((mi) =>
+            mi.mesocycleName == meso.name ||
+            (!_day(mi.startDate).isBefore(_day(meso.startDate)) &&
+                !_day(mi.startDate).isAfter(_day(meso.endDate))))
+        .toList();
+    final avg = List<double>.filled(6, 0);
+    if (weeks.isEmpty) return avg;
+    for (final mi in weeks) {
+      final d = mi.trainingDistribution;
+      final v = [d.fisicaGeneral, d.fisicaEspecial, d.tecnica, d.tactica, d.teorica, d.psicologica];
+      for (var i = 0; i < 6; i++) {
+        avg[i] += v[i] / weeks.length;
+      }
+    }
+    return avg;
+  }
+
+  static Mesocycle? _mesoOf(Macrocycle m, Microcycle micro) {
+    for (final ms in m.mesocycles) {
+      if (ms.name == micro.mesocycleName) return ms;
+    }
+    return null;
+  }
+
+  /// Abreviatura de la etapa, solo en la primera semana de cada tramo.
+  static String _periodAbbrev(List<Microcycle> micros, int index) {
+    final name = micros[index].periodName ?? '';
+    if (index > 0 && micros[index - 1].periodName == name) return '';
+    final lower = name.toLowerCase();
+    String prefix;
+    if (lower.contains('general')) {
+      prefix = 'G';
+    } else if (lower.contains('especial')) {
+      prefix = 'E';
+    } else if (lower.contains('transici')) {
+      return 'TO';
+    } else if (lower.contains('precompet')) {
+      prefix = 'P';
+    } else if (lower.contains('compet')) {
+      prefix = 'C';
+    } else {
+      return '';
+    }
+    var count = 0;
+    for (var j = 0; j <= index; j++) {
+      final pn = micros[j].periodName ?? '';
+      final starts = j == 0 || micros[j - 1].periodName != pn;
+      if (starts && _samePrefix(pn, prefix)) count++;
+    }
+    return '$prefix$count';
+  }
+
+  static bool _samePrefix(String name, String prefix) {
+    final lower = name.toLowerCase();
+    return switch (prefix) {
+      'G' => lower.contains('general'),
+      'E' => lower.contains('especial'),
+      'P' => lower.contains('precompet'),
+      'C' => lower.contains('compet') && !lower.contains('precompet'),
+      _ => false,
+    };
+  }
+
+  static String? _periodHex(PeriodType? type) => switch (type) {
+        PeriodType.preparatorioGeneral => '#DCE7EF',
+        PeriodType.preparatorioEspecial => '#D0F1ED',
+        PeriodType.competitivo => '#FADBD8',
+        PeriodType.transicion => '#E3F1F1',
+        null => null,
+      };
+
+  static String _mesoAbbrev(MesocycleType type) => switch (type) {
+        MesocycleType.introductorio => 'MI',
+        MesocycleType.desarrollador => 'MB',
+        MesocycleType.estabilizador => 'ME',
+        MesocycleType.precompetitivo => 'MP',
+        MesocycleType.competitivo => 'MCP',
+        MesocycleType.recuperacion => 'MR',
+      };
+
+  static String _mesoAbbrevFromName(String name) {
+    final lower = name.toLowerCase();
+    if (lower.contains('introduc')) return 'MI';
+    if (lower.contains('desarroll') || lower.contains('base')) return 'MB';
+    if (lower.contains('estabiliz')) return 'ME';
+    if (lower.contains('precompet') || lower.contains('pre-compet')) return 'MP';
+    if (lower.contains('compet')) return 'MCP';
+    if (lower.contains('recuper')) return 'MR';
     return '';
   }
 
-  /// Color de fondo para la fila de etapa.
-  static ExcelColor _periodColor(String periodName) {
-    final lower = periodName.toLowerCase();
-    if (lower.contains('general')) {
-      return ExcelColor.fromHexString('#D6EAF8');
-    } else if (lower.contains('especial')) {
-      return ExcelColor.fromHexString('#E8DAEF');
-    } else if (lower.contains('competitivo')) {
-      return ExcelColor.fromHexString('#FADBD8');
-    } else if (lower.contains('transición') || lower.contains('transicion')) {
-      return ExcelColor.fromHexString('#D5F5E3');
-    }
-    return ExcelColor.fromHexString('#F4F6F9');
+  static String _microLabel(MicrocycleType type) => switch (type) {
+        MicrocycleType.transitorio => 'μ1',
+        MicrocycleType.ordinario => 'μ2',
+        MicrocycleType.activacion => 'μ3',
+        MicrocycleType.choque => 'μ4',
+        MicrocycleType.competitivo => 'μ5',
+        MicrocycleType.recuperacion => 'μ7',
+        MicrocycleType.evaluacion => 'EV',
+        MicrocycleType.descarga => 'DE',
+      };
+
+  static String _microHex(MicrocycleType type) => switch (type) {
+        MicrocycleType.ordinario => '#FFFFFF',
+        MicrocycleType.choque => '#F3E8FF',
+        MicrocycleType.activacion => '#FEF9C3',
+        MicrocycleType.competitivo => '#FADBD8',
+        MicrocycleType.recuperacion => '#D5F5E3',
+        MicrocycleType.transitorio => '#E3F1F1',
+        MicrocycleType.evaluacion => '#E0F2FE',
+        MicrocycleType.descarga => '#CCFBF1',
+      };
+
+  static String _microTextHex(MicrocycleType type) => switch (type) {
+        MicrocycleType.ordinario => _blue,
+        MicrocycleType.choque => '#A855F7',
+        MicrocycleType.activacion => '#B7791F',
+        MicrocycleType.competitivo => '#C0392B',
+        MicrocycleType.recuperacion => '#1B9337',
+        MicrocycleType.transitorio => '#5E8C8E',
+        MicrocycleType.evaluacion => '#0284C7',
+        MicrocycleType.descarga => '#0F766E',
+      };
+
+  static String _eventHex(EventType type) => switch (type) {
+        EventType.competencia => '#C0392B',
+        EventType.concentracion => '#6366F1',
+        EventType.campus => '#A855F7',
+        EventType.evaluacion => '#0284C7',
+        EventType.descanso => '#1B9337',
+        EventType.controlTecnico => _blue,
+        EventType.intercambio => '#0F766E',
+        EventType.otro => _muted,
+      };
+
+  /// Intensidad diaria de la leyenda: azules de la marca de claro a oscuro.
+  static String _intensityHex(int pct) {
+    if (pct >= 90) return _navy;
+    if (pct >= 70) return '#7FA6BE';
+    if (pct >= 50) return _aqua;
+    if (pct >= 30) return '#D7ECED';
+    return '#EEF6F6';
   }
 
-  /// Abreviatura del mesociclo.
-  static String _mesoAbbrev(String mesoName) {
-    final lower = mesoName.toLowerCase();
-    if (lower.contains('desarrollador') || lower.contains('base')) return 'MB';
-    if (lower.contains('estabilizador')) return 'ME';
-    if (lower.contains('pre-competitivo') || lower.contains('precompetitivo')) {
-      return 'MP';
-    }
-    if (lower.contains('competitivo')) return 'MCP';
-    if (lower.contains('recuperación') || lower.contains('recuperacion')) {
-      return 'TO';
-    }
-    if (lower.contains('introductorio')) return 'MI';
-    return '';
-  }
+  /// Llenado de la barra de carga según el tipo de μ (promedios de la leyenda).
+  static int _barPercent(MicrocycleType type) => switch (type) {
+        MicrocycleType.transitorio => 42,
+        MicrocycleType.ordinario => 48,
+        MicrocycleType.activacion => 58,
+        MicrocycleType.choque => 56,
+        MicrocycleType.competitivo => 64,
+        MicrocycleType.recuperacion => 43,
+        MicrocycleType.evaluacion => 50,
+        MicrocycleType.descarga => 40,
+      };
+}
 
-  /// Etiqueta μ del tipo de microciclo.
-  static String _microTypeLabel(MicrocycleType type) {
-    switch (type) {
-      case MicrocycleType.ordinario:
-        return 'μ2';
-      case MicrocycleType.choque:
-        return 'μ4';
-      case MicrocycleType.recuperacion:
-        return 'μ7';
-      case MicrocycleType.activacion:
-        return 'μ3';
-      case MicrocycleType.competitivo:
-        return 'μ5';
-      case MicrocycleType.transitorio:
-        return 'μ1';
-    }
-  }
+/// Datos de la ficha del membrete.
+class _Info {
+  final String name;
+  final String athlete;
+  final String period;
+  final String duration;
+  final String team;
+  final String coach;
+  final String structure;
+  final String generated;
 
-  static ExcelColor _excelColorForMicrocycleType(MicrocycleType type) {
-    switch (type) {
-      case MicrocycleType.ordinario:
-        return ExcelColor.fromHexString('#FFFFFF');
-      case MicrocycleType.choque:
-        return ExcelColor.fromHexString('#F5EEF8');
-      case MicrocycleType.recuperacion:
-        return ExcelColor.fromHexString('#D5F5E3');
-      case MicrocycleType.activacion:
-        return ExcelColor.fromHexString('#FEF9E7');
-      case MicrocycleType.competitivo:
-        return ExcelColor.fromHexString('#FADBD8');
-      case MicrocycleType.transitorio:
-        return ExcelColor.fromHexString('#D1F2EB');
-    }
-  }
+  _Info(Macrocycle m, {String? coachName, String? teamName})
+      : name = m.name,
+        athlete = m.athleteName.isEmpty ? '—' : m.athleteName,
+        period = '${_d(m.startDate)} al ${_d(m.endDate)}',
+        duration = '${m.microcycles.isEmpty ? m.totalWeeks : m.microcycles.length} semanas (${m.totalDays} días)',
+        team = (teamName ?? '').trim().isEmpty ? '—' : teamName!.trim(),
+        coach = (coachName ?? '').trim().isEmpty ? '—' : coachName!.trim(),
+        structure = '${m.periods.length} etapas · ${m.mesocycles.length} mesociclos · ${m.events.length} eventos',
+        generated = _d(DateTime.now());
 
-  /// Porcentaje de llenado de la barra gráfica según el tipo de μ.
-  /// Basado en los promedios de la leyenda del Excel "Macro formato 2026".
-  /// - μ1 (transitorio): 42%
-  /// - μ2 (ordinario): 48%
-  /// - μ3 (activación/estabilizador): 58%
-  /// - μ4 (choque/volumen): 56%
-  /// - μ5 (competitivo/intensidad): 64%
-  /// - μ7 (recuperación): 43%
-  static int _barPercentForMicrocycleType(MicrocycleType type) {
-    switch (type) {
-      case MicrocycleType.transitorio: // μ1
-        return 42;
-      case MicrocycleType.ordinario: // μ2
-        return 48;
-      case MicrocycleType.activacion: // μ3
-        return 58;
-      case MicrocycleType.choque: // μ4
-        return 56;
-      case MicrocycleType.competitivo: // μ5
-        return 64;
-      case MicrocycleType.recuperacion: // μ7
-        return 43;
-    }
-  }
+  static String _d(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 }

@@ -32,4 +32,9 @@ Future<String?> saveReportFile(
 
 Future<bool> openReportFile(String path) async => false;
 
-Future<void> shareReportFile(String path, {String? text}) async {}
+Future<void> shareReportFile(
+  String path, {
+  String? text,
+  String? subject,
+  String mimeType = 'application/pdf',
+}) async {}

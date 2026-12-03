@@ -125,6 +125,24 @@ class TrainingDistribution {
           teorica: 0.10,
           psicologica: 0.05,
         );
+      case MicrocycleType.evaluacion: // Semana de pruebas / tests
+        return const TrainingDistribution(
+          fisicaGeneral: 0.10,
+          fisicaEspecial: 0.10,
+          tecnica: 0.25,
+          tactica: 0.25,
+          teorica: 0.15,
+          psicologica: 0.15,
+        );
+      case MicrocycleType.descarga: // Reducción de volumen
+        return const TrainingDistribution(
+          fisicaGeneral: 0.25,
+          fisicaEspecial: 0.10,
+          tecnica: 0.15,
+          tactica: 0.10,
+          teorica: 0.20,
+          psicologica: 0.20,
+        );
     }
   }
 }
@@ -234,21 +252,24 @@ class Microcycle {
         'mesocycleName': mesocycleName,
         'hasPeakPerformance': hasPeakPerformance,
         'trainingDistribution': trainingDistribution.toJson(),
-        if (microcycleTypeId != null) 'microcycleTypeId': microcycleTypeId,
-        if (days.isNotEmpty) 'days': days,
+        // Solo ids reales (GUID) del catálogo; los tipos por defecto locales
+        // usan ids como "ordinario" que la API no acepta.
+        if (microcycleTypeId != null && _isGuid(microcycleTypeId!))
+          'microcycleTypeId': microcycleTypeId,
       };
 
+  static bool _isGuid(String value) => RegExp(
+          r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+      .hasMatch(value);
+
   factory Microcycle.fromJson(Map<String, dynamic> json) {
-    final type = MicrocycleType.values.firstWhere(
-      (e) => e.name == json['type'],
-      orElse: () => MicrocycleType.ordinario,
-    );
+    final type = MicrocycleType.parse(json['type']?.toString());
     return Microcycle(
-      microcycleId: json['microcycleId'] as String?,
-      number: json['number'] as int,
+      microcycleId: json['microcycleId']?.toString(),
+      number: (json['number'] as num?)?.toInt() ?? 0,
       startDate: DateTime.parse(json['startDate'] as String),
       endDate: DateTime.parse(json['endDate'] as String),
-      weekNumber: json['weekNumber'] as int,
+      weekNumber: (json['weekNumber'] as num?)?.toInt() ?? 0,
       type: type,
       mesocycleName: json['mesocycleName'] as String?,
       periodName: json['periodName'] as String?,
@@ -259,7 +280,7 @@ class Microcycle {
           ? TrainingDistribution.fromJson(
               json['trainingDistribution'] as Map<String, dynamic>)
           : TrainingDistribution.forMicrocycleType(type),
-      microcycleTypeId: json['microcycleTypeId'] as String?,
+      microcycleTypeId: json['microcycleTypeId']?.toString(),
       days: (json['days'] as List<dynamic>?)
               ?.map((d) => d as Map<String, dynamic>)
               .toList() ??
@@ -275,8 +296,33 @@ enum MicrocycleType {
   recuperacion('Recuperación'),
   activacion('Activación'),
   competitivo('Competitivo'),
-  transitorio('Transitorio');
+  transitorio('Transitorio'),
+  evaluacion('Evaluación'),
+  descarga('Descarga');
 
   final String label;
   const MicrocycleType(this.label);
+
+  /// Convierte el texto de la API ("activacion", "Activación", "evaluacion"...)
+  /// al tipo. Ignora mayúsculas y tildes; si no lo reconoce, devuelve ordinario.
+  static MicrocycleType parse(String? value) {
+    final key = normalizeKey(value);
+    for (final t in MicrocycleType.values) {
+      if (t.name.toLowerCase() == key) return t;
+    }
+    if (key.startsWith('transic')) return MicrocycleType.transitorio;
+    return MicrocycleType.ordinario;
+  }
+}
+
+/// Minúsculas, sin tildes ni espacios (para comparar nombres de tipos).
+String normalizeKey(String? value) {
+  const from = 'áéíóúüñÁÉÍÓÚÜÑ';
+  const to = 'aeiouunAEIOUUN';
+  final buffer = StringBuffer();
+  for (final ch in (value ?? '').trim().split('')) {
+    final i = from.indexOf(ch);
+    buffer.write(i >= 0 ? to[i] : ch);
+  }
+  return buffer.toString().toLowerCase().replaceAll(RegExp(r'\s+'), '');
 }

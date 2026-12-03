@@ -27,9 +27,15 @@ Future<bool> openReportFile(String path) async {
   return result.type == ResultType.done;
 }
 
-Future<void> shareReportFile(String path, {String? text}) async {
+Future<void> shareReportFile(
+  String path, {
+  String? text,
+  String? subject,
+  String mimeType = 'application/pdf',
+}) async {
   await SharePlus.instance.share(ShareParams(
-    files: [XFile(path, mimeType: 'application/pdf')],
+    files: [XFile(path, mimeType: mimeType)],
     text: text,
+    subject: subject,
   ));
 }

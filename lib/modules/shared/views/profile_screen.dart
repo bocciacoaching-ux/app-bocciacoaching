@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -15,7 +15,7 @@ import '../../../core/network/app_messenger.dart';
 import '../../../core/utils/navigation_helper.dart';
 import '../../../data/models/user_session.dart';
 import '../../../core/services/biometric_service.dart';
-import '../../../core/services/user_service.dart';
+import '../../../core/services/profile_photo_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../core/constants/app_constants.dart';
@@ -321,6 +321,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (_biometricAvailable) const SizedBox(height: 12),
 
             _settingItem(
+              title: 'Foto de perfil',
+              icon: Icons.photo_camera_outlined,
+              onTap: () {
+                if (!_uploadingPhoto) _onQuickPhotoTap();
+              },
+            ),
+            const SizedBox(height: 12),
+            _settingItem(
               title: 'Cambiar contraseña',
               icon: Icons.lock_outline,
               onTap: () {
@@ -588,20 +596,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          CircleAvatar(
-            radius: 32,
-            backgroundColor: AppColors.secondary,
-            backgroundImage: imageProvider,
-            child: imageProvider == null
-                ? Text(
-                    initials,
-                    style: const TextStyle(
-                      color: AppColors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                    ),
-                  )
-                : null,
+          GestureDetector(
+            onTap: _uploadingPhoto ? null : _onQuickPhotoTap,
+            child: Tooltip(
+              message: 'Cambiar foto de perfil',
+              child: CircleAvatar(
+                radius: 32,
+                backgroundColor: AppColors.secondary,
+                backgroundImage: imageProvider,
+                child: imageProvider == null
+                    ? Text(
+                        initials,
+                        style: const TextStyle(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                        ),
+                      )
+                    : null,
+              ),
+            ),
           ),
           Positioned(
             bottom: -2,
@@ -653,81 +667,92 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  /// Acción rápida: tomar/elegir foto y subirla automáticamente al backend.
+  /// Cambiar, subir o quitar la foto de perfil (cámara / galería / quitar).
+  /// Funciona igual en móvil y en web: se leen los bytes del [XFile].
   Future<void> _onQuickPhotoTap() async {
     final sessionProvider = context.read<SessionProvider>();
     final session = sessionProvider.session;
     if (session == null) return;
 
-    final file = await ProfileImagePicker.pick(context);
-    if (file == null || !mounted) return;
+    final hasPhoto = (session.image ?? '').isNotEmpty;
+    final choice =
+        await ProfileImagePicker.pickOrRemove(context, canRemove: hasPhoto);
+    if (choice == null || !mounted) return;
 
-    final size = await ProfileImagePicker.sizeInBytes(file);
-    if (size > 5 * 1024 * 1024) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('La imagen es demasiado grande (máx. 5 MB).'),
-          backgroundColor: AppColors.error,
+    if (choice.remove) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Quitar foto de perfil'),
+          content: const Text(
+              'Se mostrarán tus iniciales en lugar de la foto. ¿Deseas continuar?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              style: TextButton.styleFrom(foregroundColor: AppColors.error),
+              child: const Text('Quitar'),
+            ),
+          ],
         ),
       );
+      if (confirmed != true || !mounted) return;
+      setState(() => _uploadingPhoto = true);
+      final result = await ProfilePhotoService.instance.remove();
+      if (!mounted) return;
+      setState(() => _uploadingPhoto = false);
+      if (result.success) {
+        await sessionProvider.patchSession(image: '');
+      }
+      _photoSnack(result.success ? 'Foto de perfil eliminada' : result.message);
+      return;
+    }
+
+    final file = choice.file!;
+    final size = await ProfileImagePicker.sizeInBytes(file);
+    if (!mounted) return;
+    if (size > ProfilePhotoService.maxBytes) {
+      _photoSnack('La imagen es demasiado grande (máx. 2 MB).', error: true);
       return;
     }
 
     setState(() => _uploadingPhoto = true);
-
-    String imageBase64;
+    Uint8List bytes;
     try {
-      final bytes = await File(file.path).readAsBytes();
-      imageBase64 = base64Encode(bytes);
+      bytes = await file.readAsBytes();
     } catch (_) {
       if (!mounted) return;
       setState(() => _uploadingPhoto = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No se pudo procesar la imagen seleccionada.'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      _photoSnack('No se pudo procesar la imagen seleccionada.', error: true);
       return;
     }
 
-    final result = await UserService().updateUserInfo(
-      userId: session.userId,
-      image: imageBase64,
-    );
-
+    final result =
+        await ProfilePhotoService.instance.upload(bytes, mimeType: file.mimeType);
     if (!mounted) return;
     setState(() => _uploadingPhoto = false);
 
-    if (result['success'] == true) {
-      String? newImage = imageBase64;
-      final data = result['data'];
-      if (data is Map<String, dynamic>) {
-        final apiImage = data['image'];
-        if (apiImage is String && apiImage.isNotEmpty) {
-          newImage = apiImage;
-        }
-      }
-      await sessionProvider.patchSession(image: newImage);
+    if (result.success) {
+      await sessionProvider.patchSession(image: result.image);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Foto de perfil actualizada'),
-          backgroundColor: AppColors.success,
-        ),
-      );
+      _photoSnack('Foto de perfil actualizada');
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            result['message'] as String? ??
-                'No se pudo actualizar la foto de perfil.',
-          ),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      _photoSnack(result.message ?? 'No se pudo actualizar la foto de perfil.',
+          error: true);
     }
+  }
+
+  void _photoSnack(String? message, {bool error = false}) {
+    if (message == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? AppColors.error : AppColors.success,
+      ),
+    );
   }
 
   Widget _biometricToggle() {

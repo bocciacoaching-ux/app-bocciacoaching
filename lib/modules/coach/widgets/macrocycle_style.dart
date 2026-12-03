@@ -1,0 +1,575 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/macrocycle.dart';
+import '../../../data/models/macrocycle_event.dart';
+import '../../../data/models/mesocycle.dart';
+import '../../../data/models/microcycle.dart';
+
+/// Colores, íconos, formatos y piezas visuales compartidas por las
+/// pantallas de macrociclo (lista, creación y detalle) y el Excel, para
+/// que todo use la misma paleta de la marca.
+abstract final class MacroStyle {
+  // ── Colores por tipo ───────────────────────────────────────────────
+
+  static Color period(PeriodType type) => switch (type) {
+        PeriodType.preparatorioGeneral => AppColors.primary,
+        PeriodType.preparatorioEspecial => AppColors.accent5,
+        PeriodType.competitivo => AppColors.error,
+        PeriodType.transicion => AppColors.actionSecondaryActive,
+      };
+
+  static Color micro(MicrocycleType type) => switch (type) {
+        MicrocycleType.ordinario => AppColors.primary,
+        MicrocycleType.choque => AppColors.accent4,
+        MicrocycleType.activacion => AppColors.accent2,
+        MicrocycleType.competitivo => AppColors.error,
+        MicrocycleType.recuperacion => AppColors.success,
+        MicrocycleType.transitorio => AppColors.actionSecondaryActive,
+        MicrocycleType.evaluacion => AppColors.accent3,
+        MicrocycleType.descarga => AppColors.accent5,
+      };
+
+  static Color meso(MesocycleType type) => switch (type) {
+        MesocycleType.introductorio => AppColors.accent3,
+        MesocycleType.desarrollador => AppColors.primary,
+        MesocycleType.estabilizador => AppColors.accent6,
+        MesocycleType.competitivo => AppColors.error,
+        MesocycleType.recuperacion => AppColors.success,
+        MesocycleType.precompetitivo => AppColors.accent5,
+      };
+
+  static Color event(EventType type) => switch (type) {
+        EventType.competencia => AppColors.error,
+        EventType.concentracion => AppColors.accent6,
+        EventType.campus => AppColors.accent4,
+        EventType.evaluacion => AppColors.accent3,
+        EventType.descanso => AppColors.success,
+        EventType.controlTecnico => AppColors.primary,
+        EventType.intercambio => AppColors.accent5,
+        EventType.otro => AppColors.neutral4,
+      };
+
+  static IconData eventIcon(EventType type) => switch (type) {
+        EventType.competencia => Icons.emoji_events_outlined,
+        EventType.concentracion => Icons.groups_outlined,
+        EventType.campus => Icons.school_outlined,
+        EventType.evaluacion => Icons.assignment_outlined,
+        EventType.descanso => Icons.self_improvement_rounded,
+        EventType.controlTecnico => Icons.track_changes_rounded,
+        EventType.intercambio => Icons.swap_horiz_rounded,
+        EventType.otro => Icons.event_note_outlined,
+      };
+
+  /// Colores de las categorías de entrenamiento (tabla de distribución).
+  static const distribution = <(String, Color)>[
+    ('Física general', AppColors.accent3),
+    ('Física especial', AppColors.accent6),
+    ('Técnica', AppColors.success),
+    ('Táctica', AppColors.accent2),
+    ('Teórica', AppColors.error),
+    ('Psicológica', AppColors.accent5),
+  ];
+
+  static List<double> distributionValues(TrainingDistribution d) => [
+        d.fisicaGeneral,
+        d.fisicaEspecial,
+        d.tecnica,
+        d.tactica,
+        d.teorica,
+        d.psicologica,
+      ];
+
+  // ── Fechas ─────────────────────────────────────────────────────────
+
+  static const _months = [
+    'ene', 'feb', 'mar', 'abr', 'may', 'jun',
+    'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+  ];
+  static const _monthsLong = [
+    'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+    'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+  ];
+
+  /// "3 feb"
+  static String date(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+
+  /// "3 feb 2026"
+  static String dateYear(DateTime d) => '${date(d)} ${d.year}';
+
+  /// "3 de febrero de 2026"
+  static String dateLong(DateTime d) =>
+      '${d.day} de ${_monthsLong[d.month - 1]} de ${d.year}';
+
+  static String range(DateTime a, DateTime b) =>
+      a.year == b.year ? '${date(a)} – ${dateYear(b)}' : '${dateYear(a)} – ${dateYear(b)}';
+
+  // ── Estado del macrociclo ──────────────────────────────────────────
+
+  static MacroStatus status(Macrocycle m, [DateTime? now]) {
+    final today = _day(now ?? DateTime.now());
+    if (today.isBefore(_day(m.startDate))) return MacroStatus.upcoming;
+    if (today.isAfter(_day(m.endDate))) return MacroStatus.finished;
+    return MacroStatus.active;
+  }
+
+  /// Semana actual (1..n) o `null` si el macrociclo no está en curso.
+  static int? currentWeek(Macrocycle m, [DateTime? now]) {
+    final today = _day(now ?? DateTime.now());
+    for (final micro in m.microcycles) {
+      if (!today.isBefore(_day(micro.startDate)) &&
+          !today.isAfter(_day(micro.endDate))) {
+        return micro.number;
+      }
+    }
+    if (status(m, now) != MacroStatus.active) return null;
+    return (today.difference(_day(m.startDate)).inDays ~/ 7) + 1;
+  }
+
+  /// Avance del macrociclo de 0 a 1 según la fecha de hoy.
+  static double progress(Macrocycle m, [DateTime? now]) {
+    final total = _day(m.endDate).difference(_day(m.startDate)).inDays;
+    if (total <= 0) return 0;
+    final done = _day(now ?? DateTime.now()).difference(_day(m.startDate)).inDays;
+    return (done / total).clamp(0.0, 1.0);
+  }
+
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  static const cardShadow = [
+    BoxShadow(
+      color: Color.fromRGBO(0, 0, 0, 0.04),
+      blurRadius: 8,
+      offset: Offset(0, 2),
+    ),
+  ];
+}
+
+enum MacroStatus {
+  upcoming('Próximo', AppColors.accent3, Icons.schedule_rounded),
+  active('En curso', AppColors.success, Icons.play_circle_outline_rounded),
+  finished('Finalizado', AppColors.neutral4, Icons.check_circle_outline_rounded);
+
+  final String label;
+  final Color color;
+  final IconData icon;
+  const MacroStatus(this.label, this.color, this.icon);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// Widgets compartidos
+// ═══════════════════════════════════════════════════════════════════
+
+/// Encabezado con el degradado de la marca (igual que Evaluaciones).
+class MacroHeader extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final List<Widget> chips;
+  final IconData icon;
+  final Widget? bottom;
+
+  const MacroHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.chips = const [],
+    this.icon = Icons.calendar_month_outlined,
+    this.bottom,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        height: 1.2,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle!,
+                        style: const TextStyle(
+                            color: AppColors.accent1, fontSize: 13.5, height: 1.3),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: AppColors.white.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(icon, color: AppColors.white, size: 28),
+              ),
+            ],
+          ),
+          if (chips.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Wrap(spacing: 8, runSpacing: 8, children: chips),
+          ],
+          if (bottom != null) ...[
+            const SizedBox(height: 14),
+            bottom!,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Chip translúcido para el encabezado de marca.
+class MacroHeaderChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool highlight;
+
+  const MacroHeaderChip({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.highlight = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = highlight ? AppColors.headerGradientTop : AppColors.white;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: highlight
+            ? AppColors.secondary
+            : AppColors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: fg),
+          const SizedBox(width: 6),
+          Text(label,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Título de sección con ícono.
+class MacroSectionTitle extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final String? subtitle;
+  final Widget? trailing;
+
+  const MacroSectionTitle({
+    super.key,
+    required this.title,
+    required this.icon,
+    this.subtitle,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 2, bottom: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: AppColors.primary10,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, size: 18, color: AppColors.primary),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.black,
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(subtitle!,
+                      style: const TextStyle(
+                          fontSize: 12, color: AppColors.textSecondary)),
+              ],
+            ),
+          ),
+          if (trailing != null) trailing!,
+        ],
+      ),
+    );
+  }
+}
+
+/// Tarjeta blanca con borde suave (estilo de las tarjetas de la app).
+class MacroCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color? accent;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry margin;
+
+  const MacroCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.accent,
+    this.onTap,
+    this.margin = EdgeInsets.zero,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: margin,
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.neutral8),
+              boxShadow: MacroStyle.cardShadow,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (accent != null) Container(height: 4, color: accent),
+                Padding(padding: padding, child: child),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Etiqueta de color (tipo, estado...).
+class MacroTag extends StatelessWidget {
+  final String label;
+  final Color color;
+  final IconData? icon;
+
+  const MacroTag({super.key, required this.label, required this.color, this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: color),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Barra horizontal con las etapas del macrociclo y, si está en curso, una
+/// marca en la fecha de hoy.
+class MacroPeriodBar extends StatelessWidget {
+  final Macrocycle macrocycle;
+  final double height;
+  final bool showLabels;
+
+  const MacroPeriodBar({
+    super.key,
+    required this.macrocycle,
+    this.height = 10,
+    this.showLabels = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final periods = macrocycle.periods;
+    final totalDays = macrocycle.endDate.difference(macrocycle.startDate).inDays + 1;
+    if (periods.isEmpty || totalDays <= 0) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(height),
+        child: Container(height: height, color: AppColors.neutral8),
+      );
+    }
+    final status = MacroStyle.status(macrocycle);
+    final progress = MacroStyle.progress(macrocycle);
+
+    return LayoutBuilder(builder: (context, c) {
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(height > 14 ? 8 : height),
+            child: SizedBox(
+              height: height,
+              child: Row(
+                children: [
+                  for (var i = 0; i < periods.length; i++)
+                    Expanded(
+                      flex: ((periods[i].endDate.difference(periods[i].startDate).inDays + 1) /
+                                  totalDays *
+                                  1000)
+                              .round()
+                              .clamp(1, 1000),
+                      child: Tooltip(
+                        message:
+                            '${periods[i].name}\n${MacroStyle.range(periods[i].startDate, periods[i].endDate)} · ${periods[i].weeks} sem.',
+                        child: Container(
+                          margin: EdgeInsets.only(left: i == 0 ? 0 : 2),
+                          color: MacroStyle.period(periods[i].type),
+                          alignment: Alignment.center,
+                          child: showLabels
+                              ? Text(
+                                  periods[i].name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                )
+                              : null,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (status == MacroStatus.active)
+            Positioned(
+              left: (c.maxWidth * progress - 1.5).clamp(0.0, c.maxWidth - 3),
+              top: -3,
+              bottom: -3,
+              child: Container(
+                width: 3,
+                decoration: BoxDecoration(
+                  color: AppColors.black,
+                  borderRadius: BorderRadius.circular(2),
+                  border: Border.all(color: AppColors.white, width: 0.5),
+                ),
+              ),
+            ),
+        ],
+      );
+    });
+  }
+}
+
+/// Leyenda de colores de las etapas.
+class MacroPeriodLegend extends StatelessWidget {
+  final List<MacrocyclePeriod> periods;
+  const MacroPeriodLegend({super.key, required this.periods});
+
+  @override
+  Widget build(BuildContext context) {
+    final types = <PeriodType>[];
+    for (final p in periods) {
+      if (!types.contains(p.type)) types.add(p.type);
+    }
+    return Wrap(
+      spacing: 12,
+      runSpacing: 6,
+      children: [
+        for (final t in types)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: MacroStyle.period(t),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+              const SizedBox(width: 5),
+              Text(t.label,
+                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// Muestra un mensaje breve con el estilo de la app.
+void showMacroSnack(BuildContext context, String message, {bool error = false, bool success = false}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(message),
+      backgroundColor: error
+          ? AppColors.error
+          : success
+              ? AppColors.success
+              : AppColors.headerGradientTop,
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ));
+}

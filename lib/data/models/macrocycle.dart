@@ -115,13 +115,13 @@ class Macrocycle {
     return Macrocycle(
       id: (json['macrocycleId'] ?? json['id'] ?? '').toString(),
       macrocycleId: json['macrocycleId']?.toString(),
-      athleteId: json['athleteId'] as String,
+      athleteId: json['athleteId']?.toString() ?? '',
       athleteName: json['athleteName'] as String? ?? '',
       name: json['name'] as String,
       startDate: DateTime.parse(json['startDate'] as String),
       endDate: DateTime.parse(json['endDate'] as String),
-      coachId: json['coachId'] as String?,
-      teamId: json['teamId'] as String?,
+      coachId: json['coachId']?.toString(),
+      teamId: json['teamId']?.toString(),
       events: (json['events'] as List<dynamic>?)
               ?.map((e) =>
                   MacrocycleEvent.fromJson(e as Map<String, dynamic>))
@@ -143,7 +143,7 @@ class Macrocycle {
               .toList() ??
           [],
       notes: json['notes'] as String?,
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ?? DateTime.now(),
       updatedAt: json['updatedAt'] != null
           ? DateTime.parse(json['updatedAt'] as String)
           : null,
@@ -204,16 +204,13 @@ class MacrocyclePeriod {
 
   factory MacrocyclePeriod.fromJson(Map<String, dynamic> json) {
     return MacrocyclePeriod(
-      macrocyclePeriodId: json['macrocyclePeriodId'] as String?,
+      macrocyclePeriodId: json['macrocyclePeriodId']?.toString(),
       name: json['name'] as String,
-      type: PeriodType.values.firstWhere(
-        (e) => e.name == json['type'],
-        orElse: () => PeriodType.preparatorioGeneral,
-      ),
+      type: PeriodType.parse(json['type']?.toString()),
       startDate: DateTime.parse(json['startDate'] as String),
       endDate: DateTime.parse(json['endDate'] as String),
-      weeks: json['weeks'] as int,
-      macrocycleId: json['macrocycleId'] as String?,
+      weeks: (json['weeks'] as num?)?.toInt() ?? 0,
+      macrocycleId: json['macrocycleId']?.toString(),
     );
   }
 }
@@ -227,4 +224,21 @@ enum PeriodType {
 
   final String label;
   const PeriodType(this.label);
+
+  /// Tipo a partir del texto de la API. El backend guarda la etapa
+  /// "Preparatorio Especial" como `precompetitivo`.
+  static PeriodType parse(String? value) {
+    switch ((value ?? '').trim().toLowerCase()) {
+      case 'preparatorioespecial':
+      case 'precompetitivo':
+        return PeriodType.preparatorioEspecial;
+      case 'competitivo':
+        return PeriodType.competitivo;
+      case 'transicion':
+      case 'transición':
+        return PeriodType.transicion;
+      default:
+        return PeriodType.preparatorioGeneral;
+    }
+  }
 }

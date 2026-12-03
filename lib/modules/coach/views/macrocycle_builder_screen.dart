@@ -5,12 +5,15 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/macrocycle.dart';
 import '../../../data/models/macrocycle_event.dart';
 import '../../../data/models/mesocycle.dart';
+import '../../../data/models/microcycle.dart';
 import '../../../data/models/microcycle_type_dto.dart';
+import '../../../core/services/mesocycle_distribution_service.dart';
 import '../../../data/providers/macrocycle_provider.dart';
 import '../../../data/providers/microcycle_type_provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../widgets/macrocycle_style.dart';
 
 /// Pantalla para construir un macrociclo nuevo.
 ///
@@ -41,7 +44,11 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
   int _currentStep = 0;
   bool _isCalculating = false;
+  bool _saving = false;
   Macrocycle? _previewMacrocycle;
+
+  /// Porcentajes por tipo de mesociclo definidos por el entrenador.
+  Map<MesocycleType, TrainingDistribution> _mesoDistributions = const {};
 
   /// Mapa de número de microciclo → tipo de microciclo seleccionado del backend.
   final Map<int, MicrocycleTypeDto> _microcycleTypeAssignments = {};
@@ -52,7 +59,28 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     // Cargar tipos de microciclo desde la API al abrir el builder
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<MicrocycleTypeProvider>().loadAll();
+      MesocycleDistributionService.instance.customMap().then((map) {
+        if (!mounted) return;
+        setState(() => _mesoDistributions = map);
+        _invalidatePreview();
+      });
+      // Atletas del equipo para elegir a quién es el macrociclo.
+      final teams = context.read<TeamProvider>();
+      if (teams.selectedTeam != null && teams.members.isEmpty && !teams.isMembersLoading) {
+        teams.fetchMembers(teams.selectedTeam!.teamId);
+      }
     });
+    _nameController.addListener(_invalidatePreview);
+  }
+
+  /// Cualquier cambio en los datos invalida la vista previa calculada.
+  void _invalidatePreview() {
+    if (_previewMacrocycle != null) {
+      setState(() {
+        _previewMacrocycle = null;
+        _microcycleTypeAssignments.clear();
+      });
+    }
   }
 
   @override
@@ -70,19 +98,48 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.white,
         elevation: 0,
+        scrolledUnderElevation: 1,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.neutral3),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
-          'Crear Macrociclo',
+          'Nuevo macrociclo',
           style: AppTextStyles.titleLarge,
         ),
         centerTitle: true,
       ),
       body: Form(
         key: _formKey,
-        child: Stepper(
+        child: Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
+                  primary: AppColors.primary,
+                  secondary: AppColors.secondary,
+                ),
+            canvasColor: AppColors.background,
+          ),
+          child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: MacroHeader(
+                title: 'Nuevo macrociclo',
+                subtitle: 'Paso ${_currentStep + 1} de 4 · ${const ['Datos', 'Fechas', 'Eventos', 'Vista previa'][_currentStep]}',
+                icon: Icons.edit_calendar_outlined,
+                bottom: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: (_currentStep + 1) / 4,
+                    minHeight: 6,
+                    backgroundColor: AppColors.white.withValues(alpha: 0.2),
+                    valueColor: const AlwaysStoppedAnimation(AppColors.secondary),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Stepper(
           currentStep: _currentStep,
           onStepContinue: _onStepContinue,
           onStepCancel: _onStepCancel,
@@ -108,7 +165,11 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                       ),
                     ),
                     child: Text(
-                      _currentStep == 3 ? 'Calcular Macro' : 'Siguiente',
+                      _currentStep == 2
+                          ? 'Calcular'
+                          : _currentStep == 3
+                              ? 'Recalcular'
+                              : 'Siguiente',
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -177,6 +238,10 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             ),
           ],
         ),
+            ),
+          ],
+          ),
+        ),
       ),
     );
   }
@@ -239,7 +304,12 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        if (members.isEmpty)
+        if (members.isEmpty && teamProvider.isMembersLoading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+          )
+        else if (members.isEmpty)
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -254,7 +324,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'No hay atletas en el equipo. Ingresa el nombre manualmente.',
+                    'Este equipo aún no tiene atletas. Agrégalos desde "Atletas" para poder crearles un macrociclo.',
                     style: AppTextStyles.bodySmall.copyWith(
                       color: AppColors.warning,
                     ),
@@ -284,6 +354,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                     ))
                 .toList(),
             onChanged: (value) {
+              _invalidatePreview();
               setState(() {
                 _selectedAthleteId = value;
                 _selectedAthleteName = members
@@ -293,23 +364,6 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             },
             validator: (value) {
               if (value == null) return 'Selecciona un atleta';
-              return null;
-            },
-          ),
-        ] else ...[
-          TextFormField(
-            decoration: const InputDecoration(
-              hintText: 'Nombre del atleta',
-              prefixIcon: Icon(Icons.person_outline),
-            ),
-            onChanged: (value) {
-              _selectedAthleteName = value;
-              _selectedAthleteId = value.hashCode.toString();
-            },
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'El nombre del atleta es requerido';
-              }
               return null;
             },
           ),
@@ -464,6 +518,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     );
 
     if (picked != null) {
+      _invalidatePreview();
       setState(() {
         if (isStart) {
           _startDate = picked;
@@ -487,7 +542,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Agrega los eventos (competencias, campus, etc.) que se desarrollarán durante el año.',
+          'Agrega los eventos de la temporada. Las competencias definen las etapas: 2 semanas antes empieza el Preparatorio Especial y después de la última viene la Transición.',
           style: AppTextStyles.bodyMedium.copyWith(
             color: AppColors.textSecondary,
           ),
@@ -545,7 +600,9 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
   Widget _buildEventCard(MacrocycleEvent event, int index) {
     final color = _colorForEventType(event.type);
-    return Container(
+    return GestureDetector(
+      onTap: () => _showAddEventDialog(editIndex: index),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -621,6 +678,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           ),
           IconButton(
             onPressed: () {
+              _invalidatePreview();
               setState(() => _events.removeAt(index));
             },
             icon: const Icon(Icons.close,
@@ -629,32 +687,19 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           ),
         ],
       ),
+      ),
     );
   }
 
-  Color _colorForEventType(EventType type) {
-    switch (type) {
-      case EventType.competencia:
-        return AppColors.error;
-      case EventType.concentracion:
-        return AppColors.accent6;
-      case EventType.campus:
-        return AppColors.accent5;
-      case EventType.evaluacion:
-        return AppColors.accent3;
-      case EventType.descanso:
-        return AppColors.success;
-      case EventType.otro:
-        return AppColors.neutral4;
-    }
-  }
+  Color _colorForEventType(EventType type) => MacroStyle.event(type);
 
-  void _showAddEventDialog() {
-    final nameCtrl = TextEditingController();
-    final locationCtrl = TextEditingController();
-    DateTime? eventStart;
-    DateTime? eventEnd;
-    EventType selectedType = EventType.competencia;
+  void _showAddEventDialog({int? editIndex}) {
+    final editing = editIndex == null ? null : _events[editIndex];
+    final nameCtrl = TextEditingController(text: editing?.name ?? '');
+    final locationCtrl = TextEditingController(text: editing?.location ?? '');
+    DateTime? eventStart = editing?.startDate;
+    DateTime? eventEnd = editing?.endDate;
+    EventType selectedType = editing?.type ?? EventType.competencia;
 
     showDialog(
       context: context,
@@ -663,7 +708,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: const Text('Agregar Evento'),
+          title: Text(editing == null ? 'Agregar evento' : 'Editar evento'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -679,7 +724,11 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   items: EventType.values
                       .map((t) => DropdownMenuItem(
                             value: t,
-                            child: Text(t.label),
+                            child: Row(children: [
+                              Icon(MacroStyle.eventIcon(t), size: 18, color: MacroStyle.event(t)),
+                              const SizedBox(width: 8),
+                              Text(t.label),
+                            ]),
                           ))
                       .toList(),
                   onChanged: (value) {
@@ -786,10 +835,16 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   return;
                 }
 
+                if (eventEnd!.isBefore(eventStart!)) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('El evento no puede terminar antes de empezar')),
+                  );
+                  return;
+                }
+
                 final event = MacrocycleEvent(
-                  id: DateTime.now()
-                      .millisecondsSinceEpoch
-                      .toString(),
+                  id: editing?.id ??
+                      DateTime.now().microsecondsSinceEpoch.toString(),
                   name: nameCtrl.text.trim(),
                   type: selectedType,
                   startDate: eventStart!,
@@ -799,7 +854,15 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                       : null,
                 );
 
-                setState(() => _events.add(event));
+                _invalidatePreview();
+                setState(() {
+                  if (editIndex != null) {
+                    _events[editIndex] = event;
+                  } else {
+                    _events.add(event);
+                  }
+                  _events.sort((a, b) => a.startDate.compareTo(b.startDate));
+                });
                 Navigator.of(ctx).pop();
               },
               style: ElevatedButton.styleFrom(
@@ -809,7 +872,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text('Agregar'),
+              child: Text(editing == null ? 'Agregar' : 'Guardar'),
             ),
           ],
         ),
@@ -888,7 +951,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         ),
         child: Center(
           child: Text(
-            'Presiona "Calcular Macro" para generar el macrociclo.',
+            'Presiona "Calcular" para ver etapas, mesociclos y semanas antes de guardar.',
             style: AppTextStyles.bodyMedium.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -934,6 +997,27 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           ),
         ),
         const SizedBox(height: 16),
+
+        if (_mesoDistributions.isNotEmpty) ...[
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.successBg,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(children: [
+              const Icon(Icons.tune_rounded, color: AppColors.success, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Las semanas usan tu distribución por mesociclo (${_mesoDistributions.length} de 6 tipos definidos).',
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.success, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 12),
+        ],
 
         // Períodos
         if (macro.periods.isNotEmpty) ...[
@@ -1003,11 +1087,17 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-            onPressed: _saveMacrocycle,
-            icon: const Icon(Icons.save_outlined),
-            label: const Text('Guardar Macrociclo'),
+            onPressed: _saving ? null : _saveMacrocycle,
+            icon: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white),
+                  )
+                : const Icon(Icons.save_outlined),
+            label: Text(_saving ? 'Guardando…' : 'Guardar macrociclo'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.success,
+              backgroundColor: AppColors.primary,
               foregroundColor: AppColors.white,
               minimumSize: const Size(double.infinity, 52),
               shape: RoundedRectangleBorder(
@@ -1022,7 +1112,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
   /// Tarjeta con selector de tipo de microciclo para una semana.
   Widget _buildMicrocycleTypeSelector(
-    dynamic micro,
+    Microcycle micro,
     List<MicrocycleTypeDto> types,
   ) {
     final assigned = _microcycleTypeAssignments[micro.number];
@@ -1048,15 +1138,15 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.primary10,
+                  color: MacroStyle.micro(micro.type).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  'Sem ${micro.weekNumber}',
-                  style: const TextStyle(
+                  'Semana ${micro.number}',
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: MacroStyle.micro(micro.type),
                   ),
                 ),
               ),
@@ -1092,7 +1182,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 borderSide:
                     const BorderSide(color: AppColors.neutral7),
               ),
-              hintText: 'Seleccionar tipo de microciclo',
+              hintText: 'Automático: ${micro.type.label}',
               hintStyle: AppTextStyles.bodySmall
                   .copyWith(color: AppColors.neutral5),
             ),
@@ -1116,6 +1206,15 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               });
             },
           ),
+          if (assigned != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () =>
+                    setState(() => _microcycleTypeAssignments.remove(micro.number)),
+                child: const Text('Usar el automático'),
+              ),
+            ),
 
           // Detalle de días del tipo seleccionado
           if (assigned != null && assigned.days.isNotEmpty) ...[
@@ -1269,18 +1368,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     );
   }
 
-  Color _colorForPeriod(PeriodType type) {
-    switch (type) {
-      case PeriodType.preparatorioGeneral:
-        return AppColors.accent3;
-      case PeriodType.preparatorioEspecial:
-        return AppColors.accent6;
-      case PeriodType.competitivo:
-        return AppColors.error;
-      case PeriodType.transicion:
-        return AppColors.success;
-    }
-  }
+  Color _colorForPeriod(PeriodType type) => MacroStyle.period(type);
 
   // ══════════════════════════════════════════════════════════════════════
   // NAVEGACIÓN DE STEPS
@@ -1301,11 +1389,10 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           );
           return;
         }
-        if (_selectedAthleteId == null &&
-            _selectedAthleteName.trim().isEmpty) {
+        if (_selectedAthleteId == null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('Selecciona o ingresa un atleta'),
+              content: const Text('Selecciona el atleta del macrociclo'),
               backgroundColor: AppColors.warning,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
@@ -1330,7 +1417,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           );
           return;
         }
-        if (_endDate!.isBefore(_startDate!)) {
+        if (!_endDate!.isAfter(_startDate!)) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: const Text(
@@ -1348,6 +1435,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
       case 2:
         setState(() => _currentStep = 3);
+        _calculateMacrocycle();
         break;
 
       case 3:
@@ -1371,10 +1459,11 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     final coachId = session?.userId ?? team?.coachId;
 
     // Simular un pequeño delay para UX
-    Future.delayed(const Duration(milliseconds: 500), () {
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
       final macro = MacrocycleProvider.buildMacrocycle(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
-        athleteId: _selectedAthleteId ?? _selectedAthleteName.hashCode.toString(),
+        athleteId: _selectedAthleteId!,
         athleteName: _selectedAthleteName,
         name: _nameController.text.trim(),
         startDate: _startDate!,
@@ -1385,6 +1474,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         notes: _notesController.text.trim().isNotEmpty
             ? _notesController.text.trim()
             : null,
+        mesoDistributions: _mesoDistributions,
       );
 
       setState(() {
@@ -1395,14 +1485,25 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
   }
 
   Future<void> _saveMacrocycle() async {
-    if (_previewMacrocycle == null) return;
+    if (_previewMacrocycle == null || _saving) return;
+    setState(() => _saving = true);
 
     // Aplicar los tipos de microciclo seleccionados al macrociclo preview
     final enrichedMicrocycles =
         _previewMacrocycle!.microcycles.map((micro) {
       final selected = _microcycleTypeAssignments[micro.number];
       if (selected == null) return micro;
+      // El tipo elegido del catálogo define el tipo y la distribución de la semana.
+      final type = MicrocycleType.parse(selected.name);
+      final mesoType = _previewMacrocycle!.mesocycles
+          .where((m) => m.name == micro.mesocycleName)
+          .firstOrNull
+          ?.type;
       return micro.copyWith(
+        type: type,
+        // La distribución del tipo de mesociclo (si el entrenador la definió) manda.
+        trainingDistribution: (mesoType == null ? null : _mesoDistributions[mesoType]) ??
+            TrainingDistribution.forMicrocycleType(type),
         microcycleTypeId: selected.microcycleTypeId,
         days: selected.days
             .map((d) => {
@@ -1422,19 +1523,10 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         .addMacrocycle(macrocycleToSave);
 
     if (!mounted) return;
+    setState(() => _saving = false);
 
     if (error != null) {
-      // La API rechazó la creación → mostrar error
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: $error'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-      );
+      showMacroSnack(context, error, error: true);
       return;
     }
 
