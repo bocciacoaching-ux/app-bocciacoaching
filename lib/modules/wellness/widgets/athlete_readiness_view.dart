@@ -86,48 +86,91 @@ class AthleteReadinessView extends StatelessWidget {
 
 // ── Estado del día ────────────────────────────────────────────────────────
 
+/// Estado del día tal como lo ve el atleta. [blocked] = no debe entrenar:
+/// semáforo rojo, o dolor con bandera roja (evaluación clínica), aunque el
+/// semáforo no esté en rojo.
+class AthleteDayStatus {
+  final String headline;
+  final String message;
+  final IconData icon;
+  final Color color;
+  final Color background;
+  final Color onColor;
+  final bool blocked;
+
+  const AthleteDayStatus._(this.headline, this.message, this.icon, this.color,
+      this.background, this.onColor, this.blocked);
+
+  static AthleteDayStatus of(WellnessAssessment a) {
+    final style = ReadinessStyle.of(a.readinessLevel);
+    final diagnosis = a.feedback?.diagnosis.trim() ?? '';
+    final painRedFlag = a.followUp != null &&
+        evaluatePainFlag(a.followUp) == FollowUpFlag.red;
+    if (painRedFlag) {
+      return const AthleteDayStatus._(
+        'Hoy no entrenes',
+        'Tu dolor necesita una evaluación. No entrenes hasta que te revise '
+            'el fisioterapeuta o tu entrenador.',
+        Icons.do_not_disturb_on_rounded,
+        ReadinessStyle.red,
+        ReadinessStyle.red,
+        Colors.white,
+        true,
+      );
+    }
+    return switch (a.readinessLevel) {
+      ReadinessLevel.red => const AthleteDayStatus._(
+          'Hoy no entrenes',
+          'Tu cuerpo necesita recuperarse. Cambia la sesión por descanso '
+              'activo y avísale a tu entrenador.',
+          Icons.do_not_disturb_on_rounded,
+          ReadinessStyle.red,
+          ReadinessStyle.red,
+          Colors.white,
+          true,
+        ),
+      ReadinessLevel.yellow => AthleteDayStatus._('Entrena con ajustes',
+          diagnosis, Icons.tune_rounded, style.color, style.background,
+          style.onColor, false),
+      ReadinessLevel.green => AthleteDayStatus._('Listo para entrenar',
+          diagnosis, Icons.sentiment_very_satisfied_rounded, style.color,
+          style.background, style.onColor, false),
+      ReadinessLevel.unknown => AthleteDayStatus._('Registro guardado',
+          diagnosis, Icons.check_circle_outline_rounded, style.color,
+          style.background, style.onColor, false),
+    };
+  }
+}
+
 class _Hero extends StatelessWidget {
   final WellnessAssessment assessment;
   const _Hero({required this.assessment});
 
-  static (String, IconData) _headline(ReadinessLevel level) => switch (level) {
-        ReadinessLevel.green => (
-            'Listo para entrenar',
-            Icons.sentiment_very_satisfied_rounded
-          ),
-        ReadinessLevel.yellow => (
-            'Entrena con ajustes',
-            Icons.tune_rounded
-          ),
-        ReadinessLevel.red => (
-            'Prioriza recuperarte',
-            Icons.bedtime_rounded
-          ),
-        ReadinessLevel.unknown => (
-            'Registro guardado',
-            Icons.check_circle_outline_rounded
-          ),
-      };
-
   @override
   Widget build(BuildContext context) {
     final a = assessment;
-    final style = ReadinessStyle.of(a.readinessLevel);
-    final (headline, icon) = _headline(a.readinessLevel);
-    final diagnosis = a.feedback?.diagnosis.trim() ?? '';
+    final st = AthleteDayStatus.of(a);
     final date = a.assessmentDate;
+    // Bloqueado: fondo rojo sólido con texto blanco (4,98:1), para que no
+    // haya dudas. Si no, fondo suave con texto oscuro.
+    final fg = st.blocked ? Colors.white : AppColors.black;
+    final fgSoft = st.blocked ? Colors.white : AppColors.neutral1;
 
     return Semantics(
       container: true,
       header: true,
-      label: '$headline. ${style.semanticLabel}. $diagnosis',
+      liveRegion: st.blocked,
+      label: '${st.headline}. ${st.message}',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: style.background,
+          color: st.background,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: style.color.withValues(alpha: 0.35)),
+          border: Border.all(
+              color: st.blocked
+                  ? st.color
+                  : st.color.withValues(alpha: 0.35)),
         ),
         child: Row(
           children: [
@@ -135,10 +178,12 @@ class _Hero extends StatelessWidget {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: style.color,
+                color: st.blocked ? Colors.white : st.color,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 36, color: style.onColor),
+              child: Icon(st.icon,
+                  size: st.blocked ? 44 : 36,
+                  color: st.blocked ? st.color : st.onColor),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -148,26 +193,29 @@ class _Hero extends StatelessWidget {
                   if (date != null)
                     Text(
                       _dayLabel(date),
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.neutral3),
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: st.blocked ? Colors.white : AppColors.neutral3),
                     ),
                   Text(
-                    headline,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      height: 1.2,
+                    st.headline,
+                    style: TextStyle(
+                      fontSize: st.blocked ? 26 : 22,
+                      height: 1.15,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.black,
+                      color: fg,
                     ),
                   ),
-                  if (diagnosis.isNotEmpty) ...[
+                  if (st.message.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
-                      diagnosis,
-                      style: const TextStyle(
+                      st.message,
+                      style: TextStyle(
                         fontSize: 14,
                         height: 1.35,
-                        color: AppColors.neutral1,
+                        fontWeight:
+                            st.blocked ? FontWeight.w600 : FontWeight.w400,
+                        color: fgSoft,
                       ),
                     ),
                   ],
@@ -345,8 +393,9 @@ class _RecommendationsState extends State<_Recommendations> {
     final shown = _expanded ? items : items.take(_visible).toList();
     final hidden = items.length - _visible;
 
+    final blocked = AthleteDayStatus.of(widget.assessment).blocked;
     return _Card(
-      title: 'Hoy te recomendamos',
+      title: blocked ? 'Qué hacer hoy en lugar de entrenar' : 'Hoy te recomendamos',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

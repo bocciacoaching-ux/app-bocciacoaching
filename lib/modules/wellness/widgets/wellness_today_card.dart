@@ -6,7 +6,7 @@ import '../../../data/models/wellness.dart';
 import '../../../data/providers/wellness_provider.dart';
 import '../wellness_gate.dart';
 import '../wellness_navigation.dart';
-import 'readiness_style.dart';
+import 'athlete_readiness_view.dart';
 
 /// Tarjeta "Tu disponibilidad hoy" del inicio del atleta.
 class WellnessTodayCard extends StatefulWidget {
@@ -82,19 +82,19 @@ class _Completed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = ReadinessStyle.of(assessment.readinessLevel);
-    final feedback = assessment.feedback;
+    // Mismo estado que la pantalla de resultado (sin puntaje para el atleta;
+    // «Hoy no entrenes» si el semáforo está en rojo o hay bandera roja).
+    final st = AthleteDayStatus.of(assessment);
     final athleteId = assessment.athleteId;
 
     return _CardFrame(
-      color: style.color,
+      color: st.color,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
             button: true,
-            label: 'Tu disponibilidad hoy: ${feedback?.status ?? style.semanticLabel}. '
-                '${feedback?.title ?? ''}. Puntaje ${assessment.totalScore}. '
+            label: 'Tu disponibilidad hoy: ${st.headline}. '
                 'Toca para ver el detalle.',
             excludeSemantics: true,
             child: InkWell(
@@ -109,12 +109,10 @@ class _Completed extends StatelessWidget {
                       height: 52,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                          color: style.color, shape: BoxShape.circle),
-                      child: Text('${assessment.totalScore}',
-                          style: TextStyle(
-                              color: style.onColor,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 20)),
+                          color: st.color, shape: BoxShape.circle),
+                      child: Icon(st.icon,
+                          color: st.blocked ? Colors.white : st.onColor,
+                          size: 30),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -125,14 +123,16 @@ class _Completed extends StatelessWidget {
                               style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textSecondary)),
-                          Text(feedback?.status ?? style.semanticLabel,
-                              style: TextStyle(
+                          Text(st.headline,
+                              style: const TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w800,
-                                  color: style.color)),
-                          if (feedback?.title.isNotEmpty == true)
-                            Text(feedback!.title,
-                                style: const TextStyle(fontSize: 14)),
+                                  color: AppColors.black)),
+                          if (st.blocked)
+                            Text(st.message,
+                                style: const TextStyle(
+                                    fontSize: 14,
+                                    color: AppColors.neutral1)),
                         ],
                       ),
                     ),
