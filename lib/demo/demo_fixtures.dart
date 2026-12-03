@@ -185,13 +185,18 @@ class _DemoStore {
         'coachId': demoCoach.id,
         'coachName': nameOf(demoCoach.id),
         'athleteCount': 6,
-        'throwCount': 6 * 24,
+        'throwCount': 6 * 36,
+        'athletesCount': 6,
+        'throwsCount': 6 * 36,
         'athletes': t1,
       });
+      _seedDirectionThrows(direction.last, i);
     }
     for (final (i, d) in [(0, 40), (1, 12)].indexed) {
       saremas.add({
         'saremasEvalId': _uid('55555555', i + 1),
+        // El informe de estadísticas lee la clave `saremasEvaluationId`.
+        'saremasEvaluationId': _uid('55555555', i + 1),
         'evaluationDate': _iso(_now.subtract(Duration(days: d.$2))),
         'description': i == 0 ? 'SAREMAS+ octubre' : 'SAREMAS+ noviembre',
         'teamId': _team1,
@@ -201,8 +206,11 @@ class _DemoStore {
         'state': 'Finalizado',
         'athleteCount': 6,
         'throwCount': 6 * 28,
+        'athletesCount': 6,
+        'throwsCount': 6 * 28,
         'athletes': t1,
       });
+      _seedSaremasThrows(saremas.last, i);
     }
 
     // ── Macrociclos + sesiones ──────────────────────────────────────
@@ -935,7 +943,8 @@ class _DemoStore {
     final eff = ts.where((t) => t['status'] == true).length;
     final pts = ts.fold<num>(0, (s, t) => s + (t['scoreObtained'] as num));
     final s = range(1, 6), m = range(7, 12), l = range(13, 18);
-    double r3(num v) => (v * 1000).round() / 1000;
+    // Porcentajes en escala 0-100 (como la API).
+    double r3(num v) => (v * 1000).round() / 10;
     return {
       'athleteId': aid,
       'athleteName': nameOf(aid),
@@ -971,6 +980,372 @@ class _DemoStore {
       .map((e) => effOf(e, aid))
       .whereType<double>()
       .toList();
+
+  // ════════════════════════════════════════════════════════════════════
+  // DIRECCIÓN Y SAREMAS+ (lanzamientos simulados para las estadísticas)
+  // ════════════════════════════════════════════════════════════════════
+  final _rndEval = Random(4242);
+
+  /// evalId → atleta → lanzamientos.
+  final dirThrows = <String, Map<String, List<Map<String, dynamic>>>>{};
+  final sarThrows = <String, Map<String, List<Map<String, dynamic>>>>{};
+
+  static const _dirDistances = ['short', 'medium', 'long'];
+  static const _dirDifficulty = {'short': 0.2, 'medium': 0.7, 'long': 1.2};
+
+  void _seedDirectionThrows(Map<String, dynamic> ev, int round) {
+    final byAthlete = <String, List<Map<String, dynamic>>>{};
+    for (final aid in (ev['athletes'] as List).cast<String>()) {
+      final a = athleteById(aid);
+      if (a == null) continue;
+      final idx = athletes.indexOf(a);
+      final skill = (a.skill + round * 0.04).clamp(0.0, 0.95);
+      final leftBias = 0.25 + (idx % 3) * 0.25; // tendencia lateral propia
+      final list = <Map<String, dynamic>>[];
+      for (var n = 0; n < 36; n++) {
+        final dist = _dirDistances[n ~/ 12];
+        final raw = skill * 5.0 -
+            _dirDifficulty[dist]! +
+            (_rndEval.nextDouble() * 2.8 - 1.4);
+        final score = raw.round().clamp(0, 5);
+        String? dev;
+        if (score < 3 && _rndEval.nextDouble() < 0.85) {
+          dev = _rndEval.nextDouble() < leftBias ? 'left' : 'right';
+        }
+        list.add({'distance': dist, 'score': score, 'deviation': dev});
+      }
+      byAthlete[aid] = list;
+    }
+    dirThrows[ev['assessDirectionId'] as String] = byAthlete;
+  }
+
+  /// Formato `DirectionStatistics` / `AthleteStrength` (porcentajes 0-100).
+  Map<String, dynamic> directionStats(Map<String, dynamic> ev, String aid) {
+    final ts = dirThrows[ev['assessDirectionId']]?[aid] ?? const [];
+    double p(num part, num whole) => whole == 0 ? 0.0 : _r1(part / whole * 100);
+    final out = <String, dynamic>{
+      'athleteId': aid,
+      'athleteName': nameOf(aid),
+      'assessDirectionId': ev['assessDirectionId'],
+      'evaluationDate': ev['evaluationDate'],
+    };
+    var eff = 0, pts = 0, right = 0, left = 0;
+    const names = {'short': 'short', 'medium': 'medium', 'long': 'long'};
+    for (final d in _dirDistances) {
+      final r = ts.where((t) => t['distance'] == d).toList();
+      final e = r.where((t) => (t['score'] as int) >= 3).length;
+      final sc = r.fold<int>(0, (s, t) => s + (t['score'] as int));
+      final rr = r.where((t) => t['deviation'] == 'right').length;
+      final ll = r.where((t) => t['deviation'] == 'left').length;
+      eff += e;
+      pts += sc;
+      right += rr;
+      left += ll;
+      final k = names[d]!;
+      out['${k}Throw'] = r.length;
+      out['${k}EffectivenessPercentage'] = p(e, r.length);
+      out['${k}AccuracyPercentage'] = p(sc, r.length * 5);
+      out['${k}ThrowAccuracy'] = r.isEmpty ? 0.0 : _r1(sc / r.length);
+      out['${k}DeviatedRight'] = rr;
+      out['${k}DeviatedLeft'] = ll;
+    }
+    return out
+      ..['effectivenessPercentage'] = p(eff, ts.length)
+      ..['accuracyPercentage'] = p(pts, ts.length * 5)
+      ..['effectiveThrow'] = eff
+      ..['failedThrow'] = ts.length - eff
+      ..['totalDeviatedRight'] = right
+      ..['totalDeviatedLeft'] = left
+      ..['deviatedRightPercentage'] = p(right, ts.length)
+      ..['deviatedLeftPercentage'] = p(left, ts.length);
+  }
+
+  /// Efectividad (%) de un atleta en una evaluación de dirección.
+  double? dirEffOf(Map<String, dynamic> ev, String aid) {
+    final ts = dirThrows[ev['assessDirectionId']]?[aid];
+    if (ts == null || ts.isEmpty) return null;
+    return _r1(ts.where((t) => (t['score'] as int) >= 3).length / ts.length * 100);
+  }
+
+  /// Componente técnico de cada lanzamiento (como `kSaremasComponentPerThrow`).
+  static const _sarComponents = [
+    'Salida', 'Romper', 'Arrimar', 'Empujar A', 'Sapito Ras', 'Montar', 'Penal', //
+    'Romper', 'Arrimar', 'Empujar F', 'Romper AE', 'Apoyar', 'Empujar A', 'Penal',
+    'Romper', 'Arrimar', 'Empujar A', 'Empujar LA', 'Sapito AE', 'Arrimar', 'Penal',
+    'Salida', 'Romper', 'Arrimar', 'Empujar A', 'Arrima R Zona', 'Libre Entrega', 'Penal',
+  ];
+  static const _sarDifficulty = {
+    'Salida': 0.6,
+    'Romper': 1.0,
+    'Arrimar': 0.4,
+    'Empujar A': 0.9,
+    'Empujar F': 1.0,
+    'Empujar LA': 1.1,
+    'Sapito Ras': 1.3,
+    'Sapito AE': 1.4,
+    'Montar': 1.5,
+    'Apoyar': 0.7,
+    'Romper AE': 1.2,
+    'Arrima R Zona': 0.8,
+    'Libre Entrega': 0.5,
+    'Penal': 0.2,
+  };
+  static const _sarTags = ['Fuerza', 'Dirección', 'Cadencia'];
+
+  void _seedSaremasThrows(Map<String, dynamic> ev, int round) {
+    final byAthlete = <String, List<Map<String, dynamic>>>{};
+    for (final aid in (ev['athletes'] as List).cast<String>()) {
+      final a = athleteById(aid);
+      if (a == null) continue;
+      final skill = (a.skill + round * 0.04).clamp(0.0, 0.95);
+      final list = <Map<String, dynamic>>[];
+      for (var n = 1; n <= 28; n++) {
+        final comp = _sarComponents[n - 1];
+        final block = (n - 1) ~/ 7 + 1;
+        final raw = skill * 5.2 -
+            _sarDifficulty[comp]! +
+            (_rndEval.nextDouble() * 3.0 - 1.5);
+        final score = raw.round().clamp(0, 5);
+        final tags = <String>{
+          if (score <= 2) _sarTags[_rndEval.nextInt(_sarTags.length)],
+          if (score <= 1 && _rndEval.nextBool()) _sarTags[_rndEval.nextInt(_sarTags.length)],
+        }.toList();
+        list.add({
+          'throwNumber': n,
+          'diagonal': block.isOdd ? 'Roja' : 'Azul',
+          'block': block,
+          'technicalComponent': comp,
+          'scoreObtained': score,
+          'failureTags': tags,
+          if (comp == 'Salida') ...{
+            'estimatedDistance':
+                _r2(0.12 + (5 - score) * 0.11 + _rndEval.nextDouble() * 0.1),
+            'distanceToLaunchPoint': _r2(4.2 + _rndEval.nextDouble() * 2.6),
+          },
+        });
+      }
+      byAthlete[aid] = list;
+    }
+    sarThrows[ev['saremasEvalId'] as String] = byAthlete;
+  }
+
+  double _r2(num v) => (v * 100).round() / 100;
+
+  /// Puntaje total SAREMAS+ (sobre 140) de un atleta, o null.
+  int? sarTotalOf(Map<String, dynamic> ev, String aid) {
+    final ts = sarThrows[ev['saremasEvalId']]?[aid];
+    if (ts == null || ts.isEmpty) return null;
+    return ts.fold<int>(0, (s, t) => s + (t['scoreObtained'] as int));
+  }
+
+  /// `GetEvaluationStatistics` de SAREMAS+ (formato del informe).
+  Map<String, dynamic> saremasEvalStats(Map<String, dynamic> ev) {
+    final all = [
+      for (final l in (sarThrows[ev['saremasEvalId']] ?? const {}).values) ...l
+    ];
+    Map<String, dynamic> bucket(Iterable<Map<String, dynamic>> ts) {
+      final total = ts.fold<int>(0, (s, t) => s + (t['scoreObtained'] as int));
+      return {
+        'total': total,
+        'average': ts.isEmpty ? 0.0 : _r2(total / ts.length),
+        'count': ts.length,
+      };
+    }
+
+    Map<String, dynamic> group(String Function(Map<String, dynamic>) key) {
+      final keys = <String>[];
+      for (final t in all) {
+        if (!keys.contains(key(t))) keys.add(key(t));
+      }
+      return {for (final k in keys) k: bucket(all.where((t) => key(t) == k))};
+    }
+
+    final tags = <String, int>{};
+    for (final t in all) {
+      for (final tag in (t['failureTags'] as List).cast<String>()) {
+        tags[tag] = (tags[tag] ?? 0) + 1;
+      }
+    }
+    final salida = all.where((t) => t['estimatedDistance'] != null).toList();
+    final dists = salida.map((t) => t['estimatedDistance'] as double).toList();
+    final launch = salida.map((t) => t['distanceToLaunchPoint'] as double).toList();
+    final total = all.fold<int>(0, (s, t) => s + (t['scoreObtained'] as int));
+    final n = (sarThrows[ev['saremasEvalId']] ?? const {}).length;
+    return {
+      'saremasEvalId': ev['saremasEvalId'],
+      'totalScore': total,
+      'maxPossibleScore': 140 * (n == 0 ? 1 : n),
+      'averageScore': all.isEmpty ? 0.0 : _r2(total / all.length),
+      'throwsCompleted': all.length,
+      'athletesEvaluated': n,
+      'scoreByDiagonal': group((t) => 'Diagonal ${t['diagonal']}'),
+      'scoreByComponent': group((t) => t['technicalComponent'] as String),
+      'scoreByBlock': group((t) => 'Bloque ${t['block']}'),
+      'failureTagFrequency': tags,
+      'salidaMetrics': salida.isEmpty
+          ? null
+          : {
+              'averageDistance': _r2(dists.reduce((a, b) => a + b) / dists.length),
+              'minDistance': dists.reduce(min),
+              'maxDistance': dists.reduce(max),
+              'averageLaunchDistance':
+                  _r2(launch.reduce((a, b) => a + b) / launch.length),
+              'averageDistanceToLaunchPoint':
+                  _r2(launch.reduce((a, b) => a + b) / launch.length),
+              'totalMeasurements': salida.length,
+            },
+    };
+  }
+
+  List<Map<String, dynamic>> _saremasForTeam(String teamId) => saremas
+      .where((e) => e['teamId'] == teamId)
+      .toList()
+    ..sort((a, b) =>
+        (a['evaluationDate'] as String).compareTo(b['evaluationDate'] as String));
+
+  /// `Statistics/SaremasTeamStats/{teamId}`.
+  Map<String, dynamic> saremasTeamStats(String teamId) {
+    final evs = _saremasForTeam(teamId);
+    final rows = <Map<String, dynamic>>[];
+    for (final aid in members[teamId] ?? const <String>[]) {
+      final mine = [
+        for (final e in evs)
+          if (sarTotalOf(e, aid) != null) (e, sarTotalOf(e, aid)!)
+      ];
+      if (mine.isEmpty) continue;
+      rows.add({
+        'athleteId': aid,
+        'athleteName': nameOf(aid),
+        'evaluationsCompleted': mine.length,
+        'averageScore':
+            _r1(mine.map((x) => x.$2).reduce((a, b) => a + b) / mine.length),
+        'bestScore': mine.map((x) => x.$2).reduce(max),
+        'lastEvaluationDate': mine.last.$1['evaluationDate'],
+      });
+    }
+    final avgs = rows.map((r) => r['averageScore'] as double).toList();
+    return {
+      'teamId': teamId,
+      'teamName': teamById(teamId)?['nameTeam'],
+      'totalEvaluations': evs.length,
+      'completedEvaluations': evs.where((e) => sarThrows[e['saremasEvalId']]?.isNotEmpty ?? false).length,
+      'averageTeamScore':
+          avgs.isEmpty ? 0.0 : _r1(avgs.reduce((a, b) => a + b) / avgs.length),
+      'athleteStats': rows,
+    };
+  }
+
+  /// `Statistics/SaremasAthleteStats/{athleteId}`.
+  Map<String, dynamic> saremasAthleteStats(String aid) {
+    final evs = [...saremas]..sort((a, b) =>
+        (a['evaluationDate'] as String).compareTo(b['evaluationDate'] as String));
+    final pts = <Map<String, dynamic>>[
+      for (final e in evs)
+        if (sarTotalOf(e, aid) != null)
+          {
+            'saremasEvalId': e['saremasEvalId'],
+            'evaluationDate': e['evaluationDate'],
+            'description': e['description'],
+            'totalScore': sarTotalOf(e, aid),
+            'averageScore': _r2(sarTotalOf(e, aid)! / 28),
+          }
+    ];
+    final totals = pts.map((p) => p['totalScore'] as int).toList();
+    return {
+      'athleteId': aid,
+      'athleteName': nameOf(aid),
+      'totalEvaluations': pts.length,
+      'evolutionPoints': pts,
+      'overallAverage':
+          totals.isEmpty ? 0.0 : _r1(totals.reduce((a, b) => a + b) / totals.length),
+      // Variación del promedio por lanzamiento entre la primera y la última.
+      'trend': totals.length < 2 ? 0.0 : _r2((totals.last - totals.first) / 28),
+    };
+  }
+
+  /// `Statistics/TeamStrengthStats/{teamId}`: último resultado de fuerza de
+  /// cada atleta del equipo y promedios.
+  Map<String, dynamic> teamStrengthStats(String teamId) {
+    final evs = strengthForTeam(teamId);
+    final rows = <Map<String, dynamic>>[];
+    for (final aid in members[teamId] ?? const <String>[]) {
+      final ev = evs.where((e) => throwsOf(e, aid).isNotEmpty).firstOrNull;
+      if (ev == null) continue;
+      rows.add({...athleteStats(ev, aid), 'evaluationDate': ev['evaluationDate']});
+    }
+    double avg(String k) => rows.isEmpty
+        ? 0.0
+        : _r1(rows.map((r) => r[k] as num).reduce((a, b) => a + b) / rows.length);
+    String cap(String k) => k[0].toUpperCase() + k.substring(1);
+    return {
+      'teamId': teamId,
+      'teamName': teamById(teamId)?['nameTeam'],
+      'athletes': rows,
+      'teamAverages': {
+        for (final k in [
+          'effectivenessPercentage',
+          'accuracyPercentage',
+          'effectiveThrow',
+          'failedThrow',
+          'shortThrow',
+          'mediumThrow',
+          'longThrow',
+          'shortEffectivenessPercentage',
+          'mediumEffectivenessPercentage',
+          'longEffectivenessPercentage',
+          'shortAccuracyPercentage',
+          'mediumAccuracyPercentage',
+          'longAccuracyPercentage',
+        ])
+          'average${cap(k)}': avg(k),
+        'totalAthletes': rows.length,
+      },
+    };
+  }
+
+  /// Resultados (%) de todas las pruebas de un equipo, con fecha y tipo.
+  List<Map<String, dynamic>> _teamTestResults(String teamId) {
+    final out = <Map<String, dynamic>>[];
+    bool inTeam(Map<String, dynamic> e) => teamId.isEmpty || e['teamId'] == teamId;
+    for (final ev in strengthForTeam(teamId)) {
+      for (final id in (ev['athleteIds'] as List).cast<String>()) {
+        final eff = effOf(ev, id);
+        if (eff != null) out.add(_testRow(ev['id'], 'Fuerza', id, eff, ev));
+      }
+    }
+    for (final ev in direction.where(inTeam)) {
+      for (final id in (ev['athletes'] as List).cast<String>()) {
+        final eff = dirEffOf(ev, id);
+        if (eff != null) {
+          out.add(_testRow(ev['assessDirectionId'], 'Dirección', id, eff, ev));
+        }
+      }
+    }
+    for (final ev in saremas.where(inTeam)) {
+      for (final id in (ev['athletes'] as List).cast<String>()) {
+        final t = sarTotalOf(ev, id);
+        if (t != null) {
+          out.add(_testRow(ev['saremasEvalId'], 'SAREMAS+', id, _r1(t / 140 * 100), ev));
+        }
+      }
+    }
+    out.sort((a, b) => (b['testDate'] as String).compareTo(a['testDate'] as String));
+    return out;
+  }
+
+  Map<String, dynamic> _testRow(Object? evalId, String type, String aid,
+          double score, Map<String, dynamic> ev) =>
+      {
+        'evaluationId': evalId,
+        'testType': type,
+        'athleteId': aid,
+        'athleteName': nameOf(aid),
+        'effectiveness': score,
+        'score': score,
+        'status': 'Completada',
+        'date': _ddmmyyyy(DateTime.parse(ev['evaluationDate'] as String)),
+        'testDate': ev['evaluationDate'],
+      };
 
   // ════════════════════════════════════════════════════════════════════
   // RUTAS
@@ -1250,16 +1625,33 @@ class _DemoStore {
               .expand((e) => (e['athleteIds'] as List).cast<String>())
               .toSet();
           bool inTeam(Map<String, dynamic> e) => teamId.isEmpty || e['teamId'] == teamId;
+          final avgEff =
+              effs.isEmpty ? 0.0 : _r1(effs.reduce((a, b) => a + b) / effs.length);
+          final pending = ids.where((id) => !evaluatedRecently.contains(id)).length;
+          final tests = _teamTestResults(teamId);
+          final active = tests
+              .where((t) => DateTime.parse(t['testDate'] as String)
+                  .isAfter(_now.subtract(const Duration(days: 30))))
+              .map((t) => t['athleteId'])
+              .toSet()
+              .where(ids.contains)
+              .length;
           return {
             'totalAthletes': ids.length,
             'totalEvaluations': evs.length +
                 direction.where(inTeam).length +
                 saremas.where(inTeam).length,
-            'avgEffectiveness':
-                effs.isEmpty ? 0.0 : _r1(effs.reduce((a, b) => a + b) / effs.length),
-            'pendingEvaluations':
-                ids.where((id) => !evaluatedRecently.contains(id)).length,
+            'avgEffectiveness': avgEff,
+            'pendingEvaluations': pending,
             'totalTeams': teams.where((t) => t['coachId'] == _me).length,
+            // Campos del módulo de estadísticas / informe PDF.
+            'activeAthletes': active,
+            'completedTests': tests.length,
+            'generalAverage': tests.isEmpty
+                ? 0.0
+                : _r1(tests.map((t) => t['score'] as double).reduce((a, b) => a + b) /
+                    tests.length),
+            'pendingTasks': pending,
           };
         },
         'GET /Statistics/TopPerformanceAthletes': (req, body, m) {
@@ -1270,11 +1662,16 @@ class _DemoStore {
           for (final id in ids) {
             final h = effHistory(id, teamId);
             if (h.isEmpty) continue;
+            final lastEv = strengthForTeam(teamId)
+                .where((e) => effOf(e, id) != null)
+                .firstOrNull;
             rows.add({
               'athleteId': id,
               'athleteName': nameOf(id),
               'category': athleteById(id)?.category,
               'effectiveness': h.last,
+              'performanceScore': h.last,
+              'lastEvaluationDate': lastEv?['evaluationDate'],
               'trend': h.length > 1 ? (h.last - h[h.length - 2]).round() : 0,
               'evaluations': h.length,
             });
@@ -1286,52 +1683,62 @@ class _DemoStore {
         'GET /Statistics/RecentTests': (req, body, m) {
           final teamId = _q(req, 'teamId');
           final limit = int.tryParse(_q(req, 'limit')) ?? 10;
-          final rows = <Map<String, dynamic>>[];
-          for (final ev in strengthForTeam(teamId)) {
-            for (final id in (ev['athleteIds'] as List).cast<String>()) {
-              final eff = effOf(ev, id);
-              if (eff == null) continue;
-              rows.add({
-                'evaluationId': ev['id'],
-                'testType': 'Fuerza',
-                'athleteId': id,
-                'athleteName': nameOf(id),
-                'effectiveness': eff,
-                'date': _ddmmyyyy(DateTime.parse(ev['evaluationDate'] as String)),
-              });
-            }
-          }
-          return rows.take(limit).toList();
+          return _teamTestResults(teamId).take(limit).toList();
         },
+        // Lista por mes (formato del informe); solo meses con pruebas.
         'GET /Statistics/MonthlyEvolution': (req, body, m) {
           final teamId = _q(req, 'teamId');
+          final n = int.tryParse(_q(req, 'months')) ?? 6;
           const names = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+          final tests = _teamTestResults(teamId);
           final months = <Map<String, dynamic>>[];
-          for (var i = 5; i >= 0; i--) {
+          for (var i = n - 1; i >= 0; i--) {
             final d = DateTime(_now.year, _now.month - i);
-            final evs = strengthForTeam(teamId).where((e) {
-              final ed = DateTime.parse(e['evaluationDate'] as String);
+            final inMonth = tests.where((t) {
+              final ed = DateTime.parse(t['testDate'] as String);
               return ed.year == d.year && ed.month == d.month;
             }).toList();
-            final effs = [
-              for (final e in evs)
-                for (final id in (e['athleteIds'] as List).cast<String>())
-                  effOf(e, id)
-            ].whereType<double>().toList();
+            if (inMonth.isEmpty) continue;
+            final evals = inMonth.map((t) => t['evaluationId']).toSet().length;
+            final avg = _r1(inMonth.map((t) => t['score'] as double).reduce((a, b) => a + b) /
+                inMonth.length);
             months.add({
               'month': names[d.month - 1],
               'year': d.year,
-              'evaluations': evs.length,
-              'avgEffectiveness':
-                  effs.isEmpty ? 0.0 : _r1(effs.reduce((a, b) => a + b) / effs.length),
+              'periodStart': _iso(d),
+              'evaluations': evals,
+              'testsCount': inMonth.length,
+              'avgEffectiveness': avg,
+              'averagePerformance': avg,
             });
           }
-          return {'months': months};
+          return months;
         },
         'GET /Statistics/AthleteFullDashboard/([^/]+)': (req, body, m) =>
             athleteDashboard(m.group(1)!),
-        'GET /Statistics/AthleteStats/([^/]+)': (req, body, m) =>
-            athleteDashboard(m.group(1)!),
+        // Historial de fuerza del atleta (un punto por evaluación).
+        'GET /Statistics/AthleteStats/([^/]+)': (req, body, m) {
+          final aid = m.group(1)!;
+          final evs = strength.where((e) => throwsOf(e, aid).isNotEmpty).toList()
+            ..sort((a, b) => (a['evaluationDate'] as String)
+                .compareTo(b['evaluationDate'] as String));
+          return [
+            for (final e in evs)
+              {
+                ...athleteStats(e, aid),
+                'description': e['description'],
+                'evaluationDate': e['evaluationDate'],
+              }
+          ];
+        },
+        'GET /Statistics/TeamStrengthStats/([^/]+)': (req, body, m) =>
+            teamStrengthStats(m.group(1)!),
+        'GET /Statistics/TeamStrengthStatsIndividualized/([^/]+)': (req, body, m) =>
+            teamStrengthStats(m.group(1)!),
+        'GET /Statistics/SaremasTeamStats/([^/]+)': (req, body, m) =>
+            saremasTeamStats(m.group(1)!),
+        'GET /Statistics/SaremasAthleteStats/([^/]+)': (req, body, m) =>
+            saremasAthleteStats(m.group(1)!),
         'GET /Statistics/NextSession/([^/]+)': (req, body, m) {
           final next = _athleteSessions(null)
               .where((s) => s['status'] == 'Programada')
@@ -1421,6 +1828,17 @@ class _DemoStore {
         'GET /AssessDirection/GetActiveEvaluation/([^/]+)/([^/]+)': (req, body, m) => null,
         'GET /AssessDirection/GetTeamEvaluations/([^/]+)': (req, body, m) =>
             direction.where((e) => e['teamId'] == m.group(1)).toList(),
+        'GET /AssessDirection/GetEvaluationStatistics/([^/]*)': (req, body, m) {
+          final ev = direction
+              .where((e) => e['assessDirectionId'] == m.group(1))
+              .firstOrNull;
+          if (ev == null) return <dynamic>[];
+          return [
+            for (final id in (ev['athletes'] as List).cast<String>())
+              if (dirThrows[ev['assessDirectionId']]?[id] != null)
+                directionStats(ev, id)
+          ];
+        },
         'POST /AssessDirection/AddEvaluation': (req, body, m) {
           final id = _newId('44444444');
           direction.add({
@@ -1444,6 +1862,7 @@ class _DemoStore {
           if (ev != null) {
             (ev['athletes'] as List).add(body?['athleteId']);
             ev['athleteCount'] = (ev['athletes'] as List).length;
+            ev['athletesCount'] = ev['athleteCount'];
           }
           return {'athleteId': body?['athleteId'], 'assessDirectionId': body?['assessDirectionId']};
         },
@@ -1466,10 +1885,24 @@ class _DemoStore {
         'GET /AssessSaremas/GetActiveEvaluation/([^/]+)/([^/]+)': (req, body, m) => null,
         'GET /AssessSaremas/GetTeamEvaluations/([^/]+)': (req, body, m) =>
             saremas.where((e) => e['teamId'] == m.group(1)).toList(),
+        'GET /AssessSaremas/GetEvaluationStatistics/([^/]*)': (req, body, m) {
+          final ev = saremas
+              .where((e) => e['saremasEvalId'] == m.group(1))
+              .firstOrNull;
+          if (ev == null) {
+            return _Status(404, {
+              'success': false,
+              'message': 'No se encontró la evaluación.',
+              'data': null,
+            });
+          }
+          return saremasEvalStats(ev);
+        },
         'POST /AssessSaremas/AddEvaluation': (req, body, m) {
           final id = _newId('55555555');
           saremas.add({
             'saremasEvalId': id,
+            'saremasEvaluationId': id,
             'evaluationDate': _iso(_now),
             'description': body?['description'] ?? 'Nueva evaluación',
             'teamId': body?['teamId'] ?? _team1,
@@ -1488,6 +1921,7 @@ class _DemoStore {
           if (ev != null) {
             (ev['athletes'] as List).add(body?['athleteId']);
             ev['athleteCount'] = (ev['athletes'] as List).length;
+            ev['athletesCount'] = ev['athleteCount'];
           }
           return {'athleteId': body?['athleteId'], 'saremasEvalId': body?['saremasEvalId']};
         },
@@ -1793,15 +2227,18 @@ class _DemoStore {
     final evs = strength.where((e) => effOf(e, aid) != null).toList()
       ..sort((a, b) => (b['evaluationDate'] as String).compareTo(a['evaluationDate'] as String));
     final effs = evs.map((e) => effOf(e, aid)!).toList();
-    final dirs = direction.where((e) => (e['athletes'] as List).contains(aid)).toList();
-    final sars = saremas.where((e) => (e['athletes'] as List).contains(aid)).toList();
+    int byDate(Map<String, dynamic> a, Map<String, dynamic> b) =>
+        (b['evaluationDate'] as String).compareTo(a['evaluationDate'] as String);
+    final dirs = direction.where((e) => dirEffOf(e, aid) != null).toList()..sort(byDate);
+    final sars = saremas.where((e) => sarTotalOf(e, aid) != null).toList()..sort(byDate);
+    final dirEffs = dirs.map((e) => dirEffOf(e, aid)!).toList();
+    final sarTotals = sars.map((e) => sarTotalOf(e, aid)!).toList();
+    final sarPcts = sarTotals.map((t) => _r1(t / 140 * 100)).toList();
     final mySessions = _athleteSessions(aid);
     final completed = mySessions
         .where((s) => s['status'] == 'Finalizada' || s['status'] == 'Terminada')
         .length;
     double avg(List<double> l) => l.isEmpty ? 0.0 : _r1(l.reduce((a, b) => a + b) / l.length);
-    final a = athleteById(aid);
-    final base = (a?.skill ?? 0.6) * 100;
 
     final recent = <Map<String, dynamic>>[
       for (final e in evs)
@@ -1814,24 +2251,24 @@ class _DemoStore {
           'score': effOf(e, aid),
           'state': 'Completada',
         },
-      for (final (i, e) in dirs.indexed)
+      for (final e in dirs)
         {
           'evaluationId': e['assessDirectionId'],
           'type': 'Dirección',
           'testType': 'Dirección · ${e['description']}',
           'evaluationDate': e['evaluationDate'],
           'date': _ddmmyyyy(DateTime.parse(e['evaluationDate'] as String)),
-          'score': _r1(base - 6 + i * 4),
+          'score': dirEffOf(e, aid),
           'state': 'Completada',
         },
-      for (final (i, e) in sars.indexed)
+      for (final e in sars)
         {
           'evaluationId': e['saremasEvalId'],
           'type': 'SAREMAS+',
           'testType': 'SAREMAS+ · ${e['description']}',
           'evaluationDate': e['evaluationDate'],
           'date': _ddmmyyyy(DateTime.parse(e['evaluationDate'] as String)),
-          'score': _r1(base - 3 + i * 3),
+          'score': _r1(sarTotalOf(e, aid)! / 140 * 100),
           'state': 'Completada',
         },
     ]..sort((x, y) => (y['evaluationDate'] as String).compareTo(x['evaluationDate'] as String));
@@ -1870,16 +2307,30 @@ class _DemoStore {
       },
       'directionSummary': {
         'totalEvaluations': dirs.length,
-        'averageScore': _r1(base - 4),
-        'bestScore': _r1(base - 2),
-        'trend': 4.0,
+        'averageScore': avg(dirEffs),
+        'bestScore': dirEffs.isEmpty ? 0.0 : dirEffs.reduce(max),
+        'trend': dirEffs.length > 1 ? _r1(dirEffs[0] - dirEffs[1]) : 0.0,
       },
       'saremasSummary': {
         'totalEvaluations': sars.length,
-        'averageScore': _r1(base - 1.5),
-        'bestScore': _r1(base),
-        'trend': 3.0,
+        'averageScore': avg(sarPcts),
+        'bestScore': sarPcts.isEmpty ? 0.0 : sarPcts.reduce(max),
+        'trend': sarPcts.length > 1 ? _r1(sarPcts[0] - sarPcts[1]) : 0.0,
       },
+      // Campos planos del módulo de estadísticas / informe PDF.
+      'strengthEvaluationsCompleted': evs.length,
+      'strengthLastScore': effs.isEmpty ? null : effs.first,
+      'strengthAverageEffectiveness': effs.isEmpty ? null : avg(effs),
+      'directionEvaluationsCompleted': dirs.length,
+      'directionLastScore': dirEffs.isEmpty ? null : dirEffs.first,
+      'saremasEvaluationsCompleted': sars.length,
+      'saremasLastTotalScore': sarTotals.isEmpty ? null : sarTotals.first,
+      'saremasAverageScore': sarTotals.isEmpty
+          ? null
+          : _r1(sarTotals.reduce((a, b) => a + b) / sarTotals.length),
+      'activeMacrocycleName': macro?['name'],
+      'macrocycleProgressPercentage': macro == null ? null : macroProgress,
+      'currentPeriod': currentMicro?['periodName'],
       'macrocycleSummary': macro == null
           ? null
           : {
