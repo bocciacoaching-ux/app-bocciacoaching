@@ -1,3 +1,5 @@
+import 'evaluation_hands.dart';
+
 class ActiveEvaluationAthlete {
   final String athleteId;
   final String athleteName;
@@ -37,6 +39,9 @@ class ActiveEvaluationThrow {
   final String? createdAt;
   final String? updatedAt;
 
+  /// derecha | izquierda (null = sin especificar).
+  final String? hand;
+
   ActiveEvaluationThrow({
     required this.evaluationDetailStrengthId,
     required this.boxNumber,
@@ -49,6 +54,7 @@ class ActiveEvaluationThrow {
     required this.athleteName,
     this.createdAt,
     this.updatedAt,
+    this.hand,
   });
 
   factory ActiveEvaluationThrow.fromJson(Map<String, dynamic> json) {
@@ -64,6 +70,7 @@ class ActiveEvaluationThrow {
       athleteName: json['athleteName']?.toString() ?? '',
       createdAt: json['createdAt']?.toString(),
       updatedAt: json['updatedAt']?.toString(),
+      hand: json['hand']?.toString(),
     );
   }
 }
@@ -83,6 +90,9 @@ class ActiveEvaluation {
   final List<ActiveEvaluationAthlete> athletes;
   final List<ActiveEvaluationThrow> throws;
 
+  /// Mano de la evaluación: una (derecha / izquierda) o ambas (simultánea).
+  final EvaluationHandSetup handSetup;
+
   ActiveEvaluation({
     required this.assessStrengthId,
     required this.evaluationDate,
@@ -97,6 +107,7 @@ class ActiveEvaluation {
     this.updatedAt,
     this.athletes = const [],
     this.throws = const [],
+    this.handSetup = const EvaluationHandSetup(hand: null),
   });
 
   factory ActiveEvaluation.fromJson(Map<String, dynamic> json) {
@@ -112,6 +123,7 @@ class ActiveEvaluation {
       createdByCoachEmail: json['createdByCoachEmail']?.toString() ?? '',
       createdAt: json['createdAt']?.toString(),
       updatedAt: json['updatedAt']?.toString(),
+      handSetup: EvaluationHandSetup.fromApi(json['handMode'], json['hand']),
       athletes: (json['athletes'] as List?)
               ?.map((a) => ActiveEvaluationAthlete.fromJson(a as Map<String, dynamic>))
               .toList() ??

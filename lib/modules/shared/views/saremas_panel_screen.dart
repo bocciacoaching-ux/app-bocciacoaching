@@ -7,6 +7,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/athlete.dart';
 import '../widgets/boccia_court_painter.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/evaluation_hand_widgets.dart';
+import '../../../data/models/evaluation_hands.dart';
 
 /// Pantalla completa de evaluación SAREMAS+.
 ///
@@ -146,7 +148,13 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     )
                     .toList(),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 24),
+              EvaluationHandSelector(
+                value: provider.hands,
+                zones: SaremasProvider.totalThrows,
+                onChanged: provider.setHands,
+              ),
+              const SizedBox(height: 32),
               ElevatedButton(
                 onPressed: provider.selectedAthletes.isEmpty ||
                         _evalNameController.text.isEmpty ||
@@ -417,6 +425,14 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // ── Mano con la que se lanza ahora ──────────────────
+                  CurrentHandBanner(
+                    setup: provider.hands,
+                    hand: provider.currentHand,
+                    zone: provider.zoneThrowNumber,
+                    zones: SaremasProvider.totalThrows,
+                  ),
+                  const SizedBox(height: 16),
                   // ── Componente técnico (etiqueta fija) ──────────────
                   const Text(
                     'Componente Técnico',
@@ -1113,6 +1129,25 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               const SizedBox(height: 24),
 
               // ── Detalle por diagonal ────────────────────────────
+              if (provider.hands.isBoth) ...[
+                HandComparisonCard(
+                  rows: [
+                    HandComparisonRow(
+                      'Efectividad',
+                      provider.effectivenessForHand(EvaluationHandSetup.right),
+                      provider.effectivenessForHand(EvaluationHandSetup.left),
+                    ),
+                    HandComparisonRow(
+                      'Precisión',
+                      provider.precisionForHand(EvaluationHandSetup.right),
+                      provider.precisionForHand(EvaluationHandSetup.left),
+                    ),
+                  ],
+                  rightThrows: provider.throwsForHand(EvaluationHandSetup.right).length,
+                  leftThrows: provider.throwsForHand(EvaluationHandSetup.left).length,
+                ),
+                const SizedBox(height: 24),
+              ],
               _buildDiagonalSummary(provider),
 
               const SizedBox(height: 32),

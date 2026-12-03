@@ -2,6 +2,8 @@
 /// (`GET /api/v1/me/evaluations`).
 library;
 
+import 'evaluation_hands.dart';
+
 double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 String _s(Object? v) => v?.toString() ?? '';
@@ -30,6 +32,49 @@ abstract class MyEvaluationResult {
 
   /// Valor principal para comparar (efectividad % o promedio SAREMAS+ en %).
   double get headline;
+
+  /// Mano de la evaluación: una (derecha / izquierda) o ambas (simultánea).
+  EvaluationHandSetup get handSetup;
+
+  /// Resultado con cada mano (con ambas manos trae derecha e izquierda).
+  List<MyHandResult> get hands;
+}
+
+/// Resultado de una evaluación con una mano.
+class MyHandResult {
+  /// derecha | izquierda
+  final String hand;
+  final int throws;
+  final double effectiveness;
+  final double accuracy;
+  final double averageScore;
+  final double? shortEffectiveness;
+  final double? mediumEffectiveness;
+  final double? longEffectiveness;
+
+  const MyHandResult({
+    required this.hand,
+    this.throws = 0,
+    this.effectiveness = 0,
+    this.accuracy = 0,
+    this.averageScore = 0,
+    this.shortEffectiveness,
+    this.mediumEffectiveness,
+    this.longEffectiveness,
+  });
+
+  factory MyHandResult.fromJson(Map<String, dynamic> j) => MyHandResult(
+        hand: _s(j['hand']),
+        throws: _i(j['throws']),
+        effectiveness: _d(j['effectiveness']),
+        accuracy: _d(j['accuracy']),
+        averageScore: _d(j['averageScore']),
+        shortEffectiveness: j['shortEffectiveness'] == null ? null : _d(j['shortEffectiveness']),
+        mediumEffectiveness: j['mediumEffectiveness'] == null ? null : _d(j['mediumEffectiveness']),
+        longEffectiveness: j['longEffectiveness'] == null ? null : _d(j['longEffectiveness']),
+      );
+
+  static List<MyHandResult> listFrom(Object? v) => _list(v).map(MyHandResult.fromJson).toList();
 }
 
 class MyStrengthResult implements MyEvaluationResult {
@@ -41,6 +86,10 @@ class MyStrengthResult implements MyEvaluationResult {
   final String description;
   @override
   final String coachName;
+  @override
+  final EvaluationHandSetup handSetup;
+  @override
+  final List<MyHandResult> hands;
   final double effectiveness;
   final double accuracy;
   final int effectiveThrows;
@@ -57,6 +106,8 @@ class MyStrengthResult implements MyEvaluationResult {
     this.date,
     this.description = '',
     this.coachName = '',
+    this.handSetup = const EvaluationHandSetup(hand: null),
+    this.hands = const [],
     this.effectiveness = 0,
     this.accuracy = 0,
     this.effectiveThrows = 0,
@@ -79,6 +130,8 @@ class MyStrengthResult implements MyEvaluationResult {
         date: _date(j['evaluationDate']),
         description: _s(j['description']),
         coachName: _s(j['coachName']),
+        handSetup: EvaluationHandSetup.fromApi(j['handMode'], j['hand']),
+        hands: MyHandResult.listFrom(j['hands']),
         effectiveness: _d(j['effectiveness']),
         accuracy: _d(j['accuracy']),
         effectiveThrows: _i(j['effectiveThrows']),
@@ -101,6 +154,10 @@ class MyDirectionResult implements MyEvaluationResult {
   final String description;
   @override
   final String coachName;
+  @override
+  final EvaluationHandSetup handSetup;
+  @override
+  final List<MyHandResult> hands;
   final double effectiveness;
   final double accuracy;
   final int effectiveThrows;
@@ -116,6 +173,8 @@ class MyDirectionResult implements MyEvaluationResult {
     this.date,
     this.description = '',
     this.coachName = '',
+    this.handSetup = const EvaluationHandSetup(hand: null),
+    this.hands = const [],
     this.effectiveness = 0,
     this.accuracy = 0,
     this.effectiveThrows = 0,
@@ -144,6 +203,8 @@ class MyDirectionResult implements MyEvaluationResult {
         date: _date(j['evaluationDate']),
         description: _s(j['description']),
         coachName: _s(j['coachName']),
+        handSetup: EvaluationHandSetup.fromApi(j['handMode'], j['hand']),
+        hands: MyHandResult.listFrom(j['hands']),
         effectiveness: _d(j['effectiveness']),
         accuracy: _d(j['accuracy']),
         effectiveThrows: _i(j['effectiveThrows']),
@@ -165,6 +226,10 @@ class MySaremasResult implements MyEvaluationResult {
   final String description;
   @override
   final String coachName;
+  @override
+  final EvaluationHandSetup handSetup;
+  @override
+  final List<MyHandResult> hands;
   final int totalScore;
   final int throws;
   final double averageScore;
@@ -175,6 +240,8 @@ class MySaremasResult implements MyEvaluationResult {
     this.date,
     this.description = '',
     this.coachName = '',
+    this.handSetup = const EvaluationHandSetup(hand: null),
+    this.hands = const [],
     this.totalScore = 0,
     this.throws = 0,
     this.averageScore = 0,
@@ -193,6 +260,8 @@ class MySaremasResult implements MyEvaluationResult {
         date: _date(j['evaluationDate']),
         description: _s(j['description']),
         coachName: _s(j['coachName']),
+        handSetup: EvaluationHandSetup.fromApi(j['handMode'], j['hand']),
+        hands: MyHandResult.listFrom(j['hands']),
         totalScore: _i(j['totalScore']),
         throws: _i(j['throws']),
         averageScore: _d(j['averageScore']),

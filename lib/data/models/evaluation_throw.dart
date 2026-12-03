@@ -10,6 +10,9 @@ class EvaluationThrow {
   final double coordinateX;
   final double coordinateY;
 
+  /// derecha | izquierda (null = sin especificar).
+  final String? hand;
+
   EvaluationThrow({
     required this.boxNumber,
     required this.throwOrder,
@@ -21,6 +24,7 @@ class EvaluationThrow {
     required this.assessStrengthId,
     required this.coordinateX,
     required this.coordinateY,
+    this.hand,
   });
 
   Map<String, dynamic> toJson() => {
@@ -34,6 +38,7 @@ class EvaluationThrow {
     'assessStrengthId': assessStrengthId,
     'coordinateX': coordinateX,
     'coordinateY': coordinateY,
+    'hand': hand,
   };
 
   factory EvaluationThrow.fromJson(Map<String, dynamic> json) {
@@ -48,6 +53,7 @@ class EvaluationThrow {
       assessStrengthId: json['assessStrengthId'],
       coordinateX: (json['coordinateX'] as num).toDouble(),
       coordinateY: (json['coordinateY'] as num).toDouble(),
+      hand: json['hand'] as String?,
     );
   }
 }

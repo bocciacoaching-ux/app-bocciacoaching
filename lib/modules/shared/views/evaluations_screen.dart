@@ -130,7 +130,7 @@ class _Pending {
         createdBy: e.createdByCoachName,
         athletes: e.athletes.map((a) => a.athleteName).toList(),
         throwsDone: e.completedThrowsCount,
-        totalThrows: 36,
+        totalThrows: e.handSetup.totalSteps(36),
         date: DateTime.tryParse(e.evaluationDate),
         source: e,
       );
@@ -141,7 +141,7 @@ class _Pending {
         createdBy: e.createdByCoachName,
         athletes: e.athletes.map((a) => a.athleteName).toList(),
         throwsDone: e.completedThrowsCount,
-        totalThrows: 36,
+        totalThrows: e.handSetup.totalSteps(36),
         date: DateTime.tryParse(e.evaluationDate),
         source: e,
       );
@@ -153,7 +153,7 @@ class _Pending {
         athletes:
             e.athletes.map((a) => a.name ?? 'Atleta').toList(),
         throwsDone: e.athletes.fold<int>(0, (s, a) => s + a.throws_.length),
-        totalThrows: 28,
+        totalThrows: e.handSetup.totalSteps(28),
         date: e.evaluationDate,
         source: e,
       );

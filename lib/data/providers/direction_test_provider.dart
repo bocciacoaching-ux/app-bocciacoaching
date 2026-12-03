@@ -7,6 +7,7 @@ import '../models/force_test_config.dart';
 import '../models/direction_evaluation_throw.dart';
 import '../models/statistics.dart';
 import '../models/active_direction_evaluation.dart';
+import '../models/evaluation_hands.dart';
 import '../../core/services/assess_direction_service.dart';
 
 class DirectionTestProvider extends ChangeNotifier {
@@ -32,7 +33,8 @@ class DirectionTestProvider extends ChangeNotifier {
 
   String? get assessDirectionId => _assessDirectionId;
   int get currentShotNumber => _currentShotIndex + 1;
-  int get totalShots => _testConfig.length;
+  /// Total de lanzamientos: 36, o 72 con ambas manos.
+  int get totalShots => _hands.totalSteps(_testConfig.length);
   List<Athlete> get selectedAthletes => _selectedAthletes;
   List<DirectionEvaluationThrow> get completedThrows => _completedThrows;
   bool get isLoading => _isLoading;
@@ -48,10 +50,40 @@ class DirectionTestProvider extends ChangeNotifier {
   bool get causeCadence => _causeCadence;
   TextEditingController get observationsController => _observationsController;
 
+  /// Zona del lanzamiento actual (con ambas manos, cada zona se repite dos veces).
   ForceTestConfig? get currentShotConfig =>
-      _testConfig.isNotEmpty && _currentShotIndex < _testConfig.length
-          ? _testConfig[_currentShotIndex]
+      _testConfig.isNotEmpty && _hands.zoneOf(_currentShotIndex) < _testConfig.length
+          ? _testConfig[_hands.zoneOf(_currentShotIndex)]
           : null;
+
+  // ── Mano de la evaluación ─────────────────────────────────────────
+  /// Una mano (derecha / izquierda) o ambas: con ambas, en cada zona se lanza
+  /// primero con la derecha y luego con la izquierda (doble de lanzamientos).
+  EvaluationHandSetup _hands = EvaluationHandSetup.rightOnly;
+  EvaluationHandSetup get hands => _hands;
+
+  /// Solo antes de iniciar la evaluación.
+  void setHands(EvaluationHandSetup value) {
+    _hands = value;
+    notifyListeners();
+  }
+
+  /// Mano con la que se lanza ahora.
+  String? get currentHand => _hands.handOf(_currentShotIndex);
+
+  /// Zona actual (1..zoneCount) y número de zonas de la prueba.
+  int get currentZoneNumber => _hands.zoneOf(_currentShotIndex) + 1;
+  int get zoneCount => _testConfig.length;
+
+  /// Guarda el lanzamiento del paso actual (reemplaza si se volvió atrás a corregirlo).
+  void _storeThrow<T>(List<T> list, T value) {
+    if (_currentShotIndex < list.length) {
+      list[_currentShotIndex] = value;
+    } else {
+      list.add(value);
+    }
+  }
+
 
   bool get canGoNext {
     if (_currentScore == null) return false;
@@ -113,6 +145,7 @@ class DirectionTestProvider extends ChangeNotifier {
     notifyListeners();
 
     _assessDirectionId = activeEval.assessDirectionId;
+    _hands = activeEval.handSetup;
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('assessDirectionId', _assessDirectionId!);
@@ -141,13 +174,18 @@ class DirectionTestProvider extends ChangeNotifier {
               isCadence: t.isCadence,
               isDirection: t.isDirection,
               isTrajectory: t.isTrajectory,
+              hand: t.hand,
             ))
-        .toList();
+        .toList()
+      // Orden de la prueba: zona y, con ambas manos, derecha antes que izquierda.
+      ..sort((a, b) => _hands
+          .stepOf(a.throwOrder - 1, a.hand)
+          .compareTo(_hands.stepOf(b.throwOrder - 1, b.hand)));
 
     // Position index at the next pending throw
-    _currentShotIndex = _completedThrows.length < _testConfig.length
+    _currentShotIndex = _completedThrows.length < totalShots
         ? _completedThrows.length
-        : _testConfig.length - 1;
+        : totalShots - 1;
 
     _resetCurrentShotState();
 
@@ -241,6 +279,7 @@ class DirectionTestProvider extends ChangeNotifier {
     _currentShotIndex = 0;
     _selectedAthletes = [];
     _completedThrows = [];
+    _hands = EvaluationHandSetup.rightOnly;
     _resetCurrentShotState();
   }
 
@@ -273,6 +312,8 @@ class DirectionTestProvider extends ChangeNotifier {
         description: name,
         teamId: teamId,
         coachId: coachId,
+        handMode: _hands.apiMode,
+        hand: _hands.apiHand,
       );
       debugPrint('[DirectionTestProvider] addEvaluation response: $result');
       remoteId = _extractAssessDirectionId(result);
@@ -363,6 +404,7 @@ class DirectionTestProvider extends ChangeNotifier {
       isCadence: _causeCadence,
       isDirection: _causeDirection,
       isTrajectory: _causeTrajectory,
+      hand: currentHand,
     );
 
     _isLoading = true;
@@ -386,10 +428,11 @@ class DirectionTestProvider extends ChangeNotifier {
       isCadence: dirThrow.isCadence,
       isDirection: dirThrow.isDirection,
       isTrajectory: dirThrow.isTrajectory,
+      hand: dirThrow.hand,
     );
 
-    _completedThrows.add(dirThrow);
-    if (_currentShotIndex < _testConfig.length - 1) {
+    _storeThrow(_completedThrows, dirThrow);
+    if (_currentShotIndex < totalShots - 1) {
       _currentShotIndex++;
       _resetCurrentShotState();
     } else {
@@ -438,7 +481,16 @@ class DirectionTestProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Statistics get stats {
+  Statistics get stats => _statsOf(_completedThrows);
+
+  /// Estadísticas solo de la mano [hand] (evaluación simultánea con ambas manos).
+  Statistics statsForHand(String hand) =>
+      _statsOf(_completedThrows.where((t) => t.hand == hand).toList());
+
+  /// Lanzamientos registrados con la mano [hand].
+  int throwsForHand(String hand) => _completedThrows.where((t) => t.hand == hand).length;
+
+  Statistics _statsOf(List<DirectionEvaluationThrow> throws) {
     int totalPoints = 0;
     int effectiveThrows = 0;
     int failedThrows = 0;
@@ -454,7 +506,7 @@ class DirectionTestProvider extends ChangeNotifier {
     List<double> blocks = List.filled(6, 0);
     List<int> blockCounts = List.filled(6, 0);
 
-    for (var t in _completedThrows) {
+    for (var t in throws) {
       totalPoints += t.scoreObtained;
       if (t.scoreObtained >= 0 && t.scoreObtained <= 5) {
         distribution[t.scoreObtained]++;
@@ -482,12 +534,12 @@ class DirectionTestProvider extends ChangeNotifier {
       }
     }
 
-    double genEff = _completedThrows.isEmpty
+    double genEff = throws.isEmpty
         ? 0
-        : (totalPoints / (_completedThrows.length * 5)) * 100;
-    double precision = _completedThrows.isEmpty
+        : (totalPoints / (throws.length * 5)) * 100;
+    double precision = throws.isEmpty
         ? 0
-        : (effectiveThrows / _completedThrows.length) * 100;
+        : (effectiveThrows / throws.length) * 100;
 
     return Statistics(
       generalEffectiveness: genEff,
@@ -500,7 +552,7 @@ class DirectionTestProvider extends ChangeNotifier {
       scoreByBlock: List.generate(
           6, (i) => blockCounts[i] == 0 ? 0 : blocks[i] / blockCounts[i]),
       scoreDistribution: distribution,
-      coordinates: _completedThrows
+      coordinates: throws
           .map((e) => {'x': e.coordinateX, 'y': e.coordinateY})
           .toList(),
     );

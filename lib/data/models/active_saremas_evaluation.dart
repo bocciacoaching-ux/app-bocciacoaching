@@ -1,3 +1,5 @@
+import 'evaluation_hands.dart';
+
 /// Modelo de una evaluación SAREMAS+ activa devuelta por la API.
 ///
 /// Responde al endpoint GET /api/AssessSaremas/GetActiveEvaluation/{teamId}/{coachId}.
@@ -10,6 +12,9 @@ class ActiveSaremasEvaluation {
   final String? state;
   final List<SaremasAthleteInEvaluationDto> athletes;
 
+  /// Mano de la evaluación: una (derecha / izquierda) o ambas (simultánea).
+  final EvaluationHandSetup handSetup;
+
   const ActiveSaremasEvaluation({
     required this.saremasEvalId,
     required this.evaluationDate,
@@ -18,6 +23,7 @@ class ActiveSaremasEvaluation {
     required this.coachId,
     this.state,
     this.athletes = const [],
+    this.handSetup = const EvaluationHandSetup(hand: null),
   });
 
   factory ActiveSaremasEvaluation.fromJson(Map<String, dynamic> json) {
@@ -28,6 +34,7 @@ class ActiveSaremasEvaluation {
       teamId: json['teamId'] as String,
       coachId: json['coachId'] as String,
       state: json['state'] as String?,
+      handSetup: EvaluationHandSetup.fromApi(json['handMode'], json['hand']),
       athletes: (json['athletes'] as List<dynamic>?)
               ?.map((e) => SaremasAthleteInEvaluationDto.fromJson(
                   e as Map<String, dynamic>))
@@ -100,6 +107,9 @@ class SaremasThrowApiDto {
   final double? launchPointY;
   final double? distanceToLaunchPoint;
 
+  /// derecha | izquierda (null = sin especificar).
+  final String? hand;
+
   const SaremasThrowApiDto({
     this.saremasThrowId,
     required this.throwNumber,
@@ -120,6 +130,7 @@ class SaremasThrowApiDto {
     this.launchPointX,
     this.launchPointY,
     this.distanceToLaunchPoint,
+    this.hand,
   });
 
   /// Convierte el failureTags (String separado por comas) a lista.
@@ -150,6 +161,7 @@ class SaremasThrowApiDto {
       launchPointY: (json['launchPointY'] as num?)?.toDouble(),
       distanceToLaunchPoint:
           (json['distanceToLaunchPoint'] as num?)?.toDouble(),
+      hand: json['hand'] as String?,
     );
   }
 

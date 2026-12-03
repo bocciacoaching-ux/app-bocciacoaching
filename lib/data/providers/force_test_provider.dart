@@ -7,6 +7,7 @@ import '../models/force_test_config.dart';
 import '../models/evaluation_throw.dart';
 import '../models/statistics.dart';
 import '../models/active_evaluation.dart';
+import '../models/evaluation_hands.dart';
 import '../../core/services/assess_strength_service.dart';
 
 class ForceTestProvider extends ChangeNotifier {
@@ -34,7 +35,8 @@ class ForceTestProvider extends ChangeNotifier {
 
   String? get assessStrengthId => _assessStrengthId;
   int get currentShotNumber => _currentShotIndex + 1;
-  int get totalShots => _testConfig.length;
+  /// Total de lanzamientos: 36, o 72 con ambas manos.
+  int get totalShots => _hands.totalSteps(_testConfig.length);
   List<Athlete> get selectedAthletes => _selectedAthletes;
   List<EvaluationThrow> get completedThrows => _completedThrows;
   bool get isLoading => _isLoading;
@@ -55,16 +57,47 @@ class ForceTestProvider extends ChangeNotifier {
   String get currentAthleteName =>
       _selectedAthletes.isNotEmpty ? _selectedAthletes.first.name : '';
   
-  ForceTestConfig? get currentShotConfig => 
-      _testConfig.isNotEmpty && _currentShotIndex < _testConfig.length 
-          ? _testConfig[_currentShotIndex] 
+  /// Zona del lanzamiento actual (con ambas manos, cada zona se repite dos veces).
+  ForceTestConfig? get currentShotConfig =>
+      _testConfig.isNotEmpty && _hands.zoneOf(_currentShotIndex) < _testConfig.length
+          ? _testConfig[_hands.zoneOf(_currentShotIndex)]
           : null;
 
   int? get previousBoxNumber =>
-      _currentShotIndex > 0 ? _testConfig[_currentShotIndex - 1].boxNumber : null;
+      _currentShotIndex > 0 ? _testConfig[_hands.zoneOf(_currentShotIndex - 1)].boxNumber : null;
 
-  int? get nextBoxNumber =>
-      _currentShotIndex + 1 < _testConfig.length ? _testConfig[_currentShotIndex + 1].boxNumber : null;
+  int? get nextBoxNumber => _currentShotIndex + 1 < totalShots
+      ? _testConfig[_hands.zoneOf(_currentShotIndex + 1)].boxNumber
+      : null;
+
+  // ── Mano de la evaluación ─────────────────────────────────────────
+  /// Una mano (derecha / izquierda) o ambas: con ambas, en cada zona se lanza
+  /// primero con la derecha y luego con la izquierda (doble de lanzamientos).
+  EvaluationHandSetup _hands = EvaluationHandSetup.rightOnly;
+  EvaluationHandSetup get hands => _hands;
+
+  /// Solo antes de iniciar la evaluación.
+  void setHands(EvaluationHandSetup value) {
+    _hands = value;
+    notifyListeners();
+  }
+
+  /// Mano con la que se lanza ahora.
+  String? get currentHand => _hands.handOf(_currentShotIndex);
+
+  /// Zona actual (1..zoneCount) y número de zonas de la prueba.
+  int get currentZoneNumber => _hands.zoneOf(_currentShotIndex) + 1;
+  int get zoneCount => _testConfig.length;
+
+  /// Guarda el lanzamiento del paso actual (reemplaza si se volvió atrás a corregirlo).
+  void _storeThrow<T>(List<T> list, T value) {
+    if (_currentShotIndex < list.length) {
+      list[_currentShotIndex] = value;
+    } else {
+      list.add(value);
+    }
+  }
+
 
   bool get canGoNext {
     if (_currentScore == null) return false;
@@ -177,6 +210,7 @@ class ForceTestProvider extends ChangeNotifier {
     notifyListeners();
 
     _assessStrengthId = activeEval.assessStrengthId;
+    _hands = activeEval.handSetup;
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('assessStrengthId', _assessStrengthId!);
@@ -199,13 +233,18 @@ class ForceTestProvider extends ChangeNotifier {
               assessStrengthId: activeEval.assessStrengthId,
               coordinateX: 0.0,
               coordinateY: 0.0,
+              hand: t.hand,
             ))
-        .toList();
+        .toList()
+      // Orden de la prueba: zona y, con ambas manos, derecha antes que izquierda.
+      ..sort((a, b) => _hands
+          .stepOf(a.throwOrder - 1, a.hand)
+          .compareTo(_hands.stepOf(b.throwOrder - 1, b.hand)));
 
     // Posicionar el índice en el siguiente lanzamiento pendiente
-    _currentShotIndex = _completedThrows.length < _testConfig.length
+    _currentShotIndex = _completedThrows.length < totalShots
         ? _completedThrows.length
-        : _testConfig.length - 1;
+        : totalShots - 1;
 
     _resetCurrentShotState();
 
@@ -259,6 +298,7 @@ class ForceTestProvider extends ChangeNotifier {
     _currentShotIndex = 0;
     _selectedAthletes = [];
     _completedThrows = [];
+    _hands = EvaluationHandSetup.rightOnly;
     _resetCurrentShotState();
   }
 
@@ -290,6 +330,8 @@ class ForceTestProvider extends ChangeNotifier {
         description: name,
         teamId: teamId,
         coachId: coachId,
+        handMode: _hands.apiMode,
+        hand: _hands.apiHand,
       );
       final id = result != null
           ? (result['data']?['assessStrengthId'])?.toString()
@@ -350,6 +392,7 @@ class ForceTestProvider extends ChangeNotifier {
       assessStrengthId: _assessStrengthId!,
       coordinateX: _currentSelection!.dx,
       coordinateY: _currentSelection!.dy,
+      hand: currentHand,
     );
 
     _isLoading = true;
@@ -367,10 +410,11 @@ class ForceTestProvider extends ChangeNotifier {
       assessStrengthId: evaluationThrow.assessStrengthId,
       coordinateX: evaluationThrow.coordinateX,
       coordinateY: evaluationThrow.coordinateY,
+      hand: evaluationThrow.hand,
     );
 
-    _completedThrows.add(evaluationThrow);
-    if (_currentShotIndex < _testConfig.length - 1) {
+    _storeThrow(_completedThrows, evaluationThrow);
+    if (_currentShotIndex < totalShots - 1) {
       _currentShotIndex++;
       _resetCurrentShotState();
     } else {
@@ -411,7 +455,16 @@ class ForceTestProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Statistics get stats {
+  Statistics get stats => _statsOf(_completedThrows);
+
+  /// Estadísticas solo de la mano [hand] (evaluación simultánea con ambas manos).
+  Statistics statsForHand(String hand) =>
+      _statsOf(_completedThrows.where((t) => t.hand == hand).toList());
+
+  /// Lanzamientos registrados con la mano [hand].
+  int throwsForHand(String hand) => _completedThrows.where((t) => t.hand == hand).length;
+
+  Statistics _statsOf(List<EvaluationThrow> throws) {
     int totalPoints = 0;
     int effectiveThrows = 0;
     int failedThrows = 0;
@@ -424,7 +477,7 @@ class ForceTestProvider extends ChangeNotifier {
     List<double> blocks = List.filled(6, 0);
     List<int> blockCounts = List.filled(6, 0);
 
-    for (var t in _completedThrows) {
+    for (var t in throws) {
       totalPoints += t.scoreObtained;
       if (t.scoreObtained >= 0 && t.scoreObtained <= 5) {
         distribution[t.scoreObtained]++;
@@ -448,8 +501,8 @@ class ForceTestProvider extends ChangeNotifier {
       }
     }
 
-    double genEff = _completedThrows.isEmpty ? 0 : (totalPoints / (_completedThrows.length * 5)) * 100;
-    double precision = _completedThrows.isEmpty ? 0 : (effectiveThrows / _completedThrows.length) * 100;
+    double genEff = throws.isEmpty ? 0 : (totalPoints / (throws.length * 5)) * 100;
+    double precision = throws.isEmpty ? 0 : (effectiveThrows / throws.length) * 100;
 
     return Statistics(
       generalEffectiveness: genEff,
@@ -461,7 +514,7 @@ class ForceTestProvider extends ChangeNotifier {
       longStats: long,
       scoreByBlock: List.generate(6, (i) => blockCounts[i] == 0 ? 0 : blocks[i] / blockCounts[i]),
       scoreDistribution: distribution,
-      coordinates: _completedThrows.map((e) => {'x': e.coordinateX, 'y': e.coordinateY}).toList(),
+      coordinates: throws.map((e) => {'x': e.coordinateX, 'y': e.coordinateY}).toList(),
     );
   }
 

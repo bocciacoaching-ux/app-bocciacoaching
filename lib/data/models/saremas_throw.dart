@@ -27,6 +27,9 @@ class SaremasThrow {
   /// Distancia del punto de lanzamiento al jack (bola blanca) en metros.
   final double? distanceToLaunchPoint;
 
+  /// derecha | izquierda (null = sin especificar).
+  final String? hand;
+
   SaremasThrow({
     required this.throwNumber,
     required this.diagonal,
@@ -42,6 +45,7 @@ class SaremasThrow {
     this.launchPointX,
     this.launchPointY,
     this.distanceToLaunchPoint,
+    this.hand,
     DateTime? timestamp,
   }) : timestamp = timestamp ?? DateTime.now();
 
@@ -61,6 +65,7 @@ class SaremasThrow {
         'launchPointX': launchPointX,
         'launchPointY': launchPointY,
         'distanceToLaunchPoint': distanceToLaunchPoint,
+        'hand': hand,
       };
 
   factory SaremasThrow.fromJson(Map<String, dynamic> json) {
@@ -86,6 +91,7 @@ class SaremasThrow {
       launchPointY: (json['launchPointY'] as num?)?.toDouble(),
       distanceToLaunchPoint:
           (json['distanceToLaunchPoint'] as num?)?.toDouble(),
+      hand: json['hand'] as String?,
     );
   }
 
@@ -123,6 +129,7 @@ class SaremasThrow {
       launchPointY: launchPointY ?? this.launchPointY,
       distanceToLaunchPoint:
           distanceToLaunchPoint ?? this.distanceToLaunchPoint,
+      hand: hand,
     );
   }
 }

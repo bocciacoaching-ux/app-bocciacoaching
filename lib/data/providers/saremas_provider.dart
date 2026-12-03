@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/athlete.dart';
 import '../models/saremas_throw.dart';
 import '../models/active_saremas_evaluation.dart';
+import '../models/evaluation_hands.dart';
 import '../../core/services/assess_saremas_service.dart';
 
 /// Componente técnico fijo para cada lanzamiento SAREMAS+ (1-28).
@@ -100,9 +101,31 @@ class SaremasProvider extends ChangeNotifier {
 
   // ── Getters ───────────────────────────────────────────────────────
   String? get saremasEvalId => _saremasEvalId;
+
+  /// Paso de la evaluación (1..totalShotsCount): con ambas manos cuenta los dos lanzamientos de cada zona.
   int get currentThrowNumber => _currentThrowIndex + 1;
   int get currentThrowIndex => _currentThrowIndex;
-  int get totalShotsCount => totalThrows;
+
+  /// 28 lanzamientos, o 56 con ambas manos.
+  int get totalShotsCount => _hands.totalSteps(totalThrows);
+
+  // ── Mano de la evaluación ─────────────────────────────────────────
+  /// Una mano (derecha / izquierda) o ambas: con ambas, cada lanzamiento de la
+  /// prueba se hace primero con la derecha y luego con la izquierda.
+  EvaluationHandSetup _hands = EvaluationHandSetup.rightOnly;
+  EvaluationHandSetup get hands => _hands;
+
+  /// Solo antes de iniciar la evaluación.
+  void setHands(EvaluationHandSetup value) {
+    _hands = value;
+    notifyListeners();
+  }
+
+  /// Mano con la que se lanza ahora.
+  String? get currentHand => _hands.handOf(_currentThrowIndex);
+
+  /// Número del lanzamiento de la prueba SAREMAS+ (1-28): define componente y diagonal.
+  int get zoneThrowNumber => _hands.zoneOf(_currentThrowIndex) + 1;
   bool get isLoading => _isLoading;
   String get evaluationName => _evaluationName;
 
@@ -140,15 +163,15 @@ class SaremasProvider extends ChangeNotifier {
   /// Bloque 2 (tiros 15-21): Roja
   /// Bloque 3 (tiros 22-28): Azul
   String get currentDiagonal {
-    final blockIndex = _currentThrowIndex ~/ throwsPerBlock;
+    final blockIndex = (zoneThrowNumber - 1) ~/ throwsPerBlock;
     return blockIndex.isEven ? 'Roja' : 'Azul';
   }
 
   /// Número de bloque actual (1-4).
-  int get currentBlock => (_currentThrowIndex ~/ throwsPerBlock) + 1;
+  int get currentBlock => ((zoneThrowNumber - 1) ~/ throwsPerBlock) + 1;
 
   /// Progreso como fracción 0.0 – 1.0.
-  double get progress => currentThrowNumber / totalThrows;
+  double get progress => currentThrowNumber / totalShotsCount;
 
   /// Determina si se puede avanzar al siguiente lanzamiento.
   bool get canGoNext {
@@ -188,6 +211,8 @@ class SaremasProvider extends ChangeNotifier {
         description: name,
         teamId: teamId,
         coachId: coachId,
+        handMode: _hands.apiMode,
+        hand: _hands.apiHand,
       );
       final id = result != null
           ? (result['data']?['saremasEvalId'] as String?)
@@ -260,6 +285,7 @@ class SaremasProvider extends ChangeNotifier {
     notifyListeners();
 
     _saremasEvalId = activeEval.saremasEvalId;
+    _hands = activeEval.handSetup;
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('saremasEvalId', _saremasEvalId!);
@@ -288,14 +314,15 @@ class SaremasProvider extends ChangeNotifier {
           launchPointX: t.launchPointX,
           launchPointY: t.launchPointY,
           distanceToLaunchPoint: t.distanceToLaunchPoint,
+          hand: t.hand,
         ));
       }
     }
 
     // Posicionar en el siguiente tiro pendiente
-    _currentThrowIndex = _completedThrows.length < totalThrows
+    _currentThrowIndex = _completedThrows.length < totalShotsCount
         ? _completedThrows.length
-        : totalThrows - 1;
+        : totalShotsCount - 1;
     _resetCurrentThrowState();
     _loadExistingThrowIfAny();
 
@@ -355,6 +382,7 @@ class SaremasProvider extends ChangeNotifier {
     _selectedAthletes = [];
     _completedThrows = [];
     _evaluationName = '';
+    _hands = EvaluationHandSetup.rightOnly;
     _resetCurrentThrowState();
     notifyListeners();
   }
@@ -438,7 +466,8 @@ class SaremasProvider extends ChangeNotifier {
     if (_tagTrayectoria) tags.add('Trayectoria');
 
     final throwData = SaremasThrow(
-      throwNumber: currentThrowNumber,
+      throwNumber: zoneThrowNumber,
+      hand: currentHand,
       diagonal: currentDiagonal,
       technicalComponent: _selectedComponent!,
       scoreObtained: _currentScore!,
@@ -479,6 +508,7 @@ class SaremasProvider extends ChangeNotifier {
           launchPointX: throwData.launchPointX,
           launchPointY: throwData.launchPointY,
           distanceToLaunchPoint: throwData.distanceToLaunchPoint,
+          hand: throwData.hand,
         );
       } catch (_) {
         // Continuamos aunque falle la API
@@ -486,15 +516,15 @@ class SaremasProvider extends ChangeNotifier {
     }
 
     // Si estamos editando un tiro anterior, reemplazamos
-    final existingIdx =
-        _completedThrows.indexWhere((t) => t.throwNumber == currentThrowNumber);
+    final existingIdx = _completedThrows
+        .indexWhere((t) => t.throwNumber == zoneThrowNumber && t.hand == currentHand);
     if (existingIdx >= 0) {
       _completedThrows[existingIdx] = throwData;
     } else {
       _completedThrows.add(throwData);
     }
 
-    if (_currentThrowIndex < totalThrows - 1) {
+    if (_currentThrowIndex < totalShotsCount - 1) {
       _currentThrowIndex++;
       _resetCurrentThrowState();
       _loadExistingThrowIfAny();
@@ -522,7 +552,7 @@ class SaremasProvider extends ChangeNotifier {
   /// y carga su data en el formulario.
   void _loadExistingThrowIfAny() {
     final existing = _completedThrows
-        .where((t) => t.throwNumber == currentThrowNumber)
+        .where((t) => t.throwNumber == zoneThrowNumber && t.hand == currentHand)
         .toList();
     if (existing.isNotEmpty) {
       final t = existing.first;
@@ -547,7 +577,7 @@ class SaremasProvider extends ChangeNotifier {
   void _resetCurrentThrowState() {
     _currentScore = null;
     // El componente se asigna automáticamente según el número de lanzamiento
-    _selectedComponent = kSaremasComponentPerThrow[currentThrowNumber];
+    _selectedComponent = kSaremasComponentPerThrow[zoneThrowNumber];
     _observationsController.clear();
     _tagFuerza = false;
     _tagDireccion = false;
@@ -564,7 +594,25 @@ class SaremasProvider extends ChangeNotifier {
   }
 
   /// Verdadero si se completaron los 28 tiros.
-  bool get isEvaluationComplete => _completedThrows.length >= totalThrows;
+  bool get isEvaluationComplete => _completedThrows.length >= totalShotsCount;
+
+  /// Lanzamientos registrados con la mano [hand].
+  List<SaremasThrow> throwsForHand(String hand) =>
+      _completedThrows.where((t) => t.hand == hand).toList();
+
+  /// Efectividad (puntos / máximo, 0-100) con la mano [hand].
+  double? effectivenessForHand(String hand) {
+    final list = throwsForHand(hand);
+    if (list.isEmpty) return null;
+    return list.fold<int>(0, (s, t) => s + t.scoreObtained) / (list.length * 5) * 100;
+  }
+
+  /// Precisión (lanzamientos con 3 o más puntos, 0-100) con la mano [hand].
+  double? precisionForHand(String hand) {
+    final list = throwsForHand(hand);
+    if (list.isEmpty) return null;
+    return list.where((t) => t.scoreObtained >= 3).length / list.length * 100;
+  }
 
   /// Resumen estadístico simple.
   Map<String, dynamic> get summaryStats {
@@ -576,7 +624,7 @@ class SaremasProvider extends ChangeNotifier {
       'totalScore': total,
       'averageScore': avg,
       'throwsCompleted': _completedThrows.length,
-      'maxPossible': totalThrows * 5,
+      'maxPossible': totalShotsCount * 5,
     };
   }
 

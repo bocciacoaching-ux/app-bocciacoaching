@@ -1,3 +1,5 @@
+import 'evaluation_hands.dart';
+
 /// Modelo del atleta dentro de una evaluación de dirección activa.
 class AthleteInDirectionEvaluationDto {
   final String athleteId;
@@ -53,6 +55,9 @@ class DirectionEvaluationThrowDto {
   final String? createdAt;
   final String? updatedAt;
 
+  /// derecha | izquierda (null = sin especificar).
+  final String? hand;
+
   const DirectionEvaluationThrowDto({
     required this.evaluationDetailDirectionId,
     required this.boxNumber,
@@ -71,6 +76,7 @@ class DirectionEvaluationThrowDto {
     this.isTrajectory = false,
     this.createdAt,
     this.updatedAt,
+    this.hand,
   });
 
   factory DirectionEvaluationThrowDto.fromJson(Map<String, dynamic> json) {
@@ -93,6 +99,7 @@ class DirectionEvaluationThrowDto {
       isTrajectory: json['isTrajectory'] as bool? ?? false,
       createdAt: json['createdAt'] as String?,
       updatedAt: json['updatedAt'] as String?,
+      hand: json['hand'] as String?,
     );
   }
 
@@ -133,6 +140,9 @@ class ActiveDirectionEvaluation {
   final List<AthleteInDirectionEvaluationDto> athletes;
   final List<DirectionEvaluationThrowDto> throws;
 
+  /// Mano de la evaluación: una (derecha / izquierda) o ambas (simultánea).
+  final EvaluationHandSetup handSetup;
+
   const ActiveDirectionEvaluation({
     required this.assessDirectionId,
     required this.evaluationDate,
@@ -147,6 +157,7 @@ class ActiveDirectionEvaluation {
     this.updatedAt,
     this.athletes = const [],
     this.throws = const [],
+    this.handSetup = const EvaluationHandSetup(hand: null),
   });
 
   factory ActiveDirectionEvaluation.fromJson(Map<String, dynamic> json) {
@@ -162,6 +173,7 @@ class ActiveDirectionEvaluation {
       createdByCoachEmail: json['createdByCoachEmail'] as String? ?? '',
       createdAt: json['createdAt'] as String?,
       updatedAt: json['updatedAt'] as String?,
+      handSetup: EvaluationHandSetup.fromApi(json['handMode'], json['hand']),
       athletes: (json['athletes'] as List?)
               ?.map((a) => AthleteInDirectionEvaluationDto.fromJson(
                   a as Map<String, dynamic>))

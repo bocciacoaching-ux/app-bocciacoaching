@@ -15,6 +15,9 @@ class AssessSaremasService {
     required String description,
     required String teamId,
     required String coachId,
+    // Modalidad de mano: 'una' (con [hand]) o 'ambas' (simultánea).
+    String? handMode,
+    String? hand,
   }) async {
     try {
       final response = await HttpLogger.post(
@@ -24,6 +27,8 @@ class AssessSaremasService {
           'description': description,
           'teamId': teamId,
           'coachId': coachId,
+          if (handMode != null) 'handMode': handMode,
+          if (hand != null) 'hand': hand,
         }),
       );
       if (response.statusCode == 200) {
@@ -79,6 +84,7 @@ class AssessSaremasService {
     double? launchPointX,
     double? launchPointY,
     double? distanceToLaunchPoint,
+    String? hand,
   }) async {
     try {
       final response = await HttpLogger.post(
@@ -102,6 +108,7 @@ class AssessSaremasService {
           'launchPointX': launchPointX,
           'launchPointY': launchPointY,
           'distanceToLaunchPoint': distanceToLaunchPoint,
+          if (hand != null) 'hand': hand,
         }),
       );
       if (response.statusCode == 200) {

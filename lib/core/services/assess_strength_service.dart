@@ -10,6 +10,9 @@ class AssessStrengthService {
     required String description,
     required String teamId,
     required String coachId,
+    // Modalidad de mano: 'una' (con [hand]) o 'ambas' (simultánea).
+    String? handMode,
+    String? hand,
   }) async {
     try {
       final response = await HttpLogger.post(
@@ -19,6 +22,8 @@ class AssessStrengthService {
           'description': description,
           'teamId': teamId,
           'coachId': coachId,
+          if (handMode != null) 'handMode': handMode,
+          if (hand != null) 'hand': hand,
         }),
       );
       if (response.statusCode == 200) {
@@ -71,6 +76,7 @@ class AssessStrengthService {
     bool isCadence = false,
     bool isDirection = false,
     bool isTrajectory = false,
+    String? hand,
   }) async {
     try {
       final response = await HttpLogger.post(
@@ -91,6 +97,7 @@ class AssessStrengthService {
           'isCadence': isCadence,
           'isDirection': isDirection,
           'isTrajectory': isTrajectory,
+          if (hand != null) 'hand': hand,
         }),
       );
       if (response.statusCode == 200) {

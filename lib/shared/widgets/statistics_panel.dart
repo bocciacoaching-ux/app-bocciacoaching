@@ -8,7 +8,10 @@ import 'charts/radar_chart.dart';
 class StatisticsPanel extends StatelessWidget {
   final Statistics stats;
 
-  const StatisticsPanel({super.key, required this.stats});
+  /// Comparación derecha / izquierda (evaluación simultánea con ambas manos).
+  final Widget? handComparison;
+
+  const StatisticsPanel({super.key, required this.stats, this.handComparison});
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +23,10 @@ class StatisticsPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (handComparison != null) ...[
+              handComparison!,
+              const SizedBox(height: 20),
+            ],
             // ── Header ─────────────────────────────────────────────
             Row(
               children: [

@@ -6,6 +6,8 @@ import '../../../data/providers/team_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/force_target_widget.dart';
 import '../../../shared/widgets/statistics_panel.dart';
+import '../../../shared/widgets/evaluation_hand_widgets.dart';
+import '../../../data/models/evaluation_hands.dart';
 import '../../../data/models/athlete.dart';
 import '../../../data/models/team_member.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -126,7 +128,13 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                   )
                   .toList(),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 24),
+            EvaluationHandSelector(
+              value: provider.hands,
+              zones: provider.zoneCount == 0 ? 36 : provider.zoneCount,
+              onChanged: provider.setHands,
+            ),
+            const SizedBox(height: 32),
             ElevatedButton(
               onPressed: provider.selectedAthletes.isEmpty ||
                       _evalNameController.text.isEmpty ||
@@ -456,6 +464,14 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // ── Mano con la que se lanza ahora ──
+                            CurrentHandBanner(
+                              setup: provider.hands,
+                              hand: provider.currentHand,
+                              zone: provider.currentZoneNumber,
+                              zones: provider.zoneCount,
+                            ),
+                            const SizedBox(height: 12),
                             // ── Target + VISTA DEL ATLETA ──
                             LayoutBuilder(
                               builder: (context, innerConstraints) {
@@ -577,7 +593,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                   flex: 1,
                   child: Container(
                     color: AppColors.surface,
-                    child: StatisticsPanel(stats: provider.stats),
+                    child: StatisticsPanel(stats: provider.stats, handComparison: _handComparison(provider)),
                   ),
                 ),
             ],
@@ -588,9 +604,23 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       endDrawer: MediaQuery.of(context).size.width <= 900
           ? Drawer(
               width: 400,
-              child: StatisticsPanel(stats: provider.stats),
+              child: StatisticsPanel(stats: provider.stats, handComparison: _handComparison(provider)),
             )
           : null,
+    );
+  }
+
+
+  /// Comparación derecha vs. izquierda (solo en la evaluación con ambas manos).
+  Widget? _handComparison(ForceTestProvider provider) {
+    if (!provider.hands.isBoth) return null;
+    return HandComparisonCard(
+      rows: handRowsFromStats(
+        provider.statsForHand(EvaluationHandSetup.right),
+        provider.statsForHand(EvaluationHandSetup.left),
+      ),
+      rightThrows: provider.throwsForHand(EvaluationHandSetup.right),
+      leftThrows: provider.throwsForHand(EvaluationHandSetup.left),
     );
   }
 

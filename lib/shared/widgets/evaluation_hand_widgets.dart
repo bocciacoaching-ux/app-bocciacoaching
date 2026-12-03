@@ -1,0 +1,295 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../data/models/evaluation_hands.dart';
+import '../../data/models/statistics.dart';
+
+const _rightColor = AppColors.primary;
+const _leftColor = Color(0xFF8E44AD);
+
+Color handColor(String? hand) => hand == EvaluationHandSetup.left ? _leftColor : _rightColor;
+
+/// Selector de la mano de la evaluación: derecha, izquierda o ambas (simultánea).
+class EvaluationHandSelector extends StatelessWidget {
+  final EvaluationHandSetup value;
+  final ValueChanged<EvaluationHandSetup> onChanged;
+
+  /// Zonas (lanzamientos) de la prueba con una mano: 36 en fuerza/dirección, 28 en SAREMAS+.
+  final int zones;
+  final bool enabled;
+
+  const EvaluationHandSelector({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.zones,
+    this.enabled = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget option(EvaluationHandSetup setup, IconData icon, String title, String subtitle) {
+      final selected = value == setup;
+      final color = setup.isBoth ? AppColors.accent5 : handColor(setup.hand);
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: enabled ? () => onChanged(setup) : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+            decoration: BoxDecoration(
+              color: selected ? color.withValues(alpha: 0.12) : AppColors.neutral9,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: selected ? color : AppColors.neutral8, width: selected ? 2 : 1),
+            ),
+            child: Column(children: [
+              Icon(icon, color: selected ? color : AppColors.neutral4),
+              const SizedBox(height: 6),
+              Text(title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: selected ? color : AppColors.neutral2)),
+              const SizedBox(height: 2),
+              Text(subtitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 11, color: AppColors.neutral4)),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Text('Mano de la evaluación',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.neutral2)),
+      const SizedBox(height: 10),
+      Row(children: [
+        option(EvaluationHandSetup.rightOnly, Icons.back_hand_outlined, 'Derecha', '$zones lanz.'),
+        const SizedBox(width: 8),
+        option(EvaluationHandSetup.leftOnly, Icons.front_hand_outlined, 'Izquierda', '$zones lanz.'),
+        const SizedBox(width: 8),
+        option(EvaluationHandSetup.bothHands, Icons.sign_language_outlined, 'Ambas', '${zones * 2} lanz.'),
+      ]),
+      if (value.isBoth) ...[
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.info_outline, size: 18, color: AppColors.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Evaluación simultánea: en cada zona el atleta lanza dos veces, primero con la mano derecha '
+                'y luego con la izquierda. Son ${zones * 2} lanzamientos ($zones por mano) y al final verás '
+                'la comparación entre ambas manos.',
+                style: const TextStyle(fontSize: 12.5, color: AppColors.primary, height: 1.35),
+              ),
+            ),
+          ]),
+        ),
+      ],
+    ]);
+  }
+}
+
+/// Indicador grande de la mano con la que se debe lanzar ahora.
+class CurrentHandBanner extends StatelessWidget {
+  final EvaluationHandSetup setup;
+  final String? hand;
+
+  /// Zona actual (1..zones) y total de zonas.
+  final int zone;
+  final int zones;
+
+  const CurrentHandBanner({
+    super.key,
+    required this.setup,
+    required this.hand,
+    required this.zone,
+    required this.zones,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (!setup.isBoth && hand == null) return const SizedBox.shrink();
+    final color = handColor(hand);
+    final isLeft = hand == EvaluationHandSetup.left;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
+      ),
+      child: Row(children: [
+        Icon(isLeft ? Icons.front_hand_rounded : Icons.back_hand_rounded, color: color, size: 26),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(EvaluationHandSetup.handLabel(hand).toUpperCase(),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: color, letterSpacing: 0.5)),
+            Text(
+              setup.isBoth
+                  ? 'Zona $zone de $zones · ${isLeft ? '2.º lanzamiento (izquierda)' : '1.º lanzamiento (derecha)'}'
+                  : 'Toda la evaluación con esta mano',
+              style: const TextStyle(fontSize: 12, color: AppColors.neutral4),
+            ),
+          ]),
+        ),
+        if (setup.isBoth)
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            _Dot(active: !isLeft, color: _rightColor, label: 'D'),
+            const SizedBox(width: 4),
+            _Dot(active: isLeft, color: _leftColor, label: 'I'),
+          ]),
+      ]),
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  final bool active;
+  final Color color;
+  final String label;
+  const _Dot({required this.active, required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 26,
+        height: 26,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: active ? color : Colors.transparent,
+          shape: BoxShape.circle,
+          border: Border.all(color: color),
+        ),
+        child: Text(label,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: active ? Colors.white : color)),
+      );
+}
+
+/// Fila de la comparación entre manos (valores en %).
+class HandComparisonRow {
+  final String label;
+  final double? right;
+  final double? left;
+  const HandComparisonRow(this.label, this.right, this.left);
+}
+
+/// Filas de comparación a partir de las estadísticas de cada mano (fuerza / dirección).
+List<HandComparisonRow> handRowsFromStats(Statistics? right, Statistics? left) => [
+      HandComparisonRow('Efectividad', right?.generalEffectiveness, left?.generalEffectiveness),
+      HandComparisonRow('Precisión', right?.precision, left?.precision),
+      HandComparisonRow('Corta', _dist(right?.shortStats), _dist(left?.shortStats)),
+      HandComparisonRow('Media', _dist(right?.mediumStats), _dist(left?.mediumStats)),
+      HandComparisonRow('Larga', _dist(right?.longStats), _dist(left?.longStats)),
+    ];
+
+double? _dist(DistanceStats? d) => d == null || d.total == 0 ? null : d.effectiveness;
+
+/// Comparación derecha vs. izquierda (evaluación simultánea).
+class HandComparisonCard extends StatelessWidget {
+  final List<HandComparisonRow> rows;
+  final int rightThrows;
+  final int leftThrows;
+  final String title;
+
+  const HandComparisonCard({
+    super.key,
+    required this.rows,
+    this.rightThrows = 0,
+    this.leftThrows = 0,
+    this.title = 'Comparación entre manos',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final main = rows.isEmpty ? null : rows.first;
+    String? verdict;
+    if (main != null && main.right != null && main.left != null) {
+      final diff = (main.right! - main.left!);
+      if (diff.abs() < 3) {
+        verdict = 'Rendimiento parejo entre ambas manos.';
+      } else {
+        verdict = 'Mejor con la ${diff > 0 ? 'derecha' : 'izquierda'}: '
+            '${diff.abs().toStringAsFixed(1)} puntos más de ${main.label.toLowerCase()}.';
+      }
+    }
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.sign_language_outlined, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          const Expanded(child: SizedBox()),
+          _legend('Derecha', _rightColor, rightThrows),
+          const SizedBox(width: 12),
+          _legend('Izquierda', _leftColor, leftThrows),
+        ]),
+        const SizedBox(height: 6),
+        for (final r in rows) _row(r),
+        if (verdict != null) ...[
+          const SizedBox(height: 10),
+          Text(verdict, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.neutral3)),
+        ],
+      ]),
+    );
+  }
+
+  Widget _legend(String text, Color color, int throws) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 4),
+        Text(throws > 0 ? '$text ($throws)' : text, style: const TextStyle(fontSize: 12, color: AppColors.neutral4)),
+      ]);
+
+  Widget _row(HandComparisonRow r) {
+    Widget bar(double? v, Color color) => Row(children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: v == null ? 0 : (v / 100).clamp(0.0, 1.0),
+                minHeight: 8,
+                backgroundColor: AppColors.neutral8,
+                color: color,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 52,
+            child: Text(v == null ? '—' : '${v.toStringAsFixed(1)}%',
+                textAlign: TextAlign.right,
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+          ),
+        ]);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        SizedBox(
+          width: 82,
+          child: Text(r.label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+        ),
+        Expanded(
+          child: Column(children: [
+            bar(r.right, _rightColor),
+            const SizedBox(height: 4),
+            bar(r.left, _leftColor),
+          ]),
+        ),
+      ]),
+    );
+  }
+}

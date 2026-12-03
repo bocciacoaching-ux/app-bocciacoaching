@@ -7,11 +7,13 @@ import '../../../core/reports/stats_pdf_builder.dart';
 import '../../../core/services/my_evaluations_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
+import '../../../data/models/evaluation_hands.dart';
 import '../../../data/models/my_evaluations.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/evaluation_hand_widgets.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 
@@ -556,6 +558,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
     final rows = <(String, String)>[
       ('Fecha', _fmtDate(e.date)),
       if (e.coachName.isNotEmpty) ('Entrenador', e.coachName),
+      if (e.handSetup.isBoth || e.handSetup.hand != null) ('Mano', e.handSetup.label),
     ];
     Widget? extra;
     switch (e) {
@@ -592,6 +595,25 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       default:
         break;
     }
+
+    // Evaluación simultánea: comparación derecha vs. izquierda.
+    final right = e.hands.where((h) => h.hand == EvaluationHandSetup.right).firstOrNull;
+    final left = e.hands.where((h) => h.hand == EvaluationHandSetup.left).firstOrNull;
+    final Widget? handsCard = right != null && left != null
+        ? HandComparisonCard(
+            rows: [
+              HandComparisonRow('Efectividad', right.effectiveness, left.effectiveness),
+              HandComparisonRow('Precisión', right.accuracy, left.accuracy),
+              if (right.shortEffectiveness != null || left.shortEffectiveness != null) ...[
+                HandComparisonRow('Corta', right.shortEffectiveness, left.shortEffectiveness),
+                HandComparisonRow('Media', right.mediumEffectiveness, left.mediumEffectiveness),
+                HandComparisonRow('Larga', right.longEffectiveness, left.longEffectiveness),
+              ],
+            ],
+            rightThrows: right.throws,
+            leftThrows: left.throws,
+          )
+        : null;
 
     final detail = extra;
     showModalBottomSheet<void>(
@@ -633,6 +655,10 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
                     Text(r.$2, style: const TextStyle(fontWeight: FontWeight.w600)),
                   ]),
                 ),
+              if (handsCard != null) ...[
+                const SizedBox(height: 12),
+                handsCard,
+              ],
               if (detail != null) ...[
                 const Divider(height: 28),
                 detail,
@@ -759,6 +785,13 @@ class _ResultCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   MacroTag(label: result.kind.short, color: color),
+                  if (result.handSetup.isBoth || result.handSetup.hand != null)
+                    MacroTag(
+                      label: result.handSetup.isBoth
+                          ? 'Ambas manos'
+                          : EvaluationHandSetup.shortHand(result.handSetup.hand),
+                      color: handColor(result.handSetup.isBoth ? null : result.handSetup.hand),
+                    ),
                   Text(_fmtDate(result.date), style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
                   if (result.coachName.isNotEmpty)
                     Text('· ${result.coachName}',

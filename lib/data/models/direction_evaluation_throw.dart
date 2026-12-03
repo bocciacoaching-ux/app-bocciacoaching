@@ -9,6 +9,9 @@ class DirectionEvaluationThrow {
   final String assessDirectionId;
   final double coordinateX;
   final double coordinateY;
+
+  /// derecha | izquierda (null = sin especificar).
+  final String? hand;
   final bool deviatedRight;
   final bool deviatedLeft;
   final bool isStrength;
@@ -27,6 +30,7 @@ class DirectionEvaluationThrow {
     required this.assessDirectionId,
     required this.coordinateX,
     required this.coordinateY,
+    this.hand,
     required this.deviatedRight,
     required this.deviatedLeft,
     this.isStrength = false,
@@ -46,6 +50,7 @@ class DirectionEvaluationThrow {
         'assessDirectionId': assessDirectionId,
         'coordinateX': coordinateX,
         'coordinateY': coordinateY,
+    'hand': hand,
         'deviatedRight': deviatedRight,
         'deviatedLeft': deviatedLeft,
         'isStrength': isStrength,
@@ -66,6 +71,7 @@ class DirectionEvaluationThrow {
       assessDirectionId: json['assessDirectionId'],
       coordinateX: (json['coordinateX'] as num).toDouble(),
       coordinateY: (json['coordinateY'] as num).toDouble(),
+      hand: json['hand'] as String?,
       deviatedRight: json['deviatedRight'] ?? false,
       deviatedLeft: json['deviatedLeft'] ?? false,
       isStrength: json['isStrength'] ?? false,
