@@ -53,6 +53,16 @@
   .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
   .meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+  /* En iPad o celular: la app a pantalla completa, sin barra ni marco. */
+  body.native .bar { display: none; }
+  body.native .device {
+    position: absolute; inset: 0; left: 0; top: 0; transform: none !important;
+    width: 100% !important; height: 100% !important;
+    padding: 0 !important; border-radius: 0 !important; box-shadow: none;
+    background: transparent;
+  }
+  body.native .device::before { display: none; }
+  body.native .device iframe { border-radius: 0 !important; }
   .device {
     position: absolute; left: 50%; top: 50%; transform-origin: center center;
     background: var(--frame); box-shadow: 0 12px 40px rgba(10, 25, 40, .25);
@@ -90,12 +100,20 @@
   const stage = document.getElementById('stage');
   const device = document.getElementById('device');
   const meta = document.getElementById('meta');
-  let current = 'mobile';
+  // Computadora → visor con dispositivos (empieza en Escritorio).
+  // iPad o celular (pantalla táctil sin mouse) → la app nativa a pantalla
+  // completa, sin marco: la app se adapta sola a ese tamaño.
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches &&
+    !window.matchMedia('(pointer: fine)').matches;
+  const native = isTouchDevice || window.innerWidth < 700;
+  if (native) document.body.classList.add('native');
+  let current = 'desktop';
   try { const saved = localStorage.getItem('device'); if (DEVICES[saved]) current = saved; } catch (e) {}
   const fromHash = location.hash.slice(1);
   if (DEVICES[fromHash]) current = fromHash;
 
   function layout() {
+    if (native) return; // pantalla completa: sin escalar
     const d = DEVICES[current];
     const pad = current === 'desktop' ? { x: 0, y: 28 } : { x: 28, y: 28 };
     const outerW = d.w + pad.x, outerH = d.h + pad.y;
