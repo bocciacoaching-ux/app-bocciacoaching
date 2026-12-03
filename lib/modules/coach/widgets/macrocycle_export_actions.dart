@@ -6,6 +6,7 @@ import '../../../core/reports/report_file_saver.dart';
 import '../../../core/services/mesocycle_distribution_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/macrocycle.dart';
+import '../../../data/providers/macrocycle_provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/feature_lock.dart';
@@ -28,6 +29,7 @@ Future<void> exportMacrocycleToExcel(
   final coachName = context.read<SessionProvider>().session?.fullName;
   final teamName = context.read<TeamProvider>().selectedTeam?.nameTeam;
   final navigator = Navigator.of(context, rootNavigator: true);
+  final provider = context.read<MacrocycleProvider>();
 
   showDialog<void>(
     context: context,
@@ -40,6 +42,8 @@ Future<void> exportMacrocycleToExcel(
   try {
     // Porcentajes por tipo de mesociclo del entrenador (si no responde, sin ellos).
     final mesoDistributions = await MesocycleDistributionService.instance.customMap();
+    // La lista trae solo el resumen: el Excel necesita todas las semanas.
+    if (macrocycle.isSummary) macrocycle = await provider.getFull(macrocycle);
     result = await MacrocycleExcelExport.exportToExcel(
       macrocycle,
       coachName: coachName,

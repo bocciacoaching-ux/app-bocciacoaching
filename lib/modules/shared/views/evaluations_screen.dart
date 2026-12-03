@@ -13,6 +13,7 @@ import '../../../data/providers/force_test_provider.dart';
 import '../../../data/providers/saremas_provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
+import '../../athlete/views/athlete_evaluations_screen.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/feature_lock.dart';
@@ -1114,6 +1115,9 @@ class EvaluationsScreen extends StatefulWidget {
 class _EvaluationsScreenState extends State<EvaluationsScreen> {
   @override
   Widget build(BuildContext context) {
+    // El atleta no crea evaluaciones: ve sus resultados.
+    final isAthlete = context.watch<SessionProvider>().session?.isAthlete ?? false;
+    if (isAthlete) return const AthleteEvaluationsScreen();
     return AppScaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(

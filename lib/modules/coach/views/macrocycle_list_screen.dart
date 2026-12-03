@@ -340,7 +340,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
   Widget _macroCard(Macrocycle macro, MacrocycleProvider provider) {
     final status = MacroStyle.status(macro);
     final week = MacroStyle.currentWeek(macro);
-    final totalWeeks = macro.microcycles.isEmpty ? macro.totalWeeks : macro.microcycles.length;
+    final totalWeeks = macro.weekCount;
     final today = DateTime.now();
     final nextEvent = ([...macro.events]..sort((a, b) => a.startDate.compareTo(b.startDate)))
         .where((e) => !e.endDate.isBefore(DateTime(today.year, today.month, today.day)))
@@ -432,7 +432,8 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                   runSpacing: 6,
                   children: [
                     _pill(Icons.layers_outlined, '${macro.periods.length} etapas'),
-                    _pill(Icons.view_week_outlined, '${macro.mesocycles.length} mesociclos'),
+                    _pill(Icons.view_week_outlined, '${macro.mesocycleCount} mesociclos'),
+                    if (macro.isBlockModel) _pill(Icons.view_week_rounded, 'Bloques ATR'),
                     _pill(Icons.event_outlined, '${macro.events.length} eventos'),
                   ],
                 ),

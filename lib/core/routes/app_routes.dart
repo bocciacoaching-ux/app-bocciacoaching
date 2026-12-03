@@ -20,6 +20,7 @@ abstract final class AppRoutes {
   static const String athleteProfile = '/athlete-profile';
   static const String profile = '/profile';
   static const String evaluations = '/evaluations';
+  static const String myEvaluations = '/my-evaluations';
   static const String statistics = '/statistics';
   static const String forceTestModule = '/force-test-module';
   static const String directionTestModule = '/direction-test-module';

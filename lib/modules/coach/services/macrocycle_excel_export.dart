@@ -465,6 +465,9 @@ class MacrocycleExcelExport {
       ('CI', 'CAMPEONATO INTERNACIONAL', '#FFFFFF', 'MCP', 'MESOCICLO COMPETITIVO', 'μ7', 'MICROCICLO DE RECUPERACIÓN', ['70%', '40%', '20%', '70%', '40%', '20%'], '43%'),
       ('', '', '#FFFFFF', '', '', 'EV', 'MICROCICLO DE EVALUACIÓN', ['', '', '', '', '', ''], ''),
       ('', '', '#FFFFFF', '', '', 'DE', 'MICROCICLO DE DESCARGA', ['', '', '', '', '', ''], ''),
+      ('B1', 'ETAPA ATR (POR BLOQUES)', '#DCE7EF', 'AC', 'BLOQUE DE ACUMULACIÓN (VOLUMEN, BASE)', '', '', ['', '', '', '', '', ''], ''),
+      ('RC', 'RECUPERACIÓN', '#E3F1F1', 'TF', 'BLOQUE DE TRANSFORMACIÓN (ESPECÍFICO, INTENSIDAD)', '', '', ['', '', '', '', '', ''], ''),
+      ('', '', '#FFFFFF', 'RE', 'BLOQUE DE REALIZACIÓN (DESCARGA Y COMPETENCIA)', '', '', ['', '', '', '', '', ''], ''),
     ];
     final text = CellStyle(fontSize: 9, fontColorHex: _c(_ink), bottomBorder: _border());
     final bold = CellStyle(fontSize: 9, bold: true, fontColorHex: _c(_navy), bottomBorder: _border());
@@ -782,7 +785,11 @@ class MacrocycleExcelExport {
     if (index > 0 && micros[index - 1].periodName == name) return '';
     final lower = name.toLowerCase();
     String prefix;
-    if (lower.contains('general')) {
+    if (lower.startsWith('etapa')) {
+      prefix = 'B';
+    } else if (lower.contains('recuperaci')) {
+      return 'RC';
+    } else if (lower.contains('general')) {
       prefix = 'G';
     } else if (lower.contains('especial')) {
       prefix = 'E';
@@ -807,6 +814,7 @@ class MacrocycleExcelExport {
   static bool _samePrefix(String name, String prefix) {
     final lower = name.toLowerCase();
     return switch (prefix) {
+      'B' => lower.startsWith('etapa'),
       'G' => lower.contains('general'),
       'E' => lower.contains('especial'),
       'P' => lower.contains('precompet'),
@@ -820,6 +828,7 @@ class MacrocycleExcelExport {
         PeriodType.preparatorioEspecial => '#D0F1ED',
         PeriodType.competitivo => '#FADBD8',
         PeriodType.transicion => '#E3F1F1',
+        PeriodType.etapa => '#DCE7EF',
         null => null,
       };
 
@@ -830,6 +839,9 @@ class MacrocycleExcelExport {
         MesocycleType.precompetitivo => 'MP',
         MesocycleType.competitivo => 'MCP',
         MesocycleType.recuperacion => 'MR',
+        MesocycleType.acumulacion => 'AC',
+        MesocycleType.transformacion => 'TF',
+        MesocycleType.realizacion => 'RE',
       };
 
   static String _mesoAbbrevFromName(String name) {
@@ -840,6 +852,9 @@ class MacrocycleExcelExport {
     if (lower.contains('precompet') || lower.contains('pre-compet')) return 'MP';
     if (lower.contains('compet')) return 'MCP';
     if (lower.contains('recuper')) return 'MR';
+    if (lower.contains('acumulac')) return 'AC';
+    if (lower.contains('transforma')) return 'TF';
+    if (lower.contains('realizac')) return 'RE';
     return '';
   }
 

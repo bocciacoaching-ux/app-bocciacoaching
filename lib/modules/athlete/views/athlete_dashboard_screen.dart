@@ -451,11 +451,11 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: _quickActionButton(
-                icon: Icons.person_outline,
-                label: 'Mi\nPerfil',
+                icon: Icons.insights_outlined,
+                label: 'Mis\nEvaluaciones',
                 color: AppColors.info,
                 bgColor: AppColors.infoBg,
-                onTap: () => Navigator.of(context).pushNamed('/profile'),
+                onTap: () => Navigator.of(context).pushNamed('/my-evaluations'),
               ),
             ),
           ],
@@ -1074,7 +1074,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       'evaluation': {
         'icon': Icons.assignment_outlined,
         'color': AppColors.info,
-        'onTap': () => Navigator.of(context).pushNamed('/evaluations'),
+        'onTap': () => Navigator.of(context).pushNamed('/my-evaluations'),
       },
     };
 

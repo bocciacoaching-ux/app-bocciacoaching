@@ -51,6 +51,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     super.initState();
     _original = widget.macrocycle;
     _macrocycle = widget.macrocycle;
+    _refreshing = widget.macrocycle.isSummary;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refresh();
       _loadMesoDistributions();
@@ -129,6 +130,53 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
   }
 
   bool get _synced => (_original.macrocycleId ?? '').isNotEmpty;
+
+  /// Replanifica todo el macrociclo con el otro modelo (bloques ⇄ clásico).
+  Future<void> _changePlanningModel() async {
+    final toBlocks = !_macrocycle.isBlockModel;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: Icon(toBlocks ? Icons.view_week_rounded : Icons.timeline_rounded,
+            color: AppColors.primary, size: 30),
+        title: Text(toBlocks ? 'Replanificar por bloques' : 'Cambiar a modelo clásico'),
+        content: Text(
+          toBlocks
+              ? 'Las etapas, mesociclos y tipos de semana se recalculan con bloques de '
+                  'Acumulación, Transformación y Realización orientados a cada competencia. '
+                  'Las sesiones ya programadas se conservan.'
+              : 'Las etapas y mesociclos se recalculan con el modelo clásico '
+                  '(preparatorio, competitivo y transición). Las sesiones ya programadas se conservan.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            child: const Text('Replanificar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _saving = true);
+    final provider = context.read<MacrocycleProvider>();
+    final error = await provider.changePlanningModel(
+        _original, toBlocks ? Macrocycle.blockModel : Macrocycle.classicModel);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (error == null) {
+      await _refresh();
+      if (!mounted) return;
+    }
+    showMacroSnack(
+      context,
+      error ?? (toBlocks ? 'Macrociclo replanificado por bloques' : 'Macrociclo replanificado con el modelo clásico'),
+      error: error != null,
+      success: error == null,
+    );
+  }
 
   /// Trae la versión más reciente del servidor (ids de semanas, cambios
   /// hechos desde otro dispositivo...).
@@ -281,7 +329,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             child: const Text('Cancelar'),
           )
         else ...[
-          if (_synced)
+          if (_synced && !_macrocycle.isSummary)
             IconButton(
               icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
               tooltip: 'Editar',
@@ -297,6 +345,8 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   _openMesoDistributions();
                 case 'apply':
                   _applyMesoDistributions();
+                case 'model':
+                  _changePlanningModel();
                 default:
                   exportMacrocycleToExcel(context, _macrocycle, share: v == 'share');
               }
@@ -340,6 +390,23 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                     title: Text('Aplicar mi distribución a este macrociclo'),
                   ),
                 ),
+              if (_synced && !_macrocycle.isSummary) ...[
+                const PopupMenuDivider(),
+                PopupMenuItem(
+                  value: 'model',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      _macrocycle.isBlockModel ? Icons.timeline_rounded : Icons.view_week_rounded,
+                      color: AppColors.primary,
+                    ),
+                    title: Text(_macrocycle.isBlockModel
+                        ? 'Cambiar a modelo clásico'
+                        : 'Replanificar por bloques (ATR)'),
+                  ),
+                ),
+              ],
             ],
           ),
         ],
@@ -385,6 +452,30 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
 
   List<Widget> _sections() {
     final m = _macrocycle;
+    if (m.isSummary) {
+      // Llegó solo el resumen desde la lista: se espera el detalle completo.
+      return [
+        _header(),
+        const SizedBox(height: 24),
+        if (_refreshing)
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Column(children: [
+                CircularProgressIndicator(color: AppColors.primary),
+                SizedBox(height: 12),
+                Text('Cargando semanas y mesociclos...'),
+              ]),
+            ),
+          )
+        else
+          _notice(
+            Icons.cloud_off_rounded,
+            AppColors.warning,
+            'No se pudo cargar el detalle del macrociclo. Desliza hacia abajo para reintentar.',
+          ),
+      ];
+    }
     final events = [...m.events]..sort((a, b) => a.startDate.compareTo(b.startDate));
     return [
       if (!_synced) ...[
@@ -511,7 +602,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     final m = _macrocycle;
     final status = MacroStyle.status(m);
     final week = MacroStyle.currentWeek(m);
-    final weeks = m.microcycles.isEmpty ? m.totalWeeks : m.microcycles.length;
+    final weeks = m.weekCount;
     return MacroHeader(
       title: m.name,
       subtitle: '${m.athleteName.isEmpty ? 'Sin atleta' : m.athleteName} · ${MacroStyle.range(m.startDate, m.endDate)}',
@@ -521,6 +612,10 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         if (week != null) MacroHeaderChip(icon: Icons.today_outlined, label: 'Semana $week de $weeks'),
         MacroHeaderChip(icon: Icons.date_range_outlined, label: '$weeks semanas · ${m.totalDays} días'),
         MacroHeaderChip(icon: Icons.event_outlined, label: '${m.events.length} eventos'),
+        MacroHeaderChip(
+          icon: m.isBlockModel ? Icons.view_week_rounded : Icons.timeline_rounded,
+          label: m.isBlockModel ? 'Bloques ATR' : 'Modelo clásico',
+        ),
       ],
       bottom: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

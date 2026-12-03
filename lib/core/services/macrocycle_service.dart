@@ -27,9 +27,11 @@ class MacrocycleService {
     List<Map<String, dynamic>>? events,
     List<Map<String, dynamic>>? mesocycles,
     List<Map<String, dynamic>>? microcycles,
+    String? planningModel,
   }) async {
     try {
       final body = {
+        if (planningModel != null) 'planningModel': planningModel,
         'athleteId': athleteId,
         'athleteName': athleteName,
         'name': name,
@@ -119,6 +121,49 @@ class MacrocycleService {
       return null;
     }
   }
+
+  // ─── GET /api/Macrocycle/GetTeamOverview/{teamId} ───────────────
+  /// Lista liviana del equipo: datos generales, eventos, etapas y conteos de
+  /// mesociclos y semanas (sin semanas ni días). Devuelve `null` si la API
+  /// no responde y una lista vacía si el endpoint no existe (API anterior).
+  Future<({List<Macrocycle>? items, bool unsupported})> getTeamOverview(String teamId) async {
+    try {
+      final response = await HttpLogger.get(
+        Uri.parse('$_base/Macrocycle/GetTeamOverview/$teamId'),
+        showErrorNotices: false,
+      );
+      if (response.statusCode == 404 || response.statusCode == 405) {
+        return (items: null, unsupported: true);
+      }
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body) as Map<String, dynamic>;
+        if (body['success'] == true && body['data'] is List) {
+          return (
+            items: (body['data'] as List)
+                .whereType<Map<String, dynamic>>()
+                .map(Macrocycle.fromJson)
+                .toList(),
+            unsupported: false,
+          );
+        }
+      }
+      return (items: null, unsupported: false);
+    } catch (e) {
+      debugPrint('[MacrocycleService] GetTeamOverview error: $e');
+      return (items: null, unsupported: false);
+    }
+  }
+
+  // ─── PUT /api/Macrocycle/ChangePlanningModel ────────────────────
+  /// Replanifica con "bloques" (ATR) o "clasico". Retorna el macrociclo completo.
+  Future<Map<String, dynamic>?> changePlanningModel({
+    required String macrocycleId,
+    required String planningModel,
+  }) =>
+      _put('ChangePlanningModel', {
+        'macrocycleId': macrocycleId,
+        'planningModel': planningModel,
+      });
 
   // ─── PUT /api/Macrocycle/Update ─────────────────────────────────
   /// Actualiza un macrociclo (UpdateMacrocycleDto).

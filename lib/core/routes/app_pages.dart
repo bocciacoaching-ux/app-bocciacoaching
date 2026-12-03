@@ -34,6 +34,7 @@ import '../../data/models/training_session.dart';
 // ── Módulo Athlete (pantallas exclusivas del deportista) ───────────
 import '../../modules/athlete/views/athlete_dashboard_screen.dart';
 import '../../modules/athlete/views/athlete_session_calendar_screen.dart';
+import '../../modules/athlete/views/athlete_evaluations_screen.dart';
 
 // ── Módulo Onboarding (carrusel de bienvenida) ─────────────────────
 import '../../modules/onboarding/views/onboarding_intro_screen.dart';
@@ -54,6 +55,7 @@ import '../../modules/shared/views/change_password_screen.dart';
 import '../auth/auth_guards.dart';
 import '../features/feature_guard.dart';
 import '../features/feature_keys.dart';
+import 'coach_only_guard.dart';
 import '../../modules/wellness/views/team_wellness_summary_screen.dart';
 import '../../modules/wellness/views/wellness_gate_screen.dart';
 import '../../modules/wellness/views/wellness_history_screen.dart';
@@ -155,7 +157,16 @@ abstract final class AppPages {
     GetPage(
       name: AppRoutes.evaluations,
       middlewares: _gated,
+      // El atleta no crea evaluaciones: EvaluationsScreen le muestra las suyas.
       page: () => const EvaluationsScreen(),
+    ),
+    GetPage(
+      name: AppRoutes.myEvaluations,
+      // Opción del menú del atleta: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
+      middlewares: _gated,
+      page: () => const AthleteEvaluationsScreen(),
     ),
     GetPage(
       name: AppRoutes.statistics,
@@ -167,17 +178,17 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.forceTestModule,
-      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachEvalStrength)],
+      middlewares: [..._gated, CoachOnlyGuard(), FeatureGuard.fixed(FeatureKeys.coachEvalStrength)],
       page: () => const TestForcePanelScreen(),
     ),
     GetPage(
       name: AppRoutes.directionTestModule,
-      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachEvalDirection)],
+      middlewares: [..._gated, CoachOnlyGuard(), FeatureGuard.fixed(FeatureKeys.coachEvalDirection)],
       page: () => const TestDirectionPanelScreen(),
     ),
     GetPage(
       name: AppRoutes.saremasTestModule,
-      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachEvalSaremas)],
+      middlewares: [..._gated, CoachOnlyGuard(), FeatureGuard.fixed(FeatureKeys.coachEvalSaremas)],
       page: () => const SaremasPanelScreen(),
     ),
 
@@ -213,7 +224,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.athleteSelection,
-      middlewares: _gated,
+      middlewares: [..._gated, CoachOnlyGuard()],
       page: () {
         final evaluationType = Get.arguments as String? ?? 'strength';
         return AthleteSelectionScreen(evaluationType: evaluationType);
@@ -221,7 +232,7 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.strengthTest,
-      middlewares: _gated,
+      middlewares: [..._gated, CoachOnlyGuard()],
       page: () {
         final args = Get.arguments as Map<String, dynamic>?;
         return StrengthTestScreen(

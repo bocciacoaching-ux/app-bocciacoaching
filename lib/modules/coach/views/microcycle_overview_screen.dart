@@ -27,12 +27,16 @@ class MicrocycleOverviewScreen extends StatefulWidget {
 class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  /// Solo los macrociclos vigentes (o recién terminados) necesitan sus semanas.
+  static bool _isRecent(Macrocycle m) =>
+      m.endDate.isAfter(DateTime.now().subtract(const Duration(days: 30)));
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final teamId = context.read<TeamProvider>().selectedTeam?.teamId;
-      context.read<MacrocycleProvider>().loadMacrocycles(teamId: teamId);
+      context.read<MacrocycleProvider>().loadMacrocycles(teamId: teamId, loadFullWhere: _isRecent);
     });
   }
 
@@ -164,7 +168,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> {
         final teamId = context.read<TeamProvider>().selectedTeam?.teamId;
         await context
             .read<MacrocycleProvider>()
-            .loadMacrocycles(teamId: teamId);
+            .loadMacrocycles(teamId: teamId, loadFullWhere: _isRecent);
       },
       child: ListView(
         padding: const EdgeInsets.all(16),

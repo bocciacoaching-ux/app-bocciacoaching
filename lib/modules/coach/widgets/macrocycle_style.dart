@@ -17,6 +17,7 @@ abstract final class MacroStyle {
         PeriodType.preparatorioEspecial => AppColors.accent5,
         PeriodType.competitivo => AppColors.error,
         PeriodType.transicion => AppColors.actionSecondaryActive,
+        PeriodType.etapa => AppColors.primary,
       };
 
   static Color micro(MicrocycleType type) => switch (type) {
@@ -37,6 +38,23 @@ abstract final class MacroStyle {
         MesocycleType.competitivo => AppColors.error,
         MesocycleType.recuperacion => AppColors.success,
         MesocycleType.precompetitivo => AppColors.accent5,
+        MesocycleType.acumulacion => AppColors.primary,
+        MesocycleType.transformacion => AppColors.accent4,
+        MesocycleType.realizacion => AppColors.error,
+      };
+
+  /// `true` para los mesociclos-bloque del modelo ATR.
+  static bool isBlock(MesocycleType t) =>
+      t == MesocycleType.acumulacion ||
+      t == MesocycleType.transformacion ||
+      t == MesocycleType.realizacion;
+
+  /// Abreviatura del bloque ATR (A / T / R) o null si no es un bloque.
+  static String? blockLetter(MesocycleType t) => switch (t) {
+        MesocycleType.acumulacion => 'A',
+        MesocycleType.transformacion => 'T',
+        MesocycleType.realizacion => 'R',
+        _ => null,
       };
 
   static Color event(EventType type) => switch (type) {

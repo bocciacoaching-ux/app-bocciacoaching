@@ -50,6 +50,9 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
   /// Porcentajes por tipo de mesociclo definidos por el entrenador.
   Map<MesocycleType, TrainingDistribution> _mesoDistributions = const {};
 
+  /// Modelo de planificación: por bloques (ATR) o clásico (Matveiev).
+  String _planningModel = Macrocycle.blockModel;
+
   /// Mapa de número de microciclo → tipo de microciclo seleccionado del backend.
   final Map<int, MicrocycleTypeDto> _microcycleTypeAssignments = {};
 
@@ -409,6 +412,70 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           const SizedBox(height: 16),
           _buildDateSummary(),
         ],
+        const SizedBox(height: 20),
+        _buildPlanningModelSelector(),
+      ],
+    );
+  }
+
+  Widget _buildPlanningModelSelector() {
+    final isBlock = _planningModel == Macrocycle.blockModel;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Modelo de planificación', style: AppTextStyles.titleMedium),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(
+                value: Macrocycle.blockModel,
+                icon: Icon(Icons.view_week_rounded),
+                label: Text('Por bloques (ATR)'),
+              ),
+              ButtonSegment(
+                value: Macrocycle.classicModel,
+                icon: Icon(Icons.timeline_rounded),
+                label: Text('Clásico'),
+              ),
+            ],
+            selected: {_planningModel},
+            showSelectedIcon: false,
+            onSelectionChanged: (value) {
+              setState(() => _planningModel = value.first);
+              _invalidatePreview();
+            },
+          ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.neutral9,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(isBlock ? Icons.lightbulb_outline_rounded : Icons.info_outline_rounded,
+                  size: 18, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isBlock
+                      ? 'Etapas de 6 a 10 semanas, cada una con tres bloques concentrados: '
+                          'Acumulación (volumen y técnica de base), Transformación (intensidad, '
+                          'precisión y táctica) y Realización (descarga y pico para la competencia). '
+                          'Tras cada competencia se programa una semana de recuperación.'
+                      : 'Periodización tradicional: preparatorio general, preparatorio especial, '
+                          'competitivo y transición, con varias capacidades trabajadas a la vez.',
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -989,6 +1056,8 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               const Divider(height: 20),
               _previewRow(
                   'Duración', '${macro.totalWeeks} semanas (${macro.totalDays} días)'),
+              _previewRow('Modelo',
+                  macro.isBlockModel ? 'Por bloques (ATR)' : 'Clásico'),
               _previewRow('Etapas', '${macro.periods.length}'),
               _previewRow('Mesociclos', '${macro.mesocycles.length}'),
               _previewRow('Microciclos', '${macro.microcycles.length}'),
@@ -1010,7 +1079,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Las semanas usan tu distribución por mesociclo (${_mesoDistributions.length} de 6 tipos definidos).',
+                  'Las semanas usan tu distribución por mesociclo (${_mesoDistributions.length} de ${MesocycleType.values.length} tipos definidos).',
                   style: AppTextStyles.bodySmall.copyWith(color: AppColors.success, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -1475,6 +1544,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             ? _notesController.text.trim()
             : null,
         mesoDistributions: _mesoDistributions,
+        planningModel: _planningModel,
       );
 
       setState(() {

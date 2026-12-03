@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../data/models/my_evaluations.dart';
 import 'stats_report_models.dart';
 
 /// Secciones que se pueden incluir en el PDF.
@@ -136,6 +137,182 @@ class StatsPdfBuilder {
         ..._atleta(athlete, withTitle: false),
         if (signature != null) _signatureBlock(signature, now),
       ],
+    ));
+    return doc.save();
+  }
+
+  /// Informe "Mis evaluaciones" del atleta: resultados de cada evaluación
+  /// terminada y su evolución en fuerza, dirección y SAREMAS+.
+  Future<Uint8List> buildMyEvaluationsReport(MyEvaluations data,
+      {String? teamName}) async {
+    await _loadAssets();
+    final now = DateTime.now();
+    final name = data.athleteName.isEmpty ? 'Atleta' : data.athleteName;
+    final doc = _newDocument('Mis evaluaciones - $name');
+    String label(MyEvaluationResult e, int k) =>
+        e.date != null ? formatShortDate(e.date) : 'Eval. ${k + 1}';
+    String trend(List<MyEvaluationResult> list, {String unit = ' pts'}) {
+      final t = MyEvaluations.trendOf(list);
+      if (t == null) return 'Se necesita más de una evaluación para ver la tendencia.';
+      return 'Variación entre la primera y la última evaluación: '
+          '${t >= 0 ? '+' : ''}${t.toStringAsFixed(1)}$unit.';
+    }
+
+    final body = <pw.Widget>[
+      _coverBlock(
+        title: 'Mis evaluaciones',
+        subtitle: name,
+        date: now,
+        chips: [
+          if (teamName != null && teamName.isNotEmpty) teamName,
+          '${data.total} evaluaciones',
+        ],
+      ),
+      _kpis([
+        ('Evaluaciones', '${data.total}'),
+        ('Fuerza (promedio)', pct(data.strengthAverage)),
+        ('Dirección (promedio)', pct(data.directionAverage)),
+        ('SAREMAS+ (promedio)', data.saremasAverage == null ? '-' : '${num1(data.saremasAverage)} / 140'),
+        ('Última evaluación', formatShortDate(data.lastDate)),
+      ]),
+    ];
+
+    if (data.isEmpty) {
+      body.add(_empty('Aún no tienes evaluaciones terminadas.'));
+    }
+
+    // ── Fuerza ──
+    if (data.strength.isNotEmpty) {
+      final list = data.strength;
+      final last = list.last;
+      body.addAll([
+        _sectionTitle('Control de fuerza'),
+        _kpis([
+          ('Evaluaciones', '${list.length}'),
+          ('Última efectividad', pct(last.effectiveness)),
+          ('Última precisión', pct(last.accuracy)),
+          ('Mejor efectividad', pct(list.map((e) => e.effectiveness).reduce((a, b) => a > b ? a : b))),
+        ]),
+        _subTitle('Evolución de la efectividad'),
+        _columnChart([
+          for (var k = 0; k < list.length; k++) (label(list[k], k), list[k].effectiveness),
+        ], maxValue: 100, suffix: '%'),
+        _note(trend(list)),
+        _subTitle('Última evaluación por distancia'),
+        _distanceBars(
+          DistanceTriple(last.shortEffectiveness, last.mediumEffectiveness, last.longEffectiveness),
+          DistanceTriple(last.shortAccuracy, last.mediumAccuracy, last.longAccuracy),
+        ),
+        _subTitle('Detalle'),
+        _table(
+          headers: ['Fecha', 'Evaluación', 'Efectividad', 'Precisión', 'Efectivos', 'Entrenador'],
+          flex: [1.1, 2.2, 1, 1, 0.9, 1.6],
+          rows: [
+            for (final e in list.reversed)
+              [
+                formatShortDate(e.date),
+                e.description.isEmpty ? '-' : e.description,
+                pct(e.effectiveness),
+                pct(e.accuracy),
+                '${e.effectiveThrows}/${e.effectiveThrows + e.failedThrows}',
+                e.coachName.isEmpty ? '-' : e.coachName,
+              ],
+          ],
+        ),
+      ]);
+    }
+
+    // ── Dirección ──
+    if (data.direction.isNotEmpty) {
+      final list = data.direction;
+      final last = list.last;
+      body.addAll([
+        _sectionTitle('Control de dirección'),
+        _kpis([
+          ('Evaluaciones', '${list.length}'),
+          ('Última efectividad', pct(last.effectiveness)),
+          ('Desvío izquierda', pct(last.deviatedLeft)),
+          ('Desvío derecha', pct(last.deviatedRight)),
+          ('Tendencia', last.tendency),
+        ]),
+        _subTitle('Evolución de la efectividad'),
+        _columnChart([
+          for (var k = 0; k < list.length; k++) (label(list[k], k), list[k].effectiveness),
+        ], maxValue: 100, suffix: '%'),
+        _note(trend(list)),
+        _subTitle('Última evaluación por distancia'),
+        _hBars([
+          ('Corta', last.shortEffectiveness, 100, pct(last.shortEffectiveness)),
+          ('Media', last.mediumEffectiveness, 100, pct(last.mediumEffectiveness)),
+          ('Larga', last.longEffectiveness, 100, pct(last.longEffectiveness)),
+        ], color: _teal),
+        _subTitle('Detalle'),
+        _table(
+          headers: ['Fecha', 'Evaluación', 'Efectividad', 'Izq.', 'Der.', 'Tendencia'],
+          flex: [1.1, 2.4, 1, 0.8, 0.8, 1.1],
+          rows: [
+            for (final e in list.reversed)
+              [
+                formatShortDate(e.date),
+                e.description.isEmpty ? '-' : e.description,
+                pct(e.effectiveness),
+                pct(e.deviatedLeft),
+                pct(e.deviatedRight),
+                e.tendency,
+              ],
+          ],
+        ),
+      ]);
+    }
+
+    // ── SAREMAS+ ──
+    if (data.saremas.isNotEmpty) {
+      final list = data.saremas;
+      final last = list.last;
+      body.addAll([
+        _sectionTitle('Evaluación SAREMAS+'),
+        _kpis([
+          ('Evaluaciones', '${list.length}'),
+          ('Último puntaje', '${last.totalScore} / ${last.maxScore}'),
+          ('Promedio por lanzamiento', '${num1(last.averageScore, decimals: 2)} / 5'),
+          ('Mejor puntaje', '${list.map((e) => e.totalScore).reduce((a, b) => a > b ? a : b)}'),
+        ]),
+        _subTitle('Evolución del puntaje'),
+        _columnChart([
+          for (var k = 0; k < list.length; k++) (label(list[k], k), list[k].totalScore.toDouble()),
+        ], maxValue: 140),
+        _note(trend(list, unit: ' puntos porcentuales')),
+        if (data.saremasComponents.isNotEmpty) ...[
+          _subTitle('Promedio por componente técnico (0 a 5)'),
+          _hBars([
+            for (final c in data.saremasComponents)
+              (_prettyKey(c.component), c.average, 5, c.average.toStringAsFixed(2)),
+          ], color: _indigo),
+        ],
+        _subTitle('Detalle'),
+        _table(
+          headers: ['Fecha', 'Evaluación', 'Puntaje', 'Promedio', 'Lanzamientos', 'Entrenador'],
+          flex: [1.1, 2.2, 1, 0.9, 1, 1.6],
+          rows: [
+            for (final e in list.reversed)
+              [
+                formatShortDate(e.date),
+                e.description.isEmpty ? '-' : e.description,
+                '${e.totalScore} / ${e.maxScore}',
+                e.averageScore.toStringAsFixed(2),
+                '${e.throws}',
+                e.coachName.isEmpty ? '-' : e.coachName,
+              ],
+          ],
+        ),
+      ]);
+    }
+
+    doc.addPage(_page(
+      headerTitle: 'Mis evaluaciones',
+      headerSubtitle: name,
+      generatedAt: now,
+      body: body,
     ));
     return doc.save();
   }

@@ -27,6 +27,14 @@ class Macrocycle {
   final DateTime createdAt;
   final DateTime? updatedAt;
 
+  /// "bloques" (ATR) o "clasico". Si es null se deduce de los mesociclos.
+  final String? planningModel;
+
+  /// Conteos que trae la lista liviana (GetTeamOverview), donde no vienen
+  /// las semanas ni los mesociclos.
+  final int? summaryWeekCount;
+  final int? summaryMesocycleCount;
+
   const Macrocycle({
     required this.id,
     this.macrocycleId,
@@ -44,7 +52,32 @@ class Macrocycle {
     this.notes,
     required this.createdAt,
     this.updatedAt,
+    this.planningModel,
+    this.summaryWeekCount,
+    this.summaryMesocycleCount,
   });
+
+  static const blockModel = 'bloques';
+  static const classicModel = 'clasico';
+
+  /// `true` si solo tiene el resumen (falta pedir el detalle completo).
+  bool get isSummary => microcycles.isEmpty && summaryWeekCount != null;
+
+  /// Semanas (microciclos) del macrociclo.
+  int get weekCount => microcycles.isNotEmpty ? microcycles.length : (summaryWeekCount ?? totalWeeks);
+
+  int get mesocycleCount => mesocycles.isNotEmpty ? mesocycles.length : (summaryMesocycleCount ?? 0);
+
+  /// Planificación por bloques (acumulación, transformación, realización).
+  bool get isBlockModel {
+    if (mesocycles.isNotEmpty) {
+      return mesocycles.any((m) =>
+          m.type == MesocycleType.acumulacion ||
+          m.type == MesocycleType.transformacion ||
+          m.type == MesocycleType.realizacion);
+    }
+    return planningModel == blockModel;
+  }
 
   /// Número total de semanas del macrociclo.
   int get totalWeeks =>
@@ -71,6 +104,7 @@ class Macrocycle {
     String? notes,
     DateTime? createdAt,
     DateTime? updatedAt,
+    String? planningModel,
   }) {
     return Macrocycle(
       id: id ?? this.id,
@@ -89,6 +123,9 @@ class Macrocycle {
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      planningModel: planningModel ?? this.planningModel,
+      summaryWeekCount: summaryWeekCount,
+      summaryMesocycleCount: summaryMesocycleCount,
     );
   }
 
@@ -109,6 +146,9 @@ class Macrocycle {
         'notes': notes,
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt?.toIso8601String(),
+        if (planningModel != null) 'planningModel': planningModel,
+        if (summaryWeekCount != null) 'weekCount': summaryWeekCount,
+        if (summaryMesocycleCount != null) 'mesocycleCount': summaryMesocycleCount,
       };
 
   factory Macrocycle.fromJson(Map<String, dynamic> json) {
@@ -147,6 +187,9 @@ class Macrocycle {
       updatedAt: json['updatedAt'] != null
           ? DateTime.parse(json['updatedAt'] as String)
           : null,
+      planningModel: json['planningModel']?.toString(),
+      summaryWeekCount: (json['weekCount'] as num?)?.toInt(),
+      summaryMesocycleCount: (json['mesocycleCount'] as num?)?.toInt(),
     );
   }
 }
@@ -220,7 +263,10 @@ enum PeriodType {
   preparatorioGeneral('Preparatorio General'),
   preparatorioEspecial('Preparatorio Especial'),
   competitivo('Competitivo'),
-  transicion('Transición');
+  transicion('Transición'),
+
+  /// Etapa de la planificación por bloques (acumulación → transformación → realización).
+  etapa('Etapa ATR');
 
   final String label;
   const PeriodType(this.label);
@@ -237,6 +283,8 @@ enum PeriodType {
       case 'transicion':
       case 'transición':
         return PeriodType.transicion;
+      case 'etapa':
+        return PeriodType.etapa;
       default:
         return PeriodType.preparatorioGeneral;
     }

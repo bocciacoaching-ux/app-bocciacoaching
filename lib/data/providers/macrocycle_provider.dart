@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -47,7 +48,15 @@ class MacrocycleProvider extends ChangeNotifier {
 
   /// Carga los macrociclos del equipo desde la API (en paralelo). Si la API
   /// no responde, muestra la última copia local de ese mismo equipo.
-  Future<void> loadMacrocycles({String? teamId}) async {
+  ///
+  /// Usa la lista liviana del servidor (GetTeamOverview: sin semanas ni
+  /// días), que es una sola consulta. El detalle completo se pide al abrir un
+  /// macrociclo ([getFull]). Con [loadFullWhere] se piden de una vez los
+  /// completos que cumplan la condición (p. ej. los vigentes).
+  Future<void> loadMacrocycles({
+    String? teamId,
+    bool Function(Macrocycle macro)? loadFullWhere,
+  }) async {
     _isLoading = true;
     _errorMessage = null;
     _teamId = teamId;
@@ -63,19 +72,37 @@ class MacrocycleProvider extends ChangeNotifier {
     }
 
     try {
-      final summaries = await _service.getByTeam(teamId);
-      if (summaries == null) {
+      final overview = await _service.getTeamOverview(teamId);
+      List<Macrocycle>? items = overview.items;
+
+      if (items == null && overview.unsupported) {
+        // API anterior sin GetTeamOverview: resumen + detalle de cada uno.
+        final summaries = await _service.getByTeam(teamId);
+        if (summaries != null) {
+          final ids = summaries
+              .map((s) => s.macrocycleId)
+              .whereType<String>()
+              .where((id) => id.isNotEmpty)
+              .toList();
+          items = (await Future.wait(ids.map(_service.getById))).whereType<Macrocycle>().toList();
+        }
+      }
+
+      if (items == null) {
         await _loadFromCache(teamId);
       } else {
-        final ids = summaries
-            .map((s) => s.macrocycleId)
-            .whereType<String>()
-            .where((id) => id.isNotEmpty)
-            .toList();
-        final full = await Future.wait(ids.map(_service.getById));
-        _macrocycles = full.whereType<Macrocycle>().toList()
+        // Se conservan los completos ya cargados si no cambiaron.
+        _macrocycles = items.map((m) {
+          final cached = _full[m.macrocycleId];
+          return cached != null && cached.updatedAt == m.updatedAt ? cached : m;
+        }).toList()
           ..sort((a, b) => b.startDate.compareTo(a.startDate));
         _isOffline = false;
+
+        if (loadFullWhere != null) {
+          final pending = _macrocycles.where((m) => m.isSummary && loadFullWhere(m)).toList();
+          await Future.wait(pending.map((m) => getFull(m, notify: false)));
+        }
         await _saveCache();
       }
     } catch (e) {
@@ -87,10 +114,49 @@ class MacrocycleProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Macrociclos completos ya pedidos en esta sesión (por macrocycleId).
+  final Map<String?, Macrocycle> _full = {};
+
+  /// Devuelve el macrociclo completo (con semanas). Si [macro] es solo el
+  /// resumen, lo pide a la API y lo guarda en la lista.
+  Future<Macrocycle> getFull(Macrocycle macro, {bool notify = true}) async {
+    if (!macro.isSummary) return macro;
+    final cached = _full[macro.macrocycleId];
+    if (cached != null && cached.updatedAt == macro.updatedAt) return cached;
+    final id = macro.macrocycleId;
+    if (id == null || id.isEmpty) return macro;
+    final fresh = await _service.getById(id);
+    if (fresh == null) return macro;
+    _full[id] = fresh;
+    _replace(fresh);
+    if (notify) notifyListeners();
+    return fresh;
+  }
+
+  /// Replanifica un macrociclo con [model] ("bloques" o "clasico").
+  /// Devuelve `null` si salió bien o el mensaje de error.
+  Future<String?> changePlanningModel(Macrocycle macro, String model) async {
+    final id = macro.macrocycleId;
+    if (id == null || id.isEmpty) return 'Este macrociclo no está guardado en el servidor.';
+    final result = await _service.changePlanningModel(macrocycleId: id, planningModel: model);
+    final error = _errorOf(result, 'No se pudo cambiar el modelo de planificación.');
+    if (error != null) return error;
+    final data = result!['data'];
+    if (data is Map<String, dynamic>) {
+      final fresh = Macrocycle.fromJson(data);
+      _full[id] = fresh;
+      _replace(fresh);
+      await _saveCache();
+      notifyListeners();
+    }
+    return null;
+  }
+
   /// Vuelve a pedir un macrociclo a la API y lo reemplaza en la lista.
   Future<Macrocycle?> refreshOne(String macrocycleId) async {
     final fresh = await _service.getById(macrocycleId);
     if (fresh != null) {
+      _full[macrocycleId] = fresh;
       _replace(fresh);
       await _saveCache();
       notifyListeners();
@@ -172,6 +238,7 @@ class MacrocycleProvider extends ChangeNotifier {
       notes: macrocycle.notes,
       events: macrocycle.events.map((e) => e.toCreateJson()).toList(),
       microcycles: macrocycle.microcycles.map((m) => m.toCreateJson()).toList(),
+      planningModel: macrocycle.planningModel ?? (macrocycle.isBlockModel ? Macrocycle.blockModel : Macrocycle.classicModel),
     );
     final error = _errorOf(result, 'No se pudo crear el macrociclo.');
     if (error != null) return error;
@@ -188,6 +255,7 @@ class MacrocycleProvider extends ChangeNotifier {
     final id = data is Map ? data['macrocycleId']?.toString() : null;
     created ??= id == null ? null : await _service.getById(id);
     if (created != null) {
+      _full[created.macrocycleId] = created;
       _replace(created);
       _macrocycles.sort((a, b) => b.startDate.compareTo(a.startDate));
       await _saveCache();
@@ -213,20 +281,23 @@ class MacrocycleProvider extends ChangeNotifier {
       if (e != null) errors.add(e);
     }
 
-    // 1. Etapas (antes de cambiar fechas o eventos, que las recalculan).
+    // 1-3. Etapas, mesociclos y semanas van en paralelo (antes de cambiar
+    // fechas o eventos, que recalculan la estructura).
+    final pending = <Future<void>>[];
+
+    // 1. Etapas.
     for (final p in edited.periods) {
       final before = original.periods
           .where((o) => o.macrocyclePeriodId == p.macrocyclePeriodId)
           .firstOrNull;
       if (p.macrocyclePeriodId == null || before == null) continue;
       if (before.name != p.name || before.type != p.type) {
-        check(
-          await _service.updatePeriod(
+        pending.add(
+          _service.updatePeriod(
             macrocyclePeriodId: p.macrocyclePeriodId!,
             name: p.name,
             type: p.type.name,
-          ),
-          'No se pudo actualizar la etapa ${p.name}.',
+          ).then((r) => check(r, 'No se pudo actualizar la etapa ${p.name}.')),
         );
       }
     }
@@ -240,14 +311,13 @@ class MacrocycleProvider extends ChangeNotifier {
       if (before.name != m.name ||
           before.type != m.type ||
           (before.objective ?? '') != (m.objective ?? '')) {
-        check(
-          await _service.updateMesocycle(
+        pending.add(
+          _service.updateMesocycle(
             mesocycleId: m.mesocycleId!,
             name: m.name,
             type: m.type.name,
             objective: m.objective ?? '',
-          ),
-          'No se pudo actualizar ${m.name}.',
+          ).then((r) => check(r, 'No se pudo actualizar ${m.name}.')),
         );
       }
     }
@@ -263,19 +333,19 @@ class MacrocycleProvider extends ChangeNotifier {
           jsonEncode(micro.trainingDistribution.toJson());
       final peakChanged = before.hasPeakPerformance != micro.hasPeakPerformance;
       if (typeChanged || distChanged || peakChanged) {
-        check(
-          await _service.updateMicrocycle(
+        pending.add(
+          _service.updateMicrocycle(
             microcycleId: micro.microcycleId!,
             macrocycleId: macroId,
             type: typeChanged ? micro.type.name : null,
             hasPeakPerformance: peakChanged ? micro.hasPeakPerformance : null,
             trainingDistribution:
                 distChanged || typeChanged ? micro.trainingDistribution.toJson() : null,
-          ),
-          'No se pudo actualizar la semana ${micro.number}.',
+          ).then((r) => check(r, 'No se pudo actualizar la semana ${micro.number}.')),
         );
       }
     }
+    await Future.wait(pending);
 
     // 4. Eventos.
     final originalById = {
@@ -393,13 +463,25 @@ class MacrocycleProvider extends ChangeNotifier {
     String? teamId,
     String? notes,
     Map<MesocycleType, TrainingDistribution> mesoDistributions = const {},
+    String planningModel = Macrocycle.blockModel,
   }) {
     final start = _startOfWeek(startDate);
     final end = DateTime(endDate.year, endDate.month, endDate.day);
 
-    final microcycles = _calculateMicrocycles(start, end, events);
-    final periods = _calculatePeriods(start, end, events);
-    final mesocycles = _calculateMesocycles(microcycles, periods);
+    final List<Microcycle> microcycles;
+    final List<MacrocyclePeriod> periods;
+    final List<Mesocycle> mesocycles;
+    if (planningModel == Macrocycle.blockModel) {
+      final weeks = _weeks(start, end);
+      final plan = _BlockPlanner.build(weeks, events);
+      microcycles = _blockMicrocycles(weeks, plan, events);
+      periods = _blockPeriods(weeks, plan);
+      mesocycles = _blockMesocycles(weeks, plan);
+    } else {
+      microcycles = _calculateMicrocycles(start, end, events);
+      periods = _calculatePeriods(start, end, events);
+      mesocycles = _calculateMesocycles(microcycles, periods);
+    }
     final enriched = _enrichMicrocycles(microcycles, periods, mesocycles, mesoDistributions);
 
     return Macrocycle(
@@ -417,7 +499,101 @@ class MacrocycleProvider extends ChangeNotifier {
       microcycles: enriched,
       notes: notes,
       createdAt: DateTime.now(),
+      planningModel: planningModel,
     );
+  }
+
+  // ── Planificación por bloques (ATR) ────────────────────────────────
+
+  static List<(DateTime, DateTime)> _weeks(DateTime start, DateTime end) {
+    final weeks = <(DateTime, DateTime)>[];
+    var current = start;
+    while (current.isBefore(end)) {
+      var weekEnd = DateTime(current.year, current.month, current.day + 6);
+      if (weekEnd.isAfter(end)) weekEnd = end;
+      weeks.add((current, weekEnd));
+      current = DateTime(current.year, current.month, current.day + 7);
+    }
+    return weeks;
+  }
+
+  /// Tipo que impone un evento en la semana, o null (igual que el servidor).
+  static MicrocycleType? _eventOverride(DateTime start, DateTime end, List<MacrocycleEvent> events) {
+    final week = events.where((e) => _overlaps(e, start, end)).toList();
+    bool has(EventType t) => week.any((e) => e.type == t);
+    if (has(EventType.competencia)) return MicrocycleType.competitivo;
+    if (has(EventType.evaluacion)) return MicrocycleType.evaluacion;
+    if (has(EventType.descanso)) return MicrocycleType.recuperacion;
+    if (has(EventType.campus)) return MicrocycleType.choque;
+    if (has(EventType.concentracion)) return MicrocycleType.activacion;
+    return null;
+  }
+
+  static List<Microcycle> _blockMicrocycles(
+    List<(DateTime, DateTime)> weeks,
+    _BlockPlan plan,
+    List<MacrocycleEvent> events,
+  ) {
+    return [
+      for (var i = 0; i < weeks.length; i++)
+        Microcycle(
+          number: i + 1,
+          startDate: weeks[i].$1,
+          endDate: weeks[i].$2,
+          weekNumber: _isoWeek(weeks[i].$1),
+          type: _eventOverride(weeks[i].$1, weeks[i].$2, events) ?? plan.weeks[i].microType,
+          hasPeakPerformance: events.any((e) =>
+              e.type == EventType.competencia && _overlaps(e, weeks[i].$1, weeks[i].$2)),
+        ),
+    ];
+  }
+
+  static List<MacrocyclePeriod> _blockPeriods(List<(DateTime, DateTime)> weeks, _BlockPlan plan) {
+    var index = 0;
+    return [
+      for (final stage in plan.stages)
+        () {
+          final start = weeks[stage.firstWeek].$1;
+          final end = weeks[stage.lastWeek].$2;
+          final count = stage.lastWeek - stage.firstWeek + 1;
+          if (stage.isRecovery) {
+            return MacrocyclePeriod(
+                name: stage.name, type: PeriodType.transicion, startDate: start, endDate: end, weeks: count);
+          }
+          index++;
+          final name = stage.name == _BlockPlanner.controlStage
+              ? 'Etapa $index · Control'
+              : 'Etapa $index · ${stage.name}';
+          return MacrocyclePeriod(name: name, type: PeriodType.etapa, startDate: start, endDate: end, weeks: count);
+        }(),
+    ];
+  }
+
+  static List<Mesocycle> _blockMesocycles(List<(DateTime, DateTime)> weeks, _BlockPlan plan) {
+    final mesocycles = <Mesocycle>[];
+    var number = 1;
+    var i = 0;
+    while (i < weeks.length) {
+      final block = plan.weeks[i];
+      var j = i;
+      while (j + 1 < weeks.length &&
+          plan.weeks[j + 1].stage == block.stage &&
+          plan.weeks[j + 1].block == block.block) {
+        j++;
+      }
+      mesocycles.add(Mesocycle(
+        number: number,
+        name: 'Meso $number – ${block.block.label}',
+        type: block.block,
+        startDate: weeks[i].$1,
+        endDate: weeks[j].$2,
+        weeks: j - i + 1,
+        objective: _defaultObjective(block.block),
+      ));
+      number++;
+      i = j + 1;
+    }
+    return mesocycles;
   }
 
   /// Lunes de la semana (o el mismo día si ya es lunes).
@@ -594,6 +770,8 @@ class MacrocycleProvider extends ChangeNotifier {
         return MesocycleType.competitivo;
       case PeriodType.transicion:
         return MesocycleType.recuperacion;
+      case PeriodType.etapa:
+        return MesocycleType.desarrollador;
     }
   }
 
@@ -611,6 +789,12 @@ class MacrocycleProvider extends ChangeNotifier {
         return 'Recuperación y regeneración';
       case MesocycleType.precompetitivo:
         return 'Preparación específica para competencia';
+      case MesocycleType.acumulacion:
+        return 'Volumen alto: capacidades básicas, condición general y técnica de base (efecto residual largo)';
+      case MesocycleType.transformacion:
+        return 'Más intensidad y menos volumen: precisión, táctica y lanzamientos a ritmo de competencia';
+      case MesocycleType.realizacion:
+        return 'Descarga y modelación competitiva: afinar estrategia, confianza y pico de rendimiento';
     }
   }
 
@@ -646,5 +830,150 @@ class MacrocycleProvider extends ChangeNotifier {
     final thursday = date.add(Duration(days: 4 - date.weekday));
     final firstJan = DateTime(thursday.year, 1, 1);
     return thursday.difference(firstJan).inDays ~/ 7 + 1;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PLANIFICADOR POR BLOQUES (ATR) — mismo algoritmo que el servidor
+// (Services/Planning/BlockPeriodization.cs)
+// ═══════════════════════════════════════════════════════════════════
+
+class _WeekPlan {
+  final int stage;
+  final MesocycleType block;
+  final MicrocycleType microType;
+  const _WeekPlan(this.stage, this.block, this.microType);
+}
+
+class _StagePlan {
+  final int firstWeek;
+  final int lastWeek;
+  final String name;
+  final bool isRecovery;
+  const _StagePlan(this.firstWeek, this.lastWeek, this.name, {this.isRecovery = false});
+}
+
+class _BlockPlan {
+  final List<_WeekPlan> weeks;
+  final List<_StagePlan> stages;
+  const _BlockPlan(this.weeks, this.stages);
+}
+
+/// Etapas ATR: acumulación (2-6 sem) → transformación (2-4 sem) →
+/// realización (1-2 sem + competencia). Etapas de 6-10 semanas; ventanas
+/// más largas se parten en etapas de 8 semanas que terminan en un control.
+abstract final class _BlockPlanner {
+  static const controlStage = 'Etapa de control';
+  static const _maxPrepWeeks = 10;
+
+  static _BlockPlan build(List<(DateTime, DateTime)> weeks, List<MacrocycleEvent> events) {
+    final n = weeks.length;
+    final stages = <_StagePlan>[];
+    final slots = List<_WeekPlan?>.filled(n, null);
+    if (n == 0) return _BlockPlan(const [], stages);
+
+    DateTime day(DateTime d) => DateTime(d.year, d.month, d.day);
+    final comps = events.where((e) => e.type == EventType.competencia).toList()
+      ..sort((a, b) => a.startDate.compareTo(b.startDate));
+    MacrocycleEvent? compAt(int i) => comps
+        .where((c) => !day(c.startDate).isAfter(weeks[i].$2) && !day(c.endDate).isBefore(weeks[i].$1))
+        .firstOrNull;
+    bool isComp(int i) => compAt(i) != null;
+
+    // Ventanas competitivas (máximo 1 semana libre entre competencias).
+    final clusters = <(int, int)>[];
+    for (var i = 0; i < n; i++) {
+      if (!isComp(i)) continue;
+      if (clusters.isNotEmpty && i - clusters.last.$2 <= 2) {
+        clusters[clusters.length - 1] = (clusters.last.$1, i);
+      } else {
+        clusters.add((i, i));
+      }
+    }
+
+    var stage = 0;
+    void addStage(int from, int to, String name, {bool recovery = false}) {
+      stage++;
+      stages.add(_StagePlan(from, to, name, isRecovery: recovery));
+    }
+
+    void fill(int from, int count, MesocycleType block, MicrocycleType Function(int j, int len) type) {
+      for (var j = 0; j < count; j++) {
+        slots[from + j] = _WeekPlan(stage, block, type(j, count));
+      }
+    }
+
+    void atr(int from, int to, int realization, String name, {required bool endsInCompetition}) {
+      addStage(from, to, name);
+      final length = to - from + 1;
+      realization = realization < 1 ? 1 : (realization > length ? length : realization);
+      final prep = length - realization;
+      final int transmutation = prep <= 1 ? prep : max(1, min(4, (prep * 0.4).round()));
+      final accumulation = prep - transmutation;
+
+      fill(from, accumulation, MesocycleType.acumulacion, (j, len) {
+        if (len >= 4 && j == len - 1) return MicrocycleType.descarga;
+        return j == 0 ? MicrocycleType.ordinario : MicrocycleType.choque;
+      });
+      fill(from + accumulation, transmutation, MesocycleType.transformacion,
+          (_, __) => MicrocycleType.choque);
+      final rFrom = from + accumulation + transmutation;
+      fill(rFrom, realization, MesocycleType.realizacion, (j, len) {
+        if (isComp(rFrom + j)) return MicrocycleType.competitivo;
+        if (endsInCompetition) return MicrocycleType.activacion;
+        return j == len - 1 ? MicrocycleType.evaluacion : MicrocycleType.activacion;
+      });
+    }
+
+    var cursor = 0;
+    if (clusters.isEmpty) {
+      while (cursor < n) {
+        final remaining = n - cursor;
+        final length = remaining <= _maxPrepWeeks + 1 ? remaining : 8;
+        atr(cursor, cursor + length - 1, 1, controlStage, endsInCompetition: false);
+        cursor += length;
+      }
+    } else {
+      for (var c = 0; c < clusters.length; c++) {
+        final (compFrom, compTo) = clusters[c];
+        final target = compAt(compFrom)?.name ?? 'Competencia';
+
+        if (c > 0 && compFrom - cursor >= 5) {
+          addStage(cursor, cursor, 'Recuperación', recovery: true);
+          fill(cursor, 1, MesocycleType.recuperacion, (_, __) => MicrocycleType.recuperacion);
+          cursor++;
+        }
+
+        if (compFrom < cursor) {
+          addStage(cursor, compTo, target);
+          final from = cursor;
+          fill(from, compTo - from + 1, MesocycleType.realizacion,
+              (j, _) => isComp(from + j) ? MicrocycleType.competitivo : MicrocycleType.activacion);
+        } else {
+          var from = cursor;
+          while (compFrom - from > _maxPrepWeeks + 1) {
+            atr(from, from + 7, 1, controlStage, endsInCompetition: false);
+            from += 8;
+          }
+          final compWeeks = compTo - compFrom + 1;
+          final preWeeks = compFrom - from;
+          atr(from, compTo, compWeeks + (preWeeks >= 3 ? 1 : 0), target, endsInCompetition: true);
+        }
+        cursor = compTo + 1;
+      }
+
+      if (cursor < n) {
+        addStage(cursor, n - 1, 'Transición', recovery: true);
+        fill(cursor, n - cursor, MesocycleType.recuperacion, (_, __) => MicrocycleType.recuperacion);
+      }
+    }
+
+    return _BlockPlan(
+      [
+        for (var i = 0; i < n; i++)
+          slots[i] ?? _WeekPlan(stage, MesocycleType.acumulacion, MicrocycleType.ordinario),
+      ],
+      stages,
+    );
   }
 }

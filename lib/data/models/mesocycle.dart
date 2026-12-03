@@ -95,7 +95,12 @@ enum MesocycleType {
   estabilizador('Estabilizador'),
   competitivo('Competitivo'),
   recuperacion('Recuperación'),
-  precompetitivo('Pre-competitivo');
+  precompetitivo('Pre-competitivo'),
+
+  // Planificación por bloques (ATR, Issurin)
+  acumulacion('Acumulación'),
+  transformacion('Transformación'),
+  realizacion('Realización');
 
   final String label;
   const MesocycleType(this.label);

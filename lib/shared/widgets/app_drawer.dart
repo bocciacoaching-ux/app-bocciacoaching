@@ -19,6 +19,7 @@ enum AppDrawerRoute {
   macrociclos,
   entrenamiento,
   miCalendario,
+  misEvaluaciones,
   mapaCorporal,
   bienestar,
 }
@@ -145,6 +146,21 @@ class AppDrawer extends StatelessWidget {
                                 MenuNavigation.go(
                                     context, AppRoutes.athleteDashboard,
                                     arguments: DashboardTab.secondary);
+                              }
+                            },
+                          ),
+                        // Atleta: sus resultados (no crea evaluaciones).
+                        if (isAthlete)
+                          _item(
+                            context,
+                            icon: Icons.insights_outlined,
+                            activeIcon: Icons.insights,
+                            label: 'Mis evaluaciones',
+                            active: activeRoute == AppDrawerRoute.misEvaluaciones,
+                            onTap: () {
+                              _close(context);
+                              if (activeRoute != AppDrawerRoute.misEvaluaciones) {
+                                MenuNavigation.go(context, AppRoutes.myEvaluations);
                               }
                             },
                           ),

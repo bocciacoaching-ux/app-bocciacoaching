@@ -314,6 +314,23 @@ class HttpLogger {
     return masked.toString();
   }
 
+  /// Campos que nunca se imprimen en el log (contraseñas, tokens...).
+  static const _sensitiveKeys = {
+    'password', 'newpassword', 'currentpassword', 'oldpassword', 'confirmpassword',
+    'token', 'accesstoken', 'refreshtoken', 'idtoken', 'secret', 'code',
+  };
+
+  static Object? _redact(Object? value) {
+    if (value is Map) {
+      return {
+        for (final e in value.entries)
+          e.key: _sensitiveKeys.contains(e.key.toString().toLowerCase()) ? '••••••' : _redact(e.value),
+      };
+    }
+    if (value is List) return value.map(_redact).toList();
+    return value;
+  }
+
   static String _prettyBody(Object body) {
     String text;
     if (body is String) {
@@ -327,7 +344,7 @@ class HttpLogger {
     }
     // Intentamos formatear JSON cuando sea posible.
     try {
-      final decoded = jsonDecode(text);
+      final decoded = _redact(jsonDecode(text));
       text = const JsonEncoder.withIndent('  ').convert(decoded);
     } catch (_) {
       // No es JSON; lo dejamos tal cual.

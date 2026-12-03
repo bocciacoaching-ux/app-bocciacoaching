@@ -1,319 +1,333 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:table_calendar/table_calendar.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
+import '../../../data/models/microcycle.dart';
 import '../../../data/models/training_session.dart';
 import '../../../data/providers/athlete_session_provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_drawer.dart';
-import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
+import '../../coach/widgets/macrocycle_style.dart';
 
-/// Pantalla de calendario de sesiones para el atleta.
+/// "Mi Calendario" del atleta: sesiones planificadas por su entrenador.
 ///
-/// Muestra un calendario con vista semanal o mensual donde se
-/// marcan los días que tienen sesiones planificadas. Al seleccionar
-/// un día, se muestran las sesiones correspondientes en una lista.
+/// Encabezado de marca con el resumen del mes, calendario semanal o mensual
+/// (los puntos de cada día usan el color del tipo de semana del macrociclo)
+/// y la lista de sesiones del día elegido.
 ///
-/// Cuando [embedded] es `true`, se omite el Scaffold y se muestra
-/// solo el contenido para embeberse dentro de otro Scaffold
-/// (como el dashboard).
+/// Con [embedded] se omite el Scaffold para mostrarse dentro del dashboard.
 class AthleteSessionCalendarScreen extends StatefulWidget {
   final bool embedded;
-  const AthleteSessionCalendarScreen({
-    super.key,
-    this.embedded = false,
-  });
+  const AthleteSessionCalendarScreen({super.key, this.embedded = false});
 
   @override
-  State<AthleteSessionCalendarScreen> createState() =>
-      _AthleteSessionCalendarScreenState();
+  State<AthleteSessionCalendarScreen> createState() => _AthleteSessionCalendarScreenState();
 }
 
-class _AthleteSessionCalendarScreenState
-    extends State<AthleteSessionCalendarScreen> {
-  CalendarFormat _calendarFormat = CalendarFormat.month;
+class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScreen> {
+  CalendarFormat _format = CalendarFormat.month;
   DateTime _focusedDay = DateTime.now();
-  DateTime? _selectedDay;
+  DateTime _selectedDay = DateTime.now();
 
   @override
   void initState() {
     super.initState();
-    _selectedDay = DateTime.now();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadSessions();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
-  Future<void> _loadSessions() async {
+  Future<void> _load() async {
     final session = context.read<SessionProvider>().session;
     if (session == null) return;
-    await context
-        .read<AthleteSessionProvider>()
-        .loadAthletesSessions(session.userId);
+    await context.read<AthleteSessionProvider>().loadAthletesSessions(session.userId);
   }
+
+  void _goTo(DateTime day) => setState(() {
+        _selectedDay = day;
+        _focusedDay = day;
+      });
+
+  static DateTime _dateOf(AthleteSessionSummary s) => AthleteSessionProvider.scheduledDateOf(s);
+  static DateTime _onlyDay(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  // ══════════════════════════════════════════════════════════════════
+  // BUILD
+  // ══════════════════════════════════════════════════════════════════
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AthleteSessionProvider>();
-    final sessionsForDay = _selectedDay != null
-        ? provider.sessionsForDay(_selectedDay!)
-        : <AthleteSessionSummary>[];
 
-    final body = provider.isLoading
-        ? const Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
-          )
-        : Column(
-            children: [
-              // ── Calendario ──────────────────────────────────────
-              _buildCalendar(provider),
-
-              // ── Formato toggle ──────────────────────────────────
-              _buildFormatToggle(),
-
-              const SizedBox(height: 8),
-
-              // ── Lista de sesiones del día seleccionado ──────────
-              Expanded(
-                child: sessionsForDay.isEmpty
-                    ? _buildEmptyDay()
-                    : _buildSessionList(sessionsForDay),
-              ),
+    final body = RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 32 + MediaQuery.of(context).padding.bottom),
+        children: [
+          _header(provider),
+          const SizedBox(height: 16),
+          if (provider.isLoading && !provider.hasSessions)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 48),
+              child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+            )
+          else ...[
+            if (provider.errorMessage != null && !provider.hasSessions) ...[
+              _errorCard(),
+              const SizedBox(height: 16),
             ],
-          );
+            _calendarCard(provider),
+            const SizedBox(height: 10),
+            _legend(),
+            const SizedBox(height: 20),
+            ..._daySection(provider),
+          ],
+        ],
+      ),
+    );
 
-    // Modo embebido: sin Scaffold
-    if (widget.embedded) return body;
+    if (widget.embedded) return ResponsiveUtils.constrainedContainer(child: body);
 
     return AppScaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text(
-          'Mi Calendario',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-            color: AppColors.black,
-          ),
-        ),
-        actions: const [
-          ProfileMenuButton(),
-          SizedBox(width: 8),
-        ],
+        title: const Text('Mi Calendario',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.black)),
+        actions: const [ProfileMenuButton(), SizedBox(width: 8)],
       ),
-      drawer: AppDrawer(
-        activeRoute: AppDrawerRoute.miCalendario,
-        teamName: '',
-        teamFlag: '',
-      ),
+      drawer: AppDrawer(activeRoute: AppDrawerRoute.miCalendario, teamName: '', teamFlag: ''),
       body: SafeArea(
         top: false,
         bottom: false,
-        child: ResponsiveUtils.constrainedContainer(
-          child: body,
-        ),
+        child: ResponsiveUtils.constrainedContainer(child: body),
       ),
     );
   }
 
-  // ════════════════════════════════════════════════════════════════════════════
-  // CALENDARIO
-  // ════════════════════════════════════════════════════════════════════════════
+  // ── Encabezado ──────────────────────────────────────────────────────
 
-  Widget _buildCalendar(AthleteSessionProvider provider) {
-    final daysWithSessions = provider.daysWithSessions;
+  Widget _header(AthleteSessionProvider provider) {
+    final month = provider.sessions.where((s) {
+      final d = _dateOf(s);
+      return d.year == _focusedDay.year && d.month == _focusedDay.month;
+    }).toList();
+    final done = month.where((s) => s.isCompleted).length;
+    final upcoming = provider.upcomingSessions;
+    final next = upcoming.isEmpty ? null : _dateOf(upcoming.first);
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+    return MacroHeader(
+      title: 'Mi Calendario',
+      subtitle: 'Tus sesiones de entrenamiento planificadas por tu entrenador',
+      icon: Icons.calendar_month_rounded,
+      chips: [
+        MacroHeaderChip(
+          icon: Icons.event_note_outlined,
+          label: '${month.length} ${month.length == 1 ? 'sesión' : 'sesiones'} en ${_monthName(_focusedDay.month)}',
+        ),
+        if (month.isNotEmpty)
+          MacroHeaderChip(icon: Icons.check_circle_outline, label: '$done completadas'),
+        if (next != null)
+          MacroHeaderChip(icon: Icons.upcoming_outlined, label: 'Próxima: ${_short(next)}', highlight: true),
+      ],
+      bottom: month.isEmpty
+          ? null
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: done / month.length,
+                minHeight: 6,
+                backgroundColor: AppColors.white.withValues(alpha: 0.18),
+                valueColor: const AlwaysStoppedAnimation(AppColors.secondary),
+              ),
+            ),
+    );
+  }
+
+  Widget _errorCard() => MacroCard(
+        accent: AppColors.warning,
+        child: Row(children: [
+          const Icon(Icons.cloud_off_rounded, color: AppColors.warning),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text('No se pudieron cargar tus sesiones. Desliza hacia abajo para reintentar.',
+                style: TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+          ),
+          TextButton(onPressed: _load, child: const Text('Reintentar')),
+        ]),
+      );
+
+  // ── Calendario ─────────────────────────────────────────────────────
+
+  Widget _calendarCard(AthleteSessionProvider provider) {
+    final today = DateTime.now();
+    final isTodayVisible = isSameDay(_selectedDay, today) &&
+        _focusedDay.month == today.month &&
+        _focusedDay.year == today.year;
+
+    return MacroCard(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      child: Column(
+        children: [
+          // Encabezado propio: mes, flechas, formato y "Hoy".
+          Row(
+            children: [
+              _roundIcon(Icons.chevron_left_rounded, () {
+                setState(() => _focusedDay = _format == CalendarFormat.month
+                    ? DateTime(_focusedDay.year, _focusedDay.month - 1, 1)
+                    : _focusedDay.subtract(const Duration(days: 7)));
+              }),
+              Expanded(
+                child: Text(
+                  '${_capitalize(_monthName(_focusedDay.month))} ${_focusedDay.year}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                ),
+              ),
+              _roundIcon(Icons.chevron_right_rounded, () {
+                setState(() => _focusedDay = _format == CalendarFormat.month
+                    ? DateTime(_focusedDay.year, _focusedDay.month + 1, 1)
+                    : _focusedDay.add(const Duration(days: 7)));
+              }),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: SegmentedButton<CalendarFormat>(
+                  segments: const [
+                    ButtonSegment(value: CalendarFormat.week, label: Text('Semana'), icon: Icon(Icons.view_week_outlined)),
+                    ButtonSegment(value: CalendarFormat.month, label: Text('Mes'), icon: Icon(Icons.calendar_view_month)),
+                  ],
+                  selected: {_format},
+                  showSelectedIcon: false,
+                  style: ButtonStyle(
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: WidgetStateProperty.resolveWith(
+                        (s) => s.contains(WidgetState.selected) ? AppColors.primary : AppColors.surface),
+                    foregroundColor: WidgetStateProperty.resolveWith(
+                        (s) => s.contains(WidgetState.selected) ? AppColors.white : AppColors.textSecondary),
+                    side: const WidgetStatePropertyAll(BorderSide(color: AppColors.neutral7)),
+                  ),
+                  onSelectionChanged: (v) => setState(() => _format = v.first),
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                onPressed: isTodayVisible ? null : () => _goTo(DateTime.now()),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary30),
+                  visualDensity: VisualDensity.compact,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                icon: const Icon(Icons.today_rounded, size: 16),
+                label: const Text('Hoy'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          TableCalendar<AthleteSessionSummary>(
+            locale: 'es_ES',
+            firstDay: DateTime.utc(2024, 1, 1),
+            lastDay: DateTime.utc(2030, 12, 31),
+            focusedDay: _focusedDay,
+            calendarFormat: _format,
+            headerVisible: false,
+            startingDayOfWeek: StartingDayOfWeek.monday,
+            rowHeight: 48,
+            daysOfWeekHeight: 26,
+            availableGestures: AvailableGestures.horizontalSwipe,
+            selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+            onDaySelected: (selected, focused) => _goTo(selected),
+            onFormatChanged: (f) => setState(() => _format = f),
+            onPageChanged: (focused) => setState(() => _focusedDay = focused),
+            eventLoader: provider.sessionsForDay,
+            daysOfWeekStyle: const DaysOfWeekStyle(
+              weekdayStyle: TextStyle(color: AppColors.neutral4, fontWeight: FontWeight.w600, fontSize: 12),
+              weekendStyle: TextStyle(color: AppColors.neutral5, fontWeight: FontWeight.w600, fontSize: 12),
+            ),
+            calendarStyle: const CalendarStyle(outsideDaysVisible: false, cellMargin: EdgeInsets.all(3)),
+            calendarBuilders: CalendarBuilders<AthleteSessionSummary>(
+              dowBuilder: (context, day) => Center(
+                child: Text(
+                  _weekdayShort(day.weekday),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: day.weekday >= 6 ? AppColors.neutral5 : AppColors.neutral4,
+                  ),
+                ),
+              ),
+              defaultBuilder: (context, day, _) => _dayCell(day, provider),
+              todayBuilder: (context, day, _) => _dayCell(day, provider, isToday: true),
+              selectedBuilder: (context, day, _) =>
+                  _dayCell(day, provider, isSelected: true, isToday: isSameDay(day, DateTime.now())),
+              markerBuilder: (context, day, events) => const SizedBox.shrink(),
+            ),
           ),
         ],
       ),
-      child: TableCalendar<AthleteSessionSummary>(
-        locale: 'es_ES',
-        firstDay: DateTime.utc(2024, 1, 1),
-        lastDay: DateTime.utc(2030, 12, 31),
-        focusedDay: _focusedDay,
-        calendarFormat: _calendarFormat,
-        startingDayOfWeek: StartingDayOfWeek.monday,
-        selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-        onDaySelected: (selectedDay, focusedDay) {
-          setState(() {
-            _selectedDay = selectedDay;
-            _focusedDay = focusedDay;
-          });
-        },
-        onFormatChanged: (format) {
-          setState(() {
-            _calendarFormat = format;
-          });
-        },
-        onPageChanged: (focusedDay) {
-          _focusedDay = focusedDay;
-        },
-        eventLoader: (day) {
-          return provider.sessionsForDay(day);
-        },
-        calendarStyle: CalendarStyle(
-          // Día de hoy
-          todayDecoration: BoxDecoration(
-            color: AppColors.primary20,
-            shape: BoxShape.circle,
-          ),
-          todayTextStyle: const TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.bold,
-          ),
-          // Día seleccionado
-          selectedDecoration: const BoxDecoration(
-            color: AppColors.primary,
-            shape: BoxShape.circle,
-          ),
-          selectedTextStyle: const TextStyle(
-            color: AppColors.white,
-            fontWeight: FontWeight.bold,
-          ),
-          // Marcadores de eventos
-          markerDecoration: const BoxDecoration(
-            color: AppColors.secondary,
-            shape: BoxShape.circle,
-          ),
-          markerSize: 6,
-          markersMaxCount: 3,
-          markerMargin: const EdgeInsets.symmetric(horizontal: 1),
-          // Weekend
-          weekendTextStyle: const TextStyle(color: AppColors.neutral5),
-          outsideDaysVisible: false,
-        ),
-        headerStyle: HeaderStyle(
-          formatButtonVisible: false,
-          titleCentered: true,
-          titleTextStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-            color: AppColors.black,
-          ),
-          leftChevronIcon: const Icon(
-            Icons.chevron_left,
-            color: AppColors.primary,
-          ),
-          rightChevronIcon: const Icon(
-            Icons.chevron_right,
-            color: AppColors.primary,
-          ),
-        ),
-        daysOfWeekStyle: const DaysOfWeekStyle(
-          weekdayStyle: TextStyle(
-            color: AppColors.neutral4,
-            fontWeight: FontWeight.w600,
-            fontSize: 12,
-          ),
-          weekendStyle: TextStyle(
-            color: AppColors.neutral5,
-            fontWeight: FontWeight.w600,
-            fontSize: 12,
-          ),
-        ),
-        calendarBuilders: CalendarBuilders(
-          markerBuilder: (context, day, events) {
-            if (events.isEmpty) return null;
-            final normalizedDay =
-                DateTime(day.year, day.month, day.day);
-            final hasSession = daysWithSessions.contains(normalizedDay);
-            if (!hasSession && events.isEmpty) return null;
+    );
+  }
 
-            return Positioned(
-              bottom: 1,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: List.generate(
-                  events.length.clamp(0, 3),
-                  (i) => Container(
+  Widget _dayCell(DateTime day, AthleteSessionProvider provider, {bool isSelected = false, bool isToday = false}) {
+    final sessions = provider.sessionsForDay(day);
+    final weekend = day.weekday >= 6;
+    final fg = isSelected
+        ? AppColors.white
+        : isToday
+            ? AppColors.primary
+            : weekend
+                ? AppColors.neutral5
+                : AppColors.textPrimary;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      margin: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: isSelected
+            ? AppColors.primary
+            : sessions.isNotEmpty
+                ? AppColors.primary10
+                : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        border: isToday && !isSelected ? Border.all(color: AppColors.primary, width: 1.5) : null,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            '${day.day}',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: isSelected || isToday || sessions.isNotEmpty ? FontWeight.bold : FontWeight.w500,
+              color: fg,
+            ),
+          ),
+          const SizedBox(height: 3),
+          SizedBox(
+            height: 6,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final s in sessions.take(3))
+                  Container(
                     width: 6,
                     height: 6,
                     margin: const EdgeInsets.symmetric(horizontal: 1),
                     decoration: BoxDecoration(
-                      color: events[i].isCompleted
-                          ? AppColors.success
-                          : AppColors.primary,
+                      color: isSelected ? AppColors.white : _statusColor(s),
                       shape: BoxShape.circle,
                     ),
                   ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  // ════════════════════════════════════════════════════════════════════════════
-  // TOGGLE SEMANA / MES
-  // ════════════════════════════════════════════════════════════════════════════
-
-  Widget _buildFormatToggle() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          _formatChip(
-            label: 'Semana',
-            isSelected: _calendarFormat == CalendarFormat.week,
-            onTap: () => setState(() {
-              _calendarFormat = CalendarFormat.week;
-            }),
-          ),
-          const SizedBox(width: 8),
-          _formatChip(
-            label: 'Mes',
-            isSelected: _calendarFormat == CalendarFormat.month,
-            onTap: () => setState(() {
-              _calendarFormat = CalendarFormat.month;
-            }),
-          ),
-          const Spacer(),
-          // Botón para ir al día de hoy
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                _focusedDay = DateTime.now();
-                _selectedDay = DateTime.now();
-              });
-            },
-            child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.primary10,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.today, size: 16, color: AppColors.primary),
-                  SizedBox(width: 4),
-                  Text(
-                    'Hoy',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
           ),
         ],
@@ -321,247 +335,243 @@ class _AthleteSessionCalendarScreenState
     );
   }
 
-  Widget _formatChip({
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.neutral7,
-          ),
+  Widget _roundIcon(IconData icon, VoidCallback onTap) => Material(
+        color: AppColors.primary10,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Padding(padding: const EdgeInsets.all(6), child: Icon(icon, color: AppColors.primary)),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: isSelected ? AppColors.white : AppColors.neutral4,
-          ),
-        ),
+      );
+
+  Widget _legend() {
+    Widget item(Color c, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+        ]);
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 14,
+      runSpacing: 6,
+      children: [
+        item(AppColors.primary, 'Programada'),
+        item(AppColors.warning, 'En proceso'),
+        item(AppColors.success, 'Completada'),
+        item(AppColors.error, 'Cancelada'),
+      ],
+    );
+  }
+
+  // ── Sesiones del día ───────────────────────────────────────────────
+
+  List<Widget> _daySection(AthleteSessionProvider provider) {
+    final sessions = provider.sessionsForDay(_selectedDay);
+    final title = '${_capitalize(_weekdayLong(_selectedDay.weekday))} ${_selectedDay.day} de ${_monthName(_selectedDay.month)}';
+    return [
+      MacroSectionTitle(
+        title: title,
+        icon: Icons.event_available_rounded,
+        subtitle: sessions.isEmpty
+            ? 'Sin sesiones programadas'
+            : '${sessions.length} ${sessions.length == 1 ? 'sesión' : 'sesiones'}',
       ),
-    );
+      if (sessions.isEmpty)
+        _emptyDay(provider)
+      else
+        for (final s in sessions) ...[
+          _SessionCard(session: s, color: _statusColor(s), statusLabel: _statusLabel(s.status)),
+          const SizedBox(height: 10),
+        ],
+    ];
   }
 
-  // ════════════════════════════════════════════════════════════════════════════
-  // LISTA DE SESIONES DEL DÍA
-  // ════════════════════════════════════════════════════════════════════════════
+  Widget _emptyDay(AthleteSessionProvider provider) {
+    final today = _onlyDay(_selectedDay);
+    final next = provider.sessions.where((s) => _onlyDay(_dateOf(s)).isAfter(today)).toList()
+      ..sort((a, b) => _dateOf(a).compareTo(_dateOf(b)));
+    final nextDate = next.isEmpty ? null : _dateOf(next.first);
 
-  Widget _buildSessionList(List<AthleteSessionSummary> sessions) {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: sessions.length,
-      itemBuilder: (context, index) {
-        final session = sessions[index];
-        return _buildSessionCard(session);
-      },
-    );
-  }
-
-  Widget _buildSessionCard(AthleteSessionSummary session) {
-    final statusColor = _statusColor(session.status);
-    final statusLabel = _statusLabel(session.status);
-
-    return GestureDetector(
-      onTap: () {
-        Navigator.of(context).pushNamed(
-          '/training-session-detail',
-          arguments: session.trainingSessionId,
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.neutral8),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.black.withValues(alpha: 0.03),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // ── Ícono de estado ──
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                session.isCompleted
-                    ? Icons.check_circle_outline
-                    : Icons.fitness_center_rounded,
-                color: statusColor,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 14),
-
-            // ── Info de la sesión ──
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    session.dayOfWeek ?? 'Sesión',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.black,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    session.macrocycleName ?? 'Macrociclo',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Icon(Icons.timer_outlined,
-                          size: 13, color: AppColors.neutral5),
-                      const SizedBox(width: 3),
-                      Text(
-                        '${session.duration} min',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.neutral5,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Icon(Icons.sports_handball_outlined,
-                          size: 13, color: AppColors.neutral5),
-                      const SizedBox(width: 3),
-                      Text(
-                        '${session.maxThrows} lanz.',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.neutral5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            // ── Chip de estado ──
-            Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                statusLabel,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: statusColor,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ════════════════════════════════════════════════════════════════════════════
-  // EMPTY STATE
-  // ════════════════════════════════════════════════════════════════════════════
-
-  Widget _buildEmptyDay() {
-    return Center(
+    return MacroCard(
+      padding: const EdgeInsets.all(20),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Icon(
-              Icons.event_available_outlined,
-              color: AppColors.primary,
-              size: 32,
-            ),
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(16)),
+            child: const Icon(Icons.self_improvement_rounded, color: AppColors.primary, size: 28),
           ),
-          const SizedBox(height: 16),
-          const Text(
-            'Sin sesiones este día',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.neutral4,
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Selecciona otro día para ver tus\nsesiones planificadas',
+          const SizedBox(height: 12),
+          const Text('Día libre', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          Text(
+            provider.hasSessions
+                ? 'No tienes sesiones este día.'
+                : 'Tu entrenador aún no ha programado sesiones para ti.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.neutral5,
-              height: 1.4,
-            ),
+            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
+          if (nextDate != null) ...[
+            const SizedBox(height: 14),
+            FilledButton.tonalIcon(
+              onPressed: () => _goTo(nextDate),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary10,
+                foregroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+              label: Text('Ir a la próxima sesión (${_short(nextDate)})'),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  // ════════════════════════════════════════════════════════════════════════════
-  // HELPERS
-  // ════════════════════════════════════════════════════════════════════════════
+  // ── Helpers ────────────────────────────────────────────────────────
 
-  Color _statusColor(String? status) {
-    switch (status) {
-      case 'Terminada':
-      case 'Finalizada':
-        return AppColors.success;
-      case 'EnProceso':
-        return AppColors.warning;
-      case 'Cancelada':
-        return AppColors.error;
-      default:
-        return AppColors.primary;
-    }
-  }
+  static Color _statusColor(AthleteSessionSummary s) => switch (s.status) {
+        'Terminada' || 'Finalizada' => AppColors.success,
+        'EnProceso' => AppColors.warning,
+        'Cancelada' => AppColors.error,
+        _ => AppColors.primary,
+      };
 
-  String _statusLabel(String? status) {
-    switch (status) {
-      case 'Terminada':
-        return 'Terminada';
-      case 'Finalizada':
-        return 'Finalizada';
-      case 'EnProceso':
-        return 'En proceso';
-      case 'Cancelada':
-        return 'Cancelada';
-      default:
-        return 'Programada';
-    }
-  }
+  static String _statusLabel(String? status) => switch (status) {
+        'Terminada' => 'Terminada',
+        'Finalizada' => 'Finalizada',
+        'EnProceso' => 'En proceso',
+        'Cancelada' => 'Cancelada',
+        _ => 'Programada',
+      };
 }
+
+// ════════════════════════════════════════════════════════════════════
+// TARJETA DE SESIÓN
+// ════════════════════════════════════════════════════════════════════
+
+class _SessionCard extends StatelessWidget {
+  final AthleteSessionSummary session;
+  final Color color;
+  final String statusLabel;
+
+  const _SessionCard({required this.session, required this.color, required this.statusLabel});
+
+  @override
+  Widget build(BuildContext context) {
+    final type = session.microcycleType == null || session.microcycleType!.isEmpty
+        ? null
+        : MicrocycleType.parse(session.microcycleType);
+    final start = session.startTime;
+
+    return MacroCard(
+      accent: color,
+      padding: const EdgeInsets.all(14),
+      onTap: () => Navigator.of(context).pushNamed('/training-session-detail', arguments: session.trainingSessionId),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                child: Icon(
+                  session.isCompleted ? Icons.check_circle_outline_rounded : Icons.sports_handball_rounded,
+                  color: color,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sesión de ${(session.dayOfWeek ?? 'entrenamiento').toLowerCase()}',
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      [
+                        session.macrocycleName ?? 'Macrociclo',
+                        if (session.microcycleNumber > 0) 'Semana ${session.microcycleNumber}',
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              MacroTag(label: statusLabel, color: color),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (type != null) MacroTag(label: type.label, color: MacroStyle.micro(type), icon: Icons.view_week_outlined),
+              if (start != null)
+                _info(Icons.schedule_rounded,
+                    '${start.hour.toString().padLeft(2, '0')}:${start.minute.toString().padLeft(2, '0')}'),
+              if (session.duration > 0) _info(Icons.timer_outlined, '${session.duration} min'),
+              if (session.maxThrows > 0) _info(Icons.sports_baseball_outlined, '${session.maxThrows} lanzamientos'),
+              if (session.totalParts > 0) _info(Icons.segment_rounded, '${session.totalParts} partes'),
+            ],
+          ),
+          if (session.throwPercentage > 0) ...[
+            const SizedBox(height: 12),
+            Row(children: [
+              const Text('Carga de lanzamientos',
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+              const Spacer(),
+              Text('${session.throwPercentage.toStringAsFixed(0)}%',
+                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold)),
+            ]),
+            const SizedBox(height: 4),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: (session.throwPercentage / 100).clamp(0.0, 1.0),
+                minHeight: 6,
+                backgroundColor: AppColors.neutral8,
+                valueColor: AlwaysStoppedAnimation(color),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _info(IconData icon, String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(20)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 13, color: AppColors.neutral4),
+          const SizedBox(width: 4),
+          Text(text, style: const TextStyle(fontSize: 11.5, color: AppColors.neutral3)),
+        ]),
+      );
+}
+
+// ── Fechas en español ────────────────────────────────────────────────
+
+const _monthNames = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+];
+const _weekdays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+
+String _monthName(int m) => _monthNames[(m - 1) % 12];
+String _weekdayLong(int w) => _weekdays[w - 1];
+String _weekdayShort(int w) => _capitalize(_weekdays[w - 1].substring(0, 3));
+String _short(DateTime d) => '${d.day} ${_monthName(d.month).substring(0, 3)}';
+String _capitalize(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
