@@ -495,9 +495,8 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
             _detailRow(Icons.flag_outlined, status.$1, color: status.$2),
             if ((s.macrocycleName ?? '').isNotEmpty)
               _detailRow(Icons.calendar_month_outlined, '${s.macrocycleName} · Semana ${s.microcycleNumber}'),
-            _detailRow(Icons.sports_baseball_outlined,
-                '${s.maxThrows} lanzamientos · ${s.totalSections} ejercicios en ${s.totalParts} partes'),
-            if (s.duration > 0) _detailRow(Icons.timer_outlined, '${s.duration} minutos'),
+            if (s.duration > 0) _detailRow(Icons.timer_outlined, '${s.duration} minutos de entrenamiento'),
+            _detailRow(Icons.checklist_rounded, '${s.totalSections} ejercicios en ${s.totalParts} bloques'),
             if (!s.isCompleted && s.statusKey != 'cancelada' && !canTrain)
               _detailRow(Icons.lock_clock_outlined,
                   e.day.isAfter(now) ? 'Podrás entrenarla el día de la sesión.' : 'Esta sesión ya pasó: solo se entrena la sesión del día.',
@@ -882,7 +881,7 @@ class _EventBlock extends StatelessWidget {
                 Text('${_hhmm(event.start!)} – ${_hhmm(event.end!)}',
                     maxLines: 1, style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.9))),
               if (c.maxHeight > 66)
-                Text('${s.maxThrows} lanzamientos',
+                Text('${s.totalSections} ejercicios',
                     maxLines: 1, style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.9))),
                 ]),
               ),
@@ -974,8 +973,8 @@ class _AgendaCard extends StatelessWidget {
                 Text(
                   [
                     event.timed ? '${_hhmm(event.start!)} – ${_hhmm(event.end!)}' : 'Sin hora',
-                    '${s.maxThrows} lanzamientos',
                     if (s.duration > 0) '${s.duration} min',
+                    '${s.totalSections} ejercicios',
                   ].join(' · '),
                   style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                 ),

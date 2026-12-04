@@ -9,6 +9,7 @@ import '../../../core/services/athlete_training_service.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/athlete_training.dart';
+import '../../../data/models/section_setup.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../coach/widgets/section_setup_widgets.dart';
 
@@ -653,8 +654,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             runSpacing: 8,
             children: [
               _introPill(Icons.checklist_rounded, '${p.sections.length} ejercicios'),
-              _introPill(Icons.sports_baseball_outlined, '${p.totalThrows} lanzamientos'),
-              if (p.plannedDuration > 0) _introPill(Icons.timer_outlined, '~${p.plannedDuration} min'),
+              if (_estMinutes > 0) _introPill(Icons.timer_outlined, '~$_estMinutes min'),
             ],
           ),
           const SizedBox(height: 16),
@@ -948,15 +948,6 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                           style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13)),
                     ),
                     const Spacer(),
-                    Icon(s.ownDiagonal ? Icons.person_outline_rounded : Icons.people_outline_rounded,
-                        size: 18, color: AppColors.neutral5),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(targetLabel(s.ownDiagonal, s.setup),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                    ),
                   ]),
                   const Spacer(),
                   if (code != null)
@@ -975,6 +966,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.15)),
                   const SizedBox(height: 20),
+                  // Durante la tanda sí se ve cuántos lanzamientos hacer (y su duración aproximada).
                   Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Text('${s.throws}',
                         style: TextStyle(fontSize: 54, fontWeight: FontWeight.w900, color: color, height: 1)),
@@ -984,10 +976,22 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                       child: Text('lanzamientos', style: TextStyle(fontSize: 15, color: AppColors.textSecondary)),
                     ),
                   ]),
-                  // Montaje: modalidad, cajón, color, distancia y manos (p. ej. Der 60 % · Izq 40 %).
-                  if (!s.setup.isEmpty) ...[
-                    const SizedBox(height: 14),
-                    Center(child: SectionSetupChips(setup: s.setup, throws: s.throws, dense: false)),
+                  if (_estSeconds(s) > 0) ...[
+                    const SizedBox(height: 4),
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      const Icon(Icons.timer_outlined, size: 16, color: AppColors.textSecondary),
+                      const SizedBox(width: 4),
+                      Text('~${formatElapsed(_estSeconds(s))} min',
+                          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                    ]),
+                  ],
+                  const SizedBox(height: 14),
+                  // Contra quién y a qué distancia lanza.
+                  _targetBox(s, color),
+                  // Resto del montaje: modalidad, cajón, color y manos.
+                  if (!_setupWithoutDistance(s).isEmpty) ...[
+                    const SizedBox(height: 10),
+                    Center(child: SectionSetupChips(setup: _setupWithoutDistance(s), throws: s.throws, dense: false)),
                   ],
                   const Spacer(),
                   if ((s.observation ?? '').isNotEmpty &&
@@ -1011,6 +1015,59 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           ],
         ),
       ),
+    );
+  }
+
+  /// Duración estimada de la tanda: lanzamientos × tiempo por bola del atleta; sin prueba de
+  /// 10 bolas, la parte proporcional de la duración planeada de la sesión.
+  int _estSeconds(TrainingSection s) {
+    final p = _player;
+    if (p == null) return 0;
+    final spb = p.rules.secondsPerBall ?? 0;
+    if (spb > 0) return (s.throws * spb).round();
+    if (p.totalThrows == 0 || p.plannedDuration == 0) return 0;
+    return (p.plannedDuration * 60 * s.throws / p.totalThrows).round();
+  }
+
+  /// Duración total estimada de la sesión (minutos).
+  int get _estMinutes {
+    final p = _player;
+    if (p == null) return 0;
+    if ((p.rules.secondsPerBall ?? 0) > 0) {
+      return (p.sections.fold<int>(0, (a, s) => a + _estSeconds(s)) / 60).ceil();
+    }
+    return p.plannedDuration;
+  }
+
+  SectionSetup _setupWithoutDistance(TrainingSection s) => s.setup.copyWith(clearDistance: true, clearMeters: true);
+
+  /// Recuadro destacado: con oponente o en diagonal propia, y a qué distancia lanzar.
+  Widget _targetBox(TrainingSection s, Color color) {
+    final distance = s.setup.distanceText;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(s.ownDiagonal ? Icons.person_outline_rounded : Icons.people_outline_rounded, color: color, size: 22),
+        const SizedBox(width: 8),
+        Text(s.ownDiagonal ? 'Diagonal propia' : 'Con oponente',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: color)),
+        if (distance != null) ...[
+          Container(
+            width: 1,
+            height: 22,
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            color: color.withValues(alpha: 0.3),
+          ),
+          Icon(Icons.straighten_rounded, color: color, size: 20),
+          const SizedBox(width: 6),
+          Text(distance, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: color)),
+        ],
+      ]),
     );
   }
 
@@ -1351,7 +1408,6 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     final done = r?.sectionsDone ?? _sections.where((s) => s.isDone).length;
     final total = r == null ? _sections.length : r.sectionsDone + r.sectionsSkipped;
     final seconds = r?.durationSeconds ?? p?.elapsedSeconds ?? 0;
-    final throwsDone = r?.throwsDone ?? _sections.where((s) => s.isDone).fold<int>(0, (a, s) => a + s.throws);
     final streak = r?.streak.currentStreak;
     final ratio = total == 0 ? 0.0 : done / total;
     final hits = r?.hits ?? p?.hits ?? 0;
@@ -1397,7 +1453,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           Row(children: [
             _resultTile(Icons.timer_outlined, formatElapsed(seconds), 'tiempo', AppColors.primary),
             const SizedBox(width: 10),
-            _resultTile(Icons.sports_baseball_outlined, '$throwsDone', 'lanzamientos', AppColors.accent6),
+            _resultTile(Icons.checklist_rounded, '$done/$total', 'tandas', AppColors.accent6),
             const SizedBox(width: 10),
             _resultTile(Icons.bolt_rounded, r == null ? '—' : '+${r.xpEarned}', 'XP', AppColors.accent2),
           ]),

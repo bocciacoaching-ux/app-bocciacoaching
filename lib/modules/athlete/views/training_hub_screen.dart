@@ -323,9 +323,8 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         ]),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          _pill(Icons.sports_baseball_outlined, '${s.throws} lanzamientos'),
-          _pill(Icons.checklist_rounded, '${s.sections} ejercicios'),
           if (s.duration > 0) _pill(Icons.timer_outlined, '~${s.duration} min'),
+          _pill(Icons.checklist_rounded, '${s.sections} ejercicios'),
         ]),
         if (s.inProgress && s.sections > 0) ...[
           const SizedBox(height: 12),
@@ -409,7 +408,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
               s.isDone
                   ? '${s.sectionsDone}/${s.sections} ejercicios'
                       '${s.durationSeconds != null ? ' · ${formatElapsed(s.durationSeconds!)}' : ''}'
-                  : '${s.throws} lanzamientos · ${s.sections} ejercicios',
+                  : '${s.duration > 0 ? '~${s.duration} min · ' : ''}${s.sections} ejercicios',
               style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ]),
