@@ -6,6 +6,7 @@ import '../../../core/services/auth_service.dart';
 import '../../../core/routes/app_routes.dart';
 import 'widgets/responsive_auth_layout.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -120,11 +121,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       _resetToken = null;
       _goToStep(1);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result['message'] as String? ??
+        AppNotice.snackBar(result['message'] as String? ??
               'Si el correo está registrado, recibirás un código'),
-          behavior: SnackBarBehavior.floating,
-        ),
       );
     } else {
       setState(() => _errorMessage =
@@ -188,10 +186,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
     if (result['success'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Contraseña restablecida. Inicia sesión con tu '
+        AppNotice.snackBar('Contraseña restablecida. Inicia sesión con tu '
               'nueva contraseña.'),
-        ),
       );
       // Todas las sesiones del usuario se cerraron: al login.
       Navigator.of(context)

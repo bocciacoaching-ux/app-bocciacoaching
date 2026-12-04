@@ -14,6 +14,7 @@ import '../../../shared/widgets/user_avatar.dart';
 import '../../coach/widgets/section_setup_widgets.dart';
 import '../widgets/boccia_shot_animation.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Modo entrenamiento estilo Duolingo: cada ejercicio de la sesión es una
 /// tarjeta. Deslizar a la derecha = lo hice; a la izquierda = no lo hice.
 /// Arriba, el avance y el cronómetro (desde que el atleta inició la sesión);
@@ -544,7 +545,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   void _snack(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+      ..showSnackBar(AppNotice.snackBar(message));
   }
 
   // ══════════════════════════════════════════════════════════════════

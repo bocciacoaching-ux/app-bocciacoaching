@@ -3,6 +3,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import 'support/my_tickets_screen.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
 
@@ -356,12 +357,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
 
   void _showComingSoon(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Próximamente disponible'),
-        backgroundColor: AppColors.primary,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+      AppNotice.snackBar('Próximamente disponible'),
     );
   }
 }

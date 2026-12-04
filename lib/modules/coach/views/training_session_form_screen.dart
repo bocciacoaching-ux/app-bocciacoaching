@@ -6,6 +6,7 @@ import '../../../data/models/training_session.dart';
 import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Pantalla de formulario para crear o editar una sesión de entrenamiento.
 ///
 /// Si se recibe un [TrainingSession] existente, se usa en modo edición.
@@ -506,26 +507,14 @@ class _TrainingSessionFormScreenState
 
     if (error == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_isEditing
+        AppNotice.snackBar(_isEditing
               ? 'Sesión actualizada exitosamente'
-              : 'Sesión creada exitosamente'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
+              : 'Sesión creada exitosamente', type: NoticeType.success),
       );
       Navigator.of(context).pop();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
+        AppNotice.snackBar(error, type: NoticeType.error),
       );
     }
   }

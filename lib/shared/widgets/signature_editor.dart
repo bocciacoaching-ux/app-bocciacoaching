@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/services/signature_service.dart';
 import '../../core/theme/app_colors.dart';
 
+import 'app_notice.dart';
 /// Abre el editor de la firma del entrenador (dibujar, subir imagen o
 /// eliminar). Devuelve la firma vigente al cerrar (o `null` si no hay).
 Future<Uint8List?> showSignatureEditor(BuildContext context, {required String userId}) {
@@ -101,7 +102,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
     });
     if (error == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Firma guardada')),
+        AppNotice.snackBar('Firma guardada'),
       );
     }
   }

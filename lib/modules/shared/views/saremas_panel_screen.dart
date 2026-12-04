@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/evaluation_hand_widgets.dart';
 import '../../../data/models/evaluation_hands.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Pantalla completa de evaluación SAREMAS+.
 ///
 /// Muestra primero la pantalla de setup (nombre + atletas) y, una vez iniciada
@@ -255,9 +256,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     } catch (_) {
       if (mounted && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Iniciando en modo local (API no disponible)'),
-          ),
+          AppNotice.snackBar('Iniciando en modo local (API no disponible)'),
         );
       }
     }

@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import 'team_training_settings_screen.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 class TeamsScreen extends StatefulWidget {
   const TeamsScreen({super.key});
 
@@ -291,9 +292,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
   void _showManageTeamsSheet(List<Team> teams) {
     if (teams.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Aún no tienes equipos para administrar.'),
-        ),
+        AppNotice.snackBar('Aún no tienes equipos para administrar.'),
       );
       return;
     }

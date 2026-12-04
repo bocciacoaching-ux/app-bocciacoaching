@@ -1,232 +1,268 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+import '../../core/constants/app_config.dart';
+import '../../core/network/http_logger.dart';
 import '../models/notification_message.dart';
 import '../providers/team_provider.dart';
-import '../../core/services/notification_service.dart';
 
 /// Estado de carga del provider.
 enum NotificationLoadStatus { idle, loading, success, error }
 
-/// Provider que gestiona las notificaciones del usuario en curso.
-///
-/// Uso:
-/// ```dart
-/// context.read<NotificationProvider>().fetchForUser(
-///   userId: session.userId,
-///   isCoach: session.isCoach,
-/// );
-/// ```
+/// Bandeja de notificaciones del usuario autenticado
+/// (`/api/v1/me/notifications`): lista, contador de no leídas, marcar como
+/// leída(s), borrar y responder invitaciones. Mientras la app está abierta se
+/// refresca cada minuto (la campana del tablero lo activa).
 class NotificationProvider extends ChangeNotifier {
-  final NotificationService _service = NotificationService();
+  static const _pageSize = 50;
 
   List<NotificationMessage> _notifications = [];
   NotificationLoadStatus _status = NotificationLoadStatus.idle;
   String? _errorMessage;
+  int? _serverUnread;
 
-  // ── Getters ──────────────────────────────────────────────────────────────
+  String? _userId;
+  Timer? _poll;
+  bool _silentBusy = false;
+  DateTime? _lastLoadedAt;
 
-  List<NotificationMessage> get notifications =>
-      List.unmodifiable(_notifications);
+  String get _base => '${AppConfig.baseUrl}/v1/me/notifications';
+  static const _json = {'Content-Type': 'application/json'};
 
+  // ── Getters ──────────────────────────────────────────────────────
+
+  List<NotificationMessage> get notifications => List.unmodifiable(_notifications);
   NotificationLoadStatus get status => _status;
   String? get errorMessage => _errorMessage;
-
   bool get isLoading => _status == NotificationLoadStatus.loading;
   bool get hasError => _status == NotificationLoadStatus.error;
+  DateTime? get lastLoadedAt => _lastLoadedAt;
 
-  int get unreadCount => _notifications.where((n) => !n.isRead).length;
+  int get unreadCount => _serverUnread ?? _notifications.where((n) => !n.isRead).length;
 
-  /// Notificaciones de hoy.
-  List<NotificationMessage> get todayNotifications =>
-      _notifications.where((n) => n.isToday).toList();
+  List<NotificationMessage> get todayNotifications => _notifications.where((n) => n.isToday).toList();
+  List<NotificationMessage> get earlierNotifications => _notifications.where((n) => !n.isToday).toList();
 
-  /// Notificaciones anteriores (no de hoy).
-  List<NotificationMessage> get earlierNotifications =>
-      _notifications.where((n) => !n.isToday).toList();
+  /// Notificaciones de una categoría (null = todas); [unreadOnly] solo las no leídas.
+  List<NotificationMessage> filtered({NotificationKind? kind, bool unreadOnly = false}) => _notifications
+      .where((n) => (kind == null || n.kind == kind) && (!unreadOnly || !n.isRead))
+      .toList();
 
-  // ── Fetch ────────────────────────────────────────────────────────────────
+  /// Categorías presentes (para los filtros).
+  List<NotificationKind> get kinds {
+    final present = _notifications.map((n) => n.kind).toSet();
+    return NotificationKind.values.where(present.contains).toList();
+  }
 
-  /// Carga las notificaciones del usuario.
-  ///
-  /// Si [isCoach] es `true` usa `GetMessagesByCoach`, si no `GetMessagesByAthlete`.
+  // ── Carga ────────────────────────────────────────────────────────
+
+  /// Carga la bandeja (con indicador de carga si aún está vacía).
+  /// [isCoach], [page] y [pageSize] se conservan por compatibilidad.
   Future<void> fetchForUser({
     required String userId,
     required bool isCoach,
     int page = 1,
-    int pageSize = 50,
+    int pageSize = _pageSize,
   }) async {
+    _switchUser(userId);
+    _startPolling();
+    if (_notifications.isNotEmpty) {
+      await refreshSilently();
+      return;
+    }
     _status = NotificationLoadStatus.loading;
     _errorMessage = null;
     notifyListeners();
-
-    try {
-      Map<String, dynamic>? result;
-      if (isCoach) {
-        result = await _service.getMessagesByCoach(
-          userId,
-          page: page,
-          pageSize: pageSize,
-        );
-      } else {
-        result = await _service.getMessagesByAthlete(
-          userId,
-          page: page,
-          pageSize: pageSize,
-        );
-      }
-
-      if (result != null) {
-        final rawList = _extractList(result);
-        _notifications = rawList
-            .map((e) => NotificationMessage.fromJson(e as Map<String, dynamic>))
-            .toList()
-          ..sort((a, b) {
-            // Más reciente primero
-            if (a.createdAt == null && b.createdAt == null) return 0;
-            if (a.createdAt == null) return 1;
-            if (b.createdAt == null) return -1;
-            return b.createdAt!.compareTo(a.createdAt!);
-          });
-        _status = NotificationLoadStatus.success;
-      } else {
-        _status = NotificationLoadStatus.error;
-        _errorMessage = 'No se pudieron cargar las notificaciones.';
-      }
-    } catch (e) {
-      _status = NotificationLoadStatus.error;
-      _errorMessage = 'Error inesperado: $e';
-    }
-
+    final error = await _loadPage();
+    _status = error == null ? NotificationLoadStatus.success : NotificationLoadStatus.error;
+    _errorMessage = error;
     notifyListeners();
   }
 
-  // ── Marcar como leída ────────────────────────────────────────────────────
+  /// Para la campana: carga una vez y deja activo el refresco periódico.
+  Future<void> ensureLoaded({required String userId, required bool isCoach}) async {
+    final same = _userId == userId;
+    _switchUser(userId);
+    _startPolling();
+    if (same && _status == NotificationLoadStatus.success) return;
+    await refreshSilently();
+  }
 
-  /// Marca una notificación como leída (status = true) en la API y localmente.
+  /// Recarga sin mostrar el estado de carga (la lista no parpadea).
+  Future<void> refreshSilently() async {
+    if (_userId == null || _silentBusy || isLoading) return;
+    _silentBusy = true;
+    try {
+      final error = await _loadPage();
+      if (error == null) {
+        _status = NotificationLoadStatus.success;
+        _errorMessage = null;
+        notifyListeners();
+      }
+    } finally {
+      _silentBusy = false;
+    }
+  }
+
+  /// null = cargó bien; si no, el mensaje de error.
+  Future<String?> _loadPage() async {
+    try {
+      final res = await HttpLogger.get(Uri.parse('$_base?page=1&pageSize=$_pageSize'),
+          headers: _json, showErrorNotices: false);
+      final body = _decode(res);
+      if (res.statusCode == 200 && body?['success'] != false && body?['data'] is Map) {
+        final data = body!['data'] as Map;
+        _notifications = (data['items'] as List? ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(NotificationMessage.fromJson)
+            .toList();
+        _serverUnread = (data['unreadCount'] as num?)?.toInt();
+        _lastLoadedAt = DateTime.now();
+        return null;
+      }
+      if (res.statusCode == 404 || res.statusCode == 405) {
+        return 'El servidor aún no tiene la nueva bandeja de notificaciones. Despliega la API.';
+      }
+      return body?['message']?.toString() ?? 'No se pudieron cargar las notificaciones.';
+    } catch (_) {
+      return 'No hay conexión con el servidor. Revisa tu internet.';
+    }
+  }
+
+  void _switchUser(String userId) {
+    if (_userId == userId) return;
+    _userId = userId;
+    _notifications = [];
+    _serverUnread = null;
+    _status = NotificationLoadStatus.idle;
+  }
+
+  void _startPolling() {
+    _poll ??= Timer.periodic(const Duration(seconds: 60), (_) => refreshSilently());
+  }
+
+  // ── Acciones ─────────────────────────────────────────────────────
+
+  /// Marca una notificación como leída (optimista).
   Future<void> markAsRead(NotificationMessage notification) async {
     if (notification.isRead) return;
-
-    // Optimistic update
-    _updateLocally(notification.notificationMessageId, isRead: true);
+    _update(notification.notificationMessageId, (n) => n.copyWith(isRead: true));
+    _serverUnread = _serverUnread == null ? null : math.max(0, _serverUnread! - 1);
     notifyListeners();
-
-    try {
-      await _service.updateMessage(
-        notificationMessageId: notification.notificationMessageId,
-        message: notification.message,
-        image: notification.image,
-        senderId: notification.senderId,
-        receiverId: notification.receiverId,
-        notificationTypeId: notification.notificationTypeId,
-        status: true,
-        referenceId: notification.referenceId,
-      );
-    } catch (_) {
-      // Revert on failure
-      _updateLocally(notification.notificationMessageId, isRead: false);
+    final ok = await _post('${notification.notificationMessageId}/read');
+    if (!ok) {
+      _update(notification.notificationMessageId, (n) => n.copyWith(isRead: false));
+      _serverUnread = null;
       notifyListeners();
     }
   }
 
-  /// Marca todas las notificaciones como leídas.
+  /// Marca todas como leídas (las invitaciones pendientes siguen esperando respuesta).
   Future<void> markAllAsRead() async {
-    final unread = _notifications.where((n) => !n.isRead).toList();
-    if (unread.isEmpty) return;
-
-    // Optimistic: mark all locally
-    _notifications = _notifications.map((n) => n.copyWith(isRead: true)).toList();
+    final before = _notifications;
+    _notifications = _notifications.map((n) => n.canRespond ? n : n.copyWith(isRead: true)).toList();
+    _serverUnread = _notifications.where((n) => !n.isRead).length;
     notifyListeners();
-
-    // Persist each in background (fire & forget)
-    for (final n in unread) {
-      _service.updateMessage(
-        notificationMessageId: n.notificationMessageId,
-        message: n.message,
-        image: n.image,
-        senderId: n.senderId,
-        receiverId: n.receiverId,
-        notificationTypeId: n.notificationTypeId,
-        status: true,
-        referenceId: n.referenceId,
-      );
+    if (!await _post('read-all')) {
+      _notifications = before;
+      _serverUnread = null;
+      notifyListeners();
     }
   }
 
-  // ── Invitaciones de equipo ───────────────────────────────────────────────
+  /// Quita la notificación de la bandeja. Devuelve false si falló.
+  Future<bool> delete(NotificationMessage notification) async {
+    final before = _notifications;
+    _notifications = _notifications.where((n) => n.notificationMessageId != notification.notificationMessageId).toList();
+    if (!notification.isRead && _serverUnread != null) _serverUnread = math.max(0, _serverUnread! - 1);
+    notifyListeners();
+    try {
+      final res = await HttpLogger.delete(Uri.parse('$_base/${notification.notificationMessageId}'),
+          headers: _json, showErrorNotices: false);
+      if (res.statusCode == 200) return true;
+    } catch (_) {}
+    _notifications = before;
+    _serverUnread = null;
+    notifyListeners();
+    return false;
+  }
 
-  /// Acepta una invitación de equipo (tipo 2).
-  ///
-  /// Llama a `PUT /api/Notification/AcceptTeamInvitation/{id}`, marca la
-  /// notificación como leída y recarga los equipos del atleta.
-  /// [teamProvider] y [userId] son necesarios para refrescar los equipos.
-  /// Retorna `true` si tuvo éxito.
+  /// Acepta una invitación de equipo y recarga los equipos del atleta.
   Future<bool> acceptInvitation(
     NotificationMessage notification, {
     required TeamProvider teamProvider,
     required String userId,
   }) async {
+    final ok = await _post('${notification.notificationMessageId}/accept');
+    if (ok) {
+      _update(notification.notificationMessageId, (n) => n.copyWith(isRead: true, canRespond: false));
+      _serverUnread = null;
+      notifyListeners();
+      await teamProvider.fetchTeams(userId);
+      unawaited(refreshSilently());
+    }
+    return ok;
+  }
+
+  /// Rechaza una invitación de equipo (se avisa al entrenador).
+  Future<bool> declineInvitation(NotificationMessage notification) async {
+    final ok = await _post('${notification.notificationMessageId}/decline');
+    if (ok) {
+      _update(notification.notificationMessageId, (n) => n.copyWith(isRead: true, canRespond: false));
+      _serverUnread = null;
+      notifyListeners();
+      unawaited(refreshSilently());
+    }
+    return ok;
+  }
+
+  // ── Utilidades ───────────────────────────────────────────────────
+
+  Future<bool> _post(String path) async {
     try {
-      final result = await _service.acceptTeamInvitation(
-          notification.notificationMessageId);
-      if (result != null) {
-        _updateLocally(notification.notificationMessageId, isRead: true);
-        notifyListeners();
-        // Recargar equipos del atleta para que vea el nuevo equipo
-        await teamProvider.fetchTeams(userId);
+      final res = await HttpLogger.post(Uri.parse('$_base/$path'), headers: _json, showErrorNotices: false);
+      final body = _decode(res);
+      if (res.statusCode == 200 && body?['success'] != false) {
+        final data = body?['data'];
+        if (data is Map && data['unreadCount'] is num) _serverUnread = (data['unreadCount'] as num).toInt();
         return true;
       }
-      return false;
-    } catch (_) {
-      return false;
-    }
+    } catch (_) {}
+    return false;
   }
 
-  /// Rechaza una invitación de equipo marcándola como leída sin aceptar.
-  ///
-  /// Retorna `true` si tuvo éxito.
-  Future<bool> declineInvitation(NotificationMessage notification) async {
+  void _update(String id, NotificationMessage Function(NotificationMessage) f) {
+    _notifications = _notifications.map((n) => n.notificationMessageId == id ? f(n) : n).toList();
+  }
+
+  static Map<String, dynamic>? _decode(http.Response res) {
     try {
-      await _service.updateMessage(
-        notificationMessageId: notification.notificationMessageId,
-        message: notification.message,
-        image: notification.image,
-        senderId: notification.senderId,
-        receiverId: notification.receiverId,
-        notificationTypeId: notification.notificationTypeId,
-        status: true, // marcar como leída / procesada
-        referenceId: notification.referenceId,
-      );
-      _updateLocally(notification.notificationMessageId, isRead: true);
-      notifyListeners();
-      return true;
+      final b = jsonDecode(res.body);
+      return b is Map<String, dynamic> ? b : null;
     } catch (_) {
-      return false;
+      return null;
     }
   }
 
-  // ── Helpers ──────────────────────────────────────────────────────────────
-
-  void _updateLocally(String id, {required bool isRead}) {
-    _notifications = _notifications.map((n) {
-      return n.notificationMessageId == id ? n.copyWith(isRead: isRead) : n;
-    }).toList();
-  }
-
-  /// La API puede devolver la lista directamente o dentro de una clave `data`.
-  List<dynamic> _extractList(Map<String, dynamic> result) {
-    if (result['data'] is List) return result['data'] as List<dynamic>;
-    if (result['items'] is List) return result['items'] as List<dynamic>;
-    if (result['notifications'] is List) {
-      return result['notifications'] as List<dynamic>;
-    }
-    // A veces la respuesta es la lista envuelta en la raíz
-    if (result['value'] is List) return result['value'] as List<dynamic>;
-    return [];
-  }
-
+  /// Al cerrar sesión.
   void clear() {
+    _poll?.cancel();
+    _poll = null;
+    _userId = null;
     _notifications = [];
+    _serverUnread = null;
     _status = NotificationLoadStatus.idle;
     _errorMessage = null;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
   }
 }

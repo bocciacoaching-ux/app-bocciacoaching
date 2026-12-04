@@ -6,6 +6,7 @@ import '../../../../shared/widgets/app_scaffold.dart';
 import 'create_ticket_screen.dart';
 import 'support_ticket_ui.dart';
 
+import '../../../../shared/widgets/app_notice.dart';
 /// Seguimiento de un ticket: descripción, conversación con soporte,
 /// imágenes adjuntas y respuesta con imágenes.
 class TicketDetailScreen extends StatefulWidget {
@@ -148,10 +149,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
 
   void _snack(String text, {bool error = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(text),
-        backgroundColor: error ? AppColors.error : AppColors.success,
-      ),
+      AppNotice.snackBar(text, type: NoticeType.fromColor(error ? AppColors.error : AppColors.success)),
     );
   }
 

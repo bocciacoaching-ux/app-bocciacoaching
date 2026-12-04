@@ -19,6 +19,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/feature_lock.dart';
 import '../../../shared/widgets/info_card.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Tipos de evaluacion disponibles.
 enum _EvalKind { fuerza, direccion, saremas }
 
@@ -510,7 +511,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
   void _snack(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(AppNotice.snackBar(message));
   }
 
   // ─────────────────────────────────────────────────────────────────

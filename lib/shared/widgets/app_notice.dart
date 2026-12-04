@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_colors.dart';
+
+/// Tipo de aviso: define el color, el ícono y el título.
+enum NoticeType {
+  success(AppColors.success, Icons.check_circle_rounded, '¡Listo!'),
+  error(AppColors.error, Icons.error_rounded, 'Algo salió mal'),
+  warning(AppColors.warning, Icons.warning_amber_rounded, 'Atención'),
+  info(AppColors.primary, Icons.info_rounded, 'Aviso');
+
+  final Color color;
+  final IconData icon;
+  final String title;
+  const NoticeType(this.color, this.icon, this.title);
+
+  /// Tipo según el color que usaban los SnackBar antiguos.
+  static NoticeType fromColor(Color? c) {
+    if (c == null) return NoticeType.info;
+    if (c == AppColors.success) return NoticeType.success;
+    if (c == AppColors.error || c == Colors.red) return NoticeType.error;
+    if (c == AppColors.warning || c == Colors.orange) return NoticeType.warning;
+    return NoticeType.info;
+  }
+}
+
+/// Avisos flotantes con la marca de Boccia Coaching: tarjeta blanca, franja
+/// e ícono del color del tipo, título corto y el mensaje.
+///
+/// ```dart
+/// AppNotice.show(context, 'Sesión guardada', type: NoticeType.success);
+/// ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar('Sin conexión', type: NoticeType.error));
+/// ```
+abstract final class AppNotice {
+  static void show(
+    BuildContext context,
+    String message, {
+    NoticeType type = NoticeType.info,
+    String? title,
+    String? actionLabel,
+    VoidCallback? onAction,
+    Duration? duration,
+  }) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(snackBar(
+        message,
+        type: type,
+        title: title,
+        actionLabel: actionLabel,
+        onAction: onAction,
+        duration: duration,
+      ));
+  }
+
+  static void success(BuildContext context, String message, {String? title}) =>
+      show(context, message, type: NoticeType.success, title: title);
+  static void error(BuildContext context, String message, {String? title}) =>
+      show(context, message, type: NoticeType.error, title: title);
+  static void warning(BuildContext context, String message, {String? title}) =>
+      show(context, message, type: NoticeType.warning, title: title);
+  static void info(BuildContext context, String message, {String? title}) =>
+      show(context, message, type: NoticeType.info, title: title);
+
+  /// SnackBar con el diseño de la marca (para `ScaffoldMessenger.showSnackBar`).
+  static SnackBar snackBar(
+    String message, {
+    NoticeType type = NoticeType.info,
+    String? title,
+    String? actionLabel,
+    VoidCallback? onAction,
+    Duration? duration,
+    SnackBarAction? action,
+  }) {
+    final label = actionLabel ?? action?.label;
+    final handler = onAction ?? action?.onPressed;
+    return SnackBar(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      padding: EdgeInsets.zero,
+      behavior: SnackBarBehavior.floating,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      duration: duration ?? Duration(milliseconds: type == NoticeType.error ? 5000 : 3500),
+      dismissDirection: DismissDirection.horizontal,
+      content: _NoticeCard(
+        message: message,
+        type: type,
+        title: title,
+        actionLabel: label,
+        onAction: handler,
+      ),
+    );
+  }
+}
+
+class _NoticeCard extends StatelessWidget {
+  final String message;
+  final NoticeType type;
+  final String? title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  const _NoticeCard({required this.message, required this.type, this.title, this.actionLabel, this.onAction});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = type.color;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.92, end: 1),
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutBack,
+          builder: (_, v, child) => Transform.scale(scale: v, child: child),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: c.withValues(alpha: 0.25)),
+              boxShadow: [
+                BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 8)),
+              ],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Container(width: 5, color: c),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(color: c.withValues(alpha: 0.12), shape: BoxShape.circle),
+                    child: Icon(type.icon, color: c, size: 21),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title ?? type.title,
+                            style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 13.5)),
+                        const SizedBox(height: 2),
+                        Text(message,
+                            style: const TextStyle(color: AppColors.textPrimary, fontSize: 13.5, height: 1.3)),
+                      ],
+                    ),
+                  ),
+                ),
+                if (actionLabel != null && onAction != null)
+                  Center(
+                    child: TextButton(
+                      onPressed: () {
+                        ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+                        onAction!();
+                      },
+                      style: TextButton.styleFrom(foregroundColor: c, textStyle: const TextStyle(fontWeight: FontWeight.w800)),
+                      child: Text(actionLabel!),
+                    ),
+                  ),
+                IconButton(
+                  tooltip: 'Cerrar',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.neutral5),
+                  onPressed: () => ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar(),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

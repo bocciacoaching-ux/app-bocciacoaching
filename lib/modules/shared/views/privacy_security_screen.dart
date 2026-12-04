@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../data/providers/team_provider.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 class PrivacySecurityScreen extends StatefulWidget {
   const PrivacySecurityScreen({super.key});
 
@@ -558,12 +559,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
 
   void _showComingSoon(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Próximamente disponible'),
-        backgroundColor: AppColors.primary,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+      AppNotice.snackBar('Próximamente disponible'),
     );
   }
 
@@ -598,11 +594,8 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
       teamProvider.clear();
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result['message'] as String? ??
+        AppNotice.snackBar(result['message'] as String? ??
               'No se pudieron cerrar las sesiones.'),
-          behavior: SnackBarBehavior.floating,
-        ),
       );
     }
   }

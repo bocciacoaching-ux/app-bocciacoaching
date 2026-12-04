@@ -21,6 +21,7 @@ import '../../../shared/widgets/adaptive_layout.dart';
 import '../../../data/providers/notification_provider.dart';
 import '../widgets/coach_team_home.dart';
 
+import '../../../shared/widgets/notification_ui.dart';
 // Widget para el logo BOCCIA COACHING
 class BocciaLogo extends StatelessWidget {
   final double size;
@@ -262,40 +263,8 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
-  Widget _buildNotificationButton() {
-    // Notificaciones sin leer reales (antes era un número fijo).
-    final notificationCount = context.watch<NotificationProvider>().unreadCount;
-    return Stack(
-      children: [
-        IconButton(
-          onPressed: () {
-            showNotificationsBottomSheet(context);
-          },
-          icon: const Icon(Icons.notifications_none,
-              color: AppColors.textSecondary),
-        ),
-        if (notificationCount > 0)
-          Positioned(
-            right: 8,
-            top: 8,
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: const BoxDecoration(
-                color: AppColors.error,
-                shape: BoxShape.circle,
-              ),
-              child: Text(
-                notificationCount > 9 ? '9+' : '$notificationCount',
-                style: const TextStyle(
-                    color: AppColors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget _buildNotificationButton() =>
+      NotificationBell(onPressed: () => showNotificationsBottomSheet(context));
 
   Widget _buildMobileLayout() {
     // Inicio con datos reales del equipo (GET /v1/teams/{id}/home). Si la

@@ -9,6 +9,7 @@ import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Pantalla de formulario para crear o editar un equipo.
 ///
 /// Si recibe un [Team] existente se usa en modo edición, en caso contrario
@@ -587,16 +588,9 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_isEditing
+        AppNotice.snackBar(_isEditing
               ? 'Equipo actualizado correctamente'
-              : 'Equipo creado correctamente'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
+              : 'Equipo creado correctamente', type: NoticeType.success),
       );
       Navigator.of(context).pop(true);
     } else {

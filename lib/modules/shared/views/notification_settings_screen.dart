@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -51,6 +53,62 @@ class _NotificationSettingsScreenState
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
     _animController.forward();
+    _loadSettings();
+  }
+
+  static const _prefix = 'notif_pref_';
+
+  /// Preferencias guardadas en el dispositivo.
+  Future<void> _loadSettings() async {
+    final p = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    bool b(String k, bool def) => p.getBool('$_prefix$k') ?? def;
+    TimeOfDay time(String k, TimeOfDay def) {
+      final v = p.getInt('$_prefix$k');
+      return v == null ? def : TimeOfDay(hour: v ~/ 60, minute: v % 60);
+    }
+
+    setState(() {
+      _pushEnabled = b('push', _pushEnabled);
+      _emailEnabled = b('email', _emailEnabled);
+      _soundEnabled = b('sound', _soundEnabled);
+      _vibrationEnabled = b('vibration', _vibrationEnabled);
+      _trainingAlerts = b('training', _trainingAlerts);
+      _evaluationReminders = b('evaluations', _evaluationReminders);
+      _athleteUpdates = b('athletes', _athleteUpdates);
+      _teamNews = b('team', _teamNews);
+      _appUpdates = b('app', _appUpdates);
+      _weeklyReport = b('weekly', _weeklyReport);
+      _systemAlerts = b('system', _systemAlerts);
+      _promotions = b('promotions', _promotions);
+      _quietHoursEnabled = b('quiet', _quietHoursEnabled);
+      _quietStart = time('quietStart', _quietStart);
+      _quietEnd = time('quietEnd', _quietEnd);
+    });
+  }
+
+  Future<void> _persist() async {
+    final p = await SharedPreferences.getInstance();
+    final values = {
+      'push': _pushEnabled,
+      'email': _emailEnabled,
+      'sound': _soundEnabled,
+      'vibration': _vibrationEnabled,
+      'training': _trainingAlerts,
+      'evaluations': _evaluationReminders,
+      'athletes': _athleteUpdates,
+      'team': _teamNews,
+      'app': _appUpdates,
+      'weekly': _weeklyReport,
+      'system': _systemAlerts,
+      'promotions': _promotions,
+      'quiet': _quietHoursEnabled,
+    };
+    for (final e in values.entries) {
+      await p.setBool('$_prefix${e.key}', e.value);
+    }
+    await p.setInt('${_prefix}quietStart', _quietStart.hour * 60 + _quietStart.minute);
+    await p.setInt('${_prefix}quietEnd', _quietEnd.hour * 60 + _quietEnd.minute);
   }
 
   @override
@@ -585,15 +643,10 @@ class _NotificationSettingsScreenState
 
   // ── Acciones ──────────────────────────────────────────────────────
 
-  void _saveSettings() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Configuración de notificaciones guardada'),
-        backgroundColor: AppColors.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+  Future<void> _saveSettings() async {
+    await _persist();
+    if (!mounted) return;
+    AppNotice.success(context, 'Tus preferencias de notificaciones quedaron guardadas.');
   }
 
   void _resetToDefaults() {
@@ -614,13 +667,7 @@ class _NotificationSettingsScreenState
       _quietStart = const TimeOfDay(hour: 22, minute: 0);
       _quietEnd = const TimeOfDay(hour: 7, minute: 0);
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Ajustes restablecidos'),
-        backgroundColor: AppColors.primary,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
+    _persist();
+    AppNotice.info(context, 'Se restablecieron las preferencias por defecto.');
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 class StrengthTestScreen extends StatefulWidget {
   final String evaluationType;
   final List<String> athletes;
@@ -55,10 +56,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
 
     if (corta?.isEmpty ?? true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Por favor completa la distancia corta'),
-          backgroundColor: AppColors.warning,
-        ),
+        AppNotice.snackBar('Por favor completa la distancia corta', type: NoticeType.warning),
       );
       return;
     }
@@ -77,10 +75,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
         currentAthleteIndex++;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Resultado guardado. Siguiente atleta: $currentAthlete'),
-          backgroundColor: AppColors.success,
-        ),
+        AppNotice.snackBar('Resultado guardado. Siguiente atleta: $currentAthlete', type: NoticeType.success),
       );
     } else {
       _showCompletionDialog();

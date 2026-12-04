@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
 import 'support_ticket_ui.dart';
 
+import '../../../../shared/widgets/app_notice.dart';
 /// Formulario para reportar una falla o pedir ayuda, con imágenes adjuntas.
 /// Devuelve el [SupportTicketDetail] creado al cerrar la pantalla.
 class CreateTicketScreen extends StatefulWidget {
@@ -64,10 +65,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(result.message ?? 'Ticket ${result.data!.ticketNumber} creado'),
-        backgroundColor: AppColors.success,
-      ),
+      AppNotice.snackBar(result.message ?? 'Ticket ${result.data!.ticketNumber} creado', type: NoticeType.success),
     );
     Navigator.of(context).pop(result.data);
   }

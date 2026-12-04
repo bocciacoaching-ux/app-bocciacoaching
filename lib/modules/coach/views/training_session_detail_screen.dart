@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/section_setup_widgets.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Pantalla de detalle de una sesión de entrenamiento.
 ///
 /// Muestra la información completa de la sesión, sus 4 partes
@@ -791,11 +792,7 @@ class _TrainingSessionDetailScreenState
           if (!ctx.mounted) return;
           setSheet(() => saving = false);
           if (updated == null) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('No se pudo guardar la tanda.'),
-              backgroundColor: AppColors.error,
-              behavior: SnackBarBehavior.floating,
-            ));
+            ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar('No se pudo guardar la tanda.', type: NoticeType.error));
             return;
           }
           Navigator.pop(ctx);
@@ -963,11 +960,7 @@ class _TrainingSessionDetailScreenState
   }
 
   void _showResult(RulesResult<bool> r, String ok) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(r.ok ? ok : r.error!),
-      backgroundColor: r.ok ? AppColors.success : AppColors.error,
-      behavior: SnackBarBehavior.floating,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar(r.ok ? ok : r.error!, type: NoticeType.fromColor(r.ok ? AppColors.success : AppColors.error)));
     if (r.ok) context.read<TrainingSessionProvider>().loadFullSession(widget.sessionId);
   }
 
@@ -1080,13 +1073,7 @@ class _TrainingSessionDetailScreenState
     if (!mounted) return;
     if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
+        AppNotice.snackBar(error, type: NoticeType.error),
       );
     }
   }
@@ -1115,13 +1102,7 @@ class _TrainingSessionDetailScreenState
                 Navigator.of(context).pop(); // Volver a la lista
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('Error al eliminar la sesión'),
-                    backgroundColor: AppColors.error,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                  ),
+                  AppNotice.snackBar('Error al eliminar la sesión', type: NoticeType.error),
                 );
               }
             },

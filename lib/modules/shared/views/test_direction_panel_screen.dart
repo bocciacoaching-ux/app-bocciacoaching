@@ -14,6 +14,7 @@ import '../../../data/models/team_member.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 class TestDirectionPanelScreen extends StatefulWidget {
   const TestDirectionPanelScreen({super.key});
 
@@ -236,9 +237,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
     } catch (_) {
       if (mounted && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Iniciando en modo local (API no disponible)'),
-          ),
+          AppNotice.snackBar('Iniciando en modo local (API no disponible)'),
         );
       }
     }

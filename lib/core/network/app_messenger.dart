@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../../shared/widgets/app_notice.dart';
 
 /// Avisos globales (snackbars) que se pueden mostrar sin `BuildContext`,
 /// por ejemplo desde la capa HTTP. Su [key] se asigna a
@@ -65,14 +65,7 @@ abstract final class AppMessenger {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: isError ? AppColors.error : AppColors.warning,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
+        AppNotice.snackBar(message, type: isError ? NoticeType.error : NoticeType.warning),
       );
   }
 }

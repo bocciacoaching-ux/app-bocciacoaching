@@ -1,0 +1,547 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/routes/app_routes.dart';
+import '../../core/theme/app_colors.dart';
+import '../../data/models/notification_message.dart';
+import '../../data/providers/notification_provider.dart';
+import '../../data/providers/session_provider.dart';
+import '../../data/providers/team_provider.dart';
+import 'app_notice.dart';
+
+// ════════════════════════════════════════════════════════════════════
+// ESTILO POR TIPO
+// ════════════════════════════════════════════════════════════════════
+
+/// Ícono y color de marca para cada tipo de notificación.
+abstract final class NotificationStyle {
+  static IconData icon(NotificationKind k) => switch (k) {
+        NotificationKind.invitation => Icons.group_add_rounded,
+        NotificationKind.training => Icons.sports_handball_rounded,
+        NotificationKind.feedback => Icons.rate_review_rounded,
+        NotificationKind.planning => Icons.calendar_month_rounded,
+        NotificationKind.team => Icons.groups_rounded,
+        NotificationKind.evaluation => Icons.assignment_turned_in_outlined,
+        NotificationKind.performance => Icons.insights_rounded,
+        NotificationKind.alert => Icons.warning_amber_rounded,
+        NotificationKind.support => Icons.support_agent_rounded,
+        NotificationKind.general => Icons.notifications_rounded,
+      };
+
+  static Color color(NotificationKind k) => switch (k) {
+        NotificationKind.invitation => AppColors.accent6,
+        NotificationKind.training => AppColors.primary,
+        NotificationKind.feedback => AppColors.accent5,
+        NotificationKind.planning => AppColors.accent3,
+        NotificationKind.team => AppColors.accent6,
+        NotificationKind.evaluation => AppColors.accent4,
+        NotificationKind.performance => AppColors.success,
+        NotificationKind.alert => AppColors.warning,
+        NotificationKind.support => AppColors.accent5,
+        NotificationKind.general => AppColors.headerGradientTop,
+      };
+}
+
+// ════════════════════════════════════════════════════════════════════
+// CAMPANA CON CONTADOR
+// ════════════════════════════════════════════════════════════════════
+
+/// Campana de los tableros: carga las notificaciones al aparecer, las refresca
+/// cada minuto y muestra el número real de no leídas.
+class NotificationBell extends StatefulWidget {
+  final VoidCallback onPressed;
+  final Color color;
+  const NotificationBell({super.key, required this.onPressed, this.color = AppColors.textSecondary});
+
+  @override
+  State<NotificationBell> createState() => _NotificationBellState();
+}
+
+class _NotificationBellState extends State<NotificationBell> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final session = context.read<SessionProvider>().session;
+      if (session != null) {
+        context.read<NotificationProvider>().ensureLoaded(userId: session.userId, isCoach: session.isCoach);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final count = context.watch<NotificationProvider>().unreadCount;
+    return Tooltip(
+      message: count > 0 ? '$count notificaciones sin leer' : 'Notificaciones',
+      child: Stack(clipBehavior: Clip.none, children: [
+        IconButton(
+          onPressed: widget.onPressed,
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            transitionBuilder: (child, a) => RotationTransition(
+              turns: Tween(begin: -0.06, end: 0.0).animate(a),
+              child: child,
+            ),
+            child: Icon(
+              count > 0 ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
+              key: ValueKey(count > 0),
+              color: count > 0 ? AppColors.primary : widget.color,
+            ),
+          ),
+        ),
+        if (count > 0)
+          Positioned(
+            right: 6,
+            top: 6,
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey(count),
+              tween: Tween(begin: 0.4, end: 1),
+              duration: const Duration(milliseconds: 380),
+              curve: Curves.elasticOut,
+              builder: (_, v, child) => Transform.scale(scale: v, child: child),
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.error,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: AppColors.surface, width: 2),
+                ),
+                child: Text(
+                  count > 9 ? '9+' : '$count',
+                  style: const TextStyle(color: AppColors.white, fontSize: 10, fontWeight: FontWeight.w800, height: 1.1),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// TARJETA
+// ════════════════════════════════════════════════════════════════════
+
+/// Notificación con la marca: ícono del tipo, mensaje, hora y, si es una
+/// invitación a un equipo, los botones Aceptar / Rechazar. Se desliza para
+/// marcarla como leída.
+class NotificationCard extends StatefulWidget {
+  final NotificationMessage notification;
+  final bool compact;
+
+  /// Al tocarla (además de marcarla como leída).
+  final VoidCallback? onOpen;
+  const NotificationCard({super.key, required this.notification, this.compact = false, this.onOpen});
+
+  @override
+  State<NotificationCard> createState() => _NotificationCardState();
+}
+
+class _NotificationCardState extends State<NotificationCard> {
+  /// null = pendiente, true = aceptada, false = rechazada.
+  bool? _invitation;
+  bool _busy = false;
+
+  NotificationMessage get n => widget.notification;
+  bool get _isInvitation => n.kind == NotificationKind.invitation;
+
+  Future<void> _accept() async {
+    setState(() => _busy = true);
+    final session = context.read<SessionProvider>().session;
+    final ok = await context.read<NotificationProvider>().acceptInvitation(
+          n,
+          teamProvider: context.read<TeamProvider>(),
+          userId: session?.userId ?? '',
+        );
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _invitation = ok ? true : null;
+    });
+    ok
+        ? AppNotice.success(context, 'Ya eres parte del equipo.', title: '¡Invitación aceptada!')
+        : AppNotice.error(context, 'No se pudo aceptar la invitación. Intenta de nuevo.');
+  }
+
+  Future<void> _decline() async {
+    setState(() => _busy = true);
+    final ok = await context.read<NotificationProvider>().declineInvitation(n);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _invitation = ok ? false : null;
+    });
+    if (!ok) AppNotice.error(context, 'No se pudo rechazar la invitación.');
+  }
+
+  void _open() {
+    context.read<NotificationProvider>().markAsRead(n);
+    widget.onOpen?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kind = n.kind;
+    final color = NotificationStyle.color(kind);
+    final unread = !n.isRead;
+
+    final card = AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      decoration: BoxDecoration(
+        color: unread ? Color.alphaBlend(color.withValues(alpha: 0.06), AppColors.surface) : AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: unread ? color.withValues(alpha: 0.35) : AppColors.neutral8),
+        boxShadow: [
+          BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: unread ? 0.08 : 0.04), blurRadius: 12, offset: const Offset(0, 4)),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: _isInvitation ? null : _open,
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              // Franja del color del tipo (solo si no está leída).
+              AnimatedContainer(duration: const Duration(milliseconds: 250), width: unread ? 4 : 0, color: color),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.all(widget.compact ? 12 : 14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Container(
+                        width: widget.compact ? 38 : 44,
+                        height: widget.compact ? 38 : 44,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [color.withValues(alpha: 0.18), color.withValues(alpha: 0.08)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(NotificationStyle.icon(kind), color: color, size: widget.compact ? 19 : 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Row(children: [
+                            Text(kind.label.toUpperCase(),
+                                style: TextStyle(
+                                    fontSize: 10, fontWeight: FontWeight.w800, color: color, letterSpacing: 0.6)),
+                            const Spacer(),
+                            Text(n.timeAgo, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                            if (unread) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                              ),
+                            ],
+                          ]),
+                          const SizedBox(height: 4),
+                          if ((n.title ?? '').isNotEmpty) ...[
+                            Text(
+                              n.title!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: unread ? FontWeight.w800 : FontWeight.w700,
+                                fontSize: 14,
+                                color: AppColors.textPrimary,
+                                height: 1.25,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                          ],
+                          Text(
+                            n.message ?? '(Sin contenido)',
+                            maxLines: widget.compact ? 3 : 6,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: (n.title ?? '').isNotEmpty
+                                  ? FontWeight.w400
+                                  : (unread ? FontWeight.w700 : FontWeight.w500),
+                              fontSize: 13.5,
+                              color: (n.title ?? '').isNotEmpty ? AppColors.neutral3 : AppColors.textPrimary,
+                              height: 1.35,
+                            ),
+                          ),
+                          if ((n.senderName ?? '').isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Row(children: [
+                              const Icon(Icons.person_outline_rounded, size: 13, color: AppColors.textSecondary),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(n.senderName!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                              ),
+                            ]),
+                          ],
+                        ]),
+                      ),
+                    ]),
+                    if (_isInvitation) ...[
+                      const SizedBox(height: 12),
+                      _invitationActions(color),
+                    ],
+                  ]),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+
+    // Una invitación pendiente se responde con sus botones, no se desliza.
+    if (_isInvitation && _pending) return card;
+    // Izquierda = marcar como leída · derecha = borrar.
+    return Dismissible(
+      key: ValueKey('notif-${n.notificationMessageId}'),
+      direction: unread ? DismissDirection.horizontal : DismissDirection.startToEnd,
+      confirmDismiss: (dir) async {
+        final provider = context.read<NotificationProvider>();
+        if (dir == DismissDirection.endToStart) {
+          provider.markAsRead(n);
+          return false;
+        }
+        final ok = await provider.delete(n);
+        if (!ok && context.mounted) AppNotice.error(context, 'No se pudo borrar la notificación.');
+        return false; // el provider ya la quitó de la lista
+      },
+      background: _swipeBg(
+        Alignment.centerLeft,
+        AppColors.errorBg,
+        AppColors.error,
+        Icons.delete_outline_rounded,
+        'Borrar',
+      ),
+      secondaryBackground: _swipeBg(
+        Alignment.centerRight,
+        AppColors.successBg,
+        AppColors.success,
+        Icons.done_all_rounded,
+        'Marcar leída',
+      ),
+      child: card,
+    );
+  }
+
+  /// Invitación sin responder (la API lo indica con canRespond).
+  bool get _pending => _invitation == null && (n.canRespond || (!n.isRead && n.apiKind == null));
+
+  Widget _swipeBg(Alignment align, Color bg, Color fg, IconData icon, String text) => Container(
+        alignment: align,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, color: fg),
+          const SizedBox(width: 6),
+          Text(text, style: TextStyle(color: fg, fontWeight: FontWeight.w700)),
+        ]),
+      );
+
+  Widget _invitationActions(Color color) {
+    if (_invitation != null) {
+      final ok = _invitation!;
+      final c = ok ? AppColors.success : AppColors.neutral4;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(ok ? Icons.check_circle_rounded : Icons.cancel_outlined, size: 16, color: c),
+          const SizedBox(width: 6),
+          Text(ok ? 'Invitación aceptada' : 'Invitación rechazada',
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c)),
+        ]),
+      );
+    }
+    if (!_pending) {
+      return const Text('Invitación respondida',
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontStyle: FontStyle.italic));
+    }
+    if (_busy) {
+      return const Center(
+        child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary)),
+      );
+    }
+    return Row(children: [
+      Expanded(
+        child: OutlinedButton.icon(
+          onPressed: _decline,
+          icon: const Icon(Icons.close_rounded, size: 16),
+          label: const Text('Rechazar'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.neutral3,
+            side: const BorderSide(color: AppColors.neutral7),
+            minimumSize: const Size(0, 40),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+        ),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: FilledButton.icon(
+          onPressed: _accept,
+          icon: const Icon(Icons.check_rounded, size: 16),
+          label: const Text('Aceptar'),
+          style: FilledButton.styleFrom(
+            backgroundColor: color,
+            minimumSize: const Size(0, 40),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// PIEZAS COMUNES
+// ════════════════════════════════════════════════════════════════════
+
+/// Abre la pantalla que corresponde a la notificación (si tiene una).
+void openNotificationTarget(BuildContext context, NotificationMessage n) {
+  final session = context.read<SessionProvider>().session;
+  if (n.kind == NotificationKind.training && session != null && session.isAthlete) {
+    Navigator.of(context).pushNamed(AppRoutes.athleteTraining);
+  } else if (n.kind == NotificationKind.evaluation) {
+    Navigator.of(context).pushNamed(session?.isAthlete == true ? AppRoutes.myEvaluations : AppRoutes.evaluations);
+  }
+}
+
+/// Encabezado de grupo ("Hoy", "Ayer"…).
+class NotificationGroupHeader extends StatelessWidget {
+  final String label;
+  final int count;
+  const NotificationGroupHeader({super.key, required this.label, required this.count});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+        child: Row(children: [
+          Text(label.toUpperCase(),
+              style: const TextStyle(
+                  fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.headerGradientTop, letterSpacing: 0.8)),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(8)),
+            child: Text('$count',
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary)),
+          ),
+          const SizedBox(width: 8),
+          const Expanded(child: Divider(color: AppColors.neutral8, height: 1)),
+        ]),
+      );
+}
+
+/// Estado vacío con la marca.
+class NotificationEmpty extends StatelessWidget {
+  final bool filtered;
+  const NotificationEmpty({super.key, this.filtered = false});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 36),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 96,
+            height: 96,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [AppColors.secondary30, AppColors.primary10],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: const Icon(Icons.notifications_paused_rounded, size: 44, color: AppColors.primary),
+          ),
+          const SizedBox(height: 16),
+          Text(filtered ? 'Nada por aquí' : '¡Estás al día!',
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          const SizedBox(height: 6),
+          Text(
+            filtered
+                ? 'No hay notificaciones con este filtro.'
+                : 'Aquí verás invitaciones, sesiones de entrenamiento, evaluaciones y avisos de tu equipo.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+          ),
+        ]),
+      );
+}
+
+/// Filtros: Todas · No leídas · por tipo.
+class NotificationFilters extends StatelessWidget {
+  final NotificationKind? kind;
+  final bool unreadOnly;
+  final List<NotificationKind> kinds;
+  final int unread;
+  final void Function(NotificationKind? kind, bool unreadOnly) onChanged;
+  const NotificationFilters({
+    super.key,
+    required this.kind,
+    required this.unreadOnly,
+    required this.kinds,
+    required this.unread,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget chip(String label, bool selected, VoidCallback onTap, {IconData? icon, Color? color}) {
+      final c = color ?? AppColors.primary;
+      return Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              color: selected ? c : AppColors.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: selected ? c : AppColors.neutral7),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (icon != null) ...[
+                Icon(icon, size: 15, color: selected ? AppColors.white : c),
+                const SizedBox(width: 5),
+              ],
+              Text(label,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? AppColors.white : AppColors.textPrimary,
+                  )),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(children: [
+        chip('Todas', kind == null && !unreadOnly, () => onChanged(null, false)),
+        chip(unread > 0 ? 'No leídas ($unread)' : 'No leídas', unreadOnly, () => onChanged(kind, !unreadOnly),
+            icon: Icons.mark_email_unread_outlined),
+        for (final k in kinds)
+          chip(k.label, kind == k, () => onChanged(kind == k ? null : k, unreadOnly),
+              icon: NotificationStyle.icon(k), color: NotificationStyle.color(k)),
+      ]),
+    );
+  }
+}

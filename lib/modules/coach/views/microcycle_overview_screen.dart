@@ -14,6 +14,7 @@ import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import 'micro_planner_screen.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Pantalla de acceso directo que muestra el microciclo actual y el
 /// próximo por cada atleta del equipo, con acceso rápido a sesiones
 /// y creación de secciones.
@@ -617,14 +618,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> {
 
     if (sessions.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-              'No hay sesiones en este microciclo. Crea una primero.'),
-          backgroundColor: AppColors.warning,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          action: SnackBarAction(
+        AppNotice.snackBar('No hay sesiones en este microciclo. Crea una primero.', type: NoticeType.warning, action: SnackBarAction(
             label: 'Crear',
             textColor: AppColors.white,
             onPressed: () {
@@ -636,8 +630,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> {
                 },
               );
             },
-          ),
-        ),
+          )),
       );
       return;
     }
@@ -667,13 +660,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> {
   void _showPartPickerForSection(TrainingSession session) {
     if (session.parts.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Esta sesión no tiene partes configuradas.'),
-          backgroundColor: AppColors.warning,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
+        AppNotice.snackBar('Esta sesión no tiene partes configuradas.', type: NoticeType.warning),
       );
       return;
     }

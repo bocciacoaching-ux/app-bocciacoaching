@@ -15,6 +15,7 @@ import '../../../shared/widgets/profile_image_picker.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Pantalla para editar la información personal del usuario
 /// (incluida la foto de perfil).
 ///
@@ -91,10 +92,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (size > 5 * 1024 * 1024) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('La imagen es demasiado grande (máx. 5 MB).'),
-          backgroundColor: AppColors.error,
-        ),
+        AppNotice.snackBar('La imagen es demasiado grande (máx. 5 MB).', type: NoticeType.error),
       );
       return;
     }
@@ -105,10 +103,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No se pudo leer la imagen seleccionada.'),
-          backgroundColor: AppColors.error,
-        ),
+        AppNotice.snackBar('No se pudo leer la imagen seleccionada.', type: NoticeType.error),
       );
       return;
     }
@@ -201,10 +196,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Perfil actualizado correctamente'),
-          backgroundColor: AppColors.success,
-        ),
+        AppNotice.snackBar('Perfil actualizado correctamente', type: NoticeType.success),
       );
       Navigator.of(context).pop(true);
     } else {

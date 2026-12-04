@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/theme/app_colors.dart';
 
+import 'app_notice.dart';
 /// Helper centralizado para que el usuario seleccione una imagen de perfil
 /// desde la **cámara** o la **galería**, con un bottom sheet consistente
 /// con el sistema de diseño de la app.
@@ -59,10 +60,7 @@ abstract final class ProfileImagePicker {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('No se pudo acceder a la imagen: $e'),
-            backgroundColor: AppColors.error,
-          ),
+          AppNotice.snackBar('No se pudo acceder a la imagen: $e', type: NoticeType.error),
         );
       }
       return null;

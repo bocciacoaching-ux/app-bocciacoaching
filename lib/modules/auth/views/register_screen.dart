@@ -7,6 +7,7 @@ import '../../../core/services/email_service.dart';
 import '../../../core/services/google_auth_service.dart';
 import 'widgets/responsive_auth_layout.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -182,13 +183,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     if (ok) {
       _goToStep(1);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Código enviado a ${_emailCtrl.text.trim()}'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
+        AppNotice.snackBar('Código enviado a ${_emailCtrl.text.trim()}', type: NoticeType.success),
       );
     } else {
       setState(() => _errorMessage =
@@ -270,13 +265,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
       if (result != null && result['success'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('¡Cuenta creada exitosamente!'),
-            backgroundColor: AppColors.success,
-            behavior: SnackBarBehavior.floating,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
+          AppNotice.snackBar('¡Cuenta creada exitosamente!', type: NoticeType.success),
         );
         Navigator.of(context).pushReplacementNamed('/');
       } else {
@@ -368,13 +357,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
     if (result['success'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('¡Cuenta creada exitosamente!'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
+        AppNotice.snackBar('¡Cuenta creada exitosamente!', type: NoticeType.success),
       );
       Navigator.of(context).pushReplacementNamed('/');
     } else {

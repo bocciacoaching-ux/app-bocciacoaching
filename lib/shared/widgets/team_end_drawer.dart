@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/routes/app_routes.dart';
 import 'user_avatar.dart';
 
+import 'app_notice.dart';
 /// Modelo de datos para un equipo en el selector (legacy / datos estáticos).
 class TeamOption {
   final String name;
@@ -267,10 +268,7 @@ class TeamEndDrawer extends StatelessWidget {
               Navigator.of(ctx).pop();
               // TODO: Llamar al endpoint de la API para abandonar el equipo.
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                      'Has abandonado el equipo "${team.nameTeam}"'),
-                ),
+                AppNotice.snackBar('Has abandonado el equipo "${team.nameTeam}"'),
               );
             },
             child: const Text('Abandonar'),

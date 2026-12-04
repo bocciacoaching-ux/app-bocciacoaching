@@ -12,6 +12,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../wellness_navigation.dart';
 import '../widgets/readiness_style.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Resultado de un cuestionario: semaforo, diagnostico, alertas y
 /// recomendaciones (todo el texto viene del backend).
 class WellnessResultScreen extends StatefulWidget {
@@ -34,10 +35,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
     if (notice != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(notice),
-          behavior: SnackBarBehavior.floating,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar(notice));
       });
     }
   }
@@ -67,10 +65,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
     );
     if (updated is WellnessAssessment && mounted) {
       setState(() => _assessment = updated);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Respuestas actualizadas.'),
-        behavior: SnackBarBehavior.floating,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar('Respuestas actualizadas.'));
     }
   }
 

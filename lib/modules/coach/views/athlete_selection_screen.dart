@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 class AthleteSelectionScreen extends StatefulWidget {
   final String evaluationType;
 
@@ -62,10 +63,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
   void _startTest() {
     if (selectedAthletes.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Por favor selecciona al menos un atleta'),
-          backgroundColor: AppColors.error,
-        ),
+        AppNotice.snackBar('Por favor selecciona al menos un atleta', type: NoticeType.error),
       );
       return;
     }

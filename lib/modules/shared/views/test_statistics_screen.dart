@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 class TestStatisticsScreen extends StatefulWidget {
   final String evaluationType;
   final List<String> athletes;
@@ -94,10 +95,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
                     onPressed: () {
                       // Exportar o guardar resultados
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Resultados guardados correctamente'),
-                        backgroundColor: AppColors.success,
-                        ),
+                        AppNotice.snackBar('Resultados guardados correctamente', type: NoticeType.success),
                       );
                     },
                     style: ElevatedButton.styleFrom(

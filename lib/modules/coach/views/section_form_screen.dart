@@ -10,6 +10,7 @@ import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/section_setup_widgets.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Pantalla completa para agregar o editar una sección de sesión.
 ///
 /// Incluye todos los campos: nombre, lanzamientos, diagonal propia/rival,
@@ -650,26 +651,14 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
 
     if (result != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_isEditing
+        AppNotice.snackBar(_isEditing
               ? 'Sección actualizada exitosamente'
-              : 'Sección agregada exitosamente'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
+              : 'Sección agregada exitosamente', type: NoticeType.success),
       );
       Navigator.of(context).pop(true); // true = hubo cambios
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(provider.errorMessage ?? 'Error al guardar la sección'),
-          backgroundColor: AppColors.error,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
+        AppNotice.snackBar(provider.errorMessage ?? 'Error al guardar la sección', type: NoticeType.error),
       );
     }
   }

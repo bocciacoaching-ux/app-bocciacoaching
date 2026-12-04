@@ -15,6 +15,8 @@ import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
+import '../../../shared/widgets/app_notice.dart';
+import '../../../shared/widgets/notification_ui.dart';
 // ---------------------------------------------------------------------------
 // Modelo UI de atleta (construido a partir de TeamMember de la API)
 // ---------------------------------------------------------------------------
@@ -97,7 +99,6 @@ class _AthletesScreenState extends State<AthletesScreen> {
   _ViewMode _viewMode = _ViewMode.table;
   String _search = '';
   String? _filterStatus; // null = todos
-  final int _notificationCount = 3;
 
   // Equipo activo (puede cambiar desde el endDrawer)
   late String _selectedTeam;
@@ -357,29 +358,8 @@ class _AthletesScreenState extends State<AthletesScreen> {
     );
   }
 
-  Widget _buildNotificationButton() {
-    return Stack(
-      children: [
-        IconButton(
-          onPressed: () => showNotificationsBottomSheet(context),
-          icon: const Icon(Icons.notifications_none, color: AppColors.textSecondary),
-        ),
-        if (_notificationCount > 0)
-          Positioned(
-            right: 8,
-            top: 8,
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
-              child: Text(
-                '$_notificationCount',
-                style: const TextStyle(color: AppColors.white, fontSize: 10, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget _buildNotificationButton() =>
+      NotificationBell(onPressed: () => showNotificationsBottomSheet(context));
 
   // ── Barra de búsqueda + filtros + toggle de vista ────────────────────────
   Widget _buildToolbar() {
@@ -1056,17 +1036,11 @@ class _AddAthleteSheetState extends State<_AddAthleteSheet> {
         Navigator.of(context).pop();
         widget.onAthleteAdded();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Atleta agregado correctamente'),
-            backgroundColor: AppColors.success,
-          ),
+          AppNotice.snackBar('Atleta agregado correctamente', type: NoticeType.success),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Error al agregar el atleta. Intenta de nuevo.'),
-            backgroundColor: AppColors.error,
-          ),
+          AppNotice.snackBar('Error al agregar el atleta. Intenta de nuevo.', type: NoticeType.error),
         );
       }
     } finally {
@@ -1371,10 +1345,7 @@ class _InviteAthleteSheetState extends State<_InviteAthleteSheet> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (widget.coachId == null || widget.teamId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No hay equipo seleccionado. Selecciona un equipo primero.'),
-          backgroundColor: AppColors.error,
-        ),
+        AppNotice.snackBar('No hay equipo seleccionado. Selecciona un equipo primero.', type: NoticeType.error),
       );
       return;
     }
@@ -1390,28 +1361,19 @@ class _InviteAthleteSheetState extends State<_InviteAthleteSheet> {
       if (result != null) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Invitación enviada correctamente.'),
-            backgroundColor: AppColors.success,
-          ),
+          AppNotice.snackBar('Invitación enviada correctamente.', type: NoticeType.success),
         );
       } else {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se pudo enviar la invitación. Verifica el correo.'),
-            backgroundColor: AppColors.error,
-          ),
+          AppNotice.snackBar('No se pudo enviar la invitación. Verifica el correo.', type: NoticeType.error),
         );
       }
     } catch (_) {
       if (!mounted) return;
       setState(() => _loading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Error al enviar la invitación.'),
-          backgroundColor: AppColors.error,
-        ),
+        AppNotice.snackBar('Error al enviar la invitación.', type: NoticeType.error),
       );
     }
   }

@@ -1,3 +1,49 @@
+/// Categoría visual de una notificación (los tipos de la API son UUID; se
+/// reconocen por su nombre).
+enum NotificationKind {
+  invitation('Invitaciones'),
+  training('Entrenamiento'),
+  feedback('Retroalimentación'),
+  planning('Planificación'),
+  evaluation('Evaluaciones'),
+  team('Equipo'),
+  performance('Rendimiento'),
+  alert('Alertas'),
+  support('Soporte'),
+  general('General');
+
+  final String label;
+  const NotificationKind(this.label);
+
+  /// Categoría que envía la API (`kind`).
+  static NotificationKind? fromApi(String? kind) => switch ((kind ?? '').trim().toLowerCase()) {
+        'invitation' => NotificationKind.invitation,
+        'training' => NotificationKind.training,
+        'feedback' => NotificationKind.feedback,
+        'planning' => NotificationKind.planning,
+        'evaluation' => NotificationKind.evaluation,
+        'team' => NotificationKind.team,
+        'general' => NotificationKind.general,
+        _ => null,
+      };
+
+  static NotificationKind of(String? typeName, String? message, String? referenceId) {
+    final n = (typeName ?? '').toLowerCase();
+    final m = (message ?? '').toLowerCase();
+    if (n.contains('invit') || (referenceId != null && m.contains('invit'))) return NotificationKind.invitation;
+    if (n.contains('entrena') || n.contains('sesi') || n.contains('micro') || n.contains('macro')) {
+      return NotificationKind.training;
+    }
+    if (n.contains('evalua') || n.contains('prueba') || n.contains('test')) return NotificationKind.evaluation;
+    if (n.contains('estad') || n.contains('rendim') || n.contains('logro')) return NotificationKind.performance;
+    if (n.contains('alert') || n.contains('warning') || n.contains('aviso')) return NotificationKind.alert;
+    if (n.contains('soporte') || n.contains('ticket')) return NotificationKind.support;
+    if (m.contains('sesión') || m.contains('entrenamiento')) return NotificationKind.training;
+    if (m.contains('evaluaci')) return NotificationKind.evaluation;
+    return NotificationKind.general;
+  }
+}
+
 /// Modelo que representa un mensaje/notificación devuelto por la API.
 class NotificationMessage {
   final String notificationMessageId;
@@ -11,6 +57,15 @@ class NotificationMessage {
   final String? referenceId;
   final DateTime? createdAt;
 
+  /// Campos de la bandeja v1 (`/api/v1/me/notifications`).
+  final String? title;
+  final String? apiKind;
+  final String? senderName;
+  final String? senderImage;
+
+  /// Invitación pendiente: se puede aceptar o rechazar.
+  final bool canRespond;
+
   const NotificationMessage({
     required this.notificationMessageId,
     this.message,
@@ -22,9 +77,34 @@ class NotificationMessage {
     required this.isRead,
     this.referenceId,
     this.createdAt,
+    this.title,
+    this.apiKind,
+    this.senderName,
+    this.senderImage,
+    this.canRespond = false,
   });
 
   factory NotificationMessage.fromJson(Map<String, dynamic> json) {
+    // Bandeja v1: trae `notificationId`, `kind`, `isRead` y la fecha en UTC.
+    if (json.containsKey('notificationId')) {
+      final created = json['createdAt'] == null ? null : DateTime.tryParse(json['createdAt'].toString());
+      return NotificationMessage(
+        notificationMessageId: json['notificationId']?.toString() ?? '',
+        message: json['message']?.toString(),
+        senderId: json['senderId']?.toString() ?? '',
+        receiverId: '',
+        notificationTypeId: '',
+        typeName: json['typeName']?.toString(),
+        isRead: json['isRead'] == true,
+        referenceId: json['referenceId']?.toString(),
+        createdAt: created?.toLocal(),
+        title: json['title']?.toString(),
+        apiKind: json['kind']?.toString(),
+        senderName: json['senderName']?.toString(),
+        senderImage: json['senderImage']?.toString(),
+        canRespond: json['canRespond'] == true,
+      );
+    }
     return NotificationMessage(
       notificationMessageId: json['notificationMessageId'] as String? ?? '',
       message: json['message'] as String?,
@@ -56,8 +136,13 @@ class NotificationMessage {
         'createdAt': createdAt?.toIso8601String(),
       };
 
-  NotificationMessage copyWith({bool? isRead}) {
+  NotificationMessage copyWith({bool? isRead, bool? canRespond}) {
     return NotificationMessage(
+      title: title,
+      apiKind: apiKind,
+      senderName: senderName,
+      senderImage: senderImage,
+      canRespond: canRespond ?? this.canRespond,
       notificationMessageId: notificationMessageId,
       message: message,
       image: image,
@@ -69,6 +154,22 @@ class NotificationMessage {
       referenceId: referenceId,
       createdAt: createdAt,
     );
+  }
+
+  NotificationKind get kind => NotificationKind.fromApi(apiKind) ?? NotificationKind.of(typeName, message, referenceId);
+
+  /// Grupo por fecha: Hoy, Ayer, Esta semana o Anteriores.
+  String get dayGroup {
+    final d = createdAt;
+    if (d == null) return 'Anteriores';
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(d.year, d.month, d.day);
+    final diff = today.difference(day).inDays;
+    if (diff <= 0) return 'Hoy';
+    if (diff == 1) return 'Ayer';
+    if (diff < 7) return 'Esta semana';
+    return 'Anteriores';
   }
 
   /// Tiempo relativo para mostrar en la UI.

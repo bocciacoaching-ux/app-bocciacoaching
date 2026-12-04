@@ -5,6 +5,7 @@ import '../../../data/models/macrocycle.dart';
 import '../../../data/models/macrocycle_event.dart';
 import '../../../data/models/mesocycle.dart';
 import '../../../data/models/microcycle.dart';
+import '../../../shared/widgets/app_notice.dart';
 
 /// Colores, íconos, formatos y piezas visuales compartidas por las
 /// pantallas de macrociclo (lista, creación y detalle) y el Excel, para
@@ -609,20 +610,16 @@ class MacroPeriodLegend extends StatelessWidget {
 }
 
 /// Muestra un mensaje breve con el estilo de la app.
-void showMacroSnack(BuildContext context, String message, {bool error = false, bool success = false}) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: error
-          ? AppColors.error
+void showMacroSnack(BuildContext context, String message, {bool error = false, bool success = false}) =>
+    AppNotice.show(
+      context,
+      message,
+      type: error
+          ? NoticeType.error
           : success
-              ? AppColors.success
-              : AppColors.headerGradientTop,
-      behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-    ));
-}
+              ? NoticeType.success
+              : NoticeType.info,
+    );
 
 
 /// Etiqueta del alcance del evento (local, regional, nacional, internacional).

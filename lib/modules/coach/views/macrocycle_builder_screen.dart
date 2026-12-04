@@ -15,6 +15,7 @@ import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Pantalla para construir un macrociclo nuevo.
 ///
 /// Flujo:
@@ -901,22 +902,14 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                     eventStart == null ||
                     eventEnd == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text(
-                          'Completa nombre y fechas del evento'),
-                      backgroundColor: AppColors.warning,
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
+                    AppNotice.snackBar('Completa nombre y fechas del evento', type: NoticeType.warning),
                   );
                   return;
                 }
 
                 if (eventEnd!.isBefore(eventStart!)) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('El evento no puede terminar antes de empezar')),
+                    AppNotice.snackBar('El evento no puede terminar antes de empezar'),
                   );
                   return;
                 }
@@ -1461,25 +1454,13 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       case 0:
         if (_nameController.text.trim().isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Ingresa un nombre para el macrociclo'),
-              backgroundColor: AppColors.warning,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
+            AppNotice.snackBar('Ingresa un nombre para el macrociclo', type: NoticeType.warning),
           );
           return;
         }
         if (_selectedAthleteId == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Selecciona el atleta del macrociclo'),
-              backgroundColor: AppColors.warning,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
+            AppNotice.snackBar('Selecciona el atleta del macrociclo', type: NoticeType.warning),
           );
           return;
         }
@@ -1489,26 +1470,13 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       case 1:
         if (_startDate == null || _endDate == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('Selecciona ambas fechas'),
-              backgroundColor: AppColors.warning,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
+            AppNotice.snackBar('Selecciona ambas fechas', type: NoticeType.warning),
           );
           return;
         }
         if (!_endDate!.isAfter(_startDate!)) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text(
-                  'La fecha de fin debe ser posterior a la de inicio'),
-              backgroundColor: AppColors.error,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
+            AppNotice.snackBar('La fecha de fin debe ser posterior a la de inicio', type: NoticeType.error),
           );
           return;
         }
@@ -1614,15 +1582,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-            'Macrociclo "${macrocycleToSave.name}" guardado exitosamente'),
-        backgroundColor: AppColors.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-      ),
+      AppNotice.snackBar('Macrociclo "${macrocycleToSave.name}" guardado exitosamente', type: NoticeType.success),
     );
 
     Navigator.of(context).pop();

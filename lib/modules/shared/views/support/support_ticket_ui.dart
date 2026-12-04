@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/support_ticket_service.dart';
 import '../../../../core/theme/app_colors.dart';
 
+import '../../../../shared/widgets/app_notice.dart';
 // ═══════════════════════════════════════════════════════════════════
 // Etiquetas y colores
 // ═══════════════════════════════════════════════════════════════════
@@ -244,7 +245,7 @@ abstract final class TicketImagePicker {
 
   static void _snack(BuildContext context, String text) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
+      AppNotice.snackBar(text),
     );
   }
 }

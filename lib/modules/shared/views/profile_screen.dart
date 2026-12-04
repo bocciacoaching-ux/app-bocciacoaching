@@ -31,6 +31,7 @@ import '../../../core/services/auth_service.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// "Mi perfil": la misma pantalla para entrenador y deportista, con el
 /// encabezado de marca, el plan, el rol activo y la configuración de la
 /// cuenta agrupada por secciones.
@@ -706,16 +707,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (message == null || !mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        backgroundColor: error
+      ..showSnackBar(AppNotice.snackBar(message, type: NoticeType.fromColor(error
             ? AppColors.error
             : success
                 ? AppColors.success
-                : AppColors.neutral1,
-      ));
+                : AppColors.neutral1)));
   }
 
   void _showLogoutDialog(BuildContext context) async {

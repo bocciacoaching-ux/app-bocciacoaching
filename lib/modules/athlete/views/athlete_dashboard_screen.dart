@@ -23,6 +23,7 @@ import '../../../shared/widgets/adaptive_layout.dart';
 import '../../wellness/widgets/wellness_today_card.dart';
 import '../widgets/training_streak_card.dart';
 
+import '../../../shared/widgets/notification_ui.dart';
 /// Dashboard específico para el rol de **atleta**.
 ///
 /// Tiene la misma estructura visual que [DashboardScreen] (coach) pero con:
@@ -43,7 +44,6 @@ class AthleteDashboardScreen extends StatefulWidget {
 }
 
 class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
-  int _notificationCount = 1;
 
   // 0 = Inicio (Dashboard), 1 = Mi Calendario
   int _selectedIndex = 0;
@@ -203,39 +203,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
   // WIDGETS
   // ════════════════════════════════════════════════════════════════════════════
 
-  Widget _buildNotificationButton() {
-    return Stack(
-      children: [
-        IconButton(
-          onPressed: () => showNotificationsBottomSheet(context),
-          icon: const Icon(
-            Icons.notifications_none,
-            color: AppColors.textSecondary,
-          ),
-        ),
-        if (_notificationCount > 0)
-          Positioned(
-            right: 8,
-            top: 8,
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: const BoxDecoration(
-                color: AppColors.error,
-                shape: BoxShape.circle,
-              ),
-              child: Text(
-                '$_notificationCount',
-                style: const TextStyle(
-                  color: AppColors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget _buildNotificationButton() =>
+      NotificationBell(onPressed: () => showNotificationsBottomSheet(context));
 
   Widget _buildMobileLayout() {
     final bottomPadding = MediaQuery.of(context).padding.bottom;

@@ -21,6 +21,7 @@ import 'strength_evaluations_view.dart';
 import '../../../core/services/signature_service.dart';
 import '../../../shared/widgets/signature_editor.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 /// Estadisticas del equipo (entrenador) o del propio atleta (rol atleta),
 /// con exportacion a PDF membreteado.
 ///
@@ -423,7 +424,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   void _snack(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(AppNotice.snackBar(message));
   }
 
   // ════════════════════════════════════════════════════════════════════

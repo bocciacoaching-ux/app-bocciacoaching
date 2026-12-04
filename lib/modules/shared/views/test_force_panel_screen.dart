@@ -14,6 +14,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
+import '../../../shared/widgets/app_notice.dart';
 class TestForcePanelScreen extends StatefulWidget {
   const TestForcePanelScreen({super.key});
 
@@ -207,7 +208,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       if (await _offerResumeIfActive(provider, teamId, coachId)) return;
       if (!mounted || !context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message), backgroundColor: AppColors.error),
+        AppNotice.snackBar(e.message, type: NoticeType.error),
       );
     }
   }
