@@ -43,6 +43,12 @@
       <root url="file://$USER_HOME$/.pub-cache/hosted/pub.dev/google_sign_in_android-6.2.1" />
       <root url="file://$USER_HOME$/.pub-cache/hosted/pub.dev/google_sign_in_ios-5.9.0" />
       <root url="file://$USER_HOME$/.pub-cache/hosted/pub.dev/flutter_timezone-5.1.0" />
+      <root url="file://$USER_HOME$/.pub-cache/hosted/pub.dev/geolocator_apple-2.4.4" />
+      <root url="file://$USER_HOME$/.pub-cache/hosted/pub.dev/geolocator-14.0.2" />
+      <root url="file://$USER_HOME$/.pub-cache/hosted/pub.dev/geolocator_linux-0.2.4" />
+      <root url="file://$USER_HOME$/.pub-cache/hosted/pub.dev/geolocator_android-5.2.1" />
+      <root url="file://$USER_HOME$/.pub-cache/hosted/pub.dev/package_info_plus-9.0.1" />
+      <root url="file://$USER_HOME$/.pub-cache/hosted/pub.dev/geolocator_web-4.1.4" />
     </CLASSES>
     <JAVADOC />
     <SOURCES />

@@ -103,10 +103,120 @@ class SectionSetupEditor extends StatelessWidget {
             onSelected: (sel) => onChanged(sel ? v.copyWith(distance: d) : v.copyWith(clearDistance: true)),
           ),
       ]),
+      const SizedBox(height: 10),
+      MetersField(value: v.meters, onChanged: (m) => onChanged(m == null ? v.copyWith(clearMeters: true) : v.copyWith(meters: m))),
       const SizedBox(height: 16),
       _HandSplitEditor(value: v, throws: throws, onChanged: onChanged),
     ]);
   }
+}
+
+/// Distancia de trabajo en metros: pasos de 0,5 m entre 0,5 y 12,5 m (vacío = sin definir).
+class MetersField extends StatelessWidget {
+  final double? value;
+  final ValueChanged<double?> onChanged;
+  const MetersField({super.key, required this.value, required this.onChanged});
+
+  static const min = 0.5;
+  static const max = 12.5;
+
+  Future<void> _type(BuildContext context) async {
+    final ctrl = TextEditingController(text: value == null ? '' : SectionSetup.metersLabel(value!).replaceAll(' m', ''));
+    final r = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Distancia en metros'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(suffixText: 'm', hintText: 'Ej.: 4,5', border: OutlineInputBorder()),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Aceptar')),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (r == null) return;
+    final m = double.tryParse(r.trim().replaceAll(',', '.'));
+    if (m == null || r.trim().isEmpty) {
+      onChanged(null);
+      return;
+    }
+    onChanged((m.clamp(min, max) * 10).round() / 10);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final v = value;
+    Widget btn(IconData i, VoidCallback? onTap) => SizedBox(
+          width: 34,
+          height: 34,
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            iconSize: 18,
+            onPressed: onTap,
+            icon: Icon(i, color: onTap == null ? AppColors.neutral7 : AppColors.primary),
+          ),
+        );
+    return Row(children: [
+      const Text('Metros', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+      const SizedBox(width: 8),
+      btn(Icons.remove_rounded, v == null || v <= min ? null : () => onChanged(((v - 0.5).clamp(min, max) * 10).round() / 10)),
+      InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => _type(context),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 70),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: v == null ? AppColors.neutral9 : AppColors.primary10,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(v == null ? 'Sin definir' : SectionSetup.metersLabel(v),
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+                color: v == null ? AppColors.textSecondary : AppColors.primary,
+              )),
+        ),
+      ),
+      btn(Icons.add_rounded, v != null && v >= max ? null : () => onChanged(v == null ? 3 : ((v + 0.5).clamp(min, max) * 10).round() / 10)),
+      if (v != null)
+        TextButton(onPressed: () => onChanged(null), child: const Text('Quitar')),
+    ]);
+  }
+}
+
+/// Contra quién se trabaja: con oponente o en la diagonal propia.
+class TargetModeSelector extends StatelessWidget {
+  final bool ownDiagonal;
+  final ValueChanged<bool> onChanged;
+  final bool dense;
+  const TargetModeSelector({super.key, required this.ownDiagonal, required this.onChanged, this.dense = false});
+
+  @override
+  Widget build(BuildContext context) => SegmentedButton<bool>(
+        style: dense ? const ButtonStyle(visualDensity: VisualDensity.compact) : null,
+        segments: const [
+          ButtonSegment(value: false, icon: Icon(Icons.people_outline_rounded, size: 16), label: Text('Con oponente')),
+          ButtonSegment(value: true, icon: Icon(Icons.person_outline_rounded, size: 16), label: Text('Diagonal propia')),
+        ],
+        selected: {ownDiagonal},
+        showSelectedIcon: false,
+        onSelectionChanged: (v) => onChanged(v.first),
+      );
+}
+
+/// "Con oponente · 4,5 m" / "Diagonal propia · Media".
+String targetLabel(bool ownDiagonal, SectionSetup setup) {
+  final base = ownDiagonal ? 'Diagonal propia' : 'Con oponente';
+  final d = setup.distanceText;
+  return d == null ? base : '$base · $d';
 }
 
 class _Label extends StatelessWidget {
@@ -366,7 +476,7 @@ class SectionSetupChips extends StatelessWidget {
       if (s.box != null) chip(icon(Icons.grid_view_rounded), 'Cajón ${s.box}'),
       if (s.ballColor != null)
         chip(CircleAvatar(radius: fs / 2, backgroundColor: ballColorOf(s.ballColor)), SectionSetup.colorLabel(s.ballColor)),
-      if (s.distance != null) chip(icon(Icons.straighten_rounded), SectionSetup.distanceLabel(s.distance)),
+      if (s.distanceText != null) chip(icon(Icons.straighten_rounded), s.distanceText!),
       if (hands != null) chip(icon(Icons.back_hand_outlined), hands),
     ]);
   }

@@ -20,11 +20,15 @@ class TrainingSessionFormScreen extends StatefulWidget {
   /// Sesión existente para editar (null = modo creación).
   final TrainingSession? session;
 
+  /// Día preseleccionado al crear desde la semana ("Lunes", "Martes"…).
+  final String? initialDay;
+
   const TrainingSessionFormScreen({
     super.key,
     required this.microcycleId,
     this.microcycleLabel,
     this.session,
+    this.initialDay,
   });
 
   @override
@@ -51,7 +55,7 @@ class _TrainingSessionFormScreenState
   void initState() {
     super.initState();
     final s = widget.session;
-    _selectedDay = s?.dayOfWeek ?? DayOfWeek.lunes.label;
+    _selectedDay = s?.dayOfWeek ?? widget.initialDay ?? DayOfWeek.lunes.label;
     _durationCtrl = TextEditingController(
       text: s != null ? '${s.duration}' : '120',
     );

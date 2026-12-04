@@ -11,6 +11,63 @@ List<Map<String, dynamic>> _list(Object? v) =>
     v is List ? v.whereType<Map<String, dynamic>>().toList() : const [];
 
 String _norm(String s) => s.trim().toLowerCase();
+int? _iN(Object? v) => v == null ? null : (v is num ? v.toInt() : int.tryParse('$v'));
+double? _dN(Object? v) => v == null ? null : (v is num ? v.toDouble() : double.tryParse('$v'));
+
+/// Reglas del equipo para la sesión: ubicación, fotos de evidencia y ritmo (VPM).
+class TrainingRules {
+  final bool requireLocation;
+  final String? venueName;
+  final int venueRadiusMeters;
+  final bool requirePhotos;
+  final int minPhotos;
+  final bool enforcePace;
+
+  /// Segundos por bola del atleta (prueba de 10 bolas). Null si no tiene.
+  final double? secondsPerBall;
+
+  const TrainingRules({
+    this.requireLocation = false,
+    this.venueName,
+    this.venueRadiusMeters = 150,
+    this.requirePhotos = false,
+    this.minPhotos = 0,
+    this.enforcePace = false,
+    this.secondsPerBall,
+  });
+
+  factory TrainingRules.fromJson(Map<String, dynamic> j) => TrainingRules(
+        requireLocation: j['requireLocation'] == true,
+        venueName: j['venueName']?.toString(),
+        venueRadiusMeters: _iN(j['venueRadiusMeters']) ?? 150,
+        requirePhotos: j['requirePhotos'] == true,
+        minPhotos: _i(j['minPhotos']),
+        enforcePace: j['enforcePace'] == true,
+        secondsPerBall: _dN(j['secondsPerBall']),
+      );
+}
+
+class TrainingPhoto {
+  final int slot;
+  final String url;
+  const TrainingPhoto({required this.slot, required this.url});
+  factory TrainingPhoto.fromJson(Map<String, dynamic> j) => TrainingPhoto(slot: _i(j['slot']), url: _s(j['url']));
+}
+
+/// Retroalimentación del atleta al terminar la sesión.
+class TrainingFeedback {
+  final int? rpe;
+  final int? satisfaction;
+  final String? comment;
+  final DateTime? at;
+  const TrainingFeedback({this.rpe, this.satisfaction, this.comment, this.at});
+  factory TrainingFeedback.fromJson(Map<String, dynamic> j) => TrainingFeedback(
+        rpe: _iN(j['rpe']),
+        satisfaction: _iN(j['satisfaction']),
+        comment: j['comment']?.toString(),
+        at: _date(j['at']),
+      );
+}
 
 class StreakDay {
   final DateTime? date;
@@ -143,6 +200,15 @@ class TrainingSection {
   /// Parte (componente) a la que pertenece: Propulsión, SAREMAS+…
   final String partName;
 
+  /// Aciertos de la tanda (null si no se registraron).
+  int? hits;
+
+  /// Tiempo de ejecución registrado por el servidor (segundos).
+  int? durationSeconds;
+
+  /// Tiempo mínimo de la tanda según el tiempo por bola del atleta (0 = sin límite).
+  final int minSeconds;
+
   TrainingSection({
     required this.id,
     required this.name,
@@ -152,6 +218,9 @@ class TrainingSection {
     required this.status,
     required this.partName,
     this.setup = SectionSetup.empty,
+    this.hits,
+    this.durationSeconds,
+    this.minSeconds = 0,
   });
 
   bool get isPending => status == 'pendiente';
@@ -178,6 +247,18 @@ class TrainingPlayer {
   final List<String> partNames;
   final List<TrainingSection> sections;
 
+  /// Tiempo de ejecución de cada bloque (segundos), por nombre del bloque.
+  final Map<String, int> partDurations;
+
+  /// Solo se puede iniciar la sesión del día en curso.
+  final bool isToday;
+
+  /// Segundos desde la última tanda registrada (o el inicio de la sesión).
+  final int sinceLastMarkSeconds;
+  final TrainingRules rules;
+  final List<TrainingPhoto> photos;
+  final TrainingFeedback? feedback;
+
   const TrainingPlayer({
     required this.id,
     this.date,
@@ -191,7 +272,16 @@ class TrainingPlayer {
     this.totalThrows = 0,
     this.partNames = const [],
     this.sections = const [],
+    this.partDurations = const {},
+    this.isToday = true,
+    this.sinceLastMarkSeconds = 0,
+    this.rules = const TrainingRules(),
+    this.photos = const [],
+    this.feedback,
   });
+
+  int get hits => sections.where((s) => s.isDone && s.hits != null).fold(0, (a, s) => a + s.hits!);
+  int get hitsThrows => sections.where((s) => s.isDone && s.hits != null).fold(0, (a, s) => a + s.throws);
 
   bool get inProgress => _norm(status) == 'en_proceso';
   bool get isDone => _norm(status) == 'terminada' || _norm(status) == 'finalizada';
@@ -211,6 +301,12 @@ class TrainingPlayer {
       elapsedSeconds: _i(j['elapsedSeconds']),
       totalThrows: _i(j['totalThrows']),
       partNames: parts.map((p) => _s(p['name'])).toList(),
+      partDurations: {for (final p in parts) _s(p['name']): _i(p['durationSeconds'])},
+      isToday: j['isToday'] != false,
+      sinceLastMarkSeconds: _i(j['sinceLastMarkSeconds']),
+      rules: j['rules'] is Map<String, dynamic> ? TrainingRules.fromJson(j['rules'] as Map<String, dynamic>) : const TrainingRules(),
+      photos: _list(j['photos']).map(TrainingPhoto.fromJson).toList(),
+      feedback: j['feedback'] is Map<String, dynamic> ? TrainingFeedback.fromJson(j['feedback'] as Map<String, dynamic>) : null,
       sections: [
         for (final p in parts)
           for (final s in _list(p['sections']))
@@ -223,6 +319,9 @@ class TrainingPlayer {
               setup: SectionSetup.fromJson(s),
               status: _s(s['status']).isEmpty ? 'pendiente' : _s(s['status']),
               partName: _s(p['name']),
+              hits: _iN(s['hits']),
+              durationSeconds: _iN(s['durationSeconds']),
+              minSeconds: _i(s['minSeconds']),
             ),
       ],
     );
@@ -237,6 +336,9 @@ class TrainingFinishResult {
   final int throwsPlanned;
   final int xpEarned;
   final TrainingStreak streak;
+  final int hits;
+  final int hitsThrows;
+  final double? effectiveness;
 
   const TrainingFinishResult({
     this.durationSeconds = 0,
@@ -246,6 +348,9 @@ class TrainingFinishResult {
     this.throwsPlanned = 0,
     this.xpEarned = 0,
     this.streak = const TrainingStreak(),
+    this.hits = 0,
+    this.hitsThrows = 0,
+    this.effectiveness,
   });
 
   factory TrainingFinishResult.fromJson(Map<String, dynamic> j) => TrainingFinishResult(
@@ -258,6 +363,9 @@ class TrainingFinishResult {
         streak: j['streak'] is Map<String, dynamic>
             ? TrainingStreak.fromJson(j['streak'] as Map<String, dynamic>)
             : const TrainingStreak(),
+        hits: _i(j['hits']),
+        hitsThrows: _i(j['hitsThrows']),
+        effectiveness: _dN(j['effectiveness']),
       );
 }
 

@@ -344,7 +344,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _fieldLabel('Tipo de diagonal'),
+        _fieldLabel('¿Contra quién se trabaja?'),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -359,8 +359,8 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: _diagonalOption(
-                icon: Icons.person_outline,
-                label: 'Diagonal rival',
+                icon: Icons.people_outline,
+                label: 'Con oponente',
                 isSelected: !_isOwnDiagonal,
                 onTap: () => setState(() => _isOwnDiagonal = false),
               ),

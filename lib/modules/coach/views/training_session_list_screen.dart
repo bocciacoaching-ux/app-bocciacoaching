@@ -1,619 +1,425 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
+
 import '../../../core/routes/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../data/models/microcycle.dart';
 import '../../../data/models/training_session.dart';
 import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../widgets/macrocycle_style.dart';
 import 'micro_planner_screen.dart';
 
-/// Pantalla que lista las sesiones de entrenamiento de un microciclo,
-/// organizadas por día de la semana.
+/// Semana de entrenamiento (microciclo) del entrenador: cada día con sus
+/// sesiones, su estado y accesos directos para verlas, editarlas, duplicarlas
+/// al planificador o crear una nueva en ese día.
 class TrainingSessionListScreen extends StatefulWidget {
   final Microcycle microcycle;
 
   const TrainingSessionListScreen({super.key, required this.microcycle});
 
   @override
-  State<TrainingSessionListScreen> createState() =>
-      _TrainingSessionListScreenState();
+  State<TrainingSessionListScreen> createState() => _TrainingSessionListScreenState();
 }
 
-class _TrainingSessionListScreenState
-    extends State<TrainingSessionListScreen> {
+class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
+  static const _days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  static const _short = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+
+  String? get _microId => widget.microcycle.microcycleId;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.microcycle.microcycleId != null) {
-        context
-            .read<TrainingSessionProvider>()
-            .loadSessionsForMicrocycle(widget.microcycle.microcycleId!);
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
   }
+
+  Future<void> _reload() async {
+    final id = _microId;
+    if (id == null || !mounted) return;
+    await context.read<TrainingSessionProvider>().loadSessionsForMicrocycle(id);
+  }
+
+  // ── Utilidades ───────────────────────────────────────────────────
+
+  static String _fold(String s) => s
+      .trim()
+      .toLowerCase()
+      .replaceAll('á', 'a')
+      .replaceAll('é', 'e')
+      .replaceAll('í', 'i')
+      .replaceAll('ó', 'o')
+      .replaceAll('ú', 'u');
+
+  static int? _dayIndex(String? day) {
+    if (day == null) return null;
+    final f = _fold(day);
+    for (var i = 0; i < _days.length; i++) {
+      if (_fold(_days[i]) == f) return i;
+    }
+    return null;
+  }
+
+  /// Etiqueta "Lunes" en el formato que guarda la API ("Miercoles", "Sabado").
+  static String _apiDay(int i) => DayOfWeek.values[i].label;
+
+  static String _statusKey(String? s) => _fold(s ?? '').replaceAll(' ', '_').replaceAll('enproceso', 'en_proceso');
+
+  static (String, Color, IconData) _status(String? s) => switch (_statusKey(s)) {
+        'en_proceso' => ('En curso', AppColors.warning, Icons.timelapse_rounded),
+        'terminada' || 'finalizada' => ('Realizada', AppColors.success, Icons.check_circle_rounded),
+        'cancelada' => ('Cancelada', AppColors.error, Icons.cancel_outlined),
+        _ => ('Programada', AppColors.primary, Icons.event_available_rounded),
+      };
+
+  DateTime _dateOf(int i) {
+    final s = widget.microcycle.startDate;
+    return DateTime(s.year, s.month, s.day).add(Duration(days: i));
+  }
+
+  bool _isToday(DateTime d) {
+    final n = DateTime.now();
+    return d.year == n.year && d.month == n.month && d.day == n.day;
+  }
+
+  // ── Build ────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
+    final micro = widget.microcycle;
     return AppScaffold(
       maxContentWidth: AppContentWidth.medium,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.neutral3),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          widget.microcycle.label,
-          style: AppTextStyles.titleLarge.copyWith(fontSize: 18),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        centerTitle: true,
+        title: Text('Sesiones · Semana ${micro.number}',
+            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
         actions: [
-          if (widget.microcycle.microcycleId != null)
+          if (_microId != null)
             IconButton(
-              tooltip: 'Planificar semana (generar sesiones)',
+              tooltip: 'Planificar la semana',
               icon: const Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
-              onPressed: () => _openPlanner(context),
+              onPressed: _openPlanner,
             ),
+          IconButton(
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.neutral4),
+            onPressed: _reload,
+          ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _navigateToCreateSession(context),
-        backgroundColor: AppColors.actionPrimaryDefault,
-        foregroundColor: AppColors.white,
-        icon: const Icon(Icons.add),
-        label: const Text('Nueva Sesión'),
-      ),
+      floatingActionButton: _microId == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _create(),
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.white,
+              icon: const Icon(Icons.add),
+              label: const Text('Nueva sesión'),
+            ),
       body: Consumer<TrainingSessionProvider>(
         builder: (context, provider, _) {
-          if (provider.isLoading) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            );
+          final sessions = provider.sessionSummaries;
+          if (provider.isLoading && sessions.isEmpty) {
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
-
-          if (!provider.hasSessions) {
-            return _buildEmptyState(context);
-          }
-
-          return _buildContent(context, provider);
+          return RefreshIndicator(onRefresh: _reload, child: _content(sessions));
         },
       ),
     );
   }
 
-  // ── Estado vacío ─────────────────────────────────────────────────
+  Widget _content(List<TrainingSessionSummary> sessions) {
+    final micro = widget.microcycle;
+    final byDay = <int, List<TrainingSessionSummary>>{};
+    final noDay = <TrainingSessionSummary>[];
+    for (final s in sessions) {
+      final i = _dayIndex(s.dayOfWeek);
+      if (i == null) {
+        noDay.add(s);
+      } else {
+        (byDay[i] ??= []).add(s);
+      }
+    }
+    final done = sessions.where((s) => _status(s.status).$1 == 'Realizada').length;
+    final throws = sessions.fold<int>(0, (a, s) => a + s.maxThrows);
+    final minutes = sessions.fold<int>(0, (a, s) => a + s.duration);
+    final progress = sessions.isEmpty ? 0.0 : done / sessions.length;
 
-  Widget _buildEmptyState(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      children: [
+        MacroHeader(
+          title: '${micro.type.label} · Semana ${micro.number}',
+          subtitle: [
+            MacroStyle.range(micro.startDate, micro.endDate),
+            if ((micro.mesocycleName ?? '').isNotEmpty) micro.mesocycleName!,
+          ].join(' · '),
+          icon: Icons.view_week_rounded,
+          chips: [
+            MacroHeaderChip(icon: Icons.event_note_rounded, label: '${sessions.length} sesiones'),
+            MacroHeaderChip(icon: Icons.sports_baseball_outlined, label: '$throws lanzamientos'),
+            if (minutes > 0) MacroHeaderChip(icon: Icons.timer_outlined, label: '$minutes min'),
+          ],
+          bottom: sessions.isEmpty
+              ? null
+              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 8,
+                      backgroundColor: Colors.white24,
+                      valueColor: const AlwaysStoppedAnimation(Colors.white),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text('$done de ${sessions.length} sesiones realizadas',
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                ]),
+        ),
+        const SizedBox(height: 16),
+        if (sessions.isEmpty) _emptyHint(),
+        for (var i = 0; i < 7; i++) _dayRow(i, byDay[i] ?? const []),
+        if (noDay.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          const MacroSectionTitle(title: 'Sin día asignado', icon: Icons.help_outline),
+          const SizedBox(height: 8),
+          for (final s in noDay) _sessionCard(s, null),
+        ],
+      ],
+    );
+  }
+
+  Widget _emptyHint() => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: MacroCard(
+          accent: AppColors.primary,
+          child: Row(children: [
+            const Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'Esta semana no tiene sesiones. Genera la semana con el planificador o crea una sesión en un día.',
+                style: TextStyle(fontSize: 13),
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton(onPressed: _openPlanner, child: const Text('Planificar')),
+          ]),
+        ),
+      );
+
+  Widget _dayRow(int i, List<TrainingSessionSummary> list) {
+    final date = _dateOf(i);
+    final today = _isToday(date);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // Columna de fecha.
+        SizedBox(
+          width: 52,
+          child: Column(children: [
+            Text(_short[i],
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: today ? AppColors.primary : AppColors.textSecondary,
+                )),
+            const SizedBox(height: 4),
             Container(
-              padding: const EdgeInsets.all(24),
-              decoration: const BoxDecoration(
-                color: AppColors.primary10,
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: today ? AppColors.primary : Colors.transparent,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.fitness_center_outlined,
-                size: 64,
-                color: AppColors.primary,
-              ),
+              child: Text('${date.day}',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: today ? AppColors.white : AppColors.textPrimary,
+                  )),
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'Sin sesiones',
-              style: AppTextStyles.headlineMedium,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Crea la primera sesión de entrenamiento\npara este microciclo.',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 32),
-            if (widget.microcycle.microcycleId != null) ...[
-              ElevatedButton.icon(
-                onPressed: () => _openPlanner(context),
-                icon: const Icon(Icons.auto_awesome_outlined),
-                label: const Text('Planificar semana'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.actionPrimaryDefault,
-                  foregroundColor: AppColors.white,
-                  minimumSize: const Size(200, 48),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: list.isEmpty
+              ? _restTile(i)
+              : Column(children: [for (final s in list) _sessionCard(s, i)]),
+        ),
+      ]),
+    );
+  }
+
+  Widget _restTile(int i) => InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _create(day: i),
+        child: Container(
+          height: 60,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.neutral8),
+            color: AppColors.neutral9,
+          ),
+          child: const Row(children: [
+            Icon(Icons.self_improvement_rounded, size: 18, color: AppColors.neutral5),
+            SizedBox(width: 8),
+            Expanded(child: Text('Descanso', style: TextStyle(color: AppColors.textSecondary))),
+            Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
+            SizedBox(width: 4),
+            Text('Agregar sesión',
+                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12.5)),
+          ]),
+        ),
+      );
+
+  Widget _sessionCard(TrainingSessionSummary s, int? day) {
+    final (label, color, icon) = _status(s.status);
+    final cancelled = label == 'Cancelada';
+    return MacroCard(
+      margin: const EdgeInsets.only(bottom: 8),
+      accent: color,
+      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      onTap: () => _openDetail(s.trainingSessionId),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Flexible(
+                child: Text(
+                  day == null ? (s.dayOfWeek ?? 'Sesión') : 'Sesión del ${_days[day].toLowerCase()}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                    decoration: cancelled ? TextDecoration.lineThrough : null,
+                  ),
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                'Genera las sesiones con el VPM del atleta y la plantilla del tipo de semana.',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 16),
-            ],
-            ElevatedButton.icon(
-              onPressed: () => _navigateToCreateSession(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Crear Sesión'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.actionPrimaryDefault,
-                foregroundColor: AppColors.white,
-                minimumSize: const Size(200, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
+              const SizedBox(width: 8),
+              MacroTag(label: label, color: color, icon: icon),
+            ]),
+            const SizedBox(height: 8),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              _stat(Icons.sports_baseball_outlined, '${s.maxThrows} lanz.'),
+              if (s.duration > 0) _stat(Icons.timer_outlined, '${s.duration} min'),
+              _stat(Icons.view_agenda_outlined, '${s.totalParts} bloques'),
+              _stat(Icons.checklist_rounded, '${s.totalSections} tandas'),
+            ]),
+          ]),
+        ),
+        PopupMenuButton<String>(
+          tooltip: 'Opciones',
+          icon: const Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
+          onSelected: (v) {
+            switch (v) {
+              case 'open':
+                _openDetail(s.trainingSessionId);
+              case 'edit':
+                _editData(s.trainingSessionId);
+              case 'delete':
+                _delete(s);
+            }
+          },
+          itemBuilder: (_) => const [
+            PopupMenuItem(
+                value: 'open',
+                child: ListTile(
+                    dense: true, leading: Icon(Icons.edit_note_rounded), title: Text('Ver y editar tandas'))),
+            PopupMenuItem(
+                value: 'edit',
+                child: ListTile(dense: true, leading: Icon(Icons.tune_rounded), title: Text('Cambiar día y duración'))),
+            PopupMenuItem(
+                value: 'delete',
+                child: ListTile(
+                    dense: true,
+                    leading: Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                    title: Text('Eliminar', style: TextStyle(color: AppColors.error)))),
           ],
         ),
-      ),
+      ]),
     );
   }
 
-  // ── Contenido principal ──────────────────────────────────────────
-
-  Widget _buildContent(
-      BuildContext context, TrainingSessionProvider provider) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        _buildMicrocycleHeader(),
-        const SizedBox(height: 16),
-        _buildSummaryCards(provider),
-        const SizedBox(height: 20),
-        ..._buildDaySections(provider),
-      ],
-    );
-  }
-
-  Widget _buildMicrocycleHeader() {
-    final micro = widget.microcycle;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(
-              Icons.grid_view_outlined,
-              color: AppColors.white,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  micro.label,
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: AppColors.white,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${_formatDate(micro.startDate)} — ${_formatDate(micro.endDate)}',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.white.withValues(alpha: 0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              micro.type.label,
-              style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSummaryCards(TrainingSessionProvider provider) {
-    final total = provider.sessionSummaries.length;
-    final scheduled = provider.sessionSummaries
-        .where((s) => s.status == TrainingSessionStatus.programada.label)
-        .length;
-    final completed = provider.sessionSummaries
-        .where((s) =>
-            s.status == TrainingSessionStatus.terminada.label ||
-            s.status == TrainingSessionStatus.finalizada.label)
-        .length;
-
-    return Row(
-      children: [
-        Expanded(
-          child: _summaryCard(
-            icon: Icons.event_note_outlined,
-            label: 'Total',
-            value: '$total',
-            color: AppColors.primary,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _summaryCard(
-            icon: Icons.schedule_outlined,
-            label: 'Programadas',
-            value: '$scheduled',
-            color: AppColors.accent2,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _summaryCard(
-            icon: Icons.check_circle_outline,
-            label: 'Completadas',
-            value: '$completed',
-            color: AppColors.success,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _summaryCard({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 22),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: AppTextStyles.headlineMedium.copyWith(
-              color: AppColors.textPrimary,
-              fontSize: 20,
-            ),
-          ),
-          Text(
-            label,
-            style: AppTextStyles.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-              fontSize: 11,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Secciones por día de la semana ───────────────────────────────
-
-  List<Widget> _buildDaySections(TrainingSessionProvider provider) {
-    final days = [
-      DayOfWeek.lunes,
-      DayOfWeek.martes,
-      DayOfWeek.miercoles,
-      DayOfWeek.jueves,
-      DayOfWeek.viernes,
-      DayOfWeek.sabado,
-      DayOfWeek.domingo,
-    ];
-
-    final widgets = <Widget>[];
-    for (final day in days) {
-      final sessions = provider.sessionsForDay(day.label);
-      if (sessions.isNotEmpty) {
-        widgets.add(_dayHeader(day));
-        widgets.add(const SizedBox(height: 8));
-        for (final session in sessions) {
-          widgets.add(_buildSessionCard(session));
-        }
-        widgets.add(const SizedBox(height: 16));
-      }
-    }
-
-    // Si no hay sesiones asignadas a un día concreto
-    final unassigned = provider.sessionSummaries
-        .where((s) => s.dayOfWeek == null || s.dayOfWeek!.isEmpty)
-        .toList();
-    if (unassigned.isNotEmpty) {
-      widgets.add(_dayHeader(null));
-      widgets.add(const SizedBox(height: 8));
-      for (final session in unassigned) {
-        widgets.add(_buildSessionCard(session));
-      }
-      widgets.add(const SizedBox(height: 16));
-    }
-
-    return widgets;
-  }
-
-  Widget _dayHeader(DayOfWeek? day) {
-    return Row(
-      children: [
-        Icon(
-          _dayIcon(day),
-          size: 18,
-          color: AppColors.primary,
-        ),
-        const SizedBox(width: 8),
-        Text(
-          day?.label ?? 'Sin día asignado',
-          style: AppTextStyles.titleMedium.copyWith(
-            color: AppColors.textPrimary,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSessionCard(TrainingSessionSummary session) {
-    final statusColor = _statusColor(session.status);
-    final statusLabel = session.status ?? 'Sin estado';
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.neutral8),
-      ),
-      color: AppColors.surface,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => _navigateToDetail(session.trainingSessionId),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      Icons.fitness_center,
-                      color: statusColor,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Sesión #${session.trainingSessionId}',
-                          style: AppTextStyles.titleMedium.copyWith(
-                            fontSize: 15,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          session.dayOfWeek ?? 'Sin día',
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      statusLabel,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: statusColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              // Stats chips
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  _statChip(
-                    Icons.timer_outlined,
-                    '${session.duration} min',
-                    AppColors.primary,
-                  ),
-                  _statChip(
-                    Icons.sports_baseball_outlined,
-                    '${session.maxThrows} lanz.',
-                    AppColors.accent5,
-                  ),
-                  _statChip(
-                    Icons.percent,
-                    '${session.throwPercentage.toStringAsFixed(0)}%',
-                    AppColors.accent6,
-                  ),
-                  _statChip(
-                    Icons.view_agenda_outlined,
-                    '${session.totalParts} partes',
-                    AppColors.accent4,
-                  ),
-                  _statChip(
-                    Icons.list_alt,
-                    '${session.totalSections} secciones',
-                    AppColors.accent2,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _statChip(IconData icon, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: color),
+  Widget _stat(IconData icon, String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(20)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 13, color: AppColors.neutral4),
           const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+          Text(text, style: const TextStyle(fontSize: 12, color: AppColors.neutral3, fontWeight: FontWeight.w600)),
+        ]),
+      );
 
-  // ── Navegación ───────────────────────────────────────────────────
+  // ── Acciones ─────────────────────────────────────────────────────
 
-  /// Generador del microciclo (plantilla + VPM + momento del macrociclo).
-  void _openPlanner(BuildContext context) {
-    final id = widget.microcycle.microcycleId;
+  void _openPlanner() {
+    final id = _microId;
     if (id == null) return;
     Navigator.of(context)
         .push<bool>(MaterialPageRoute(
             builder: (_) => MicroPlannerScreen(microcycleId: id, title: 'Semana ${widget.microcycle.number}')))
         .then((created) {
-      if (created == true && context.mounted) {
-        context.read<TrainingSessionProvider>().loadSessionsForMicrocycle(id);
-      }
+      if (created == true) _reload();
     });
   }
 
-  void _navigateToCreateSession(BuildContext context) {
+  void _create({int? day}) {
+    final id = _microId;
+    if (id == null) return;
     Navigator.of(context).pushNamed(
       AppRoutes.trainingSessionForm,
       arguments: {
-        'microcycleId': widget.microcycle.microcycleId,
+        'microcycleId': id,
         'microcycleLabel': widget.microcycle.label,
+        if (day != null) 'dayOfWeek': _apiDay(day),
       },
-    ).then((_) {
-      if (!context.mounted) return;
-      if (widget.microcycle.microcycleId != null) {
-        context
-            .read<TrainingSessionProvider>()
-            .loadSessionsForMicrocycle(widget.microcycle.microcycleId!);
-      }
-    });
+    ).then((_) => _reload());
   }
 
-  void _navigateToDetail(String sessionId) {
-    Navigator.of(context).pushNamed(
-      AppRoutes.trainingSessionDetail,
-      arguments: sessionId,
-    ).then((_) {
-      if (!mounted) return;
-      if (widget.microcycle.microcycleId != null) {
-        context
-            .read<TrainingSessionProvider>()
-            .loadSessionsForMicrocycle(widget.microcycle.microcycleId!);
-      }
-    });
+  void _openDetail(String sessionId) {
+    Navigator.of(context).pushNamed(AppRoutes.trainingSessionDetail, arguments: sessionId).then((_) => _reload());
   }
 
-  // ── Helpers ──────────────────────────────────────────────────────
-
-  Color _statusColor(String? status) {
-    switch (status) {
-      case 'Programada':
-        return AppColors.accent2;
-      case 'EnProceso':
-        return AppColors.accent3;
-      case 'Terminada':
-        return AppColors.accent5;
-      case 'Finalizada':
-        return AppColors.success;
-      case 'Cancelada':
-        return AppColors.error;
-      default:
-        return AppColors.neutral5;
-    }
+  Future<void> _editData(String sessionId) async {
+    final provider = context.read<TrainingSessionProvider>();
+    final session = await provider.loadFullSession(sessionId);
+    if (!mounted || session == null) return;
+    await Navigator.of(context).pushNamed(
+      AppRoutes.trainingSessionForm,
+      arguments: {'session': session, 'microcycleId': session.microcycleId},
+    );
+    _reload();
   }
 
-  IconData _dayIcon(DayOfWeek? day) {
-    switch (day) {
-      case DayOfWeek.lunes:
-        return Icons.looks_one_outlined;
-      case DayOfWeek.martes:
-        return Icons.looks_two_outlined;
-      case DayOfWeek.miercoles:
-        return Icons.looks_3_outlined;
-      case DayOfWeek.jueves:
-        return Icons.looks_4_outlined;
-      case DayOfWeek.viernes:
-        return Icons.looks_5_outlined;
-      case DayOfWeek.sabado:
-        return Icons.looks_6_outlined;
-      case DayOfWeek.domingo:
-        return Icons.weekend_outlined;
-      case null:
-        return Icons.help_outline;
-    }
-  }
-
-  String _formatDate(DateTime date) {
-    const months = [
-      'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-      'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic',
-    ];
-    return '${date.day} ${months[date.month - 1]}';
+  Future<void> _delete(TrainingSessionSummary s) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar sesión'),
+        content: Text('Se eliminará la sesión del ${s.dayOfWeek ?? 'día'} con sus ${s.totalSections} tandas.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final deleted = await context.read<TrainingSessionProvider>().deleteSession(s.trainingSessionId);
+    if (!mounted) return;
+    showMacroSnack(context, deleted ? 'Sesión eliminada' : 'No se pudo eliminar la sesión', error: !deleted, success: deleted);
+    _reload();
   }
 }

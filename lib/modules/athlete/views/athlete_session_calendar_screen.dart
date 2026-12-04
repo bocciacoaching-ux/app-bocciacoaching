@@ -459,6 +459,10 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
   void _openEvent(_Event e) {
     final s = e.s;
     final status = _statusOf(s);
+    // Solo se entrena la sesión de hoy (o la que ya está en curso).
+    final now = DateTime.now();
+    final isToday = DateUtils.isSameDay(e.day, now);
+    final canTrain = s.statusKey == 'en_proceso' || isToday;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -494,6 +498,10 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
             _detailRow(Icons.sports_baseball_outlined,
                 '${s.maxThrows} lanzamientos · ${s.totalSections} ejercicios en ${s.totalParts} partes'),
             if (s.duration > 0) _detailRow(Icons.timer_outlined, '${s.duration} minutos'),
+            if (!s.isCompleted && s.statusKey != 'cancelada' && !canTrain)
+              _detailRow(Icons.lock_clock_outlined,
+                  e.day.isAfter(now) ? 'Podrás entrenarla el día de la sesión.' : 'Esta sesión ya pasó: solo se entrena la sesión del día.',
+                  color: AppColors.warning),
             const SizedBox(height: 16),
             Row(children: [
               Expanded(
@@ -506,7 +514,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                   label: const Text('Ver detalle'),
                 ),
               ),
-              if (!s.isCompleted && s.statusKey != 'cancelada') ...[
+              if (!s.isCompleted && s.statusKey != 'cancelada' && canTrain) ...[
                 const SizedBox(width: 10),
                 Expanded(
                   child: FilledButton.icon(
@@ -844,7 +852,14 @@ class _EventBlock extends StatelessWidget {
           child: LayoutBuilder(builder: (context, c) {
             final fg = done ? color : AppColors.white;
             final tall = c.maxHeight > 44;
-            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // Las sesiones cortas dejan un bloque muy bajo: el contenido se recorta
+            // en lugar de desbordarse (franjas amarillas).
+            return ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.topLeft,
+                minHeight: 0,
+                maxHeight: double.infinity,
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 if (done) Icon(Icons.check_circle_rounded, size: 12, color: fg),
                 if (inProgress) const Icon(Icons.timelapse_rounded, size: 12, color: AppColors.white),
@@ -854,7 +869,8 @@ class _EventBlock extends StatelessWidget {
                       maxLines: tall ? 2 : 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: c.maxHeight < 20 ? 11 : 12,
+                        height: 1.2,
                         fontWeight: FontWeight.w600,
                         color: fg,
                         decoration: done ? TextDecoration.lineThrough : null,
@@ -868,7 +884,9 @@ class _EventBlock extends StatelessWidget {
               if (c.maxHeight > 66)
                 Text('${s.maxThrows} lanzamientos',
                     maxLines: 1, style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.9))),
-            ]);
+                ]),
+              ),
+            );
           }),
         ),
       ),

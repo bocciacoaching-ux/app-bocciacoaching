@@ -315,6 +315,7 @@ abstract final class AppPages {
           microcycleId: microcycleId,
           microcycleLabel: microcycleLabel,
           session: session,
+          initialDay: args['dayOfWeek'] as String?,
         );
       },
     ),

@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
 import '../../data/models/athlete_training.dart';
 import '../constants/app_config.dart';
 import '../network/http_logger.dart';
+import 'auth_service.dart';
 import 'time_zone_service.dart';
 
 class TrainingResult<T> {
@@ -37,28 +39,62 @@ class AthleteTrainingService {
         'No se pudo cargar la sesión.',
       );
 
-  Future<TrainingResult<TrainingPlayer>> start(String id) => _call(
-        () => HttpLogger.post(Uri.parse('$_base/sessions/$id/start'), headers: _headers, showErrorNotices: false),
+  /// Inicia la sesión. Si el equipo exige estar en el escenario, se envía la ubicación.
+  Future<TrainingResult<TrainingPlayer>> start(String id, {double? latitude, double? longitude, double? accuracy}) => _call(
+        () => HttpLogger.post(
+          Uri.parse('$_base/sessions/$id/start'),
+          headers: _headers,
+          showErrorNotices: false,
+          body: jsonEncode({'latitude': latitude, 'longitude': longitude, 'accuracy': accuracy}),
+        ),
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
         'No se pudo iniciar la sesión.',
       );
 
-  /// [done]: true (la hizo), false (no la hizo), null (deshacer).
-  Future<TrainingResult<bool>> setSection(String sectionId, bool? done) => _call(
+  /// [done]: true (la hizo), false (no la hizo), null (deshacer). [hits]: aciertos de la tanda.
+  Future<TrainingResult<TrainingSectionSaved>> setSection(String sectionId, bool? done, {int? hits}) => _call(
         () => HttpLogger.put(
           Uri.parse('$_base/sections/$sectionId'),
           headers: _headers,
           showErrorNotices: false,
-          body: jsonEncode({'done': done}),
+          body: jsonEncode({'done': done, 'hits': hits}),
         ),
-        (_) => true,
+        (d) => TrainingSectionSaved(
+          durationSeconds: d is Map && d['durationSeconds'] is num ? (d['durationSeconds'] as num).toInt() : null,
+        ),
         'No se pudo guardar el ejercicio.',
       );
 
-  Future<TrainingResult<TrainingFinishResult>> finish(String id) => _call(
-        () => HttpLogger.post(Uri.parse('$_base/sessions/$id/finish'), headers: _headers, showErrorNotices: false),
+  /// Termina la sesión con la retroalimentación del atleta.
+  Future<TrainingResult<TrainingFinishResult>> finish(String id, {int? rpe, int? satisfaction, String? comment}) => _call(
+        () => HttpLogger.post(
+          Uri.parse('$_base/sessions/$id/finish'),
+          headers: _headers,
+          showErrorNotices: false,
+          body: jsonEncode({'rpe': rpe, 'satisfaction': satisfaction, 'comment': comment}),
+        ),
         (d) => TrainingFinishResult.fromJson(d as Map<String, dynamic>),
         'No se pudo terminar la sesión.',
+      );
+
+  /// Sube una foto de evidencia (multipart). Devuelve la sesión actualizada.
+  Future<TrainingResult<TrainingPlayer>> uploadPhoto(String id, Uint8List bytes, String fileName) => _call(
+        () async {
+          final req = http.MultipartRequest('POST', Uri.parse('$_base/sessions/$id/photos'));
+          final token = await AuthService.instance.validAccessToken();
+          if (token != null) req.headers['Authorization'] = 'Bearer $token';
+          req.headers['X-Time-Zone'] = TimeZoneService.instance.timeZone;
+          req.files.add(http.MultipartFile.fromBytes('file', bytes, filename: fileName.isEmpty ? 'evidencia.jpg' : fileName));
+          return http.Response.fromStream(await req.send());
+        },
+        (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
+        'No se pudo subir la foto.',
+      );
+
+  Future<TrainingResult<TrainingPlayer>> deletePhoto(String id, int slot) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/sessions/$id/photos/$slot'), headers: _headers, showErrorNotices: false),
+        (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
+        'No se pudo borrar la foto.',
       );
 
   Future<TrainingResult<T>> _call<T>(
@@ -81,4 +117,9 @@ class AthleteTrainingService {
       return const TrainingResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
     }
   }
+}
+
+class TrainingSectionSaved {
+  final int? durationSeconds;
+  const TrainingSectionSaved({this.durationSeconds});
 }

@@ -819,7 +819,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 const SizedBox(height: 4),
                 SegmentedButton<bool>(
                   segments: const [
-                    ButtonSegment(value: false, icon: Icon(Icons.people_outline_rounded, size: 16), label: Text('Oponente a 3 m')),
+                    ButtonSegment(value: false, icon: Icon(Icons.people_outline_rounded, size: 16), label: Text('Con oponente')),
                     ButtonSegment(value: true, icon: Icon(Icons.person_outline_rounded, size: 16), label: Text('Diagonal propia')),
                   ],
                   selected: {day.ownDiagonal},
@@ -845,13 +845,126 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             ],
           ),
         ),
-        if (!day.blocked)
+        if (!day.blocked) ...[
           for (final c in day.components) ...[
             const SizedBox(height: 10),
             _componentCard(plan, day, c),
           ],
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => _addCustomBlock(day),
+            icon: const Icon(Icons.add_box_outlined, size: 18),
+            label: const Text('Agregar bloque de entrenamiento'),
+          ),
+        ],
       ],
     );
+  }
+
+  static bool _isCustom(MicroPlanComponent c) => c.key.startsWith('bloque-');
+
+  /// "Precisión al jack" → "PAJ".
+  static String _abbr(String name) {
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final code = words.take(3).map((w) => w[0].toUpperCase()).join();
+    return code.isEmpty ? 'B' : code;
+  }
+
+  /// Pide nombre y lanzamientos de un ejercicio (y el nombre del bloque si [askBlock]).
+  Future<(String?, String, int)?> _askExercise({required bool askBlock}) async {
+    final block = TextEditingController();
+    final exercise = TextEditingController();
+    final throws = TextEditingController(text: '6');
+    final result = await showDialog<(String?, String, int)>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(askBlock ? 'Nuevo bloque' : 'Nuevo ejercicio'),
+        content: SizedBox(
+          width: 380,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (askBlock) ...[
+              TextField(
+                controller: block,
+                autofocus: true,
+                maxLength: 80,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre del bloque',
+                  hintText: 'Ej.: Calentamiento técnico',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 6),
+            ],
+            TextField(
+              controller: exercise,
+              autofocus: !askBlock,
+              maxLength: 80,
+              decoration: const InputDecoration(
+                labelText: 'Ejercicio',
+                hintText: 'Ej.: Precisión al jack',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 6),
+            TextField(
+              controller: throws,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Lanzamientos', border: OutlineInputBorder()),
+            ),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () {
+              final b = block.text.trim();
+              final e = exercise.text.trim();
+              final t = int.tryParse(throws.text.trim()) ?? 0;
+              if ((askBlock && b.isEmpty) || e.isEmpty || t <= 0) return;
+              Navigator.pop(ctx, (askBlock ? b : null, e, t));
+            },
+            child: const Text('Agregar'),
+          ),
+        ],
+      ),
+    );
+    block.dispose();
+    exercise.dispose();
+    throws.dispose();
+    return result;
+  }
+
+  Future<void> _addCustomBlock(MicroPlanDay day) async {
+    final r = await _askExercise(askBlock: true);
+    if (r == null || !mounted) return;
+    final (block, exercise, throws) = r;
+    if (day.components.any((c) => c.name.toLowerCase() == block!.toLowerCase())) {
+      showMacroSnack(context, 'Ya hay un bloque con ese nombre en este día.', error: true);
+      return;
+    }
+    setState(() {
+      day.components.add(MicroPlanComponent(
+        key: 'bloque-${DateTime.now().millisecondsSinceEpoch}',
+        name: block!,
+        percent: 0,
+        sections: [
+          MicroPlanSection(code: _abbr(exercise), name: exercise, throws: throws, weight: 0, ownDiagonal: day.ownDiagonal),
+        ],
+      ));
+      _dirty = true;
+    });
+  }
+
+  Future<void> _addCustomExercise(MicroPlanDay day, MicroPlanComponent c) async {
+    final r = await _askExercise(askBlock: false);
+    if (r == null || !mounted) return;
+    final (_, exercise, throws) = r;
+    setState(() {
+      c.sections.add(
+          MicroPlanSection(code: _abbr(exercise), name: exercise, throws: throws, weight: 0, ownDiagonal: day.ownDiagonal));
+      _dirty = true;
+    });
   }
 
   Widget _componentCard(MicroPlan plan, MicroPlanDay day, MicroPlanComponent c) {
@@ -893,6 +1006,24 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               ),
             ]),
             for (final s in c.sections) _sectionRow(c, s, color),
+            if (_isCustom(c))
+              Row(children: [
+                TextButton.icon(
+                  onPressed: () => _addCustomExercise(day, c),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Ejercicio'),
+                ),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: () => setState(() {
+                    day.components.remove(c);
+                    _dirty = true;
+                  }),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.error),
+                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  label: const Text('Quitar bloque'),
+                ),
+              ]),
             const SizedBox(height: 4),
           ],
         ),
@@ -934,7 +1065,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   _dirty = true;
                 }),
                 child: Text(
-                  s.ownDiagonal ? 'Diagonal propia' : 'Oponente a 3 m',
+                  targetLabel(s.ownDiagonal, s.setup),
                   style: const TextStyle(fontSize: 11, color: AppColors.primary, decoration: TextDecoration.underline),
                 ),
               ),

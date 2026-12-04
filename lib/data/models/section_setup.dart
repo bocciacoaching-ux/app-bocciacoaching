@@ -22,7 +22,10 @@ class SectionSetup {
   /// % de lanzamientos con la mano derecha (el resto con la izquierda).
   final int? rightHandPercent;
 
-  const SectionSetup({this.modality, this.box, this.ballColor, this.distance, this.rightHandPercent});
+  /// Distancia de trabajo en metros (0,5 a 12,5), además de corta/media/larga.
+  final double? meters;
+
+  const SectionSetup({this.modality, this.box, this.ballColor, this.distance, this.rightHandPercent, this.meters});
 
   static const empty = SectionSetup();
 
@@ -34,7 +37,12 @@ class SectionSetup {
   static const distances = ['corta', 'media', 'larga'];
 
   bool get isEmpty =>
-      modality == null && box == null && ballColor == null && distance == null && rightHandPercent == null;
+      modality == null &&
+      box == null &&
+      ballColor == null &&
+      distance == null &&
+      rightHandPercent == null &&
+      meters == null;
 
   /// Cajones permitidos por modalidad (reglamento BISFed).
   static List<int> boxesFor(String? modality) => switch (modality) {
@@ -60,6 +68,8 @@ class SectionSetup {
     String? ballColor,
     String? distance,
     int? rightHandPercent,
+    double? meters,
+    bool clearMeters = false,
     bool clearBox = false,
     bool clearColor = false,
     bool clearDistance = false,
@@ -72,6 +82,7 @@ class SectionSetup {
         ballColor: clearColor ? null : (ballColor ?? this.ballColor),
         distance: clearDistance ? null : (distance ?? this.distance),
         rightHandPercent: clearHand ? null : (rightHandPercent ?? this.rightHandPercent),
+        meters: clearMeters ? null : (meters ?? this.meters),
       );
 
   /// Cambia la modalidad y ajusta el cajón si ya no es válido.
@@ -84,6 +95,7 @@ class SectionSetup {
       ballColor: ballColor,
       distance: distance,
       rightHandPercent: rightHandPercent,
+      meters: meters,
     );
   }
 
@@ -107,6 +119,7 @@ class SectionSetup {
       ballColor: str(j['ballColor']),
       distance: str(j['distance']),
       rightHandPercent: integer(j['rightHandPercent']),
+      meters: j['meters'] is num ? (j['meters'] as num).toDouble() : double.tryParse('${j['meters'] ?? ''}'),
     );
   }
 
@@ -116,7 +129,23 @@ class SectionSetup {
         'ballColor': ballColor,
         'distance': distance,
         'rightHandPercent': rightHandPercent,
+        'meters': meters,
       };
+
+  /// "4,5 m" / "3 m".
+  static String metersLabel(double m) {
+    final s = m == m.roundToDouble() ? m.toStringAsFixed(0) : m.toStringAsFixed(1);
+    return '${s.replaceAll('.', ',')} m';
+  }
+
+  /// "Media · 4,5 m", "4,5 m" o "Media".
+  String? get distanceText {
+    final parts = [
+      if (distance != null) distanceLabel(distance),
+      if (meters != null) metersLabel(meters!),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
 
   // ── Textos ───────────────────────────────────────────────────────
 
@@ -154,7 +183,7 @@ class SectionSetup {
         if (modality != null) modalityLabel(modality),
         if (box != null) 'Cajón $box',
         if (ballColor != null) colorLabel(ballColor),
-        if (distance != null) distanceLabel(distance),
+        if (distanceText != null) distanceText!,
         if (rightHandPercent != null) 'D$rightHandPercent/I${100 - rightHandPercent!}',
       ].join(' · ');
 
@@ -165,8 +194,9 @@ class SectionSetup {
       other.box == box &&
       other.ballColor == ballColor &&
       other.distance == distance &&
-      other.rightHandPercent == rightHandPercent;
+      other.rightHandPercent == rightHandPercent &&
+      other.meters == meters;
 
   @override
-  int get hashCode => Object.hash(modality, box, ballColor, distance, rightHandPercent);
+  int get hashCode => Object.hash(modality, box, ballColor, distance, rightHandPercent, meters);
 }

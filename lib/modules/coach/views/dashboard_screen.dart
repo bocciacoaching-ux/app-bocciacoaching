@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/services/planning_names_service.dart';
 import '../../shared/views/evaluations_screen.dart';
 import '../../../shared/widgets/notifications_bottom_sheet.dart';
 import '../../../shared/widgets/app_drawer.dart';
@@ -154,6 +155,8 @@ class _DashboardScreenState extends State<DashboardScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       maybeShowOnboardingIntro(context);
       _loadNotifications();
+      // Nombres de microciclos y mesociclos definidos en el back office.
+      PlanningNamesService.instance.load();
       // Primero el equipo: así los indicadores se piden ya filtrados por él.
       await _loadTeams();
       if (mounted) _loadDashboardData();

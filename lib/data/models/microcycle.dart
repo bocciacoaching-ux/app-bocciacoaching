@@ -1,3 +1,5 @@
+import '../../core/services/planning_names_service.dart';
+
 /// Distribución porcentual de entrenamiento para un microciclo.
 class TrainingDistribution {
   final double fisicaGeneral;
@@ -300,8 +302,12 @@ enum MicrocycleType {
   evaluacion('Evaluación'),
   descarga('Descarga');
 
-  final String label;
-  const MicrocycleType(this.label);
+  /// Nombre original del tipo.
+  final String defaultLabel;
+  const MicrocycleType(this.defaultLabel);
+
+  /// Nombre vigente: el que definió el administrador en el back office, o el original.
+  String get label => PlanningNamesService.instance.micro(name) ?? defaultLabel;
 
   /// Convierte el texto de la API ("activacion", "Activación", "evaluacion"...)
   /// al tipo. Ignora mayúsculas y tildes; si no lo reconoce, devuelve ordinario.

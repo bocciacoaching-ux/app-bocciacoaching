@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/training_rules_service.dart';
 import '../../../data/models/training_session.dart';
 import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -48,7 +49,7 @@ class _TrainingSessionDetailScreenState
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Sesión #${widget.sessionId}',
+          'Detalle de la sesión',
           style: AppTextStyles.titleLarge.copyWith(fontSize: 18),
         ),
         centerTitle: true,
@@ -142,7 +143,20 @@ class _TrainingSessionDetailScreenState
             _buildPhotoEvidences(session),
             const SizedBox(height: 20),
           ],
-          _sectionTitle('Partes de la Sesión', Icons.view_agenda_outlined),
+          if (session.feedbackAt != null || session.startDistanceMeters != null || _hitsThrows(session) > 0) ...[
+            _sectionTitle('Lo que reportó el atleta', Icons.forum_outlined),
+            const SizedBox(height: 8),
+            _buildAthleteReport(session),
+            const SizedBox(height: 20),
+          ],
+          Row(children: [
+            Expanded(child: _sectionTitle('Bloques de la sesión', Icons.view_agenda_outlined)),
+            TextButton.icon(
+              onPressed: () => _addBlock(session),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: const Text('Agregar bloque'),
+            ),
+          ]),
           const SizedBox(height: 8),
           ...session.parts
               .asMap()
@@ -487,7 +501,9 @@ class _TrainingSessionDetailScreenState
             style: AppTextStyles.titleMedium.copyWith(fontSize: 15),
           ),
           subtitle: Text(
-            '${part.sections.length} secciones · ${part.totalThrows} lanzamientos',
+            '${part.sections.length} secciones · ${part.totalThrows} lanzamientos'
+            '${_partSeconds(part) > 0 ? ' · ⏱ ${_fmt(_partSeconds(part))}' : ''}'
+            '${_partHitsThrows(part) > 0 ? ' · ${(_partHits(part) * 100 / _partHitsThrows(part)).round()} % aciertos' : ''}',
             style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -503,7 +519,20 @@ class _TrainingSessionDetailScreenState
                 onPressed: () =>
                     _showAddSectionDialog(part.sessionPartId!, part.name),
               ),
-              const Icon(Icons.expand_more, color: AppColors.neutral5),
+              PopupMenuButton<String>(
+                padding: EdgeInsets.zero,
+                tooltip: 'Opciones del bloque',
+                icon: const Icon(Icons.more_vert, size: 20, color: AppColors.neutral5),
+                onSelected: (v) {
+                  if (v == 'rename') _renameBlock(part);
+                  if (v == 'delete') _deleteBlock(part);
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'rename', child: Text('Renombrar bloque')),
+                  PopupMenuItem(
+                      value: 'delete', child: Text('Eliminar bloque', style: TextStyle(color: AppColors.error))),
+                ],
+              ),
             ],
           ),
           children: [
@@ -529,7 +558,10 @@ class _TrainingSessionDetailScreenState
 
   Widget _buildSectionTile(SessionSection section, int index, Color partColor) {
     final statusColor = _statusColor(section.status);
-    return Container(
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => _quickEditSection(section),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -593,15 +625,37 @@ class _TrainingSessionDetailScreenState
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              section.isOwnDiagonal
-                                  ? 'Diag. propia'
-                                  : 'Diag. rival',
+                              targetLabel(section.isOwnDiagonal, section.setup),
                               style: AppTextStyles.bodySmall.copyWith(
                                 color: AppColors.textSecondary,
                               ),
                             ),
                           ],
                         ),
+                        if (section.hits != null)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.gps_fixed_rounded, size: 13, color: AppColors.success),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${section.hits}/${section.numberOfThrows} aciertos'
+                                '${section.numberOfThrows > 0 ? ' (${(section.hits! * 100 / section.numberOfThrows).round()} %)' : ''}',
+                                style: AppTextStyles.bodySmall.copyWith(
+                                    color: AppColors.success, fontWeight: FontWeight.w700),
+                              ),
+                            ],
+                          ),
+                        if ((section.durationSeconds ?? 0) > 0)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.timer_outlined, size: 13, color: AppColors.textSecondary),
+                              const SizedBox(width: 4),
+                              Text(_fmt(section.durationSeconds!),
+                                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+                            ],
+                          ),
                       ],
                     ),
                   ],
@@ -630,7 +684,9 @@ class _TrainingSessionDetailScreenState
                 icon: const Icon(Icons.more_vert,
                     size: 18, color: AppColors.neutral5),
                 onSelected: (value) {
-                  if (value == 'edit') {
+                  if (value == 'quick') {
+                    _quickEditSection(section);
+                  } else if (value == 'edit') {
                     _showEditSectionDialog(section);
                   } else if (value == 'delete') {
                     _confirmDeleteSection(section);
@@ -638,13 +694,24 @@ class _TrainingSessionDetailScreenState
                 },
                 itemBuilder: (context) => [
                   const PopupMenuItem(
+                    value: 'quick',
+                    child: Row(
+                      children: [
+                        Icon(Icons.bolt_rounded,
+                            size: 16, color: AppColors.primary),
+                        SizedBox(width: 8),
+                        Text('Editar rápido'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
                     value: 'edit',
                     child: Row(
                       children: [
                         Icon(Icons.edit_outlined,
                             size: 16, color: AppColors.primary),
                         SizedBox(width: 8),
-                        Text('Editar'),
+                        Text('Editar todo'),
                       ],
                     ),
                   ),
@@ -669,7 +736,8 @@ class _TrainingSessionDetailScreenState
             SectionSetupChips(setup: section.setup, throws: section.numberOfThrows),
           ],
           if (section.observation != null &&
-              section.observation!.isNotEmpty) ...[
+              section.observation!.isNotEmpty &&
+              !_autoObservations.contains(section.observation)) ...[
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
@@ -689,10 +757,260 @@ class _TrainingSessionDetailScreenState
           ],
         ],
       ),
+    ),
     );
   }
 
   // ── Section Title helper ─────────────────────────────────────────
+
+  // ── Edición rápida de una tanda ───────────────────────────────────
+
+  static const _autoObservations = {'Diagonal propia', 'Con oponente', 'Con oponente a 3 m'};
+
+  Future<void> _quickEditSection(SessionSection section) async {
+    var throws = section.numberOfThrows;
+    var own = section.isOwnDiagonal;
+    var setup = section.setup;
+    var saving = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.surface,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) {
+        Future<void> save() async {
+          setSheet(() => saving = true);
+          // La observación automática sigue a la elección oponente / diagonal propia.
+          final obs = section.observation == null || _autoObservations.contains(section.observation)
+              ? (own ? 'Diagonal propia' : 'Con oponente')
+              : section.observation;
+          final updated = await context.read<TrainingSessionProvider>().updateSection(
+                section.copyWith(numberOfThrows: throws, isOwnDiagonal: own, setup: setup, observation: obs),
+              );
+          if (!ctx.mounted) return;
+          setSheet(() => saving = false);
+          if (updated == null) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('No se pudo guardar la tanda.'),
+              backgroundColor: AppColors.error,
+              behavior: SnackBarBehavior.floating,
+            ));
+            return;
+          }
+          Navigator.pop(ctx);
+        }
+
+        return Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          child: SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.88),
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                children: [
+                  Text(section.name ?? 'Tanda', style: AppTextStyles.titleMedium.copyWith(fontSize: 17)),
+                  const SizedBox(height: 4),
+                  Text(targetLabel(own, setup),
+                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+                  const SizedBox(height: 16),
+                  Row(children: [
+                    const Icon(Icons.sports_baseball_outlined, size: 18, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    const Expanded(child: Text('Lanzamientos', style: TextStyle(fontWeight: FontWeight.w700))),
+                    IconButton.filledTonal(
+                      onPressed: throws > 1 ? () => setSheet(() => throws--) : null,
+                      icon: const Icon(Icons.remove_rounded),
+                    ),
+                    SizedBox(
+                      width: 52,
+                      child: Text('$throws',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                    ),
+                    IconButton.filledTonal(
+                      onPressed: () => setSheet(() => throws++),
+                      icon: const Icon(Icons.add_rounded),
+                    ),
+                  ]),
+                  const SizedBox(height: 16),
+                  const Text('¿Contra quién se trabaja?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  const SizedBox(height: 8),
+                  TargetModeSelector(ownDiagonal: own, onChanged: (v) => setSheet(() => own = v)),
+                  const SizedBox(height: 18),
+                  SectionSetupEditor(
+                    value: setup,
+                    throws: throws,
+                    onChanged: (v) => setSheet(() => setup = v),
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    height: 48,
+                    child: FilledButton.icon(
+                      onPressed: saving ? null : save,
+                      icon: saving
+                          ? const SizedBox(
+                              width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          : const Icon(Icons.save_outlined),
+                      label: const Text('Guardar tanda', style: TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
+  // ── Reporte del atleta: aciertos, retroalimentación y ubicación ──
+
+  static int _hitsThrows(TrainingSession s) => s.parts.fold(0, (a, p) => a + _partHitsThrows(p));
+  static int _hits(TrainingSession s) => s.parts.fold(0, (a, p) => a + _partHits(p));
+  static int _partHits(SessionPart p) => p.sections.where((x) => x.hits != null).fold(0, (a, x) => a + x.hits!);
+  static int _partHitsThrows(SessionPart p) =>
+      p.sections.where((x) => x.hits != null).fold(0, (a, x) => a + x.numberOfThrows);
+  static int _partSeconds(SessionPart p) => p.sections.fold(0, (a, x) => a + (x.durationSeconds ?? 0));
+
+  static String _fmt(int seconds) {
+    final h = seconds ~/ 3600;
+    final m = (seconds % 3600) ~/ 60;
+    final s = seconds % 60;
+    String two(int n) => n.toString().padLeft(2, '0');
+    return h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
+  }
+
+  Widget _buildAthleteReport(TrainingSession session) {
+    final ht = _hitsThrows(session);
+    final rpe = session.athleteRpe;
+    final sat = session.athleteSatisfaction;
+    const faces = ['😣', '😕', '😐', '🙂', '🤩'];
+    const feelings = ['Mal', 'Regular', 'Normal', 'Bien', 'Excelente'];
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          if (ht > 0)
+            _infoChip(Icons.gps_fixed_rounded,
+                '${_hits(session)}/$ht aciertos · ${(_hits(session) * 100 / ht).round()} %', AppColors.success),
+          if (rpe != null)
+            _infoChip(Icons.fitness_center_rounded, 'Esfuerzo $rpe/10',
+                rpe >= 8 ? AppColors.error : (rpe >= 6 ? AppColors.warning : AppColors.success)),
+          if (sat != null && sat >= 1 && sat <= 5)
+            _infoChip(Icons.mood_rounded, '${faces[sat - 1]} ${feelings[sat - 1]}', AppColors.primary),
+          if (session.startDistanceMeters != null)
+            _infoChip(Icons.location_on_outlined,
+                'Inició a ${session.startDistanceMeters!.round()} m del escenario', AppColors.accent6),
+        ]),
+        if ((session.athleteFeedback ?? '').isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
+            child: Text('“${session.athleteFeedback}”',
+                style: AppTextStyles.bodyMedium.copyWith(fontStyle: FontStyle.italic)),
+          ),
+        ],
+      ]),
+    );
+  }
+
+  // ── Bloques: crear, renombrar y eliminar ──────────────────────────
+
+  Future<String?> _askBlockName({String initial = '', required String title}) async {
+    final ctrl = TextEditingController(text: initial);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(title),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          TextField(
+            controller: ctrl,
+            autofocus: true,
+            maxLength: 80,
+            decoration: const InputDecoration(
+              labelText: 'Nombre del bloque',
+              hintText: 'Ej.: Precisión al jack, Calentamiento técnico…',
+              border: OutlineInputBorder(),
+            ),
+            onSubmitted: (v) => Navigator.pop(ctx, v),
+          ),
+          const SizedBox(height: 4),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final s in const ['Propulsión', 'SAREMAS+', '2x1', 'Escenarios de juego', 'Calentamiento', 'Vuelta a la calma'])
+              ActionChip(label: Text(s, style: const TextStyle(fontSize: 12)), onPressed: () => ctrl.text = s),
+          ]),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Guardar')),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    final trimmed = name?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  void _showResult(RulesResult<bool> r, String ok) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(r.ok ? ok : r.error!),
+      backgroundColor: r.ok ? AppColors.success : AppColors.error,
+      behavior: SnackBarBehavior.floating,
+    ));
+    if (r.ok) context.read<TrainingSessionProvider>().loadFullSession(widget.sessionId);
+  }
+
+  Future<void> _addBlock(TrainingSession session) async {
+    final id = session.trainingSessionId;
+    if (id == null) return;
+    final name = await _askBlockName(title: 'Nuevo bloque');
+    if (name == null || !mounted) return;
+    final r = await TrainingRulesService.instance.addBlock(id, name);
+    if (mounted) _showResult(r, 'Bloque "$name" creado. Agrégale tandas con +.');
+  }
+
+  Future<void> _renameBlock(SessionPart part) async {
+    final id = part.sessionPartId;
+    if (id == null) return;
+    final name = await _askBlockName(initial: part.name ?? '', title: 'Renombrar bloque');
+    if (name == null || !mounted) return;
+    final r = await TrainingRulesService.instance.updateBlock(id, name: name);
+    if (mounted) _showResult(r, 'Bloque renombrado');
+  }
+
+  Future<void> _deleteBlock(SessionPart part) async {
+    final id = part.sessionPartId;
+    if (id == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar bloque'),
+        content: Text('Se eliminará "${part.name ?? 'el bloque'}" con sus ${part.sections.length} tandas.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final r = await TrainingRulesService.instance.deleteBlock(id);
+    if (mounted) _showResult(r, 'Bloque eliminado');
+  }
 
   Widget _sectionTitle(String title, IconData icon) {
     return Row(

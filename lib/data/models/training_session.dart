@@ -44,6 +44,13 @@ class SessionSection {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
+  /// Aciertos registrados por el atleta en la tanda.
+  final int? hits;
+
+  /// Tiempo de ejecución registrado (segundos).
+  int? get durationSeconds =>
+      startTime != null && endTime != null ? endTime!.difference(startTime!).inSeconds.clamp(0, 86400) : null;
+
   const SessionSection({
     this.sessionSectionId,
     required this.sessionPartId,
@@ -57,6 +64,7 @@ class SessionSection {
     this.setup = SectionSetup.empty,
     this.createdAt,
     this.updatedAt,
+    this.hits,
   });
 
   SessionSection copyWith({
@@ -86,6 +94,7 @@ class SessionSection {
       setup: setup ?? this.setup,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      hits: hits,
     );
   }
 
@@ -154,6 +163,7 @@ class SessionSection {
       updatedAt: json['updatedAt'] != null
           ? DateTime.parse(json['updatedAt'] as String)
           : null,
+      hits: (json['hits'] as num?)?.toInt(),
     );
   }
 }
@@ -309,6 +319,15 @@ class TrainingSession {
   final DateTime? updatedAt;
   final List<SessionPart> parts;
 
+  /// Retroalimentación del atleta al terminar: esfuerzo (1-10), cómo se sintió (1-5) y comentario.
+  final int? athleteRpe;
+  final int? athleteSatisfaction;
+  final String? athleteFeedback;
+  final DateTime? feedbackAt;
+
+  /// Distancia (m) al escenario cuando el atleta inició la sesión.
+  final double? startDistanceMeters;
+
   const TrainingSession({
     this.trainingSessionId,
     required this.microcycleId,
@@ -327,6 +346,11 @@ class TrainingSession {
     this.createdAt,
     this.updatedAt,
     this.parts = const [],
+    this.athleteRpe,
+    this.athleteSatisfaction,
+    this.athleteFeedback,
+    this.feedbackAt,
+    this.startDistanceMeters,
   });
 
   /// Calcula el máximo de lanzamientos basado en porcentaje y base.
@@ -385,6 +409,11 @@ class TrainingSession {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       parts: parts ?? this.parts,
+      athleteRpe: athleteRpe,
+      athleteSatisfaction: athleteSatisfaction,
+      athleteFeedback: athleteFeedback,
+      feedbackAt: feedbackAt,
+      startDistanceMeters: startDistanceMeters,
     );
   }
 
@@ -464,6 +493,11 @@ class TrainingSession {
                   SessionPart.fromJson(p as Map<String, dynamic>))
               .toList() ??
           [],
+      athleteRpe: (json['athleteRpe'] as num?)?.toInt(),
+      athleteSatisfaction: (json['athleteSatisfaction'] as num?)?.toInt(),
+      athleteFeedback: json['athleteFeedback'] as String?,
+      feedbackAt: json['feedbackAt'] != null ? DateTime.tryParse(json['feedbackAt'].toString()) : null,
+      startDistanceMeters: (json['startDistanceMeters'] as num?)?.toDouble(),
     );
   }
 }

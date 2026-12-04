@@ -8,6 +8,7 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import 'team_training_settings_screen.dart';
 
 class TeamsScreen extends StatefulWidget {
   const TeamsScreen({super.key});
@@ -238,6 +239,13 @@ class _TeamsScreenState extends State<TeamsScreen> {
           icon: Icons.settings_outlined,
           onTap: () => _showManageTeamsSheet(teams),
         ),
+        const SizedBox(height: 12),
+        _AdminCard(
+          title: 'Reglas de entrenamiento',
+          subtitle: 'Ubicación en el escenario, fotos de evidencia y ritmo (VPM)',
+          icon: Icons.rule_rounded,
+          onTap: () => _openTrainingRules(teams),
+        ),
       ],
     );
   }
@@ -252,6 +260,32 @@ class _TeamsScreenState extends State<TeamsScreen> {
     if (result == true && mounted) {
       await _loadTeams();
     }
+  }
+
+  Future<void> _openTrainingRules(List<Team> teams) async {
+    if (teams.isEmpty) return;
+    var team = teams.length == 1 ? teams.first : null;
+    team ??= await showModalBottomSheet<Team>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(shrinkWrap: true, children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text('¿De qué equipo?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          ),
+          for (final t in teams)
+            ListTile(
+              leading: const Icon(Icons.groups_rounded, color: AppColors.primary),
+              title: Text(t.nameTeam),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.pop(ctx, t),
+            ),
+        ]),
+      ),
+    );
+    if (team == null || !mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TeamTrainingSettingsScreen(team: team!)));
   }
 
   void _showManageTeamsSheet(List<Team> teams) {

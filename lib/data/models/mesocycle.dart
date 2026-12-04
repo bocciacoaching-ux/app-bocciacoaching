@@ -1,3 +1,5 @@
+import '../../core/services/planning_names_service.dart';
+
 /// Mesociclo — agrupación de microciclos dentro de un período.
 /// Generalmente dura entre 3 y 6 semanas.
 class Mesocycle {
@@ -102,6 +104,10 @@ enum MesocycleType {
   transformacion('Transformación'),
   realizacion('Realización');
 
-  final String label;
-  const MesocycleType(this.label);
+  /// Nombre original del tipo.
+  final String defaultLabel;
+  const MesocycleType(this.defaultLabel);
+
+  /// Nombre vigente: el que definió el administrador en el back office, o el original.
+  String get label => PlanningNamesService.instance.meso(name) ?? defaultLabel;
 }

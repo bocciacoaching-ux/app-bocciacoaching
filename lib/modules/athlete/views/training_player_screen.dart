@@ -3,10 +3,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/services/athlete_training_service.dart';
+import '../../../core/services/location_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/athlete_training.dart';
+import '../../../shared/widgets/user_avatar.dart';
 import '../../coach/widgets/section_setup_widgets.dart';
 
 /// Modo entrenamiento estilo Duolingo: cada ejercicio de la sesión es una
@@ -21,7 +24,7 @@ class TrainingPlayerScreen extends StatefulWidget {
   State<TrainingPlayerScreen> createState() => _TrainingPlayerScreenState();
 }
 
-enum _Phase { loading, intro, playing, finishing, result, error }
+enum _Phase { loading, intro, playing, wrapup, finishing, result, error }
 
 class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with TickerProviderStateMixin {
   final _service = AthleteTrainingService.instance;
@@ -48,6 +51,15 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   Timer? _toastTimer;
   final List<TrainingSection> _history = [];
 
+  // Ritmo: desde cuándo corre la tanda actual (última tanda registrada o inicio).
+  DateTime _lastMark = DateTime.now();
+
+  // Cierre: fotos y retroalimentación del atleta.
+  int? _rpe;
+  int? _satisfaction;
+  final _comment = TextEditingController();
+  bool _uploading = false;
+
   static const _done = Color(0xFF22C55E);
   static const _skip = Color(0xFFEF4444);
   static const _flame = Color(0xFFFF8A00);
@@ -68,6 +80,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     _ticker?.cancel();
     _toastTimer?.cancel();
     _fly.dispose();
+    _comment.dispose();
     super.dispose();
   }
 
@@ -92,6 +105,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   void _apply(TrainingPlayer p) {
     _player = p;
     _baseElapsed = p.elapsedSeconds;
+    _lastMark = DateTime.now().subtract(Duration(seconds: p.sinceLastMarkSeconds));
     _watch
       ..reset()
       ..stop();
@@ -106,11 +120,16 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       _phase = p.isDone
           ? _Phase.result
           : p.inProgress
-              ? (_pending.isEmpty ? _Phase.finishing : _Phase.playing)
+              ? (_pending.isEmpty ? _Phase.wrapup : _Phase.playing)
               : _Phase.intro;
       _drag = Offset.zero;
     });
-    if (p.inProgress && _pending.isEmpty) _finish();
+  }
+
+  /// Segundos que faltan para poder marcar la tanda como hecha (ritmo según el VPM).
+  int _remaining(TrainingSection s) {
+    if (s.minSeconds <= 0) return 0;
+    return math.max(0, s.minSeconds - DateTime.now().difference(_lastMark).inSeconds);
   }
 
   int get _elapsed => _baseElapsed + _watch.elapsed.inSeconds;
@@ -121,8 +140,30 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   int get _answered => _sections.length - _pending.length;
 
   Future<void> _start() async {
+    final p = _player;
+    if (p == null) return;
+    if (p.isScheduled && !p.isToday) {
+      _snack('Solo puedes realizar la sesión del día de hoy.');
+      return;
+    }
     setState(() => _busy = true);
-    final r = await _service.start(widget.sessionId);
+    LocationFix? fix;
+    if (p.isScheduled && p.rules.requireLocation) {
+      final loc = await LocationService.current();
+      if (!mounted) return;
+      if (!loc.ok) {
+        setState(() => _busy = false);
+        _snack(loc.error!);
+        return;
+      }
+      fix = loc.fix;
+    }
+    final r = await _service.start(
+      widget.sessionId,
+      latitude: fix?.latitude,
+      longitude: fix?.longitude,
+      accuracy: fix?.accuracy,
+    );
     if (!mounted) return;
     setState(() => _busy = false);
     if (!r.ok) {
@@ -161,17 +202,128 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       ..forward().whenComplete(() => then?.call());
   }
 
-  void _swipe(bool done, double width) {
+  Future<void> _swipe(bool done, double width) async {
     final section = _current;
     if (section == null || _busy) return;
+
+    int? hits;
+    if (done) {
+      // Ritmo: no se puede marcar antes del tiempo mínimo según el tiempo por bola.
+      final left = _remaining(section);
+      if (left > 0) {
+        HapticFeedback.heavyImpact();
+        _animateTo(Offset.zero);
+        _snack('Vas muy rápido: espera ${formatElapsed(left)} más para completar esta tanda de ${section.throws} lanzamientos.');
+        return;
+      }
+      _busy = true;
+      final answer = await _askHits(section);
+      if (!mounted) return;
+      if (answer == null) {
+        _busy = false;
+        _animateTo(Offset.zero);
+        return;
+      }
+      hits = answer < 0 ? null : answer;
+    }
     _busy = true;
     HapticFeedback.lightImpact();
-    _animateTo(Offset((done ? 1 : -1) * width * 1.4, _drag.dy + 40), then: () => _commit(section, done));
+    _animateTo(Offset((done ? 1 : -1) * width * 1.4, _drag.dy + 40), then: () => _commit(section, done, hits));
   }
 
-  Future<void> _commit(TrainingSection section, bool done) async {
+  /// Popup "¿Cuántos aciertos de N?". Devuelve null si cancela y -1 si no registra aciertos.
+  Future<int?> _askHits(TrainingSection s) {
+    var value = s.throws;
+    return showDialog<int>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) {
+        final pct = s.throws == 0 ? 0 : (value * 100 / s.throws).round();
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          title: Text('¿Cuántos aciertos de ${s.throws}?', textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w900)),
+          content: SizedBox(
+            width: 360,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(s.codeAndName.$2, textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.textSecondary)),
+              const SizedBox(height: 14),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                IconButton.filledTonal(
+                  onPressed: value > 0 ? () => setLocal(() => value--) : null,
+                  icon: const Icon(Icons.remove_rounded),
+                ),
+                const SizedBox(width: 14),
+                Column(children: [
+                  Text('$value', style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w900, color: _done, height: 1)),
+                  Text('$pct %', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                ]),
+                const SizedBox(width: 14),
+                IconButton.filledTonal(
+                  onPressed: value < s.throws ? () => setLocal(() => value++) : null,
+                  icon: const Icon(Icons.add_rounded),
+                ),
+              ]),
+              const SizedBox(height: 10),
+              if (s.throws <= 30)
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (var i = 0; i <= s.throws; i++)
+                      InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () => setLocal(() => value = i),
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i == value ? _done : AppColors.surface,
+                            border: Border.all(color: i == value ? _done : AppColors.neutral8),
+                          ),
+                          child: Text('$i',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: i == value ? Colors.white : AppColors.textPrimary,
+                              )),
+                        ),
+                      ),
+                  ],
+                )
+              else
+                Slider(
+                  value: value.toDouble(),
+                  min: 0,
+                  max: s.throws.toDouble(),
+                  divisions: s.throws,
+                  activeColor: _done,
+                  onChanged: (v) => setLocal(() => value = v.round()),
+                ),
+            ]),
+          ),
+          actionsAlignment: MainAxisAlignment.spaceBetween,
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Navigator.pop(ctx, -1), child: const Text('Sin registrar')),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, value),
+              style: FilledButton.styleFrom(backgroundColor: _done),
+              child: const Text('Guardar'),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  Future<void> _commit(TrainingSection section, bool done, int? hits) async {
     setState(() {
       section.status = done ? 'terminada' : 'no_realizada';
+      section.hits = done ? hits : null;
       _history.add(section);
       _drag = Offset.zero;
       _combo = done ? _combo + 1 : 0;
@@ -181,34 +333,44 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       _showToast(_combo >= 10 ? '¡Imparable! x$_combo 🔥' : '¡Combo x$_combo! 🔥');
     }
 
-    final r = await _service.setSection(section.id, done);
+    final r = await _service.setSection(section.id, done, hits: done ? hits : null);
     if (!mounted) return;
     if (!r.ok) {
       // No se guardó: se devuelve la tarjeta para intentarlo de nuevo.
       setState(() {
         section.status = 'pendiente';
+        section.hits = null;
         _history.remove(section);
         _combo = 0;
       });
       _snack(r.error!);
       return;
     }
-    if (_pending.isEmpty) _finish();
+    setState(() {
+      section.durationSeconds = r.data!.durationSeconds;
+      _lastMark = DateTime.now();
+    });
+    if (_pending.isEmpty) setState(() => _phase = _Phase.wrapup);
   }
 
   Future<void> _undo() async {
     if (_history.isEmpty || _busy) return;
     final last = _history.removeLast();
     final previous = last.status;
+    final previousHits = last.hits;
     setState(() {
       last.status = 'pendiente';
+      last.hits = null;
+      last.durationSeconds = null;
       _combo = 0;
+      if (_phase == _Phase.wrapup) _phase = _Phase.playing;
     });
     final r = await _service.setSection(last.id, null);
     if (!mounted) return;
     if (!r.ok) {
       setState(() {
         last.status = previous;
+        last.hits = previousHits;
         _history.add(last);
       });
       _snack(r.error!);
@@ -227,6 +389,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   // TERMINAR
   // ══════════════════════════════════════════════════════════════════
 
+  /// Pasa al cierre (fotos de evidencia + retroalimentación).
   Future<void> _finish({bool early = false}) async {
     if (early) {
       final ok = await _confirm(
@@ -236,21 +399,124 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       );
       if (!ok) return;
     }
+    setState(() => _phase = _Phase.wrapup);
+  }
+
+  int get _photoCount => _player?.photos.length ?? 0;
+  bool get _photosMissing {
+    final rules = _player?.rules;
+    return rules != null && rules.requirePhotos && _photoCount < rules.minPhotos;
+  }
+
+  Future<void> _submitFinish() async {
+    if (_photosMissing) {
+      final min = _player!.rules.minPhotos;
+      _snack('Tu entrenador pide $min ${min == 1 ? 'foto' : 'fotos'} de evidencia para terminar la sesión.');
+      return;
+    }
+    if (_rpe == null || _satisfaction == null) {
+      _snack('Cuéntanos qué tan duro fue y cómo te sentiste.');
+      return;
+    }
     setState(() => _phase = _Phase.finishing);
-    final r = await _service.finish(widget.sessionId);
+    final r = await _service.finish(
+      widget.sessionId,
+      rpe: _rpe,
+      satisfaction: _satisfaction,
+      comment: _comment.text.trim().isEmpty ? null : _comment.text.trim(),
+    );
     if (!mounted) return;
     if (!r.ok) {
-      setState(() => _phase = _pending.isEmpty ? _Phase.finishing : _Phase.playing);
+      setState(() => _phase = _Phase.wrapup);
       _snack(r.error!);
       return;
     }
     _ticker?.cancel();
     _watch.stop();
     HapticFeedback.heavyImpact();
+    // Se recarga la sesión para mostrar el tiempo de cada bloque.
+    final fresh = await _service.session(widget.sessionId);
+    if (!mounted) return;
     setState(() {
+      if (fresh.ok) _player = fresh.data;
       _result = r.data;
       _phase = _Phase.result;
     });
+  }
+
+  Future<void> _addPhoto() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+            title: const Text('Tomar foto'),
+            onTap: () => Navigator.pop(ctx, ImageSource.camera),
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+            title: const Text('Elegir de la galería'),
+            onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+          ),
+        ]),
+      ),
+    );
+    if (source == null || !mounted) return;
+    XFile? file;
+    try {
+      file = await ImagePicker().pickImage(source: source, maxWidth: 1600, maxHeight: 1600, imageQuality: 80);
+    } catch (_) {
+      _snack('No se pudo acceder a la cámara o la galería.');
+      return;
+    }
+    if (file == null || !mounted) return;
+    setState(() => _uploading = true);
+    final bytes = await file.readAsBytes();
+    final r = await _service.uploadPhoto(widget.sessionId, bytes, file.name);
+    if (!mounted) return;
+    setState(() {
+      _uploading = false;
+      if (r.ok) _player = _mergePhotos(r.data!);
+    });
+    if (!r.ok) _snack(r.error!);
+  }
+
+  Future<void> _removePhoto(TrainingPhoto photo) async {
+    setState(() => _uploading = true);
+    final r = await _service.deletePhoto(widget.sessionId, photo.slot);
+    if (!mounted) return;
+    setState(() {
+      _uploading = false;
+      if (r.ok) _player = _mergePhotos(r.data!);
+    });
+    if (!r.ok) _snack(r.error!);
+  }
+
+  /// Toma las fotos de la respuesta sin perder el estado local de las tarjetas.
+  TrainingPlayer _mergePhotos(TrainingPlayer fresh) {
+    final p = _player!;
+    return TrainingPlayer(
+      id: p.id,
+      date: p.date,
+      dayOfWeek: p.dayOfWeek,
+      macrocycleName: p.macrocycleName,
+      microcycleNumber: p.microcycleNumber,
+      microcycleType: p.microcycleType,
+      status: p.status,
+      plannedDuration: p.plannedDuration,
+      elapsedSeconds: p.elapsedSeconds,
+      totalThrows: p.totalThrows,
+      partNames: p.partNames,
+      sections: p.sections,
+      partDurations: p.partDurations,
+      isToday: p.isToday,
+      sinceLastMarkSeconds: p.sinceLastMarkSeconds,
+      rules: p.rules,
+      photos: fresh.photos,
+      feedback: p.feedback,
+    );
   }
 
   Future<bool> _confirm(String title, String message, String action) async {
@@ -285,7 +551,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
 
   @override
   Widget build(BuildContext context) {
-    final playing = _phase == _Phase.playing;
+    final playing = _phase == _Phase.playing || _phase == _Phase.wrapup;
     return PopScope(
       canPop: !playing,
       onPopInvokedWithResult: (didPop, _) async {
@@ -308,6 +574,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 _Phase.error => _errorView(),
                 _Phase.intro => _introView(),
                 _Phase.playing => _playView(),
+                _Phase.wrapup => _wrapupView(),
                 _Phase.result => _resultView(),
               },
             ),
@@ -344,8 +611,11 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     for (final s in p.sections) {
       parts[s.partName] = (parts[s.partName] ?? 0) + 1;
     }
-    return Padding(
+    return LayoutBuilder(builder: (context, box) => SingleChildScrollView(
       padding: const EdgeInsets.all(20),
+      child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: math.max(0, box.maxHeight - 40)),
+      child: IntrinsicHeight(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -398,7 +668,32 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 Text('${e.key} · ${e.value} ejercicios', style: const TextStyle(fontSize: 13)),
               ]),
             ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
+          // Reglas del equipo: ubicación, fotos y ritmo.
+          if (p.rules.requireLocation)
+            _ruleLine(Icons.location_on_outlined,
+                'Se verificará que estés en ${(p.rules.venueName ?? '').isEmpty ? 'el escenario' : p.rules.venueName}.'),
+          if (p.rules.requirePhotos)
+            _ruleLine(Icons.photo_camera_outlined,
+                'Al terminar debes subir ${p.rules.minPhotos} ${p.rules.minPhotos == 1 ? 'foto' : 'fotos'} de evidencia.'),
+          if (p.rules.enforcePace && (p.rules.secondsPerBall ?? 0) > 0)
+            _ruleLine(Icons.speed_rounded,
+                'Ritmo: ~${p.rules.secondsPerBall!.toStringAsFixed(1)} s por bola. Cada tanda tiene un tiempo mínimo.'),
+          if (!p.isToday && p.isScheduled)
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(14)),
+              child: const Row(children: [
+                Icon(Icons.event_busy_rounded, color: AppColors.warning),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text('Esta sesión no es de hoy. Solo puedes realizar la sesión del día en curso.',
+                      style: TextStyle(fontSize: 12.5, color: AppColors.warning, fontWeight: FontWeight.w600)),
+                ),
+              ]),
+            ),
+          const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(14)),
@@ -418,7 +713,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           SizedBox(
             height: 58,
             child: FilledButton(
-              onPressed: _busy ? null : (p.sections.isEmpty ? null : _start),
+              onPressed: _busy || p.sections.isEmpty || (!p.isToday && p.isScheduled) ? null : _start,
               style: FilledButton.styleFrom(
                 backgroundColor: _done,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -426,13 +721,30 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               ),
               child: _busy
                   ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-                  : Text(p.sections.isEmpty ? 'Sesión sin ejercicios' : '¡COMENZAR!'),
+                  : Text(p.sections.isEmpty
+                      ? 'Sesión sin ejercicios'
+                      : (!p.isToday && p.isScheduled)
+                          ? 'Disponible el día de la sesión'
+                          : p.inProgress
+                              ? '¡CONTINUAR!'
+                              : '¡COMENZAR!'),
             ),
           ),
         ],
       ),
-    );
+      ),
+      ),
+    ));
   }
+
+  Widget _ruleLine(IconData icon, String text) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(children: [
+          Icon(icon, size: 18, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+        ]),
+      );
 
   Widget _introPill(IconData icon, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -639,8 +951,12 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     Icon(s.ownDiagonal ? Icons.person_outline_rounded : Icons.people_outline_rounded,
                         size: 18, color: AppColors.neutral5),
                     const SizedBox(width: 4),
-                    Text(s.ownDiagonal ? 'Diagonal propia' : 'Oponente a 3 m',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Flexible(
+                      child: Text(targetLabel(s.ownDiagonal, s.setup),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    ),
                   ]),
                   const Spacer(),
                   if (code != null)
@@ -676,9 +992,14 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   const Spacer(),
                   if ((s.observation ?? '').isNotEmpty &&
                       s.observation != 'Diagonal propia' &&
+                      s.observation != 'Con oponente' &&
                       s.observation != 'Con oponente a 3 m')
                     Text(s.observation!, textAlign: TextAlign.center,
                         style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                  if (!preview && s.minSeconds > 0) ...[
+                    const SizedBox(height: 10),
+                    _paceChip(s),
+                  ],
                 ],
               ),
             ),
@@ -690,6 +1011,39 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           ],
         ),
       ),
+    );
+  }
+
+  /// Tiempo mínimo de la tanda según el VPM: cuenta regresiva hasta poder marcarla.
+  Widget _paceChip(TrainingSection s) {
+    final left = _remaining(s);
+    final ready = left == 0;
+    final color = ready ? _done : AppColors.warning;
+    final progress = s.minSeconds == 0 ? 1.0 : 1 - left / s.minSeconds;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)),
+      child: Column(children: [
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(ready ? Icons.check_circle_outline_rounded : Icons.hourglass_bottom_rounded, size: 16, color: color),
+          const SizedBox(width: 6),
+          Text(
+            ready ? 'Ritmo cumplido · ya puedes marcarla' : 'Ritmo: faltan ${formatElapsed(left)}',
+            style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13,
+                fontFeatures: const [FontFeature.tabularFigures()]),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: progress.clamp(0.0, 1.0),
+            minHeight: 5,
+            backgroundColor: AppColors.neutral8,
+            valueColor: AlwaysStoppedAnimation(color),
+          ),
+        ),
+      ]),
     );
   }
 
@@ -737,6 +1091,258 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     );
   }
 
+  // ── Cierre: fotos de evidencia y retroalimentación ────────────────
+
+  Widget _wrapupView() {
+    final p = _player!;
+    final done = _sections.where((s) => s.isDone).length;
+    final hitsThrows = p.hitsThrows;
+    final rules = p.rules;
+    final canAdd = _photoCount < 4 && !_uploading;
+
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        child: Row(children: [
+          IconButton(
+            icon: const Icon(Icons.close_rounded, color: AppColors.neutral4),
+            onPressed: () => Navigator.maybePop(context),
+          ),
+          const Expanded(
+            child: Text('Cierre de la sesión', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+          ),
+          if (_pending.isNotEmpty)
+            TextButton.icon(
+              onPressed: () => setState(() => _phase = _Phase.playing),
+              icon: const Icon(Icons.arrow_back_rounded, size: 18),
+              label: const Text('Ejercicios'),
+            ),
+        ]),
+      ),
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          children: [
+            // Resumen rápido.
+            Row(children: [
+              _resultTile(Icons.check_circle_outline_rounded, '$done/${_sections.length}', 'tandas', _done),
+              const SizedBox(width: 10),
+              _resultTile(Icons.gps_fixed_rounded,
+                  hitsThrows == 0 ? '—' : '${p.hits}/$hitsThrows', 'aciertos', AppColors.accent6),
+              const SizedBox(width: 10),
+              _resultTile(Icons.percent_rounded,
+                  hitsThrows == 0 ? '—' : '${(p.hits * 100 / hitsThrows).round()} %', 'efectividad', AppColors.primary),
+            ]),
+            const SizedBox(height: 22),
+
+            // Fotos de evidencia.
+            Row(children: [
+              const Icon(Icons.photo_camera_outlined, color: AppColors.primary, size: 20),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text('Evidencias', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: rules.requirePhotos
+                      ? (_photosMissing ? AppColors.warningBg : AppColors.successBg)
+                      : AppColors.neutral9,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  rules.requirePhotos ? 'Obligatorio: $_photoCount/${rules.minPhotos}' : 'Opcional',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: rules.requirePhotos
+                        ? (_photosMissing ? AppColors.warning : AppColors.success)
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 10),
+            Wrap(spacing: 10, runSpacing: 10, children: [
+              for (final photo in p.photos)
+                Stack(children: [
+                  AppImage(
+                    source: photo.url,
+                    width: 96,
+                    height: 96,
+                    borderRadius: BorderRadius.circular(14),
+                    fallback: Container(
+                      width: 96,
+                      height: 96,
+                      color: AppColors.neutral9,
+                      child: const Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
+                    ),
+                  ),
+                  Positioned(
+                    top: 2,
+                    right: 2,
+                    child: Material(
+                      color: Colors.black54,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: _uploading ? null : () => _removePhoto(photo),
+                        child: const Padding(
+                          padding: EdgeInsets.all(4),
+                          child: Icon(Icons.close_rounded, size: 16, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ),
+                ]),
+              if (_photoCount < 4)
+                InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: canAdd ? _addPhoto : null,
+                  child: Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary10,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                    ),
+                    child: _uploading
+                        ? const Center(
+                            child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5)))
+                        : const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                            Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
+                            SizedBox(height: 4),
+                            Text('Agregar', style: TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w700)),
+                          ]),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 24),
+
+            // Retroalimentación del atleta.
+            const Row(children: [
+              Icon(Icons.forum_outlined, color: AppColors.primary, size: 20),
+              SizedBox(width: 8),
+              Text('¿Cómo te fue?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            ]),
+            const SizedBox(height: 12),
+            Text('Esfuerzo percibido${_rpe == null ? '' : ': $_rpe · ${_rpeLabel(_rpe!)}'}',
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            const SizedBox(height: 8),
+            Row(children: [
+              for (var i = 1; i <= 10; i++)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => setState(() => _rpe = i),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _rpe == i ? _rpeColor(i) : _rpeColor(i).withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text('$i',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              color: _rpe == i ? Colors.white : _rpeColor(i),
+                            )),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                Text('Muy suave', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                Text('Máximo', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            const Text('¿Cómo te sentiste?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            const SizedBox(height: 8),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+              for (var i = 1; i <= 5; i++)
+                InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => setState(() => _satisfaction = i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: _satisfaction == i ? AppColors.primary10 : Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: _satisfaction == i ? AppColors.primary : Colors.transparent, width: 2),
+                    ),
+                    child: Column(children: [
+                      Text(const ['😣', '😕', '😐', '🙂', '🤩'][i - 1],
+                          style: TextStyle(fontSize: _satisfaction == i ? 34 : 28)),
+                      Text(const ['Mal', 'Regular', 'Normal', 'Bien', 'Excelente'][i - 1],
+                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                    ]),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _comment,
+              maxLength: 1000,
+              minLines: 2,
+              maxLines: 5,
+              decoration: InputDecoration(
+                hintText: 'Comentario para tu entrenador (opcional): qué salió bien, molestias, dudas…',
+                filled: true,
+                fillColor: AppColors.surface,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: SizedBox(
+          height: 56,
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _uploading ? null : _submitFinish,
+            style: FilledButton.styleFrom(
+              backgroundColor: _photosMissing || _rpe == null || _satisfaction == null ? AppColors.neutral5 : _done,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+            ),
+            child: const Text('TERMINAR SESIÓN'),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  static Color _rpeColor(int v) => v <= 3
+      ? const Color(0xFF22C55E)
+      : v <= 5
+          ? const Color(0xFF84CC16)
+          : v <= 7
+              ? const Color(0xFFF59E0B)
+              : v <= 8
+                  ? const Color(0xFFF97316)
+                  : const Color(0xFFEF4444);
+
+  static String _rpeLabel(int v) => v <= 2
+      ? 'Muy suave'
+      : v <= 4
+          ? 'Suave'
+          : v <= 6
+              ? 'Moderado'
+              : v <= 8
+                  ? 'Duro'
+                  : 'Máximo';
+
   // ── Resultado ─────────────────────────────────────────────────────
 
   Widget _resultView() {
@@ -748,14 +1354,21 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     final throwsDone = r?.throwsDone ?? _sections.where((s) => s.isDone).fold<int>(0, (a, s) => a + s.throws);
     final streak = r?.streak.currentStreak;
     final ratio = total == 0 ? 0.0 : done / total;
+    final hits = r?.hits ?? p?.hits ?? 0;
+    final hitsThrows = r?.hitsThrows ?? p?.hitsThrows ?? 0;
+    final effectiveness = r?.effectiveness ?? (hitsThrows == 0 ? 0.0 : hits * 100 / hitsThrows);
+    final blocks = (p?.partDurations ?? const <String, int>{}).entries.where((e) => e.value > 0).toList();
     final title = ratio >= 0.9
         ? '¡Sesión perfecta!'
         : ratio >= 0.6
             ? '¡Buen trabajo!'
             : 'Sesión terminada';
 
-    return Padding(
+    return LayoutBuilder(builder: (context, box) => SingleChildScrollView(
       padding: const EdgeInsets.all(20),
+      child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: math.max(0, box.maxHeight - 40)),
+      child: IntrinsicHeight(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -788,6 +1401,45 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             const SizedBox(width: 10),
             _resultTile(Icons.bolt_rounded, r == null ? '—' : '+${r.xpEarned}', 'XP', AppColors.accent2),
           ]),
+          if (hitsThrows > 0) ...[
+            const SizedBox(height: 10),
+            Row(children: [
+              _resultTile(Icons.gps_fixed_rounded, '$hits/$hitsThrows', 'aciertos', AppColors.accent6),
+              const SizedBox(width: 10),
+              _resultTile(Icons.percent_rounded, '${effectiveness.round()} %', 'efectividad', AppColors.primary),
+            ]),
+          ],
+          if (blocks.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.neutral8),
+              ),
+              child: Column(children: [
+                const Row(children: [
+                  Icon(Icons.timer_outlined, size: 16, color: AppColors.primary),
+                  SizedBox(width: 6),
+                  Text('Tiempo por bloque', style: TextStyle(fontWeight: FontWeight.w800)),
+                ]),
+                const SizedBox(height: 6),
+                for (final e in blocks)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(children: [
+                      Container(width: 8, height: 8,
+                          decoration: BoxDecoration(color: _partColor(e.key), shape: BoxShape.circle)),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(e.key, style: const TextStyle(fontSize: 13))),
+                      Text(formatElapsed(e.value),
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
+                    ]),
+                  ),
+              ]),
+            ),
+          ],
           if (streak != null) ...[
             const SizedBox(height: 16),
             Container(
@@ -832,7 +1484,9 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           ),
         ],
       ),
-    );
+      ),
+      ),
+    ));
   }
 
   Widget _resultTile(IconData icon, String value, String label, Color color) => Expanded(
