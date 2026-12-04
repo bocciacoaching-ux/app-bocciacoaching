@@ -12,6 +12,7 @@ import '../../../data/models/athlete_training.dart';
 import '../../../data/models/section_setup.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../coach/widgets/section_setup_widgets.dart';
+import '../widgets/boccia_shot_animation.dart';
 
 /// Modo entrenamiento estilo Duolingo: cada ejercicio de la sesión es una
 /// tarjeta. Deslizar a la derecha = lo hice; a la izquierda = no lo hice.
@@ -949,23 +950,34 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     ),
                     const Spacer(),
                   ]),
-                  const Spacer(),
-                  if (code != null)
-                    Container(
-                      width: 84,
-                      height: 84,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), shape: BoxShape.circle),
-                      child: Text(code,
-                          style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: code.length > 3 ? 20 : 28)),
-                    )
-                  else
-                    Icon(Icons.sports_handball_rounded, size: 72, color: color),
-                  const SizedBox(height: 18),
-                  Text(name,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.15)),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 10),
+                  // Cancha animada: cómo se hace el ejercicio (salida, aproximación, golpe…).
+                  Expanded(
+                    flex: 3,
+                    child: Center(
+                      child: BocciaShotAnimation(
+                        code: code,
+                        name: name,
+                        partName: s.partName,
+                        setup: s.setup,
+                        ownDiagonal: s.ownDiagonal,
+                        animate: !preview,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text.rich(
+                    TextSpan(children: [
+                      if (code != null)
+                        TextSpan(text: '$code · ', style: TextStyle(color: color)),
+                      TextSpan(text: name),
+                    ]),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, height: 1.15),
+                  ),
+                  const SizedBox(height: 12),
                   // Durante la tanda sí se ve cuántos lanzamientos hacer (y su duración aproximada).
                   Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Text('${s.throws}',
