@@ -189,7 +189,17 @@ class _Play {
   /// Punto objetivo (para marcar la distancia).
   final Offset target;
   final double meters;
-  const _Play(this.balls, this.caption, this.box, this.target, this.meters);
+  const _Play(this.balls, this.caption, this.box, this.target, this.meters, this.ownColor);
+
+  /// Color de la camiseta del atleta (el de sus bolas).
+  final Color ownColor;
+
+  /// Lanzamientos del atleta: instante en que suelta la bola y su color.
+  List<(double, Color)> get throws => [
+        for (final b in balls)
+          if (b.moves.isNotEmpty && (b.start - Offset(_Court.line, box - 0.5)).distance < 0.01)
+            (b.moves.first.t0, b.color),
+      ];
 
   static double _distance(SectionSetup s) {
     if (s.meters != null) return s.meters!.clamp(1.0, 9.6);
@@ -327,7 +337,7 @@ class _Play {
               : 'Lanza la bola $ownName lo más cerca de la blanca';
         }
     }
-    return _Play(balls, caption, box, jack, meters);
+    return _Play(balls, caption, box, jack, meters, own);
   }
 
   static String _distLabel(SectionSetup s, double m) =>
@@ -406,6 +416,8 @@ class _CourtPainter extends CustomPainter {
       canvas.drawLine(Offset(mx, y), Offset(mx, math.min(y + 3, size.height)), dash);
     }
 
+    _paintAthlete(canvas, k);
+
     // Bolas: primero las del piso, luego las aéreas o montadas (encima).
     final drawn = <(Offset, double, Color, bool)>[];
     for (final b in play.balls) {
@@ -445,6 +457,93 @@ class _CourtPainter extends CustomPainter {
         ..color = _line,
     );
   }
+
+  /// Atleta en silla de ruedas visto desde arriba, en su cajón, mirando a la cancha.
+  /// Antes de cada lanzamiento lleva el brazo atrás y lo suelta hacia adelante.
+  void _paintAthlete(Canvas canvas, double k) {
+    final c = Offset(1.55, play.box - 0.5);
+    Offset p(Offset m) => Offset(m.dx * k, m.dy * k);
+    RRect box(double l, double t, double r, double b, double rad) =>
+        RRect.fromLTRBR((c.dx + l) * k, (c.dy + t) * k, (c.dx + r) * k, (c.dy + b) * k, Radius.circular(rad * k));
+
+    const frame = Color(0xFF455A64);
+    const wheel = Color(0xFF263238);
+    const skin = Color(0xFFE0AC86);
+
+    // Brazo de lanzamiento (derecho: hacia abajo en la vista) según el instante.
+    const rest = 0.75; // rad: brazo apoyado hacia adelante
+    var angle = rest;
+    Color? inHand;
+    for (final (t0, color) in play.throws) {
+      const wind = 0.14; // duración del gesto antes de soltar
+      // El ciclo se repite: el gesto del primer lanzamiento empieza al final del ciclo anterior.
+      final t = (t0 - 0.3 < 0 && this.t > 1 + t0 - 0.3) ? this.t - 1 : this.t;
+      if (t >= t0 - wind && t < t0) {
+        final u = (t - (t0 - wind)) / wind;
+        // Atrás (≈170°) y luego adelante hacia la cancha (≈ -5°).
+        angle = u < 0.45
+            ? _lerp(rest, 2.95, Curves.easeOut.transform(u / 0.45))
+            : _lerp(2.95, -0.1, Curves.easeIn.transform((u - 0.45) / 0.55));
+        inHand = color;
+        break;
+      }
+      if (t >= t0 && t < t0 + 0.06) {
+        // Termina el gesto con el brazo estirado y vuelve a reposo.
+        angle = _lerp(-0.1, rest, (t - t0) / 0.06);
+        break;
+      }
+      if (t < t0 - 0.14 && t >= t0 - 0.3) {
+        inHand = color; // ya tiene la bola en la mano esperando
+      }
+    }
+
+    final shadow = Paint()..color = Colors.black.withValues(alpha: 0.12);
+    canvas.drawRRect(box(-0.42, -0.42, 0.42, 0.46, 0.12).shift(Offset(k * 0.05, k * 0.06)), shadow);
+
+    // Ruedas grandes (a los lados) y ruedas pequeñas delanteras.
+    final wheelPaint = Paint()..color = wheel;
+    canvas.drawRRect(box(-0.38, -0.47, 0.22, -0.35, 0.05), wheelPaint);
+    canvas.drawRRect(box(-0.38, 0.35, 0.22, 0.47, 0.05), wheelPaint);
+    canvas.drawCircle(p(c + const Offset(0.38, -0.25)), 0.06 * k, wheelPaint);
+    canvas.drawCircle(p(c + const Offset(0.38, 0.25)), 0.06 * k, wheelPaint);
+
+    // Silla: asiento y espaldar.
+    canvas.drawRRect(box(-0.36, -0.33, 0.3, 0.33, 0.08), Paint()..color = frame);
+    canvas.drawRRect(box(-0.42, -0.3, -0.3, 0.3, 0.05), Paint()..color = const Color(0xFF37474F));
+
+    // Torso con la camiseta del color de sus bolas.
+    canvas.drawOval(
+      Rect.fromCenter(center: p(c + const Offset(-0.06, 0)), width: 0.34 * k, height: 0.5 * k),
+      Paint()..color = play.ownColor,
+    );
+
+    // Brazo izquierdo apoyado y brazo de lanzamiento.
+    final armPaint = Paint()
+      ..color = skin
+      ..strokeWidth = 0.09 * k
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(p(c + const Offset(0.0, -0.2)), p(c + const Offset(0.22, -0.28)), armPaint);
+    final shoulder = c + const Offset(0.0, 0.2);
+    final hand = shoulder + Offset(math.cos(angle), math.sin(angle)) * 0.5;
+    canvas.drawLine(p(shoulder), p(hand), armPaint);
+    if (inHand != null) {
+      canvas.drawCircle(p(hand), _Court.ballR * 0.8 * k, Paint()..color = inHand);
+      canvas.drawCircle(
+        p(hand),
+        _Court.ballR * 0.8 * k,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8
+          ..color = Colors.black.withValues(alpha: 0.3),
+      );
+    }
+
+    // Cabeza.
+    canvas.drawCircle(p(c + const Offset(0.02, 0)), 0.15 * k, Paint()..color = const Color(0xFF4E342E));
+    canvas.drawCircle(p(c + const Offset(0.07, 0)), 0.1 * k, Paint()..color = skin);
+  }
+
+  static double _lerp(double a, double b, double u) => a + (b - a) * u.clamp(0.0, 1.0);
 
   @override
   bool shouldRepaint(covariant _CourtPainter old) => old.t != t || old.play != play;
