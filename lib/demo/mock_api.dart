@@ -147,6 +147,9 @@ class MockApiClient extends http.BaseClient {
       };
     },
     'POST /v1/tickets': (req, body, m) => {'ticketId': 'demo-ticket'},
+    // Nombres de planificación personalizados: en la demo, los originales.
+    'GET /v1/planning-names': (req, body, m) =>
+        {'microcycles': <Object>[], 'mesocycles': <Object>[]},
     'POST /v1/auth/logout': (req, body, m) => {},
     'POST /v1/auth/logout-all': (req, body, m) => {},
     'POST /v1/auth/change-password': (req, body, m) {
