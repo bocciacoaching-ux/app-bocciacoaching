@@ -13,6 +13,7 @@ import '../../../data/models/section_setup.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../coach/widgets/section_setup_widgets.dart';
 import '../widgets/boccia_shot_animation.dart';
+import 'quiz_take_screen.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 /// Modo entrenamiento estilo Duolingo: cada ejercicio de la sesión es una
@@ -210,7 +211,14 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     if (section == null || _busy) return;
 
     int? hits;
-    if (done) {
+    if (done && section.isQuiz) {
+      // Bloque teórico: primero se responde el cuestionario.
+      if (!section.quizAnswered) {
+        _animateTo(Offset.zero);
+        await _openQuiz(section);
+        return;
+      }
+    } else if (done) {
       // Ritmo: no se puede marcar antes del tiempo mínimo según el tiempo por bola.
       final left = _remaining(section);
       if (left > 0) {
@@ -220,7 +228,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         return;
       }
       _busy = true;
-      final answer = await _askHits(section);
+      final answer = section.throws == 0 ? -1 : await _askHits(section);
       if (!mounted) return;
       if (answer == null) {
         _busy = false;
@@ -232,6 +240,23 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     _busy = true;
     HapticFeedback.lightImpact();
     _animateTo(Offset((done ? 1 : -1) * width * 1.4, _drag.dy + 40), then: () => _commit(section, done, hits));
+  }
+
+  /// Abre el cuestionario del bloque teórico; al enviarlo, la tarjeta queda lista para marcarla.
+  Future<void> _openQuiz(TrainingSection s) async {
+    final sent = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => QuizTakeScreen(partId: s.quizPartId!)),
+    );
+    if (!mounted || sent != true) return;
+    // Se recarga para traer la nota; la tanda se marca como hecha automáticamente.
+    final r = await _service.session(widget.sessionId);
+    if (!mounted || !r.ok) return;
+    final fresh = r.data!.sections.where((x) => x.id == s.id).firstOrNull;
+    setState(() {
+      s.quizStatus = fresh?.quizStatus ?? 'submitted';
+      s.quizPercent = fresh?.quizPercent;
+    });
+    if (s.isPending && _current == s) await _swipe(true, MediaQuery.of(context).size.width);
   }
 
   /// Popup "¿Cuántos aciertos de N?". Devuelve null si cancela y -1 si no registra aciertos.
@@ -915,6 +940,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   }
 
   Widget _card(TrainingSection s, int total, {bool preview = false}) {
+    if (s.isQuiz) return _quizCard(s, preview: preview);
     final (code, name) = s.codeAndName;
     final color = _partColor(s.partName);
     final right = preview ? 0.0 : (_drag.dx / 120).clamp(0.0, 1.0);
@@ -1026,6 +1052,84 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             if (left > 0)
               Positioned(top: 28, right: 22, child: _stamp('NO LA HICE', _skip, 0.25, left)),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// Tarjeta del bloque teórico: cuestionario del reglamento.
+  Widget _quizCard(TrainingSection s, {bool preview = false}) {
+    const color = AppColors.accent4;
+    final right = preview ? 0.0 : (_drag.dx / 120).clamp(0.0, 1.0);
+    final answered = s.quizAnswered;
+    final pct = s.quizPercent;
+    return AspectRatio(
+      aspectRatio: 0.78,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: right > 0 ? _done.withValues(alpha: right) : AppColors.neutral8, width: 3),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 20, offset: const Offset(0, 8))],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Column(children: [
+            Row(children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+                child: const Text('Bloque teórico', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13)),
+              ),
+              const Spacer(),
+            ]),
+            const Spacer(),
+            Container(
+              width: 104,
+              height: 104,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(colors: [AppColors.accent4, AppColors.accent6]),
+              ),
+              child: Icon(answered ? Icons.task_alt_rounded : Icons.menu_book_rounded, size: 52, color: AppColors.white),
+            ),
+            const SizedBox(height: 18),
+            Text(s.quizTitle ?? s.partName,
+                textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, height: 1.15)),
+            const SizedBox(height: 8),
+            Text(
+              answered
+                  ? (s.quizStatus == 'pending_review'
+                      ? 'Enviado · tu entrenador calificará las preguntas abiertas'
+                      : 'Respondido · ${pct?.round() ?? 0} %')
+                  : 'Cuestionario del reglamento World Boccia${(s.observation ?? '').isEmpty ? '' : ' · ${s.observation}'}',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: answered ? AppColors.success : AppColors.textSecondary, fontWeight: FontWeight.w600),
+            ),
+            const Spacer(),
+            if (!preview)
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: answered
+                    ? OutlinedButton.icon(
+                        onPressed: () => _openQuiz(s),
+                        icon: const Icon(Icons.fact_check_outlined),
+                        label: const Text('Ver mis respuestas'),
+                      )
+                    : FilledButton.icon(
+                        onPressed: () => _openQuiz(s),
+                        style: FilledButton.styleFrom(backgroundColor: color),
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: const Text('Responder cuestionario', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+              ),
+            if (!preview && answered)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text('Desliza a la derecha para continuar', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              ),
+          ]),
         ),
       ),
     );

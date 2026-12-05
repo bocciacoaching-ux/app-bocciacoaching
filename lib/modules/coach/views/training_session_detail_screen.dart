@@ -3,7 +3,11 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/theory_service.dart';
 import '../../../core/services/training_rules_service.dart';
+import '../../../data/models/theory.dart';
+import 'quiz_results_screen.dart';
+import 'quizzes_screen.dart';
 import '../../../data/models/training_session.dart';
 import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -152,10 +156,30 @@ class _TrainingSessionDetailScreenState
           ],
           Row(children: [
             Expanded(child: _sectionTitle('Bloques de la sesión', Icons.view_agenda_outlined)),
-            TextButton.icon(
-              onPressed: () => _addBlock(session),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Agregar bloque'),
+            PopupMenuButton<String>(
+              tooltip: 'Agregar bloque',
+              onSelected: (v) => v == 'theory' ? _addTheoryBlock(session) : _addBlock(session),
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'practice',
+                  child: ListTile(dense: true, leading: Icon(Icons.sports_handball_rounded), title: Text('Bloque práctico')),
+                ),
+                PopupMenuItem(
+                  value: 'theory',
+                  child: ListTile(
+                      dense: true,
+                      leading: Icon(Icons.menu_book_rounded, color: AppColors.accent4),
+                      title: Text('Bloque teórico (cuestionario)')),
+                ),
+              ],
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
+                  SizedBox(width: 4),
+                  Text('Agregar bloque', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                ]),
+              ),
             ),
           ]),
           const SizedBox(height: 8),
@@ -495,7 +519,7 @@ class _TrainingSessionDetailScreenState
               color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(_partIcon(index), color: color, size: 20),
+            child: Icon(part.quizId != null ? Icons.menu_book_rounded : _partIcon(index), color: color, size: 20),
           ),
           title: Text(
             partType ?? part.name ?? 'Parte ${index + 1}',
@@ -514,12 +538,13 @@ class _TrainingSessionDetailScreenState
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
-                icon: Icon(Icons.add_circle_outline, color: color, size: 22),
-                tooltip: 'Agregar sección',
-                onPressed: () =>
-                    _showAddSectionDialog(part.sessionPartId!, part.name),
-              ),
+              if (part.quizId == null)
+                IconButton(
+                  icon: Icon(Icons.add_circle_outline, color: color, size: 22),
+                  tooltip: 'Agregar sección',
+                  onPressed: () =>
+                      _showAddSectionDialog(part.sessionPartId!, part.name),
+                ),
               PopupMenuButton<String>(
                 padding: EdgeInsets.zero,
                 tooltip: 'Opciones del bloque',
@@ -527,9 +552,15 @@ class _TrainingSessionDetailScreenState
                 onSelected: (v) {
                   if (v == 'rename') _renameBlock(part);
                   if (v == 'delete') _deleteBlock(part);
+                  if (v == 'results' && part.quizId != null) {
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => QuizResultsScreen(quizId: part.quizId!, title: part.name ?? 'Cuestionario')));
+                  }
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'rename', child: Text('Renombrar bloque')),
+                itemBuilder: (_) => [
+                  if (part.quizId != null)
+                    const PopupMenuItem(value: 'results', child: Text('Ver resultados del cuestionario')),
+                  const PopupMenuItem(value: 'rename', child: Text('Renombrar bloque')),
                   PopupMenuItem(
                       value: 'delete', child: Text('Eliminar bloque', style: TextStyle(color: AppColors.error))),
                 ],
@@ -971,6 +1002,19 @@ class _TrainingSessionDetailScreenState
     if (name == null || !mounted) return;
     final r = await TrainingRulesService.instance.addBlock(id, name);
     if (mounted) _showResult(r, 'Bloque "$name" creado. Agrégale tandas con +.');
+  }
+
+  /// Agrega un bloque teórico con un cuestionario del reglamento.
+  Future<void> _addTheoryBlock(TrainingSession session) async {
+    final id = session.trainingSessionId;
+    if (id == null) return;
+    final quiz = await Navigator.of(context).push<QuizSummary>(
+      MaterialPageRoute(builder: (_) => const QuizzesScreen(pickMode: true)),
+    );
+    if (quiz == null || !mounted) return;
+    final r = await TheoryService.instance.attachToSession(id, quiz.id);
+    if (!mounted) return;
+    _showResult(RulesResult(data: r.ok ? true : null, error: r.error), 'Bloque teórico agregado: ${quiz.title}');
   }
 
   Future<void> _renameBlock(SessionPart part) async {

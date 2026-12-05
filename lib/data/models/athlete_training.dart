@@ -209,6 +209,17 @@ class TrainingSection {
   /// Tiempo mínimo de la tanda según el tiempo por bola del atleta (0 = sin límite).
   final int minSeconds;
 
+  /// Bloque teórico: parte de la sesión con el cuestionario (null = tanda práctica).
+  final String? quizPartId;
+  final String? quizTitle;
+
+  /// null = sin responder; submitted | pending_review | graded.
+  String? quizStatus;
+  double? quizPercent;
+
+  bool get isQuiz => quizPartId != null;
+  bool get quizAnswered => quizStatus != null;
+
   TrainingSection({
     required this.id,
     required this.name,
@@ -221,6 +232,10 @@ class TrainingSection {
     this.hits,
     this.durationSeconds,
     this.minSeconds = 0,
+    this.quizPartId,
+    this.quizTitle,
+    this.quizStatus,
+    this.quizPercent,
   });
 
   bool get isPending => status == 'pendiente';
@@ -322,6 +337,10 @@ class TrainingPlayer {
               hits: _iN(s['hits']),
               durationSeconds: _iN(s['durationSeconds']),
               minSeconds: _i(s['minSeconds']),
+              quizPartId: s['quizPartId']?.toString(),
+              quizTitle: s['quizTitle']?.toString(),
+              quizStatus: s['quizStatus']?.toString(),
+              quizPercent: _dN(s['quizPercent']),
             ),
       ],
     );

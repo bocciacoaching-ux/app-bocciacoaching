@@ -194,12 +194,16 @@ class SessionPart {
   final DateTime? createdAt;
   final List<SessionSection> sections;
 
+  /// Bloque teórico: cuestionario del reglamento (null = bloque práctico).
+  final String? quizId;
+
   const SessionPart({
     this.sessionPartId,
     this.name,
     required this.order,
     this.createdAt,
     this.sections = const [],
+    this.quizId,
   });
 
   /// Número total de lanzamientos asignados en todas las secciones.
@@ -219,6 +223,7 @@ class SessionPart {
       order: order ?? this.order,
       createdAt: createdAt ?? this.createdAt,
       sections: sections ?? this.sections,
+      quizId: quizId,
     );
   }
 
@@ -259,6 +264,7 @@ class SessionPart {
                   SessionSection.fromJson(s as Map<String, dynamic>))
               .toList() ??
           [],
+      quizId: json['quizId']?.toString(),
     );
   }
 }

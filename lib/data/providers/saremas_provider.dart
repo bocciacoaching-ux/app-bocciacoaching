@@ -4,6 +4,7 @@ import '../models/athlete.dart';
 import '../models/saremas_throw.dart';
 import '../models/active_saremas_evaluation.dart';
 import '../models/evaluation_hands.dart';
+import '../models/saremas_plan.dart';
 import '../../core/services/assess_saremas_service.dart';
 
 /// Componente técnico fijo para cada lanzamiento SAREMAS+ (1-28).
@@ -55,8 +56,33 @@ class SaremasProvider extends ChangeNotifier {
   final AssessSaremasService _service = AssessSaremasService();
 
   // ── Configuración ─────────────────────────────────────────────────
-  static const int totalThrows = 28;
   static const int throwsPerBlock = 7;
+
+  // ── Prueba diseñada por el entrenador ─────────────────────────────
+  SaremasTemplate _template = SaremasTemplate.standard();
+  SaremasPlan _plan = SaremasPlan.standard();
+  String? _templateName;
+
+  SaremasTemplate get template => _template;
+  SaremasPlan get plan => _plan;
+  String get templateName => _templateName ?? _template.name;
+
+  /// Lanzamientos de la prueba con una mano (28 en la estándar).
+  int get planLength => _plan.length;
+
+  /// Bloques de 7 lanzamientos.
+  int get blockCount => (planLength + throwsPerBlock - 1) ~/ throwsPerBlock;
+
+  /// Solo antes de iniciar la evaluación.
+  void setTemplate(SaremasTemplate value) {
+    _template = value;
+    _plan = value.plan;
+    _templateName = null;
+    notifyListeners();
+  }
+
+  /// Descripción de los niveles 0-5 del componente actual.
+  List<String> get currentRubric => _plan.rubricFor(_selectedComponent ?? '');
 
   // ── Estado de la evaluación ───────────────────────────────────────
   String? _saremasEvalId;
@@ -107,7 +133,7 @@ class SaremasProvider extends ChangeNotifier {
   int get currentThrowIndex => _currentThrowIndex;
 
   /// 28 lanzamientos, o 56 con ambas manos.
-  int get totalShotsCount => _hands.totalSteps(totalThrows);
+  int get totalShotsCount => _hands.totalSteps(planLength);
 
   // ── Mano de la evaluación ─────────────────────────────────────────
   /// Una mano (derecha / izquierda) o ambas: con ambas, cada lanzamiento de la
@@ -162,10 +188,7 @@ class SaremasProvider extends ChangeNotifier {
   /// Bloque 1 (tiros 8-14): Azul
   /// Bloque 2 (tiros 15-21): Roja
   /// Bloque 3 (tiros 22-28): Azul
-  String get currentDiagonal {
-    final blockIndex = (zoneThrowNumber - 1) ~/ throwsPerBlock;
-    return blockIndex.isEven ? 'Roja' : 'Azul';
-  }
+  String get currentDiagonal => _plan.item(zoneThrowNumber)?.diagonal ?? 'Roja';
 
   /// Número de bloque actual (1-4).
   int get currentBlock => ((zoneThrowNumber - 1) ~/ throwsPerBlock) + 1;
@@ -184,11 +207,10 @@ class SaremasProvider extends ChangeNotifier {
   }
 
   // ── Manejo de atletas ─────────────────────────────────────────────
+  /// SAREMAS+ es individual: elegir un atleta reemplaza al anterior.
   void addAthlete(Athlete athlete) {
-    if (!_selectedAthletes.any((a) => a.id == athlete.id)) {
-      _selectedAthletes.add(athlete);
-      notifyListeners();
-    }
+    _selectedAthletes = [athlete];
+    notifyListeners();
   }
 
   void removeAthlete(String athleteId) {
@@ -213,17 +235,19 @@ class SaremasProvider extends ChangeNotifier {
         coachId: coachId,
         handMode: _hands.apiMode,
         hand: _hands.apiHand,
+        templateId: _template.id,
+        plan: _plan.toJson(),
       );
-      final id = result != null
-          ? (result['data']?['saremasEvalId'] as String?)
-          : null;
+      final data = result?['data'];
+      final id = data is Map ? (data['saremasEvaluationId'] ?? data['saremasEvalId'])?.toString() : null;
 
-      if (id != null) {
-        _saremasEvalId = id;
-      } else {
-        // Fallback local si la API falla
-        _saremasEvalId = DateTime.now().millisecondsSinceEpoch.toString();
+      // Sin id del servidor no se puede evaluar: los lanzamientos no se guardarían.
+      if (id == null || id.isEmpty) {
+        throw SaremasStartException(
+          result?['message']?.toString() ?? 'No se pudo crear la evaluación. Revisa tu conexión e inténtalo de nuevo.',
+        );
       }
+      _saremasEvalId = id;
 
       _evaluationName = name;
 
@@ -243,13 +267,12 @@ class SaremasProvider extends ChangeNotifier {
       _currentThrowIndex = 0;
       _completedThrows = [];
       _resetCurrentThrowState();
+    } on SaremasStartException {
+      _saremasEvalId = null;
+      rethrow;
     } catch (_) {
-      // Fallback local
-      _saremasEvalId = DateTime.now().millisecondsSinceEpoch.toString();
-      _evaluationName = name;
-      _currentThrowIndex = 0;
-      _completedThrows = [];
-      _resetCurrentThrowState();
+      _saremasEvalId = null;
+      throw const SaremasStartException('No se pudo crear la evaluación. Revisa tu conexión e inténtalo de nuevo.');
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -286,6 +309,8 @@ class SaremasProvider extends ChangeNotifier {
 
     _saremasEvalId = activeEval.saremasEvalId;
     _hands = activeEval.handSetup;
+    _plan = activeEval.plan ?? SaremasPlan.standard();
+    _templateName = activeEval.templateName;
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('saremasEvalId', _saremasEvalId!);
@@ -383,6 +408,9 @@ class SaremasProvider extends ChangeNotifier {
     _completedThrows = [];
     _evaluationName = '';
     _hands = EvaluationHandSetup.rightOnly;
+    _template = SaremasTemplate.standard();
+    _plan = _template.plan;
+    _templateName = null;
     _resetCurrentThrowState();
     notifyListeners();
   }
@@ -577,7 +605,7 @@ class SaremasProvider extends ChangeNotifier {
   void _resetCurrentThrowState() {
     _currentScore = null;
     // El componente se asigna automáticamente según el número de lanzamiento
-    _selectedComponent = kSaremasComponentPerThrow[zoneThrowNumber];
+    _selectedComponent = _plan.item(zoneThrowNumber)?.component;
     _observationsController.clear();
     _tagFuerza = false;
     _tagDireccion = false;
@@ -633,4 +661,13 @@ class SaremasProvider extends ChangeNotifier {
     _observationsController.dispose();
     super.dispose();
   }
+}
+
+/// No se pudo crear la evaluación en el servidor.
+class SaremasStartException implements Exception {
+  final String message;
+  const SaremasStartException(this.message);
+
+  @override
+  String toString() => message;
 }

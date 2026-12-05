@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
+import '../../../core/theme/app_colors.dart';
+
 /// Diámetro oficial de una bola de boccia en metros.
 const double kBocciaBallDiameterM = 0.086; // 8.6 cm
 const double kBocciaBallRadiusM = kBocciaBallDiameterM / 2;
@@ -47,6 +49,10 @@ class BocciaCourtWidget extends StatefulWidget {
 
   final ValueChanged<BocciaCourtResult>? onResult;
 
+  /// Pantallas anchas: cancha acostada ocupando el ancho, con los pasos arriba
+  /// y las distancias abajo. Necesita alto acotado (se expande).
+  final bool wideLayout;
+
   const BocciaCourtWidget({
     super.key,
     this.initialWhiteBall,
@@ -55,13 +61,14 @@ class BocciaCourtWidget extends StatefulWidget {
     this.teamBallColor = Colors.red,
     this.launchBox = 3,
     this.onResult,
+    this.wideLayout = false,
   });
 
   @override
   State<BocciaCourtWidget> createState() => _BocciaCourtWidgetState();
 }
 
-class _BocciaCourtWidgetState extends State<BocciaCourtWidget> {
+class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTickerProviderStateMixin {
   static const double courtWidthM = 6.00;
   static const double courtLengthM = 12.50;
   static const double boxesHeightM = 2.50;
@@ -81,6 +88,30 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> {
   // Zoom
   final TransformationController _transformController =
       TransformationController();
+
+  // Zoom automático animado (al poner la blanca se acerca para colocar la de color).
+  late final AnimationController _zoomAnim =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 450))
+        ..addListener(() {
+          final a = _zoomTween;
+          if (a != null) _transformController.value = a.value;
+        });
+  Animation<Matrix4>? _zoomTween;
+
+  void _animateTo(Matrix4 target) {
+    _zoomTween = Matrix4Tween(begin: _transformController.value.clone(), end: target)
+        .animate(CurvedAnimation(parent: _zoomAnim, curve: Curves.easeOutCubic));
+    _zoomAnim.forward(from: 0);
+  }
+
+  /// Acerca la vista centrándola en [meters] (coordenadas de la cancha).
+  void _zoomTo(Offset meters, Size courtSize, {double scale = 3.0}) {
+    final px = meters.dx / courtWidthM * courtSize.width;
+    final py = meters.dy / courtLengthM * courtSize.height;
+    final tx = (courtSize.width / 2 - scale * px).clamp(courtSize.width - scale * courtSize.width, 0.0);
+    final ty = (courtSize.height / 2 - scale * py).clamp(courtSize.height - scale * courtSize.height, 0.0);
+    _animateTo(Matrix4.translationValues(tx, ty, 0).multiplied(Matrix4.diagonal3Values(scale, scale, 1)));
+  }
 
   @override
   void initState() {
@@ -112,6 +143,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> {
 
   @override
   void dispose() {
+    _zoomAnim.dispose();
     _transformController.dispose();
     super.dispose();
   }
@@ -202,92 +234,187 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final hasBalls = _whiteBall != null && _colorBall != null;
+
+    // ── Pantalla ancha: la cancha horizontal es la protagonista ────
+    if (widget.wideLayout) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(flex: 5, child: _buildStatusBar()),
+              const SizedBox(width: 12),
+              Expanded(flex: 6, child: _buildSteps()),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, c) {
+                // Cancha acostada (12,5 × 6 m): ocupa todo el ancho posible.
+                final w = math.min(c.maxWidth, c.maxHeight * courtLengthM / courtWidthM);
+                return Center(
+                  child: SizedBox(
+                    width: w,
+                    height: w * courtWidthM / courtLengthM,
+                    child: _buildCourt(horizontal: true),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: hasBalls ? _buildDistanceTiles(vertical: false) : _buildZoomHint()),
+              const SizedBox(width: 8),
+              _buildResetButton(),
+            ],
+          ),
+        ],
+      );
+    }
+
+    // ── Pantalla angosta: cancha vertical en una columna ──────────
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildStatusBar(),
-        const SizedBox(height: 8),
-
-        // ── Distancias compactas (siempre visibles arriba) ───────
-        if (_whiteBall != null && _colorBall != null)
-          _buildCompactDistances(),
-        if (_whiteBall != null && _colorBall != null)
-          const SizedBox(height: 8),
-
-        // ── Selector de punto a mover ────────────────────────────
-        if (_placingStep == 3) ...[
-          _buildPointSelector(),
-          const SizedBox(height: 8),
+        const SizedBox(height: 10),
+        _buildSteps(),
+        const SizedBox(height: 10),
+        if (hasBalls) ...[
+          _buildDistanceTiles(vertical: false),
+          const SizedBox(height: 10),
         ],
-
-        // ── Leyenda de bolas ─────────────────────────────────────
-        _buildLegend(),
-        const SizedBox(height: 8),
-
-        // ── Cancha con zoom ──────────────────────────────────────
         AspectRatio(
           aspectRatio: courtWidthM / courtLengthM,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final courtSize =
-                  Size(constraints.maxWidth, constraints.maxHeight);
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: GestureDetector(
-                  // El tap mueve el punto seleccionado, sin consumir pan/pinch
-                  onTapUp: (details) {
-                    final courtLocal = _toCourtLocal(details.localPosition);
-                    final meters = _pixelToMeters(courtLocal, courtSize);
-                    setState(() {
-                      if (_placingStep == 0) {
-                        final colIdx = 6 - widget.launchBox;
-                        final minX = colIdx * boxWidthM;
-                        final maxX = minX + boxWidthM;
-                        _launchPoint = Offset(
-                          meters.dx.clamp(minX, maxX),
-                          meters.dy.clamp(0, boxesHeightM),
-                        );
-                        _placingStep = 1;
-                      } else if (_placingStep == 1) {
-                        _whiteBall = meters;
-                        _placingStep = 2;
-                      } else if (_placingStep == 2) {
-                        _colorBall = meters;
-                        _placingStep = 3;
-                      } else {
-                        // Todo colocado: mover el punto seleccionado
-                        _moveSelectedPoint(meters);
-                      }
-                    });
-                    _emitResult();
-                  },
-                  child: InteractiveViewer(
-                    transformationController: _transformController,
-                    minScale: 1.0,
-                    maxScale: 8.0,
-                    panEnabled: true,
-                    scaleEnabled: true,
-                    boundaryMargin: const EdgeInsets.all(40),
-                    child: CustomPaint(
-                      size: courtSize,
-                      painter: _BocciaCourtPainter(
-                        whiteBall: _whiteBall,
-                        colorBall: _colorBall,
-                        launchPoint: _launchPoint,
-                        teamBallColor: widget.teamBallColor,
-                        courtSize: courtSize,
-                        highlightBox: widget.launchBox,
-                        selectedPoint:
-                            _placingStep == 3 ? _selectedPoint : null,
-                        edgeToEdgeDistance:
-                            (_whiteBall != null && _colorBall != null)
-                                ? _edgeToEdgeDistance
-                                : null,
-                        launchToJackDistance:
-                            (_whiteBall != null && _launchPoint != null)
-                                ? _launchToJackDistance
-                                : null,
-                      ),
+          child: _buildCourt(horizontal: false),
+        ),
+        const SizedBox(height: 6),
+        _buildZoomHint(),
+        const SizedBox(height: 6),
+        _buildResetButton(),
+      ],
+    );
+  }
+
+  /// Cancha interactiva (tocar para colocar / mover, pellizcar para zoom).
+  /// [horizontal]: se dibuja acostada (boxes a la izquierda, 1 arriba y 6 abajo);
+  /// RotatedBox gira también los toques, así que la lógica no cambia.
+  Widget _buildCourt({required bool horizontal}) {
+    final court = LayoutBuilder(
+      builder: (context, constraints) {
+        final courtSize = Size(constraints.maxWidth, constraints.maxHeight);
+        return Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.neutral7),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.headerGradientTop.withValues(alpha: 0.10),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: GestureDetector(
+              // El tap mueve el punto seleccionado, sin consumir pan/pinch
+              onTapUp: (details) {
+                final courtLocal = _toCourtLocal(details.localPosition);
+                final meters = _pixelToMeters(courtLocal, courtSize);
+                setState(() {
+                  if (_placingStep == 0) {
+                    final colIdx = 6 - widget.launchBox;
+                    final minX = colIdx * boxWidthM;
+                    final maxX = minX + boxWidthM;
+                    _launchPoint = Offset(
+                      meters.dx.clamp(minX, maxX),
+                      meters.dy.clamp(0, boxesHeightM),
+                    );
+                    _placingStep = 1;
+                  } else if (_placingStep == 1) {
+                    _whiteBall = meters;
+                    _placingStep = 2;
+                    // Zoom automático sobre la blanca para colocar la de color.
+                    _zoomTo(meters, courtSize);
+                  } else if (_placingStep == 2) {
+                    _colorBall = meters;
+                    _placingStep = 3;
+                  } else {
+                    _moveSelectedPoint(meters);
+                  }
+                });
+                _emitResult();
+              },
+              child: InteractiveViewer(
+                transformationController: _transformController,
+                minScale: 1.0,
+                maxScale: 8.0,
+                panEnabled: true,
+                scaleEnabled: true,
+                boundaryMargin: const EdgeInsets.all(40),
+                child: ValueListenableBuilder<Matrix4>(
+                  valueListenable: _transformController,
+                  builder: (context, m, _) => CustomPaint(
+                  size: courtSize,
+                  painter: _BocciaCourtPainter(
+                    zoom: m.getMaxScaleOnAxis(),
+                    whiteBall: _whiteBall,
+                    colorBall: _colorBall,
+                    launchPoint: _launchPoint,
+                    teamBallColor: widget.teamBallColor,
+                    courtSize: courtSize,
+                    highlightBox: widget.launchBox,
+                    selectedPoint: _placingStep == 3 ? _selectedPoint : null,
+                    edgeToEdgeDistance:
+                        (_whiteBall != null && _colorBall != null) ? _edgeToEdgeDistance : null,
+                    launchToJackDistance:
+                        (_whiteBall != null && _launchPoint != null) ? _launchToJackDistance : null,
+                    uprightTurn: horizontal ? math.pi / 2 : 0,
+                  ),
+                ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    final view = horizontal ? RotatedBox(quarterTurns: 3, child: court) : court;
+    return Stack(
+      children: [
+        Positioned.fill(child: view),
+        // Botón para volver a ver toda la cancha cuando hay zoom.
+        Positioned(
+          right: 10,
+          top: 10,
+          child: ValueListenableBuilder<Matrix4>(
+            valueListenable: _transformController,
+            builder: (context, m, _) {
+              if (m.getMaxScaleOnAxis() <= 1.05) return const SizedBox.shrink();
+              return Material(
+                color: AppColors.surface,
+                elevation: 3,
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: () => _animateTo(Matrix4.identity()),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.zoom_out_map_rounded, size: 16, color: AppColors.primary),
+                        SizedBox(width: 6),
+                        Text('Ver toda la cancha',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                      ],
                     ),
                   ),
                 ),
@@ -295,49 +422,34 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> {
             },
           ),
         ),
-        const SizedBox(height: 4),
-        // ── Hint de zoom ─────────────────────────────────────────
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.pinch, size: 16, color: Colors.grey[400]),
-            const SizedBox(width: 4),
-            Text(
-              'Pellizca para hacer zoom · Toca para mover punto',
-              style: TextStyle(fontSize: 11, color: Colors.grey[400]),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
+      ],
+    );
+  }
 
-        // ── Tarjetas de distancia (detalle) ──────────────────────
-        if (_whiteBall != null && _colorBall != null)
-          _buildDistanceCard(
-            icon: Icons.straighten,
-            label: 'Distancia entre bolas (borde a borde)',
-            meters: _edgeToEdgeDistance,
-            color: const Color(0xFFEF4444),
-          ),
-        if (_whiteBall != null && _launchPoint != null) ...[
-          const SizedBox(height: 8),
-          _buildDistanceCard(
-            icon: Icons.sports,
-            label: 'Distancia lanzamiento → jack',
-            meters: _launchToJackDistance,
-            color: const Color(0xFF477D9E),
+  Widget _buildZoomHint() => const Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.pinch_outlined, size: 15, color: AppColors.neutral5),
+          SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              'Pellizca para hacer zoom · Toca para colocar o mover',
+              style: TextStyle(fontSize: 11.5, color: AppColors.neutral5),
+            ),
           ),
         ],
-        const SizedBox(height: 8),
+      );
 
-        // ── Reset ────────────────────────────────────────────────
-        if (_whiteBall != null || _colorBall != null)
-          TextButton.icon(
-            onPressed: _resetAll,
-            icon: const Icon(Icons.refresh, size: 18),
-            label: const Text('Reiniciar posiciones'),
-            style: TextButton.styleFrom(foregroundColor: Colors.grey[600]),
-          ),
-      ],
+  Widget _buildResetButton() {
+    if (_whiteBall == null && _colorBall == null) return const SizedBox.shrink();
+    return Align(
+      alignment: Alignment.center,
+      child: TextButton.icon(
+        onPressed: _resetAll,
+        icon: const Icon(Icons.restart_alt_rounded, size: 18),
+        label: const Text('Reiniciar posiciones'),
+        style: TextButton.styleFrom(foregroundColor: AppColors.neutral4),
+      ),
     );
   }
 
@@ -352,331 +464,215 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> {
       );
       _placingStep = 1;
       _selectedPoint = _SelectedPoint.white;
-      _transformController.value = Matrix4.identity();
+      _animateTo(Matrix4.identity());
     });
   }
 
-  // ── Selector de punto a mover ──────────────────────────────────
+  // ── Pasos: lanzamiento → blanca → bola (luego, qué punto mover) ──
 
-  Widget _buildPointSelector() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF5F5F5),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE0E0E0)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.touch_app, size: 16, color: Color(0xFF757575)),
-          const SizedBox(width: 6),
-          const Text(
-            'Mover:',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF616161),
+  Widget _buildSteps() {
+    Widget step(int index, _SelectedPoint point, String label, Widget marker) {
+      final placed = switch (point) {
+        _SelectedPoint.launch => _launchPoint != null && _placingStep > 0,
+        _SelectedPoint.white => _whiteBall != null,
+        _SelectedPoint.color => _colorBall != null,
+      };
+      final current = _placingStep == 3 ? _selectedPoint == point : _placingStep == index;
+      final editable = _placingStep == 3;
+      final color = current ? AppColors.primary : AppColors.neutral4;
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: editable ? () => setState(() => _selectedPoint = point) : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            decoration: BoxDecoration(
+              color: current ? AppColors.primary10 : AppColors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: current ? AppColors.primary : AppColors.neutral7, width: current ? 2 : 1),
             ),
-          ),
-          const SizedBox(width: 8),
-          _buildPointChip(
-            label: '▲ Lanzamiento',
-            point: _SelectedPoint.launch,
-            color: Colors.green[700]!,
-          ),
-          const SizedBox(width: 6),
-          _buildPointChip(
-            label: 'J  Jack',
-            point: _SelectedPoint.white,
-            color: const Color(0xFF757575),
-          ),
-          const SizedBox(width: 6),
-          _buildPointChip(
-            label: 'B  Bola',
-            point: _SelectedPoint.color,
-            color: widget.teamBallColor,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPointChip({
-    required String label,
-    required _SelectedPoint point,
-    required Color color,
-  }) {
-    final isSelected = _selectedPoint == point;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedPoint = point),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-          decoration: BoxDecoration(
-            color: isSelected ? color.withAlpha(30) : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: isSelected ? color : Colors.transparent,
-              width: 2,
-            ),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected ? color : const Color(0xFF9E9E9E),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ── Distancias compactas (arriba de la cancha) ─────────────────
-
-  Widget _buildCompactDistances() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFAFAFA),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE8E8E8)),
-      ),
-      child: Row(
-        children: [
-          // Distancia entre bolas
-          Expanded(
-            child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFEF4444),
-                    shape: BoxShape.circle,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    marker,
+                    const SizedBox(width: 6),
+                    Icon(
+                      placed ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                      size: 15,
+                      color: placed ? AppColors.success : AppColors.neutral6,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Bolas',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Color(0xFF9E9E9E),
-                        ),
-                      ),
-                      Text(
-                        '${_edgeToEdgeDistance.toStringAsFixed(2)} m',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFEF4444),
-                        ),
-                      ),
-                    ],
-                  ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11.5, fontWeight: current ? FontWeight.w800 : FontWeight.w600, color: color),
                 ),
               ],
             ),
           ),
-          // Separador
-          Container(
-            width: 1,
-            height: 30,
-            color: const Color(0xFFE0E0E0),
-          ),
-          const SizedBox(width: 12),
-          // Distancia lanzamiento → jack
-          if (_launchPoint != null)
-            Expanded(
-              child: Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF477D9E),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Lanz. → Jack',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: Color(0xFF9E9E9E),
-                          ),
-                        ),
-                        Text(
-                          '${_launchToJackDistance.toStringAsFixed(2)} m',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF477D9E),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLegend() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _legendDot(Colors.green[700]!, '▲ Lanzamiento'),
-        const SizedBox(width: 14),
-        _legendDot(Colors.white, 'J  Jack', border: Colors.grey[700]!),
-        const SizedBox(width: 14),
-        _legendDot(widget.teamBallColor, 'B  Bola color'),
-      ],
-    );
-  }
-
-  Widget _legendDot(Color color, String label, {Color? border}) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 14,
-          height: 14,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-            border: Border.all(color: border ?? color, width: 1.5),
-          ),
         ),
-        const SizedBox(width: 4),
-        Text(label,
-            style: const TextStyle(fontSize: 11, color: Color(0xFF6D7580))),
-      ],
-    );
-  }
-
-  Widget _buildStatusBar() {
-    String text;
-    IconData icon;
-    Color color;
-
-    if (_placingStep == 0) {
-      text =
-          'Toca dentro del box ${widget.launchBox} para marcar el lanzamiento';
-      icon = Icons.touch_app;
-      color = Colors.green;
-    } else if (_placingStep == 1) {
-      text = 'Toca la cancha para colocar la bola blanca (Jack)';
-      icon = Icons.touch_app;
-      color = Colors.orange;
-    } else if (_placingStep == 2) {
-      text = 'Toca la cancha para colocar la bola de color';
-      icon = Icons.touch_app;
-      color = widget.teamBallColor;
-    } else {
-      // Indicar cuál punto está seleccionado
-      final pointName = switch (_selectedPoint) {
-        _SelectedPoint.launch => 'Lanzamiento ▲',
-        _SelectedPoint.white => 'Jack (bola blanca)',
-        _SelectedPoint.color => 'Bola de color',
-      };
-      text = 'Toca para mover: $pointName · Pellizca para zoom';
-      icon = Icons.open_with;
-      color = switch (_selectedPoint) {
-        _SelectedPoint.launch => Colors.green,
-        _SelectedPoint.white => Colors.orange,
-        _SelectedPoint.color => widget.teamBallColor,
-      };
+      );
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: color.withAlpha(25),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withAlpha(76)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: color.withAlpha(229),
-              ),
-            ),
+    Widget dot(Color fill, {Color? border}) => Container(
+          width: 16,
+          height: 16,
+          decoration: BoxDecoration(
+            color: fill,
+            shape: BoxShape.circle,
+            border: Border.all(color: border ?? fill, width: 1.5),
           ),
-        ],
-      ),
+        );
+
+    return Row(
+      children: [
+        step(0, _SelectedPoint.launch, 'Lanzamiento',
+            const Icon(Icons.change_history_rounded, size: 17, color: AppColors.success)),
+        const SizedBox(width: 8),
+        step(1, _SelectedPoint.white, 'Blanca', dot(AppColors.white, border: AppColors.neutral4)),
+        const SizedBox(width: 8),
+        step(2, _SelectedPoint.color, 'Bola de color', dot(widget.teamBallColor)),
+      ],
     );
   }
 
-  Widget _buildDistanceCard({
+  // ── Distancias ─────────────────────────────────────────────────
+
+  Widget _buildDistanceTiles({required bool vertical}) {
+    final tiles = [
+      _distanceTile(
+        icon: Icons.straighten_rounded,
+        label: 'Blanca ↔ bola (borde a borde)',
+        meters: _edgeToEdgeDistance,
+        color: widget.teamBallColor,
+      ),
+      if (_launchPoint != null)
+        _distanceTile(
+          icon: Icons.near_me_outlined,
+          label: 'Lanzamiento → blanca',
+          meters: _launchToJackDistance,
+          color: AppColors.primary,
+        ),
+    ];
+    if (vertical) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < tiles.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            tiles[i],
+          ],
+        ],
+      );
+    }
+    return Row(
+      children: [
+        for (var i = 0; i < tiles.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
+          Expanded(child: tiles[i]),
+        ],
+      ],
+    );
+  }
+
+  Widget _distanceTile({
     required IconData icon,
     required String label,
     required double meters,
     required Color color,
   }) {
+    final cm = meters * 100;
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withAlpha(12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withAlpha(51)),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border(left: BorderSide(color: color, width: 4)),
+        boxShadow: [
+          BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2)),
+        ],
       ),
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: color.withAlpha(30),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 20),
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            child: Icon(icon, color: color, size: 19),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
-                    style: const TextStyle(
-                        fontSize: 11, color: Color(0xFF6D7580))),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                 const SizedBox(height: 2),
                 Text(
-                  '${meters.toStringAsFixed(2)} m',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: color.withAlpha(220),
-                  ),
-                ),
-                Text(
-                  '${(meters * 100).toStringAsFixed(1)} cm',
-                  style: const TextStyle(
-                      fontSize: 12, color: Color(0xFF858C94)),
+                  cm < 100 ? '${cm.toStringAsFixed(1)} cm' : '${meters.toStringAsFixed(2)} m',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Instrucción del paso actual ────────────────────────────────
+
+  Widget _buildStatusBar() {
+    final String text;
+    final IconData icon;
+    if (_placingStep == 0) {
+      text = 'Toca dentro del box ${widget.launchBox} para marcar el punto de lanzamiento.';
+      icon = Icons.change_history_rounded;
+    } else if (_placingStep == 1) {
+      text = 'Toca la cancha donde quedó la bola blanca.';
+      icon = Icons.touch_app_outlined;
+    } else if (_placingStep == 2) {
+      text = 'Toca la cancha donde quedó la bola de color.';
+      icon = Icons.touch_app_outlined;
+    } else {
+      final pointName = switch (_selectedPoint) {
+        _SelectedPoint.launch => 'el punto de lanzamiento',
+        _SelectedPoint.white => 'la bola blanca',
+        _SelectedPoint.color => 'la bola de color',
+      };
+      text = 'Listo. Toca la cancha para mover $pointName, o elige otro punto abajo.';
+      icon = Icons.open_with_rounded;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.primary10,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+            child: Icon(icon, color: AppColors.white, size: 17),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.headerGradientTop),
             ),
           ),
         ],
@@ -730,7 +726,25 @@ class _BocciaCourtPainter extends CustomPainter {
     this.selectedPoint,
     this.edgeToEdgeDistance,
     this.launchToJackDistance,
+    this.uprightTurn = 0,
+    this.zoom = 1,
   });
+
+  /// Zoom actual de la vista: los textos se dividen por él para conservar
+  /// su tamaño en pantalla y no tapar las bolas al acercar.
+  final double zoom;
+
+  /// Giro que se aplica a los textos para que se lean derechos cuando la
+  /// cancha se muestra acostada (RotatedBox de -90°).
+  final double uprightTurn;
+
+  void _paintUpright(Canvas canvas, TextPainter tp, Offset center, {double extra = 0}) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(uprightTurn + extra);
+    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+    canvas.restore();
+  }
 
   double _mToX(double m) => (m / courtWidthM) * courtSize.width;
   double _mToY(double m) => (m / courtLengthM) * courtSize.height;
@@ -739,7 +753,7 @@ class _BocciaCourtPainter extends CustomPainter {
   /// Radio visual de una bola a escala real (8.6cm diámetro).
   double get _ballRadiusPx {
     final r = _mToX(kBocciaBallRadiusM);
-    return r.clamp(6.0, 20.0);
+    return r.clamp(4.5, 20.0);
   }
 
   @override
@@ -747,19 +761,19 @@ class _BocciaCourtPainter extends CustomPainter {
     // ── Fondo ────────────────────────────────────────────────────
     canvas.drawRect(
         Rect.fromLTWH(0, 0, size.width, size.height),
-        Paint()..color = const Color(0xFFE8E8E8));
+        Paint()..color = const Color(0xFFF7F9FB));
     canvas.drawRect(
       Rect.fromLTWH(0, 0, size.width, size.height),
       Paint()
-        ..color = const Color(0xFF333333)
+        ..color = AppColors.neutral2
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5,
     );
 
     // ── Cajas ────────────────────────────────────────────────────
-    final boxPaint = Paint()..color = const Color(0xFFD0D0D0);
+    final boxPaint = Paint()..color = AppColors.neutral8;
     final boxBorderPaint = Paint()
-      ..color = const Color(0xFF555555)
+      ..color = AppColors.neutral4
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final highlightPaint = Paint()
@@ -790,29 +804,23 @@ class _BocciaCourtPainter extends CustomPainter {
           style: TextStyle(
             color: isHighlighted
                 ? teamBallColor
-                : const Color(0xFF1A3A8A),
-            fontSize: _mToY(0.45).clamp(12, 24).toDouble(),
+                : AppColors.headerGradientTop,
+            fontSize: _mToY(0.45).clamp(12, 24).toDouble() / zoom,
             fontWeight: FontWeight.bold,
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(
-        canvas,
-        Offset(
-          x + _mToX(boxWidthM) / 2 - tp.width / 2,
-          _mToY(boxesHeightM) / 2 - tp.height / 2,
-        ),
-      );
+      _paintUpright(canvas, tp, Offset(x + _mToX(boxWidthM) / 2, _mToY(boxesHeightM) / 2));
     }
 
     // ── Línea V ──────────────────────────────────────────────────
     final vStrokePaint = Paint()
-      ..color = const Color(0xFF333333)
+      ..color = AppColors.neutral2
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
 
-    final vFillPaint = Paint()..color = const Color(0xFFCCCCCC).withAlpha(128);
+    final vFillPaint = Paint()..color = AppColors.primary.withAlpha(26);
 
     final vPath = Path()
       ..moveTo(_mToX(courtWidthM / 2), _mToY(vTipYM))
@@ -831,17 +839,11 @@ class _BocciaCourtPainter extends CustomPainter {
         _mToPixel(courtWidthM, vCornerYM), vStrokePaint);
 
     // ── Líneas horizontales ──────────────────────────────────────
-    final hThinPaint = Paint()
-      ..color = const Color(0xFF555555)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
     final refPaint = Paint()
-      ..color = const Color(0xFF999999).withAlpha(102)
+      ..color = AppColors.neutral6.withAlpha(140)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
 
-    canvas.drawLine(
-        _mToPixel(0, 3.00), _mToPixel(courtWidthM, 3.00), hThinPaint);
     canvas.drawLine(
         _mToPixel(0, vCornerYM), _mToPixel(courtWidthM, vCornerYM), refPaint);
     canvas.drawLine(
@@ -849,7 +851,7 @@ class _BocciaCourtPainter extends CustomPainter {
 
     // ── Cruz central ─────────────────────────────────────────────
     final crossPaint = Paint()
-      ..color = const Color(0xFF444444)
+      ..color = AppColors.neutral2
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
     final cax = _mToX(0.30);
@@ -873,8 +875,41 @@ class _BocciaCourtPainter extends CustomPainter {
         canvas, '12.50 m', _mToX(3.00), _mToY(courtLengthM) + _mToY(0.15));
     _drawDimLabel(
         canvas, '5.0 m', _mToX(4.80), _mToY(7.50) + _mToY(0.35));
-    _drawDimLabel(canvas, '1.5 m', _mToX(courtWidthM / 2) + _mToX(0.6),
-        _mToY((boxesHeightM + vTipYM) / 2));
+    // Junto al borde izquierdo, lejos de la V y de la línea de lanzamiento.
+    _drawDimLabel(canvas, '1.5 m', _mToX(0.4), _mToY((boxesHeightM + vTipYM) / 2));
+
+    // ── Zonas alrededor de la blanca (como en la prueba de fuerza) ──
+    //    verde oscuro = menos de 25 cm, verde claro = menos de 50 cm.
+    if (whiteBall != null) {
+      final c = _mToPixel(whiteBall!.dx, whiteBall!.dy);
+      final rOuter = _mToX(0.50);
+      final rInner = _mToX(0.25);
+      canvas.drawCircle(c, rOuter, Paint()..color = const Color(0xFFC2D6A8).withAlpha(210));
+      canvas.drawCircle(
+        c,
+        rOuter,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = const Color(0xFF8FB37A),
+      );
+      canvas.drawCircle(c, rInner, Paint()..color = const Color(0xFF4E9A3D).withAlpha(200));
+      // Rótulos (en el borde "de arriba" de cada círculo, tal como se ve en pantalla).
+      final up = uprightTurn != 0 ? const Offset(1, 0) : const Offset(0, -1);
+      for (final (r, label, color) in [
+        (rOuter, '50 cm', const Color(0xFF3E6B2E)),
+        (rInner, '25 cm', Colors.white),
+      ]) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: label,
+            style: TextStyle(fontSize: 10 / zoom, fontWeight: FontWeight.w700, color: color),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        _paintUpright(canvas, tp, c + up * (r - tp.height * 0.75));
+      }
+    }
 
     // ── Punto de lanzamiento (triángulo verde) ───────────────────
     if (launchPoint != null) {
@@ -891,18 +926,18 @@ class _BocciaCourtPainter extends CustomPainter {
       canvas.drawPath(
           launchPath,
           Paint()
-            ..color = const Color(0xFF2E7D32)
+            ..color = AppColors.success
             ..style = PaintingStyle.fill);
       canvas.drawPath(
           launchPath,
           Paint()
-            ..color = const Color(0xFF1B5E20)
+            ..color = const Color(0xFF12682A)
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5);
 
       // Halo de selección
       if (isSelected) {
-        _drawSelectionHalo(canvas, lp, s * 1.8, const Color(0xFF2E7D32));
+        _drawSelectionHalo(canvas, lp, s * 1.8, AppColors.success);
       }
     }
 
@@ -913,10 +948,10 @@ class _BocciaCourtPainter extends CustomPainter {
       final isSelected = selectedPoint == _SelectedPoint.white;
       if (isSelected) {
         _drawSelectionHalo(canvas, _mToPixel(whiteBall!.dx, whiteBall!.dy),
-            br * 2.2, const Color(0xFFFF9800));
+            br * 2.2, AppColors.primary);
       }
       _drawBall(canvas, whiteBall!, br, Colors.white,
-          const Color(0xFF444444), 'J', Colors.black);
+          AppColors.neutral2, 'J', Colors.black);
     }
     if (colorBall != null) {
       final isSelected = selectedPoint == _SelectedPoint.color;
@@ -932,21 +967,26 @@ class _BocciaCourtPainter extends CustomPainter {
     if (whiteBall != null && colorBall != null) {
       final wp = _mToPixel(whiteBall!.dx, whiteBall!.dy);
       final cp = _mToPixel(colorBall!.dx, colorBall!.dy);
-      _drawDashedLine(
-        canvas, wp, cp,
-        Paint()
-          ..color = const Color(0xFFEF4444)
+      // La distancia es borde a borde: la línea va del borde de la blanca
+      // al borde de la bola de color, no de centro a centro.
+      final span = cp - wp;
+      final len = span.distance;
+      final br = _ballRadiusPx;
+      if (len > br * 2) {
+        final dir = span / len;
+        final a = wp + dir * br;
+        final b = cp - dir * br;
+        final edgePaint = Paint()
+          ..color = teamBallColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5,
-      );
-
-      // Etiqueta de distancia en el punto medio de la línea
-      if (edgeToEdgeDistance != null) {
-        final midX = (wp.dx + cp.dx) / 2;
-        final midY = (wp.dy + cp.dy) / 2;
-        _drawDistanceLabel(canvas, '${edgeToEdgeDistance!.toStringAsFixed(2)} m',
-            midX, midY, const Color(0xFFEF4444));
+          ..strokeWidth = 1.5;
+        _drawDashedLine(canvas, a, b, edgePaint, dashWidth: 4, gapWidth: 3);
+        // Topes en cada borde.
+        final n = Offset(-dir.dy, dir.dx) * 4;
+        canvas.drawLine(a - n, a + n, edgePaint..strokeWidth = 2);
+        canvas.drawLine(b - n, b + n, edgePaint);
       }
+
     }
 
     // ── Línea launch → jack + etiqueta de distancia ──────────────
@@ -956,25 +996,45 @@ class _BocciaCourtPainter extends CustomPainter {
       _drawDashedLine(
         canvas, lp, wp,
         Paint()
-          ..color = const Color(0xFF477D9E).withAlpha(180)
+          ..color = AppColors.primary.withAlpha(180)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.0,
         dashWidth: 4,
         gapWidth: 4,
       );
 
-      // Etiqueta de distancia en el punto medio
-      if (launchToJackDistance != null) {
-        final midX = (lp.dx + wp.dx) / 2;
-        final midY = (lp.dy + wp.dy) / 2;
-        _drawDistanceLabel(
-            canvas,
-            '${launchToJackDistance!.toStringAsFixed(2)} m',
-            midX,
-            midY - 14,
-            const Color(0xFF477D9E));
-      }
     }
+
+    // ── Etiquetas de distancia: al final y a un lado de su línea ──
+    //    (nada las atraviesa: ni su propia línea ni la otra).
+    if (launchPoint != null && whiteBall != null && launchToJackDistance != null) {
+      final lp = _mToPixel(launchPoint!.dx, launchPoint!.dy);
+      final wp = _mToPixel(whiteBall!.dx, whiteBall!.dy);
+      // Cerca del lanzamiento (35 % del recorrido), lejos de las zonas de la blanca.
+      _drawDistanceLabel(canvas, '${launchToJackDistance!.toStringAsFixed(2)} m', lp + (wp - lp) * 0.35,
+          AppColors.primary, dir: _sideOffset(wp - lp, 1));
+    }
+    if (whiteBall != null && colorBall != null && edgeToEdgeDistance != null) {
+      final wp = _mToPixel(whiteBall!.dx, whiteBall!.dy);
+      final cp = _mToPixel(colorBall!.dx, colorBall!.dy);
+      final cm = edgeToEdgeDistance! * 100;
+      final text = cm < 100 ? '${cm.toStringAsFixed(1)} cm' : '${edgeToEdgeDistance!.toStringAsFixed(2)} m';
+      // Por fuera de la bola de color, en la prolongación de la línea (lejos de la blanca).
+      final span = cp - wp;
+      final out = span.distance == 0 ? _sideOffset(const Offset(1, 0), 1) : span / span.distance;
+      _drawDistanceLabel(canvas, text, cp + out * _ballRadiusPx, teamBallColor, dir: out);
+    }
+  }
+
+  /// Desplazamiento perpendicular a [along], hacia "arriba" en pantalla
+  /// (tenga en cuenta si la cancha está acostada).
+  Offset _sideOffset(Offset along, double amount) {
+    final up = uprightTurn != 0 ? const Offset(1, 0) : const Offset(0, -1);
+    final len = along.distance;
+    if (len == 0) return up * amount;
+    var n = Offset(-along.dy / len, along.dx / len);
+    if (n.dx * up.dx + n.dy * up.dy < 0) n = -n;
+    return n * amount;
   }
 
   /// Dibuja un halo pulsante alrededor del punto seleccionado.
@@ -998,28 +1058,37 @@ class _BocciaCourtPainter extends CustomPainter {
   }
 
   /// Dibuja una etiqueta de distancia con fondo sobre la cancha.
-  void _drawDistanceLabel(
-      Canvas canvas, String text, double x, double y, Color color) {
+  /// [anchor]: punto de referencia; la etiqueta se coloca a partir de él en la
+  /// dirección [dir] (unitaria, coordenadas de la cancha) sin taparlo.
+  void _drawDistanceLabel(Canvas canvas, String text, Offset anchor, Color color, {Offset dir = Offset.zero}) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(
           color: color,
-          fontSize: (courtSize.width * 0.04).clamp(10, 14).toDouble(),
+          fontSize: 12 / zoom,
           fontWeight: FontWeight.bold,
         ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
 
-    const padding = 4.0;
+    final padding = 4.0 / zoom;
+    final w = tp.width + padding * 2, h = tp.height + padding * 2;
+    // Dirección vista en pantalla (con la cancha acostada, x de la cancha = arriba).
+    final sd = uprightTurn != 0 ? Offset(dir.dy, -dir.dx) : dir;
+    final half = sd.dx.abs() * w / 2 + sd.dy.abs() * h / 2;
+    final c = anchor + dir * (half + 6 / zoom);
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(uprightTurn);
     final bgRect = RRect.fromRectAndRadius(
       Rect.fromCenter(
-        center: Offset(x, y),
-        width: tp.width + padding * 2,
-        height: tp.height + padding * 2,
+        center: Offset.zero,
+        width: w,
+        height: h,
       ),
-      const Radius.circular(4),
+      Radius.circular(4 / zoom),
     );
 
     // Fondo blanco semitransparente
@@ -1032,10 +1101,11 @@ class _BocciaCourtPainter extends CustomPainter {
       Paint()
         ..color = color.withAlpha(80)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.0,
+        ..strokeWidth = 1.0 / zoom,
     );
 
-    tp.paint(canvas, Offset(x - tp.width / 2, y - tp.height / 2));
+    tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+    canvas.restore();
   }
 
   void _drawBall(Canvas canvas, Offset ballM, double radius, Color fillColor,
@@ -1063,7 +1133,7 @@ class _BocciaCourtPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, Offset(p.dx - tp.width / 2, p.dy - tp.height / 2));
+    _paintUpright(canvas, tp, p);
   }
 
   void _drawDimLabel(Canvas canvas, String text, double x, double y,
@@ -1072,21 +1142,14 @@ class _BocciaCourtPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          color: const Color(0xFF888888),
-          fontSize: (courtSize.width * 0.035).clamp(8, 13).toDouble(),
+          color: AppColors.neutral5,
+          fontSize: (courtSize.width * 0.035).clamp(8, 13).toDouble() / zoom,
         ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    if (rotate) {
-      canvas.save();
-      canvas.translate(x, y);
-      canvas.rotate(-math.pi / 2);
-      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
-      canvas.restore();
-    } else {
-      tp.paint(canvas, Offset(x - tp.width / 2, y - tp.height / 2));
-    }
+    // Las cotas del largo van verticales en la cancha de pie y derechas en la acostada.
+    _paintUpright(canvas, tp, Offset(x, y), extra: rotate && uprightTurn == 0 ? -math.pi / 2 : 0);
   }
 
   void _drawDashedLine(Canvas canvas, Offset start, Offset end, Paint paint,
@@ -1123,6 +1186,8 @@ class _BocciaCourtPainter extends CustomPainter {
         highlightBox != old.highlightBox ||
         selectedPoint != old.selectedPoint ||
         edgeToEdgeDistance != old.edgeToEdgeDistance ||
-        launchToJackDistance != old.launchToJackDistance;
+        launchToJackDistance != old.launchToJackDistance ||
+        uprightTurn != old.uprightTurn ||
+        zoom != old.zoom;
   }
 }

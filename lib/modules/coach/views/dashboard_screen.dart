@@ -22,6 +22,7 @@ import '../../../data/providers/notification_provider.dart';
 import '../widgets/coach_team_home.dart';
 
 import '../../../shared/widgets/notification_ui.dart';
+import 'quizzes_screen.dart';
 // Widget para el logo BOCCIA COACHING
 class BocciaLogo extends StatelessWidget {
   final double size;
@@ -667,6 +668,40 @@ class _DashboardScreenState extends State<DashboardScreen>
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        // Entrenamiento teórico: cuestionarios del reglamento World Boccia.
+        InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QuizzesScreen())),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.neutral8),
+            ),
+            child: Row(children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.accent4.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.menu_book_rounded, color: AppColors.accent4),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Entrenamiento teórico', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+                  Text('Cuestionarios del reglamento para tus sesiones',
+                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                ]),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+            ]),
+          ),
         ),
       ],
     );

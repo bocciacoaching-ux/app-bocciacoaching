@@ -1,0 +1,296 @@
+import 'package:flutter/material.dart';
+
+/// Familias de componente técnico SAREMAS+: definen la animación de cada nivel
+/// (0-5) y la descripción estándar de la rúbrica.
+enum SaremasFamily {
+  salida,
+  arrimar,
+  penal,
+  romper,
+  empujarAdentro,
+  empujarAfuera,
+  empujarBlanca,
+  sapito,
+  montar,
+  apoyar,
+  libre,
+}
+
+/// Descripción estándar de los 6 niveles (0 a 5) de cada familia.
+const Map<SaremasFamily, List<String>> kSaremasDefaultRubrics = {
+  SaremasFamily.salida: [
+    'La blanca queda inválida o fuera de la cancha, o la de color sale.',
+    'Blanca válida pero lejos de la zona planeada; la de color a más de 1 m.',
+    'La de color queda a 50–100 cm de la blanca.',
+    'La de color queda a menos de 50 cm, pero el rival ve la blanca sin obstáculos.',
+    'Blanca en la zona planeada y la de color pegada, pero el rival conserva ángulo libre.',
+    'Blanca en la zona planeada y la de color pegada, bloqueando el ángulo desde el box del rival.',
+  ],
+  SaremasFamily.arrimar: [
+    'Sale de la cancha o queda a más de 1 m de la blanca.',
+    'Queda a 70–100 cm de la blanca.',
+    'Queda a 40–70 cm de la blanca.',
+    'Queda a 20–40 cm de la blanca.',
+    'Queda pegada o a menos de 20 cm, pero el rival tiene ángulo libre a la blanca.',
+    'Queda pegada a la blanca y bloquea el ángulo desde el box del rival.',
+  ],
+  SaremasFamily.penal: [
+    'Sale de la cancha o queda a más de 1 m del cuadro de penal.',
+    'Queda a 50 cm–1 m del cuadro.',
+    'Queda a menos de 50 cm del cuadro, sin tocarlo.',
+    'Toca la línea del cuadro desde afuera.',
+    'Queda dentro del cuadro pero pisando la línea (no válido).',
+    'Queda dentro del cuadro de 35 × 35 cm sin tocar los bordes (válido).',
+  ],
+  SaremasFamily.romper: [
+    'Pasa por un lado sin tocar las bolas que debía romper.',
+    'Roza una bola, pero el juego no cambia.',
+    'Saca una bola, pero el rival sigue con el punto.',
+    'Rompe las dos, pero no queda ninguna propia con el punto.',
+    'Rompe las dos y la bola queda cerca, sin ganar el punto.',
+    'Rompe y puntea al tiempo con la misma bola.',
+  ],
+  SaremasFamily.empujarAdentro: [
+    'No toca la bola que debía empujar.',
+    'La toca, pero casi no la mueve.',
+    'La mueve, pero hacia un lado, sin acercarla.',
+    'La acerca, pero el rival conserva el punto.',
+    'La bola empujada gana el punto.',
+    'La empujada gana el punto y la lanzada también queda cerca: dos puntos.',
+  ],
+  SaremasFamily.empujarAfuera: [
+    'No toca la bola rival.',
+    'La toca, pero casi no la mueve.',
+    'La mueve, pero el rival sigue con el punto.',
+    'Saca la bola rival, pero no queda ninguna propia con el punto.',
+    'Saca la bola rival y recupera el punto.',
+    'Saca la bola rival y la lanzada queda pegada a la blanca.',
+  ],
+  SaremasFamily.empujarBlanca: [
+    'No toca la blanca.',
+    'La toca, pero casi no la mueve.',
+    'Mueve la blanca hacia el lado equivocado.',
+    'Acerca la blanca a las propias, pero el rival conserva el punto.',
+    'Lleva la blanca hacia las propias y gana el punto.',
+    'Lleva la blanca y la lanzada también queda cerca: dos puntos o más.',
+  ],
+  SaremasFamily.sapito: [
+    'Choca con la bola que tapa y no pasa.',
+    'Pasa por encima, pero queda a más de 1 m de la blanca.',
+    'Pasa y queda a 50–100 cm de la blanca.',
+    'Pasa y queda a 25–50 cm de la blanca.',
+    'Pasa y queda a menos de 25 cm.',
+    'Pasa y queda pegada a la blanca.',
+  ],
+  SaremasFamily.montar: [
+    'No llega o no toca la bola objetivo.',
+    'La toca, pero rueda y queda lejos.',
+    'Queda al lado de la bola, sin tocarla.',
+    'Queda apoyada contra la bola, sin montarse.',
+    'Se monta, pero queda corrida o inestable.',
+    'Queda montada sobre la bola objetivo y gana el punto.',
+  ],
+  SaremasFamily.apoyar: [
+    'Se pasa sin tocar la bola objetivo.',
+    'Queda a más de 50 cm de la bola objetivo.',
+    'Queda a 25–50 cm de la bola objetivo.',
+    'Queda a menos de 25 cm, sin tocarla.',
+    'Queda apoyada, pero mueve la bola objetivo.',
+    'Queda apoyada contra la bola sin moverla.',
+  ],
+  SaremasFamily.libre: [
+    'La jugada no tiene efecto o empeora la situación.',
+    'Efecto mínimo: el rival mantiene una ventaja clara.',
+    'Mejora un poco, pero el rival conserva el punto.',
+    'Equilibra la jugada: el punto queda en disputa.',
+    'Gana el punto.',
+    'Gana el punto y deja la jugada cerrada.',
+  ],
+};
+
+/// Componente técnico que puede tener una prueba SAREMAS+.
+class SaremasComponentInfo {
+  final String name;
+  final SaremasFamily family;
+  final IconData icon;
+  final String hint;
+
+  /// Altura del vuelo de la bola lanzada en la animación (0 = rastrera).
+  final double lift;
+
+  const SaremasComponentInfo(this.name, this.family, this.icon, this.hint, {this.lift = 0});
+
+  bool get isCustom => !kSaremasComponents.any((c) => c.name == name);
+  List<String> get defaultRubric => kSaremasDefaultRubrics[family]!;
+}
+
+/// Catálogo de componentes. Los nombres coinciden con los de las evaluaciones
+/// anteriores para no romper las estadísticas por componente.
+const List<SaremasComponentInfo> kSaremasComponents = [
+  SaremasComponentInfo('Salida', SaremasFamily.salida, Icons.flag_outlined, 'Lanza la blanca y la primera bola de color.'),
+  SaremasComponentInfo('Arrimar', SaremasFamily.arrimar, Icons.adjust_rounded, 'Acercar la bola a la blanca.'),
+  SaremasComponentInfo('Arrima R Zona', SaremasFamily.arrimar, Icons.crop_free_rounded, 'Arrimar a una zona concreta.'),
+  SaremasComponentInfo('Romper', SaremasFamily.romper, Icons.call_split_rounded, 'Golpe por abajo para abrir el juego.'),
+  SaremasComponentInfo('Romper AE', SaremasFamily.romper, Icons.flight_takeoff_rounded, 'Golpe aéreo para abrir el juego.', lift: 0.45),
+  SaremasComponentInfo('Empujar A', SaremasFamily.empujarAdentro, Icons.keyboard_double_arrow_right_rounded, 'Empujar hacia adentro una bola propia.'),
+  SaremasComponentInfo('Empujar F', SaremasFamily.empujarAfuera, Icons.logout_rounded, 'Empujar hacia afuera la bola rival.'),
+  SaremasComponentInfo('Empujar LA', SaremasFamily.empujarBlanca, Icons.open_with_rounded, 'Empujar la blanca hacia las bolas propias.'),
+  SaremasComponentInfo('Sapito Ras', SaremasFamily.sapito, Icons.waves_rounded, 'Pique bajo por encima de una bola que tapa.', lift: 0.22),
+  SaremasComponentInfo('Sapito AE', SaremasFamily.sapito, Icons.north_east_rounded, 'Pique aéreo por encima de una bola que tapa.', lift: 0.6),
+  SaremasComponentInfo('Montar', SaremasFamily.montar, Icons.layers_outlined, 'Dejar la bola montada sobre otra.'),
+  SaremasComponentInfo('Apoyar', SaremasFamily.apoyar, Icons.join_inner_rounded, 'Dejar la bola apoyada contra otra.'),
+  SaremasComponentInfo('Penal', SaremasFamily.penal, Icons.sports_score_rounded, 'Bola de color al cuadro de 35 × 35 cm del centro; válida dentro sin tocar los bordes.'),
+  SaremasComponentInfo('Libre Entrega', SaremasFamily.libre, Icons.auto_awesome_outlined, 'El atleta decide la mejor jugada.'),
+];
+
+/// Información del componente; un nombre que no está en el catálogo se trata como libre.
+SaremasComponentInfo saremasComponent(String name) {
+  final n = name.trim().toLowerCase();
+  for (final c in kSaremasComponents) {
+    if (c.name.toLowerCase() == n) return c;
+  }
+  return SaremasComponentInfo(name.trim(), SaremasFamily.libre, Icons.edit_note_rounded, 'Componente propio del entrenador.');
+}
+
+/// Un lanzamiento de la prueba.
+class SaremasPlanItem {
+  final int number;
+  final String component;
+
+  /// Roja | Azul
+  final String diagonal;
+
+  const SaremasPlanItem({required this.number, required this.component, required this.diagonal});
+
+  bool get isRed => diagonal != 'Azul';
+
+  SaremasPlanItem copyWith({int? number, String? component, String? diagonal}) => SaremasPlanItem(
+        number: number ?? this.number,
+        component: component ?? this.component,
+        diagonal: diagonal ?? this.diagonal,
+      );
+
+  factory SaremasPlanItem.fromJson(Map<String, dynamic> j) => SaremasPlanItem(
+        number: (j['number'] as num?)?.toInt() ?? 0,
+        component: (j['component'] ?? '').toString(),
+        diagonal: (j['diagonal'] ?? '').toString().toLowerCase() == 'azul' ? 'Azul' : 'Roja',
+      );
+
+  Map<String, dynamic> toJson() => {'number': number, 'component': component, 'diagonal': diagonal};
+}
+
+/// Diseño de una prueba SAREMAS+: lanzamientos en orden + descripción propia de los niveles.
+class SaremasPlan {
+  final List<SaremasPlanItem> items;
+
+  /// Componente → 6 textos (nivel 0..5). Un texto vacío usa el estándar.
+  final Map<String, List<String>> rubrics;
+
+  const SaremasPlan({required this.items, this.rubrics = const {}});
+
+  static const List<String> _standard = [
+    'Salida', 'Romper', 'Arrimar', 'Empujar A', 'Sapito Ras', 'Montar', 'Penal',
+    'Romper', 'Arrimar', 'Empujar F', 'Romper AE', 'Apoyar', 'Empujar A', 'Penal',
+    'Romper', 'Arrimar', 'Empujar A', 'Empujar LA', 'Sapito AE', 'Arrimar', 'Penal',
+    'Salida', 'Romper', 'Arrimar', 'Empujar A', 'Arrima R Zona', 'Libre Entrega', 'Penal',
+  ];
+
+  /// La prueba de siempre: 28 lanzamientos en 4 bloques de 7 (Roja, Azul, Roja, Azul).
+  factory SaremasPlan.standard() => SaremasPlan(items: [
+        for (var i = 0; i < _standard.length; i++)
+          SaremasPlanItem(number: i + 1, component: _standard[i], diagonal: (i ~/ 7).isEven ? 'Roja' : 'Azul'),
+      ]);
+
+  int get length => items.length;
+
+  SaremasPlanItem? item(int number) =>
+      number >= 1 && number <= items.length ? items[number - 1] : null;
+
+  /// Descripción de los 6 niveles de un componente, con las propias del entrenador.
+  List<String> rubricFor(String component) {
+    final base = saremasComponent(component).defaultRubric;
+    final own = rubrics[component];
+    if (own == null || own.length != 6) return base;
+    return [for (var i = 0; i < 6; i++) own[i].trim().isEmpty ? base[i] : own[i]];
+  }
+
+  bool hasOwnRubric(String component) => rubrics[component]?.any((t) => t.trim().isNotEmpty) ?? false;
+
+  /// Componentes distintos en el orden en que aparecen.
+  List<String> get components {
+    final seen = <String>[];
+    for (final it in items) {
+      if (!seen.contains(it.component)) seen.add(it.component);
+    }
+    return seen;
+  }
+
+  factory SaremasPlan.fromJson(Map<String, dynamic>? j) {
+    if (j == null) return SaremasPlan.standard();
+    final items = (j['items'] as List<dynamic>? ?? const [])
+        .map((e) => SaremasPlanItem.fromJson(e as Map<String, dynamic>))
+        .toList()
+      ..sort((a, b) => a.number.compareTo(b.number));
+    if (items.isEmpty) return SaremasPlan.standard();
+    final rubrics = <String, List<String>>{};
+    final raw = j['rubrics'];
+    if (raw is Map) {
+      raw.forEach((k, v) {
+        if (v is List) rubrics[k.toString()] = v.map((e) => (e ?? '').toString()).toList();
+      });
+    }
+    return SaremasPlan(
+      items: [for (var i = 0; i < items.length; i++) items[i].copyWith(number: i + 1)],
+      rubrics: rubrics,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'items': [for (var i = 0; i < items.length; i++) items[i].copyWith(number: i + 1).toJson()],
+        'rubrics': {
+          for (final e in rubrics.entries)
+            if (items.any((it) => it.component == e.key) && e.value.any((t) => t.trim().isNotEmpty)) e.key: e.value,
+        },
+      };
+}
+
+/// Prueba SAREMAS+ guardada por el entrenador (o la estándar).
+class SaremasTemplate {
+  final String? id;
+  final String name;
+  final String? description;
+  final SaremasPlan plan;
+  final bool isBuiltIn;
+  final DateTime? updatedAt;
+
+  const SaremasTemplate({
+    this.id,
+    required this.name,
+    this.description,
+    required this.plan,
+    this.isBuiltIn = false,
+    this.updatedAt,
+  });
+
+  factory SaremasTemplate.standard() => SaremasTemplate(
+        name: 'SAREMAS+ estándar',
+        description: '28 lanzamientos en 4 bloques de 7: Roja, Azul, Roja, Azul.',
+        plan: SaremasPlan.standard(),
+        isBuiltIn: true,
+      );
+
+  factory SaremasTemplate.fromJson(Map<String, dynamic> j) => SaremasTemplate(
+        id: j['templateId']?.toString(),
+        name: (j['name'] ?? '').toString(),
+        description: j['description']?.toString(),
+        plan: SaremasPlan.fromJson(j['plan'] as Map<String, dynamic>?),
+        isBuiltIn: j['isBuiltIn'] == true,
+        updatedAt: DateTime.tryParse(j['updatedAt']?.toString() ?? ''),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        if (description != null) 'description': description,
+        'plan': plan.toJson(),
+      };
+}

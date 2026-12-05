@@ -18,6 +18,9 @@ class AssessSaremasService {
     // Modalidad de mano: 'una' (con [hand]) o 'ambas' (simultánea).
     String? handMode,
     String? hand,
+    // Prueba diseñada: id de la plantilla (null = estándar) y su diseño.
+    String? templateId,
+    Map<String, dynamic>? plan,
   }) async {
     try {
       final response = await HttpLogger.post(
@@ -29,6 +32,8 @@ class AssessSaremasService {
           'coachId': coachId,
           if (handMode != null) 'handMode': handMode,
           if (hand != null) 'hand': hand,
+          if (templateId != null) 'templateId': templateId,
+          if (plan != null) 'plan': plan,
         }),
       );
       if (response.statusCode == 200) {

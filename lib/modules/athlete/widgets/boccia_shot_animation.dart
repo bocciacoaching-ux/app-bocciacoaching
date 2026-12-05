@@ -189,7 +189,18 @@ class _Play {
   /// Punto objetivo (para marcar la distancia).
   final Offset target;
   final double meters;
-  const _Play(this.balls, this.caption, this.box, this.target, this.meters, this.ownColor);
+  const _Play(this.balls, this.caption, this.box, this.target, this.meters, this.ownColor,
+      {this.penaltyBox = false, this.ballScale = 1});
+
+  /// Penal: cuadro de 35 × 35 cm en el centro de la cancha (cruz).
+  final bool penaltyBox;
+
+  /// Escala de las bolas dibujadas (en el penal más pequeñas para que quepan en el cuadro).
+  final double ballScale;
+
+  /// Centro de la cancha, donde va el cuadro de penal.
+  static const penaltyCenter = Offset(_Court.line + 5, 3);
+  static const penaltySide = 0.35;
 
   /// Color de la camiseta del atleta (el de sus bolas).
   final Color ownColor;
@@ -239,6 +250,23 @@ class _Play {
     final code = (w.code ?? '').trim();
     final name = w.name.toLowerCase();
     final part = w.partName.toLowerCase();
+
+    // Penal: bola de color al cuadro de 35 × 35 cm del centro; válida si queda
+    // dentro sin tocar las líneas. No hay blanca.
+    if (code == '+' || name.contains('penal') || part.contains('penal')) {
+      balls.add(_Ball(own, launch,
+          appearAt: 0.04, moves: [_Move(0.06, 0.50, _Play.penaltyCenter, curve: Curves.easeOutQuart)]));
+      return _Play(
+        balls,
+        'Penal: lanza la bola $ownName al cuadro de 35 × 35 cm del centro; vale si queda dentro sin tocar las líneas',
+        box,
+        _Play.penaltyCenter,
+        5,
+        own,
+        penaltyBox: true,
+        ballScale: 0.42,
+      );
+    }
 
     switch (code) {
       case 'S': // Salida / apertura: primero la blanca y luego la de color.
@@ -416,6 +444,31 @@ class _CourtPainter extends CustomPainter {
       canvas.drawLine(Offset(mx, y), Offset(mx, math.min(y + 3, size.height)), dash);
     }
 
+    // Cuadro de penal en el centro (35 × 35 cm): el borde se pone verde
+    // cuando la bola queda dentro sin tocar las líneas.
+    if (play.penaltyBox) {
+      final c = p(_Play.penaltyCenter);
+      final side = _Play.penaltySide * k;
+      final sq = Rect.fromCenter(center: c, width: side, height: side);
+      canvas.drawRect(sq, Paint()..color = Colors.white.withValues(alpha: 0.8));
+      final done = t >= 0.52;
+      canvas.drawRect(
+        sq,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = done ? 2.2 : 1.4
+          ..color = done ? const Color(0xFF2E7D32) : _line,
+      );
+      final tp = TextPainter(
+        text: TextSpan(
+          text: '35 × 35 cm',
+          style: TextStyle(color: _line, fontSize: (k * 0.26).clamp(7.0, 11.0), fontWeight: FontWeight.w700),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(c.dx - tp.width / 2, sq.bottom + 3));
+    }
+
     _paintAthlete(canvas, k);
 
     // Bolas: primero las del piso, luego las aéreas o montadas (encima).
@@ -429,11 +482,11 @@ class _CourtPainter extends CustomPainter {
     drawn.sort((a, b) => (a.$2 + (a.$4 ? 1 : 0)).compareTo(b.$2 + (b.$4 ? 1 : 0)));
     for (final (pos, h, color, mounted) in drawn) {
       final c = p(pos);
-      final r = _Court.ballR * k * (1 + 0.55 * h + (mounted ? 0.12 : 0));
+      final r = _Court.ballR * play.ballScale * k * (1 + 0.55 * h + (mounted ? 0.12 : 0));
       // Sombra (se separa cuando la bola va por el aire).
       canvas.drawCircle(
         c + Offset(r * 0.25 + h * r * 1.2, r * 0.35 + h * r * 1.6),
-        _Court.ballR * k,
+        _Court.ballR * play.ballScale * k,
         Paint()..color = Colors.black.withValues(alpha: 0.18 - h * 0.08),
       );
       canvas.drawCircle(c, r, Paint()..color = color);

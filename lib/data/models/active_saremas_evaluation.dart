@@ -1,4 +1,5 @@
 import 'evaluation_hands.dart';
+import 'saremas_plan.dart';
 
 /// Modelo de una evaluación SAREMAS+ activa devuelta por la API.
 ///
@@ -15,6 +16,11 @@ class ActiveSaremasEvaluation {
   /// Mano de la evaluación: una (derecha / izquierda) o ambas (simultánea).
   final EvaluationHandSetup handSetup;
 
+  /// Diseño de la prueba (lanzamientos y rúbricas). Estándar en evaluaciones anteriores.
+  final SaremasPlan? plan;
+  final String? templateId;
+  final String? templateName;
+
   const ActiveSaremasEvaluation({
     required this.saremasEvalId,
     required this.evaluationDate,
@@ -24,20 +30,41 @@ class ActiveSaremasEvaluation {
     this.state,
     this.athletes = const [],
     this.handSetup = const EvaluationHandSetup(hand: null),
+    this.plan,
+    this.templateId,
+    this.templateName,
   });
 
+  /// Lanzamientos registrados (todas las manos).
+  int get completedThrowsCount => athletes.fold<int>(0, (s, a) => s + a.throws_.length);
+
+  /// Atleta evaluado (SAREMAS+ es individual).
+  String get athleteName => athletes.isEmpty ? '' : (athletes.first.name ?? '');
+
   factory ActiveSaremasEvaluation.fromJson(Map<String, dynamic> json) {
+    // La API devuelve los lanzamientos al nivel de la evaluación: se reparten por atleta.
+    final topThrows = (json['throws'] as List<dynamic>? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
     return ActiveSaremasEvaluation(
-      saremasEvalId: json['saremasEvalId'] as String,
+      saremasEvalId: (json['saremasEvalId'] ?? json['saremasEvaluationId'] ?? '').toString(),
       evaluationDate: DateTime.parse(json['evaluationDate'] as String),
       description: json['description'] as String?,
       teamId: json['teamId'] as String,
       coachId: json['coachId'] as String,
       state: json['state'] as String?,
       handSetup: EvaluationHandSetup.fromApi(json['handMode'], json['hand']),
+      plan: json['plan'] is Map<String, dynamic> ? SaremasPlan.fromJson(json['plan'] as Map<String, dynamic>) : null,
+      templateId: json['templateId']?.toString(),
+      templateName: json['templateName']?.toString(),
       athletes: (json['athletes'] as List<dynamic>?)
-              ?.map((e) => SaremasAthleteInEvaluationDto.fromJson(
-                  e as Map<String, dynamic>))
+              ?.map((e) {
+                final a = Map<String, dynamic>.from(e as Map);
+                if (a['throws'] == null) {
+                  a['throws'] = topThrows.where((t) => t['athleteId']?.toString() == a['athleteId']?.toString()).toList();
+                }
+                return SaremasAthleteInEvaluationDto.fromJson(a);
+              })
               .toList() ??
           [],
     );
@@ -68,8 +95,8 @@ class SaremasAthleteInEvaluationDto {
 
   factory SaremasAthleteInEvaluationDto.fromJson(Map<String, dynamic> json) {
     return SaremasAthleteInEvaluationDto(
-      athleteId: json['athleteId'] as String,
-      name: json['name'] as String?,
+      athleteId: json['athleteId'].toString(),
+      name: (json['name'] ?? json['athleteName']) as String?,
       throws_: (json['throws'] as List<dynamic>?)
               ?.map((e) =>
                   SaremasThrowApiDto.fromJson(e as Map<String, dynamic>))
@@ -148,7 +175,7 @@ class SaremasThrowApiDto {
       scoreObtained: json['scoreObtained'] as int? ?? 0,
       observations: json['observations'] as String?,
       failureTags: json['failureTags'] as String?,
-      status: json['status'] as String?,
+      status: json['status']?.toString(),
       athleteId: json['athleteId'] as String?,
       athleteName: json['athleteName'] as String?,
       saremasEvalId: json['saremasEvalId'] as String?,

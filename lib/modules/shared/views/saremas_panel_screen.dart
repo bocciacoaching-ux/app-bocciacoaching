@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/saremas_provider.dart';
@@ -5,12 +7,19 @@ import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/athlete.dart';
+import '../../../data/models/team_member.dart';
+import '../../../shared/widgets/app_dialog.dart';
+import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/boccia_court_painter.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/evaluation_hand_widgets.dart';
 import '../../../data/models/evaluation_hands.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../shared/widgets/saremas_level_animation.dart';
+import '../../../data/models/saremas_plan.dart';
+import '../../../core/services/saremas_template_service.dart';
+import '../../coach/views/saremas_templates_screen.dart';
 /// Pantalla completa de evaluación SAREMAS+.
 ///
 /// Muestra primero la pantalla de setup (nombre + atletas) y, una vez iniciada
@@ -27,6 +36,36 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       TextEditingController();
   final TextEditingController _evalNameController =
       TextEditingController(text: 'Evaluación SAREMAS+');
+
+  // Pruebas diseñadas por el entrenador (la estándar siempre va primero).
+  List<SaremasTemplate> _templates = [SaremasTemplate.standard()];
+  bool _loadingTemplates = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTemplates();
+  }
+
+  Future<void> _loadTemplates() async {
+    final r = await SaremasTemplateService.instance.list();
+    if (!mounted) return;
+    setState(() {
+      _loadingTemplates = false;
+      _templates = r.data ?? [SaremasTemplate.standard()];
+    });
+    // Mantener la elegida si sigue existiendo (con su versión actualizada).
+    final provider = context.read<SaremasProvider>();
+    if (provider.saremasEvalId != null) return;
+    final current = provider.template;
+    final match = _templates.where((t) => t.id == current.id).toList();
+    provider.setTemplate(match.isNotEmpty ? match.first : _templates.first);
+  }
+
+  Future<void> _openDesigner() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SaremasTemplatesScreen()));
+    if (mounted) _loadTemplates();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,8 +124,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'SAREMAS+ — 28 lanzamientos en 4 diagonales',
+              Text(
+                'SAREMAS+ — ${provider.templateName}: ${provider.planLength} lanzamientos',
                 style: TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
@@ -108,7 +147,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               ),
               const SizedBox(height: 24),
               const Text(
-                'Seleccionar Atletas',
+                'Seleccionar atleta',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -122,7 +161,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.0),
                   child: Text(
-                    'Agrega al menos un atleta para comenzar',
+                    'Selecciona el atleta que vas a evaluar',
                     style: TextStyle(
                       color: AppColors.warning,
                       fontSize: 13,
@@ -150,9 +189,11 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     .toList(),
               ),
               const SizedBox(height: 24),
+              _buildTemplatePicker(provider),
+              const SizedBox(height: 24),
               EvaluationHandSelector(
                 value: provider.hands,
-                zones: SaremasProvider.totalThrows,
+                zones: provider.planLength,
                 onChanged: provider.setHands,
               ),
               const SizedBox(height: 32),
@@ -196,43 +237,171 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     );
   }
 
-  Widget _buildAthleteSearch(SaremasProvider provider) {
-    return TextField(
-      controller: _athleteSearchController,
-      decoration: InputDecoration(
-        hintText: 'Escribe un nombre y presiona "+" o Enter',
-        prefixIcon: const Icon(Icons.person_add),
-        suffixIcon: IconButton(
-          icon: const Icon(Icons.add_circle, color: AppColors.primary),
-          onPressed: () {
-            if (_athleteSearchController.text.isNotEmpty) {
-              provider.addAthlete(
-                Athlete(
-                  id: DateTime.now().millisecondsSinceEpoch.toString(),
-                  name: _athleteSearchController.text,
+  /// Prueba a aplicar: la estándar o una diseñada por el entrenador.
+  Widget _buildTemplatePicker(SaremasProvider provider) {
+    final selected = provider.template;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Prueba a aplicar',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.neutral2,
                 ),
-              );
-              _athleteSearchController.clear();
-            }
-          },
-        ),
-        filled: true,
-        fillColor: AppColors.neutral9,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-      ),
-      onSubmitted: (value) {
-        if (value.isNotEmpty) {
-          provider.addAthlete(
-            Athlete(
-              id: DateTime.now().millisecondsSinceEpoch.toString(),
-              name: value,
+              ),
             ),
-          );
-          _athleteSearchController.clear();
-        }
+            TextButton.icon(
+              onPressed: _openDesigner,
+              icon: const Icon(Icons.design_services_outlined, size: 18),
+              label: const Text('Diseñar pruebas'),
+            ),
+          ],
+        ),
+        if (_loadingTemplates)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: LinearProgressIndicator(minHeight: 2),
+          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final t in _templates)
+              ChoiceChip(
+                avatar: Icon(
+                  t.isBuiltIn ? Icons.verified_outlined : Icons.tune_rounded,
+                  size: 16,
+                  color: t.id == selected.id ? AppColors.white : AppColors.primary,
+                ),
+                label: Text('${t.name} · ${t.plan.length}'),
+                selected: t.id == selected.id,
+                selectedColor: AppColors.primary,
+                labelStyle: TextStyle(
+                  color: t.id == selected.id ? AppColors.white : AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+                showCheckmark: false,
+                onSelected: (_) => provider.setTemplate(t),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        SaremasPlanStrip(plan: provider.plan),
+      ],
+    );
+  }
+
+  /// Buscador de atletas del equipo (igual que en fuerza y dirección).
+  Widget _buildAthleteSearch(SaremasProvider provider) {
+    final members = context.watch<TeamProvider>().members;
+
+    if (members.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.warningBg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.warning.withAlpha(80)),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.info_outline, color: AppColors.warning, size: 20),
+            SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'No hay atletas registrados en el equipo. Agrega atletas al equipo antes de crear una evaluación.',
+                style: TextStyle(fontSize: 13, color: AppColors.warning, height: 1.4),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final available = members
+        .where((m) => !provider.selectedAthletes.any((a) => a.id == m.userId))
+        .toList();
+
+    return Autocomplete<TeamMember>(
+      displayStringForOption: (m) => m.fullName,
+      optionsBuilder: (textValue) {
+        if (textValue.text.isEmpty) return available;
+        return available.where((m) =>
+            m.fullName.toLowerCase().contains(textValue.text.toLowerCase()));
+      },
+      onSelected: (TeamMember selected) {
+        provider.addAthlete(Athlete(id: selected.userId, name: selected.fullName));
+        _athleteSearchController.clear();
+        FocusScope.of(context).unfocus();
+      },
+      fieldViewBuilder: (context, controller, focusNode, onSubmit) {
+        _athleteSearchController
+          ..text = controller.text
+          ..selection = controller.selection;
+        controller.addListener(() {
+          _athleteSearchController.text = controller.text;
+        });
+        return TextField(
+          controller: controller,
+          focusNode: focusNode,
+          decoration: InputDecoration(
+            hintText: provider.selectedAthletes.isEmpty
+                ? 'Buscar atleta del equipo…'
+                : 'Cambiar atleta…',
+            prefixIcon: const Icon(Icons.person_search_outlined),
+            filled: true,
+            fillColor: AppColors.neutral9,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        );
+      },
+      optionsViewBuilder: (context, onSelected, options) {
+        return Align(
+          alignment: Alignment.topLeft,
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(12),
+            color: AppColors.surface,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 220),
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                shrinkWrap: true,
+                itemCount: options.length,
+                separatorBuilder: (_, __) =>
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                itemBuilder: (context, index) {
+                  final member = options.elementAt(index);
+                  return ListTile(
+                    dense: true,
+                    leading: UserAvatar(
+                      image: member.image,
+                      name: member.fullName,
+                      radius: 16,
+                      fontSize: 12,
+                      backgroundColor: AppColors.infoBg,
+                      foregroundColor: AppColors.primary,
+                    ),
+                    title: Text(member.fullName, style: const TextStyle(fontSize: 14)),
+                    subtitle: member.category != null
+                        ? Text(member.category!,
+                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary))
+                        : null,
+                    onTap: () => onSelected(member),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
       },
     );
   }
@@ -247,19 +416,56 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     final coachId = sessionProvider.session?.userId ?? '';
     final teamId = teamProvider.selectedTeam?.teamId ?? '';
 
+    // 1) Si ya hay una evaluación SAREMAS+ pendiente, ofrecer continuarla
+    //    (el servidor no permite crear otra mientras exista una activa).
+    if (await _offerResumeIfActive(provider, teamId, coachId)) return;
+    if (!mounted || !context.mounted) return;
+
+    // 2) Crear la nueva evaluación.
     try {
       await provider.startNewEvaluation(
         _evalNameController.text,
         teamId,
         coachId,
       );
-    } catch (_) {
-      if (mounted && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          AppNotice.snackBar('Iniciando en modo local (API no disponible)'),
-        );
-      }
+    } on SaremasStartException catch (e) {
+      if (!mounted || !context.mounted) return;
+      if (await _offerResumeIfActive(provider, teamId, coachId)) return;
+      if (!mounted || !context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        AppNotice.snackBar(e.message, type: NoticeType.error),
+      );
     }
+  }
+
+  /// Si hay una evaluación SAREMAS+ activa, pregunta si se desea continuarla.
+  /// Devuelve `true` si existía (se haya reanudado o no).
+  Future<bool> _offerResumeIfActive(
+    SaremasProvider provider,
+    String teamId,
+    String coachId,
+  ) async {
+    final activeEval = await provider.checkForActiveEvaluation(teamId, coachId);
+    if (activeEval == null || activeEval.saremasEvalId.isEmpty || !mounted || !context.mounted) {
+      return false;
+    }
+    final who = activeEval.athleteName.isEmpty ? '' : ' de ${activeEval.athleteName}';
+    final shouldResume = await AppDialog.warning(
+      context,
+      title: 'Evaluación pendiente',
+      message:
+          'Ya existe una evaluación SAREMAS+ pendiente$who '
+          'con ${activeEval.completedThrowsCount} lanzamientos registrados. '
+          '¿Deseas continuarla? No es posible crear una nueva mientras exista una pendiente; '
+          'si deseas iniciar otra, primero descarta la activa desde la pantalla de evaluaciones.',
+      confirmLabel: 'Continuar pendiente',
+      cancelLabel: 'Cancelar',
+      icon: Icons.assignment_late_outlined,
+    );
+    if (shouldResume && mounted) {
+      await provider.resumeEvaluation(activeEval);
+    }
+    return true;
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -400,7 +606,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    'Bloque ${provider.currentBlock} de 4',
+                    'Bloque ${provider.currentBlock} de ${provider.blockCount}',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -429,7 +635,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     setup: provider.hands,
                     hand: provider.currentHand,
                     zone: provider.zoneThrowNumber,
-                    zones: SaremasProvider.totalThrows,
+                    zones: provider.planLength,
                   ),
                   const SizedBox(height: 16),
                   // ── Componente técnico (etiqueta fija) ──────────────
@@ -452,17 +658,46 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
                   const SizedBox(height: 24),
 
-                  // ── Puntaje (0 – 5) ─────────────────────────────
+                  // ── Puntaje (0 – 5): representación animada ────
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          '¿Qué hizo el atleta?',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: AppColors.neutral1,
+                          ),
+                        ),
+                      ),
+                      if (provider.currentScore != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: saremasLevelColor(provider.currentScore!),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            'Puntaje ${provider.currentScore}',
+                            style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: 12.5),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
                   const Text(
-                    'Puntaje obtenido',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: AppColors.neutral1,
-                    ),
+                    'Toca la jugada que más se parece. Mantén presionada una para verla en grande.',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 10),
-                  _buildScoreGrid(provider),
+                  SaremasLevelPicker(
+                    component: provider.selectedComponent ?? '',
+                    diagonal: provider.currentDiagonal,
+                    rubric: provider.currentRubric,
+                    selected: provider.currentScore,
+                    onSelected: provider.setScore,
+                  ),
 
                   const SizedBox(height: 24),
 
@@ -561,6 +796,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
   Widget _buildComponentBadge(SaremasProvider provider) {
     final component = provider.selectedComponent ?? '—';
+    final info = saremasComponent(component);
 
     return Container(
       width: double.infinity,
@@ -572,21 +808,34 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.sports_rounded,
+          Icon(
+            info.icon,
             color: AppColors.primary,
             size: 22,
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: Text(
-              component,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  component,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                Text(
+                  info.hint,
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                ),
+              ],
             ),
+          ),
+          Text(
+            '${provider.zoneThrowNumber}/${provider.planLength}',
+            style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
           ),
         ],
       ),
@@ -721,183 +970,204 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
     BocciaCourtResult? result;
 
-    await showModalBottomSheet<void>(
+    void confirm(BuildContext dialogContext) {
+      if (result != null) {
+        provider.setBallPositions(
+          whiteBallX: result!.whiteBallPosition.dx,
+          whiteBallY: result!.whiteBallPosition.dy,
+          colorBallX: result!.colorBallPosition.dx,
+          colorBallY: result!.colorBallPosition.dy,
+          estimatedDistance: result!.edgeToEdgeDistance,
+          launchPointX: result!.launchPoint.dx,
+          launchPointY: result!.launchPoint.dy,
+          distanceToLaunchPoint: result!.launchToJackDistance,
+        );
+      }
+      Navigator.of(dialogContext).pop();
+    }
+
+    Widget court({bool wide = false}) => BocciaCourtWidget(
+          initialWhiteBall: initialWhite,
+          initialColorBall: initialColor,
+          initialLaunchPoint: initialLaunch,
+          teamBallColor: teamColor,
+          launchBox: launchBox,
+          wideLayout: wide,
+          onResult: (r) => result = r,
+        );
+
+    // Ventana centrada con la marca de la app (no sale desde abajo).
+    await showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.85,
-          minChildSize: 0.5,
-          maxChildSize: 0.95,
-          builder: (context, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              child: Column(
-                children: [
-                  // ── Handle ──────────────────────────────────────
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12, bottom: 8),
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.neutral6,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
+      builder: (dialogContext) {
+        final screen = MediaQuery.of(dialogContext).size;
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          backgroundColor: AppColors.background,
+          surfaceTintColor: Colors.transparent,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 1200, maxHeight: screen.height * 0.94),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // ── Encabezado con el degradado de la marca ─────────
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
                   ),
-                  // ── Título ──────────────────────────────────────
-                  Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.sports_soccer,
-                          color: AppColors.primary,
-                          size: 24,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: AppColors.white.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Text(
-                            'Cancha de Boccia — Salida',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                        child: const Icon(Icons.my_location_rounded, color: AppColors.white),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Posición de la salida',
+                              style: TextStyle(color: AppColors.white, fontSize: 18, fontWeight: FontWeight.w900),
                             ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close),
-                          color: AppColors.neutral4,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  // ── Cancha ──────────────────────────────────────
-                  Expanded(
-                    child: SingleChildScrollView(
-                      controller: scrollController,
-                      padding: const EdgeInsets.all(16),
-                      child: BocciaCourtWidget(
-                        initialWhiteBall: initialWhite,
-                        initialColorBall: initialColor,
-                        initialLaunchPoint: initialLaunch,
-                        teamBallColor: teamColor,
-                        launchBox: launchBox,
-                        onResult: (r) {
-                          result = r;
-                        },
-                      ),
-                    ),
-                  ),
-                  // ── Botón confirmar ─────────────────────────────
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      20,
-                      12,
-                      20,
-                      12 + MediaQuery.of(context).padding.bottom,
-                    ),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          if (result != null) {
-                            provider.setBallPositions(
-                              whiteBallX: result!.whiteBallPosition.dx,
-                              whiteBallY: result!.whiteBallPosition.dy,
-                              colorBallX: result!.colorBallPosition.dx,
-                              colorBallY: result!.colorBallPosition.dy,
-                              estimatedDistance: result!.edgeToEdgeDistance,
-                              launchPointX: result!.launchPoint.dx,
-                              launchPointY: result!.launchPoint.dy,
-                              distanceToLaunchPoint:
-                                  result!.launchToJackDistance,
-                            );
-                          }
-                          Navigator.of(context).pop();
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          elevation: 0,
-                        ),
-                        child: const Text(
-                          'CONFIRMAR POSICIONES',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.8,
-                          ),
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [
+                                _headerChip(Icons.circle, 'Diagonal ${provider.currentDiagonal}', dot: teamColor),
+                                _headerChip(Icons.grid_view_rounded, 'Box $launchBox'),
+                                _headerChip(Icons.tag_rounded,
+                                    'Lanzamiento ${provider.zoneThrowNumber} de ${provider.planLength}'),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                    ),
+                      IconButton(
+                        tooltip: 'Cerrar',
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        icon: const Icon(Icons.close_rounded, color: AppColors.white),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            );
-          },
+                ),
+
+                // ── Cancha: al lado del panel en pantallas anchas ────
+                Flexible(
+                  child: LayoutBuilder(
+                    builder: (context, c) {
+                      final wide = c.maxWidth >= 640 && c.maxHeight.isFinite && c.maxHeight >= 380;
+                      if (wide) {
+                        // La cancha acostada ocupa todo el espacio disponible.
+                        return SizedBox(
+                          height: c.maxHeight,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
+                            child: court(wide: true),
+                          ),
+                        );
+                      }
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.all(16),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 460),
+                            child: court(),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                // ── Acciones ────────────────────────────────────────
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    border: Border(top: BorderSide(color: AppColors.neutral8)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.neutral3,
+                            side: const BorderSide(color: AppColors.neutral7),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          child: const Text('Cancelar'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 2,
+                        child: FilledButton.icon(
+                          onPressed: () => confirm(dialogContext),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          icon: const Icon(Icons.check_rounded),
+                          label: const Text('Confirmar posiciones', style: TextStyle(fontWeight: FontWeight.w800)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         );
       },
     );
   }
 
-  // ── Grid de puntaje (0 – 5) ───────────────────────────────────────
-
-  Widget _buildScoreGrid(SaremasProvider provider) {
-    return Row(
-      children: List.generate(6, (index) {
-        final isSelected = provider.currentScore == index;
-        final color = _scoreColor(index);
-        return Expanded(
-          child: GestureDetector(
-            onTap: () => provider.setScore(index),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              margin: EdgeInsets.only(right: index < 5 ? 8 : 0),
-              height: 56,
+  /// Chip translúcido del encabezado del diálogo de la cancha.
+  Widget _headerChip(IconData icon, String label, {Color? dot}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.white.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (dot != null)
+            Container(
+              width: 10,
+              height: 10,
               decoration: BoxDecoration(
-                color: isSelected ? color : AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isSelected ? color : AppColors.neutral7,
-                  width: isSelected ? 2.5 : 1,
-                ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: color.withValues(alpha: 0.35),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ]
-                    : null,
+                color: dot,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.white, width: 1.2),
               ),
-              child: Center(
-                child: Text(
-                  '$index',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: isSelected ? AppColors.white : AppColors.neutral2,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      }),
+            )
+          else
+            Icon(icon, size: 13, color: AppColors.white),
+          const SizedBox(width: 5),
+          Text(label, style: const TextStyle(color: AppColors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+        ],
+      ),
     );
   }
 
@@ -1089,8 +1359,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Se completaron los 28 lanzamientos',
+              Text(
+                'Se completaron los ${provider.totalShotsCount} lanzamientos · ${provider.templateName}',
                 style: TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
@@ -1209,12 +1479,28 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
   Widget _buildDiagonalSummary(SaremasProvider provider) {
     final throws = provider.completedThrows;
-    final diagonals = [
-      {'name': 'Diagonal Roja (Bloque 1)', 'from': 1, 'to': 7, 'color': const Color(0xFFEF4444)},
-      {'name': 'Diagonal Azul (Bloque 2)', 'from': 8, 'to': 14, 'color': const Color(0xFF3B82F6)},
-      {'name': 'Diagonal Roja (Bloque 3)', 'from': 15, 'to': 21, 'color': const Color(0xFFEF4444)},
-      {'name': 'Diagonal Azul (Bloque 4)', 'from': 22, 'to': 28, 'color': const Color(0xFF3B82F6)},
-    ];
+    // Bloques de 7 lanzamientos de la prueba; el color es la diagonal predominante.
+    final plan = provider.plan;
+    final diagonals = <Map<String, Object>>[];
+    for (var b = 0; b < provider.blockCount; b++) {
+      final from = b * SaremasProvider.throwsPerBlock + 1;
+      final to = math.min((b + 1) * SaremasProvider.throwsPerBlock, plan.length);
+      final items = plan.items.sublist(from - 1, to);
+      final reds = items.where((i) => i.isRed).length;
+      final blues = items.length - reds;
+      final label = reds == items.length
+          ? 'Diagonal Roja'
+          : blues == items.length
+              ? 'Diagonal Azul'
+              : 'Mixto';
+      diagonals.add({
+        'name': '$label (Bloque ${b + 1})',
+        'from': from,
+        'to': to,
+        'count': items.length,
+        'color': reds >= blues ? const Color(0xFFEF4444) : const Color(0xFF3B82F6),
+      });
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1235,7 +1521,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               .toList();
           final blockTotal =
               blockThrows.fold<int>(0, (s, t) => s + t.scoreObtained);
-          const blockMax = 7 * 5;
+          final blockMax = (d['count'] as int) * 5 * provider.hands.totalSteps(1);
           return Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(14),
@@ -1297,17 +1583,13 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       }
     }
 
-    // Totales por diagonal (4 bloques)
-    final blockTotals = List.filled(4, 0);
-    final blockNames = [
-      'D. Roja 1',
-      'D. Azul 1',
-      'D. Roja 2',
-      'D. Azul 2',
-    ];
+    // Totales por bloque de 7 lanzamientos de la prueba
+    final nBlocks = provider.blockCount;
+    final blockTotals = List.filled(nBlocks, 0);
+    final blockNames = [for (var b = 0; b < nBlocks; b++) 'Bloque ${b + 1}'];
     for (final t in throws) {
-      final block = (t.throwNumber - 1) ~/ 7;
-      if (block < 4) blockTotals[block] += t.scoreObtained;
+      final block = (t.throwNumber - 1) ~/ SaremasProvider.throwsPerBlock;
+      if (block < nBlocks) blockTotals[block] += t.scoreObtained;
     }
 
     // Tags más frecuentes
@@ -1533,16 +1815,20 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 border: Border.all(color: AppColors.neutral8),
               ),
               child: Column(
-                children: List.generate(4, (i) {
-                  const blockMax = 7 * 5;
+                children: List.generate(nBlocks, (i) {
+                  final blockItems = provider.plan.items
+                      .skip(i * SaremasProvider.throwsPerBlock)
+                      .take(SaremasProvider.throwsPerBlock)
+                      .toList();
+                  final blockMax = blockItems.length * 5 * provider.hands.totalSteps(1);
                   final blockPct =
                       blockMax == 0 ? 0.0 : blockTotals[i] / blockMax;
-                  final isRoja = i.isEven;
+                  final isRoja = blockItems.where((x) => x.isRed).length * 2 >= blockItems.length;
                   final color = isRoja
                       ? const Color(0xFFEF4444)
                       : const Color(0xFF3B82F6);
                   return Padding(
-                    padding: EdgeInsets.only(bottom: i < 3 ? 12 : 0),
+                    padding: EdgeInsets.only(bottom: i < nBlocks - 1 ? 12 : 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
