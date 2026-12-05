@@ -45,7 +45,11 @@ RUN /flutter/bin/flutter pub get --no-example 2>/dev/null || true
 
 COPY . .
 
-RUN /flutter/bin/flutter build web --release --no-tree-shake-icons
+# BUILD_ID identifica el despliegue: la app lo compara con build_id.txt para
+# avisar que hay una versión nueva; cache_bust.sh pone hash a los .js.
+RUN BUILD_ID=$(date +%Y%m%d%H%M%S) && \
+    /flutter/bin/flutter build web --release --no-tree-shake-icons --dart-define=BUILD_ID=$BUILD_ID && \
+    sh tool/web/cache_bust.sh build/web $BUILD_ID
 
 FROM nginx:alpine
 COPY --from=builder /app/build/web /usr/share/nginx/html

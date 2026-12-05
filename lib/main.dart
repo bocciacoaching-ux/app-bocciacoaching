@@ -24,6 +24,7 @@ import 'data/providers/onboarding_provider.dart';
 import 'data/providers/notification_provider.dart';
 import 'data/providers/microcycle_type_provider.dart';
 import 'data/providers/wellness_provider.dart';
+import 'core/services/app_update_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -71,6 +72,9 @@ void main() async {
       child: const App(),
     ),
   );
+
+  // Web: avisa cuando hay una versión nueva desplegada (no-op en móvil).
+  AppUpdateService.start();
 }
 
 /// Registra servicios globales en GetX antes de iniciar la app.

@@ -38,6 +38,20 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <script>
+    // La app ya no usa service worker: se desinstala el de versiones anteriores
+    // y se borran sus cachés para que nadie se quede con una versión vieja.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) { r.unregister(); });
+      });
+    }
+    if (window.caches) {
+      caches.keys().then(function (keys) {
+        keys.forEach(function (k) { caches.delete(k); });
+      });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
