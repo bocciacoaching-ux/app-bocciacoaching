@@ -10,6 +10,7 @@ import '../data/models/microcycle_type_dto.dart';
 part 'demo_fixtures.dart';
 part 'demo_planning.dart';
 part 'demo_training.dart';
+part 'demo_notifications.dart';
 
 class DemoUser {
   final String id, email, password, firstName, lastName, rolId, role;
