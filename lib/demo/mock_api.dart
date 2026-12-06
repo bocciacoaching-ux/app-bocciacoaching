@@ -11,6 +11,7 @@ part 'demo_fixtures.dart';
 part 'demo_planning.dart';
 part 'demo_training.dart';
 part 'demo_notifications.dart';
+part 'demo_oscar_new.dart';
 
 class DemoUser {
   final String id, email, password, firstName, lastName, rolId, role;
