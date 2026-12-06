@@ -14,6 +14,6 @@ find . -name '*.symbols' -delete; find . -name .DS_Store -delete
 rm -rf canvaskit/skwasm* canvaskit/wimp* canvaskit/webparagraph flutter.js.map flutter_service_worker.js assets/NOTICES .last_build_id assets/AssetManifest.bin
 sed -i 's#<base href="/">##; s|<title>boccia_coaching_app</title>|<title>Boccia Coaching Demo</title>\n  <style>html,body{margin:0;height:100%;background:#2f5470}</style>|' index.html
 python3 -c "
-import re;p='flutter_bootstrap.js';s=open(p).read();s=re.sub(r'_flutter\.loader\.load\(\{.*?\}\);\s*$','_flutter.loader.load({config:{renderer:\"canvaskit\"}});\n',s,flags=re.S);open(p,'w').write(s)"
+import re;p='flutter_bootstrap.js';s=open(p).read();s=re.sub(r'_flutter\.loader\.load\((\{.*?\})?\);\s*$','_flutter.loader.load({config:{renderer:\"canvaskit\"}});\n',s,flags=re.S);open(p,'w').write(s)"
 mv index.html app.html && cp "$REPO/demo-tools/viewer.html" index.html
 echo "paquete listo en $OUT ($(du -sh . | cut -f1))"
