@@ -43,7 +43,12 @@
     // y se borran sus cachés para que nadie se quede con una versión vieja.
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function (regs) {
-        regs.forEach(function (r) { r.unregister(); });
+        regs.forEach(function (r) {
+          // Se conserva el de las notificaciones push (Firebase Cloud Messaging).
+          var w = r.active || r.waiting || r.installing;
+          if (w && w.scriptURL.indexOf('firebase-messaging-sw.js') !== -1) return;
+          r.unregister();
+        });
       });
     }
     if (window.caches) {

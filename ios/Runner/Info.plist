@@ -57,5 +57,9 @@
 	<string>Necesitamos permiso para guardar imágenes en tu galería cuando lo solicites.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>No utilizamos el micrófono; solo se solicita por compatibilidad con la cámara.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>

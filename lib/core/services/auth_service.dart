@@ -424,8 +424,15 @@ class AuthService {
   //  Logout
   // ═══════════════════════════════════════════════════════════════════════
 
+  /// Se ejecuta al empezar [logout], con la sesión aún válida (p. ej. borrar
+  /// el token de notificaciones push del servidor). Errores ignorados.
+  static Future<void> Function()? beforeLogout;
+
   /// `POST /api/v1/auth/logout` (ignora errores) + [logoutLocal] + login.
   Future<void> logout({bool navigate = true}) async {
+    try {
+      await beforeLogout?.call();
+    } catch (_) {}
     final refreshToken =
         _tokens?.refreshToken ?? _store.read(TokenKeys.refreshToken);
     if (refreshToken != null && refreshToken.isNotEmpty) {
