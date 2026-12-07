@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../core/services/support_ticket_service.dart';
 import 'support/my_tickets_screen.dart';
+import 'support/support_flow.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 class HelpSupportScreen extends StatefulWidget {
@@ -16,6 +18,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
   late final AnimationController _animController;
   late final Animation<double> _fadeIn;
   late final Animation<Offset> _slideUp;
+
+  // Tickets recientes, aquí mismo (sin entrar a "Mis tickets").
+  List<SupportTicketSummary> _recent = const [];
+  int _ticketTotal = 0;
+  bool _ticketsLoading = true;
 
   final List<_FaqItem> _faqs = [
     _FaqItem(
@@ -63,6 +70,87 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
     _animController.forward();
+    _loadTickets();
+  }
+
+  Future<void> _loadTickets() async {
+    final r = await SupportTicketService.instance.mine(page: 1);
+    if (!mounted) return;
+    setState(() {
+      _ticketsLoading = false;
+      if (r.ok) {
+        _recent = r.data!.items.take(3).toList();
+        _ticketTotal = r.data!.totalItems;
+      }
+    });
+  }
+
+  Future<void> _report() async {
+    await SupportFlow.reportAndOpen(context);
+    if (mounted) _loadTickets();
+  }
+
+  Future<void> _openTicket(String id) async {
+    await SupportFlow.open(context, id);
+    if (mounted) _loadTickets();
+  }
+
+  Future<void> _allTickets() async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyTicketsScreen()));
+    if (mounted) _loadTickets();
+  }
+
+  /// Reportar una falla (formulario encima) + los últimos tickets con acceso directo.
+  List<Widget> _supportSection() {
+    final waiting = _recent.where((t) => t.status == 'EsperandoUsuario').length;
+    return [
+      _contactCard(
+        icon: Icons.bug_report_outlined,
+        iconColor: AppColors.error,
+        title: 'Reportar una falla',
+        subtitle: 'Cuéntanos qué pasó y adjunta capturas de pantalla',
+        onTap: _report,
+      ),
+      const SizedBox(height: 16),
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              waiting > 0
+                  ? 'Mis tickets · $waiting ${waiting == 1 ? 'espera' : 'esperan'} tu respuesta'
+                  : 'Mis tickets',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                color: waiting > 0 ? AppColors.warning : AppColors.textPrimary,
+              ),
+            ),
+          ),
+          if (_ticketTotal > 0)
+            TextButton(
+              onPressed: _allTickets,
+              child: Text(_ticketTotal > _recent.length ? 'Ver todos ($_ticketTotal)' : 'Ver todos'),
+            ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      if (_ticketsLoading)
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))),
+        )
+      else if (_recent.isEmpty)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: Text('Aún no tienes tickets. Si algo falla, repórtalo arriba y sigue la respuesta aquí.',
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4)),
+        )
+      else
+        for (final t in _recent) ...[
+          TicketSummaryCard(ticket: t, onTap: () => _openTicket(t.ticketId)),
+          const SizedBox(height: 10),
+        ],
+    ];
   }
 
   @override
@@ -106,28 +194,8 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               // ── Tickets de soporte ───────────────────────────────────
               _sectionTitle('Soporte técnico'),
               const SizedBox(height: 12),
-              _contactCard(
-                icon: Icons.bug_report_outlined,
-                iconColor: AppColors.error,
-                title: 'Reportar una falla',
-                subtitle: 'Crea un ticket y adjunta capturas de pantalla',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const MyTicketsScreen(openCreate: true),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              _contactCard(
-                icon: Icons.confirmation_number_outlined,
-                iconColor: AppColors.primary,
-                title: 'Mis tickets',
-                subtitle: 'Consulta el estado y responde al equipo de soporte',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const MyTicketsScreen()),
-                ),
-              ),
-              const SizedBox(height: 28),
+              ..._supportSection(),
+              const SizedBox(height: 18),
 
               // ── Contacto rápido ──────────────────────────────────────
               _sectionTitle('Contactar soporte'),

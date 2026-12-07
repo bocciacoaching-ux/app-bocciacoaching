@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/services/support_ticket_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
-import 'create_ticket_screen.dart';
+import 'support_flow.dart';
 import 'support_ticket_ui.dart';
 import 'ticket_detail_screen.dart';
 
@@ -32,6 +32,10 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
   };
 
   String? _status;
+
+  /// Ticket abierto al lado de la lista (tablet/computador).
+  String? _selectedId;
+  SupportTicketDetail? _selectedInitial;
   final List<SupportTicketSummary> _items = [];
   int _page = 1;
   bool _hasMore = false;
@@ -65,6 +69,8 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         _page = 1;
         _hasMore = result.data!.hasMore;
         _total = result.data!.totalItems;
+        // Lado a lado: se abre el primero para no dejar el panel vacío.
+        if (_split && _selectedId == null && _items.isNotEmpty) _selectedId = _items.first.ticketId;
       } else {
         _error = result.error;
       }
@@ -85,28 +91,35 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
     });
   }
 
+  /// Lista y conversación lado a lado desde este ancho.
+  static const double _splitBreakpoint = 900;
+  bool get _split => MediaQuery.sizeOf(context).width >= _splitBreakpoint;
+
   Future<void> _create() async {
-    final created = await Navigator.of(context).push<SupportTicketDetail>(
-      MaterialPageRoute(builder: (_) => const CreateTicketScreen()),
-    );
+    // El formulario se abre encima de la lista (hoja o ventana), sin otra pantalla.
+    final created = await SupportFlow.create(context);
     if (created == null || !mounted) return;
     _reload();
     await _open(created.ticketId, initial: created);
   }
 
   Future<void> _open(String ticketId, {SupportTicketDetail? initial}) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => TicketDetailScreen(ticketId: ticketId, initial: initial),
-      ),
-    );
+    if (_split) {
+      setState(() {
+        _selectedId = ticketId;
+        _selectedInitial = initial;
+      });
+      return;
+    }
+    await SupportFlow.open(context, ticketId, initial: initial);
     if (mounted) _reload();
   }
 
   @override
   Widget build(BuildContext context) {
+    final split = _split;
     return AppScaffold(
-      maxContentWidth: AppContentWidth.compact,
+      maxContentWidth: split ? AppContentWidth.wide : AppContentWidth.compact,
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
@@ -117,6 +130,18 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
+        actions: [
+          if (split)
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: FilledButton.icon(
+                onPressed: _create,
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Nuevo ticket'),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              ),
+            ),
+        ],
         title: const Text(
           'Mis tickets de soporte',
           style: TextStyle(
@@ -126,14 +151,62 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: split
+          ? null
+          : FloatingActionButton.extended(
         onPressed: _create,
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Nuevo ticket'),
       ),
-      body: Column(
+      body: split
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(width: 400, child: _listPane()),
+                const VerticalDivider(width: 1, color: AppColors.neutral8),
+                Expanded(child: _detailPane()),
+              ],
+            )
+          : _listPane(),
+    );
+  }
+
+  /// Conversación del ticket elegido, al lado de la lista.
+  Widget _detailPane() {
+    final id = _selectedId;
+    if (id == null) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.forum_outlined, size: 56, color: AppColors.neutral6),
+              SizedBox(height: 12),
+              Text('Elige un ticket para ver la conversación',
+                  textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+            ],
+          ),
+        ),
+      );
+    }
+    return TicketDetailScreen(
+      key: ValueKey(id),
+      ticketId: id,
+      initial: _selectedInitial,
+      embedded: true,
+      onChanged: _reload,
+      onCreated: (t) {
+        _reload();
+        _open(t.ticketId, initial: t);
+      },
+    );
+  }
+
+  Widget _listPane() {
+    return Column(
         children: [
           SizedBox(
             height: 52,
@@ -169,8 +242,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           ),
           Expanded(child: _content()),
         ],
-      ),
-    );
+      );
   }
 
   Widget _content() {
@@ -233,8 +305,9 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
               ),
             );
           }
-          return _TicketCard(
+          return TicketSummaryCard(
             ticket: _items[i],
+            selected: _split && _items[i].ticketId == _selectedId,
             onTap: () => _open(_items[i].ticketId),
           );
         },
@@ -269,11 +342,13 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
       );
 }
 
-class _TicketCard extends StatelessWidget {
+/// Tarjeta de un ticket en las listas (Mis tickets y Ayuda y soporte).
+class TicketSummaryCard extends StatelessWidget {
   final SupportTicketSummary ticket;
   final VoidCallback onTap;
+  final bool selected;
 
-  const _TicketCard({required this.ticket, required this.onTap});
+  const TicketSummaryCard({super.key, required this.ticket, required this.onTap, this.selected = false});
 
   @override
   Widget build(BuildContext context) {
@@ -288,9 +363,14 @@ class _TicketCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
+            color: selected ? AppColors.primary10 : null,
             border: Border.all(
-              color: waitingForMe ? AppColors.warning : Colors.transparent,
-              width: 1.2,
+              color: selected
+                  ? AppColors.primary
+                  : waitingForMe
+                      ? AppColors.warning
+                      : Colors.transparent,
+              width: selected ? 1.6 : 1.2,
             ),
             boxShadow: const [
               BoxShadow(

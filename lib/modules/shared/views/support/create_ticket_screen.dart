@@ -12,7 +12,10 @@ class CreateTicketScreen extends StatefulWidget {
   /// Categoría preseleccionada (por defecto, falla técnica).
   final String initialCategory;
 
-  const CreateTicketScreen({super.key, this.initialCategory = 'ErrorTecnico'});
+  /// Se muestra encima de otra pantalla (hoja o ventana): botón de cerrar.
+  final bool modal;
+
+  const CreateTicketScreen({super.key, this.initialCategory = 'ErrorTecnico', this.modal = false});
 
   @override
   State<CreateTicketScreen> createState() => _CreateTicketScreenState();
@@ -80,7 +83,8 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
         elevation: 0,
         scrolledUnderElevation: 1,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+          tooltip: widget.modal ? 'Cerrar' : 'Volver',
+          icon: Icon(widget.modal ? Icons.close_rounded : Icons.arrow_back_ios_new_rounded, size: widget.modal ? 22 : 18),
           color: AppColors.textSecondary,
           onPressed: _sending ? null : () => Navigator.of(context).pop(),
         ),

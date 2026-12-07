@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/services/support_ticket_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
-import 'create_ticket_screen.dart';
 import 'support_ticket_ui.dart';
+import 'support_flow.dart';
 
 import '../../../../shared/widgets/app_notice.dart';
 /// Seguimiento de un ticket: descripción, conversación con soporte,
@@ -15,7 +15,24 @@ class TicketDetailScreen extends StatefulWidget {
   /// Detalle ya cargado (p. ej. recién creado) para mostrarlo sin esperar.
   final SupportTicketDetail? initial;
 
-  const TicketDetailScreen({super.key, required this.ticketId, this.initial});
+  /// Se muestra al lado de la lista (tablet/computador): sin botón de volver.
+  final bool embedded;
+
+  /// Al crear un ticket nuevo desde uno cerrado. Si es null, se reemplaza
+  /// esta pantalla por la del ticket nuevo.
+  final ValueChanged<SupportTicketDetail>? onCreated;
+
+  /// Cambió el estado del ticket (respuesta o cierre): para refrescar la lista.
+  final VoidCallback? onChanged;
+
+  const TicketDetailScreen({
+    super.key,
+    required this.ticketId,
+    this.initial,
+    this.embedded = false,
+    this.onCreated,
+    this.onChanged,
+  });
 
   @override
   State<TicketDetailScreen> createState() => _TicketDetailScreenState();
@@ -98,6 +115,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
       _images.clear();
       _replyCtrl.clear();
     });
+    widget.onChanged?.call();
     _scrollToEnd();
   }
 
@@ -132,6 +150,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
       return;
     }
     setState(() => _ticket = result.data);
+    widget.onChanged?.call();
     _snack('Ticket cerrado. ¡Gracias por avisarnos!');
   }
 
@@ -163,11 +182,14 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           backgroundColor: AppColors.surface,
           elevation: 0,
           scrolledUnderElevation: 1,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
-            color: AppColors.textSecondary,
-            onPressed: () => Navigator.of(context).pop(),
-          ),
+          automaticallyImplyLeading: false,
+          leading: widget.embedded
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                  color: AppColors.textSecondary,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
           title: Text(
             ticket?.ticketNumber ?? 'Ticket',
             style: const TextStyle(
@@ -454,10 +476,11 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           TextButton.icon(
             onPressed: () async {
               final navigator = Navigator.of(context);
-              final created = await navigator.push<SupportTicketDetail>(
-                MaterialPageRoute(builder: (_) => const CreateTicketScreen()),
-              );
-              if (created != null && mounted) {
+              final created = await SupportFlow.create(context);
+              if (created == null || !mounted) return;
+              if (widget.onCreated != null) {
+                widget.onCreated!(created);
+              } else {
                 navigator.pushReplacement(MaterialPageRoute(
                   builder: (_) => TicketDetailScreen(
                       ticketId: created.ticketId, initial: created),

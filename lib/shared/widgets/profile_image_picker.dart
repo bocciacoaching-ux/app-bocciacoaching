@@ -26,12 +26,19 @@ abstract final class ProfileImagePicker {
   static Future<ProfilePhotoChoice?> pickOrRemove(
     BuildContext context, {
     bool canRemove = false,
+    String title = 'Foto de perfil',
+    String removeSubtitle = 'Volver a mostrar tus iniciales',
+    bool frontCamera = true,
   }) async {
     final action = await showModalBottomSheet<_SheetAction>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: false,
-      builder: (ctx) => _SourcePickerSheet(canRemove: canRemove),
+      builder: (ctx) => _SourcePickerSheet(
+        canRemove: canRemove,
+        title: title,
+        removeSubtitle: removeSubtitle,
+      ),
     );
 
     if (action == null) return null;
@@ -42,11 +49,12 @@ abstract final class ProfileImagePicker {
     final file = await _pickFrom(
       context,
       action == _SheetAction.camera ? ImageSource.camera : ImageSource.gallery,
+      frontCamera: frontCamera,
     );
     return file == null ? null : ProfilePhotoChoice._(file: file, remove: false);
   }
 
-  static Future<XFile?> _pickFrom(BuildContext context, ImageSource source) async {
+  static Future<XFile?> _pickFrom(BuildContext context, ImageSource source, {bool frontCamera = true}) async {
 
     try {
       final picked = await _picker.pickImage(
@@ -54,7 +62,7 @@ abstract final class ProfileImagePicker {
         maxWidth: 1024,
         maxHeight: 1024,
         imageQuality: 80,
-        preferredCameraDevice: CameraDevice.front,
+        preferredCameraDevice: frontCamera ? CameraDevice.front : CameraDevice.rear,
       );
       return picked;
     } catch (e) {
@@ -86,7 +94,13 @@ enum _SheetAction { camera, gallery, remove }
 
 class _SourcePickerSheet extends StatelessWidget {
   final bool canRemove;
-  const _SourcePickerSheet({this.canRemove = false});
+  final String title;
+  final String removeSubtitle;
+  const _SourcePickerSheet({
+    this.canRemove = false,
+    this.title = 'Foto de perfil',
+    this.removeSubtitle = 'Volver a mostrar tus iniciales',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -124,8 +138,8 @@ class _SourcePickerSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Foto de perfil',
+              Text(
+                title,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -161,7 +175,7 @@ class _SourcePickerSheet extends StatelessWidget {
                 _SourceOption(
                   icon: Icons.delete_outline_rounded,
                   title: 'Quitar foto actual',
-                  subtitle: 'Volver a mostrar tus iniciales',
+                  subtitle: removeSubtitle,
                   danger: true,
                   onTap: () => Navigator.of(context).pop(_SheetAction.remove),
                 ),

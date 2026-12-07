@@ -1,0 +1,220 @@
+import 'dart:typed_data';
+
+import 'package:excel/excel.dart';
+
+import '../../data/models/training_indicators.dart';
+import 'report_file_saver.dart';
+import 'stats_report_models.dart';
+
+/// Indicadores de entrenamiento a Excel (.xlsx) con el membrete de la marca:
+/// hojas Resumen, Componentes, Ejercicios, Atletas y Semanas.
+class TrainingExcelExport {
+  static const xlsxMimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+  static const _navy = '#2F536A';
+  static const _blue = '#477D9E';
+  static const _cream = '#F2F7ED';
+  static const _ink = '#2C3A4B';
+  static const _line = '#DADEE3';
+  static const _zebra = '#F4F6F9';
+
+  static ExcelColor _c(String hex) => ExcelColor.fromHexString(hex);
+
+  /// Genera y guarda el archivo. Devuelve (nombre, ruta) — ruta null en web.
+  static Future<(String, String?)> export(TrainingIndicators d, {required String teamName}) async {
+    final bytes = buildBytes(d, teamName: teamName);
+    final who = (d.athleteName ?? teamName).trim().replaceAll(RegExp(r'[^\wÁÉÍÓÚáéíóúÑñÜü\s-]'), '').replaceAll(RegExp(r'\s+'), '_');
+    final fileName = 'Indicadores_entrenamiento_${who}_${_stamp(d.to)}.xlsx';
+    final path = await saveReportFile(Uint8List.fromList(bytes), fileName, mimeType: xlsxMimeType);
+    return (fileName, path);
+  }
+
+  static String _stamp(DateTime d) =>
+      '${d.year}${d.month.toString().padLeft(2, '0')}${d.day.toString().padLeft(2, '0')}';
+
+  static List<int> buildBytes(TrainingIndicators d, {required String teamName}) {
+    final excel = Excel.createExcel();
+    final def = excel.getDefaultSheet() ?? 'Sheet1';
+    final summary = excel['Resumen'];
+    if (def != 'Resumen' && excel.sheets.containsKey(def)) excel.delete(def);
+    excel.setDefaultSheet('Resumen');
+
+    final who = d.athleteName ?? teamName;
+    final period = '${formatShortDate(d.from)} – ${formatShortDate(d.to)}';
+
+    // ── Resumen ──
+    var r = _letterhead(summary, 5, 'Indicadores de entrenamiento · $who', period);
+    r = _header(summary, r, ['Indicador', 'Valor']);
+    final kv = <(String, Object?)>[
+      ('Equipo', teamName),
+      if (d.athleteName != null) ('Atleta', d.athleteName),
+      ('Atletas', d.athletes),
+      ('Sesiones hechas', d.sessionsDone),
+      ('Sesiones programadas', d.sessions),
+      ('Lanzamientos planificados', d.total.planned),
+      ('Lanzamientos hechos', d.total.done),
+      ('Aciertos', d.total.hits),
+      ('Lanzamientos con aciertos registrados', d.total.scored),
+      ('Cumplimiento (%)', d.total.compliance),
+      ('Efectividad (%)', d.total.effectiveness),
+      ('Esfuerzo promedio (RPE)', d.avgRpe),
+    ];
+    for (var i = 0; i < kv.length; i++) {
+      _row(summary, r++, [kv[i].$1, kv[i].$2], zebra: i.isOdd);
+    }
+    summary.setColumnWidth(0, 38);
+    summary.setColumnWidth(1, 18);
+
+    // ── Componentes ──
+    final comps = excel['Componentes'];
+    r = _letterhead(comps, 7, 'Por componente técnico · $who', period);
+    r = _header(comps, r, ['Componente', 'Planificados', 'Hechos', 'Aciertos', 'Con aciertos', 'Cumplimiento (%)', 'Efectividad (%)']);
+    for (var i = 0; i < d.components.length; i++) {
+      final c = d.components[i];
+      _row(comps, r++, [c.name, c.v.planned, c.v.done, c.v.hits, c.v.scored, c.v.compliance, c.v.effectiveness],
+          zebra: i.isOdd);
+    }
+    _widths(comps, [28, 14, 12, 12, 14, 18, 16]);
+
+    // ── Ejercicios ──
+    final ex = excel['Ejercicios'];
+    r = _letterhead(ex, 8, 'Por ejercicio · $who', period);
+    r = _header(ex, r, ['Componente', 'Código', 'Ejercicio', 'Planificados', 'Hechos', 'Aciertos', 'Cumplimiento (%)', 'Efectividad (%)']);
+    var z = 0;
+    for (final c in d.components) {
+      for (final e in c.exercises) {
+        _row(ex, r++, [c.name, e.code, e.name, e.v.planned, e.v.done, e.v.hits, e.v.compliance, e.v.effectiveness],
+            zebra: (z++).isOdd);
+      }
+    }
+    _widths(ex, [22, 10, 34, 13, 11, 11, 17, 15]);
+
+    // ── Atletas ──
+    if (d.athleteRows.isNotEmpty) {
+      final at = excel['Atletas'];
+      final keys = d.components.map((c) => c.key).toList();
+      final heads = [
+        'Atleta',
+        'Sesiones hechas',
+        'Sesiones',
+        'Lanz. hechos',
+        'Cumplimiento (%)',
+        'Efectividad (%)',
+        'RPE',
+        for (final c in d.components) 'Efect. ${c.name} (%)',
+      ];
+      r = _letterhead(at, heads.length, 'Por atleta · $who', period);
+      r = _header(at, r, heads);
+      for (var i = 0; i < d.athleteRows.length; i++) {
+        final a = d.athleteRows[i];
+        _row(at, r++, [
+          a.name,
+          a.sessionsDone,
+          a.sessions,
+          a.v.done,
+          a.v.compliance,
+          a.v.effectiveness,
+          a.avgRpe,
+          for (final k in keys) a.effectivenessByComponent[k],
+        ], zebra: i.isOdd);
+      }
+      _widths(at, [28, 15, 10, 13, 17, 15, 8, for (final _ in keys) 20]);
+    }
+
+    // ── Semanas ──
+    if (d.weeks.isNotEmpty) {
+      final wk = excel['Semanas'];
+      final heads = [
+        'Semana (lunes)',
+        'Planificados',
+        'Hechos',
+        'Cumplimiento (%)',
+        'Efectividad (%)',
+        for (final c in d.components) 'Efect. ${c.name} (%)',
+      ];
+      r = _letterhead(wk, heads.length, 'Evolución semanal · $who', period);
+      r = _header(wk, r, heads);
+      for (var i = 0; i < d.weeks.length; i++) {
+        final w = d.weeks[i];
+        _row(wk, r++, [
+          formatShortDate(w.weekStart),
+          w.v.planned,
+          w.v.done,
+          w.v.compliance,
+          w.v.effectiveness,
+          for (final c in d.components) w.effectivenessByComponent[c.key],
+        ], zebra: i.isOdd);
+      }
+      _widths(wk, [16, 13, 11, 17, 15, for (final _ in d.components) 20]);
+    }
+
+    return excel.encode() ?? <int>[];
+  }
+
+  // ── Helpers ─────────────────────────────────────────────────────────
+
+  static Border _border() => Border(borderStyle: BorderStyle.Thin, borderColorHex: _c(_line));
+
+  static CellIndex _at(int c, int r) => CellIndex.indexByColumnRow(columnIndex: c, rowIndex: r);
+
+  static int _letterhead(Sheet s, int cols, String title, String subtitle) {
+    final last = cols - 1 < 1 ? 1 : cols - 1;
+    s.merge(_at(0, 0), _at(last, 0));
+    s.cell(_at(0, 0))
+      ..value = TextCellValue('BOCCIA COACHING')
+      ..cellStyle = CellStyle(bold: true, fontSize: 18, fontColorHex: _c('#FFFFFF'), backgroundColorHex: _c(_navy));
+    s.setRowHeight(0, 30);
+    s.merge(_at(0, 1), _at(last, 1));
+    s.cell(_at(0, 1))
+      ..value = TextCellValue(title)
+      ..cellStyle = CellStyle(bold: true, fontSize: 11, fontColorHex: _c('#FFFFFF'), backgroundColorHex: _c(_blue));
+    s.merge(_at(0, 2), _at(last, 2));
+    s.cell(_at(0, 2))
+      ..value = TextCellValue('Periodo: $subtitle')
+      ..cellStyle = CellStyle(italic: true, fontSize: 10, fontColorHex: _c(_navy), backgroundColorHex: _c(_cream));
+    return 4;
+  }
+
+  static int _header(Sheet s, int r, List<String> heads) {
+    for (var c = 0; c < heads.length; c++) {
+      s.cell(_at(c, r))
+        ..value = TextCellValue(heads[c])
+        ..cellStyle = CellStyle(
+          bold: true,
+          fontSize: 10,
+          fontColorHex: _c('#FFFFFF'),
+          backgroundColorHex: _c(_navy),
+          textWrapping: TextWrapping.WrapText,
+          bottomBorder: _border(),
+        );
+    }
+    s.setRowHeight(r, 30);
+    return r + 1;
+  }
+
+  static void _row(Sheet s, int r, List<Object?> values, {bool zebra = false}) {
+    for (var c = 0; c < values.length; c++) {
+      final v = values[c];
+      final cell = s.cell(_at(c, r));
+      cell.value = switch (v) {
+        null => TextCellValue('–'),
+        int i => IntCellValue(i),
+        double d => DoubleCellValue(d),
+        _ => TextCellValue(v.toString()),
+      };
+      cell.cellStyle = CellStyle(
+        fontSize: 10,
+        fontColorHex: _c(_ink),
+        backgroundColorHex: zebra ? _c(_zebra) : ExcelColor.none,
+        bottomBorder: _border(),
+        bold: c == 0,
+      );
+    }
+  }
+
+  static void _widths(Sheet s, List<double> w) {
+    for (var c = 0; c < w.length; c++) {
+      s.setColumnWidth(c, w[c]);
+    }
+  }
+}

@@ -1,21 +1,25 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/team_service.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
-import '../../../data/models/team.dart';
 import '../../../data/models/geo.dart';
-import '../../../shared/widgets/location_picker.dart';
+import '../../../data/models/team.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/location_picker.dart';
+import '../../../shared/widgets/profile_image_picker.dart';
+import '../../../shared/widgets/user_avatar.dart';
+import '../widgets/macrocycle_style.dart';
 
-import '../../../shared/widgets/app_notice.dart';
-/// Pantalla de formulario para crear o editar un equipo.
-///
-/// Si recibe un [Team] existente se usa en modo edición, en caso contrario
-/// se utiliza para crear un nuevo equipo.
+/// Formulario para crear o editar un equipo, con la línea gráfica de la app:
+/// encabezado con la foto del equipo (cámara o galería, como la foto de
+/// perfil), datos generales, ubicación del catálogo geográfico, categorías y
+/// modalidades. En pantallas anchas va a dos columnas.
 class TeamFormScreen extends StatefulWidget {
   /// Equipo existente a editar. Si es `null` se trata de creación.
   final Team? team;
@@ -27,19 +31,24 @@ class TeamFormScreen extends StatefulWidget {
 }
 
 class _TeamFormScreenState extends State<TeamFormScreen> {
-  final _formKey = GlobalKey<FormState>();
+  static const int _maxPhotoBytes = 2 * 1024 * 1024;
+  static const int _maxDescription = 500;
 
+  final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameCtrl;
   late final TextEditingController _descriptionCtrl;
-  late final TextEditingController _imageCtrl;
 
-  String? _selectedCountry;
-  String? _selectedRegion;
-
-  /// Ubicación con el catálogo geográfico (ISO 3166 + DIVIPOLA).
+  String? _legacyCountry;
+  String? _legacyRegion;
   GeoLocation _location = GeoLocation.empty;
 
-  // Categorías
+  // Foto
+  String? _currentImage;
+  Uint8List? _newPhoto;
+  String? _newPhotoMime;
+  bool _removePhoto = false;
+
+  // Categorías y modalidades
   bool _bc1 = false;
   bool _bc2 = false;
   bool _bc3 = false;
@@ -48,19 +57,23 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
   bool _teams = false;
 
   bool _isSaving = false;
+  bool _dirty = false;
+  bool _triedSave = false;
   String? _errorMessage;
 
   bool get _isEditing => widget.team != null;
+  bool get _hasCategory => _bc1 || _bc2 || _bc3 || _bc4 || _pairs || _teams;
+  bool get _hasPhoto => _newPhoto != null || (!_removePhoto && (_currentImage ?? '').isNotEmpty);
 
   @override
   void initState() {
     super.initState();
     final t = widget.team;
-    _nameCtrl = TextEditingController(text: t?.nameTeam ?? '');
-    _descriptionCtrl = TextEditingController(text: t?.description ?? '');
-    _imageCtrl = TextEditingController(text: t?.image ?? '');
-    _selectedCountry = t?.country;
-    _selectedRegion = t?.region;
+    _nameCtrl = TextEditingController(text: t?.nameTeam ?? '')..addListener(_markDirty);
+    _descriptionCtrl = TextEditingController(text: t?.description ?? '')..addListener(_markDirty);
+    _currentImage = t?.image;
+    _legacyCountry = t?.country;
+    _legacyRegion = t?.region;
     if ((t?.countryCode ?? '').isNotEmpty) _location = t!.location;
     _bc1 = t?.bc1 ?? false;
     _bc2 = t?.bc2 ?? false;
@@ -74,446 +87,66 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
   void dispose() {
     _nameCtrl.dispose();
     _descriptionCtrl.dispose();
-    _imageCtrl.dispose();
     super.dispose();
   }
 
-  // ── Build ───────────────────────────────────────────────────────────────
-
-  @override
-  Widget build(BuildContext context) {
-    return AppScaffold(
-      maxContentWidth: AppContentWidth.compact,
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        centerTitle: false,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textSecondary),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          _isEditing ? 'Editar Equipo' : 'Nuevo Equipo',
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        ),
-      ),
-      body: SafeArea(
-        top: false,
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHeaderCard(),
-                const SizedBox(height: 20),
-                _buildSectionTitle('Información general'),
-                const SizedBox(height: 12),
-                _buildGeneralCard(),
-                const SizedBox(height: 20),
-                _buildSectionTitle('Ubicación'),
-                const SizedBox(height: 12),
-                _buildLocationCard(),
-                const SizedBox(height: 20),
-                _buildSectionTitle('Categorías habilitadas'),
-                const SizedBox(height: 12),
-                _buildCategoriesCard(),
-                const SizedBox(height: 20),
-                _buildSectionTitle('Modalidades'),
-                const SizedBox(height: 12),
-                _buildModalitiesCard(),
-                const SizedBox(height: 24),
-                if (_errorMessage != null) ...[
-                  _buildErrorBanner(_errorMessage!),
-                  const SizedBox(height: 14),
-                ],
-                _buildSaveButton(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+  void _markDirty() {
+    if (!_dirty) setState(() => _dirty = true);
   }
 
-  // ── Header card ─────────────────────────────────────────────────────────
-
-  Widget _buildHeaderCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primary20),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              _isEditing
-                  ? Icons.edit_outlined
-                  : Icons.group_add_outlined,
-              color: AppColors.white,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _isEditing
-                      ? 'Editar información del equipo'
-                      : 'Crear nuevo equipo',
-                  style: const TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  _isEditing
-                      ? 'Actualiza los datos generales, ubicación y categorías habilitadas.'
-                      : 'Completa los datos para registrar un nuevo equipo de boccia.',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+  void _set(VoidCallback change) {
+    setState(() {
+      change();
+      _dirty = true;
+    });
   }
 
-  // ── Información general ─────────────────────────────────────────────────
+  // ── Foto ────────────────────────────────────────────────────────────────
 
-  Widget _buildGeneralCard() {
-    return _card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _label('Nombre del equipo', required: true),
-          const SizedBox(height: 6),
-          TextFormField(
-            controller: _nameCtrl,
-            textCapitalization: TextCapitalization.words,
-            validator: (v) {
-              final value = v?.trim() ?? '';
-              if (value.isEmpty) return 'El nombre es obligatorio';
-              if (value.length < 3) return 'Mínimo 3 caracteres';
-              return null;
-            },
-            decoration: _inputDecoration(
-              hint: 'Ej. Selección Boccia Bogotá',
-              prefixIcon: Icons.shield_outlined,
-            ),
-          ),
-          const SizedBox(height: 16),
-          _label('Descripción', required: false),
-          const SizedBox(height: 6),
-          TextFormField(
-            controller: _descriptionCtrl,
-            maxLines: 3,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: _inputDecoration(
-              hint: 'Describe brevemente el equipo (opcional)',
-              prefixIcon: Icons.description_outlined,
-            ),
-          ),
-          const SizedBox(height: 16),
-          _label('URL de la imagen', required: false),
-          const SizedBox(height: 6),
-          TextFormField(
-            controller: _imageCtrl,
-            keyboardType: TextInputType.url,
-            decoration: _inputDecoration(
-              hint: 'https://...',
-              prefixIcon: Icons.image_outlined,
-            ),
-          ),
-        ],
-      ),
+  Future<void> _pickPhoto() async {
+    final choice = await ProfileImagePicker.pickOrRemove(
+      context,
+      canRemove: _hasPhoto,
+      title: 'Foto del equipo',
+      removeSubtitle: 'Volver a mostrar el escudo',
+      frontCamera: false,
     );
-  }
-
-  // ── Ubicación ───────────────────────────────────────────────────────────
-
-  Widget _buildLocationCard() {
-    return _card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _label('Ubicación del equipo', required: false),
-          const SizedBox(height: 8),
-          // País (ISO 3166-1) → departamento (ISO 3166-2) → municipio (DIVIPOLA).
-          LocationPicker(
-            initial: _location,
-            rowBreakpoint: 600,
-            decoration: (label, icon, {hint}) =>
-                _inputDecoration(hint: hint ?? label, prefixIcon: icon).copyWith(labelText: label),
-            onChanged: (v) => setState(() => _location = v),
-          ),
-          if (_location.isEmpty && (_selectedCountry != null || _selectedRegion != null))
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                'Guardado antes como "${[_selectedRegion, _selectedCountry].whereType<String>().join(', ')}". '
-                'Elige el país de la lista para completarlo.',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  // ── Categorías (BC1-BC4) ────────────────────────────────────────────────
-
-  Widget _buildCategoriesCard() {
-    final items = <_CategoryItem>[
-      _CategoryItem('BC1', _bc1, (v) => setState(() => _bc1 = v)),
-      _CategoryItem('BC2', _bc2, (v) => setState(() => _bc2 = v)),
-      _CategoryItem('BC3', _bc3, (v) => setState(() => _bc3 = v)),
-      _CategoryItem('BC4', _bc4, (v) => setState(() => _bc4 = v)),
-    ];
-
-    return _card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Selecciona las categorías que entrenará el equipo.',
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: items
-                .map((it) => _categoryChip(
-                      label: it.label,
-                      selected: it.value,
-                      onTap: () => it.onChanged(!it.value),
-                    ))
-                .toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _categoryChip({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: selected ? AppColors.primary : AppColors.neutral7,
-            width: selected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              selected
-                  ? Icons.check_circle_rounded
-                  : Icons.radio_button_unchecked,
-              size: 16,
-              color: selected ? AppColors.white : AppColors.neutral5,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-                color: selected ? AppColors.white : AppColors.textPrimary,
-                letterSpacing: 0.3,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ── Modalidades (Parejas / Equipos) ─────────────────────────────────────
-
-  Widget _buildModalitiesCard() {
-    return _card(
-      child: Column(
-        children: [
-          _switchTile(
-            icon: Icons.people_outline,
-            title: 'Parejas',
-            subtitle: 'Habilitar modalidad por parejas',
-            value: _pairs,
-            onChanged: (v) => setState(() => _pairs = v),
-          ),
-          const Divider(height: 18, color: AppColors.neutral8),
-          _switchTile(
-            icon: Icons.groups_outlined,
-            title: 'Equipos',
-            subtitle: 'Habilitar modalidad por equipos',
-            value: _teams,
-            onChanged: (v) => setState(() => _teams = v),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _switchTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return Row(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: AppColors.primary10,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, color: AppColors.primary, size: 20),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Switch.adaptive(
-          value: value,
-          onChanged: onChanged,
-          activeThumbColor: AppColors.primary,
-        ),
-      ],
-    );
-  }
-
-  // ── Botón guardar ───────────────────────────────────────────────────────
-
-  Widget _buildSaveButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: ElevatedButton.icon(
-        onPressed: _isSaving ? null : _save,
-        icon: _isSaving
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  color: AppColors.white,
-                  strokeWidth: 2.5,
-                ),
-              )
-            : Icon(_isEditing ? Icons.save_outlined : Icons.add_rounded),
-        label: Text(
-          _isEditing ? 'Guardar cambios' : 'Crear equipo',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-        ),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.actionPrimaryDefault,
-          foregroundColor: AppColors.white,
-          disabledBackgroundColor: AppColors.actionPrimaryDisabled,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ── Banner de error ─────────────────────────────────────────────────────
-
-  Widget _buildErrorBanner(String message) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.errorBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.error.withAlpha(76)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.error_outline, color: AppColors.error, size: 18),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(
-                color: AppColors.error,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    if (choice == null || !mounted) return;
+    if (choice.remove) {
+      _set(() {
+        _newPhoto = null;
+        _removePhoto = true;
+      });
+      return;
+    }
+    final file = choice.file!;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    if (bytes.length > _maxPhotoBytes) {
+      showMacroSnack(context, 'La foto supera el máximo de 2 MB. Elige una más liviana.', error: true);
+      return;
+    }
+    _set(() {
+      _newPhoto = bytes;
+      _newPhotoMime = file.mimeType ?? (file.name.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg');
+      _removePhoto = false;
+    });
   }
 
   // ── Guardar ─────────────────────────────────────────────────────────────
 
   Future<void> _save() async {
-    setState(() => _errorMessage = null);
-    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _errorMessage = null;
+      _triedSave = true;
+    });
+    final formOk = _formKey.currentState!.validate();
+    if (!formOk || !_hasCategory) {
+      setState(() => _errorMessage = !_hasCategory
+          ? 'Elige al menos una categoría o modalidad que entrenará el equipo.'
+          : 'Revisa los campos marcados.');
+      return;
+    }
 
     final session = context.read<SessionProvider>().session;
     if (session == null) {
@@ -522,171 +155,539 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
     }
 
     setState(() => _isSaving = true);
-
-    final service = TeamService();
-    bool success = false;
-
-    try {
-      if (_isEditing) {
-        final result = await service.updateTeam(
-          teamId: widget.team!.teamId,
-          image: _imageCtrl.text.trim().isEmpty ? null : _imageCtrl.text.trim(),
-          bc1: _bc1,
-          bc2: _bc2,
-          bc3: _bc3,
-          bc4: _bc4,
-          country: _location.isEmpty ? _selectedCountry : _location.countryName,
-          region: _location.isEmpty ? _selectedRegion : _location.subdivisionName,
-          location: _location.isEmpty ? null : _location,
-        );
-        success = result == true;
-      } else {
-        final result = await service.addNewTeam(
-          nameTeam: _nameCtrl.text.trim(),
-          description: _descriptionCtrl.text.trim().isEmpty
-              ? null
-              : _descriptionCtrl.text.trim(),
-          coachId: session.userId,
-          image: _imageCtrl.text.trim().isEmpty ? null : _imageCtrl.text.trim(),
-          bc1: _bc1,
-          bc2: _bc2,
-          bc3: _bc3,
-          bc4: _bc4,
-          pairs: _pairs,
-          teams: _teams,
-          country: _location.isEmpty ? null : _location.countryName,
-          region: _location.isEmpty ? null : _location.subdivisionName,
-          location: _location.isEmpty ? null : _location,
-        );
-        success = result != null && (result['success'] == true);
-      }
-    } catch (_) {
-      success = false;
-    }
+    final description = _descriptionCtrl.text.trim();
+    final result = await TeamService().saveTeam(
+      teamId: widget.team?.teamId,
+      coachId: session.userId,
+      nameTeam: _nameCtrl.text.trim(),
+      description: description.isEmpty ? null : description,
+      image: _newPhoto == null ? null : 'data:${_newPhotoMime ?? 'image/jpeg'};base64,${base64Encode(_newPhoto!)}',
+      removeImage: _removePhoto && _newPhoto == null,
+      bc1: _bc1,
+      bc2: _bc2,
+      bc3: _bc3,
+      bc4: _bc4,
+      pairs: _pairs,
+      teams: _teams,
+      country: _location.isEmpty ? _legacyCountry : _location.countryName,
+      region: _location.isEmpty ? _legacyRegion : _location.subdivisionName,
+      location: _location.isEmpty ? null : _location,
+    );
 
     if (!mounted) return;
-    setState(() => _isSaving = false);
-
-    if (success) {
-      // Refrescar listado de equipos del coach.
-      await context.read<TeamProvider>().fetchTeams(session.userId);
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        AppNotice.snackBar(_isEditing
-              ? 'Equipo actualizado correctamente'
-              : 'Equipo creado correctamente', type: NoticeType.success),
-      );
-      Navigator.of(context).pop(true);
-    } else {
+    if (!result.ok) {
       setState(() {
-        _errorMessage = _isEditing
-            ? 'No se pudo actualizar el equipo. Intenta nuevamente.'
-            : 'No se pudo crear el equipo. Intenta nuevamente.';
+        _isSaving = false;
+        _errorMessage = result.message ??
+            (_isEditing ? 'No se pudo actualizar el equipo. Intenta nuevamente.' : 'No se pudo crear el equipo. Intenta nuevamente.');
       });
+      return;
     }
+
+    await context.read<TeamProvider>().fetchTeams(session.userId);
+    if (!mounted) return;
+    setState(() {
+      _isSaving = false;
+      _dirty = false;
+    });
+    showMacroSnack(context, _isEditing ? 'Equipo actualizado' : 'Equipo creado', success: true);
+    Navigator.of(context).pop(true);
   }
 
-  // ── Helpers de UI ───────────────────────────────────────────────────────
-
-  Widget _card({required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.03),
-            blurRadius: 6,
-            offset: Offset(0, 2),
+  Future<bool> _confirmDiscard() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Salir sin guardar?'),
+        content: const Text('Perderás los cambios que hiciste en el equipo.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir editando')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('Salir'),
           ),
         ],
       ),
-      child: child,
     );
+    return ok == true;
   }
 
-  Widget _buildSectionTitle(String text) {
-    return Text(
-      text,
-      style: AppTextStyles.titleMedium.copyWith(
-        fontSize: 15,
-        fontWeight: FontWeight.bold,
-        color: AppColors.textPrimary,
-      ),
-    );
-  }
+  // ── Build ───────────────────────────────────────────────────────────────
 
-  Widget _label(String text, {required bool required}) {
-    return Text.rich(
-      TextSpan(children: [
-        TextSpan(
-          text: text,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_dirty || _isSaving,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (await _confirmDiscard() && context.mounted) {
+          setState(() => _dirty = false);
+          Navigator.of(context).pop();
+        }
+      },
+      child: AppScaffold(
+        maxContentWidth: AppContentWidth.medium,
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.surface,
+          elevation: 0,
+          title: Text(
+            _isEditing ? 'Editar equipo' : 'Nuevo equipo',
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
-        if (required)
-          const TextSpan(
-            text: ' *',
-            style: TextStyle(
-              color: AppColors.error,
-              fontWeight: FontWeight.w600,
-            ),
+        body: SafeArea(
+          top: false,
+          child: Form(
+            key: _formKey,
+            autovalidateMode: _triedSave ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
+            child: LayoutBuilder(builder: (context, c) {
+              final wide = c.maxWidth >= 860;
+              final left = [
+                _section('Información general', Icons.info_outline_rounded, _generalCard()),
+                _section('Ubicación', Icons.place_outlined, _locationCard(),
+                    subtitle: 'País, departamento o estado y municipio'),
+              ];
+              final right = [
+                _section('Categorías', Icons.workspace_premium_outlined, _categoriesCard(),
+                    subtitle: 'Clasificaciones que entrenará el equipo'),
+                _section('Modalidades', Icons.groups_outlined, _modalitiesCard()),
+              ];
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                children: [
+                  _header(),
+                  const SizedBox(height: 8),
+                  if (wide)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: Column(children: left)),
+                        const SizedBox(width: 16),
+                        Expanded(child: Column(children: right)),
+                      ],
+                    )
+                  else
+                    ...left,
+                  if (!wide) ...right,
+                  if (_errorMessage != null) ...[
+                    const SizedBox(height: 16),
+                    _errorBanner(_errorMessage!),
+                  ],
+                  const SizedBox(height: 20),
+                  _actions(wide),
+                ],
+              );
+            }),
           ),
-      ]),
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hint,
-    required IconData prefixIcon,
-  }) {
-    return InputDecoration(
-      prefixIcon: Icon(prefixIcon, color: AppColors.neutral5, size: 20),
-      hintText: hint,
-      hintStyle: const TextStyle(
-        color: AppColors.textSecondary,
-        fontSize: 14,
-      ),
-      filled: true,
-      fillColor: AppColors.white,
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+        ),
       ),
     );
   }
 
+  // ── Encabezado con la foto ──────────────────────────────────────────────
+
+  Widget _header() {
+    final name = _nameCtrl.text.trim();
+    final categories = [
+      if (_bc1) 'BC1',
+      if (_bc2) 'BC2',
+      if (_bc3) 'BC3',
+      if (_bc4) 'BC4',
+    ];
+    final place = _location.isEmpty
+        ? [_legacyRegion, _legacyCountry].whereType<String>().where((s) => s.isNotEmpty).join(', ')
+        : _location.shortDisplay;
+    return MacroHeader(
+      icon: _isEditing ? Icons.edit_outlined : Icons.group_add_outlined,
+      title: name.isEmpty ? (_isEditing ? 'Editar equipo' : 'Nuevo equipo') : name,
+      subtitle: _isEditing
+          ? 'Actualiza la foto, los datos, la ubicación y las categorías.'
+          : 'Registra tu equipo de boccia: foto, datos, ubicación y categorías.',
+      chips: [
+        if (categories.isNotEmpty) MacroHeaderChip(icon: Icons.workspace_premium_outlined, label: categories.join(' · '), highlight: true),
+        if (_pairs) const MacroHeaderChip(icon: Icons.people_outline, label: 'Parejas'),
+        if (_teams) const MacroHeaderChip(icon: Icons.groups_outlined, label: 'Equipos'),
+        if (place.isNotEmpty) MacroHeaderChip(icon: Icons.place_outlined, label: place),
+      ],
+      bottom: Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Row(
+          children: [
+            _photo(),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Foto del equipo',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
+                  const SizedBox(height: 4),
+                  Text(
+                    _hasPhoto ? 'Toca la foto para cambiarla o quitarla.' : 'Toma una foto o elígela de la galería (máx. 2 MB).',
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12.5, height: 1.35),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: _isSaving ? null : _pickPhoto,
+                    icon: Icon(_hasPhoto ? Icons.photo_camera_outlined : Icons.add_a_photo_outlined, size: 18),
+                    label: Text(_hasPhoto ? 'Cambiar foto' : 'Agregar foto'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _photo() {
+    const size = 96.0;
+    final radius = BorderRadius.circular(22);
+    final initials = _nameCtrl.text
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+    final fallback = Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.16),
+        borderRadius: radius,
+      ),
+      child: initials.isEmpty
+          ? const Icon(Icons.shield_outlined, color: Colors.white, size: 40)
+          : Text(initials, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
+    );
+    final Widget image = _newPhoto != null
+        ? ClipRRect(borderRadius: radius, child: Image.memory(_newPhoto!, width: size, height: size, fit: BoxFit.cover))
+        : (!_removePhoto && (_currentImage ?? '').isNotEmpty)
+            ? AppImage(source: _currentImage, width: size, height: size, borderRadius: radius, fallback: fallback)
+            : fallback;
+    return Semantics(
+      button: true,
+      label: 'Foto del equipo',
+      child: InkWell(
+        onTap: _isSaving ? null : _pickPhoto,
+        borderRadius: radius,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                border: Border.all(color: Colors.white, width: 3),
+                boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 4))],
+              ),
+              child: image,
+            ),
+            Positioned(
+              right: -6,
+              bottom: -6,
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2.5),
+                ),
+                child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 17),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Secciones ───────────────────────────────────────────────────────────
+
+  Widget _section(String title, IconData icon, Widget card, {String? subtitle}) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MacroSectionTitle(title: title, icon: icon, subtitle: subtitle),
+            card,
+          ],
+        ),
+      );
+
+  InputDecoration _dec(String label, IconData icon, {String? hint}) => InputDecoration(
+        labelText: label,
+        hintText: hint,
+        prefixIcon: Icon(icon, size: 20, color: AppColors.neutral5),
+        filled: true,
+        fillColor: AppColors.surface,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.neutral7),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
+        ),
+      );
+
+  Widget _generalCard() => MacroCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              controller: _nameCtrl,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+              maxLength: 100,
+              onChanged: (_) => setState(() {}),
+              decoration: _dec('Nombre del equipo *', Icons.shield_outlined, hint: 'Ej. Selección Córdoba de Boccia')
+                  .copyWith(counterText: ''),
+              validator: (v) {
+                final value = v?.trim() ?? '';
+                if (value.isEmpty) return 'Escribe el nombre del equipo';
+                if (value.length < 3) return 'Mínimo 3 caracteres';
+                return null;
+              },
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _descriptionCtrl,
+              minLines: 3,
+              maxLines: 5,
+              maxLength: _maxDescription,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: _dec('Descripción (opcional)', Icons.notes_rounded,
+                  hint: 'Objetivos, sede de entrenamiento, logros…'),
+            ),
+          ],
+        ),
+      );
+
+  Widget _locationCard() => MacroCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LocationPicker(
+              initial: _location,
+              rowBreakpoint: 9999, // siempre en columna: la tarjeta es angosta
+              decoration: (label, icon, {hint}) => _dec(label, icon, hint: hint),
+              onChanged: (v) => _set(() => _location = v),
+            ),
+            if (_location.isEmpty && ((_legacyCountry ?? '').isNotEmpty || (_legacyRegion ?? '').isNotEmpty))
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'Guardado antes como "${[_legacyRegion, _legacyCountry].whereType<String>().join(', ')}". '
+                  'Elige el país de la lista para completarlo.',
+                  style: const TextStyle(fontSize: 12, color: AppColors.neutral4),
+                ),
+              ),
+          ],
+        ),
+      );
+
+  static const _categoryInfo = {
+    'BC1': 'Lanza con la mano o el pie; puede tener asistente.',
+    'BC2': 'Lanza con la mano, sin asistente.',
+    'BC3': 'Lanza con canaleta y asistente.',
+    'BC4': 'Lanza sin asistente; discapacidad no cerebral.',
+  };
+
+  Widget _categoriesCard() {
+    final items = <(String, bool, ValueChanged<bool>)>[
+      ('BC1', _bc1, (v) => _set(() => _bc1 = v)),
+      ('BC2', _bc2, (v) => _set(() => _bc2 = v)),
+      ('BC3', _bc3, (v) => _set(() => _bc3 = v)),
+      ('BC4', _bc4, (v) => _set(() => _bc4 = v)),
+    ];
+    return MacroCard(
+      child: LayoutBuilder(builder: (context, c) {
+        final cols = c.maxWidth >= 380 ? 2 : 1;
+        final w = (c.maxWidth - 10 * (cols - 1)) / cols;
+        return Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final it in items)
+              SizedBox(
+                width: w,
+                child: _ToggleTile(
+                  title: it.$1,
+                  subtitle: _categoryInfo[it.$1]!,
+                  selected: it.$2,
+                  onTap: () => it.$3(!it.$2),
+                  showError: _triedSave && !_hasCategory,
+                ),
+              ),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _modalitiesCard() => MacroCard(
+        child: Column(
+          children: [
+            _ToggleTile(
+              title: 'Parejas',
+              subtitle: 'Dos atletas por lado (BC3 o BC4).',
+              icon: Icons.people_outline,
+              selected: _pairs,
+              onTap: () => _set(() => _pairs = !_pairs),
+              showError: _triedSave && !_hasCategory,
+            ),
+            const SizedBox(height: 10),
+            _ToggleTile(
+              title: 'Equipos',
+              subtitle: 'Tres atletas por lado (BC1 y BC2).',
+              icon: Icons.groups_outlined,
+              selected: _teams,
+              onTap: () => _set(() => _teams = !_teams),
+              showError: _triedSave && !_hasCategory,
+            ),
+          ],
+        ),
+      );
+
+  Widget _errorBanner(String message) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.errorBg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.error.withAlpha(76)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.error_outline, color: AppColors.error, size: 18),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(message,
+                  style: const TextStyle(color: AppColors.error, fontSize: 13, fontWeight: FontWeight.w500)),
+            ),
+          ],
+        ),
+      );
+
+  Widget _actions(bool wide) {
+    final save = FilledButton.icon(
+      onPressed: _isSaving ? null : _save,
+      icon: _isSaving
+          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+          : Icon(_isEditing ? Icons.save_outlined : Icons.add_rounded),
+      label: Text(_isEditing ? 'Guardar cambios' : 'Crear equipo'),
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        minimumSize: const Size(180, 52),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+    final cancel = OutlinedButton(
+      onPressed: _isSaving ? null : () => Navigator.of(context).maybePop(),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(120, 52),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      child: const Text('Cancelar'),
+    );
+    if (wide) {
+      return Row(mainAxisAlignment: MainAxisAlignment.end, children: [cancel, const SizedBox(width: 12), save]);
+    }
+    return Row(children: [Expanded(child: cancel), const SizedBox(width: 12), Expanded(flex: 2, child: save)]);
+  }
 }
 
-// ── Modelo auxiliar para iterar categorías ─────────────────────────────────
+/// Opción seleccionable con título, descripción y marca.
+class _ToggleTile extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData? icon;
+  final bool selected;
+  final bool showError;
+  final VoidCallback onTap;
 
-class _CategoryItem {
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  const _CategoryItem(this.label, this.value, this.onChanged);
+  const _ToggleTile({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+    this.showError = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final border = selected
+        ? AppColors.primary
+        : showError
+            ? AppColors.error.withValues(alpha: 0.5)
+            : AppColors.neutral7;
+    return Semantics(
+      checked: selected,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary10 : AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: border, width: selected ? 1.6 : 1),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.primary : AppColors.neutral9,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: icon != null
+                    ? Icon(icon, size: 20, color: selected ? Colors.white : AppColors.neutral4)
+                    : Text(title,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: selected ? Colors.white : AppColors.neutral3,
+                        )),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral1)),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.neutral4, height: 1.3)),
+                  ],
+                ),
+              ),
+              Icon(
+                selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                color: selected ? AppColors.primary : AppColors.neutral6,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

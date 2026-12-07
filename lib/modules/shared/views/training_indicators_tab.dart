@@ -1,0 +1,719 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/reports/report_file_saver.dart';
+import '../../../core/reports/stats_pdf_builder.dart';
+import '../../../core/reports/stats_report_models.dart';
+import '../../../core/reports/training_excel_export.dart';
+import '../../../core/services/signature_service.dart';
+import '../../../core/services/training_indicators_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/training_indicators.dart';
+import '../../../data/providers/session_provider.dart';
+import '../../../shared/widgets/charts/live_stats_widgets.dart';
+import '../../../shared/widgets/user_avatar.dart';
+import '../../coach/widgets/macrocycle_style.dart';
+
+/// Pestaña "Entrenamiento" de Estadísticas: indicadores de las sesiones por
+/// componente técnico (Propulsión, SAREMAS+, 2x1, Escenarios de juego), de
+/// todo el equipo o de un atleta, con informes en PDF y Excel.
+class TrainingIndicatorsTab extends StatefulWidget {
+  final String? teamId;
+  final String teamName;
+
+  /// Atleta fijo (vista del propio atleta): sin selector.
+  final String? fixedAthleteId;
+
+  const TrainingIndicatorsTab({super.key, required this.teamId, required this.teamName, this.fixedAthleteId});
+
+  @override
+  State<TrainingIndicatorsTab> createState() => _TrainingIndicatorsTabState();
+}
+
+enum _Period {
+  w4('4 semanas', 4),
+  w8('8 semanas', 8),
+  w12('12 semanas', 12),
+  m6('6 meses', 26),
+  custom('Personalizado', 0);
+
+  final String label;
+  final int weeks;
+  const _Period(this.label, this.weeks);
+}
+
+class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with AutomaticKeepAliveClientMixin {
+  final _service = TrainingIndicatorsService.instance;
+
+  String? _athleteId;
+  _Period _period = _Period.w8;
+  DateTimeRange? _custom;
+  String? _component;
+
+  TrainingIndicators? _data;
+  List<TrainingAthleteOption> _options = const [];
+  bool _loading = true;
+  String? _error;
+  bool _exporting = false;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _athleteId = widget.fixedAthleteId;
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant TrainingIndicatorsTab old) {
+    super.didUpdateWidget(old);
+    if (old.teamId != widget.teamId) {
+      _athleteId = widget.fixedAthleteId;
+      _options = const [];
+      _load();
+    }
+  }
+
+  DateTimeRange get _range {
+    if (_period == _Period.custom && _custom != null) return _custom!;
+    final today = DateTime.now();
+    final end = DateTime(today.year, today.month, today.day);
+    return DateTimeRange(start: end.subtract(Duration(days: _period.weeks * 7 - 1)), end: end);
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    final r = _range;
+    final res = await _service.fetch(teamId: widget.teamId, athleteId: _athleteId, from: r.start, to: r.end);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      if (res.ok) {
+        _data = res.data;
+        if (res.data!.athleteOptions.isNotEmpty) _options = res.data!.athleteOptions;
+        if (_component != null && !res.data!.components.any((c) => c.key == _component)) _component = null;
+        _component ??= res.data!.components.isEmpty ? null : res.data!.components.first.key;
+      } else {
+        _error = res.error;
+      }
+    });
+  }
+
+  Future<void> _pickRange() async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year - 2),
+      lastDate: DateTime(now.year, now.month, now.day),
+      initialDateRange: _custom ?? _range,
+      helpText: 'Periodo de los indicadores',
+      saveText: 'Aplicar',
+    );
+    if (picked == null) return;
+    setState(() {
+      _custom = picked;
+      _period = _Period.custom;
+    });
+    _load();
+  }
+
+  // ── Informes ────────────────────────────────────────────────────────────
+
+  Future<void> _exportPdf() async {
+    final d = _data;
+    if (d == null || d.isEmpty) return showMacroSnack(context, 'No hay datos para el informe.', error: true);
+    setState(() => _exporting = true);
+    try {
+      final session = context.read<SessionProvider>().session;
+      StatsPdfSignature? signature;
+      if (session != null && !session.isAthlete && await SignatureService.instance.includeByDefault(session.userId)) {
+        final img = await SignatureService.instance.get(session.userId);
+        if (img != null) signature = StatsPdfSignature(image: img, name: session.fullName.trim());
+      }
+      final bytes = await StatsPdfBuilder().buildTrainingReport(d, teamName: widget.teamName, signature: signature);
+      final who = (d.athleteName ?? widget.teamName).trim().replaceAll(RegExp(r'\s+'), '_');
+      final name = 'Indicadores_entrenamiento_${who}_${d.to.year}${d.to.month.toString().padLeft(2, '0')}${d.to.day.toString().padLeft(2, '0')}.pdf';
+      final path = await saveReportFile(bytes, name);
+      if (mounted) _saved(name, path, 'application/pdf');
+    } catch (_) {
+      if (mounted) showMacroSnack(context, 'No se pudo generar el PDF.', error: true);
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  Future<void> _exportExcel() async {
+    final d = _data;
+    if (d == null || d.isEmpty) return showMacroSnack(context, 'No hay datos para el informe.', error: true);
+    setState(() => _exporting = true);
+    try {
+      final (name, path) = await TrainingExcelExport.export(d, teamName: widget.teamName);
+      if (mounted) _saved(name, path, TrainingExcelExport.xlsxMimeType);
+    } catch (_) {
+      if (mounted) showMacroSnack(context, 'No se pudo generar el Excel.', error: true);
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  void _saved(String name, String? path, String mime) {
+    if (reportDownloadsDirectly || path == null) {
+      showMacroSnack(context, 'Informe descargado: $name', success: true);
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Informe generado', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              Text(name, style: const TextStyle(color: AppColors.textSecondary)),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      final ok = await openReportFile(path);
+                      if (!ok && mounted) showMacroSnack(context, 'No hay una aplicación para abrirlo. Compártelo.');
+                    },
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    label: const Text('Abrir'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      await shareReportFile(path, mimeType: mime, subject: 'Indicadores de entrenamiento');
+                    },
+                    icon: const Icon(Icons.share_outlined, size: 18),
+                    label: const Text('Compartir'),
+                  ),
+                ),
+              ]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── UI ──────────────────────────────────────────────────────────────────
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final d = _data;
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 32 + MediaQuery.of(context).padding.bottom),
+        children: [
+          _filters(),
+          const SizedBox(height: 12),
+          if (_loading && d == null)
+            const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator()))
+          else if (_error != null && d == null)
+            _message(Icons.cloud_off_outlined, _error!, action: TextButton(onPressed: _load, child: const Text('Reintentar')))
+          else if (d == null || d.isEmpty)
+            _message(Icons.fitness_center_outlined,
+                'No hay sesiones de entrenamiento en este periodo${_athleteId != null ? ' para este atleta' : ''}.')
+          else
+            AnimatedOpacity(
+              opacity: _loading ? 0.5 : 1,
+              duration: const Duration(milliseconds: 200),
+              child: _content(d),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _filters() {
+    final fixed = widget.fixedAthleteId != null;
+    final athlete = DropdownButtonFormField<String?>(
+      // La clave lo recrea si el atleta cambia desde la tabla.
+      key: ValueKey('athlete-$_athleteId-${_options.length}'),
+      initialValue: _athleteId,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: 'Atleta',
+        prefixIcon: const Icon(Icons.person_search_outlined, size: 20),
+        isDense: true,
+        filled: true,
+        fillColor: AppColors.surface,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      items: [
+        const DropdownMenuItem<String?>(value: null, child: Text('Todo el equipo')),
+        for (final o in _options) DropdownMenuItem<String?>(value: o.id, child: Text(o.name, overflow: TextOverflow.ellipsis)),
+      ],
+      onChanged: (v) {
+        setState(() => _athleteId = v);
+        _load();
+      },
+    );
+
+    final periods = Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final p in _Period.values)
+          ChoiceChip(
+            label: Text(p == _Period.custom && _custom != null
+                ? '${formatShortDate(_custom!.start)} – ${formatShortDate(_custom!.end)}'
+                : p.label),
+            avatar: p == _Period.custom ? const Icon(Icons.date_range_rounded, size: 16) : null,
+            selected: _period == p,
+            showCheckmark: false,
+            selectedColor: AppColors.primary,
+            labelStyle: TextStyle(
+              color: _period == p ? Colors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+            onSelected: (_) {
+              if (p == _Period.custom) {
+                _pickRange();
+                return;
+              }
+              setState(() => _period = p);
+              _load();
+            },
+          ),
+      ],
+    );
+
+    final reports = Wrap(
+      spacing: 8,
+      children: [
+        OutlinedButton.icon(
+          onPressed: _exporting || _data == null ? null : _exportPdf,
+          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+          label: const Text('PDF'),
+        ),
+        OutlinedButton.icon(
+          onPressed: _exporting || _data == null ? null : _exportExcel,
+          icon: _exporting
+              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.table_chart_outlined, size: 18),
+          label: const Text('Excel'),
+        ),
+      ],
+    );
+
+    return MacroCard(
+      child: LayoutBuilder(builder: (context, c) {
+        final wide = c.maxWidth >= 760;
+        if (wide) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (!fixed) SizedBox(width: 260, child: athlete),
+              if (!fixed) const SizedBox(width: 16),
+              Expanded(child: periods),
+              const SizedBox(width: 12),
+              reports,
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!fixed) ...[athlete, const SizedBox(height: 12)],
+            periods,
+            const SizedBox(height: 10),
+            Align(alignment: Alignment.centerRight, child: reports),
+          ],
+        );
+      }),
+    );
+  }
+
+  Widget _message(IconData icon, String text, {Widget? action}) => MacroCard(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          children: [
+            Icon(icon, size: 44, color: AppColors.neutral5),
+            const SizedBox(height: 10),
+            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+            if (action != null) ...[const SizedBox(height: 8), action],
+          ],
+        ),
+      );
+
+  static String _pct(double? v) => v == null ? '–' : '${v.toStringAsFixed(v >= 100 ? 0 : 1)} %';
+
+  Widget _content(TrainingIndicators d) {
+    final selected = d.components.where((c) => c.key == _component).firstOrNull ?? d.components.first;
+    return LayoutBuilder(builder: (context, c) {
+      final wide = c.maxWidth >= 980;
+      final detail = _componentDetail(selected);
+      final trend = d.weeks.length > 1 ? _trend(d) : null;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (d.athleteName != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text('Indicadores de ${d.athleteName}',
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.textPrimary)),
+            ),
+          KpiGrid(tiles: [
+            KpiTile(
+              label: 'Efectividad',
+              value: _pct(d.total.effectiveness),
+              color: AppColors.primary,
+              icon: Icons.track_changes_rounded,
+              ring: (d.total.effectiveness ?? 0) / 100,
+              caption: '${d.total.hits} aciertos de ${d.total.scored}',
+            ),
+            KpiTile(
+              label: 'Cumplimiento',
+              value: _pct(d.total.compliance),
+              color: const Color(0xFF14B8A6),
+              icon: Icons.task_alt_rounded,
+              ring: (d.total.compliance ?? 0) / 100,
+              caption: '${d.total.done} de ${d.total.planned} lanzamientos',
+            ),
+            KpiTile(
+              label: 'Sesiones hechas',
+              value: '${d.sessionsDone}/${d.sessions}',
+              color: const Color(0xFF6366F1),
+              icon: Icons.event_available_rounded,
+              caption: d.athleteName == null ? '${d.athletes} atletas' : 'del periodo',
+            ),
+            KpiTile(
+              label: 'Esfuerzo (RPE)',
+              value: d.avgRpe == null ? '–' : d.avgRpe!.toStringAsFixed(1),
+              color: const Color(0xFFDA821E),
+              icon: Icons.local_fire_department_outlined,
+              caption: 'promedio reportado (1-10)',
+            ),
+          ]),
+          const SizedBox(height: 8),
+          LiveSection(
+            title: 'Componentes técnicos',
+            icon: Icons.category_outlined,
+            caption: 'Toca un componente para ver sus ejercicios',
+            child: _componentCards(d),
+          ),
+          if (wide && trend != null)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Expanded(child: detail), const SizedBox(width: 12), Expanded(child: trend)],
+            )
+          else ...[
+            detail,
+            if (trend != null) trend,
+          ],
+          if (d.athleteName == null && d.athleteRows.isNotEmpty) _athletes(d),
+        ],
+      );
+    });
+  }
+
+  Widget _componentCards(TrainingIndicators d) => LayoutBuilder(builder: (context, c) {
+        final cols = c.maxWidth >= 900 ? 4 : (c.maxWidth >= 520 ? 2 : 1);
+        final w = (c.maxWidth - 10 * (cols - 1)) / cols;
+        return Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final comp in d.components)
+              SizedBox(width: w, child: _ComponentCard(comp: comp, selected: comp.key == _component, onTap: () => setState(() => _component = comp.key))),
+          ],
+        );
+      });
+
+  Widget _componentDetail(TrainingComponent c) {
+    final color = TrainingComponentStyle.color(c.key);
+    return LiveSection(
+      title: c.name,
+      icon: TrainingComponentStyle.icon(c.key),
+      caption: 'Efectividad por ejercicio · lanzamientos hechos/planificados',
+      child: Column(
+        children: [
+          for (final e in c.exercises)
+            LiveBarRow(
+              label: e.label,
+              fraction: ((e.v.effectiveness ?? 0) / 100).clamp(0, 1).toDouble(),
+              value: _pct(e.v.effectiveness),
+              color: color,
+              caption: '${e.v.done}/${e.v.planned} lanz. · cumplimiento ${_pct(e.v.compliance)}'
+                  '${e.v.scored > 0 ? ' · ${e.v.hits} aciertos' : ' · sin aciertos registrados'}',
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _trend(TrainingIndicators d) {
+    final keys = d.components.map((c) => c.key).toList();
+    final weeks = d.weeks;
+    LineChartBarData line(String? key) {
+      final color = key == null ? AppColors.neutral2 : TrainingComponentStyle.color(key);
+      final spots = <FlSpot>[
+        for (var i = 0; i < weeks.length; i++)
+          if ((key == null ? weeks[i].v.effectiveness : weeks[i].effectivenessByComponent[key]) case final v?)
+            FlSpot(i.toDouble(), v),
+      ];
+      return LineChartBarData(
+        spots: spots,
+        color: color,
+        barWidth: key == null ? 3 : 2,
+        isCurved: true,
+        preventCurveOverShooting: true,
+        dashArray: key == null ? [6, 4] : null,
+        dotData: FlDotData(show: weeks.length <= 12),
+      );
+    }
+
+    return LiveSection(
+      title: 'Evolución semanal',
+      icon: Icons.show_chart_rounded,
+      caption: 'Efectividad por semana (línea punteada: total)',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 220,
+            child: LineChart(
+              LineChartData(
+                minY: 0,
+                maxY: 100,
+                minX: 0,
+                maxX: (weeks.length - 1).toDouble(),
+                gridData: FlGridData(
+                  drawVerticalLine: false,
+                  horizontalInterval: 25,
+                  getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                ),
+                borderData: FlBorderData(show: false),
+                titlesData: FlTitlesData(
+                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      interval: 25,
+                      reservedSize: 34,
+                      getTitlesWidget: (v, _) =>
+                          Text('${v.toInt()}%', style: const TextStyle(fontSize: 10, color: AppColors.neutral4)),
+                    ),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      interval: weeks.length > 8 ? (weeks.length / 6).ceilToDouble() : 1,
+                      reservedSize: 24,
+                      getTitlesWidget: (v, _) {
+                        final i = v.toInt();
+                        if (i < 0 || i >= weeks.length || v != i.toDouble()) return const SizedBox.shrink();
+                        final w = weeks[i].weekStart;
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text('${w.day}/${w.month}', style: const TextStyle(fontSize: 10, color: AppColors.neutral4)),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                lineBarsData: [for (final k in keys) line(k), line(null)],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            children: [
+              for (final comp in d.components)
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(width: 10, height: 10, decoration: BoxDecoration(color: TrainingComponentStyle.color(comp.key), shape: BoxShape.circle)),
+                  const SizedBox(width: 6),
+                  Text(comp.name, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                ]),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _athletes(TrainingIndicators d) {
+    return LiveSection(
+      title: 'Atletas del equipo',
+      icon: Icons.groups_outlined,
+      caption: 'Ordenados por efectividad · toca uno para ver sus indicadores',
+      child: Column(
+        children: [
+          for (var i = 0; i < d.athleteRows.length; i++)
+            _AthleteRow(
+              rank: i + 1,
+              row: d.athleteRows[i],
+              components: d.components,
+              onTap: () {
+                setState(() => _athleteId = d.athleteRows[i].athleteId);
+                _load();
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ComponentCard extends StatelessWidget {
+  final TrainingComponent comp;
+  final bool selected;
+  final VoidCallback onTap;
+  const _ComponentCard({required this.comp, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = TrainingComponentStyle.color(comp.key);
+    final eff = comp.v.effectiveness;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: selected ? color.withValues(alpha: 0.08) : AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: selected ? color : AppColors.neutral8, width: selected ? 1.8 : 1),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9)),
+                child: Icon(TrainingComponentStyle.icon(comp.key), color: color, size: 19),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(comp.name,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            Text(eff == null ? '–' : '${eff.toStringAsFixed(1)} %',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: color)),
+            const Text('efectividad', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: ((comp.v.compliance ?? 0) / 100).clamp(0, 1).toDouble(),
+                minHeight: 6,
+                backgroundColor: AppColors.neutral8,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${comp.v.done}/${comp.v.planned} lanz. · ${comp.v.setsDone}/${comp.v.setsPlanned} tandas',
+              style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AthleteRow extends StatelessWidget {
+  final int rank;
+  final TrainingAthleteRow row;
+  final List<TrainingComponent> components;
+  final VoidCallback onTap;
+  const _AthleteRow({required this.rank, required this.row, required this.components, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final eff = row.v.effectiveness;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 24,
+              child: Text('$rank', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral4)),
+            ),
+            UserAvatar(image: row.image, name: row.name, radius: 18, fontSize: 12),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(row.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      for (final c in components)
+                        if (row.doneByComponent[c.key] case final n? when n > 0)
+                          _MiniChip(
+                            color: TrainingComponentStyle.color(c.key),
+                            text: '${c.name.split(' ').first} ${_TrainingIndicatorsTabState._pct(row.effectivenessByComponent[c.key])}',
+                          ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(eff == null ? '–' : '${eff.toStringAsFixed(1)} %',
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.primary)),
+                Text('${row.sessionsDone}/${row.sessions} ses. · ${row.v.done} lanz.',
+                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              ],
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniChip extends StatelessWidget {
+  final Color color;
+  final String text;
+  const _MiniChip({required this.color, required this.text});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(6)),
+        child: Text(text, style: TextStyle(fontSize: 10.5, color: color, fontWeight: FontWeight.w700)),
+      );
+}

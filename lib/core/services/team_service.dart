@@ -169,6 +169,77 @@ class TeamService {
     }
   }
 
+  // ─── POST /api/v1/teams · PUT /api/v1/teams/{teamId} ────────────
+  /// Crea ([teamId] null) o actualiza un equipo con todos sus datos y devuelve
+  /// el mensaje del servidor si falla. [image] es base64 (o data URL) de la
+  /// foto nueva; [removeImage] la quita.
+  Future<TeamSaveResult> saveTeam({
+    String? teamId,
+    required String coachId,
+    required String nameTeam,
+    String? description,
+    String? image,
+    bool removeImage = false,
+    required bool bc1,
+    required bool bc2,
+    required bool bc3,
+    required bool bc4,
+    required bool pairs,
+    required bool teams,
+    String? country,
+    String? region,
+    GeoLocation? location,
+  }) async {
+    final body = <String, dynamic>{
+      'nameTeam': nameTeam,
+      // Al editar, vacío quita la descripción; al crear se omite.
+      if (description != null || teamId != null) 'description': description ?? '',
+      if (image != null) 'image': image,
+      'bc1': bc1,
+      'bc2': bc2,
+      'bc3': bc3,
+      'bc4': bc4,
+      'pairs': pairs,
+      'teams': teams,
+      'country': country,
+      'region': region,
+      if (location != null) ...location.toApi(),
+    };
+    try {
+      final response = teamId == null
+          ? await HttpLogger.post(
+              _uri(ApiEndpoints.teams),
+              headers: _headers,
+              showErrorNotices: false,
+              body: jsonEncode({...body, 'coachId': coachId}),
+            )
+          : await HttpLogger.put(
+              _uri(ApiEndpoints.teamById(teamId)),
+              headers: _headers,
+              showErrorNotices: false,
+              body: jsonEncode({...body, 'teamId': teamId, 'removeImage': removeImage}),
+            );
+      final decoded = _decodeMap(response);
+      if (_isOk(response) && decoded?['success'] != false) {
+        final data = decoded?['data'];
+        return TeamSaveResult(ok: true, teamId: teamId ?? (data is String ? data : null));
+      }
+      String? message = decoded?['message']?.toString();
+      // Errores de validación del modelo: { data: { campo: [mensajes] } }.
+      final data = decoded?['data'];
+      if (data is Map) {
+        final details = data.values.expand((v) => v is List ? v : [v]).whereType<String>().toList();
+        if (details.isNotEmpty) message = details.join(' ');
+      }
+      if (response.statusCode == 403) message ??= 'No tienes permiso para modificar este equipo.';
+      if (response.statusCode == 413) message = 'La foto es demasiado pesada.';
+      return TeamSaveResult(ok: false, message: message);
+    } catch (e) {
+      debugPrint('[TeamService] saveTeam error: $e');
+      return const TeamSaveResult(ok: false, message: 'Sin conexión con el servidor. Revisa tu internet.');
+    }
+  }
+
   // ─── PUT /api/v1/teams/{teamId} ─────────────────────────────────
   /// Actualiza los datos editables del equipo. Devuelve `true` si se guardó.
   Future<bool?> updateTeam({
@@ -235,4 +306,12 @@ class TeamService {
       return null;
     }
   }
+}
+
+/// Resultado de [TeamService.saveTeam].
+class TeamSaveResult {
+  final bool ok;
+  final String? message;
+  final String? teamId;
+  const TeamSaveResult({required this.ok, this.message, this.teamId});
 }

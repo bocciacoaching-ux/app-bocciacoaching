@@ -18,6 +18,7 @@ import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/team_end_drawer.dart';
 import '../../../shared/widgets/team_selector_chip.dart';
 import 'strength_evaluations_view.dart';
+import 'training_indicators_tab.dart';
 import '../../../core/services/signature_service.dart';
 import '../../../shared/widgets/signature_editor.dart';
 
@@ -493,6 +494,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   Tab(text: 'Dirección'),
                   Tab(text: 'SAREMAS+'),
                   Tab(text: 'Atleta'),
+                  Tab(text: 'Entrenamiento'),
                 ],
               ),
       ),
@@ -518,7 +520,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     return isAthlete
         ? scaffold
-        : DefaultTabController(length: 5, child: scaffold);
+        : DefaultTabController(length: 6, child: scaffold);
   }
 
   Widget _coachBody(bool noTeam) {
@@ -550,6 +552,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         _scroll(_direccionTab(r)),
         _scroll(_saremasTab(r)),
         _scroll(_atletaTab(r)),
+        // Indicadores de las sesiones por componente técnico (equipo o atleta).
+        TrainingIndicatorsTab(
+          key: ValueKey('training-${r.teamId}'),
+          teamId: r.teamId,
+          teamName: r.teamName,
+        ),
       ],
     );
   }
@@ -1105,6 +1113,37 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return [
       _AthleteHeader(name: a.athleteName, dashboard: d),
       const SizedBox(height: 12),
+      // Indicadores de entrenamiento del propio atleta (por componente técnico).
+      if (context.read<SessionProvider>().session?.isAthlete ?? false)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Card(
+            elevation: 0,
+            color: AppColors.primary10,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            child: ListTile(
+              leading: const Icon(Icons.fitness_center_rounded, color: AppColors.primary),
+              title: const Text('Mis indicadores de entrenamiento', style: TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: const Text('Efectividad y volumen por componente técnico, con informes'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => Scaffold(
+                  backgroundColor: AppColors.background,
+                  appBar: AppBar(
+                    backgroundColor: AppColors.surface,
+                    elevation: 0,
+                    title: const Text('Mis indicadores de entrenamiento'),
+                  ),
+                  body: TrainingIndicatorsTab(
+                    teamId: null,
+                    teamName: a.athleteName,
+                    fixedAthleteId: context.read<SessionProvider>().session!.userId,
+                  ),
+                ),
+              )),
+            ),
+          ),
+        ),
       _KpiGrid(children: [
         _Kpi('Eval. fuerza', '${d.strengthEvaluations}',
             Icons.fitness_center_outlined),

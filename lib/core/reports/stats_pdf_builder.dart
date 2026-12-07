@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../data/models/my_evaluations.dart';
 import 'stats_report_models.dart';
+import '../../data/models/training_indicators.dart';
 
 /// Secciones que se pueden incluir en el PDF.
 enum StatsPdfSection { resumen, fuerza, direccion, saremas, atleta }
@@ -137,6 +138,129 @@ class StatsPdfBuilder {
         ..._atleta(athlete, withTitle: false),
         if (signature != null) _signatureBlock(signature, now),
       ],
+    ));
+    return doc.save();
+  }
+
+  /// Indicadores de entrenamiento por componente técnico (equipo o atleta).
+  Future<Uint8List> buildTrainingReport(
+    TrainingIndicators d, {
+    required String teamName,
+    StatsPdfSignature? signature,
+  }) async {
+    await _loadAssets();
+    final now = DateTime.now();
+    final who = d.athleteName ?? teamName;
+    final period = '${formatShortDate(d.from)} – ${formatShortDate(d.to)}';
+    String pct(double? v) => v == null ? '–' : '${v.toStringAsFixed(1)} %';
+
+    final body = <pw.Widget>[
+      _coverBlock(
+        title: 'Indicadores de entrenamiento',
+        subtitle: who,
+        date: now,
+        chips: [
+          period,
+          if (d.athleteName != null) teamName else '${d.athletes} atletas',
+        ],
+      ),
+      _sectionTitle('Resumen del periodo'),
+      _kpis([
+        ('Sesiones hechas', '${d.sessionsDone} / ${d.sessions}'),
+        ('Lanzamientos', '${d.total.done} / ${d.total.planned}'),
+        ('Cumplimiento', pct(d.total.compliance)),
+        ('Efectividad', pct(d.total.effectiveness)),
+        ('Esfuerzo (RPE)', d.avgRpe == null ? '–' : d.avgRpe!.toStringAsFixed(1)),
+      ]),
+      _caption('Cumplimiento: lanzamientos hechos sobre los planificados. '
+          'Efectividad: aciertos sobre los lanzamientos con aciertos registrados.'),
+      _sectionTitle('Por componente técnico'),
+    ];
+
+    if (d.components.isEmpty) {
+      body.add(_empty('No hay sesiones de entrenamiento en el periodo.'));
+    } else {
+      body.add(_subTitle('Efectividad'));
+      body.add(_hBars([
+        for (final c in d.components)
+          (c.name, c.v.effectiveness ?? 0.0, 100.0, pct(c.v.effectiveness)),
+      ], color: _primary));
+      body.add(_subTitle('Cumplimiento del volumen'));
+      body.add(_hBars([
+        for (final c in d.components)
+          (c.name, c.v.compliance ?? 0.0, 100.0, '${pct(c.v.compliance)} (${c.v.done}/${c.v.planned})'),
+      ], color: _teal));
+      for (final c in d.components) {
+        body.add(_subTitle('${c.name} · ${c.v.done} lanzamientos · efectividad ${pct(c.v.effectiveness)}'));
+        body.add(_table(
+          headers: ['Ejercicio', 'Planif.', 'Hechos', 'Aciertos', 'Cumpl.', 'Efect.'],
+          rows: [
+            for (final e in c.exercises)
+              [
+                e.label,
+                '${e.v.planned}',
+                '${e.v.done}',
+                e.v.scored > 0 ? '${e.v.hits}/${e.v.scored}' : '–',
+                pct(e.v.compliance),
+                pct(e.v.effectiveness),
+              ],
+          ],
+          flex: const [3.4, 1.0, 1.0, 1.3, 1.1, 1.1],
+        ));
+      }
+    }
+
+    if (d.athleteName == null && d.athleteRows.isNotEmpty) {
+      final keys = d.components.map((c) => c.key).toList();
+      body.add(_sectionTitle('Por atleta'));
+      body.add(_table(
+        headers: [
+          'Atleta',
+          'Sesiones',
+          'Lanz.',
+          'Efect.',
+          for (final c in d.components) c.name,
+        ],
+        rows: [
+          for (final a in d.athleteRows)
+            [
+              a.name,
+              '${a.sessionsDone}/${a.sessions}',
+              '${a.v.done}',
+              pct(a.v.effectiveness),
+              for (final k in keys) pct(a.effectivenessByComponent[k]),
+            ],
+        ],
+        flex: [2.6, 1.2, 1.0, 1.0, for (final _ in keys) 1.1],
+      ));
+    }
+
+    if (d.weeks.length > 1) {
+      body.add(_sectionTitle('Evolución semanal'));
+      body.add(_table(
+        headers: ['Semana', 'Lanz.', 'Cumpl.', 'Efect.', for (final c in d.components) c.name],
+        rows: [
+          for (final w in d.weeks)
+            [
+              formatShortDate(w.weekStart),
+              '${w.v.done}',
+              pct(w.v.compliance),
+              pct(w.v.effectiveness),
+              for (final c in d.components) pct(w.effectivenessByComponent[c.key]),
+            ],
+        ],
+        flex: [1.4, 1.0, 1.0, 1.0, for (final _ in d.components) 1.1],
+      ));
+    }
+
+    if (signature != null) body.add(_signatureBlock(signature, now));
+
+    final doc = _newDocument('Indicadores de entrenamiento - $who');
+    doc.addPage(_page(
+      headerTitle: 'Indicadores de entrenamiento',
+      headerSubtitle: '$who · $period',
+      generatedAt: now,
+      body: body,
     ));
     return doc.save();
   }
