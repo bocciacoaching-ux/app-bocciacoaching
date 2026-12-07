@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/wellness.dart';
 import 'readiness_style.dart';
 
-/// Un item del cuestionario: dimension, pregunta y sus opciones como
-/// botones grandes con etiqueta (no un slider: las etiquetas son clave).
+/// Un item del cuestionario con el diseño de Figma "Escala": dimensión,
+/// barra de calor (rojo → naranja → verde) con un selector de 5 posiciones,
+/// caritas y las etiquetas de los extremos.
 ///
-/// Accesibilidad: cada opcion mide al menos 56 px de alto (objetivo tactil
-/// >= 48x48), expone su etiqueta y su estado "seleccionada" a TalkBack /
-/// VoiceOver y el texto se ajusta en varias lineas con letra grande.
+/// Como las etiquetas de cada valor son importantes, debajo de la barra se
+/// muestra la opción elegida (p. ej. «Fresco · 4 de 5»).
+///
+/// Accesibilidad: el área táctil de la barra mide 48 px de alto; se puede
+/// tocar cualquier punto o arrastrar, y con lector de pantalla se expone
+/// como un control deslizante con su valor y acciones de subir/bajar.
 class WellnessQuestionCard extends StatelessWidget {
   final WellnessQuestion question;
   final int index;
@@ -34,16 +39,26 @@ class WellnessQuestionCard extends StatelessWidget {
     this.enabled = true,
   });
 
+  String _labelFor(int v) {
+    final i = v - minScore;
+    return (i >= 0 && i < question.options.length) ? question.options[i] : '$v';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final hasError = errors.isNotEmpty;
+    final options = question.options;
+    final minLabel = options.isNotEmpty ? options.first : '';
+    final maxLabel = options.isNotEmpty ? options.last : '';
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: hasError ? AppColors.error : AppColors.neutral8,
+          color: hasError ? AppColors.error : AppColors.neutral7,
           width: hasError ? 1.5 : 1,
         ),
       ),
@@ -53,45 +68,105 @@ class WellnessQuestionCard extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              '${index + 1}/$total · ${question.dimension}',
+              question.dimension,
               style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-                letterSpacing: 0.3,
+                fontSize: 18,
+                height: 20 / 18,
+                fontWeight: FontWeight.w600,
+                color: AppColors.black,
               ),
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            question.question,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+          // 12 px entre título y barra; la barra lleva su propio margen
+          // vertical para un área táctil de 44 px.
+          _HeatSlider(
+            label: question.dimension,
+            value: value,
+            min: minScore,
+            max: maxScore,
+            enabled: enabled,
+            reduceMotion: reduceMotion,
+            valueLabel: value == null
+                ? 'Sin responder'
+                : '${_labelFor(value!)}, $value de $maxScore',
+            onChanged: onChanged,
+          ),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(Icons.sentiment_dissatisfied_outlined,
+                  size: 20, color: AppColors.error),
+              Icon(Icons.sentiment_satisfied_outlined,
+                  size: 20, color: AppColors.warning),
+              Icon(Icons.sentiment_very_satisfied_outlined,
+                  size: 20, color: AppColors.success),
+            ],
+          ),
+          const SizedBox(height: 4),
+          ExcludeSemantics(
+            child: Row(
+              children: [
+                Expanded(child: _EdgeLabel(minLabel)),
+                const SizedBox(width: 12),
+                Expanded(
+                    child: _EdgeLabel(maxLabel, align: TextAlign.right)),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
-          for (var i = 0; i < question.options.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _OptionButton(
-                dimension: question.dimension,
-                label: question.options[i],
-                value: minScore + i,
-                maxValue: maxScore,
-                selected: value == minScore + i,
-                color: ReadinessStyle.forScore(minScore + i,
-                    min: minScore, max: maxScore),
-                enabled: enabled,
-                onTap: () => onChanged(minScore + i),
+          // Respuesta elegida en texto (no solo color ni posición): las
+          // etiquetas intermedias no se ven en la barra.
+          AnimatedSwitcher(
+            duration:
+                reduceMotion ? Duration.zero : const Duration(milliseconds: 150),
+            child: Padding(
+              key: ValueKey(value),
+              padding: const EdgeInsets.only(top: 8),
+              child: ExcludeSemantics(
+                child: value == null
+                    ? const Text(
+                        'Toca o desliza la barra para responder',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 13, color: AppColors.neutral3),
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: ReadinessStyle.forScore(value!,
+                                  min: minScore, max: maxScore),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text.rich(
+                              TextSpan(children: [
+                                TextSpan(
+                                  text: _labelFor(value!),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.neutral1,
+                                  ),
+                                ),
+                                TextSpan(text: ' · $value de $maxScore'),
+                              ]),
+                              style: const TextStyle(
+                                  fontSize: 13, color: AppColors.neutral3),
+                            ),
+                          ),
+                        ],
+                      ),
               ),
             ),
+          ),
           if (hasError)
             Semantics(
               liveRegion: true,
               child: Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   errors.join('\n'),
                   style: const TextStyle(color: AppColors.error, fontSize: 13),
@@ -104,94 +179,165 @@ class WellnessQuestionCard extends StatelessWidget {
   }
 }
 
-class _OptionButton extends StatelessWidget {
-  final String dimension;
-  final String label;
-  final int value;
-  final int maxValue;
-  final bool selected;
-  final Color color;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  const _OptionButton({
-    required this.dimension,
-    required this.label,
-    required this.value,
-    required this.maxValue,
-    required this.selected,
-    required this.color,
-    required this.enabled,
-    required this.onTap,
-  });
+class _EdgeLabel extends StatelessWidget {
+  final String text;
+  final TextAlign align;
+  const _EdgeLabel(this.text, {this.align = TextAlign.left});
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected
-        ? (color.computeLuminance() > 0.45 ? Colors.black87 : Colors.white)
-        : AppColors.textPrimary;
-
-    return Semantics(
-      button: true,
-      inMutuallyExclusiveGroup: true,
-      selected: selected,
-      enabled: enabled,
-      label: '$dimension: $label, $value de $maxValue',
-      excludeSemantics: true,
-      onTap: enabled ? onTap : null,
-      child: Material(
-        color: selected ? color : AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: enabled ? onTap : null,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 56),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selected ? color : AppColors.neutral7,
-                width: selected ? 2 : 1,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: selected ? Colors.white : color.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    '$value',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
-                      color: color,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: foreground,
-                    ),
-                  ),
-                ),
-                if (selected)
-                  Icon(Icons.check_circle_rounded, color: foreground, size: 22),
-              ],
-            ),
-          ),
-        ),
+    return Text(
+      text,
+      textAlign: align,
+      style: const TextStyle(
+        fontSize: 11,
+        height: 16 / 11,
+        color: AppColors.black,
       ),
     );
   }
+}
+
+/// Barra de calor de 9 px con selector circular de 20 px que se ajusta a
+/// valores enteros entre [min] y [max].
+class _HeatSlider extends StatelessWidget {
+  final String label;
+  final int? value;
+  final int min;
+  final int max;
+  final bool enabled;
+  final String valueLabel;
+  final bool reduceMotion;
+  final ValueChanged<int> onChanged;
+
+  const _HeatSlider({
+    required this.reduceMotion,
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.enabled,
+    required this.valueLabel,
+    required this.onChanged,
+  });
+
+  static const double _barHeight = 9;
+  static const double _thumb = 20;
+  static const double _touchHeight = 48;
+
+  int _valueAt(double dx, double width) {
+    final steps = max - min;
+    final usable = (width - _thumb).clamp(1.0, double.infinity);
+    final t = ((dx - _thumb / 2) / usable).clamp(0.0, 1.0);
+    return min + (t * steps).round();
+  }
+
+  void _set(int v) {
+    if (!enabled) return;
+    final clamped = v.clamp(min, max);
+    if (clamped != value) {
+      HapticFeedback.selectionClick();
+      onChanged(clamped);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = value;
+    return Semantics(
+      slider: true,
+      enabled: enabled,
+      label: label,
+      value: valueLabel,
+      // Las acciones subir/bajar solo existen cuando hay un valor al que ir
+      // (Flutter exige increasedValue/decreasedValue junto a cada acción).
+      increasedValue: current == null
+          ? '$min de $max'
+          : (current < max ? '${current + 1} de $max' : null),
+      decreasedValue:
+          current != null && current > min ? '${current - 1} de $max' : null,
+      onIncrease: enabled && (current == null || current < max)
+          ? () => _set(current == null ? min : current + 1)
+          : null,
+      onDecrease: enabled && current != null && current > min
+          ? () => _set(current - 1)
+          : null,
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final width = c.maxWidth;
+          final steps = (max - min).clamp(1, 100);
+          final t = current == null ? 0.0 : (current - min) / steps;
+          final thumbLeft = t * (width - _thumb);
+          final thumbBorder = current == null
+              ? AppColors.neutral1
+              : ReadinessStyle.forScore(current, min: min, max: max);
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (d) => _set(_valueAt(d.localPosition.dx, width)),
+            onHorizontalDragStart: (d) =>
+                _set(_valueAt(d.localPosition.dx, width)),
+            onHorizontalDragUpdate: (d) =>
+                _set(_valueAt(d.localPosition.dx, width)),
+            child: SizedBox(
+              height: _touchHeight,
+              child: Stack(
+                alignment: Alignment.centerLeft,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(90),
+                    child: const SizedBox(
+                      width: double.infinity,
+                      height: _barHeight,
+                      // Rojo · degradado · naranja · degradado · verde
+                      // (5 tramos iguales, como el componente de Figma).
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.error,
+                              AppColors.error,
+                              AppColors.warning,
+                              AppColors.warning,
+                              AppColors.success,
+                              AppColors.success,
+                            ],
+                            stops: [0, 0.2, 0.4, 0.6, 0.8, 1],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  AnimatedPositioned(
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 120),
+                    curve: Curves.easeOut,
+                    left: thumbLeft,
+                    child: Container(
+                      width: _thumb,
+                      height: _thumb,
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: thumbBorder, width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.black.withValues(alpha: 0.18),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
 }

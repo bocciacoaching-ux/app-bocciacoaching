@@ -244,19 +244,35 @@ class _WellnessQuestionnaireScreenState
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
-        if (_args.mandatory)
-          const _InfoBanner(
-            icon: Icons.favorite_outline_rounded,
-            text: 'Antes de empezar, cuéntanos cómo te sientes hoy. '
-                'Solo toma un minuto.',
+        if (_isAssisted) ...[
+          _buildAssistedHeader(),
+          _ProgressHeader(answered: _answeredCount, total: q.items.length),
+          const SizedBox(height: 16),
+        ] else ...[
+          // Encabezado del diseño (Figma «Inicio-Atleta-escala»).
+          Semantics(
+            header: true,
+            child: const Text(
+              '¿Cómo te sientes hoy?',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 20,
+                height: 24 / 20,
+                fontWeight: FontWeight.w600,
+                color: AppColors.black,
+              ),
+            ),
           ),
-        if (_isAssisted) _buildAssistedHeader(),
-        Text(q.name,
-            style: const TextStyle(
-                fontSize: 13, color: AppColors.textSecondary)),
-        const SizedBox(height: 8),
-        _ProgressHeader(answered: _answeredCount, total: q.items.length),
-        const SizedBox(height: 16),
+          const SizedBox(height: 6),
+          const Text(
+            'Es importante que puedas responder esta escala antes de tu '
+            'actividad diariamente.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontSize: 14, height: 20 / 14, color: AppColors.black),
+          ),
+          const SizedBox(height: 16),
+        ],
         for (var i = 0; i < q.items.length; i++) ...[
           WellnessQuestionCard(
             question: q.items[i],
@@ -269,7 +285,7 @@ class _WellnessQuestionnaireScreenState
             errors: _validation?.errorsFor(q.items[i].field) ?? const [],
             onChanged: (v) => setState(() => _scores[q.items[i].field] = v),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
         ],
         _buildObservations(),
         const SizedBox(height: 16),
@@ -284,13 +300,16 @@ class _WellnessQuestionnaireScreenState
           ),
         ],
         SizedBox(
-          height: 56,
+          height: 44,
           child: FilledButton(
             onPressed: _isComplete && !_submitting ? _submit : null,
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
+              // Deshabilitado como en el diseño (gris #E6E6E6).
+              disabledBackgroundColor: const Color(0xFFE6E6E6),
+              disabledForegroundColor: const Color(0xB39098A1),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(6)),
             ),
             child: _submitting
                 ? const SizedBox(
@@ -300,9 +319,9 @@ class _WellnessQuestionnaireScreenState
                         strokeWidth: 2.5, color: Colors.white),
                   )
                 : Text(
-                    _isEdit ? 'Guardar cambios' : 'Enviar',
+                    _isEdit ? 'Guardar cambios' : 'Continuar',
                     style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700),
+                        fontSize: 14, fontWeight: FontWeight.w600),
                   ),
           ),
         ),
@@ -310,7 +329,7 @@ class _WellnessQuestionnaireScreenState
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'Responde las ${q.items.length} preguntas para enviar.',
+              'Responde las ${q.items.length} preguntas para continuar.',
               textAlign: TextAlign.center,
               style: const TextStyle(
                   fontSize: 13, color: AppColors.textSecondary),
