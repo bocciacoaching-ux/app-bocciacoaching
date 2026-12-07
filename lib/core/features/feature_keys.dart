@@ -15,6 +15,10 @@ abstract final class FeatureKeys {
   static const String coachMacrocyclesExport =
       'coach.planning.macrocycles.export';
   static const String coachTraining = 'coach.planning.training';
+  static const String coachAgenda = 'coach.planning.agenda';
+  static const String coachTrainingRules = 'coach.planning.training.rules';
+  static const String coachTheory = 'coach.planning.theory';
+  static const String coachSaremasDesign = 'coach.evaluations.saremas.design';
 
   // ── Deportista ─────────────────────────────────────────────────────
   static const String athleteCalendar = 'athlete.calendar';

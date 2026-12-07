@@ -11,6 +11,8 @@ import '../../../shared/widgets/user_avatar.dart';
 import 'team_training_settings_screen.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/features/feature_keys.dart';
+import '../../../shared/widgets/feature_lock.dart';
 class TeamsScreen extends StatefulWidget {
   const TeamsScreen({super.key});
 
@@ -264,6 +266,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
   }
 
   Future<void> _openTrainingRules(List<Team> teams) async {
+    if (!FeatureGate.check(context, FeatureKeys.coachTrainingRules)) return;
     if (teams.isEmpty) return;
     var team = teams.length == 1 ? teams.first : null;
     team ??= await showModalBottomSheet<Team>(

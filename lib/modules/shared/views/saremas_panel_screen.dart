@@ -20,6 +20,8 @@ import '../../../shared/widgets/saremas_level_animation.dart';
 import '../../../data/models/saremas_plan.dart';
 import '../../../core/services/saremas_template_service.dart';
 import '../../coach/views/saremas_templates_screen.dart';
+import '../../../core/features/feature_keys.dart';
+import '../../../shared/widgets/feature_lock.dart';
 /// Pantalla completa de evaluación SAREMAS+.
 ///
 /// Muestra primero la pantalla de setup (nombre + atletas) y, una vez iniciada
@@ -63,6 +65,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
   }
 
   Future<void> _openDesigner() async {
+    if (!FeatureGate.check(context, FeatureKeys.coachSaremasDesign)) return;
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SaremasTemplatesScreen()));
     if (mounted) _loadTemplates();
   }

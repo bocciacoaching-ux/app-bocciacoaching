@@ -442,8 +442,8 @@ class AppDrawer extends StatelessWidget {
     VoidCallback? onTap,
     String? featureKey,
   }) {
-    // Funcionalidad fuera del plan: candado y, al tocarla, invitacion a
-    // cambiar de plan en lugar de navegar.
+    // Funcionalidad fuera del plan: candado y, al tocarla, aviso de que esta
+    // bloqueada en lugar de navegar.
     final locked = featureKey != null &&
         context.watch<FeatureProvider>().isLocked(featureKey);
     if (locked) {

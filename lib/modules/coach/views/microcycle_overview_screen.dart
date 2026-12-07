@@ -17,6 +17,9 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../widgets/macrocycle_style.dart';
 import 'micro_planner_screen.dart';
+import '../../../core/features/feature_keys.dart';
+import '../../../core/features/feature_guard.dart';
+import '../../../data/providers/feature_provider.dart';
 
 /// Entrenamiento del entrenador:
 /// - **Atletas**: la semana de cada atleta en una fila (L-D) para ver de un
@@ -172,7 +175,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           ],
         ),
       ),
-      floatingActionButton: _tabs.index == 1
+      floatingActionButton: _tabs.index == 1 && context.watch<FeatureProvider>().isEnabled(FeatureKeys.coachAgenda)
           ? FloatingActionButton.extended(
               onPressed: () => _editActivity(null, day: _selectedDay),
               backgroundColor: AppColors.primary,
@@ -185,7 +188,11 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         controller: _tabs,
         children: [
           RefreshIndicator(onRefresh: _refreshAll, child: _athletesTab()),
-          RefreshIndicator(onRefresh: _refreshAll, child: _calendarTab()),
+          // Mi calendario: bloqueado si el plan no incluye la agenda.
+          FeatureLockedView(
+            keyFor: (_) => FeatureKeys.coachAgenda,
+            child: RefreshIndicator(onRefresh: _refreshAll, child: _calendarTab()),
+          ),
         ],
       ),
     );

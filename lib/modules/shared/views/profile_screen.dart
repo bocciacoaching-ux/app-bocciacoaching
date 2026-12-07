@@ -415,7 +415,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // ── Plan ──────────────────────────────────────────────────────────
 
   /// Tarjeta del plan actual. Al tocarla muestra qué incluye (y qué está
-  /// bloqueado, con invitación a cambiar de plan).
+  /// bloqueado).
   Widget _planCard(BuildContext context) {
     final features = context.watch<FeatureProvider>();
     final plan = features.plan;

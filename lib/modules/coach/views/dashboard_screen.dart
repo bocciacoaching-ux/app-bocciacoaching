@@ -23,6 +23,8 @@ import '../widgets/coach_team_home.dart';
 
 import '../../../shared/widgets/notification_ui.dart';
 import 'quizzes_screen.dart';
+import '../../../core/features/feature_keys.dart';
+import '../../../shared/widgets/feature_lock.dart';
 // Widget para el logo BOCCIA COACHING
 class BocciaLogo extends StatelessWidget {
   final double size;
@@ -673,7 +675,8 @@ class _DashboardScreenState extends State<DashboardScreen>
         // Entrenamiento teórico: cuestionarios del reglamento World Boccia.
         InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QuizzesScreen())),
+          onTap: () => FeatureGate.run(context, FeatureKeys.coachTheory,
+              () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QuizzesScreen()))),
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(

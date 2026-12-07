@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../data/providers/feature_provider.dart';
 import '../../data/providers/session_provider.dart';
-import '../../shared/widgets/feature_lock.dart';
 import '../theme/app_colors.dart';
 import '../utils/menu_navigation.dart';
 import '../utils/navigation_helper.dart';
@@ -13,8 +12,7 @@ import '../utils/navigation_helper.dart';
 typedef FeatureKeyResolver = String Function(bool isAthlete);
 
 /// Middleware de GetX: si el plan no incluye la funcionalidad de la ruta,
-/// en lugar de la pantalla se muestra un aviso con candado e invitacion a
-/// cambiar de plan. Funciona tambien al entrar por URL (web) y se actualiza
+/// en lugar de la pantalla se muestra un aviso de que esta bloqueada. Funciona tambien al entrar por URL (web) y se actualiza
 /// solo cuando terminan de cargarse las funcionalidades.
 class FeatureGuard extends GetMiddleware {
   final FeatureKeyResolver keyFor;
@@ -98,7 +96,7 @@ class _LockedMessage extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Text(
-                '$name no está en tu plan',
+                '$name está bloqueada',
                 textAlign: TextAlign.center,
                 style:
                     const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
@@ -106,23 +104,13 @@ class _LockedMessage extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 plan != null
-                    ? 'Tu plan actual es ${plan.name}. Cámbialo para desbloquear esta funcionalidad.'
-                    : 'Cambia de plan para desbloquear esta funcionalidad.',
+                    ? 'Esta funcionalidad está bloqueada en tu plan ${plan.name}.'
+                    : 'Esta funcionalidad está bloqueada en tu plan.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                     color: AppColors.textSecondary, height: 1.4),
               ),
               const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: () => showUpgradeSheet(context, featureKey),
-                  icon: const Icon(Icons.workspace_premium_rounded),
-                  label: const Text('Ver planes'),
-                ),
-              ),
-              const SizedBox(height: 8),
               TextButton(
                 onPressed: () => MenuNavigation.go(
                     context, NavigationHelper.dashboardRoute(context)),

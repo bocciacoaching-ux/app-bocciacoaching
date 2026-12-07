@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/network/app_messenger.dart';
-import '../../core/services/feature_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/app_feature.dart';
 import '../../data/providers/feature_provider.dart';
@@ -10,7 +8,7 @@ import '../../data/providers/session_provider.dart';
 
 /// Uso de funcionalidades segun el plan (ver `docs/FEATURES.md`).
 abstract final class FeatureGate {
-  /// `true` si [key] esta habilitada. Si no, abre la hoja "Mejora tu plan"
+  /// `true` si [key] esta habilitada. Si no, avisa que esta bloqueada
   /// y devuelve `false`.
   static bool check(BuildContext context, String key) {
     final features = context.read<FeatureProvider>();
@@ -25,7 +23,7 @@ abstract final class FeatureGate {
   }
 }
 
-/// Hoja que invita a cambiar de plan para usar [featureKey].
+/// Hoja que avisa que [featureKey] está bloqueada en el plan del usuario.
 Future<void> showUpgradeSheet(BuildContext context, String featureKey) {
   return showModalBottomSheet<void>(
     context: context,
@@ -54,7 +52,7 @@ class FeatureLockIcon extends StatelessWidget {
 }
 
 /// Envuelve una tarjeta: si la funcionalidad esta bloqueada la atenua, le
-/// pone un candado con "Mejorar plan" y al tocarla abre la hoja.
+/// pone un candado con "Bloqueado" y al tocarla avisa que esta bloqueada.
 class FeatureLocked extends StatelessWidget {
   final String featureKey;
   final Widget child;
@@ -93,7 +91,7 @@ class FeatureLocked extends StatelessWidget {
                 children: [
                   Icon(Icons.lock_rounded, size: 16, color: AppColors.accent2),
                   SizedBox(width: 6),
-                  Text('Mejorar plan',
+                  Text('Bloqueado',
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -108,25 +106,15 @@ class FeatureLocked extends StatelessWidget {
   }
 }
 
-class _UpgradeSheet extends StatefulWidget {
+/// Aviso de funcionalidad bloqueada: solo informa, no ofrece cambiar de plan.
+class _UpgradeSheet extends StatelessWidget {
   final String featureKey;
   const _UpgradeSheet({required this.featureKey});
 
   @override
-  State<_UpgradeSheet> createState() => _UpgradeSheetState();
-}
-
-class _UpgradeSheetState extends State<_UpgradeSheet> {
-  final _service = FeatureService();
-  FeaturePlan? _selected;
-  bool _sending = false;
-
-  @override
   Widget build(BuildContext context) {
     final provider = context.watch<FeatureProvider>();
-    final AppFeature? feature = provider.feature(widget.featureKey);
-    final plans = feature?.availableIn ?? const <FeaturePlan>[];
-    _selected ??= plans.isNotEmpty ? plans.first : null;
+    final AppFeature? feature = provider.feature(featureKey);
     final name = feature?.name ?? 'Esta funcionalidad';
     final bottom = MediaQuery.of(context).padding.bottom;
 
@@ -162,13 +150,12 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
                     color: AppColors.accent2x10,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.lock_rounded,
-                      size: 32, color: AppColors.accent2),
+                  child: const Icon(Icons.lock_rounded, size: 32, color: AppColors.accent2),
                 ),
               ),
               const SizedBox(height: 16),
               const Text(
-                'Mejora tu plan',
+                'Funcionalidad bloqueada',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
@@ -177,53 +164,23 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
                 '"$name" no está incluida en tu plan'
                 '${provider.plan != null ? ' ${provider.plan!.name}' : ''}.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontSize: 14, color: AppColors.textSecondary, height: 1.4),
+                style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.4),
               ),
               if (feature != null && feature.description.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
                   feature.description,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 13, color: AppColors.neutral5, height: 1.4),
+                  style: const TextStyle(fontSize: 13, color: AppColors.neutral5, height: 1.4),
                 ),
               ],
-              const SizedBox(height: 20),
-              if (plans.isNotEmpty) ...[
-                const Text('Disponible en',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.neutral4)),
-                const SizedBox(height: 8),
-                ...plans.map((plan) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _planTile(plan),
-                    )),
-                const SizedBox(height: 8),
-              ],
+              const SizedBox(height: 24),
               SizedBox(
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: _sending ? null : () => _request(name),
-                  icon: _sending
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: AppColors.white),
-                        )
-                      : const Icon(Icons.workspace_premium_rounded),
-                  label: Text(_selected != null
-                      ? 'Solicitar plan ${_selected!.name}'
-                      : 'Solicitar cambio de plan'),
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Entendido'),
                 ),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Ahora no'),
               ),
             ],
           ),
@@ -231,68 +188,11 @@ class _UpgradeSheetState extends State<_UpgradeSheet> {
       ),
     );
   }
-
-  Widget _planTile(FeaturePlan plan) {
-    final selected = _selected?.subscriptionTypeId == plan.subscriptionTypeId;
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: () => setState(() => _selected = plan),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected ? AppColors.primary : AppColors.neutral8,
-            width: selected ? 2 : 1,
-          ),
-          color: selected ? AppColors.primary10 : AppColors.white,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              selected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
-              color: selected ? AppColors.primary : AppColors.neutral6,
-              size: 20,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(plan.name,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 15)),
-            ),
-            Text(plan.priceLabel,
-                style: const TextStyle(
-                    color: AppColors.textSecondary, fontSize: 13)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _request(String featureName) async {
-    setState(() => _sending = true);
-    final error = await _service.requestPlanChange(
-      featureName: featureName,
-      currentPlan: context.read<FeatureProvider>().plan?.name,
-      targetPlan: _selected?.name,
-    );
-    if (!mounted) return;
-    setState(() => _sending = false);
-    if (error != null) {
-      AppMessenger.show(error, isError: true);
-      return;
-    }
-    Navigator.of(context).pop();
-    AppMessenger.show(
-        'Recibimos tu solicitud. Nuestro equipo te contactará para cambiar de plan.');
-  }
 }
 
 
 /// Hoja con lo que incluye el plan actual para el rol activo: funcionalidades
-/// habilitadas (✓) y bloqueadas (candado, al tocarlas invita a cambiar de plan).
+/// habilitadas (✓) y bloqueadas (candado).
 Future<void> showPlanFeaturesSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -377,9 +277,9 @@ class _PlanFeaturesSheet extends StatelessWidget {
                         style: const TextStyle(fontSize: 12)),
                     trailing: f.enabled
                         ? null
-                        : const Text('Mejorar',
+                        : const Text('Bloqueado',
                             style: TextStyle(
-                                color: AppColors.primary,
+                                color: AppColors.neutral5,
                                 fontWeight: FontWeight.w600)),
                     onTap: f.enabled
                         ? null

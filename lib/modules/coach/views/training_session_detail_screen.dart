@@ -15,6 +15,8 @@ import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/section_setup_widgets.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/features/feature_keys.dart';
+import '../../../shared/widgets/feature_lock.dart';
 /// Pantalla de detalle de una sesión de entrenamiento.
 ///
 /// Muestra la información completa de la sesión, sus 4 partes
@@ -1008,6 +1010,7 @@ class _TrainingSessionDetailScreenState
   Future<void> _addTheoryBlock(TrainingSession session) async {
     final id = session.trainingSessionId;
     if (id == null) return;
+    if (!FeatureGate.check(context, FeatureKeys.coachTheory)) return;
     final quiz = await Navigator.of(context).push<QuizSummary>(
       MaterialPageRoute(builder: (_) => const QuizzesScreen(pickMode: true)),
     );
