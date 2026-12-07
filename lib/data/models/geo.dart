@@ -1,5 +1,5 @@
 /// División política: países ISO 3166-1, primer nivel ISO 3166-2 y
-/// municipios de Colombia (DIVIPOLA del DANE). Ver `GET /api/v1/geo`.
+/// municipios de Colombia (DIVIPOLA del DANE) y Brasil (IBGE). Ver `GET /api/v1/geo`.
 library;
 
 class GeoCountry {
@@ -49,7 +49,7 @@ class GeoSubdivision {
 }
 
 class GeoMunicipality {
-  final String code; // DIVIPOLA (23001)
+  final String code; // DIVIPOLA (23001) o IBGE (3550308)
   final String subdivision;
   final String name;
   final String type;

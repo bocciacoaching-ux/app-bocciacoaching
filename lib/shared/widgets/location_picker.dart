@@ -17,7 +17,8 @@ InputDecoration _defaultDecoration(String label, IconData icon, {String? hint}) 
     );
 
 /// Selector de ubicación por niveles: país (ISO 3166-1) → departamento/estado
-/// (ISO 3166-2) → municipio (DIVIPOLA, Colombia) o ciudad escrita a mano.
+/// (ISO 3166-2) → municipio (DIVIPOLA en Colombia, IBGE en Brasil) o ciudad
+/// escrita a mano en los demás países.
 class LocationPicker extends StatefulWidget {
   final GeoLocation initial;
   final ValueChanged<GeoLocation> onChanged;
@@ -216,7 +217,7 @@ class _LocationPickerState extends State<LocationPicker> {
             ? _GeoField(
                 decoration: _dec('Municipio', Icons.location_city_rounded),
                 value: _value.municipalityName,
-                placeholder: _value.subdivisionCode == null ? 'Primero el departamento' : 'Selecciona',
+                placeholder: _value.subdivisionCode == null ? 'Primero el ${_subLabel.toLowerCase()}' : 'Selecciona',
                 enabled: widget.enabled && _value.subdivisionCode != null,
                 onTap: _pickMunicipality,
                 onClear: _value.municipalityCode != null && widget.enabled
@@ -284,7 +285,7 @@ class _LocationPickerState extends State<LocationPicker> {
 /// Campo de un solo lugar para eventos y torneos: busca municipios,
 /// departamentos y países en un mismo cuadro y guarda el código más específico.
 class PlaceSearchField extends StatefulWidget {
-  /// Código guardado: municipio DIVIPOLA, ISO 3166-2 o país.
+  /// Código guardado: municipio (DIVIPOLA/IBGE), ISO 3166-2 o país.
   final String? initialCode;
   final ValueChanged<GeoLocation?> onChanged;
   final String label;
@@ -432,7 +433,7 @@ class _PlaceSearchSheetState extends State<_PlaceSearchSheet> {
         decoration: _searchDecoration('Montería, Antioquia, Brasil…'),
       ),
       child: _ctrl.text.trim().length < 2
-          ? const _SheetHint('Escribe al menos 2 letras. En Colombia aparecen los 1.122 municipios (DIVIPOLA).')
+          ? const _SheetHint('Escribe al menos 2 letras. Aparecen los municipios de Colombia (DIVIPOLA) y Brasil (IBGE).')
           : _loading && _results.isEmpty && countryMatches.isEmpty
               ? const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
               : (_results.isEmpty && countryMatches.isEmpty)

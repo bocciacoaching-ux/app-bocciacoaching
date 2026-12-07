@@ -83,12 +83,13 @@ class GeoService {
     return _resolved[key] = GeoLocation.fromJson(d as Map<String, dynamic>);
   }
 
-  /// Ubicación a partir de un único código de lugar (municipio, departamento o país).
+  /// Ubicación a partir de un único código de lugar: municipio (DIVIPOLA de 5
+  /// dígitos o IBGE de 7), departamento/estado (ISO 3166-2) o país.
   Future<GeoLocation?> resolvePlace(String? code) async {
     if (code == null || code.trim().isEmpty) return null;
     final c = code.trim().toUpperCase();
     try {
-      if (RegExp(r'^\d{5}$').hasMatch(c)) return await resolve(municipalityCode: c);
+      if (RegExp(r'^\d{5}(\d{2})?$').hasMatch(c)) return await resolve(municipalityCode: c);
       if (c.contains('-')) return await resolve(subdivisionCode: c);
       return await resolve(countryCode: c);
     } catch (_) {
