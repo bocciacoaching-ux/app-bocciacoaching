@@ -10,7 +10,9 @@ import '../../../data/models/wellness.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../data/providers/wellness_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../wellness_followup.dart';
 import '../wellness_navigation.dart';
+import '../widgets/wellness_follow_up_sheet.dart';
 import '../widgets/wellness_question_card.dart';
 
 /// Cuestionario diario de bienestar. Las preguntas y opciones vienen de
@@ -46,7 +48,12 @@ class _WellnessQuestionnaireScreenState
   late DateTime _assessmentDate;
 
   bool _submitting = false;
+  bool _askingFollowUp = false;
   String? _submitError;
+
+  /// Respuestas de seguimiento (se conservan si el atleta cierra la hoja
+  /// para cambiar algo y vuelve a continuar).
+  WellnessFollowUp? _followUp;
   WellnessValidation? _validation;
 
   WellnessQuestionnaireArgs get _args => widget.args;
@@ -61,6 +68,7 @@ class _WellnessQuestionnaireScreenState
     final existing = _args.existing;
     if (existing != null) {
       _observationsCtrl.text = existing.observations ?? '';
+      _followUp = existing.followUp;
     }
     _load();
   }
@@ -107,6 +115,35 @@ class _WellnessQuestionnaireScreenState
 
   // ── Envio ────────────────────────────────────────────────────────────
 
+  /// Ramificaciones: si alguna respuesta las dispara, se preguntan antes de
+  /// enviar. Devuelve `false` si el atleta cerró la hoja (no se envía).
+  ///
+  /// En el registro asistido por el entrenador no se preguntan (las
+  /// responde el atleta en su propio registro).
+  Future<bool> _askFollowUp() async {
+    if (_isAssisted) return true;
+    final branches = followUpBranchesForScores(_scores);
+    if (branches.isEmpty) {
+      _followUp = null;
+      return true;
+    }
+    setState(() => _askingFollowUp = true);
+    final result = await askWellnessFollowUp(context,
+        branches: branches, initial: _followUp);
+    if (!mounted) return false;
+    setState(() => _askingFollowUp = false);
+    if (result == null) return false;
+    _followUp = result.isEmpty ? null : result;
+    return true;
+  }
+
+  Future<void> _continue() async {
+    if (_submitting || _askingFollowUp || !_isComplete) return;
+    if (!await _askFollowUp()) return;
+    if (!mounted) return;
+    await _submit();
+  }
+
   Future<void> _submit() async {
     if (_submitting || !_isComplete) return; // Evita el doble envio.
     setState(() {
@@ -118,6 +155,7 @@ class _WellnessQuestionnaireScreenState
     final answers = WellnessAnswers(
       scores: Map.of(_scores),
       observations: _observationsCtrl.text,
+      followUp: _isAssisted ? null : _followUp,
     );
     final provider = context.read<WellnessProvider>();
 
@@ -302,7 +340,9 @@ class _WellnessQuestionnaireScreenState
         SizedBox(
           height: 44,
           child: FilledButton(
-            onPressed: _isComplete && !_submitting ? _submit : null,
+            onPressed: _isComplete && !_submitting && !_askingFollowUp
+                ? _continue
+                : null,
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
               // Deshabilitado como en el diseño (gris #E6E6E6).

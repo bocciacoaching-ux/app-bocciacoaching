@@ -1,0 +1,253 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/wellness.dart';
+import '../wellness_followup.dart';
+import 'readiness_style.dart';
+
+/// Icono, color y nombre de cada bandera del seguimiento. El color nunca va
+/// solo: siempre se acompaña del icono y de un texto.
+class FollowUpFlagStyle {
+  final IconData icon;
+  final Color color;
+  final Color background;
+  final String name;
+
+  const FollowUpFlagStyle._(this.icon, this.color, this.background, this.name);
+
+  static FollowUpFlagStyle of(FollowUpFlag flag) => switch (flag) {
+        FollowUpFlag.red => const FollowUpFlagStyle._(Icons.report_rounded,
+            ReadinessStyle.red, Color(0x1AD32F2F), 'Bandera roja'),
+        FollowUpFlag.caution => const FollowUpFlagStyle._(
+            Icons.warning_amber_rounded,
+            AppColors.warning,
+            AppColors.warningBg,
+            'Precaución'),
+        FollowUpFlag.green => const FollowUpFlagStyle._(
+            Icons.self_improvement_rounded,
+            ReadinessStyle.green,
+            AppColors.successBg,
+            'Ruta verde'),
+        FollowUpFlag.none => const FollowUpFlagStyle._(
+            Icons.info_outline_rounded,
+            AppColors.primary,
+            AppColors.primary10,
+            'Información'),
+      };
+}
+
+/// Una línea de alerta del seguimiento (icono + texto oscuro). Las banderas
+/// rojas van en negrita y con el nombre de la bandera al inicio.
+class FollowUpAlertLine extends StatelessWidget {
+  final FollowUpAlert alert;
+  const FollowUpAlertLine({super.key, required this.alert});
+
+  @override
+  Widget build(BuildContext context) {
+    final style = FollowUpFlagStyle.of(alert.flag);
+    final prefix = switch (alert.flag) {
+      FollowUpFlag.red => 'Bandera roja: ',
+      FollowUpFlag.caution => 'Precaución: ',
+      _ => '',
+    };
+    return Semantics(
+      container: true,
+      label: alert.note == null
+          ? '$prefix${alert.text}'
+          : '$prefix${alert.text}. Nota del atleta: ${alert.note}',
+      excludeSemantics: true,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: style.background,
+          borderRadius: BorderRadius.circular(8),
+          border: alert.flag == FollowUpFlag.red
+              ? Border.all(color: style.color)
+              : null,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(style.icon, size: 18, color: style.color),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    TextSpan(children: [
+                      if (prefix.isNotEmpty)
+                        TextSpan(
+                            text: prefix,
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w700)),
+                      TextSpan(text: alert.text),
+                    ]),
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 18 / 13,
+                      color: AppColors.neutral1,
+                      fontWeight: alert.flag == FollowUpFlag.red
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                    ),
+                  ),
+                  if (alert.note != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        '«${alert.note}»',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 18 / 13,
+                          fontStyle: FontStyle.italic,
+                          color: AppColors.neutral2,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Resumen del seguimiento para la pantalla de resultado: bandera calculada
+/// y respuestas (zonas con su lado, intensidad, nota, sensación, cuándo, fatiga y
+/// fuentes de tensión).
+class FollowUpSummaryCard extends StatelessWidget {
+  final WellnessFollowUp followUp;
+  final String title;
+
+  const FollowUpSummaryCard({
+    super.key,
+    required this.followUp,
+    this.title = 'Detalle de tu reporte',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final f = followUp;
+    final flag = evaluatePainFlag(f);
+    final rows = <(String, String)>[
+      if (f.painAreas.isNotEmpty)
+        ('Zonas con dolor', painAreasText(f.painAreas)),
+      if (f.painIntensity != null)
+        (
+          'Intensidad',
+          '${f.painIntensity}/10 · ${painIntensityLabel(f.painIntensity!)}'
+        ),
+      if (f.trimmedPainNote != null)
+        ('Dónde se siente más', '«${f.trimmedPainNote}»'),
+      if (f.painNature.isNotEmpty)
+        ('Sensación', f.painNature.map((n) => n.label).join(' · ')),
+      if (f.painBehavior != null) ('Cuándo molesta', f.painBehavior!.label),
+      if (f.fatigueType != null) ('Tipo de fatiga', f.fatigueType!.label),
+      if (f.stressSources.isNotEmpty)
+        ('Fuente de tensión', f.stressSources.map((s) => s.label).join(' · ')),
+    ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Row(
+              children: [
+                const Icon(Icons.healing_rounded,
+                    size: 20, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(title,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+          ),
+          if (flag != FollowUpFlag.none) ...[
+            const SizedBox(height: 10),
+            _FlagBanner(flag: flag),
+          ],
+          const SizedBox(height: 4),
+          for (final (label, value) in rows)
+            Semantics(
+              label: '$label: $value',
+              excludeSemantics: true,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label,
+                        style: const TextStyle(
+                            fontSize: 13, color: AppColors.textSecondary)),
+                    Text(value,
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FlagBanner extends StatelessWidget {
+  final FollowUpFlag flag;
+  const _FlagBanner({required this.flag});
+
+  @override
+  Widget build(BuildContext context) {
+    final style = FollowUpFlagStyle.of(flag);
+    final message = painFlagMessage(flag);
+    return Semantics(
+      container: true,
+      liveRegion: flag == FollowUpFlag.red,
+      label: message,
+      excludeSemantics: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: style.background,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: style.color, width: 1.5),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(style.icon, color: style.color, size: 24),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 20 / 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.neutral1,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

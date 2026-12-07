@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
@@ -5,7 +7,7 @@ import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/body_map_widget.dart';
 import '../../../shared/widgets/body_muscle_shapes.dart'
-    show kFrontMuscles, kBackMuscles, viewOfMuscle;
+    show kBackMuscles, kBodyBackAsset, kBodyFrontAsset, kFrontMuscles, viewOfMuscle;
 
 /// Pantalla interactiva del cuerpo humano.
 ///
@@ -14,8 +16,39 @@ import '../../../shared/widgets/body_muscle_shapes.dart'
 /// - Seleccionar los musculos principales tocandolos (con zoom para las
 ///   zonas pequenas) o desde una lista agrupada por region corporal.
 /// - Revisar, enfocar y quitar las zonas marcadas.
+///
+/// Modo selector ([pickerMode]): se abre sin menú lateral, con las zonas de
+/// [initialSelection] ya marcadas y un botón «Confirmar» que cierra la
+/// pantalla devolviendo la selección (id → nombre legible). Usar [pick].
 class BodyMapScreen extends StatefulWidget {
-  const BodyMapScreen({super.key});
+  /// Zonas marcadas al abrir (id → nombre legible).
+  final Map<String, String> initialSelection;
+
+  /// Muestra el botón de confirmar y devuelve la selección al cerrar.
+  final bool pickerMode;
+
+  const BodyMapScreen({
+    super.key,
+    this.initialSelection = const {},
+    this.pickerMode = false,
+  });
+
+  /// Abre el mapa en modo selector. Devuelve las zonas confirmadas (id →
+  /// nombre, en orden de selección) o `null` si se cerró sin confirmar.
+  static Future<Map<String, String>?> pick(
+    BuildContext context, {
+    Map<String, String> initialSelection = const {},
+  }) {
+    return Navigator.of(context).push<Map<String, String>>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => BodyMapScreen(
+          pickerMode: true,
+          initialSelection: initialSelection,
+        ),
+      ),
+    );
+  }
 
   @override
   State<BodyMapScreen> createState() => _BodyMapScreenState();
@@ -48,7 +81,17 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
   @override
   void initState() {
     super.initState();
+    _selected.addAll(widget.initialSelection);
     _zoom.addListener(_onZoomChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Ambas caras precargadas: el giro frente/espalda no muestra un hueco
+    // mientras se decodifica la imagen.
+    precacheImage(const AssetImage(kBodyFrontAsset), context);
+    precacheImage(const AssetImage(kBodyBackAsset), context);
   }
 
   @override
@@ -96,6 +139,36 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
     if (view == _view) return;
     setState(() => _view = view);
     _resetZoom();
+  }
+
+  /// Giro tipo tarjeta: la cara que sale rota hasta 90° y la que entra
+  /// aparece desde 90°, con una leve perspectiva.
+  Widget _flipTransition(Widget child, Animation<double> animation) {
+    final rotation = Tween<double>(begin: math.pi, end: 0).animate(animation);
+    return AnimatedBuilder(
+      animation: rotation,
+      child: child,
+      builder: (context, w) {
+        final isOutgoing = w!.key != ValueKey(_view);
+        // La cara que entra solo se ve en la segunda mitad del giro.
+        final angle =
+            isOutgoing ? rotation.value : math.min(rotation.value, math.pi / 2);
+        // Pasados los 90° la cara quedaría espejada: se oculta.
+        final hidden = angle >= math.pi / 2 - 0.0001;
+        // Gira hacia un lado al ir a la espalda y hacia el otro al volver.
+        final dir = _view == BodyView.back ? 1.0 : -1.0;
+        return Opacity(
+          opacity: hidden ? 0 : 1,
+          child: Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0012)
+              ..rotateY(angle * dir),
+            child: w,
+          ),
+        );
+      },
+    );
   }
 
   void _flip() => _setView(
@@ -157,14 +230,18 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
 
     // AppScaffold: en escritorio el menú queda fijo, como en las demás
     // secciones (con Scaffold desaparecía al entrar aquí).
+    final picker = widget.pickerMode;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
     return AppScaffold(
       backgroundColor: AppColors.background,
+      maxContentWidth: picker ? AppContentWidth.compact : null,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text(
-          'Mapa corporal',
-          style: TextStyle(fontWeight: FontWeight.w600),
+        title: Text(
+          picker ? 'Zonas con dolor' : 'Mapa corporal',
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
           IconButton(
@@ -187,7 +264,9 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      drawer: const AppDrawer(activeRoute: AppDrawerRoute.mapaCorporal),
+      drawer: picker
+          ? null
+          : const AppDrawer(activeRoute: AppDrawerRoute.mapaCorporal),
       body: SafeArea(
         child: Column(
           children: [
@@ -224,12 +303,32 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                         maxScale: 4,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: HumanBodyMap(
-                            view: _view,
-                            selectedMuscles: _selected.keys.toSet(),
-                            onMuscleTap: (m) => _toggle(m.id, m.label),
-                            showHints: _showHints,
-                            focusedMuscle: _focused,
+                          // Al cambiar frente/espalda el cuerpo gira sobre su
+                          // eje vertical (sin animación con «reducir
+                          // movimiento»).
+                          child: AnimatedSwitcher(
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 550),
+                            switchInCurve: Curves.easeInOutCubic,
+                            switchOutCurve: Curves.easeInOutCubic,
+                            transitionBuilder: _flipTransition,
+                            layoutBuilder: (current, previous) => Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                // La cara que se va no recibe toques.
+                                ...previous.map((w) => IgnorePointer(child: w)),
+                                if (current != null) current,
+                              ],
+                            ),
+                            child: HumanBodyMap(
+                              key: ValueKey(_view),
+                              view: _view,
+                              selectedMuscles: _selected.keys.toSet(),
+                              onMuscleTap: (m) => _toggle(m.id, m.label),
+                              showHints: _showHints,
+                              focusedMuscle: _focused,
+                            ),
                           ),
                         ),
                       ),
@@ -256,7 +355,9 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                     child: IgnorePointer(
                       child: Center(
                         child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 180),
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 180),
                           child: _feedback == null
                               ? const SizedBox.shrink()
                               : _FeedbackPill(
@@ -297,6 +398,28 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
               onClear: _clear,
               onOpenList: _openMuscleList,
             ),
+            if (picker)
+              Container(
+                width: double.infinity,
+                color: AppColors.surface,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: SizedBox(
+                  height: 48,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.of(context)
+                        .pop<Map<String, String>>(Map.of(_selected)),
+                    icon: const Icon(Icons.check_rounded),
+                    label: Text(_selected.isEmpty
+                        ? 'Confirmar sin zonas'
+                        : 'Confirmar zonas (${_selected.length})'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6)),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -482,6 +605,29 @@ class _SelectedPanel extends StatelessWidget {
     required this.onOpenList,
   });
 
+  Widget _zoneChip(String id, String name) {
+    final isBack = viewOfMuscle(id) == BodyView.back;
+    return InputChip(
+      onPressed: () => onTapChip(id),
+      backgroundColor: const Color(0x1AE53935),
+      side: const BorderSide(color: Color(0x33E53935)),
+      avatar: Icon(
+        isBack ? Icons.flip_to_back_rounded : Icons.flip_to_front_rounded,
+        size: 16,
+        color: const Color(0xFFB71C1C),
+      ),
+      tooltip: isBack ? 'Vista posterior' : 'Vista frontal',
+      label: Text(name),
+      labelStyle: const TextStyle(
+        color: Color(0xFFB71C1C),
+        fontWeight: FontWeight.w600,
+      ),
+      deleteIcon: const Icon(Icons.close, size: 16),
+      deleteIconColor: const Color(0xFFB71C1C),
+      onDeleted: () => onRemove(id),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -499,11 +645,17 @@ class _SelectedPanel extends StatelessWidget {
         ],
       ),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-      child: Column(
+      // Altura máxima fija: con letra grande el contenido se desplaza en vez
+      // de cortarse.
+      child: SingleChildScrollView(
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          // Alto fijo también en el encabezado (aparezca o no «Limpiar»).
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
             children: [
               const Icon(Icons.healing, size: 18, color: AppColors.primary),
               const SizedBox(width: 8),
@@ -523,60 +675,45 @@ class _SelectedPanel extends StatelessWidget {
                 ),
             ],
           ),
-          if (selected.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Aún no has seleccionado ninguna zona.',
-                      style: TextStyle(color: AppColors.neutral5),
+          ),
+          // Una sola fila de alto fijo (vacía o con chips): el panel no
+          // crece al agregar zonas y el cuerpo conserva su tamaño. Con varias
+          // zonas, los chips se deslizan de lado.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: selected.isEmpty
+                ? SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        const Text(
+                          'Aún no marcaste zonas.',
+                          style: TextStyle(color: AppColors.neutral5),
+                        ),
+                        const SizedBox(width: 8),
+                        TextButton.icon(
+                          onPressed: onOpenList,
+                          icon: const Icon(Icons.format_list_bulleted_rounded,
+                              size: 18),
+                          label: const Text('Elegir de la lista'),
+                        ),
+                      ],
+                    ),
+                  )
+                : SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final e in selected.entries) ...[
+                          _zoneChip(e.key, e.value),
+                          const SizedBox(width: 8),
+                        ],
+                      ],
                     ),
                   ),
-                  TextButton.icon(
-                    onPressed: onOpenList,
-                    icon: const Icon(Icons.format_list_bulleted_rounded,
-                        size: 18),
-                    label: const Text('Elegir de la lista'),
-                  ),
-                ],
-              ),
-            )
-          else
-            Flexible(
-              child: SingleChildScrollView(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: selected.entries.map((e) {
-                    final isBack = viewOfMuscle(e.key) == BodyView.back;
-                    return InputChip(
-                      onPressed: () => onTapChip(e.key),
-                      backgroundColor: const Color(0x1AE53935),
-                      side: const BorderSide(color: Color(0x33E53935)),
-                      avatar: Icon(
-                        isBack
-                            ? Icons.flip_to_back_rounded
-                            : Icons.flip_to_front_rounded,
-                        size: 16,
-                        color: const Color(0xFFB71C1C),
-                      ),
-                      tooltip: isBack ? 'Vista posterior' : 'Vista frontal',
-                      label: Text(e.value),
-                      labelStyle: const TextStyle(
-                        color: Color(0xFFB71C1C),
-                        fontWeight: FontWeight.w600,
-                      ),
-                      deleteIcon: const Icon(Icons.close, size: 16),
-                      deleteIconColor: const Color(0xFFB71C1C),
-                      onDeleted: () => onRemove(e.key),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ),
+          ),
         ],
+      ),
       ),
     );
   }
