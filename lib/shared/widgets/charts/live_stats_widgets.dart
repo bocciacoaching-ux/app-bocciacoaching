@@ -1,0 +1,810 @@
+import 'dart:math' as math;
+
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+
+/// Piezas comunes de las estadísticas EN VIVO de las evaluaciones (fuerza,
+/// dirección y SAREMAS+): encabezado, indicadores, secciones y gráficas.
+
+/// Color de un puntaje 0..5 (de rojo a verde), igual en toda la app.
+Color scoreColor(int score) => const [
+      Color(0xFFD32F2F),
+      Color(0xFFF4511E),
+      Color(0xFFFB8C00),
+      Color(0xFFF9A825),
+      Color(0xFF7CB342),
+      Color(0xFF2E7D32),
+    ][score.clamp(0, 5).toInt()];
+
+/// Color de un promedio 0..5.
+Color averageColor(double avg) => scoreColor(avg.round());
+
+// ══════════════════════════════════════════════════════════════════════
+// ESTRUCTURA
+// ══════════════════════════════════════════════════════════════════════
+
+/// Encabezado con el degradado de la marca, punto "EN VIVO" y progreso.
+class LiveStatsHeader extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final int done;
+  final int total;
+
+  const LiveStatsHeader({super.key, required this.title, this.subtitle, required this.done, required this.total});
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = total == 0 ? 0.0 : (done / total).clamp(0.0, 1.0);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const _LivePill(),
+          const Spacer(),
+          Text('$done / $total',
+              style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+        ]),
+        const SizedBox(height: 10),
+        Text(title, style: const TextStyle(color: AppColors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+        if (subtitle != null) ...[
+          const SizedBox(height: 2),
+          Text(subtitle!, style: TextStyle(color: AppColors.white.withValues(alpha: 0.8), fontSize: 12.5)),
+        ],
+        const SizedBox(height: 12),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 6,
+            backgroundColor: AppColors.white.withValues(alpha: 0.18),
+            valueColor: const AlwaysStoppedAnimation(AppColors.white),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _LivePill extends StatefulWidget {
+  const _LivePill();
+
+  @override
+  State<_LivePill> createState() => _LivePillState();
+}
+
+class _LivePillState extends State<_LivePill> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(color: AppColors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(20)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        FadeTransition(
+          opacity: Tween(begin: 0.35, end: 1.0).animate(_c),
+          child: Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(color: Color(0xFF7CFFB2), shape: BoxShape.circle),
+          ),
+        ),
+        const SizedBox(width: 6),
+        const Text('EN VIVO',
+            style: TextStyle(color: AppColors.white, fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+      ]),
+    );
+  }
+}
+
+/// Indicador grande (valor + etiqueta), con anillo opcional.
+class KpiTile extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  final IconData icon;
+
+  /// 0..1 para dibujar un anillo de progreso; null = solo ícono.
+  final double? ring;
+  final String? caption;
+
+  const KpiTile({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.icon,
+    this.ring,
+    this.caption,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Row(children: [
+        SizedBox(
+          width: 40,
+          height: 40,
+          child: ring == null
+              ? Container(
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11)),
+                  child: Icon(icon, color: color, size: 20),
+                )
+              : Stack(alignment: Alignment.center, children: [
+                  SizedBox.expand(
+                    child: CircularProgressIndicator(
+                      value: ring!.clamp(0.0, 1.0),
+                      strokeWidth: 4.5,
+                      backgroundColor: AppColors.neutral8,
+                      valueColor: AlwaysStoppedAnimation(color),
+                    ),
+                  ),
+                  Icon(icon, color: color, size: 16),
+                ]),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 1),
+            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+            if (caption != null)
+              Text(caption!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Dos indicadores por fila.
+class KpiGrid extends StatelessWidget {
+  final List<Widget> tiles;
+  const KpiGrid({super.key, required this.tiles});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < tiles.length; i += 2) {
+      rows.add(Row(children: [
+        Expanded(child: tiles[i]),
+        const SizedBox(width: 10),
+        Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox()),
+      ]));
+      if (i + 2 < tiles.length) rows.add(const SizedBox(height: 10));
+    }
+    return Column(children: rows);
+  }
+}
+
+/// Tarjeta de sección con título, ícono y explicación corta.
+class LiveSection extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final String? caption;
+  final Widget child;
+  final Widget? trailing;
+
+  const LiveSection({super.key, required this.title, required this.icon, this.caption, required this.child, this.trailing});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.neutral8),
+        boxShadow: [BoxShadow(color: AppColors.black.withValues(alpha: 0.03), blurRadius: 8, offset: const Offset(0, 2))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(icon, size: 17, color: AppColors.primary),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          ),
+          if (trailing != null) trailing!,
+        ]),
+        if (caption != null) ...[
+          const SizedBox(height: 2),
+          Text(caption!, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.3)),
+        ],
+        const SizedBox(height: 12),
+        child,
+      ]),
+    );
+  }
+}
+
+/// Aviso dentro de una sección cuando aún no hay datos.
+class LiveEmpty extends StatelessWidget {
+  final String text;
+  const LiveEmpty(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.neutral6),
+          const SizedBox(width: 6),
+          Flexible(child: Text(text, style: const TextStyle(color: AppColors.neutral5, fontSize: 12.5))),
+        ]),
+      );
+}
+
+/// Fila con barra horizontal (etiqueta, barra, valor).
+class LiveBarRow extends StatelessWidget {
+  final String label;
+  final double fraction;
+  final String value;
+  final Color color;
+  final String? caption;
+
+  const LiveBarRow({super.key, required this.label, required this.fraction, required this.value, required this.color, this.caption});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Container(width: 9, height: 9, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          ),
+          Text(value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: color)),
+        ]),
+        const SizedBox(height: 5),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(5),
+          child: LinearProgressIndicator(
+            value: fraction.clamp(0.0, 1.0),
+            minHeight: 7,
+            backgroundColor: AppColors.neutral8,
+            valueColor: AlwaysStoppedAnimation(color),
+          ),
+        ),
+        if (caption != null) ...[
+          const SizedBox(height: 3),
+          Text(caption!, style: const TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
+        ],
+      ]),
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// GRÁFICAS
+// ══════════════════════════════════════════════════════════════════════
+
+/// Barras de promedio (0-5) con etiqueta abajo. Las barras sin datos no se dibujan.
+class AverageBarChart extends StatelessWidget {
+  final List<String> labels;
+  final List<double?> averages;
+  final List<int>? counts;
+
+  /// Color fijo por barra (si no, según el promedio).
+  final List<Color>? colors;
+  final double aspectRatio;
+
+  const AverageBarChart({
+    super.key,
+    required this.labels,
+    required this.averages,
+    this.counts,
+    this.colors,
+    this.aspectRatio = 1.7,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final n = labels.length;
+    final barWidth = n > 12 ? 8.0 : (n > 7 ? 12.0 : 18.0);
+    return AspectRatio(
+      aspectRatio: aspectRatio,
+      child: BarChart(
+        BarChartData(
+          maxY: 5,
+          minY: 0,
+          alignment: BarChartAlignment.spaceAround,
+          gridData: FlGridData(
+            show: true,
+            drawVerticalLine: false,
+            horizontalInterval: 1,
+            getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+          ),
+          borderData: FlBorderData(show: false),
+          titlesData: FlTitlesData(
+            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                interval: 1,
+                reservedSize: 22,
+                getTitlesWidget: (v, _) => Text('${v.toInt()}',
+                    style: const TextStyle(fontSize: 10, color: AppColors.neutral5)),
+              ),
+            ),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 24,
+                getTitlesWidget: (v, _) {
+                  final i = v.toInt();
+                  if (i < 0 || i >= n) return const SizedBox();
+                  // Con muchas barras se muestra una etiqueta sí y otra no.
+                  if (n > 12 && i.isOdd) return const SizedBox();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: Text(labels[i],
+                        style: const TextStyle(fontSize: 9.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                  );
+                },
+              ),
+            ),
+          ),
+          barTouchData: BarTouchData(
+            touchTooltipData: BarTouchTooltipData(
+              tooltipRoundedRadius: 8,
+              getTooltipItem: (group, _, rod, __) {
+                final i = group.x;
+                final avg = averages[i];
+                if (avg == null) return null;
+                final c = counts == null ? '' : ' · ${counts![i]} lanz.';
+                return BarTooltipItem(
+                  '${labels[i]}\n${avg.toStringAsFixed(1)} / 5$c',
+                  const TextStyle(color: AppColors.white, fontWeight: FontWeight.w700, fontSize: 11.5),
+                );
+              },
+            ),
+          ),
+          barGroups: [
+            for (var i = 0; i < n; i++)
+              BarChartGroupData(x: i, barRods: [
+                BarChartRodData(
+                  toY: averages[i] ?? 0,
+                  width: barWidth,
+                  color: averages[i] == null
+                      ? Colors.transparent
+                      : (colors != null ? colors![i] : averageColor(averages[i]!)),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                  backDrawRodData: BackgroundBarChartRodData(show: true, toY: 5, color: AppColors.neutral9),
+                ),
+              ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Promedio por bloque, en orden: muestra si el atleta mantiene el nivel o
+/// se cansa. Solo dibuja los bloques que ya tienen lanzamientos.
+class BlockTrendChart extends StatelessWidget {
+  final List<double?> averages;
+  final String prefix;
+
+  const BlockTrendChart({super.key, required this.averages, this.prefix = 'B'});
+
+  @override
+  Widget build(BuildContext context) {
+    final spots = [
+      for (var i = 0; i < averages.length; i++)
+        if (averages[i] != null) FlSpot(i.toDouble(), averages[i]!),
+    ];
+    final overall = spots.isEmpty ? null : spots.map((s) => s.y).reduce((a, b) => a + b) / spots.length;
+    return AspectRatio(
+      aspectRatio: 1.8,
+      child: LineChart(
+        LineChartData(
+          minX: 0,
+          maxX: math.max(1, averages.length - 1).toDouble(),
+          minY: 0,
+          maxY: 5,
+          gridData: FlGridData(
+            show: true,
+            drawVerticalLine: false,
+            horizontalInterval: 1,
+            getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+          ),
+          borderData: FlBorderData(show: false),
+          titlesData: FlTitlesData(
+            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                interval: 1,
+                reservedSize: 22,
+                getTitlesWidget: (v, _) => Text('${v.toInt()}', style: const TextStyle(fontSize: 10, color: AppColors.neutral5)),
+              ),
+            ),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                interval: 1,
+                reservedSize: 24,
+                getTitlesWidget: (v, _) => Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Text('$prefix${v.toInt() + 1}',
+                      style: const TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ),
+          ),
+          extraLinesData: ExtraLinesData(horizontalLines: [
+            if (overall != null)
+              HorizontalLine(
+                y: overall,
+                color: AppColors.neutral5,
+                strokeWidth: 1,
+                dashArray: [4, 4],
+                label: HorizontalLineLabel(
+                  show: true,
+                  alignment: Alignment.topRight,
+                  style: const TextStyle(fontSize: 9.5, color: AppColors.neutral4, fontWeight: FontWeight.w700),
+                  labelResolver: (l) => 'Prom. ${l.y.toStringAsFixed(1)}',
+                ),
+              ),
+          ]),
+          lineTouchData: LineTouchData(
+            touchTooltipData: LineTouchTooltipData(
+              tooltipRoundedRadius: 8,
+              getTooltipItems: (spots) => [
+                for (final s in spots)
+                  LineTooltipItem('$prefix${s.x.toInt() + 1}: ${s.y.toStringAsFixed(1)} / 5',
+                      const TextStyle(color: AppColors.white, fontWeight: FontWeight.w700, fontSize: 11.5)),
+              ],
+            ),
+          ),
+          lineBarsData: [
+            LineChartBarData(
+              spots: spots,
+              isCurved: true,
+              preventCurveOverShooting: true,
+              color: AppColors.primary,
+              barWidth: 3,
+              dotData: FlDotData(
+                show: true,
+                getDotPainter: (s, _, __, ___) => FlDotCirclePainter(
+                  radius: 4.5,
+                  color: averageColor(s.y),
+                  strokeWidth: 2,
+                  strokeColor: AppColors.white,
+                ),
+              ),
+              belowBarData: BarAreaData(
+                show: true,
+                gradient: LinearGradient(
+                  colors: [AppColors.primary.withValues(alpha: 0.22), AppColors.primary.withValues(alpha: 0.02)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Cuántos lanzamientos hubo de cada puntaje (0 a 5).
+class ScoreDistributionChart extends StatelessWidget {
+  final List<int> counts; // 6 valores
+  const ScoreDistributionChart({super.key, required this.counts});
+
+  @override
+  Widget build(BuildContext context) {
+    final total = counts.fold<int>(0, (a, b) => a + b);
+    final maxC = counts.fold<int>(0, math.max);
+    return Column(children: [
+      SizedBox(
+        height: 110,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (var i = 0; i <= 5; i++)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  Text(counts[i] == 0 ? '' : '${counts[i]}',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: scoreColor(i))),
+                  const SizedBox(height: 3),
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
+                    height: maxC == 0 ? 4 : math.max(4, 82 * counts[i] / maxC),
+                    decoration: BoxDecoration(
+                      color: counts[i] == 0 ? AppColors.neutral8 : scoreColor(i),
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 6),
+      Row(children: [
+        for (var i = 0; i <= 5; i++)
+          Expanded(
+            child: Column(children: [
+              Container(
+                width: 22,
+                height: 22,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: scoreColor(i), shape: BoxShape.circle),
+                child: Text('$i', style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w900, fontSize: 11)),
+              ),
+              const SizedBox(height: 2),
+              Text(total == 0 ? '—' : '${(100 * counts[i] / total).round()}%',
+                  style: const TextStyle(fontSize: 10, color: AppColors.neutral5)),
+            ]),
+          ),
+      ]),
+    ]);
+  }
+}
+
+// ── Dispersión de los impactos ───────────────────────────────────────
+
+/// Un impacto marcado en la diana (coordenadas 0-100) con su puntaje.
+class ImpactPoint {
+  final double x;
+  final double y;
+  final int score;
+  final bool latest;
+  const ImpactPoint(this.x, this.y, this.score, {this.latest = false});
+}
+
+/// Diana de fuerza (como en la prueba) con todos los impactos y el centro
+/// del agrupamiento: muestra si el atleta tiende a quedarse corto o largo.
+class ForceImpactScatter extends StatelessWidget {
+  final List<ImpactPoint> points;
+  const ForceImpactScatter({super.key, required this.points});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 260),
+          child: AspectRatio(aspectRatio: 1, child: CustomPaint(painter: _ForceScatterPainter(points))),
+        ),
+      ),
+      const SizedBox(height: 8),
+      _BiasText(points: points, vertical: true),
+    ]);
+  }
+}
+
+/// Franja de dirección (zonas 0-5 a lo ancho) con los impactos: muestra si
+/// el atleta se desvía a la izquierda o a la derecha.
+class DirectionImpactScatter extends StatelessWidget {
+  final List<ImpactPoint> points;
+  const DirectionImpactScatter({super.key, required this.points});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      AspectRatio(aspectRatio: 2.4, child: CustomPaint(painter: _DirectionScatterPainter(points))),
+      const SizedBox(height: 8),
+      _BiasText(points: points, vertical: false),
+    ]);
+  }
+}
+
+class _BiasText extends StatelessWidget {
+  final List<ImpactPoint> points;
+  final bool vertical;
+  const _BiasText({required this.points, required this.vertical});
+
+  @override
+  Widget build(BuildContext context) {
+    if (points.isEmpty) return const SizedBox.shrink();
+    final mx = points.map((p) => p.x).reduce((a, b) => a + b) / points.length - 50;
+    final my = points.map((p) => p.y).reduce((a, b) => a + b) / points.length - 50;
+    String side(double v, String neg, String pos) => v.abs() < 4 ? 'centrado' : (v < 0 ? neg : pos);
+    final parts = <String>[
+      'Lateral: ${side(mx, 'a la izquierda', 'a la derecha')}',
+      if (vertical) 'Profundidad: ${side(my, 'largo', 'corto')}',
+    ];
+    final left = points.where((p) => p.score < 5 && p.x < 50).length;
+    final right = points.where((p) => p.score < 5 && p.x > 50).length;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(10)),
+      child: Row(children: [
+        const Icon(Icons.my_location_rounded, size: 16, color: AppColors.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Tendencia · ${parts.join(' · ')}'
+            '${vertical ? '' : ' · Fallos: $left izq. / $right der.'}',
+            style: const TextStyle(fontSize: 11.5, color: AppColors.headerGradientTop, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+void _paintImpacts(Canvas canvas, Size size, List<ImpactPoint> points, {double yScale = 1}) {
+  final r = math.max(4.0, size.width * 0.025);
+  for (final p in points) {
+    final c = Offset(p.x / 100 * size.width, p.y / 100 * size.height * yScale);
+    canvas.drawCircle(c, r, Paint()..color = scoreColor(p.score).withValues(alpha: 0.85));
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = p.latest ? 2.5 : 1.2
+        ..color = p.latest ? AppColors.headerGradientTop : AppColors.white,
+    );
+  }
+  if (points.length >= 2) {
+    // Centro del agrupamiento.
+    final mx = points.map((p) => p.x).reduce((a, b) => a + b) / points.length;
+    final my = points.map((p) => p.y).reduce((a, b) => a + b) / points.length;
+    final c = Offset(mx / 100 * size.width, my / 100 * size.height * yScale);
+    final k = r * 1.6;
+    final paint = Paint()
+      ..color = AppColors.headerGradientTop
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(c.translate(-k, 0), c.translate(k, 0), paint);
+    canvas.drawLine(c.translate(0, -k), c.translate(0, k), paint);
+    canvas.drawCircle(c, k * 0.55, paint..style = PaintingStyle.stroke);
+  }
+}
+
+class _ForceScatterPainter extends CustomPainter {
+  final List<ImpactPoint> points;
+  _ForceScatterPainter(this.points);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final c = Offset(w / 2, size.height / 2);
+    final rr = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10));
+    canvas.save();
+    canvas.clipRRect(rr);
+    // Mismas zonas que la diana de la prueba de fuerza.
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFC68B3F));
+    canvas.drawRect(Rect.fromLTWH(w * 0.07, w * 0.07, w * 0.86, w * 0.86), Paint()..color = const Color(0xFFF5E6C8));
+    final sq = Rect.fromCenter(center: c, width: w * 0.68, height: w * 0.68);
+    canvas.drawRect(sq, Paint()..color = const Color(0xFFDAE5C5));
+    canvas.drawCircle(c, w * 0.24, Paint()..color = const Color(0xFFC2D6A8));
+    canvas.drawCircle(c, w * 0.14, Paint()..color = const Color(0xFF4E9A3D));
+    canvas.drawRect(
+      sq,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 0.014
+        ..color = const Color(0xFFBDB89A),
+    );
+    final axis = Paint()
+      ..color = const Color(0x552C2C2C)
+      ..strokeWidth = 1;
+    canvas.drawLine(Offset(c.dx, 0), Offset(c.dx, size.height), axis);
+    canvas.drawLine(Offset(0, c.dy), Offset(w, c.dy), axis);
+    _paintImpacts(canvas, size, points);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _ForceScatterPainter old) => old.points != points;
+}
+
+class _DirectionScatterPainter extends CustomPainter {
+  final List<ImpactPoint> points;
+  _DirectionScatterPainter(this.points);
+
+  // Mismas zonas que la diana de dirección (anchos relativos y puntajes).
+  static const _units = [1.0, 1.0, 0.6, 1.0, 0.6, 1.0, 0.6, 1.0, 0.6, 1.0, 1.0];
+  static const _scores = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 0];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final total = _units.reduce((a, b) => a + b);
+    final rr = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10));
+    canvas.save();
+    canvas.clipRRect(rr);
+    var x = 0.0;
+    for (var i = 0; i < _units.length; i++) {
+      final zw = _units[i] / total * size.width;
+      canvas.drawRect(Rect.fromLTWH(x, 0, zw, size.height), Paint()..color = scoreColor(_scores[i]).withValues(alpha: 0.16));
+      if (i > 0) {
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), Paint()..color = const Color(0x22000000));
+      }
+      final tp = TextPainter(
+        text: TextSpan(
+          text: '${_scores[i]}',
+          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: scoreColor(_scores[i])),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(x + zw / 2 - tp.width / 2, 3));
+      x += zw;
+    }
+    canvas.drawLine(Offset(size.width / 2, 0), Offset(size.width / 2, size.height),
+        Paint()..color = const Color(0x552C2C2C));
+    // En la prueba el alto de la diana es el 75 % del ancho; aquí se ajusta a la franja.
+    _paintImpacts(canvas, size, points);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _DirectionScatterPainter old) => old.points != points;
+}
+
+/// Últimos puntajes como fichas de color (el más reciente a la derecha, resaltado).
+class RecentScoresStrip extends StatelessWidget {
+  final List<int> scores;
+  final int slots;
+  const RecentScoresStrip({super.key, required this.scores, this.slots = 12});
+
+  @override
+  Widget build(BuildContext context) {
+    final recent = scores.length <= slots ? scores : scores.sublist(scores.length - slots);
+    return Row(children: [
+      for (var i = 0; i < slots; i++)
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Container(
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: i < recent.length ? scoreColor(recent[i]) : AppColors.neutral9,
+                borderRadius: BorderRadius.circular(7),
+                border: i == recent.length - 1 ? Border.all(color: AppColors.headerGradientTop, width: 2) : null,
+              ),
+              child: i < recent.length
+                  ? Text('${recent[i]}',
+                      style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w900, fontSize: 12.5))
+                  : null,
+            ),
+          ),
+        ),
+    ]);
+  }
+}

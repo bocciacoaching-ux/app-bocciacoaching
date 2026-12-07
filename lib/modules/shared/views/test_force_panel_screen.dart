@@ -6,6 +6,7 @@ import '../../../data/providers/team_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/force_target_widget.dart';
 import '../../../shared/widgets/statistics_panel.dart';
+import '../../../shared/widgets/evaluation_workspace.dart';
 import '../../../shared/widgets/evaluation_hand_widgets.dart';
 import '../../../data/models/evaluation_hands.dart';
 import '../../../data/models/athlete.dart';
@@ -46,7 +47,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
 
   Widget _buildSetupScreen(BuildContext context, ForceTestProvider provider) {
     return AppScaffold(
-      maxContentWidth: AppContentWidth.wide,
+      maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text(
@@ -380,7 +381,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
         : 'Evaluación de Fuerza';
 
     return AppScaffold(
-      maxContentWidth: AppContentWidth.wide,
+      // Sin ancho máximo: la evaluación reparte el espacio (ver EvaluationWorkspace).
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Column(
@@ -416,6 +417,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
             ),
           ),
           // Stats drawer toggle
+          if (!EvaluationWorkspace.showsStatsPanel(context))
           Builder(
             builder: (ctx) => IconButton(
               icon: Container(
@@ -440,46 +442,19 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       ),
       body: SafeArea(
         top: false,
-        bottom: true,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-          final isWide = constraints.maxWidth > 900;
-          return Row(
-            children: [
-              Expanded(
-                flex: isWide ? 2 : 1,
-                child: Column(
-                  children: [
-                    // Progress bar
-                    LinearProgressIndicator(
-                      value: progressPct,
-                      backgroundColor: AppColors.neutral8,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.primary,
-                      ),
-                      minHeight: 5,
-                    ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // ── Mano con la que se lanza ahora ──
-                            CurrentHandBanner(
-                              setup: provider.hands,
-                              hand: provider.currentHand,
-                              zone: provider.currentZoneNumber,
-                              zones: provider.zoneCount,
-                            ),
-                            const SizedBox(height: 12),
-                            // ── Target + VISTA DEL ATLETA ──
-                            LayoutBuilder(
-                              builder: (context, innerConstraints) {
-                                final targetSize =
-                                    (innerConstraints.maxWidth * 0.92)
-                                        .clamp(200.0, 420.0);
-                                return Column(
+        bottom: false,
+        // Celular: una columna · Tablet: diana | calificación · Computador: + estadísticas fijas.
+        child: EvaluationWorkspace(
+          progress: progressPct,
+          banner: CurrentHandBanner(
+            setup: provider.hands,
+            hand: provider.currentHand,
+            zone: provider.currentZoneNumber,
+            zones: provider.zoneCount,
+          ),
+          lead: (width) {
+            final targetSize = (width * 0.95).clamp(200.0, 560.0);
+            return Column(
                                   children: [
                                     ForceTargetWidget(
                                       key: _targetKey,
@@ -512,11 +487,8 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                                     ),
                                   ],
                                 );
-                              },
-                            ),
-
-                            const SizedBox(height: 20),
-
+          },
+          controls: [
                             // ── Shot info card ──
                             _buildShotInfoCard(provider, config),
 
@@ -579,35 +551,16 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                             _buildNavigationButtons(provider, config),
 
                             const SizedBox(height: 24),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Side statistics panel for wide screens
-              if (isWide) const VerticalDivider(width: 1),
-              if (isWide)
-                Expanded(
-                  flex: 1,
-                  child: Container(
-                    color: AppColors.surface,
-                    child: StatisticsPanel(stats: provider.stats, handComparison: _handComparison(provider)),
-                  ),
-                ),
-            ],
-          );
-        },
+          ],
+          stats: Container(color: AppColors.surface, child: StatisticsPanel(stats: provider.stats, kind: LiveEvaluationKind.force, totalThrows: provider.totalShots, handComparison: _handComparison(provider))),
         ),
       ),
-      endDrawer: MediaQuery.of(context).size.width <= 900
-          ? Drawer(
+      endDrawer: EvaluationWorkspace.showsStatsPanel(context)
+          ? null
+          : Drawer(
               width: 400,
-              child: StatisticsPanel(stats: provider.stats, handComparison: _handComparison(provider)),
-            )
-          : null,
+              child: StatisticsPanel(stats: provider.stats, kind: LiveEvaluationKind.force, totalThrows: provider.totalShots, handComparison: _handComparison(provider)),
+            ),
     );
   }
 

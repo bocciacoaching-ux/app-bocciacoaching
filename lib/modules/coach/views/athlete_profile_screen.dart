@@ -10,6 +10,8 @@ import '../../shared/views/evaluations_screen.dart'
     show EvaluationAthlete, EvaluationPicker;
 import 'athletes_screen.dart' show Athlete;
 import 'throw_time_screen.dart';
+import '../../../shared/widgets/athlete_medals.dart';
+import '../../athlete/views/achievements_screen.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
 // ---------------------------------------------------------------------------
@@ -69,7 +71,15 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            _buildSliverAppBar(context, teamName),
+            // El encabezado crece cuando el atleta tiene medallas.
+            ListenableBuilder(
+              listenable: MedalTallyStore.instance,
+              builder: (context, _) => _buildSliverAppBar(
+                context,
+                teamName,
+                hasMedals: MedalTallyStore.instance.of(athlete.id)?.hasMedals ?? false,
+              ),
+            ),
             SliverToBoxAdapter(
               child: ResponsiveUtils.constrainedContainer(
                 child: Padding(
@@ -97,6 +107,27 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => ThrowTimeScreen(
                                 athleteId: athlete.id, athleteName: athlete.name),
+                          )),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // Logros del atleta (solo lectura): medallas y torneos.
+                      _Card(
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const CircleAvatar(
+                            backgroundColor: Color(0x1FD4A017),
+                            child: Icon(Icons.emoji_events_outlined, color: Color(0xFFD4A017)),
+                          ),
+                          title: const Text('Logros',
+                              style: TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: const Text(
+                              'Medallas y torneos por nivel, con el entrenador a cargo'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => AchievementsScreen(
+                                args: AchievementsArgs(
+                                    athleteId: athlete.id, athleteName: athlete.name)),
                           )),
                         ),
                       ),
@@ -144,9 +175,9 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
   }
 
   // ── Encabezado con los colores de la marca ──────────────────────────────
-  Widget _buildSliverAppBar(BuildContext context, String? teamName) {
+  Widget _buildSliverAppBar(BuildContext context, String? teamName, {bool hasMedals = false}) {
     return SliverAppBar(
-      expandedHeight: 290,
+      expandedHeight: hasMedals ? 342 : 290,
       pinned: true,
       backgroundColor: AppColors.headerGradientTop,
       foregroundColor: AppColors.white,
@@ -223,6 +254,11 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                             height: 1.2,
                           ),
                         ),
+                        if (hasMedals) const SizedBox(height: 8),
+                        AthleteMedals(
+                            athleteId: athlete.id,
+                            size: 30,
+                            alignment: WrapAlignment.center),
                         if (teamName != null && teamName.isNotEmpty) ...[
                           const SizedBox(height: 2),
                           Text(

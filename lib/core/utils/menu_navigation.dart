@@ -41,6 +41,7 @@ abstract final class MenuNavigation {
     AppRoutes.bodyMap,
     AppRoutes.wellnessHistory,
     AppRoutes.teamWellness,
+    AppRoutes.achievements,
     AppRoutes.macrocycles,
     AppRoutes.microcycleOverview,
   };

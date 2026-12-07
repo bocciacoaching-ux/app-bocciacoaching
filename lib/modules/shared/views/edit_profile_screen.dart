@@ -501,7 +501,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
       ),
       child: ResponsiveUtils.constrainedContainer(
-        maxWidth: AppContentWidth.compact,
+        maxWidth: AppContentWidth.medium,
         child: Row(
           children: [
             Expanded(
@@ -578,22 +578,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               top: false,
               bottom: false,
               child: ResponsiveUtils.constrainedContainer(
-                maxWidth: AppContentWidth.compact,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _header(session),
-                        const SizedBox(height: 20),
-
+                maxWidth: AppContentWidth.medium,
+                child: LayoutBuilder(builder: (context, c) {
+                  // Tablet y computador: foto a la izquierda y formulario a la derecha,
+                  // con los campos cortos de a dos por fila.
+                  final wide = c.maxWidth >= 860;
+                  Widget pair(List<Widget> a, List<Widget> b) => wide
+                      ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: a)),
+                          const SizedBox(width: 16),
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: b)),
+                        ])
+                      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...a, const SizedBox(height: 16), ...b]);
+                  final sections = <Widget>[
                         // ── Datos personales ──
                         _section(
                           title: 'Datos personales',
                           icon: Icons.person_outline_rounded,
                           children: [
+                            pair([
                             _label('Nombre'),
                             TextFormField(
                               controller: _firstNameCtrl,
@@ -603,7 +606,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               decoration: _decoration(hint: 'Tu nombre', prefixIcon: Icons.person_outline_rounded),
                               validator: (v) => v == null || v.trim().isEmpty ? 'Introduce tu nombre' : null,
                             ),
-                            const SizedBox(height: 16),
+                            ], [
                             _label('Apellidos'),
                             TextFormField(
                               controller: _lastNameCtrl,
@@ -613,6 +616,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               decoration: _decoration(hint: 'Tus apellidos', prefixIcon: Icons.badge_outlined),
                               validator: (v) => v == null || v.trim().isEmpty ? 'Introduce tus apellidos' : null,
                             ),
+                            ]),
                             const SizedBox(height: 16),
                             _label('Documento (DNI)'),
                             TextFormField(
@@ -636,6 +640,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           title: 'Contacto y ubicación',
                           icon: Icons.contact_mail_outlined,
                           children: [
+                            pair([
                             _label('Correo electrónico'),
                             TextFormField(
                               controller: _emailCtrl,
@@ -649,7 +654,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 return ok ? null : 'Correo no válido';
                               },
                             ),
-                            const SizedBox(height: 16),
+                            ], [
                             _label('País', required: false),
                             TextFormField(
                               controller: _countryCtrl,
@@ -657,6 +662,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               textCapitalization: TextCapitalization.words,
                               decoration: _decoration(hint: 'País de residencia', prefixIcon: Icons.public_rounded),
                             ),
+                            ]),
                             const SizedBox(height: 16),
                             _label('Dirección', required: false),
                             TextFormField(
@@ -713,10 +719,27 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                           ],
                         ),
-                      ],
+                  ];
+                  final pad = wide ? 24.0 : 16.0;
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(pad, pad, pad, 24),
+                    child: Form(
+                      key: _formKey,
+                      child: wide
+                          ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              SizedBox(width: 300, child: _header(session)),
+                              const SizedBox(width: 24),
+                              Expanded(
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections),
+                              ),
+                            ])
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [_header(session), const SizedBox(height: 20), ...sections],
+                            ),
                     ),
-                  ),
-                ),
+                  );
+                }),
               ),
             ),
           ),

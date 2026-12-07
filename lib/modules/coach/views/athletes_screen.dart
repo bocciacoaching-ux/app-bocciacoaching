@@ -14,6 +14,7 @@ import '../../../data/providers/team_provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../../../shared/widgets/athlete_medals.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/notification_ui.dart';
@@ -167,6 +168,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
         top: false,
         bottom: false,
         child: ResponsiveUtils.constrainedContainer(
+          maxWidth: 1440,
           child: Column(
             children: [
               _buildToolbar(),
@@ -362,7 +364,138 @@ class _AthletesScreenState extends State<AthletesScreen> {
       NotificationBell(onPressed: () => showNotificationsBottomSheet(context));
 
   // ── Barra de búsqueda + filtros + toggle de vista ────────────────────────
-  Widget _buildToolbar() {
+
+  // ── Búsqueda y cambio de vista (compartidos por ambos encabezados) ──────
+  Widget _searchField() {
+    return TextField(
+                  onChanged: (v) => setState(() => _search = v),
+                  decoration: InputDecoration(
+                    hintText: 'Busca atleta o clasificación',
+                    hintStyle: const TextStyle(fontSize: 13, color: AppColors.textDisabled),
+                    prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.neutral5),
+                    filled: true,
+                    fillColor: AppColors.background,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.neutral7),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.neutral7),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: AppColors.primary),
+                    ),
+                  ),
+                );
+  }
+
+  Widget _viewToggle() {
+    return Container(
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.neutral7),
+                ),
+                child: Row(
+                  children: [
+                    _viewToggleBtn(Icons.grid_view_rounded, _ViewMode.cards),
+                    _viewToggleBtn(Icons.view_list_rounded, _ViewMode.table),
+                  ],
+                ),
+              );
+  }
+
+  /// Encabezado según el ancho: en tablet y computador, título con resumen
+  /// a la derecha y búsqueda, filtros y vista en una sola fila.
+  Widget _buildToolbar() => LayoutBuilder(
+        builder: (context, c) => c.maxWidth >= 760 ? _toolbarWide(c.maxWidth) : _toolbarNarrow(),
+      );
+
+  Widget _toolbarWide(double width) {
+    final members = context.watch<TeamProvider>().members;
+    final active = members.where((m) => m.statusLabel == 'Activo').length;
+    final byClass = <String, int>{};
+    for (final m in members) {
+      final c = (m.category ?? '').trim();
+      if (c.isNotEmpty) byClass[c] = (byClass[c] ?? 0) + 1;
+    }
+    final classes = byClass.keys.toList()..sort();
+    return Container(
+      color: AppColors.surface,
+      padding: const EdgeInsets.fromLTRB(24, 18, 24, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_selectedTeam,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.black)),
+                    if (_selectedSubtitle.isNotEmpty)
+                      Text(_selectedSubtitle, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+              _summaryTile(Icons.groups_rounded, '${members.length}', 'Deportistas', AppColors.primary),
+              const SizedBox(width: 10),
+              _summaryTile(Icons.check_circle_outline_rounded, '$active', 'Activos', AppColors.success),
+              const SizedBox(width: 10),
+              _summaryTile(Icons.pause_circle_outline_rounded, '${members.length - active}', 'Inactivos', AppColors.neutral5),
+              // Por clasificación solo si hay espacio.
+              for (final c in classes.take(width >= 1100 ? 4 : 0)) ...[
+                const SizedBox(width: 10),
+                _summaryTile(Icons.emoji_events_outlined, '${byClass[c]}', c, AppColors.accent6),
+              ],
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              SizedBox(width: 360, child: _searchField()),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Wrap(spacing: 8, runSpacing: 8, children: [
+                  _filterChip(null, 'Todos'),
+                  _filterChip('Activo', 'Activos'),
+                  _filterChip('Inactivo', 'Inactivos'),
+                ]),
+              ),
+              const SizedBox(width: 12),
+              _viewToggle(),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _summaryTile(IconData icon, String value, String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 8),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: color, height: 1.1)),
+          Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _toolbarNarrow() {
     final totalMembers = context.watch<TeamProvider>().members.length;
     return Container(
       color: AppColors.surface,
@@ -427,46 +560,10 @@ class _AthletesScreenState extends State<AthletesScreen> {
           // ── Búsqueda + toggle de vista ─────────────────────────────
           Row(
             children: [
-              Expanded(
-                child: TextField(
-                  onChanged: (v) => setState(() => _search = v),
-                  decoration: InputDecoration(
-                    hintText: 'Busca atleta o clasificación',
-                    hintStyle: const TextStyle(fontSize: 13, color: AppColors.textDisabled),
-                    prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.neutral5),
-                    filled: true,
-                    fillColor: AppColors.background,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.neutral7),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.neutral7),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary),
-                    ),
-                  ),
-                ),
-              ),
+              Expanded(child: _searchField()),
               const SizedBox(width: 8),
               // Toggle de vista
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.neutral7),
-                ),
-                child: Row(
-                  children: [
-                    _viewToggleBtn(Icons.grid_view_rounded, _ViewMode.cards),
-                    _viewToggleBtn(Icons.view_list_rounded, _ViewMode.table),
-                  ],
-                ),
-              ),
+              _viewToggle(),
             ],
           ),
           const SizedBox(height: 10),
@@ -535,6 +632,26 @@ class _AthletesScreenState extends State<AthletesScreen> {
   // ── Vista en tarjetas ────────────────────────────────────────────────────
   Widget _buildCardsView() {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
+    return LayoutBuilder(builder: (context, c) {
+      // Tablet y computador: tantas columnas como quepan (tarjetas de ~230 px).
+      if (c.maxWidth >= 600) {
+        return GridView.builder(
+          padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottomPadding),
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 240,
+            mainAxisExtent: 246,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+          ),
+          itemCount: _filtered.length,
+          itemBuilder: (_, i) => _AthleteCard(athlete: _filtered[i]),
+        );
+      }
+      return _cardsMobile(bottomPadding);
+    });
+  }
+
+  Widget _cardsMobile(double bottomPadding) {
     return GridView.builder(
       padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomPadding),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -548,7 +665,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
         mainAxisSpacing: 12,
         childAspectRatio: ResponsiveUtils.valueByDevice<double>(
           context,
-          mobile: MediaQuery.of(context).size.width < 360 ? 0.72 : 0.90,
+          mobile: MediaQuery.of(context).size.width < 360 ? 0.64 : 0.78,
           tablet: 1.0,
           desktop: 1.1,
         ),
@@ -561,6 +678,19 @@ class _AthletesScreenState extends State<AthletesScreen> {
   // ── Vista en lista (cards por fila) ─────────────────────────────────────
   Widget _buildTableView() {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
+    return LayoutBuilder(builder: (context, c) {
+      if (c.maxWidth < 840) return _listMobile(bottomPadding);
+      // Tablet y computador: tabla con columnas.
+      final list = _filtered;
+      return ListView.builder(
+        padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottomPadding),
+        itemCount: list.length + 1,
+        itemBuilder: (_, i) => i == 0 ? const _AthleteTableHeader() : _AthleteTableRow(athlete: list[i - 1], last: i == list.length),
+      );
+    });
+  }
+
+  Widget _listMobile(double bottomPadding) {
     return ListView.separated(
       padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomPadding),
       itemCount: _filtered.length,
@@ -676,6 +806,8 @@ class _AthleteCard extends StatelessWidget {
                   _StatusChip(status: athlete.status),
                 ],
               ),
+              const SizedBox(height: 6),
+              AthleteMedals(athleteId: athlete.id, size: 22, alignment: WrapAlignment.center),
             ],
           ),
         ),
@@ -776,6 +908,8 @@ class _AthleteListRow extends StatelessWidget {
                       athlete.nationality,
                       style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
+                    const SizedBox(height: 4),
+                    AthleteMedals(athleteId: athlete.id, size: 18),
                   ],
                 ),
               ),
@@ -831,6 +965,137 @@ class _AthleteListRow extends StatelessWidget {
       default:
         return AppColors.success;
     }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Widget: tabla de atletas (tablet y computador)
+// ---------------------------------------------------------------------------
+const _colAthlete = 5;
+const _colCountry = 3;
+const _colClass = 2;
+const _colScore = 2;
+const _colStatus = 2;
+
+class _AthleteTableHeader extends StatelessWidget {
+  const _AthleteTableHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget h(String t, int flex) => Expanded(
+          flex: flex,
+          child: Text(t.toUpperCase(),
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: AppColors.neutral4)),
+        );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+      decoration: const BoxDecoration(
+        color: AppColors.neutral9,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+        border: Border(
+          top: BorderSide(color: AppColors.neutral8),
+          left: BorderSide(color: AppColors.neutral8),
+          right: BorderSide(color: AppColors.neutral8),
+        ),
+      ),
+      child: Row(children: [
+        h('Deportista', _colAthlete),
+        h('País', _colCountry),
+        h('Clasificación', _colClass),
+        h('Promedio', _colScore),
+        h('Estado', _colStatus),
+        const SizedBox(width: 28),
+      ]),
+    );
+  }
+}
+
+class _AthleteTableRow extends StatelessWidget {
+  final Athlete athlete;
+  final bool last;
+  const _AthleteTableRow({required this.athlete, required this.last});
+
+  @override
+  Widget build(BuildContext context) {
+    final inactive = athlete.status == 'Inactivo';
+    final radius = last ? const BorderRadius.vertical(bottom: Radius.circular(14)) : BorderRadius.zero;
+    return Material(
+      color: AppColors.white,
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: () => Navigator.of(context).pushNamed('/athlete-profile', arguments: athlete),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border(
+              left: const BorderSide(color: AppColors.neutral8),
+              right: const BorderSide(color: AppColors.neutral8),
+              top: const BorderSide(color: AppColors.neutral8),
+              bottom: last ? const BorderSide(color: AppColors.neutral8) : BorderSide.none,
+            ),
+          ),
+          child: Opacity(
+            opacity: inactive ? 0.55 : 1,
+            child: Row(children: [
+              Expanded(
+                flex: _colAthlete,
+                child: Row(children: [
+                  UserAvatar(
+                    image: athlete.image,
+                    name: athlete.name,
+                    radius: 20,
+                    fontSize: 13,
+                    backgroundColor: AppColors.primary10,
+                    foregroundColor: AppColors.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(athlete.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.black)),
+                  ),
+                  const SizedBox(width: 8),
+                  AthleteMedals(athleteId: athlete.id, size: 20),
+                ]),
+              ),
+              Expanded(
+                flex: _colCountry,
+                child: Text(athlete.nationality.isEmpty ? '—' : athlete.nationality,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              ),
+              Expanded(
+                flex: _colClass,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: athlete.classification.isEmpty
+                      ? const Text('—', style: TextStyle(color: AppColors.neutral5))
+                      : _ClassBadge(classification: athlete.classification),
+                ),
+              ),
+              Expanded(
+                flex: _colScore,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: athlete.avgScore > 0
+                      ? _ScoreChip(score: athlete.avgScore)
+                      : const Text('—', style: TextStyle(color: AppColors.neutral5)),
+                ),
+              ),
+              Expanded(
+                flex: _colStatus,
+                child: Align(alignment: Alignment.centerLeft, child: _StatusChip(status: athlete.status)),
+              ),
+              const SizedBox(width: 28, child: Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.neutral5)),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 }
 

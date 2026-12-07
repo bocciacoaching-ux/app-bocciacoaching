@@ -2,6 +2,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../shared/widgets/athlete_medals.dart';
+import 'package:get/get.dart';
+import '../../../core/features/feature_keys.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../data/providers/feature_provider.dart';
@@ -162,10 +165,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         top: false,
         bottom: false,
         child: ResponsiveUtils.constrainedContainer(
-          maxWidth: AppContentWidth.compact,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.of(context).padding.bottom),
-            children: [
+          maxWidth: AppContentWidth.medium,
+          child: LayoutBuilder(builder: (context, c) {
+            final bottom = MediaQuery.of(context).padding.bottom;
+            // Izquierda: quién soy, mi plan y mi rol. Derecha: ajustes de la cuenta.
+            final left = <Widget>[
               _header(session),
               const SizedBox(height: 24),
 
@@ -188,6 +192,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 14),
               ],
 
+            ];
+            final right = <Widget>[
               // ── Cuenta ──
               const _SectionTitle(title: 'Cuenta', icon: Icons.manage_accounts_outlined),
               _Group(children: [
@@ -197,6 +203,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   subtitle: 'Nombre, documento, contacto${isAthlete ? ' y categoría' : ''}',
                   onTap: _openEditProfile,
                 ),
+                if (isAthlete)
+                  _Tile(
+                    icon: Icons.emoji_events_outlined,
+                    title: 'Mis logros',
+                    subtitle: 'Medallas, torneos y entrenador a cargo',
+                    onTap: () {
+                      if (context.read<FeatureProvider>().isLocked(FeatureKeys.athleteAchievements)) {
+                        showUpgradeSheet(context, FeatureKeys.athleteAchievements);
+                      } else {
+                        Get.toNamed(AppRoutes.achievements);
+                      }
+                    },
+                  ),
                 _Tile(
                   icon: Icons.photo_camera_outlined,
                   title: 'Foto de perfil',
@@ -287,8 +306,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Text('Boccia Coaching · v${AppConstants.appVersion}',
                     style: TextStyle(fontSize: 11.5, color: AppColors.neutral5)),
               ),
-            ],
-          ),
+            ];
+            // Celular: una columna, como siempre.
+            if (c.maxWidth < 860) {
+              return ListView(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottom),
+                children: [...left, ...right],
+              );
+            }
+            // Tablet y computador: dos columnas.
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(24, 24, 24, 32 + bottom),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 380,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: left),
+                  ),
+                  const SizedBox(width: 28),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: right),
+                  ),
+                ],
+              ),
+            );
+          }),
         ),
       ),
     );
@@ -347,6 +390,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                     const SizedBox(height: 10),
                     _HeaderChip(icon: _roleIcon(rolId), label: _roleLabel(rolId), highlight: true),
+                    // Medallero del atleta: una medalla por tipo con el total dentro.
+                    if ((session?.isAthlete ?? false) && (session?.userId ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      AthleteMedals(athleteId: session!.userId, size: 28),
+                    ],
                   ],
                 ),
               ),

@@ -159,35 +159,95 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
   // CONTENIDO
   // ══════════════════════════════════════════════════════════════════
 
+  /// Ancho desde el que el inicio usa un tablero de dos columnas fijas.
+  static const double _boardBreakpoint = 1100;
+
+  /// Ancho desde el que las secciones se emparejan de a dos.
+  static const double _pairBreakpoint = 760;
+
   Widget _content(TeamHome h, List<TeamMember> members) {
     final byId = {for (final m in members) m.userId: m};
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    final wellness = h.wellness.available ? _wellnessSection(h.wellness, byId) : null;
+    final today = h.todaySessions.isNotEmpty ? _todaySessionsSection(h) : null;
+
+    Widget stack(List<Widget?> items) {
+      final list = items.whereType<Widget>().toList();
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (var i = 0; i < list.length; i++) ...[
+          if (i > 0) const SizedBox(height: 24),
+          list[i],
+        ],
+      ]);
+    }
+
+    Widget pair(Widget? a, Widget? b) {
+      if (a == null && b == null) return const SizedBox.shrink();
+      if (a == null || b == null) return a ?? b!;
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: a),
+        const SizedBox(width: 20),
+        Expanded(child: b),
+      ]);
+    }
+
+    return LayoutBuilder(builder: (context, c) {
+      final top = <Widget>[
         _header(h),
         const SizedBox(height: 16),
         _kpis(h),
         const SizedBox(height: 20),
+      ];
+
+      // ── Computador: tablero. Izquierda lo del equipo (bienestar, evaluaciones,
+      //    rendimiento); derecha lo del día (acciones, sesiones, planificación, eventos).
+      if (c.maxWidth >= _boardBreakpoint) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ...top,
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              flex: 7,
+              child: stack([wellness, _evaluationsSection(h), _performanceSection(h, byId)]),
+            ),
+            const SizedBox(width: 24),
+            Expanded(
+              flex: 5,
+              child: stack([widget.quickActions, today, _planningSection(h), _eventsSection(h)]),
+            ),
+          ]),
+        ]);
+      }
+
+      // ── Tablet: secciones de a dos.
+      if (c.maxWidth >= _pairBreakpoint) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ...top,
+          widget.quickActions,
+          const SizedBox(height: 24),
+          if (wellness != null || today != null) ...[
+            pair(wellness, today),
+            const SizedBox(height: 24),
+          ],
+          pair(_planningSection(h), _eventsSection(h)),
+          const SizedBox(height: 24),
+          pair(_evaluationsSection(h), _performanceSection(h, byId)),
+        ]);
+      }
+
+      // ── Celular: una columna.
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ...top,
         widget.quickActions,
         const SizedBox(height: 24),
-        if (h.wellness.available) ...[
-          _wellnessSection(h.wellness, byId),
-          const SizedBox(height: 24),
-        ],
-        TwoColumnSection(
-          left: _planningSection(h),
-          right: _eventsSection(h),
-        ),
-        const SizedBox(height: 24),
-        _evaluationsSection(h),
-        const SizedBox(height: 24),
-        _performanceSection(h, byId),
-        if (h.todaySessions.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          _todaySessionsSection(h),
-        ],
-      ],
-    );
+        stack([
+          if (today != null) today,
+          wellness,
+          _planningSection(h),
+          _eventsSection(h),
+          _evaluationsSection(h),
+          _performanceSection(h, byId),
+        ]),
+      ]);
+    });
   }
 
   // ── Encabezado ──────────────────────────────────────────────────────

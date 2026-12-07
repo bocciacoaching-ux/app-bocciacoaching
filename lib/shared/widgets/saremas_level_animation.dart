@@ -13,7 +13,7 @@ Color saremasLevelColor(int level) => const [
       Color(0xFFF9A825),
       Color(0xFF7CB342),
       Color(0xFF2E7D32),
-    ][level.clamp(0, 5)];
+    ][level.clamp(0, 5).toInt()];
 
 const _red = Color(0xFFE53935);
 const _blue = Color(0xFF1E88E5);
@@ -266,7 +266,7 @@ class _SaremasLevelAnimationState extends State<SaremasLevelAnimation> with Sing
   @override
   Widget build(BuildContext context) {
     final info = saremasComponent(widget.component);
-    final scene = _scenes(info.family, info.lift)[widget.level.clamp(0, 5)];
+    final scene = _scenes(info.family, info.lift)[widget.level.clamp(0, 5).toInt()];
     final own = widget.diagonal == 'Azul' ? _blue : _red;
     final rival = own == _red ? _blue : _red;
     return AspectRatio(

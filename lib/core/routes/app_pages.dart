@@ -33,6 +33,7 @@ import '../../data/models/training_session.dart';
 
 // ── Módulo Athlete (pantallas exclusivas del deportista) ───────────
 import '../../modules/athlete/views/athlete_dashboard_screen.dart';
+import '../../modules/athlete/views/achievements_screen.dart';
 import '../../modules/athlete/views/athlete_session_calendar_screen.dart';
 import '../../modules/athlete/views/athlete_evaluations_screen.dart';
 
@@ -86,6 +87,8 @@ abstract final class AppPages {
     ),
     GetPage(
       name: AppRoutes.login,
+      // Con sesion abierta no se muestra el login (ver GuestGuard).
+      middlewares: [GuestGuard()],
       page: () => const LoginScreen(),
     ),
     GetPage(
@@ -398,6 +401,18 @@ abstract final class AppPages {
         return args is WellnessResultArgs
             ? WellnessResultScreen(args: args)
             : const WellnessHistoryScreen();
+      },
+    ),
+    GetPage(
+      name: AppRoutes.achievements,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.athleteAchievements)],
+      page: () {
+        final args = Get.arguments;
+        return AchievementsScreen(
+            args: args is AchievementsArgs ? args : null);
       },
     ),
     GetPage(

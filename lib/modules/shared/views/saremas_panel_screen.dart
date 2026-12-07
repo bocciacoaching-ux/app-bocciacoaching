@@ -17,6 +17,8 @@ import '../../../data/models/evaluation_hands.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/saremas_level_animation.dart';
+import '../../../shared/widgets/saremas_live_stats.dart';
+import '../../../shared/widgets/evaluation_workspace.dart';
 import '../../../data/models/saremas_plan.dart';
 import '../../../core/services/saremas_template_service.dart';
 import '../../coach/views/saremas_templates_screen.dart';
@@ -91,7 +93,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
   Widget _buildSetupScreen(BuildContext context, SaremasProvider provider) {
     return AppScaffold(
-      maxContentWidth: AppContentWidth.wide,
+      maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text(
@@ -493,7 +495,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         : 'SAREMAS+';
 
     return AppScaffold(
-      maxContentWidth: AppContentWidth.wide,
+      // Sin ancho máximo: la evaluación reparte el espacio (ver EvaluationWorkspace).
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Column(
@@ -533,7 +535,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               ),
             ),
           ),
-          // Stats drawer toggle
+          // Stats drawer toggle (si las estadísticas no están fijas al lado)
+          if (!EvaluationWorkspace.showsStatsPanel(context))
           Builder(
             builder: (ctx) => IconButton(
               tooltip: 'Estadísticas',
@@ -555,10 +558,12 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      endDrawer: Drawer(
-        width: 360,
-        child: _buildSaremasStatsDrawer(provider),
-      ),
+      endDrawer: EvaluationWorkspace.showsStatsPanel(context)
+          ? null
+          : Drawer(
+              width: 400,
+              child: _buildSaremasStatsDrawer(provider),
+            ),
       body: Column(
         children: [
           // ── Barra de progreso ────────────────────────────────────
@@ -621,16 +626,11 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             ),
           ),
 
-          // ── Contenido principal scrollable ─────────────────────
+          // ── Contenido: una columna en celular; animaciones | calificación en
+          //    tablet; y estadísticas fijas a la derecha en computador.
           Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                20,
-                20,
-                20 + MediaQuery.of(context).padding.bottom,
-              ),
-              child: Column(
+            child: EvaluationWorkspace(
+              banner: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // ── Mano con la que se lanza ahora ──────────────────
@@ -661,6 +661,11 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
                   const SizedBox(height: 24),
 
+                ],
+              ),
+              lead: (width) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   // ── Puntaje (0 – 5): representación animada ────
                   Row(
                     children: [
@@ -704,6 +709,11 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
                   const SizedBox(height: 24),
 
+                ],
+              ),
+              leadFlex: 13,
+              controlsFlex: 8,
+              controls: [
                   // ── Tags de fallo ───────────────────────────────
                   Row(
                     children: [
@@ -786,8 +796,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   _buildNavigationButtons(provider),
 
                   const SizedBox(height: 24),
-                ],
-              ),
+              ],
+              stats: _buildSaremasStatsDrawer(provider),
             ),
           ),
         ],
@@ -1575,406 +1585,31 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
   // ── Statistics drawer ──────────────────────────────────────────────
 
   Widget _buildSaremasStatsDrawer(SaremasProvider provider) {
-    final throws = provider.completedThrows;
-    final topPadding = MediaQuery.of(context).padding.top;
-
-    // Distribución de puntajes (0-5)
-    final scoreDist = List.filled(6, 0);
-    for (final t in throws) {
-      if (t.scoreObtained >= 0 && t.scoreObtained <= 5) {
-        scoreDist[t.scoreObtained]++;
-      }
-    }
-
-    // Totales por bloque de 7 lanzamientos de la prueba
-    final nBlocks = provider.blockCount;
-    final blockTotals = List.filled(nBlocks, 0);
-    final blockNames = [for (var b = 0; b < nBlocks; b++) 'Bloque ${b + 1}'];
-    for (final t in throws) {
-      final block = (t.throwNumber - 1) ~/ SaremasProvider.throwsPerBlock;
-      if (block < nBlocks) blockTotals[block] += t.scoreObtained;
-    }
-
-    // Tags más frecuentes
-    final tagCount = <String, int>{};
-    for (final t in throws) {
-      for (final tag in t.failureTags) {
-        tagCount[tag] = (tagCount[tag] ?? 0) + 1;
-      }
-    }
-
-    final total = throws.fold<int>(0, (s, t) => s + t.scoreObtained);
-    final maxPossible = throws.length * 5;
-    final effectPct = maxPossible == 0 ? 0.0 : total / maxPossible;
-
-    return Container(
-      color: AppColors.background,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 20 + topPadding, 20, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Encabezado ──────────────────────────────────────
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.infoBg,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.bar_chart_rounded,
-                    color: AppColors.primary,
-                    size: 22,
-                  ),
+    return SaremasLiveStats(
+      throws: provider.completedThrows,
+      plan: provider.plan,
+      templateName: provider.templateName,
+      totalShots: provider.totalShotsCount,
+      blockSize: SaremasProvider.throwsPerBlock,
+      handComparison: provider.hands.isBoth
+          ? HandComparisonCard(
+              rows: [
+                HandComparisonRow(
+                  'Efectividad',
+                  provider.effectivenessForHand(EvaluationHandSetup.right),
+                  provider.effectivenessForHand(EvaluationHandSetup.left),
                 ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    'Estadísticas Parciales',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
+                HandComparisonRow(
+                  'Precisión',
+                  provider.precisionForHand(EvaluationHandSetup.right),
+                  provider.precisionForHand(EvaluationHandSetup.left),
                 ),
               ],
-            ),
-            const SizedBox(height: 20),
-
-            // ── Efectividad general ──────────────────────────────
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.neutral8),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Puntaje Total',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      Text(
-                        '$total / $maxPossible',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.neutral1,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: effectPct,
-                      minHeight: 8,
-                      backgroundColor: AppColors.neutral8,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.primary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Efectividad',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      Text(
-                        '${(effectPct * 100).toStringAsFixed(1)}%',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // ── Distribución de puntajes ─────────────────────────
-            const Text(
-              'Distribución de Puntajes',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.neutral2,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.neutral8),
-              ),
-              child: throws.isEmpty
-                  ? const Center(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
-                        child: Text(
-                          'Sin datos aún',
-                          style: TextStyle(color: AppColors.textSecondary),
-                        ),
-                      ),
-                    )
-                  : Column(
-                      children: List.generate(6, (score) {
-                        final count = scoreDist[score];
-                        final pct = throws.isEmpty ? 0.0 : count / throws.length;
-                        final color = _scoreColor(score);
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 26,
-                                height: 26,
-                                decoration: BoxDecoration(
-                                  color: color,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    '$score',
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(4),
-                                  child: LinearProgressIndicator(
-                                    value: pct,
-                                    minHeight: 10,
-                                    backgroundColor: AppColors.neutral8,
-                                    valueColor:
-                                        AlwaysStoppedAnimation<Color>(color),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              SizedBox(
-                                width: 24,
-                                child: Text(
-                                  '$count',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.neutral2,
-                                  ),
-                                  textAlign: TextAlign.right,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
-                    ),
-            ),
-            const SizedBox(height: 16),
-
-            // ── Puntaje por bloque / diagonal ────────────────────
-            const Text(
-              'Puntaje por Diagonal',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.neutral2,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.neutral8),
-              ),
-              child: Column(
-                children: List.generate(nBlocks, (i) {
-                  final blockItems = provider.plan.items
-                      .skip(i * SaremasProvider.throwsPerBlock)
-                      .take(SaremasProvider.throwsPerBlock)
-                      .toList();
-                  final blockMax = blockItems.length * 5 * provider.hands.totalSteps(1);
-                  final blockPct =
-                      blockMax == 0 ? 0.0 : blockTotals[i] / blockMax;
-                  final isRoja = blockItems.where((x) => x.isRed).length * 2 >= blockItems.length;
-                  final color = isRoja
-                      ? const Color(0xFFEF4444)
-                      : const Color(0xFF3B82F6);
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: i < nBlocks - 1 ? 12 : 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 10,
-                              height: 10,
-                              decoration: BoxDecoration(
-                                color: color,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                blockNames[i],
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.neutral2,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              '${blockTotals[i]} / $blockMax',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: color,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: blockPct,
-                            minHeight: 7,
-                            backgroundColor: AppColors.neutral8,
-                            valueColor: AlwaysStoppedAnimation<Color>(color),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-              ),
-            ),
-
-            // ── Tags de fallo ────────────────────────────────────
-            if (tagCount.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              const Text(
-                'Causas de Fallo',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.neutral2,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.neutral8),
-                ),
-                child: Column(
-                  children: tagCount.entries.map((e) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.warning_amber_rounded,
-                                size: 16,
-                                color: AppColors.warning,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                e.key,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.neutral2,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: AppColors.warningBg,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '${e.value}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.warning,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ],
-
-            const SizedBox(height: 24),
-          ],
-        ),
-      ),
+              rightThrows: provider.throwsForHand(EvaluationHandSetup.right).length,
+              leftThrows: provider.throwsForHand(EvaluationHandSetup.left).length,
+            )
+          : null,
     );
   }
 
-  // ── Helpers ────────────────────────────────────────────────────────
-
-  Color _scoreColor(int score) {
-    switch (score) {
-      case 0:
-        return const Color(0xFFEF4444);
-      case 1:
-        return const Color(0xFFF97316);
-      case 2:
-        return const Color(0xFFFBBF24);
-      case 3:
-        return const Color(0xFF38BDF8);
-      case 4:
-        return const Color(0xFF34D399);
-      case 5:
-        return const Color(0xFF22C55E);
-      default:
-        return AppColors.neutral5;
-    }
-  }
 }

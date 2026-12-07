@@ -94,6 +94,30 @@ class RoleGuard extends GetMiddleware {
   }
 }
 
+/// Login (`/`) con la sesion ya abierta: lleva al inicio del usuario.
+///
+/// GetX resuelve una ruta que no esta registrada con su prefijo mas largo
+/// que si lo esta; como el login es `/`, cualquier ruta desconocida (p. ej.
+/// una pantalla nueva tras un hot reload, o una URL mal escrita) terminaba
+/// en el login aunque la sesion fuera valida. Con este guard eso ya no
+/// "saca" al usuario: vuelve a su inicio.
+class GuestGuard extends GetMiddleware {
+  GuestGuard() : super(priority: 0);
+
+  @override
+  RouteSettings? redirect(String? route) {
+    final auth = AuthService.instance;
+    if (!auth.isAuthenticated() || !AuthGuard.hasUserData()) return null;
+    if (auth.mustChangePassword) {
+      return const RouteSettings(name: AppRoutes.passwordChangeRequired);
+    }
+    final home = auth.hasRole(AppRoles.athlete)
+        ? AppRoutes.athleteDashboard
+        : AppRoutes.dashboard;
+    return RouteSettings(name: home);
+  }
+}
+
 /// Combinaciones listas para usar en `GetPage(middlewares: ...)`.
 abstract final class RouteGuards {
   /// Pantallas que requieren sesion.

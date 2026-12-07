@@ -1,0 +1,765 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/services/achievement_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/achievement.dart';
+import '../../../shared/widgets/app_drawer.dart';
+import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/athlete_medals.dart';
+import '../../coach/widgets/macrocycle_style.dart';
+
+/// Argumentos para ver los logros de un atleta (entrenador, solo lectura).
+class AchievementsArgs {
+  final String athleteId;
+  final String? athleteName;
+  const AchievementsArgs({required this.athleteId, this.athleteName});
+}
+
+/// "Mis logros": medallas y torneos del atleta, por nivel, con el
+/// entrenador a cargo. Con [args] muestra los de otro atleta en solo lectura.
+class AchievementsScreen extends StatefulWidget {
+  final AchievementsArgs? args;
+  const AchievementsScreen({super.key, this.args});
+
+  @override
+  State<AchievementsScreen> createState() => _AchievementsScreenState();
+}
+
+class _AchievementsScreenState extends State<AchievementsScreen> {
+  final _service = AchievementService.instance;
+  AchievementsSummary? _data;
+  List<AchievementCoach> _coaches = const [];
+  String? _error;
+  bool _loading = true;
+  AchievementLevel? _filter;
+
+  bool get _isOwn => widget.args == null;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = _data == null;
+      _error = null;
+    });
+    final res = _isOwn ? await _service.mine() : await _service.ofAthlete(widget.args!.athleteId);
+    if (_isOwn && res.ok && _coaches.isEmpty) {
+      final c = await _service.coaches();
+      if (c.ok) _coaches = c.data ?? const [];
+    }
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      if (res.ok) {
+        _data = res.data;
+        if (res.data != null) MedalTallyStore.instance.put(MedalTally.fromSummary(res.data!));
+      } else {
+        _error = res.error;
+      }
+    });
+  }
+
+  Future<void> _openEditor([Achievement? a]) async {
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _AchievementEditor(initial: a, coaches: _coaches),
+    );
+    if (saved == true && mounted) {
+      showMacroSnack(context, a == null ? 'Logro agregado' : 'Logro actualizado', success: true);
+      _load();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final name = widget.args?.athleteName ?? _data?.athleteName;
+    return AppScaffold(
+      maxContentWidth: AppContentWidth.medium,
+      backgroundColor: AppColors.background,
+      drawer: _isOwn ? const AppDrawer(activeRoute: AppDrawerRoute.logros) : null,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        title: Text(
+          _isOwn ? 'Mis logros' : 'Logros · ${name ?? ''}',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      floatingActionButton: _isOwn && _data != null
+          ? FloatingActionButton.extended(
+              onPressed: () => _openEditor(),
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.emoji_events_outlined),
+              label: const Text('Agregar logro'),
+            )
+          : null,
+      body: SafeArea(
+        child: RefreshIndicator(onRefresh: _load, child: _body()),
+      ),
+    );
+  }
+
+  Widget _body() {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+    }
+    final data = _data;
+    if (data == null) {
+      return ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          const SizedBox(height: 60),
+          const Icon(Icons.info_outline_rounded, size: 48, color: AppColors.neutral5),
+          const SizedBox(height: 12),
+          Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          Center(
+            child: FilledButton.icon(
+              onPressed: _load,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Reintentar'),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            ),
+          ),
+        ],
+      );
+    }
+
+    final items = _filter == null ? data.items : data.items.where((e) => e.level == _filter).toList();
+    final byYear = <int, List<Achievement>>{};
+    for (final a in items) {
+      byYear.putIfAbsent(a.eventDate.year, () => []).add(a);
+    }
+    final years = byYear.keys.toList()..sort((a, b) => b.compareTo(a));
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      children: [
+        MacroHeader(
+          title: _isOwn ? 'Mi palmarés' : 'Palmarés',
+          subtitle: _isOwn
+              ? 'Tus medallas y torneos, con el entrenador que te acompañó.'
+              : data.athleteName,
+          icon: Icons.emoji_events_outlined,
+          chips: [
+            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: '${data.gold} oro', highlight: data.gold > 0),
+            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: '${data.silver} plata'),
+            MacroHeaderChip(icon: Icons.emoji_events_rounded, label: '${data.bronze} bronce'),
+            MacroHeaderChip(icon: Icons.stadium_outlined, label: '${data.tournaments} torneos'),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _LevelSummary(byLevel: data.byLevel, selected: _filter, onSelect: (l) => setState(() => _filter = l)),
+        const SizedBox(height: 8),
+        if (items.isEmpty)
+          _Empty(isOwn: _isOwn, filtered: _filter != null, onAdd: () => _openEditor())
+        else
+          for (final y in years) ...[
+            MacroSectionTitle(
+              title: '$y',
+              icon: Icons.event_outlined,
+              subtitle: '${byYear[y]!.length} ${byYear[y]!.length == 1 ? 'torneo' : 'torneos'}',
+            ),
+            LayoutBuilder(builder: (context, c) {
+              final cols = c.maxWidth >= 720 ? 2 : 1;
+              const gap = 12.0;
+              final w = (c.maxWidth - gap * (cols - 1)) / cols;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final a in byYear[y]!)
+                    SizedBox(
+                      width: w,
+                      child: _AchievementCard(a: a, onTap: _isOwn ? () => _openEditor(a) : null),
+                    ),
+                ],
+              );
+            }),
+            const SizedBox(height: 8),
+          ],
+      ],
+    );
+  }
+}
+
+// ── Resumen por nivel (también filtro) ─────────────────────────────────
+
+class _LevelSummary extends StatelessWidget {
+  final Map<String, int> byLevel;
+  final AchievementLevel? selected;
+  final ValueChanged<AchievementLevel?> onSelect;
+  const _LevelSummary({required this.byLevel, required this.selected, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        ChoiceChip(
+          label: const Text('Todos'),
+          selected: selected == null,
+          onSelected: (_) => onSelect(null),
+          selectedColor: AppColors.primary10,
+          labelStyle: TextStyle(
+            color: selected == null ? AppColors.primary : AppColors.neutral3,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        for (final l in AchievementLevel.values)
+          ChoiceChip(
+            avatar: Icon(l.icon, size: 16, color: selected == l ? l.color : AppColors.neutral4),
+            label: Text('${l.label} · ${byLevel[l.key] ?? 0}'),
+            selected: selected == l,
+            onSelected: (v) => onSelect(v ? l : null),
+            selectedColor: l.color.withValues(alpha: 0.14),
+            labelStyle: TextStyle(
+              color: selected == l ? l.color : AppColors.neutral3,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  final bool isOwn;
+  final bool filtered;
+  final VoidCallback onAdd;
+  const _Empty({required this.isOwn, required this.filtered, required this.onAdd});
+
+  @override
+  Widget build(BuildContext context) {
+    return MacroCard(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        children: [
+          const Icon(Icons.emoji_events_outlined, size: 48, color: AppColors.neutral5),
+          const SizedBox(height: 10),
+          Text(
+            filtered
+                ? 'No hay logros en este nivel.'
+                : isOwn
+                    ? 'Aún no registras logros. Agrega tus torneos y medallas.'
+                    : 'Este atleta aún no registra logros.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.neutral3),
+          ),
+          if (isOwn && !filtered) ...[
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Agregar logro'),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ── Tarjeta de un logro ─────────────────────────────────────────────────
+
+class MedalBadge extends StatelessWidget {
+  final Medal medal;
+  final int? position;
+  final double size;
+  const MedalBadge({super.key, required this.medal, this.position, this.size = 48});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = medal.color;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: medal.isMedal
+            ? LinearGradient(
+                colors: [Color.lerp(c, Colors.white, 0.35)!, c],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              )
+            : null,
+        color: medal.isMedal ? null : AppColors.primary10,
+        border: Border.all(color: medal.isMedal ? Color.lerp(c, Colors.black, 0.15)! : AppColors.primary, width: 2),
+      ),
+      alignment: Alignment.center,
+      child: medal.isMedal
+          ? Icon(Icons.emoji_events_rounded, color: Colors.white, size: size * 0.5)
+          : position != null
+              ? Text('$position.º',
+                  style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: size * 0.3))
+              : Icon(Icons.stadium_outlined, color: AppColors.primary, size: size * 0.46),
+    );
+  }
+}
+
+class _AchievementCard extends StatelessWidget {
+  final Achievement a;
+  final VoidCallback? onTap;
+  const _AchievementCard({required this.a, this.onTap});
+
+  static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  @override
+  Widget build(BuildContext context) {
+    final d = a.eventDate;
+    final meta = [
+      '${d.day} ${_months[d.month - 1]} ${d.year}',
+      if ((a.location ?? '').isNotEmpty) a.location!,
+    ].join(' · ');
+    return MacroCard(
+      accent: a.medal.isMedal ? a.medal.color : a.level.color,
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MedalBadge(medal: a.medal, position: a.position),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(a.tournament,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.neutral1)),
+                const SizedBox(height: 2),
+                Text(a.resultLabel, style: TextStyle(color: a.medal.isMedal ? a.medal.color : AppColors.primary, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text(meta, style: const TextStyle(color: AppColors.neutral4, fontSize: 12.5)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    MacroTag(label: a.level.label, color: a.level.color, icon: a.level.icon),
+                    if ((a.category ?? '').isNotEmpty) MacroTag(label: a.category!, color: AppColors.neutral3),
+                    if ((a.modality ?? '').isNotEmpty)
+                      MacroTag(label: kAchievementModalities[a.modality] ?? a.modality!, color: AppColors.neutral3),
+                  ],
+                ),
+                if ((a.coachName ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(Icons.sports_outlined, size: 16, color: AppColors.neutral4),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text('Entrenador: ${a.coachName}',
+                            style: const TextStyle(color: AppColors.neutral3, fontSize: 12.5)),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (onTap != null) const Icon(Icons.edit_outlined, size: 18, color: AppColors.neutral5),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Editor ──────────────────────────────────────────────────────────────
+
+class _AchievementEditor extends StatefulWidget {
+  final Achievement? initial;
+  final List<AchievementCoach> coaches;
+  const _AchievementEditor({this.initial, required this.coaches});
+
+  @override
+  State<_AchievementEditor> createState() => _AchievementEditorState();
+}
+
+class _AchievementEditorState extends State<_AchievementEditor> {
+  static const _other = '__other__';
+  static const _none = '__none__';
+
+  final _form = GlobalKey<FormState>();
+  late final TextEditingController _tournament;
+  late final TextEditingController _location;
+  late final TextEditingController _position;
+  late final TextEditingController _coachName;
+  late final TextEditingController _notes;
+  late DateTime _date;
+  late AchievementLevel _level;
+  late Medal _medal;
+  String? _category;
+  String? _modality;
+  late String _coachChoice;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final a = widget.initial;
+    _tournament = TextEditingController(text: a?.tournament ?? '');
+    _location = TextEditingController(text: a?.location ?? '');
+    _position = TextEditingController(text: a?.position?.toString() ?? '');
+    _notes = TextEditingController(text: a?.notes ?? '');
+    _date = a?.eventDate ?? DateTime.now();
+    _level = a?.level ?? AchievementLevel.local;
+    _medal = a?.medal ?? Medal.oro;
+    _category = kBocciaCategories.contains(a?.category) ? a?.category : null;
+    _modality = kAchievementModalities.containsKey(a?.modality) ? a?.modality : null;
+    final known = a?.coachId != null && widget.coaches.any((c) => c.id == a!.coachId);
+    if (known) {
+      _coachChoice = a!.coachId!;
+      _coachName = TextEditingController();
+    } else if ((a?.coachName ?? '').isNotEmpty) {
+      _coachChoice = _other;
+      _coachName = TextEditingController(text: a!.coachName);
+    } else {
+      _coachChoice = a == null && widget.coaches.length == 1 ? widget.coaches.first.id : _none;
+      _coachName = TextEditingController();
+    }
+  }
+
+  @override
+  void dispose() {
+    _tournament.dispose();
+    _location.dispose();
+    _position.dispose();
+    _coachName.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(1980),
+      lastDate: DateTime.now().add(const Duration(days: 366)),
+    );
+    if (d != null) setState(() => _date = d);
+  }
+
+  Future<void> _save() async {
+    if (!_form.currentState!.validate()) return;
+    String? coachId;
+    String? coachName;
+    if (_coachChoice == _other) {
+      coachName = _coachName.text.trim().isEmpty ? null : _coachName.text.trim();
+    } else if (_coachChoice != _none) {
+      final c = widget.coaches.firstWhere((c) => c.id == _coachChoice);
+      coachId = c.id;
+      coachName = c.name;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    final res = await AchievementService.instance.save(Achievement(
+      id: widget.initial?.id,
+      tournament: _tournament.text.trim(),
+      eventDate: _date,
+      level: _level,
+      location: _location.text.trim().isEmpty ? null : _location.text.trim(),
+      category: _category,
+      modality: _modality,
+      medal: _medal,
+      position: int.tryParse(_position.text.trim()),
+      coachId: coachId,
+      coachName: coachName,
+      notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+    ));
+    if (!mounted) return;
+    if (res.ok) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() {
+        _saving = false;
+        _error = res.error;
+      });
+    }
+  }
+
+  Future<void> _delete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar logro'),
+        content: Text('¿Eliminar "${widget.initial!.tournament}"?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    setState(() => _saving = true);
+    final res = await AchievementService.instance.delete(widget.initial!.id!);
+    if (!mounted) return;
+    if (res.ok) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() {
+        _saving = false;
+        _error = res.error;
+      });
+    }
+  }
+
+  InputDecoration _dec(String label, {IconData? icon, String? hint}) => InputDecoration(
+        labelText: label,
+        hintText: hint,
+        prefixIcon: icon == null ? null : Icon(icon, size: 20),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        isDense: true,
+      );
+
+  Widget _label(String t) => Padding(
+        padding: const EdgeInsets.only(top: 14, bottom: 8),
+        child: Text(t, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral2)),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 700;
+    Widget pair(Widget a, Widget b) => wide
+        ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: a),
+            const SizedBox(width: 12),
+            Expanded(child: b),
+          ])
+        : Column(children: [a, const SizedBox(height: 12), b]);
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: Container(
+          margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 24),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+            child: Form(
+              key: _form,
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(color: AppColors.neutral7, borderRadius: BorderRadius.circular(4)),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      MedalBadge(medal: _medal, size: 40),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(widget.initial == null ? 'Nuevo logro' : 'Editar logro',
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                      ),
+                      if (widget.initial != null)
+                        IconButton(
+                          tooltip: 'Eliminar',
+                          onPressed: _saving ? null : _delete,
+                          icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _tournament,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: _dec('Torneo', icon: Icons.stadium_outlined, hint: 'Ej. Campeonato Nacional de Boccia'),
+                    validator: (v) => (v ?? '').trim().length < 3 ? 'Escribe el nombre del torneo' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  pair(
+                    InkWell(
+                      onTap: _pickDate,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InputDecorator(
+                        decoration: _dec('Fecha', icon: Icons.event_outlined),
+                        child: Text('${_date.day.toString().padLeft(2, '0')}/${_date.month.toString().padLeft(2, '0')}/${_date.year}'),
+                      ),
+                    ),
+                    TextFormField(
+                      controller: _location,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: _dec('Lugar', icon: Icons.place_outlined, hint: 'Ciudad, país'),
+                    ),
+                  ),
+                  _label('Nivel del torneo'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final l in AchievementLevel.values)
+                        ChoiceChip(
+                          avatar: Icon(l.icon, size: 16, color: _level == l ? l.color : AppColors.neutral4),
+                          label: Text(l.label),
+                          selected: _level == l,
+                          onSelected: (_) => setState(() => _level = l),
+                          selectedColor: l.color.withValues(alpha: 0.14),
+                          labelStyle: TextStyle(
+                              color: _level == l ? l.color : AppColors.neutral3, fontWeight: FontWeight.w600),
+                        ),
+                    ],
+                  ),
+                  _label('Resultado'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final m in Medal.values)
+                        ChoiceChip(
+                          avatar: Icon(m.isMedal ? Icons.emoji_events_rounded : Icons.stadium_outlined,
+                              size: 16, color: m.color),
+                          label: Text(m.label),
+                          selected: _medal == m,
+                          onSelected: (_) => setState(() => _medal = m),
+                          selectedColor: m.color.withValues(alpha: 0.16),
+                          labelStyle: TextStyle(
+                              color: _medal == m ? AppColors.neutral1 : AppColors.neutral3,
+                              fontWeight: FontWeight.w600),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  pair(
+                    TextFormField(
+                      controller: _position,
+                      keyboardType: TextInputType.number,
+                      decoration: _dec('Puesto (opcional)', icon: Icons.format_list_numbered_rounded),
+                      validator: (v) {
+                        final t = (v ?? '').trim();
+                        if (t.isEmpty) return null;
+                        final n = int.tryParse(t);
+                        return n == null || n < 1 || n > 500 ? 'Puesto no válido' : null;
+                      },
+                    ),
+                    DropdownButtonFormField<String?>(
+                      initialValue: _category,
+                      decoration: _dec('Categoría', icon: Icons.category_outlined),
+                      items: [
+                        const DropdownMenuItem(value: null, child: Text('Sin categoría')),
+                        for (final c in kBocciaCategories) DropdownMenuItem(value: c, child: Text(c)),
+                      ],
+                      onChanged: (v) => setState(() => _category = v),
+                    ),
+                  ),
+                  _label('Modalidad'),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final e in kAchievementModalities.entries)
+                        ChoiceChip(
+                          label: Text(e.value),
+                          selected: _modality == e.key,
+                          onSelected: (v) => setState(() => _modality = v ? e.key : null),
+                          selectedColor: AppColors.primary10,
+                        ),
+                    ],
+                  ),
+                  _label('Entrenador a cargo'),
+                  DropdownButtonFormField<String>(
+                    initialValue: _coachChoice,
+                    isExpanded: true,
+                    decoration: _dec('¿Quién te acompañó en este logro?', icon: Icons.sports_outlined),
+                    items: [
+                      const DropdownMenuItem(value: _none, child: Text('Sin entrenador')),
+                      for (final c in widget.coaches)
+                        DropdownMenuItem(
+                          value: c.id,
+                          child: Text(
+                            c.teamName == null || c.teamName!.isEmpty ? c.name : '${c.name} · ${c.teamName}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      const DropdownMenuItem(value: _other, child: Text('Otro entrenador…')),
+                    ],
+                    onChanged: (v) => setState(() => _coachChoice = v ?? _none),
+                  ),
+                  if (_coachChoice == _other) ...[
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _coachName,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: _dec('Nombre del entrenador', icon: Icons.person_outline_rounded,
+                          hint: 'Si no está en la app'),
+                      validator: (v) =>
+                          _coachChoice == _other && (v ?? '').trim().length < 3 ? 'Escribe el nombre' : null,
+                    ),
+                  ],
+                  if (widget.coaches.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text('Cuando pertenezcas a un equipo, podrás elegir a tu entrenador de la lista.',
+                          style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
+                    ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _notes,
+                    maxLines: 3,
+                    maxLength: 1000,
+                    decoration: _dec('Notas (opcional)', hint: 'Rivales, marcador, anécdotas…'),
+                  ),
+                  if (_error != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(_error!, style: const TextStyle(color: AppColors.error)),
+                    ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _saving ? null : () => Navigator.pop(context),
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+                          child: const Text('Cancelar'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: _saving ? null : _save,
+                          icon: _saving
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : const Icon(Icons.check_rounded),
+                          label: const Text('Guardar'),
+                          style: FilledButton.styleFrom(
+                              minimumSize: const Size(48, 48), backgroundColor: AppColors.primary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

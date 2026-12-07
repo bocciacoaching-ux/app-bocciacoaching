@@ -47,4 +47,7 @@ abstract final class AppRoutes {
   static const String wellnessResult = '/wellness/result';
   static const String wellnessHistory = '/wellness/history';
   static const String teamWellness = '/wellness/team';
+
+  // ── Logros del atleta ─────────────────────────────────────────────
+  static const String achievements = '/achievements';
 }

@@ -24,6 +24,7 @@ enum AppDrawerRoute {
   entrenar,
   mapaCorporal,
   bienestar,
+  logros,
 }
 
 /// Menú lateral compartido por todas las pantallas de la app.
@@ -285,6 +286,24 @@ class AppDrawer extends StatelessWidget {
                             }
                           },
                         ),
+
+                        // Atleta: medallas y torneos con su entrenador.
+                        if (isAthlete)
+                          _item(
+                            context,
+                            icon: Icons.emoji_events_outlined,
+                            activeIcon: Icons.emoji_events,
+                            label: 'Mis logros',
+                            featureKey: FeatureKeys.athleteAchievements,
+                            active: activeRoute == AppDrawerRoute.logros,
+                            onTap: () {
+                              _close(context);
+                              if (activeRoute != AppDrawerRoute.logros) {
+                                MenuNavigation.go(
+                                    context, AppRoutes.achievements);
+                              }
+                            },
+                          ),
 
                         // — Sección planificación (solo coach)
                         if (!isAthlete) ...[

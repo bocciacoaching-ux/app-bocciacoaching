@@ -25,6 +25,7 @@ abstract final class FeatureKeys {
   static const String athleteStatistics = 'athlete.statistics';
   static const String athleteWellnessHistory = 'athlete.wellness.history';
   static const String athleteBodyMap = 'athlete.body_map';
+  static const String athleteAchievements = 'athlete.achievements';
 
   /// Clave segun el rol activo, para opciones que existen en ambos roles.
   static String statistics({required bool isAthlete}) =>

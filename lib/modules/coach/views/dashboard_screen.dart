@@ -274,6 +274,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     // API aún no tiene ese endpoint, CoachTeamHome muestra el resumen anterior.
     if (!_isNewUser) {
       return ResponsiveUtils.constrainedContainer(
+        maxWidth: 1440,
         child: CoachTeamHome(
           quickActions: _buildQuickActions(),
           onOpenEvaluations: () => setState(() => _selectedIndex = 1),

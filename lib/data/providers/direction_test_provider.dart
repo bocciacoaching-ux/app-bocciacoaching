@@ -555,6 +555,18 @@ class DirectionTestProvider extends ChangeNotifier {
       coordinates: throws
           .map((e) => {'x': e.coordinateX, 'y': e.coordinateY})
           .toList(),
+      blockCounts: List.of(blockCounts),
+      points: [
+        for (final t in throws)
+          ThrowPoint(
+            order: t.throwOrder,
+            distance: t.targetDistance,
+            score: t.scoreObtained,
+            x: t.coordinateX,
+            y: t.coordinateY,
+            hand: t.hand,
+          ),
+      ],
     );
   }
 
