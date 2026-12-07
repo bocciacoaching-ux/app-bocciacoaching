@@ -3,6 +3,7 @@ import 'dart:io';
 import '../network/http_logger.dart';
 import '../constants/app_config.dart';
 import '../constants/app_constants.dart';
+import '../../data/models/geo.dart';
 
 class UserService {
   final String _base = AppConfig.baseUrl;
@@ -28,6 +29,7 @@ class UserService {
     String? password,
     required String rol,
     String? category,
+    String? countryCode,
   }) async {
     // El backend solo acepta Coach o Athlete en el registro (nunca Admin).
     final String roleValue;
@@ -56,6 +58,7 @@ class UserService {
           'password': password,
           'rol': roleValue,
           'category': category,
+          if (countryCode != null) 'countryCode': countryCode,
         }),
       );
       if (response.statusCode == 200) {
@@ -106,6 +109,7 @@ class UserService {
     String? email,
     String? address,
     String? country,
+    GeoLocation? location,
     String? image,
     String? category,
     DateTime? seniority,
@@ -125,6 +129,8 @@ class UserService {
           if (email != null) 'email': email,
           if (address != null) 'address': address,
           if (country != null) 'country': country,
+          // Ubicación del catálogo (ISO 3166 + DIVIPOLA): reemplaza los cuatro campos.
+          if (location != null) ...location.toApi(),
           if (image != null) 'image': image,
           if (category != null) 'category': category,
           if (seniority != null) 'seniority': seniority.toIso8601String(),

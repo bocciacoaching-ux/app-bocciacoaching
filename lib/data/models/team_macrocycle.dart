@@ -56,6 +56,8 @@ class TeamMacroEvent {
   final DateTime startDate;
   final DateTime endDate;
   final String? location;
+  /// Ciudad del catálogo geográfico: municipio DIVIPOLA, ISO 3166-2 o país.
+  final String? placeCode;
   final String? notes;
 
   /// Atletas que van. Vacío = todos los del macrociclo general.
@@ -69,6 +71,7 @@ class TeamMacroEvent {
     required this.startDate,
     required this.endDate,
     this.location,
+    this.placeCode,
     this.notes,
     this.athleteIds = const [],
   });
@@ -87,6 +90,7 @@ class TeamMacroEvent {
         startDate: _day(j['startDate']),
         endDate: _day(j['endDate']),
         location: j['location']?.toString(),
+        placeCode: j['placeCode']?.toString(),
         notes: j['notes']?.toString(),
         athleteIds: (j['athleteIds'] is List) ? (j['athleteIds'] as List).map((e) => '$e').toList() : const [],
       );
@@ -99,6 +103,7 @@ class TeamMacroEvent {
         'startDate': _iso(startDate),
         'endDate': _iso(endDate),
         'location': location,
+        'placeCode': placeCode,
         'notes': notes,
         'athleteIds': athleteIds,
       };
@@ -111,6 +116,7 @@ class TeamMacroEvent {
         startDate: startDate,
         endDate: endDate,
         location: location,
+        placeCode: placeCode,
         notes: notes,
         athleteIds: athleteIds ?? this.athleteIds,
       );

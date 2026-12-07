@@ -10,6 +10,8 @@ import '../../../core/services/user_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../data/models/user_session.dart';
+import '../../../data/models/geo.dart';
+import '../../../shared/widgets/location_picker.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/profile_image_picker.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -37,6 +39,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _dniCtrl = TextEditingController();
   final _addressCtrl = TextEditingController();
   final _countryCtrl = TextEditingController();
+
+  /// Ubicación con el catálogo geográfico (ISO 3166 + DIVIPOLA).
+  GeoLocation _location = GeoLocation.empty;
   final _categoryCtrl = TextEditingController();
 
   /// Imagen seleccionada localmente pendiente de subir.
@@ -64,6 +69,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _dniCtrl.text = session.dni;
       _addressCtrl.text = session.address ?? '';
       _countryCtrl.text = session.country ?? '';
+      _location = session.location;
       _categoryCtrl.text = session.category ?? '';
       _currentImage = session.image;
     }
@@ -156,7 +162,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       email: _emailCtrl.text.trim(),
       dni: _dniCtrl.text.trim(),
       address: _addressCtrl.text.trim(),
-      country: _countryCtrl.text.trim(),
+      location: _location,
+      // Compatibilidad: país en texto solo si no se eligió del catálogo.
+      country: _location.isEmpty && _countryCtrl.text.trim().isNotEmpty ? _countryCtrl.text.trim() : null,
       category:
           _categoryCtrl.text.trim().isEmpty ? null : _categoryCtrl.text.trim(),
       image: imageBase64,
@@ -187,7 +195,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         email: _emailCtrl.text.trim(),
         dni: _dniCtrl.text.trim(),
         address: _addressCtrl.text.trim(),
-        country: _countryCtrl.text.trim(),
+        location: _location.isEmpty ? null : _location,
         category: _categoryCtrl.text.trim().isEmpty
             ? null
             : _categoryCtrl.text.trim(),
@@ -640,7 +648,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           title: 'Contacto y ubicación',
                           icon: Icons.contact_mail_outlined,
                           children: [
-                            pair([
                             _label('Correo electrónico'),
                             TextFormField(
                               controller: _emailCtrl,
@@ -654,15 +661,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 return ok ? null : 'Correo no válido';
                               },
                             ),
-                            ], [
-                            _label('País', required: false),
-                            TextFormField(
-                              controller: _countryCtrl,
-                              textInputAction: TextInputAction.next,
-                              textCapitalization: TextCapitalization.words,
-                              decoration: _decoration(hint: 'País de residencia', prefixIcon: Icons.public_rounded),
+                            const SizedBox(height: 16),
+                            _label('Ubicación', required: false),
+                            // País (ISO 3166-1) → departamento (ISO 3166-2) → municipio (DIVIPOLA).
+                            LocationPicker(
+                              initial: _location.isEmpty && _countryCtrl.text.trim().isNotEmpty
+                                  ? GeoLocation(countryName: _countryCtrl.text.trim())
+                                  : _location,
+                              rowBreakpoint: 560,
+                              decoration: (label, icon, {hint}) =>
+                                  _decoration(hint: hint ?? label, prefixIcon: icon).copyWith(labelText: label),
+                              onChanged: (v) => setState(() => _location = v),
                             ),
-                            ]),
+                            if (_location.isEmpty && _countryCtrl.text.trim().isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(
+                                  'Tenías "${_countryCtrl.text.trim()}". Elige el país de la lista para completarlo.',
+                                  style: const TextStyle(fontSize: 12, color: AppColors.neutral4),
+                                ),
+                              ),
                             const SizedBox(height: 16),
                             _label('Dirección', required: false),
                             TextFormField(
@@ -670,7 +688,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               textInputAction: isAthlete ? TextInputAction.next : TextInputAction.done,
                               textCapitalization: TextCapitalization.sentences,
                               decoration:
-                                  _decoration(hint: 'Calle, ciudad, etc.', prefixIcon: Icons.location_on_outlined),
+                                  _decoration(hint: 'Calle, número y barrio', prefixIcon: Icons.location_on_outlined),
                             ),
                           ],
                         ),

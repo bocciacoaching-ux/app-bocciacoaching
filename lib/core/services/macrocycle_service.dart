@@ -230,6 +230,7 @@ class MacrocycleService {
     required DateTime startDate,
     required DateTime endDate,
     String? location,
+    String? placeCode,
     String? notes,
     String? level,
   }) async {
@@ -245,6 +246,7 @@ class MacrocycleService {
           'startDate': startDate.toIso8601String(),
           'endDate': endDate.toIso8601String(),
           'location': location,
+          'placeCode': placeCode,
           'notes': notes,
         }),
       );
@@ -268,6 +270,7 @@ class MacrocycleService {
     required DateTime startDate,
     required DateTime endDate,
     String? location,
+    String? placeCode,
     String? notes,
     String? level,
   }) async {
@@ -284,6 +287,7 @@ class MacrocycleService {
           'startDate': startDate.toIso8601String(),
           'endDate': endDate.toIso8601String(),
           'location': location,
+          'placeCode': placeCode,
           'notes': notes,
         }),
       );

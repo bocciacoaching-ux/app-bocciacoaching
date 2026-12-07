@@ -14,6 +14,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../services/team_macrocycle_excel_export.dart';
 import '../widgets/macrocycle_style.dart';
+import '../../../shared/widgets/location_picker.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // LISTA
@@ -993,6 +994,9 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
   void _eventDialog({TeamMacroEvent? event}) {
     final nameCtrl = TextEditingController(text: event?.name ?? '');
     final locationCtrl = TextEditingController(text: event?.location ?? '');
+    // Ciudad del catálogo (DIVIPOLA / ISO 3166).
+    String? placeCode = event?.placeCode;
+    String? placeName;
     final notesCtrl = TextEditingController(text: event?.notes ?? '');
     var type = event?.type ?? EventType.competencia;
     EventLevel? level = event?.level;
@@ -1034,9 +1038,19 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                   decoration: const InputDecoration(labelText: 'Nombre del evento', hintText: 'Ej.: Campeonato Nacional'),
                 ),
                 const SizedBox(height: 8),
+                PlaceSearchField(
+                  initialCode: placeCode,
+                  label: 'Ciudad (opcional)',
+                  decoration: (label, icon, {hint}) => InputDecoration(labelText: label, hintText: hint, prefixIcon: Icon(icon)),
+                  onChanged: (p) {
+                    placeCode = p?.placeCode;
+                    placeName = p?.display;
+                  },
+                ),
+                const SizedBox(height: 8),
                 TextField(
                   controller: locationCtrl,
-                  decoration: const InputDecoration(labelText: 'Lugar (opcional)', hintText: 'Ej.: Bogotá'),
+                  decoration: const InputDecoration(labelText: 'Sede o escenario (opcional)', hintText: 'Ej.: Coliseo El Salitre'),
                 ),
                 const SizedBox(height: 8),
                 TextField(controller: notesCtrl, maxLines: 2, decoration: const InputDecoration(labelText: 'Notas (opcional)')),
@@ -1124,7 +1138,8 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                   level: level,
                   startDate: start!,
                   endDate: end!,
-                  location: locationCtrl.text.trim().isEmpty ? null : locationCtrl.text.trim(),
+                  location: locationCtrl.text.trim().isEmpty ? placeName : locationCtrl.text.trim(),
+                  placeCode: placeCode,
                   notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
                   athleteIds: all || selected.length == _athletes.length ? const [] : selected.toList(),
                 );

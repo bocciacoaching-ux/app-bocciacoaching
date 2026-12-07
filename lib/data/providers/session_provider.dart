@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/services/auth_service.dart';
 import '../models/user_session.dart';
+import '../models/geo.dart';
 
 class SessionProvider extends ChangeNotifier {
   static const _kSessionKey = 'user_session';
@@ -180,9 +181,11 @@ class SessionProvider extends ChangeNotifier {
     String? seniority,
     bool? status,
     String? updatedAt,
+    GeoLocation? location,
   }) async {
-    final current = _session;
+    var current = _session;
     if (current == null) return;
+    if (location != null) current = current.withLocation(location);
     final updated = current.copyWith(
       dni: dni,
       firstName: firstName,

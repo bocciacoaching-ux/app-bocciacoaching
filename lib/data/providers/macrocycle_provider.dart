@@ -364,6 +364,7 @@ class MacrocycleProvider extends ChangeNotifier {
             startDate: e.startDate,
             endDate: e.endDate,
             location: e.location,
+            placeCode: e.placeCode,
             notes: e.notes,
             level: e.level?.name,
           ),
@@ -383,6 +384,7 @@ class MacrocycleProvider extends ChangeNotifier {
             startDate: e.startDate,
             endDate: e.endDate,
             location: e.location,
+            placeCode: e.placeCode,
             notes: e.notes,
             level: e.level?.name,
           ),
@@ -443,6 +445,7 @@ class MacrocycleProvider extends ChangeNotifier {
       _sameDay(a.startDate, b.startDate) &&
       _sameDay(a.endDate, b.endDate) &&
       (a.location ?? '') == (b.location ?? '') &&
+      (a.placeCode ?? '') == (b.placeCode ?? '') &&
       (a.notes ?? '') == (b.notes ?? '') &&
       a.level == b.level;
 

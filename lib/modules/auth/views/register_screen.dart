@@ -8,6 +8,8 @@ import '../../../core/services/google_auth_service.dart';
 import 'widgets/responsive_auth_layout.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../data/models/geo.dart';
+import '../../../shared/widgets/location_picker.dart';
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -26,6 +28,9 @@ class _RegisterScreenState extends State<RegisterScreen>
   // Step 3 selections
   String? _selectedRole = 'Deportista';
   String? _selectedCategory = 'BC3';
+
+  /// País de residencia (ISO 3166-1). El resto de la ubicación se completa en el perfil.
+  GeoLocation _country = GeoLocation.empty;
 
   final List<String> _roles = ['Deportista', 'Entrenador'];
   final List<String> _categories = ['BC1', 'BC2', 'BC3', 'BC4'];
@@ -258,6 +263,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         password: _passwordCtrl.text,
         rol: _selectedRole ?? 'Deportista',
         category: _selectedCategory,
+        countryCode: _country.countryCode,
       );
 
       if (!mounted) return;
@@ -350,6 +356,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       idToken: idToken,
       name: _nameCtrl.text.trim(),
       rol: _rolToUuid(_selectedRole ?? 'Deportista'),
+      countryCode: _country.countryCode,
     );
 
     if (!mounted) return;
@@ -1005,6 +1012,16 @@ class _RegisterScreenState extends State<RegisterScreen>
           value: _selectedCategory ?? _categories.first,
           onTap: () => _showSelectionSheet(context, 'Selecciona categoría',
               _categories, (v) => setState(() => _selectedCategory = v)),
+        ),
+        const SizedBox(height: 16),
+
+        _label('País', required: false),
+        LocationPicker(
+          initial: _country,
+          showSubdivision: false,
+          showCity: false,
+          decoration: (label, icon, {hint}) => _inputDecoration(hint: 'Selecciona tu país', prefixIcon: icon),
+          onChanged: (v) => setState(() => _country = v),
         ),
         const SizedBox(height: 28),
 

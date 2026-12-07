@@ -10,6 +10,8 @@ class MacrocycleEvent {
   final DateTime startDate;
   final DateTime endDate;
   final String? location;
+  /// Ciudad del catálogo geográfico: municipio DIVIPOLA, ISO 3166-2 o país.
+  final String? placeCode;
   final String? notes;
   final String? macrocycleId;
 
@@ -27,6 +29,7 @@ class MacrocycleEvent {
     required this.startDate,
     required this.endDate,
     this.location,
+    this.placeCode,
     this.notes,
     this.macrocycleId,
     this.level,
@@ -44,6 +47,7 @@ class MacrocycleEvent {
     DateTime? startDate,
     DateTime? endDate,
     String? location,
+    String? placeCode,
     String? notes,
     String? macrocycleId,
     EventLevel? level,
@@ -57,6 +61,7 @@ class MacrocycleEvent {
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       location: location ?? this.location,
+      placeCode: placeCode ?? this.placeCode,
       notes: notes ?? this.notes,
       macrocycleId: macrocycleId ?? this.macrocycleId,
       level: clearLevel ? null : (level ?? this.level),
@@ -72,6 +77,7 @@ class MacrocycleEvent {
         'startDate': startDate.toIso8601String(),
         'endDate': endDate.toIso8601String(),
         'location': location,
+        'placeCode': placeCode,
         'notes': notes,
         'macrocycleId': macrocycleId,
         'level': level?.name,
@@ -84,6 +90,7 @@ class MacrocycleEvent {
         'startDate': startDate.toIso8601String(),
         'endDate': endDate.toIso8601String(),
         'location': location,
+        'placeCode': placeCode,
         'notes': notes,
         'level': level?.name,
       };
@@ -97,6 +104,7 @@ class MacrocycleEvent {
       startDate: DateTime.parse(json['startDate'] as String),
       endDate: DateTime.parse(json['endDate'] as String),
       location: json['location'] as String?,
+      placeCode: json['placeCode']?.toString(),
       notes: json['notes'] as String?,
       macrocycleId: json['macrocycleId']?.toString(),
       level: EventLevel.parse(json['level']?.toString()),

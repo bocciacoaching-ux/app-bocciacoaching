@@ -1,3 +1,5 @@
+import 'geo.dart';
+
 class Team {
   final String teamId;
   final String nameTeam;
@@ -13,6 +15,12 @@ class Team {
   final bool teams;
   final String? country;
   final String? region;
+
+  /// División política: ISO 3166-1, ISO 3166-2 y municipio DIVIPOLA.
+  final String? countryCode;
+  final String? subdivisionCode;
+  final String? municipalityCode;
+  final String? city;
   final String? createdAt;
   final String? updatedAt;
   final int memberCount;
@@ -32,6 +40,10 @@ class Team {
     required this.teams,
     this.country,
     this.region,
+    this.countryCode,
+    this.subdivisionCode,
+    this.municipalityCode,
+    this.city,
     this.createdAt,
     this.updatedAt,
     required this.memberCount,
@@ -53,6 +65,10 @@ class Team {
       teams: json['teams'] as bool? ?? false,
       country: json['country'] as String?,
       region: json['region'] as String?,
+      countryCode: json['countryCode'] as String?,
+      subdivisionCode: json['subdivisionCode'] as String?,
+      municipalityCode: json['municipalityCode'] as String?,
+      city: json['city'] as String?,
       createdAt: json['createdAt'] as String?,
       updatedAt: json['updatedAt'] as String?,
       memberCount: (json['memberCount'] as num?)?.toInt() ?? 0,
@@ -74,10 +90,24 @@ class Team {
         'teams': teams,
         'country': country,
         'region': region,
+        'countryCode': countryCode,
+        'subdivisionCode': subdivisionCode,
+        'municipalityCode': municipalityCode,
+        'city': city,
         'createdAt': createdAt,
         'updatedAt': updatedAt,
         'memberCount': memberCount,
       };
+
+  /// Ubicación con códigos (Country = país, Region = departamento/estado).
+  GeoLocation get location => GeoLocation(
+        countryCode: countryCode,
+        countryName: country,
+        subdivisionCode: subdivisionCode,
+        subdivisionName: subdivisionCode == null ? null : region,
+        municipalityCode: municipalityCode,
+        city: city,
+      );
 
   /// Categorías habilitadas como lista de etiquetas.
   List<String> get enabledCategories {

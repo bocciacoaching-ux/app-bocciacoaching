@@ -16,6 +16,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../shared/widgets/location_picker.dart';
 /// Pantalla para construir un macrociclo nuevo.
 ///
 /// Flujo:
@@ -765,10 +766,21 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
   Color _colorForEventType(EventType type) => MacroStyle.event(type);
 
+  /// Texto de ubicación del evento: la sede si se escribió; si no, la ciudad
+  /// elegida del catálogo.
+  static String? _eventLocationText(String venue, String? placeName) {
+    final v = venue.trim();
+    if (v.isNotEmpty) return v;
+    return placeName;
+  }
+
   void _showAddEventDialog({int? editIndex}) {
     final editing = editIndex == null ? null : _events[editIndex];
     final nameCtrl = TextEditingController(text: editing?.name ?? '');
     final locationCtrl = TextEditingController(text: editing?.location ?? '');
+    // Ciudad del catálogo (DIVIPOLA / ISO 3166) y su nombre para mostrar.
+    String? placeCode = editing?.placeCode;
+    String? placeName;
     DateTime? eventStart = editing?.startDate;
     DateTime? eventEnd = editing?.endDate;
     EventType selectedType = editing?.type ?? EventType.competencia;
@@ -830,13 +842,27 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // Ubicación
+                // Ciudad (catálogo) + sede
+                PlaceSearchField(
+                  initialCode: placeCode,
+                  label: 'Ciudad (opcional)',
+                  decoration: (label, icon, {hint}) => InputDecoration(
+                    labelText: label,
+                    hintText: hint,
+                    prefixIcon: Icon(icon),
+                  ),
+                  onChanged: (p) {
+                    placeCode = p?.placeCode;
+                    placeName = p?.display;
+                  },
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: locationCtrl,
                   decoration: const InputDecoration(
-                    labelText: 'Ubicación (opcional)',
-                    hintText: 'Ej: Lima, Perú',
-                    prefixIcon: Icon(Icons.location_on_outlined),
+                    labelText: 'Sede o escenario (opcional)',
+                    hintText: 'Ej: Coliseo Happy Lora',
+                    prefixIcon: Icon(Icons.stadium_outlined),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -922,9 +948,8 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   level: selectedLevel,
                   startDate: eventStart!,
                   endDate: eventEnd!,
-                  location: locationCtrl.text.trim().isNotEmpty
-                      ? locationCtrl.text.trim()
-                      : null,
+                  location: _eventLocationText(locationCtrl.text, placeName),
+                  placeCode: placeCode,
                 );
 
                 _invalidatePreview();

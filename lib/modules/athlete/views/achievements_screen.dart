@@ -6,6 +6,7 @@ import '../../../data/models/achievement.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/athlete_medals.dart';
+import '../../../shared/widgets/location_picker.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 
 /// Argumentos para ver los logros de un atleta (entrenador, solo lectura).
@@ -319,7 +320,8 @@ class _AchievementCard extends StatelessWidget {
     final d = a.eventDate;
     final meta = [
       '${d.day} ${_months[d.month - 1]} ${d.year}',
-      if ((a.location ?? '').isNotEmpty) a.location!,
+      if ((a.location ?? '').isNotEmpty && a.location != a.placeName) a.location!,
+      if ((a.placeName ?? '').isNotEmpty) a.placeName!,
     ].join(' · ');
     return MacroCard(
       accent: a.medal.isMedal ? a.medal.color : a.level.color,
@@ -394,6 +396,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
   late final TextEditingController _position;
   late final TextEditingController _coachName;
   late final TextEditingController _notes;
+  String? _placeCode;
   late DateTime _date;
   late AchievementLevel _level;
   late Medal _medal;
@@ -411,6 +414,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
     _location = TextEditingController(text: a?.location ?? '');
     _position = TextEditingController(text: a?.position?.toString() ?? '');
     _notes = TextEditingController(text: a?.notes ?? '');
+    _placeCode = a?.placeCode;
     _date = a?.eventDate ?? DateTime.now();
     _level = a?.level ?? AchievementLevel.local;
     _medal = a?.medal ?? Medal.oro;
@@ -470,6 +474,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
       eventDate: _date,
       level: _level,
       location: _location.text.trim().isEmpty ? null : _location.text.trim(),
+      placeCode: _placeCode,
       category: _category,
       modality: _modality,
       medal: _medal,
@@ -601,11 +606,18 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                         child: Text('${_date.day.toString().padLeft(2, '0')}/${_date.month.toString().padLeft(2, '0')}/${_date.year}'),
                       ),
                     ),
-                    TextFormField(
-                      controller: _location,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: _dec('Lugar', icon: Icons.place_outlined, hint: 'Ciudad, país'),
+                    PlaceSearchField(
+                      initialCode: _placeCode,
+                      label: 'Ciudad',
+                      decoration: (label, icon, {hint}) => _dec(label, icon: icon, hint: hint),
+                      onChanged: (p) => _placeCode = p?.placeCode,
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _location,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: _dec('Sede o escenario (opcional)', icon: Icons.stadium_outlined),
                   ),
                   _label('Nivel del torneo'),
                   Wrap(

@@ -5,6 +5,8 @@ import '../../../core/services/team_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/team.dart';
+import '../../../data/models/geo.dart';
+import '../../../shared/widgets/location_picker.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -34,6 +36,9 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
   String? _selectedCountry;
   String? _selectedRegion;
 
+  /// Ubicación con el catálogo geográfico (ISO 3166 + DIVIPOLA).
+  GeoLocation _location = GeoLocation.empty;
+
   // Categorías
   bool _bc1 = false;
   bool _bc2 = false;
@@ -47,19 +52,6 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
 
   bool get _isEditing => widget.team != null;
 
-  // Listas de selección (alineadas con register_screen).
-  static const List<String> _countries = [
-    'Colombia',
-    'Argentina',
-    'España',
-    'México',
-    'Chile',
-    'Perú',
-    'Ecuador',
-    'Brasil',
-    'Estados Unidos',
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -69,6 +61,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
     _imageCtrl = TextEditingController(text: t?.image ?? '');
     _selectedCountry = t?.country;
     _selectedRegion = t?.region;
+    if ((t?.countryCode ?? '').isNotEmpty) _location = t!.location;
     _bc1 = t?.bc1 ?? false;
     _bc2 = t?.bc2 ?? false;
     _bc3 = t?.bc3 ?? false;
@@ -268,35 +261,25 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _label('País', required: false),
-          const SizedBox(height: 6),
-          _selector(
-            icon: Icons.public_outlined,
-            value: _selectedCountry,
-            placeholder: 'Selecciona un país',
-            onTap: () => _showSelectionSheet(
-              title: 'Selecciona país',
-              items: _countries,
-              selected: _selectedCountry,
-              onSelected: (v) => setState(() => _selectedCountry = v),
-            ),
-            onClear: _selectedCountry != null
-                ? () => setState(() => _selectedCountry = null)
-                : null,
+          _label('Ubicación del equipo', required: false),
+          const SizedBox(height: 8),
+          // País (ISO 3166-1) → departamento (ISO 3166-2) → municipio (DIVIPOLA).
+          LocationPicker(
+            initial: _location,
+            rowBreakpoint: 600,
+            decoration: (label, icon, {hint}) =>
+                _inputDecoration(hint: hint ?? label, prefixIcon: icon).copyWith(labelText: label),
+            onChanged: (v) => setState(() => _location = v),
           ),
-          const SizedBox(height: 16),
-          _label('Región / Ciudad', required: false),
-          const SizedBox(height: 6),
-          TextFormField(
-            initialValue: _selectedRegion,
-            textCapitalization: TextCapitalization.words,
-            onChanged: (v) =>
-                _selectedRegion = v.trim().isEmpty ? null : v.trim(),
-            decoration: _inputDecoration(
-              hint: 'Ej. Bogotá D.C.',
-              prefixIcon: Icons.location_on_outlined,
+          if (_location.isEmpty && (_selectedCountry != null || _selectedRegion != null))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                'Guardado antes como "${[_selectedRegion, _selectedCountry].whereType<String>().join(', ')}". '
+                'Elige el país de la lista para completarlo.',
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -552,8 +535,9 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
           bc2: _bc2,
           bc3: _bc3,
           bc4: _bc4,
-          country: _selectedCountry,
-          region: _selectedRegion,
+          country: _location.isEmpty ? _selectedCountry : _location.countryName,
+          region: _location.isEmpty ? _selectedRegion : _location.subdivisionName,
+          location: _location.isEmpty ? null : _location,
         );
         success = result == true;
       } else {
@@ -570,8 +554,9 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
           bc4: _bc4,
           pairs: _pairs,
           teams: _teams,
-          country: _selectedCountry,
-          region: _selectedRegion,
+          country: _location.isEmpty ? null : _location.countryName,
+          region: _location.isEmpty ? null : _location.subdivisionName,
+          location: _location.isEmpty ? null : _location,
         );
         success = result != null && (result['success'] == true);
       }
@@ -695,129 +680,6 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
     );
   }
 
-  Widget _selector({
-    required IconData icon,
-    required String? value,
-    required String placeholder,
-    required VoidCallback onTap,
-    VoidCallback? onClear,
-  }) {
-    final hasValue = value != null && value.isNotEmpty;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        height: 52,
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.inputBorder),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: AppColors.neutral5, size: 20),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                hasValue ? value : placeholder,
-                style: TextStyle(
-                  color: hasValue
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-            if (hasValue && onClear != null)
-              GestureDetector(
-                onTap: onClear,
-                child: const Padding(
-                  padding: EdgeInsets.only(right: 4),
-                  child: Icon(Icons.close_rounded,
-                      color: AppColors.neutral5, size: 18),
-                ),
-              ),
-            const Icon(Icons.keyboard_arrow_down_rounded,
-                color: AppColors.neutral5, size: 22),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showSelectionSheet({
-    required String title,
-    required List<String> items,
-    required String? selected,
-    required ValueChanged<String> onSelected,
-  }) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 8),
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.neutral7,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              const Divider(height: 1, color: AppColors.neutral8),
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: items.length,
-                  itemBuilder: (_, i) {
-                    final item = items[i];
-                    final isSelected = item == selected;
-                    return ListTile(
-                      title: Text(
-                        item,
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.w500,
-                        ),
-                      ),
-                      trailing: isSelected
-                          ? const Icon(Icons.check_rounded,
-                              color: AppColors.primary)
-                          : null,
-                      onTap: () {
-                        Navigator.of(ctx).pop();
-                        onSelected(item);
-                      },
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
-    );
-  }
 }
 
 // ── Modelo auxiliar para iterar categorías ─────────────────────────────────

@@ -1,0 +1,117 @@
+import 'dart:convert';
+
+import '../../data/models/geo.dart';
+import '../constants/app_config.dart';
+import '../network/http_logger.dart';
+
+/// Catálogo de división política (`/api/v1/geo`, público). Guarda en memoria
+/// lo que ya se pidió: el catálogo casi nunca cambia.
+class GeoService {
+  GeoService._();
+  static final GeoService instance = GeoService._();
+
+  String get _base => '${AppConfig.baseUrl}/v1/geo';
+
+  List<GeoCountry>? _countries;
+  Future<List<GeoCountry>>? _countriesLoading;
+  final Map<String, List<GeoSubdivision>> _subs = {};
+  final Map<String, List<GeoMunicipality>> _muns = {};
+  final Map<String, GeoLocation> _resolved = {};
+
+  /// Países ordenados por nombre (Colombia primero).
+  Future<List<GeoCountry>> countries() {
+    if (_countries != null) return Future.value(_countries);
+    return _countriesLoading ??= _get('$_base/countries').then((d) {
+      final list = (d as List).map((e) => GeoCountry.fromJson(e as Map<String, dynamic>)).toList();
+      final co = list.where((c) => c.code == 'CO');
+      _countries = [...co, ...list.where((c) => c.code != 'CO')];
+      return _countries!;
+    }).whenComplete(() => _countriesLoading = null);
+  }
+
+  Future<GeoCountry?> country(String? code) async {
+    if (code == null || code.isEmpty) return null;
+    final list = await countries();
+    for (final c in list) {
+      if (c.code == code.toUpperCase()) return c;
+    }
+    return null;
+  }
+
+  Future<List<GeoSubdivision>> subdivisions(String countryCode) async {
+    final key = countryCode.toUpperCase();
+    final cached = _subs[key];
+    if (cached != null) return cached;
+    final d = await _get('$_base/countries/$key/subdivisions');
+    return _subs[key] = (d as List).map((e) => GeoSubdivision.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  Future<List<GeoMunicipality>> municipalities(String subdivisionCode) async {
+    final key = subdivisionCode.toUpperCase();
+    final cached = _muns[key];
+    if (cached != null) return cached;
+    final d = await _get('$_base/subdivisions/$key/municipalities');
+    return _muns[key] = (d as List).map((e) => GeoMunicipality.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  /// Municipios y departamentos que contienen [query] (autocompletar).
+  Future<List<GeoLocation>> search(String query, {String? country, int limit = 20}) async {
+    final uri = Uri.parse('$_base/search').replace(queryParameters: {
+      'q': query,
+      if (country != null) 'country': country,
+      'limit': '$limit',
+    });
+    final d = await _get(uri.toString());
+    return (d as List).map((e) => GeoLocation.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  /// Nombres de una ubicación guardada con códigos.
+  Future<GeoLocation> resolve({String? countryCode, String? subdivisionCode, String? municipalityCode, String? city}) async {
+    final key = '$countryCode|$subdivisionCode|$municipalityCode|$city';
+    final cached = _resolved[key];
+    if (cached != null) return cached;
+    if ((countryCode ?? '').isEmpty && (subdivisionCode ?? '').isEmpty && (municipalityCode ?? '').isEmpty) {
+      return GeoLocation(city: city);
+    }
+    final uri = Uri.parse('$_base/resolve').replace(queryParameters: {
+      if ((countryCode ?? '').isNotEmpty) 'country': countryCode,
+      if ((subdivisionCode ?? '').isNotEmpty) 'subdivision': subdivisionCode,
+      if ((municipalityCode ?? '').isNotEmpty) 'municipality': municipalityCode,
+      if ((city ?? '').isNotEmpty) 'city': city,
+    });
+    final d = await _get(uri.toString());
+    return _resolved[key] = GeoLocation.fromJson(d as Map<String, dynamic>);
+  }
+
+  /// Ubicación a partir de un único código de lugar (municipio, departamento o país).
+  Future<GeoLocation?> resolvePlace(String? code) async {
+    if (code == null || code.trim().isEmpty) return null;
+    final c = code.trim().toUpperCase();
+    try {
+      if (RegExp(r'^\d{5}$').hasMatch(c)) return await resolve(municipalityCode: c);
+      if (c.contains('-')) return await resolve(subdivisionCode: c);
+      return await resolve(countryCode: c);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Object?> _get(String url) async {
+    final res = await HttpLogger.get(Uri.parse(url), headers: const {'Accept': 'application/json'}, showErrorNotices: false);
+    final body = res.body.isEmpty ? null : jsonDecode(res.body);
+    if (res.statusCode >= 200 && res.statusCode < 300 && body is Map && body['success'] != false) {
+      return body['data'];
+    }
+    final msg = body is Map ? body['message']?.toString() : null;
+    throw GeoException(res.statusCode == 404 && msg == null
+        ? 'El servidor aún no tiene el catálogo geográfico. Despliega la API.'
+        : msg ?? 'No se pudo cargar la ubicación.');
+  }
+}
+
+class GeoException implements Exception {
+  final String message;
+  const GeoException(this.message);
+  @override
+  String toString() => message;
+}

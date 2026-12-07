@@ -47,6 +47,10 @@ class Achievement {
   final DateTime eventDate;
   final AchievementLevel level;
   final String? location;
+
+  /// Ciudad del catálogo geográfico (municipio DIVIPOLA, ISO 3166-2 o país).
+  final String? placeCode;
+  final String? placeName;
   final String? category;
   final String? modality;
   final Medal medal;
@@ -62,6 +66,8 @@ class Achievement {
     required this.eventDate,
     required this.level,
     this.location,
+    this.placeCode,
+    this.placeName,
     this.category,
     this.modality,
     this.medal = Medal.participacion,
@@ -86,6 +92,8 @@ class Achievement {
         eventDate: DateTime.tryParse(j['eventDate']?.toString() ?? '') ?? DateTime.now(),
         level: AchievementLevel.parse(j['level']?.toString()),
         location: j['location']?.toString(),
+        placeCode: j['placeCode']?.toString(),
+        placeName: j['placeName']?.toString(),
         category: j['category']?.toString(),
         modality: j['modality']?.toString(),
         medal: Medal.parse(j['medal']?.toString()),
@@ -102,6 +110,7 @@ class Achievement {
             '${eventDate.year.toString().padLeft(4, '0')}-${eventDate.month.toString().padLeft(2, '0')}-${eventDate.day.toString().padLeft(2, '0')}',
         'level': level.key,
         'location': location,
+        'placeCode': placeCode,
         'category': category,
         'modality': modality,
         'medal': medal.key,

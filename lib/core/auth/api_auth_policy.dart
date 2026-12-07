@@ -33,6 +33,7 @@ abstract final class ApiAuthPolicy {
   static const List<String> _publicPrefixes = [
     '/rol/getbyid/',
     '/subscription/types/',
+    '/v1/geo/',
   ];
 
   static String _stripSlash(String path) =>

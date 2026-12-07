@@ -6,6 +6,7 @@ import '../constants/app_config.dart';
 import '../constants/api_endpoints.dart';
 import '../../data/models/team.dart';
 import '../../data/models/team_member.dart';
+import '../../data/models/geo.dart';
 
 /// Servicio HTTP para el recurso Teams del backend (API v1).
 ///
@@ -46,6 +47,7 @@ class TeamService {
     bool? teams,
     String? country,
     String? region,
+    GeoLocation? location,
   }) async {
     try {
       final response = await HttpLogger.post(
@@ -64,6 +66,7 @@ class TeamService {
           'teams': teams,
           'country': country,
           'region': region,
+          if (location != null) ...location.toApi(),
         }),
       );
       if (_isOk(response)) return _decodeMap(response);
@@ -177,6 +180,7 @@ class TeamService {
     bool? bc4,
     String? country,
     String? region,
+    GeoLocation? location,
   }) async {
     try {
       final response = await HttpLogger.put(
@@ -191,6 +195,7 @@ class TeamService {
           'bc4': bc4,
           'country': country,
           'region': region,
+          if (location != null) ...location.toApi(),
         }),
       );
       if (!_isOk(response)) return false;

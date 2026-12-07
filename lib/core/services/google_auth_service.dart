@@ -232,6 +232,7 @@ class GoogleAuthService {
     required String name,
     required String rol,
     String? region,
+    String? countryCode,
   }) async {
     try {
       final response = await HttpLogger.post(
@@ -241,6 +242,7 @@ class GoogleAuthService {
           'idToken': idToken,
           'name': name,
           if (region != null && region.isNotEmpty) 'region': region,
+          if (countryCode != null) 'countryCode': countryCode,
           'rol': rol,
         }),
       );

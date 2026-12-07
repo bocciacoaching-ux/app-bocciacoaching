@@ -342,7 +342,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _header(UserSession? session) {
     final fullName = (session?.fullName ?? '').trim();
     final email = session?.email ?? '';
-    final country = session?.country ?? '';
+    // "Montería, Córdoba, Colombia" con el catálogo; si no, el país en texto.
+    final country = session?.locationText ?? '';
     final category = session?.category ?? '';
     final since = _memberSince(session?.createdAt);
     final rolId = session?.rolId ?? '';
