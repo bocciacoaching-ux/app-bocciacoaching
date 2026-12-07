@@ -61,3 +61,4 @@
 |---|------|---------|
 | 1 | `feature/1-onboarding-redisenio` | Rediseño del onboarding: márgenes y jerarquía, fotos por paso, contenido por rol, primeros pasos, atleta nuevo ve la bienvenida antes del cuestionario, accesibilidad. Aprobado 2026-12-07. |
 | 2 | `feature/2-registro-salud` | Registro de salud: preguntas extra tras el bienestar, mapa corporal (giro, tamaño fijo, lado por zona), intensidad general con nota opcional y alertas para el coach. Aprobado 2026-12-07. |
+| 3 | `feature/3-escala-mclean` | Escala McLean con el diseño de Figma en el cuestionario de bienestar (barra de calor, caritas, opción elegida en texto) y accesibilidad. Aprobado 2026-12-07. |
