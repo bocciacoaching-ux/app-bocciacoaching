@@ -14,8 +14,39 @@ import '../../../shared/widgets/body_muscle_shapes.dart'
 /// - Seleccionar los musculos principales tocandolos (con zoom para las
 ///   zonas pequenas) o desde una lista agrupada por region corporal.
 /// - Revisar, enfocar y quitar las zonas marcadas.
+///
+/// Modo selector ([pickerMode]): se abre sin menú lateral, con las zonas de
+/// [initialSelection] ya marcadas y un botón «Confirmar» que cierra la
+/// pantalla devolviendo la selección (id → nombre legible). Usar [pick].
 class BodyMapScreen extends StatefulWidget {
-  const BodyMapScreen({super.key});
+  /// Zonas marcadas al abrir (id → nombre legible).
+  final Map<String, String> initialSelection;
+
+  /// Muestra el botón de confirmar y devuelve la selección al cerrar.
+  final bool pickerMode;
+
+  const BodyMapScreen({
+    super.key,
+    this.initialSelection = const {},
+    this.pickerMode = false,
+  });
+
+  /// Abre el mapa en modo selector. Devuelve las zonas confirmadas (id →
+  /// nombre, en orden de selección) o `null` si se cerró sin confirmar.
+  static Future<Map<String, String>?> pick(
+    BuildContext context, {
+    Map<String, String> initialSelection = const {},
+  }) {
+    return Navigator.of(context).push<Map<String, String>>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => BodyMapScreen(
+          pickerMode: true,
+          initialSelection: initialSelection,
+        ),
+      ),
+    );
+  }
 
   @override
   State<BodyMapScreen> createState() => _BodyMapScreenState();
@@ -48,6 +79,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
   @override
   void initState() {
     super.initState();
+    _selected.addAll(widget.initialSelection);
     _zoom.addListener(_onZoomChanged);
   }
 
@@ -157,14 +189,18 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
 
     // AppScaffold: en escritorio el menú queda fijo, como en las demás
     // secciones (con Scaffold desaparecía al entrar aquí).
+    final picker = widget.pickerMode;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
     return AppScaffold(
       backgroundColor: AppColors.background,
+      maxContentWidth: picker ? AppContentWidth.compact : null,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text(
-          'Mapa corporal',
-          style: TextStyle(fontWeight: FontWeight.w600),
+        title: Text(
+          picker ? 'Zonas con dolor' : 'Mapa corporal',
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
           IconButton(
@@ -187,7 +223,9 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      drawer: const AppDrawer(activeRoute: AppDrawerRoute.mapaCorporal),
+      drawer: picker
+          ? null
+          : const AppDrawer(activeRoute: AppDrawerRoute.mapaCorporal),
       body: SafeArea(
         child: Column(
           children: [
@@ -256,7 +294,9 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                     child: IgnorePointer(
                       child: Center(
                         child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 180),
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 180),
                           child: _feedback == null
                               ? const SizedBox.shrink()
                               : _FeedbackPill(
@@ -297,6 +337,28 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
               onClear: _clear,
               onOpenList: _openMuscleList,
             ),
+            if (picker)
+              Container(
+                width: double.infinity,
+                color: AppColors.surface,
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: SizedBox(
+                  height: 48,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.of(context)
+                        .pop<Map<String, String>>(Map.of(_selected)),
+                    icon: const Icon(Icons.check_rounded),
+                    label: Text(_selected.isEmpty
+                        ? 'Confirmar sin zonas'
+                        : 'Confirmar zonas (${_selected.length})'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6)),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

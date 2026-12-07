@@ -10,6 +10,7 @@ import '../../../data/models/wellness.dart';
 import '../../../data/providers/wellness_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../wellness_navigation.dart';
+import '../widgets/follow_up_widgets.dart';
 import '../widgets/readiness_style.dart';
 
 import '../../../shared/widgets/app_notice.dart';
@@ -115,6 +116,15 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                   _AlertCard(
                     alert: alert,
                     dimension: _questionnaire?.questionFor(alert.item)?.dimension,
+                  ),
+                ],
+                if (a.followUp != null) ...[
+                  const SizedBox(height: 12),
+                  FollowUpSummaryCard(
+                    followUp: a.followUp!,
+                    title: WellnessNavigation.isAthlete(context)
+                        ? 'Detalle de tu reporte'
+                        : 'Detalle del reporte',
                   ),
                 ],
                 if (feedback.diagnosis.isNotEmpty) ...[
