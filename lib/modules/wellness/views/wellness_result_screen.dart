@@ -10,6 +10,7 @@ import '../../../data/models/wellness.dart';
 import '../../../data/providers/wellness_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../wellness_navigation.dart';
+import '../widgets/athlete_readiness_view.dart';
 import '../widgets/follow_up_widgets.dart';
 import '../widgets/readiness_style.dart';
 
@@ -78,11 +79,22 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
     }
   }
 
+  /// El propio atleta ve una versión visual y breve (sin puntaje); el
+  /// entrenador, la completa.
+  bool get _isOwnAthleteView {
+    if (_assessment.isLegacyScale || !_assessment.hasReadiness) return false;
+    if (!WellnessNavigation.isAthlete(context)) return false;
+    final me = WellnessNavigation.currentUserId(context);
+    return me == null || me == _assessment.athleteId;
+  }
+
   @override
   Widget build(BuildContext context) {
     final a = _assessment;
     final feedback = a.feedback;
     final legacy = !a.hasReadiness;
+    final goesHome =
+        widget.args.fromSubmission || !Navigator.of(context).canPop();
 
     return PopScope(
       // Tras responder, "atras" equivale a ir al inicio.
@@ -105,7 +117,18 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
           ),
         ),
         body: SafeArea(
-          child: ListView(
+          child: _isOwnAthleteView
+              ? AthleteReadinessView(
+                  assessment: a,
+                  questionnaire: _questionnaire,
+                  canEdit: _canEdit,
+                  onEdit: _edit,
+                  onPrimary: _goHome,
+                  primaryLabel: goesHome ? 'Ir al inicio' : 'Volver',
+                  primaryIcon:
+                      goesHome ? Icons.home_rounded : Icons.arrow_back_rounded,
+                )
+              : ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             children: [
               _Header(assessment: a, maxTotal: _questionnaire?.maxTotal ?? 25),
