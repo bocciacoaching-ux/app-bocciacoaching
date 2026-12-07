@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../data/providers/onboarding_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../data/providers/wellness_provider.dart';
 import '../wellness_navigation.dart';
@@ -35,6 +36,21 @@ class _WellnessGateScreenState extends State<WellnessGateScreen> {
           AppRoutes.passwordChangeRequired, (_) => false);
       return;
     }
+
+    // Atleta nuevo: primero la bienvenida (onboarding); al terminarla vuelve
+    // a este gate y recien ahi se pide el cuestionario de bienestar.
+    final userId = WellnessNavigation.currentUserId(context);
+    if (userId != null) {
+      final onboarding = context.read<OnboardingProvider>();
+      if (onboarding.userId != userId) await onboarding.loadFor(userId);
+      if (!mounted) return;
+      if (!onboarding.introSeen) {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+            AppRoutes.onboardingIntro, (_) => false);
+        return;
+      }
+    }
+
     final provider = context.read<WellnessProvider>();
     // Tras el login siempre se consulta (otro dispositivo pudo responder).
     final status = await provider.checkToday(force: true);
