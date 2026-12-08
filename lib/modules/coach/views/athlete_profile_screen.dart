@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/reports/athlete_career.dart';
 import '../../../core/services/statistics_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
@@ -12,6 +13,7 @@ import 'athletes_screen.dart' show Athlete;
 import 'throw_time_screen.dart';
 import '../../../shared/widgets/athlete_medals.dart';
 import '../../athlete/views/achievements_screen.dart';
+import '../widgets/athlete_career_export.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
 // ---------------------------------------------------------------------------
@@ -45,7 +47,27 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
     _loadStats();
   }
 
+  void _exportCareer(String? teamName) {
+    final m = athlete.member;
+    showAthleteCareerExport(
+      context,
+      m != null
+          ? AthleteCareerProfile.fromMember(m, teamName: teamName)
+          : AthleteCareerProfile(
+              athleteId: athlete.id,
+              name: athlete.name,
+              teamName: teamName,
+              category: athlete.classification.isEmpty ? null : athlete.classification,
+              club: athlete.club,
+              country: athlete.nationality.isEmpty ? null : athlete.nationality,
+              dominantHand: athlete.dominantHand,
+              active: athlete.status != 'Inactivo',
+            ),
+    );
+  }
+
   Future<void> _loadStats() async {
+    MedalTallyStore.instance.refresh(athlete.id);
     setState(() {
       _loadingStats = true;
       _statsError = false;
@@ -129,6 +151,23 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                                 args: AchievementsArgs(
                                     athleteId: athlete.id, athleteName: athlete.name)),
                           )),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // Hoja de vida deportiva: logros y participaciones en PDF o Excel.
+                      _Card(
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const CircleAvatar(
+                            backgroundColor: AppColors.primary10,
+                            child: Icon(Icons.workspace_premium_outlined, color: AppColors.primary),
+                          ),
+                          title: const Text('Hoja de vida deportiva',
+                              style: TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: const Text(
+                              'Exporta sus logros, participaciones y trayectoria en PDF o Excel'),
+                          trailing: const Icon(Icons.download_rounded),
+                          onTap: () => _exportCareer(teamName),
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -329,16 +368,30 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
     final items = [
       _InfoItem(Icons.workspace_premium_outlined, 'Clasificación',
           athlete.classification.isNotEmpty ? athlete.classification : '—'),
-      _InfoItem(Icons.sports_handball_outlined, 'Posición',
-          athlete.position.isNotEmpty ? athlete.position : '—'),
       _InfoItem(Icons.cake_outlined, 'Edad',
           athlete.age > 0 ? '${athlete.age} años' : '—'),
+      _InfoItem(Icons.flag_outlined, 'En la boccia',
+          switch (athlete.yearsInSport) {
+            null => '—',
+            0 => 'Menos de un año',
+            1 => '1 año',
+            final y => '$y años',
+          }),
+      _InfoItem(Icons.sports_handball_outlined, 'Mano con la que lanza',
+          switch (athlete.dominantHand) {
+            'derecha' => 'Derecha',
+            'izquierda' => 'Izquierda',
+            'ambas' => 'Ambas',
+            _ => '—',
+          }),
+      _InfoItem(Icons.shield_outlined, 'Club o liga',
+          (athlete.club ?? '').isNotEmpty ? athlete.club! : '—'),
       _InfoItem(Icons.public_rounded, 'Nacionalidad',
           athlete.nationality.isNotEmpty ? athlete.nationality : '—'),
     ];
     return _Card(
       child: LayoutBuilder(builder: (context, c) {
-        final columns = c.maxWidth >= 700 ? 4 : 2;
+        final columns = c.maxWidth >= 700 ? 3 : 2;
         final width = (c.maxWidth - (columns - 1) * 12) / columns;
         return Wrap(
           spacing: 12,

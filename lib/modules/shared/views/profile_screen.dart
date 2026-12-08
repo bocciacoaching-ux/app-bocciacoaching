@@ -401,7 +401,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
-          if (country.isNotEmpty || category.isNotEmpty || since != null) ...[
+          if (country.isNotEmpty || category.isNotEmpty || since != null || session?.age != null || session?.yearsInSport != null) ...[
             const SizedBox(height: 14),
             Align(
               alignment: Alignment.centerLeft,
@@ -410,7 +410,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 runSpacing: 8,
                 children: [
                   if (country.isNotEmpty) _HeaderChip(icon: Icons.public_rounded, label: country),
-                  if (category.isNotEmpty) _HeaderChip(icon: Icons.emoji_events_outlined, label: 'Categoría $category'),
+                  if (category.isNotEmpty)
+                    _HeaderChip(
+                      icon: Icons.emoji_events_outlined,
+                      label: (session?.isAthlete ?? false)
+                          ? 'Categoría $category'
+                          : '${session!.categories.length == 1 ? 'Categoría' : 'Categorías'} ${session.categories.join(' · ')}',
+                    ),
+                  if (session?.age case final a?) _HeaderChip(icon: Icons.cake_outlined, label: '$a años'),
+                  if (session?.yearsInSport case final y?)
+                    _HeaderChip(
+                      icon: Icons.flag_outlined,
+                      label: y == 0 ? 'Nuevo en la boccia' : '$y ${y == 1 ? 'año' : 'años'} en la boccia',
+                    ),
+                  if ((session?.club ?? '').isNotEmpty) _HeaderChip(icon: Icons.shield_outlined, label: session!.club!),
                   if (since != null) _HeaderChip(icon: Icons.calendar_today_outlined, label: since),
                 ],
               ),

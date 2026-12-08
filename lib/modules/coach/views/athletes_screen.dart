@@ -8,15 +8,16 @@ import '../../../shared/widgets/team_selector_chip.dart';
 import '../../../shared/widgets/team_end_drawer.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
-import '../../../core/services/athlete_service.dart';
-import '../../../core/services/notification_service.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../../shared/widgets/athlete_medals.dart';
+import '../../../core/reports/athlete_career.dart';
+import '../widgets/athlete_add_dialogs.dart';
+import '../widgets/athlete_career_export.dart';
+import '../widgets/macrocycle_style.dart';
 
-import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/notification_ui.dart';
 // ---------------------------------------------------------------------------
 // Modelo UI de atleta (construido a partir de TeamMember de la API)
@@ -33,6 +34,14 @@ class Athlete {
   final double avgScore;
   final String? image;
 
+  /// Años en la boccia, mano con la que lanza y club (null si no los registró).
+  final int? yearsInSport;
+  final String? dominantHand;
+  final String? club;
+
+  /// Datos completos del miembro (para la hoja de vida deportiva).
+  final TeamMember? member;
+
   const Athlete({
     required this.id,
     required this.name,
@@ -44,6 +53,10 @@ class Athlete {
     required this.status,
     this.avgScore = 0.0,
     this.image,
+    this.yearsInSport,
+    this.dominantHand,
+    this.club,
+    this.member,
   });
 
   /// Crea un [Athlete] a partir de un [TeamMember] de la API.
@@ -55,8 +68,59 @@ class Athlete {
       nationality: m.country ?? '',
       status: m.statusLabel,
       image: m.image,
+      age: m.age ?? 0,
+      yearsInSport: m.yearsInSport,
+      dominantHand: m.dominantHand,
+      club: m.club,
+      member: m,
     );
   }
+}
+
+// ---------------------------------------------------------------------------
+// Hoja de vida deportiva (exportar logros y participaciones)
+// ---------------------------------------------------------------------------
+void _exportCareer(BuildContext context, Athlete a) {
+  final teamName = context.read<TeamProvider>().selectedTeam?.nameTeam;
+  final m = a.member;
+  final profile = m != null
+      ? AthleteCareerProfile.fromMember(m, teamName: teamName)
+      : AthleteCareerProfile(
+          athleteId: a.id,
+          name: a.name,
+          teamName: teamName,
+          category: a.classification.isEmpty ? null : a.classification,
+          club: a.club,
+          country: a.nationality.isEmpty ? null : a.nationality,
+          dominantHand: a.dominantHand,
+          active: a.status != 'Inactivo',
+        );
+  showAthleteCareerExport(context, profile);
+}
+
+/// Botón para exportar la hoja de vida deportiva del deportista.
+class _CareerButton extends StatelessWidget {
+  final Athlete athlete;
+  final double size;
+  const _CareerButton({required this.athlete, this.size = 34});
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: 'Exportar hoja de vida deportiva',
+        child: Material(
+          color: AppColors.primary10,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => _exportCareer(context, athlete),
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Icon(Icons.workspace_premium_outlined, size: size * 0.53, color: AppColors.primary),
+            ),
+          ),
+        ),
+      );
 }
 
 // ---------------------------------------------------------------------------
@@ -227,7 +291,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   const SizedBox(height: 10),
                   _SpeedDialOption(
                     heroTag: 'add_athlete',
-                    label: 'Agregar atleta',
+                    label: 'Registrar atleta',
                     icon: Icons.person_add_outlined,
                     backgroundColor: AppColors.actionPrimaryDefault,
                     foregroundColor: AppColors.actionPrimaryInverted,
@@ -259,33 +323,30 @@ class _AthletesScreenState extends State<AthletesScreen> {
   }
 
   // ── Formulario para agregar atleta ───────────────────────────────────────
-  void _showAddAthleteForm() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => _AddAthleteSheet(
-        teamId: context.read<TeamProvider>().selectedTeam?.teamId,
-        coachId: context.read<SessionProvider>().session?.userId,
-        onAthleteAdded: () {
-          final tp = context.read<TeamProvider>();
-          if (tp.selectedTeam != null) tp.fetchMembers(tp.selectedTeam!.teamId);
-        },
-      ),
+  Future<void> _showAddAthleteForm() async {
+    final tp = context.read<TeamProvider>();
+    final team = tp.selectedTeam;
+    final added = await showAddAthleteDialog(
+      context,
+      teamId: team?.teamId,
+      teamName: team?.nameTeam,
+      coachId: context.read<SessionProvider>().session?.userId,
     );
+    if (!added || !mounted) return;
+    if (team != null) tp.fetchMembers(team.teamId);
+    showMacroSnack(context, 'Deportista registrado en el equipo', success: true);
   }
 
   // ── Formulario para invitar atleta ──────────────────────────────────────
-  void _showInviteAthleteSheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => _InviteAthleteSheet(
-        teamId: context.read<TeamProvider>().selectedTeam?.teamId,
-        coachId: context.read<SessionProvider>().session?.userId,
-      ),
+  Future<void> _showInviteAthleteSheet() async {
+    final team = context.read<TeamProvider>().selectedTeam;
+    final sent = await showInviteAthleteDialog(
+      context,
+      teamId: team?.teamId,
+      teamName: team?.nameTeam,
+      coachId: context.read<SessionProvider>().session?.userId,
     );
+    if (sent && mounted) showMacroSnack(context, 'Invitación enviada', success: true);
   }
 
   Widget _buildMembersError(TeamProvider tp) {
@@ -744,7 +805,8 @@ class _AthleteCard extends StatelessWidget {
             ],
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: Column(
+          child: Stack(fit: StackFit.passthrough, children: [
+          Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -810,6 +872,8 @@ class _AthleteCard extends StatelessWidget {
               AthleteMedals(athleteId: athlete.id, size: 22, alignment: WrapAlignment.center),
             ],
           ),
+          Positioned(top: 0, right: 0, child: _CareerButton(athlete: athlete, size: 30)),
+          ]),
         ),
       ),
     );
@@ -936,6 +1000,8 @@ class _AthleteListRow extends StatelessWidget {
               // Chip de estado
               _StatusChip(status: athlete.status),
               const SizedBox(width: 8),
+              _CareerButton(athlete: athlete, size: 32),
+              const SizedBox(width: 4),
               // Chevron
               const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.neutral5),
             ],
@@ -972,6 +1038,7 @@ class _AthleteListRow extends StatelessWidget {
 // Widget: tabla de atletas (tablet y computador)
 // ---------------------------------------------------------------------------
 const _colAthlete = 5;
+const _colMedals = 3;
 const _colCountry = 3;
 const _colClass = 2;
 const _colScore = 2;
@@ -1000,11 +1067,12 @@ class _AthleteTableHeader extends StatelessWidget {
       ),
       child: Row(children: [
         h('Deportista', _colAthlete),
+        h('Medallas', _colMedals),
         h('País', _colCountry),
         h('Clasificación', _colClass),
         h('Promedio', _colScore),
         h('Estado', _colStatus),
-        const SizedBox(width: 28),
+        const SizedBox(width: 78),
       ]),
     );
   }
@@ -1051,15 +1119,26 @@ class _AthleteTableRow extends StatelessWidget {
                     foregroundColor: AppColors.primary,
                   ),
                   const SizedBox(width: 12),
-                  Flexible(
+                  Expanded(
                     child: Text(athlete.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.black)),
                   ),
-                  const SizedBox(width: 8),
-                  AthleteMedals(athleteId: athlete.id, size: 20),
+                  const SizedBox(width: 12),
                 ]),
+              ),
+              Expanded(
+                flex: _colMedals,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: AthleteMedals(
+                    athleteId: athlete.id,
+                    size: 22,
+                    fixedSlots: true,
+                    placeholder: const Text('—', style: TextStyle(color: AppColors.neutral5)),
+                  ),
+                ),
               ),
               Expanded(
                 flex: _colCountry,
@@ -1090,7 +1169,14 @@ class _AthleteTableRow extends StatelessWidget {
                 flex: _colStatus,
                 child: Align(alignment: Alignment.centerLeft, child: _StatusChip(status: athlete.status)),
               ),
-              const SizedBox(width: 28, child: Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.neutral5)),
+              SizedBox(
+                width: 78,
+                child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  _CareerButton(athlete: athlete),
+                  const SizedBox(width: 10),
+                  const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.neutral5),
+                ]),
+              ),
             ]),
           ),
         ),
@@ -1210,551 +1296,6 @@ class _ScoreChip extends StatelessWidget {
             style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.black),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Bottom-sheet: formulario para agregar un atleta
-// ---------------------------------------------------------------------------
-class _AddAthleteSheet extends StatefulWidget {
-  final String? teamId;
-  final String? coachId;
-  final VoidCallback onAthleteAdded;
-
-  const _AddAthleteSheet({
-    required this.teamId,
-    required this.coachId,
-    required this.onAthleteAdded,
-  });
-
-  @override
-  State<_AddAthleteSheet> createState() => _AddAthleteSheetState();
-}
-
-class _AddAthleteSheetState extends State<_AddAthleteSheet> {
-  final _formKey = GlobalKey<FormState>();
-
-  final _firstNameCtrl  = TextEditingController();
-  final _lastNameCtrl   = TextEditingController();
-  final _emailCtrl      = TextEditingController();
-  final _passwordCtrl   = TextEditingController();
-  final _dniCtrl        = TextEditingController();
-  final _addressCtrl    = TextEditingController();
-
-  DateTime? _seniority;
-  bool _status = true; // Activo
-  bool _loading = false;
-  bool _showPassword = false;
-
-  @override
-  void dispose() {
-    _firstNameCtrl.dispose();
-    _lastNameCtrl.dispose();
-    _emailCtrl.dispose();
-    _passwordCtrl.dispose();
-    _dniCtrl.dispose();
-    _addressCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _seniority ?? DateTime(2000),
-      firstDate: DateTime(1950),
-      lastDate: DateTime.now(),
-      helpText: 'Fecha de alta / antigüedad',
-      builder: (ctx, child) => Theme(
-        data: Theme.of(ctx).copyWith(
-          colorScheme: Theme.of(ctx).colorScheme.copyWith(primary: AppColors.primary),
-        ),
-        child: child!,
-      ),
-    );
-    if (picked != null) setState(() => _seniority = picked);
-  }
-
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _loading = true);
-    try {
-      final service = AthleteService();
-      final result = await service.addAthlete(
-        firstName: _firstNameCtrl.text.trim(),
-        lastName:  _lastNameCtrl.text.trim(),
-        email:     _emailCtrl.text.trim(),
-        password:  _passwordCtrl.text,
-        dni:       _dniCtrl.text.trim().isEmpty ? null : _dniCtrl.text.trim(),
-        address:   _addressCtrl.text.trim().isEmpty ? null : _addressCtrl.text.trim(),
-        seniority: _seniority,
-        status:    _status,
-        coachId:   widget.coachId ?? '',
-        teamId:    widget.teamId,
-      );
-
-      if (!mounted) return;
-
-      if (result != null) {
-        Navigator.of(context).pop();
-        widget.onAthleteAdded();
-        ScaffoldMessenger.of(context).showSnackBar(
-          AppNotice.snackBar('Atleta agregado correctamente', type: NoticeType.success),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          AppNotice.snackBar('Error al agregar el atleta. Intenta de nuevo.', type: NoticeType.error),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
-
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottomPadding),
-      child: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Handle
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.neutral7,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              // Título
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary10,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.person_add_outlined, color: AppColors.primary, size: 22),
-                  ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'Nuevo Atleta',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.black),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Nombre y Apellido
-              Row(
-                children: [
-                  Expanded(
-                    child: _field(
-                      controller: _firstNameCtrl,
-                      label: 'Nombre *',
-                      icon: Icons.person_outline,
-                      validator: (v) => (v == null || v.trim().isEmpty) ? 'Requerido' : null,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _field(
-                      controller: _lastNameCtrl,
-                      label: 'Apellido *',
-                      icon: Icons.person_outline,
-                      validator: (v) => (v == null || v.trim().isEmpty) ? 'Requerido' : null,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // Email
-              _field(
-                controller: _emailCtrl,
-                label: 'Correo electrónico *',
-                icon: Icons.email_outlined,
-                keyboardType: TextInputType.emailAddress,
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Requerido';
-                  if (!RegExp(r'^[\w-.]+@([\w-]+\.)+[\w-]{2,}$').hasMatch(v.trim())) {
-                    return 'Email inválido';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 14),
-
-              // Contraseña
-              TextFormField(
-                controller: _passwordCtrl,
-                obscureText: !_showPassword,
-                decoration: InputDecoration(
-                  labelText: 'Contraseña *',
-                  prefixIcon: const Icon(Icons.lock_outline, size: 20),
-                  suffixIcon: IconButton(
-                    icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 20),
-                    onPressed: () => setState(() => _showPassword = !_showPassword),
-                  ),
-                  filled: true,
-                  fillColor: AppColors.background,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.neutral7),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-                  ),
-                ),
-                validator: (v) {
-                  if (v == null || v.isEmpty) return 'Requerido';
-                  if (v.length < 6) return 'Mínimo 6 caracteres';
-                  return null;
-                },
-              ),
-              const SizedBox(height: 14),
-
-              // DNI y Dirección
-              Row(
-                children: [
-                  Expanded(
-                    child: _field(
-                      controller: _dniCtrl,
-                      label: 'DNI / ID',
-                      icon: Icons.badge_outlined,
-                      keyboardType: TextInputType.text,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _field(
-                      controller: _addressCtrl,
-                      label: 'Dirección',
-                      icon: Icons.home_outlined,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // Fecha de alta (seniority)
-              GestureDetector(
-                onTap: _pickDate,
-                child: AbsorbPointer(
-                  child: TextFormField(
-                    readOnly: true,
-                    decoration: InputDecoration(
-                      labelText: 'Fecha de alta',
-                      prefixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
-                      hintText: _seniority == null
-                          ? 'Seleccionar fecha'
-                          : '${_seniority!.day.toString().padLeft(2, '0')}/${_seniority!.month.toString().padLeft(2, '0')}/${_seniority!.year}',
-                      filled: true,
-                      fillColor: AppColors.background,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppColors.neutral7),
-                      ),
-                    ),
-                    controller: TextEditingController(
-                      text: _seniority == null
-                          ? ''
-                          : '${_seniority!.day.toString().padLeft(2, '0')}/${_seniority!.month.toString().padLeft(2, '0')}/${_seniority!.year}',
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Estado (activo / inactivo)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.neutral7),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.toggle_on_outlined, size: 20, color: AppColors.neutral4),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text('Estado activo', style: TextStyle(fontSize: 14, color: AppColors.textPrimary)),
-                    ),
-                    Switch(
-                      value: _status,
-                      activeThumbColor: AppColors.primary,
-                      onChanged: (v) => setState(() => _status = v),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 28),
-
-              // Botón guardar
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: _loading ? null : _submit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.actionPrimaryDefault,
-                    foregroundColor: AppColors.actionPrimaryInverted,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    elevation: 0,
-                  ),
-                  child: _loading
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(color: AppColors.white, strokeWidth: 2),
-                        )
-                      : const Text(
-                          'Guardar atleta',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                        ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _field({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    TextInputType keyboardType = TextInputType.text,
-    String? Function(String?)? validator,
-  }) {
-    return TextFormField(
-      controller: controller,
-      keyboardType: keyboardType,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon, size: 20),
-        filled: true,
-        fillColor: AppColors.background,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.neutral7),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.error),
-        ),
-      ),
-      validator: validator,
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Hoja inferior: invitar atleta por correo
-// ---------------------------------------------------------------------------
-class _InviteAthleteSheet extends StatefulWidget {
-  final String? teamId;
-  final String? coachId;
-
-  const _InviteAthleteSheet({required this.teamId, required this.coachId});
-
-  @override
-  State<_InviteAthleteSheet> createState() => _InviteAthleteSheetState();
-}
-
-class _InviteAthleteSheetState extends State<_InviteAthleteSheet> {
-  final _formKey  = GlobalKey<FormState>();
-  final _emailCtrl   = TextEditingController();
-  final _messageCtrl = TextEditingController();
-  bool _loading = false;
-
-  @override
-  void dispose() {
-    _emailCtrl.dispose();
-    _messageCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    if (widget.coachId == null || widget.teamId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        AppNotice.snackBar('No hay equipo seleccionado. Selecciona un equipo primero.', type: NoticeType.error),
-      );
-      return;
-    }
-    setState(() => _loading = true);
-    try {
-      final result = await NotificationService().sendTeamInvitation(
-        coachId: widget.coachId!,
-        email: _emailCtrl.text.trim(),
-        teamId: widget.teamId!,
-        message: _messageCtrl.text.trim().isEmpty ? null : _messageCtrl.text.trim(),
-      );
-      if (!mounted) return;
-      if (result != null) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          AppNotice.snackBar('Invitación enviada correctamente.', type: NoticeType.success),
-        );
-      } else {
-        setState(() => _loading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          AppNotice.snackBar('No se pudo enviar la invitación. Verifica el correo.', type: NoticeType.error),
-        );
-      }
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        AppNotice.snackBar('Error al enviar la invitación.', type: NoticeType.error),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottom),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Handle
-            Center(
-              child: Container(
-                width: 40, height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.neutral7,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Invitar atleta',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Envía una invitación al correo del atleta para unirse a tu equipo.',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 20),
-            // Email
-            TextFormField(
-              controller: _emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                labelText: 'Correo del atleta',
-                prefixIcon: const Icon(Icons.email_outlined, size: 20),
-                filled: true,
-                fillColor: AppColors.background,
-                contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.neutral7),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.error),
-                ),
-              ),
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) return 'El correo es obligatorio';
-                final emailReg = RegExp(r'^[\w.-]+@[\w.-]+\.\w{2,}$');
-                if (!emailReg.hasMatch(v.trim())) return 'Ingresa un correo válido';
-                return null;
-              },
-            ),
-            const SizedBox(height: 14),
-            // Mensaje opcional
-            TextFormField(
-              controller: _messageCtrl,
-              maxLines: 3,
-              decoration: InputDecoration(
-                labelText: 'Mensaje (opcional)',
-                prefixIcon: const Icon(Icons.message_outlined, size: 20),
-                filled: true,
-                fillColor: AppColors.background,
-                contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.neutral7),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton.icon(
-                onPressed: _loading ? null : _submit,
-                icon: _loading
-                    ? const SizedBox(
-                        width: 18, height: 18,
-                        child: CircularProgressIndicator(color: AppColors.white, strokeWidth: 2),
-                      )
-                    : const Icon(Icons.send_outlined),
-                label: const Text('Enviar invitación', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.actionPrimaryDefault,
-                  foregroundColor: AppColors.actionPrimaryInverted,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  elevation: 0,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

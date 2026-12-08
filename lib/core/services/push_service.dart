@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/providers/notification_provider.dart';
 import '../../firebase_options.dart';
+import '../../shared/widgets/notification_ui.dart';
 import '../../shared/widgets/notifications_bottom_sheet.dart';
 import '../constants/app_config.dart';
 import '../network/app_messenger.dart';
@@ -55,12 +56,15 @@ abstract final class PushService {
       if (!kIsWeb) FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
       FirebaseMessaging.onMessage.listen(_onForeground);
-      // Al tocar la notificación: abre la campana de la app.
-      FirebaseMessaging.onMessageOpenedApp.listen((_) => _openBell());
+      // Al tocar la notificación: abre la pantalla a la que pertenece (o la
+      // campana si no tiene destino).
+      FirebaseMessaging.onMessageOpenedApp.listen(_openFromMessage);
       unawaited(FirebaseMessaging.instance.getInitialMessage().then((m) {
         // App abierta desde la notificación: se espera a que pase el splash.
-        if (m != null) Future<void>.delayed(const Duration(seconds: 3), _openBell);
+        if (m != null) Future<void>.delayed(const Duration(seconds: 3), () => _openFromMessage(m));
       }).catchError((Object _) {}));
+      // Web: la notificación abre la app con el destino en la consulta.
+      if (kIsWeb) _openFromLaunchUrl();
 
       AuthService.beforeLogout = unregister;
       AuthService.events.listen((e) {
@@ -143,6 +147,36 @@ abstract final class PushService {
     final text = [n?.title, n?.body].whereType<String>().where((s) => s.isNotEmpty).join(': ');
     if (text.isNotEmpty) AppMessenger.show(text);
     _refreshBell();
+  }
+
+  /// Lee `?nid=&nk=&nr=&nt=` del enlace con que se abrió la app web y, tras
+  /// el splash, abre la pantalla de la notificación.
+  static void _openFromLaunchUrl() {
+    final q = Uri.base.queryParameters;
+    if (!q.containsKey('nt') && !q.containsKey('nk')) return;
+    final data = <String, dynamic>{
+      'notificationId': q['nid'],
+      'kind': q['nk'],
+      'referenceId': q['nr'],
+      'target': q['nt'],
+    };
+    Future<void>.delayed(const Duration(seconds: 3), () {
+      final ctx = Get.context;
+      if (ctx == null || !AuthService.instance.isAuthenticated()) return;
+      try {
+        openNotificationFromPush(ctx, data);
+      } catch (_) {}
+    });
+  }
+
+  static void _openFromMessage(RemoteMessage m) {
+    _refreshBell();
+    final ctx = Get.context;
+    if (ctx == null || !AuthService.instance.isAuthenticated()) return;
+    try {
+      if (openNotificationFromPush(ctx, m.data, title: m.notification?.title)) return;
+    } catch (_) {}
+    _openBell();
   }
 
   static void _openBell() {

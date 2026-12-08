@@ -173,10 +173,7 @@ class OnboardingProvider extends ChangeNotifier {
     final profileReady =
         (session.image != null && session.image!.isNotEmpty) ||
             (session.country != null && session.country!.isNotEmpty);
-    final totalEvals =
-        (sp.athleteDashboard?['totalEvaluations'] as num?)?.toInt() ?? 0;
-    final hasEvaluation = totalEvals > 0;
-
+    // Sin paso de evaluación: al atleta lo evalúa su entrenador.
     return [
       OnboardingStep(
         id: 'account',
@@ -199,14 +196,6 @@ class OnboardingProvider extends ChangeNotifier {
             ? 'Tu información personal está lista'
             : 'Añade tu foto y datos personales',
         completed: profileReady,
-      ),
-      OnboardingStep(
-        id: 'evaluation',
-        title: 'Realiza tu primera evaluación',
-        subtitle: hasEvaluation
-            ? 'Ya completaste tu primera evaluación'
-            : 'Responde la auto-evaluación SAREMAS',
-        completed: hasEvaluation,
       ),
     ];
   }

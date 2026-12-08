@@ -9,6 +9,10 @@ class TeamMember {
   final String? image;
   final String? category;
   final String? seniority;
+  final String? birthDate;
+  final String? gender;
+  final String? dominantHand;
+  final String? club;
   final bool status;
   final String? createdAt;
   final String? updatedAt;
@@ -24,12 +28,31 @@ class TeamMember {
     this.image,
     this.category,
     this.seniority,
+    this.birthDate,
+    this.gender,
+    this.dominantHand,
+    this.club,
     required this.status,
     this.createdAt,
     this.updatedAt,
   });
 
   String get fullName => '$firstName $lastName';
+
+  static int? _yearsSince(String? iso) {
+    final d = iso == null ? null : DateTime.tryParse(iso);
+    if (d == null) return null;
+    final now = DateTime.now();
+    var y = now.year - d.year;
+    if (now.month < d.month || (now.month == d.month && now.day < d.day)) y--;
+    return y < 0 ? 0 : y;
+  }
+
+  /// Edad en años cumplidos (null si no tiene fecha de nacimiento).
+  int? get age => _yearsSince(birthDate);
+
+  /// Años practicando boccia.
+  int? get yearsInSport => _yearsSince(seniority);
 
   /// Estado legible: true → 'Activo', false → 'Inactivo'.
   String get statusLabel => status ? 'Activo' : 'Inactivo';
@@ -46,6 +69,10 @@ class TeamMember {
       image: json['image'] as String?,
       category: json['category'] as String?,
       seniority: json['seniority'] as String?,
+      birthDate: json['birthDate'] as String?,
+      gender: json['gender'] as String?,
+      dominantHand: json['dominantHand'] as String?,
+      club: json['club'] as String?,
       status: json['status'] as bool? ?? true,
       createdAt: json['createdAt'] as String?,
       updatedAt: json['updatedAt'] as String?,
@@ -63,6 +90,10 @@ class TeamMember {
         'image': image,
         'category': category,
         'seniority': seniority,
+        'birthDate': birthDate,
+        'gender': gender,
+        'dominantHand': dominantHand,
+        'club': club,
         'status': status,
         'createdAt': createdAt,
         'updatedAt': updatedAt,

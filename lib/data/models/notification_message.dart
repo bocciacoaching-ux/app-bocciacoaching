@@ -63,6 +63,10 @@ class NotificationMessage {
   final String? senderName;
   final String? senderImage;
 
+  /// Pantalla a la que lleva la notificación (`athlete-training`,
+  /// `training-session:{id}`, `team:{id}`…). Nula en las antiguas.
+  final String? target;
+
   /// Invitación pendiente: se puede aceptar o rechazar.
   final bool canRespond;
 
@@ -81,6 +85,7 @@ class NotificationMessage {
     this.apiKind,
     this.senderName,
     this.senderImage,
+    this.target,
     this.canRespond = false,
   });
 
@@ -102,6 +107,7 @@ class NotificationMessage {
         apiKind: json['kind']?.toString(),
         senderName: json['senderName']?.toString(),
         senderImage: json['senderImage']?.toString(),
+        target: _blankToNull(json['target']),
         canRespond: json['canRespond'] == true,
       );
     }
@@ -142,6 +148,7 @@ class NotificationMessage {
       apiKind: apiKind,
       senderName: senderName,
       senderImage: senderImage,
+      target: target,
       canRespond: canRespond ?? this.canRespond,
       notificationMessageId: notificationMessageId,
       message: message,
@@ -154,6 +161,11 @@ class NotificationMessage {
       referenceId: referenceId,
       createdAt: createdAt,
     );
+  }
+
+  static String? _blankToNull(Object? v) {
+    final s = v?.toString().trim() ?? '';
+    return s.isEmpty ? null : s;
   }
 
   NotificationKind get kind => NotificationKind.fromApi(apiKind) ?? NotificationKind.of(typeName, message, referenceId);

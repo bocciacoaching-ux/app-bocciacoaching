@@ -44,6 +44,38 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   GeoLocation _location = GeoLocation.empty;
   final _categoryCtrl = TextEditingController();
 
+  // Datos personales y deportivos.
+  final _phoneCtrl = TextEditingController();
+  final _emergencyNameCtrl = TextEditingController();
+  final _emergencyPhoneCtrl = TextEditingController();
+  final _assistantCtrl = TextEditingController();
+  final _clubCtrl = TextEditingController();
+  DateTime? _birthDate;
+  DateTime? _sportStart;
+  String? _gender;
+  String? _documentType;
+  String? _hand;
+
+  /// Categorías que entrena (entrenador; puede ser más de una).
+  final Set<String> _coachCategories = {};
+  static const _allCategories = ['BC1', 'BC2', 'BC3', 'BC4'];
+
+  String get _categoryValue {
+    final isAthlete = context.read<SessionProvider>().session?.isAthlete ?? false;
+    if (isAthlete) return _categoryCtrl.text.trim().toUpperCase();
+    return _allCategories.where(_coachCategories.contains).join(',');
+  }
+
+  static const _documentTypes = {
+    'CC': 'Cédula de ciudadanía',
+    'TI': 'Tarjeta de identidad',
+    'CE': 'Cédula de extranjería',
+    'PA': 'Pasaporte',
+    'RC': 'Registro civil',
+    'PPT': 'Permiso de protección temporal',
+    'OTRO': 'Otro',
+  };
+
   /// Imagen seleccionada localmente pendiente de subir.
   XFile? _pickedImage;
 
@@ -72,6 +104,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _location = session.location;
       _categoryCtrl.text = session.category ?? '';
       _currentImage = session.image;
+      _phoneCtrl.text = session.phone ?? '';
+      _emergencyNameCtrl.text = session.emergencyContactName ?? '';
+      _emergencyPhoneCtrl.text = session.emergencyContactPhone ?? '';
+      _assistantCtrl.text = session.sportAssistant ?? '';
+      _clubCtrl.text = session.club ?? '';
+      _birthDate = session.birthDateValue;
+      _sportStart = session.sportStartValue;
+      _gender = session.gender;
+      _documentType = _documentTypes.containsKey(session.documentType) ? session.documentType : null;
+      _hand = session.dominantHand;
+      _coachCategories
+        ..clear()
+        ..addAll(session.categories.where(_allCategories.contains));
     }
     _hydrated = true;
   }
@@ -85,6 +130,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _addressCtrl.dispose();
     _countryCtrl.dispose();
     _categoryCtrl.dispose();
+    _phoneCtrl.dispose();
+    _emergencyNameCtrl.dispose();
+    _emergencyPhoneCtrl.dispose();
+    _assistantCtrl.dispose();
+    _clubCtrl.dispose();
     super.dispose();
   }
 
@@ -165,9 +215,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       location: _location,
       // Compatibilidad: país en texto solo si no se eligió del catálogo.
       country: _location.isEmpty && _countryCtrl.text.trim().isNotEmpty ? _countryCtrl.text.trim() : null,
-      category:
-          _categoryCtrl.text.trim().isEmpty ? null : _categoryCtrl.text.trim(),
+      // Vacío quita la categoría; el entrenador envía las suyas separadas por coma.
+      category: _categoryValue,
       image: imageBase64,
+      birthDate: _birthDate,
+      seniority: _sportStart,
+      gender: _gender ?? '',
+      documentType: _documentType ?? '',
+      phone: _phoneCtrl.text.trim(),
+      emergencyContactName: _emergencyNameCtrl.text.trim(),
+      emergencyContactPhone: _emergencyPhoneCtrl.text.trim(),
+      dominantHand: _hand ?? '',
+      sportAssistant: _assistantCtrl.text.trim(),
+      club: _clubCtrl.text.trim(),
     );
 
     if (!mounted) return;
@@ -201,6 +261,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             : _categoryCtrl.text.trim(),
         image: newImage,
       );
+      String? iso(DateTime? d) => d == null
+          ? null
+          : '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      String? txt(String s) => s.trim().isEmpty ? null : s.trim();
+      final categoryValue = _categoryValue;
+      await sessionProvider.patchWith((s) => s.withPersonal(
+            category: categoryValue.isEmpty ? null : categoryValue,
+            seniority: iso(_sportStart),
+            birthDate: iso(_birthDate),
+            gender: _gender,
+            documentType: _documentType,
+            phone: txt(_phoneCtrl.text),
+            emergencyContactName: txt(_emergencyNameCtrl.text),
+            emergencyContactPhone: txt(_emergencyPhoneCtrl.text),
+            dominantHand: _hand,
+            sportAssistant: txt(_assistantCtrl.text),
+            club: txt(_clubCtrl.text),
+          ));
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -271,6 +349,98 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
         ]),
       ),
+    );
+  }
+
+  static int _years(DateTime d) {
+    final now = DateTime.now();
+    var y = now.year - d.year;
+    if (now.month < d.month || (now.month == d.month && now.day < d.day)) y--;
+    return y < 0 ? 0 : y;
+  }
+
+  static String _yearsLabel(int y) => y == 0 ? 'menos de un año' : (y == 1 ? '1 año' : '$y años');
+
+  /// Campo de fecha que abre el calendario; muestra un dato calculado a la derecha.
+  Widget _dateField({
+    required DateTime? value,
+    required String hint,
+    required IconData icon,
+    required DateTime first,
+    required DateTime last,
+    required DateTime initial,
+    required ValueChanged<DateTime?> onPicked,
+    String? suffix,
+  }) {
+    String fmt(DateTime d) =>
+        '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    DateTime clamp(DateTime d) => d.isBefore(first) ? first : (d.isAfter(last) ? last : d);
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: clamp(value ?? initial),
+          firstDate: first,
+          lastDate: last,
+          initialEntryMode: DatePickerEntryMode.calendarOnly,
+          initialDatePickerMode: value == null ? DatePickerMode.year : DatePickerMode.day,
+        );
+        if (picked != null) onPicked(picked);
+      },
+      child: InputDecorator(
+        decoration: _decoration(hint: hint, prefixIcon: icon).copyWith(
+          suffixIcon: value == null
+              ? const Icon(Icons.calendar_month_outlined, size: 20, color: AppColors.neutral5)
+              : IconButton(
+                  tooltip: 'Quitar',
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                  onPressed: () => onPicked(null),
+                ),
+        ),
+        isEmpty: value == null,
+        child: value == null
+            ? null
+            : Row(children: [
+                Text(fmt(value), style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+                if (suffix != null) ...[
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text('· $suffix',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12.5, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ]),
+      ),
+    );
+  }
+
+  /// Opciones excluyentes como chips (tocar la elegida la quita).
+  Widget _choices({
+    required Map<String, String> options,
+    required String? value,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final e in options.entries)
+          ChoiceChip(
+            label: Text(e.value),
+            selected: value == e.key,
+            showCheckmark: false,
+            selectedColor: AppColors.primary,
+            backgroundColor: AppColors.white,
+            side: BorderSide(color: value == e.key ? AppColors.primary : AppColors.inputBorder),
+            labelStyle: TextStyle(
+              color: value == e.key ? AppColors.white : AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+            onSelected: (sel) => onChanged(sel ? e.key : null),
+          ),
+      ],
     );
   }
 
@@ -626,18 +796,65 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                             ]),
                             const SizedBox(height: 16),
-                            _label('Documento (DNI)'),
+                            pair([
+                              _label('Tipo de documento', required: false),
+                              DropdownButtonFormField<String>(
+                                initialValue: _documentType,
+                                isExpanded: true,
+                                decoration: _decoration(hint: 'Selecciona', prefixIcon: Icons.badge_outlined),
+                                items: [
+                                  for (final e in _documentTypes.entries)
+                                    DropdownMenuItem(value: e.key, child: Text('${e.key} · ${e.value}', overflow: TextOverflow.ellipsis)),
+                                ],
+                                onChanged: (v) => setState(() => _documentType = v),
+                              ),
+                            ], [
+                              _label('Número de documento'),
+                              TextFormField(
+                                controller: _dniCtrl,
+                                textInputAction: TextInputAction.next,
+                                keyboardType: TextInputType.text,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9\-]')),
+                                  LengthLimitingTextInputFormatter(20),
+                                ],
+                                decoration:
+                                    _decoration(hint: 'Número de documento', prefixIcon: Icons.credit_card_outlined),
+                                validator: (v) => v == null || v.trim().isEmpty ? 'Introduce tu documento' : null,
+                              ),
+                            ]),
+                            const SizedBox(height: 16),
+                            pair([
+                              _label('Fecha de nacimiento', required: false),
+                              _dateField(
+                                value: _birthDate,
+                                hint: 'dd/mm/aaaa',
+                                icon: Icons.cake_outlined,
+                                first: DateTime(1920),
+                                last: DateTime.now().subtract(const Duration(days: 365 * 3)),
+                                initial: DateTime(DateTime.now().year - 20),
+                                suffix: _birthDate == null ? null : '${_years(_birthDate!)} años',
+                                onPicked: (d) => setState(() => _birthDate = d),
+                              ),
+                            ], [
+                              _label('Sexo (rama de competencia)', required: false),
+                              _choices(
+                                options: const {'femenino': 'Femenino', 'masculino': 'Masculino'},
+                                value: _gender,
+                                onChanged: (v) => setState(() => _gender = v),
+                              ),
+                            ]),
+                            const SizedBox(height: 16),
+                            _label('Teléfono celular', required: false),
                             TextFormField(
-                              controller: _dniCtrl,
+                              controller: _phoneCtrl,
+                              keyboardType: TextInputType.phone,
                               textInputAction: TextInputAction.next,
-                              keyboardType: TextInputType.text,
                               inputFormatters: [
-                                FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9\-]')),
-                                LengthLimitingTextInputFormatter(20),
+                                FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s()-]')),
+                                LengthLimitingTextInputFormatter(30),
                               ],
-                              decoration:
-                                  _decoration(hint: 'Número de documento', prefixIcon: Icons.credit_card_outlined),
-                              validator: (v) => v == null || v.trim().isEmpty ? 'Introduce tu documento' : null,
+                              decoration: _decoration(hint: 'Ej. +57 300 123 4567', prefixIcon: Icons.phone_iphone_rounded),
                             ),
                           ],
                         ),
@@ -693,31 +910,137 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ],
                         ),
 
-                        // ── Perfil deportivo (deportista) ──
-                        if (isAthlete) ...[
-                          const SizedBox(height: 16),
-                          _section(
-                            title: 'Perfil deportivo',
-                            icon: Icons.emoji_events_outlined,
-                            children: [
-                              _label('Categoría', required: false),
+                        // ── Contacto de emergencia ──
+                        const SizedBox(height: 16),
+                        _section(
+                          title: 'Contacto de emergencia',
+                          icon: Icons.health_and_safety_outlined,
+                          children: [
+                            pair([
+                              _label('Nombre', required: false),
                               TextFormField(
-                                controller: _categoryCtrl,
+                                controller: _emergencyNameCtrl,
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                decoration: _decoration(hint: 'Quién responde por ti', prefixIcon: Icons.person_pin_outlined),
+                              ),
+                            ], [
+                              _label('Teléfono', required: false),
+                              TextFormField(
+                                controller: _emergencyPhoneCtrl,
+                                keyboardType: TextInputType.phone,
+                                textInputAction: TextInputAction.next,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s()-]')),
+                                  LengthLimitingTextInputFormatter(30),
+                                ],
+                                decoration: _decoration(hint: 'Número de contacto', prefixIcon: Icons.call_outlined),
+                              ),
+                            ]),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Solo lo ven tus entrenadores, para avisar en caso de emergencia en entrenamientos o competencias.',
+                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            ),
+                          ],
+                        ),
+
+                        // ── Perfil deportivo ──
+                        const SizedBox(height: 16),
+                        _section(
+                          title: 'Perfil deportivo',
+                          icon: Icons.emoji_events_outlined,
+                          children: [
+                            pair([
+                              _label(isAthlete ? 'Inicio en la boccia' : 'Inicio como entrenador de boccia', required: false),
+                              _dateField(
+                                value: _sportStart,
+                                hint: 'dd/mm/aaaa',
+                                icon: Icons.flag_outlined,
+                                first: _birthDate ?? DateTime(1950),
+                                last: DateTime.now(),
+                                initial: _sportStart ?? DateTime(DateTime.now().year - 1),
+                                suffix: _sportStart == null ? null : _yearsLabel(_years(_sportStart!)),
+                                onPicked: (d) => setState(() => _sportStart = d),
+                              ),
+                            ], [
+                              _label('Club o liga', required: false),
+                              TextFormField(
+                                controller: _clubCtrl,
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                decoration: _decoration(hint: 'Ej. Liga de Boccia de Córdoba', prefixIcon: Icons.shield_outlined),
+                              ),
+                            ]),
+                            if (!isAthlete) ...[
+                              const SizedBox(height: 16),
+                              _label('Categorías que entrenas', required: false),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final c in _allCategories)
+                                    FilterChip(
+                                      label: Text(c),
+                                      selected: _coachCategories.contains(c),
+                                      showCheckmark: true,
+                                      checkmarkColor: AppColors.white,
+                                      selectedColor: AppColors.primary,
+                                      backgroundColor: AppColors.white,
+                                      side: BorderSide(
+                                          color: _coachCategories.contains(c) ? AppColors.primary : AppColors.inputBorder),
+                                      labelStyle: TextStyle(
+                                        color: _coachCategories.contains(c) ? AppColors.white : AppColors.textPrimary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      onSelected: (v) => setState(() => v ? _coachCategories.add(c) : _coachCategories.remove(c)),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Elige una o varias. Se muestran en tu perfil y ayudan a organizar tus equipos.',
+                                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              ),
+                            ],
+                            if (isAthlete) ...[
+                              const SizedBox(height: 16),
+                              _label('Categoría', required: false),
+                              _choices(
+                                options: const {'BC1': 'BC1', 'BC2': 'BC2', 'BC3': 'BC3', 'BC4': 'BC4'},
+                                value: _categoryCtrl.text.trim().toUpperCase(),
+                                onChanged: (v) => setState(() => _categoryCtrl.text = v ?? ''),
+                              ),
+                              const SizedBox(height: 16),
+                              _label('Mano con la que lanza', required: false),
+                              _choices(
+                                options: const {'derecha': 'Derecha', 'izquierda': 'Izquierda', 'ambas': 'Ambas'},
+                                value: _hand,
+                                onChanged: (v) => setState(() => _hand = v),
+                              ),
+                              const SizedBox(height: 16),
+                              _label(
+                                  _categoryCtrl.text.trim().toUpperCase() == 'BC3'
+                                      ? 'Asistente de canaleta'
+                                      : 'Asistente deportivo',
+                                  required: false),
+                              TextFormField(
+                                controller: _assistantCtrl,
+                                textCapitalization: TextCapitalization.words,
                                 textInputAction: TextInputAction.done,
-                                textCapitalization: TextCapitalization.characters,
                                 decoration: _decoration(
-                                  hint: 'Ej. BC1, BC2, BC3, BC4',
-                                  prefixIcon: Icons.sports_kabaddi_outlined,
+                                  hint: 'Nombre del asistente (BC1 y BC3)',
+                                  prefixIcon: Icons.accessibility_new_rounded,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               const Text(
-                                'Tu entrenador usa la categoría para organizar evaluaciones y estadísticas.',
+                                'Tu entrenador usa estos datos para organizar evaluaciones, entrenamientos y estadísticas.',
                                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                               ),
                             ],
-                          ),
-                        ],
+                          ],
+                        ),
 
                         if (_errorMessage != null) ...[
                           const SizedBox(height: 16),

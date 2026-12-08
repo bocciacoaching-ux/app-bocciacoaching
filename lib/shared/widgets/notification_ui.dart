@@ -1,7 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
+import '../../core/utils/menu_navigation.dart';
+import '../../data/models/user_session.dart';
+import '../../modules/athlete/views/achievements_screen.dart';
+import '../../modules/athlete/views/quiz_take_screen.dart';
+import '../../modules/coach/views/quiz_results_screen.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/notification_message.dart';
 import '../../data/providers/notification_provider.dart';
@@ -408,13 +415,139 @@ class _NotificationCardState extends State<NotificationCard> {
 // PIEZAS COMUNES
 // ════════════════════════════════════════════════════════════════════
 
+typedef _NotificationGo = void Function(BuildContext context);
+
+/// ¿La notificación lleva a alguna pantalla?
+bool notificationHasTarget(BuildContext context, NotificationMessage n) =>
+    _notificationRoute(n, context.read<SessionProvider>().session) != null;
+
 /// Abre la pantalla que corresponde a la notificación (si tiene una).
-void openNotificationTarget(BuildContext context, NotificationMessage n) {
-  final session = context.read<SessionProvider>().session;
-  if (n.kind == NotificationKind.training && session != null && session.isAthlete) {
-    Navigator.of(context).pushNamed(AppRoutes.athleteTraining);
-  } else if (n.kind == NotificationKind.evaluation) {
-    Navigator.of(context).pushNamed(session?.isAthlete == true ? AppRoutes.myEvaluations : AppRoutes.evaluations);
+/// Devuelve `true` si navegó.
+bool openNotificationTarget(BuildContext context, NotificationMessage n) {
+  final go = _notificationRoute(n, context.read<SessionProvider>().session);
+  if (go == null) return false;
+  go(context);
+  return true;
+}
+
+/// Abre la pantalla de una notificación push tocada (datos de FCM:
+/// `notificationId`, `kind`, `referenceId`, `target`). Devuelve `true` si
+/// navegó; si no, quien llama decide (p. ej. abrir la campana).
+bool openNotificationFromPush(BuildContext context, Map<String, dynamic> data, {String? title}) {
+  String? clean(Object? v) {
+    final s = v?.toString().trim() ?? '';
+    return s.isEmpty ? null : s;
+  }
+
+  final n = NotificationMessage(
+    notificationMessageId: clean(data['notificationId']) ?? '',
+    senderId: '',
+    receiverId: '',
+    notificationTypeId: '',
+    isRead: false,
+    referenceId: clean(data['referenceId']),
+    apiKind: clean(data['kind']),
+    target: clean(data['target']),
+    title: title,
+  );
+  if (n.notificationMessageId.isNotEmpty) {
+    try {
+      unawaited(context.read<NotificationProvider>().markAsRead(n));
+    } catch (_) {}
+  }
+  return openNotificationTarget(context, n);
+}
+
+void _push(BuildContext c, String route, {Object? arguments}) =>
+    unawaited(Navigator.of(c).pushNamed(route, arguments: arguments));
+
+void _pushPage(BuildContext c, Widget page) =>
+    unawaited(Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => page)));
+
+void _openAthleteCalendar(BuildContext c) =>
+    MenuNavigation.go(c, AppRoutes.athleteDashboard, arguments: DashboardTab.secondary);
+
+/// Selecciona el equipo de la notificación (si el entrenador lo tiene) y
+/// abre sus deportistas.
+Future<void> _openTeam(BuildContext c, String teamId) async {
+  final nav = Navigator.of(c);
+  try {
+    final tp = c.read<TeamProvider>();
+    for (final t in tp.teams) {
+      if (t.teamId == teamId) {
+        await tp.selectTeam(t);
+        break;
+      }
+    }
+  } catch (_) {}
+  unawaited(nav.pushNamed(AppRoutes.athletes));
+}
+
+/// Resuelve el destino: primero el `target` que envía la API y, para las
+/// notificaciones antiguas, la categoría (`kind`) y la referencia.
+_NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
+  final athlete = s?.isAthlete == true;
+  final coach = s != null && !athlete;
+
+  final t = n.target ?? '';
+  final i = t.indexOf(':');
+  final key = (i < 0 ? t : t.substring(0, i)).trim().toLowerCase();
+  final id = i < 0 ? '' : t.substring(i + 1).trim();
+
+  switch (key) {
+    case 'athlete-training':
+      return (c) => _push(c, AppRoutes.athleteTraining);
+    case 'athlete-calendar':
+      return _openAthleteCalendar;
+    case 'my-evaluations':
+      return (c) => _push(c, athlete ? AppRoutes.myEvaluations : AppRoutes.evaluations);
+    case 'training-session':
+      if (id.isNotEmpty) return (c) => _push(c, AppRoutes.trainingSessionDetail, arguments: id);
+    case 'achievements':
+      if (id.isNotEmpty) {
+        return (c) => _pushPage(c, AchievementsScreen(args: AchievementsArgs(athleteId: id)));
+      }
+    case 'quiz-part':
+      if (id.isNotEmpty && athlete) return (c) => _pushPage(c, QuizTakeScreen(partId: id));
+      if (athlete) return (c) => _push(c, AppRoutes.athleteTraining);
+    case 'quiz-attempt':
+      if (id.isNotEmpty && coach) return (c) => _pushPage(c, AttemptReviewScreen(attemptId: id));
+    case 'quiz-results':
+      if (id.isNotEmpty && coach) {
+        final title = (n.title ?? '').trim().isEmpty ? 'Resultados' : n.title!.trim();
+        return (c) => _pushPage(c, QuizResultsScreen(quizId: id, title: title));
+      }
+    case 'team':
+      if (id.isNotEmpty && coach) return (c) => unawaited(_openTeam(c, id));
+  }
+
+  // Sin destino explícito (notificaciones anteriores): por categoría.
+  final ref = (n.referenceId ?? '').trim();
+  switch (n.kind) {
+    case NotificationKind.invitation:
+      return null; // Se responde en la misma tarjeta.
+    case NotificationKind.evaluation:
+      return (c) => _push(c, athlete ? AppRoutes.myEvaluations : AppRoutes.evaluations);
+    case NotificationKind.training:
+      if (athlete) return (c) => _push(c, AppRoutes.athleteTraining);
+      if (ref.isNotEmpty) return (c) => _push(c, AppRoutes.trainingSessionDetail, arguments: ref);
+      return null;
+    case NotificationKind.feedback:
+      if (ref.isNotEmpty) return (c) => _push(c, AppRoutes.trainingSessionDetail, arguments: ref);
+      return athlete ? (c) => _push(c, AppRoutes.athleteTraining) : null;
+    case NotificationKind.planning:
+      if (athlete) return _openAthleteCalendar;
+      return coach ? (c) => _push(c, AppRoutes.macrocycles) : null;
+    case NotificationKind.team:
+      return coach ? (c) => _push(c, AppRoutes.athletes) : null;
+    case NotificationKind.performance:
+      final uid = s?.userId ?? '';
+      if (athlete && uid.isNotEmpty) {
+        return (c) => _pushPage(c, AchievementsScreen(args: AchievementsArgs(athleteId: uid)));
+      }
+      return null;
+    default:
+      return null;
   }
 }
 

@@ -41,6 +41,14 @@ self.addEventListener('notificationclick', (event) => {
     for (const c of all) {
       if (new URL(c.url).origin === self.location.origin && 'focus' in c) return c.focus();
     }
-    return clients.openWindow('/');
+    // Destino de la notificación en la consulta: la app lo abre al cargar.
+    const d = event.notification.data || {};
+    const q = new URLSearchParams();
+    if (d.notificationId) q.set('nid', d.notificationId);
+    if (d.kind) q.set('nk', d.kind);
+    if (d.referenceId) q.set('nr', d.referenceId);
+    if (d.target) q.set('nt', d.target);
+    const qs = q.toString();
+    return clients.openWindow(qs ? '/?' + qs : '/');
   })());
 });

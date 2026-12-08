@@ -203,10 +203,13 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
           notification: n,
           compact: true,
           onOpen: () {
-            if (n.kind == NotificationKind.training || n.kind == NotificationKind.evaluation) {
-              Navigator.of(context).pop();
-              openNotificationTarget(context, n);
-            }
+            if (!notificationHasTarget(context, n)) return;
+            // Se navega desde el contexto del Navigator: el de la hoja deja
+            // de ser válido al cerrarla.
+            final nav = Navigator.of(context);
+            final navContext = nav.context;
+            nav.pop();
+            openNotificationTarget(navContext, n);
           },
         );
       },

@@ -202,6 +202,13 @@ class SessionProvider extends ChangeNotifier {
     await updateSession(updated);
   }
 
+  /// Aplica un cambio a la sesión actual y la guarda (p. ej. `withPersonal`).
+  Future<void> patchWith(UserSession Function(UserSession current) change) async {
+    final current = _session;
+    if (current == null) return;
+    await updateSession(change(current));
+  }
+
   /// Cierra la sesión y elimina los datos persistidos.
   Future<void> clearSession() async {
     _session = null;

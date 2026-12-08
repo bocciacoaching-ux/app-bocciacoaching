@@ -19,7 +19,19 @@ class UserSession {
   final String? city;
   final String? image;
   final String? category;
+  /// Fecha en la que empezó en la boccia (ISO).
   final String? seniority;
+
+  /// Datos personales y deportivos.
+  final String? birthDate; // ISO
+  final String? gender; // femenino | masculino
+  final String? documentType; // CC | TI | CE | PA | RC | PPT | OTRO
+  final String? phone;
+  final String? emergencyContactName;
+  final String? emergencyContactPhone;
+  final String? dominantHand; // derecha | izquierda | ambas
+  final String? sportAssistant;
+  final String? club;
   final bool status;
   final String rolId;
   final String? createdAt;
@@ -42,6 +54,15 @@ class UserSession {
     this.image,
     this.category,
     this.seniority,
+    this.birthDate,
+    this.gender,
+    this.documentType,
+    this.phone,
+    this.emergencyContactName,
+    this.emergencyContactPhone,
+    this.dominantHand,
+    this.sportAssistant,
+    this.club,
     required this.status,
     required this.rolId,
     this.createdAt,
@@ -55,6 +76,78 @@ class UserSession {
   bool get isAthlete => rolId == AppConstants.roleAthleteId;
 
   String get fullName => '$firstName $lastName';
+
+  static DateTime? _date(String? iso) => iso == null ? null : DateTime.tryParse(iso);
+
+  static int? _yearsSince(DateTime? d) {
+    if (d == null) return null;
+    final now = DateTime.now();
+    var y = now.year - d.year;
+    if (now.month < d.month || (now.month == d.month && now.day < d.day)) y--;
+    return y < 0 ? 0 : y;
+  }
+
+  DateTime? get birthDateValue => _date(birthDate);
+  DateTime? get sportStartValue => _date(seniority);
+
+  /// Edad en años cumplidos.
+  int? get age => _yearsSince(birthDateValue);
+
+  /// Años practicando boccia.
+  int? get yearsInSport => _yearsSince(sportStartValue);
+
+  /// Categorías: la del atleta, o las que entrena el entrenador ("BC1,BC3").
+  List<String> get categories => (category ?? '')
+      .split(RegExp(r'[,;/·\s]+'))
+      .map((c) => c.trim().toUpperCase())
+      .where((c) => c.isNotEmpty)
+      .toList();
+
+  /// Copia con los datos personales y deportivos reemplazados (permite borrarlos).
+  UserSession withPersonal({
+    required String? category,
+    String? seniority,
+    String? birthDate,
+    String? gender,
+    String? documentType,
+    String? phone,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    String? dominantHand,
+    String? sportAssistant,
+    String? club,
+  }) =>
+      UserSession(
+        userId: userId,
+        dni: dni,
+        firstName: firstName,
+        lastName: lastName,
+        email: email,
+        address: address,
+        country: country,
+        countryCode: countryCode,
+        subdivisionCode: subdivisionCode,
+        subdivisionName: subdivisionName,
+        municipalityCode: municipalityCode,
+        municipalityName: municipalityName,
+        city: city,
+        image: image,
+        category: category,
+        seniority: seniority,
+        birthDate: birthDate,
+        gender: gender,
+        documentType: documentType,
+        phone: phone,
+        emergencyContactName: emergencyContactName,
+        emergencyContactPhone: emergencyContactPhone,
+        dominantHand: dominantHand,
+        sportAssistant: sportAssistant,
+        club: club,
+        status: status,
+        rolId: rolId,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+      );
 
   /// Ubicación con códigos del catálogo geográfico.
   GeoLocation get location => GeoLocation(
@@ -91,6 +184,15 @@ class UserSession {
         image: image,
         category: category,
         seniority: seniority,
+        birthDate: birthDate,
+        gender: gender,
+        documentType: documentType,
+        phone: phone,
+        emergencyContactName: emergencyContactName,
+        emergencyContactPhone: emergencyContactPhone,
+        dominantHand: dominantHand,
+        sportAssistant: sportAssistant,
+        club: club,
         status: status,
         rolId: rolId,
         createdAt: createdAt,
@@ -131,6 +233,15 @@ class UserSession {
       image: str('image'),
       category: str('category'),
       seniority: str('seniority'),
+      birthDate: str('birthDate'),
+      gender: str('gender'),
+      documentType: str('documentType'),
+      phone: str('phone'),
+      emergencyContactName: str('emergencyContactName'),
+      emergencyContactPhone: str('emergencyContactPhone'),
+      dominantHand: str('dominantHand'),
+      sportAssistant: str('sportAssistant'),
+      club: str('club'),
       status: json['status'] is bool ? json['status'] as bool : true,
       rolId: rolId,
       createdAt: str('createdAt'),
@@ -155,6 +266,15 @@ class UserSession {
         'image': image,
         'category': category,
         'seniority': seniority,
+        'birthDate': birthDate,
+        'gender': gender,
+        'documentType': documentType,
+        'phone': phone,
+        'emergencyContactName': emergencyContactName,
+        'emergencyContactPhone': emergencyContactPhone,
+        'dominantHand': dominantHand,
+        'sportAssistant': sportAssistant,
+        'club': club,
         'status': status,
         'rolId': rolId,
         'createdAt': createdAt,
@@ -198,6 +318,15 @@ class UserSession {
       image: image ?? this.image,
       category: category ?? this.category,
       seniority: seniority ?? this.seniority,
+      birthDate: this.birthDate,
+      gender: this.gender,
+      documentType: this.documentType,
+      phone: this.phone,
+      emergencyContactName: this.emergencyContactName,
+      emergencyContactPhone: this.emergencyContactPhone,
+      dominantHand: this.dominantHand,
+      sportAssistant: this.sportAssistant,
+      club: this.club,
       status: status ?? this.status,
       rolId: rolId ?? this.rolId,
       createdAt: createdAt ?? this.createdAt,

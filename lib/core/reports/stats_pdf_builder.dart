@@ -4,7 +4,9 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../data/models/achievement.dart';
 import '../../data/models/my_evaluations.dart';
+import 'athlete_career.dart';
 import 'stats_report_models.dart';
 import '../../data/models/training_indicators.dart';
 
@@ -439,6 +441,212 @@ class StatsPdfBuilder {
       body: body,
     ));
     return doc.save();
+  }
+
+  /// Hoja de vida deportiva: perfil, palmarés, trayectoria por año e
+  /// historial completo de participaciones.
+  Future<Uint8List> buildCareerReport(
+    AthleteCareerProfile p,
+    AthleteCareerStats s, {
+    StatsPdfSignature? signature,
+  }) async {
+    await _loadAssets();
+    final now = DateTime.now();
+    final doc = _newDocument('Hoja de vida deportiva - ${p.name}');
+    final gold = PdfColor.fromHex('#D4A017');
+    final silver = PdfColor.fromHex('#9AA5B1');
+    final bronze = PdfColor.fromHex('#CD7F32');
+
+    String years(int? v) => v == null ? '-' : '$v ${v == 1 ? 'año' : 'años'}';
+    final best = s.best;
+
+    doc.addPage(_page(
+      headerTitle: 'Hoja de vida deportiva',
+      headerSubtitle: p.name,
+      generatedAt: now,
+      body: [
+        _coverBlock(
+          title: 'Hoja de vida deportiva',
+          subtitle: p.name,
+          date: now,
+          chips: [
+            if ((p.teamName ?? '').isNotEmpty) p.teamName!,
+            if (p.category != null) 'Clasificación ${p.category}',
+            if (p.club != null) p.club!,
+            if (p.yearsInSport != null) '${years(p.yearsInSport)} en la boccia',
+            p.active ? 'Activo' : 'Inactivo',
+          ],
+        ),
+
+        // ── Perfil ──
+        _sectionTitle('Perfil del deportista'),
+        _kvGrid([
+          ('Fecha de nacimiento', p.birthDate == null ? '-' : '${careerDate(p.birthDate)} (${years(p.age)})'),
+          ('Género', p.genderLabel),
+          ('Documento', p.document ?? '-'),
+          ('País', p.country ?? '-'),
+          ('Clasificación', p.category ?? '-'),
+          ('Mano dominante', p.handLabel),
+          ('Club', p.club ?? '-'),
+          ('Equipo', p.teamName ?? '-'),
+          ('Inicio en la boccia', p.sportStart == null ? '-' : '${careerDate(p.sportStart)} (${years(p.yearsInSport)})'),
+          ('Correo', p.email ?? '-'),
+        ]),
+
+        // ── Palmarés ──
+        _sectionTitle('Palmarés'),
+        if (s.tournaments == 0)
+          _empty('Aún no tiene participaciones registradas.')
+        else ...[
+          _kpis([
+            ('Torneos', '${s.tournaments}'),
+            ('Oro', '${s.gold}'),
+            ('Plata', '${s.silver}'),
+            ('Bronce', '${s.bronze}'),
+            ('Podios', '${s.podiumRate.round()}%'),
+          ]),
+          _kpis([
+            ('Temporadas compitiendo', '${s.seasons}'),
+            ('Primer torneo', careerDate(s.first)),
+            ('Último torneo', careerDate(s.last)),
+            ('Internacionales', '${s.byLevel[AchievementLevel.internacional] ?? 0}'),
+          ]),
+          if (best != null)
+            pw.Container(
+              margin: const pw.EdgeInsets.only(top: 4, bottom: 4),
+              padding: const pw.EdgeInsets.all(10),
+              decoration: pw.BoxDecoration(
+                color: _cream,
+                borderRadius: pw.BorderRadius.circular(6),
+                border: pw.Border.all(color: _secondary, width: 0.8),
+              ),
+              child: pw.Row(children: [
+                pw.Text('Mejor resultado: ',
+                    style: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: _dark)),
+                pw.Expanded(
+                  child: pw.Text(
+                      '${careerResult(best)} en ${best.tournament} (${best.level.label}, ${best.eventDate.year})'),
+                ),
+              ]),
+            ),
+          _subTitle('Participaciones y medallas por nivel'),
+          _hBars([
+            for (final l in AchievementLevel.values.reversed)
+              (
+                l.label,
+                (s.byLevel[l] ?? 0).toDouble(),
+                _maxOf(s.byLevel.values.map((v) => v.toDouble())),
+                '${s.byLevel[l] ?? 0} torneos · ${s.medalsByLevel[l] ?? 0} medallas',
+              ),
+          ], color: _primary),
+          if (s.byModality.length > 1 || !s.byModality.containsKey('Sin modalidad')) ...[
+            _subTitle('Por modalidad'),
+            _hBars([
+              for (final e in s.byModality.entries)
+                (e.key, e.value.toDouble(), _maxOf(s.byModality.values.map((v) => v.toDouble())), '${e.value}'),
+            ], color: _teal),
+          ],
+
+          // ── Trayectoria por año ──
+          _sectionTitle('Trayectoria por temporada'),
+          _columnChart([
+            for (final y in s.years.reversed) ('${y.year}', y.tournaments.toDouble()),
+          ], maxValue: _maxOf(s.years.map((y) => y.tournaments.toDouble())), decimals: 0),
+          pw.SizedBox(height: 6),
+          _table(
+            headers: ['Temporada', 'Torneos', 'Oro', 'Plata', 'Bronce', 'Mejor resultado'],
+            rows: [
+              for (final y in s.years)
+                [
+                  '${y.year}',
+                  '${y.tournaments}',
+                  '${y.gold}',
+                  '${y.silver}',
+                  '${y.bronze}',
+                  y.best == null ? '-' : '${careerResult(y.best!)} · ${y.best!.tournament}',
+                ],
+            ],
+            flex: [1.2, 1, 0.8, 0.8, 0.8, 4.4],
+          ),
+
+          // ── Destacados ──
+          if (s.highlights.isNotEmpty) ...[
+            _sectionTitle('Logros destacados'),
+            _note('Medallas en torneos nacionales e internacionales.'),
+            pw.SizedBox(height: 4),
+            for (final a in s.highlights.take(12))
+              pw.Container(
+                margin: const pw.EdgeInsets.only(bottom: 4),
+                padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: pw.BoxDecoration(
+                  border: pw.Border(
+                    left: pw.BorderSide(
+                        color: switch (a.medal) { Medal.oro => gold, Medal.plata => silver, _ => bronze }, width: 3),
+                  ),
+                  color: _rowAlt,
+                ),
+                child: pw.Row(children: [
+                  pw.Expanded(
+                    child: pw.Text('${a.tournament} · ${a.level.label} · ${careerPlace(a)}',
+                        style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8.5)),
+                  ),
+                  pw.Text('${careerResult(a)} · ${a.eventDate.year}', style: const pw.TextStyle(fontSize: 8.5)),
+                ]),
+              ),
+          ],
+
+          // ── Historial ──
+          _sectionTitle('Historial de participaciones'),
+          _table(
+            headers: ['Fecha', 'Torneo', 'Nivel', 'Lugar', 'Cat.', 'Modalidad', 'Resultado', 'Entrenador'],
+            rows: [
+              for (final a in s.items)
+                [
+                  careerDate(a.eventDate),
+                  a.tournament,
+                  a.level.label,
+                  careerPlace(a),
+                  a.category ?? '-',
+                  kAchievementModalities[a.modality ?? ''] ?? '-',
+                  careerResult(a),
+                  (a.coachName ?? '').trim().isEmpty ? '-' : a.coachName!.trim(),
+                ],
+            ],
+            flex: [1.3, 3, 1.4, 2, 0.8, 1.4, 1.6, 2],
+          ),
+        ],
+        if (signature != null) _signatureBlock(signature, now),
+      ],
+    ));
+    return doc.save();
+  }
+
+  /// Datos en dos columnas (etiqueta / valor).
+  pw.Widget _kvGrid(List<(String, String)> items) {
+    pw.Widget cell((String, String) it) => pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: pw.BoxDecoration(
+            border: pw.Border(bottom: pw.BorderSide(color: _line, width: 0.6)),
+          ),
+          child: pw.Row(children: [
+            pw.SizedBox(
+              width: 92,
+              child: pw.Text(it.$1, style: pw.TextStyle(fontSize: 8, color: _muted)),
+            ),
+            pw.Expanded(
+              child: pw.Text(it.$2, style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
+            ),
+          ]),
+        );
+    final rows = <pw.Widget>[];
+    for (var i = 0; i < items.length; i += 2) {
+      rows.add(pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.Expanded(child: cell(items[i])),
+        pw.SizedBox(width: 12),
+        pw.Expanded(child: i + 1 < items.length ? cell(items[i + 1]) : pw.SizedBox()),
+      ]));
+    }
+    return pw.Column(children: rows);
   }
 
   // ════════════════════════════════════════════════════════════════════
@@ -1207,7 +1415,7 @@ class StatsPdfBuilder {
 
   /// Grafico de columnas simple: (etiqueta, valor).
   pw.Widget _columnChart(List<(String, double)> items,
-      {required double maxValue, String suffix = ''}) {
+      {required double maxValue, String suffix = '', int? decimals}) {
     const height = 110.0;
     final maxV = items.isEmpty
         ? maxValue
@@ -1227,7 +1435,7 @@ class StatsPdfBuilder {
                 mainAxisAlignment: pw.MainAxisAlignment.end,
                 children: [
                   pw.Text(
-                      '${it.$2.toStringAsFixed(it.$2 >= 100 ? 0 : 1)}$suffix',
+                      '${it.$2.toStringAsFixed(decimals ?? (it.$2 >= 100 ? 0 : 1))}$suffix',
                       style: pw.TextStyle(fontSize: 6.5, color: _muted)),
                   pw.SizedBox(height: 2),
                   pw.Container(

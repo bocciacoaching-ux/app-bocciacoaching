@@ -2,7 +2,9 @@ import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
 
+import '../../data/models/achievement.dart';
 import '../../data/models/training_indicators.dart';
+import 'athlete_career.dart';
 import 'report_file_saver.dart';
 import 'stats_report_models.dart';
 
@@ -216,5 +218,106 @@ class TrainingExcelExport {
     for (var c = 0; c < w.length; c++) {
       s.setColumnWidth(c, w[c]);
     }
+  }
+}
+
+/// Hoja de vida deportiva a Excel (.xlsx) con el membrete de la marca:
+/// hojas Perfil, Participaciones y Temporadas.
+class AthleteCareerExcelExport {
+  /// Genera y guarda el archivo. Devuelve (nombre, ruta) — ruta null en web.
+  static Future<(String, String?)> export(AthleteCareerProfile p, AthleteCareerStats s) async {
+    final bytes = buildBytes(p, s);
+    final fileName = '${careerFileStem(p.name)}.xlsx';
+    final path = await saveReportFile(Uint8List.fromList(bytes), fileName,
+        mimeType: TrainingExcelExport.xlsxMimeType);
+    return (fileName, path);
+  }
+
+  static List<int> buildBytes(AthleteCareerProfile p, AthleteCareerStats s) {
+    final excel = Excel.createExcel();
+    final def = excel.getDefaultSheet() ?? 'Sheet1';
+    final profile = excel['Perfil'];
+    if (def != 'Perfil' && excel.sheets.containsKey(def)) excel.delete(def);
+    excel.setDefaultSheet('Perfil');
+
+    final period = s.first == null ? 'Sin participaciones' : '${s.first!.year} - ${s.last!.year}';
+    String years(int? v) => v == null ? '-' : '$v';
+
+    // ── Perfil y palmarés ──
+    var r = TrainingExcelExport._letterhead(profile, 2, 'Hoja de vida deportiva · ${p.name}', period);
+    r = TrainingExcelExport._header(profile, r, ['Dato', 'Valor']);
+    final best = s.best;
+    final kv = <(String, Object?)>[
+      ('Deportista', p.name),
+      ('Equipo', p.teamName),
+      ('Clasificación', p.category),
+      ('Club', p.club),
+      ('País', p.country),
+      ('Documento', p.document),
+      ('Fecha de nacimiento', p.birthDate == null ? null : careerDate(p.birthDate)),
+      ('Edad', p.age),
+      ('Género', p.genderLabel),
+      ('Mano dominante', p.handLabel),
+      ('Inicio en la boccia', p.sportStart == null ? null : careerDate(p.sportStart)),
+      ('Años en la boccia', years(p.yearsInSport)),
+      ('Estado', p.active ? 'Activo' : 'Inactivo'),
+      ('Torneos', s.tournaments),
+      ('Medallas de oro', s.gold),
+      ('Medallas de plata', s.silver),
+      ('Medallas de bronce', s.bronze),
+      ('Podios (%)', double.parse(s.podiumRate.toStringAsFixed(1))),
+      ('Temporadas compitiendo', s.seasons),
+      ('Primer torneo', s.first == null ? null : careerDate(s.first)),
+      ('Último torneo', s.last == null ? null : careerDate(s.last)),
+      for (final l in AchievementLevel.values.reversed) ('Torneos ${l.label.toLowerCase()}es', s.byLevel[l] ?? 0),
+      ('Mejor resultado', best == null ? null : '${careerResult(best)} · ${best.tournament} (${best.eventDate.year})'),
+    ];
+    for (var i = 0; i < kv.length; i++) {
+      TrainingExcelExport._row(profile, r++, [kv[i].$1, kv[i].$2], zebra: i.isOdd);
+    }
+    TrainingExcelExport._widths(profile, [28, 60]);
+
+    // ── Participaciones ──
+    final parts = excel['Participaciones'];
+    const heads = ['Fecha', 'Torneo', 'Nivel', 'Lugar', 'Categoría', 'Modalidad', 'Resultado', 'Puesto', 'Entrenador', 'Notas'];
+    r = TrainingExcelExport._letterhead(parts, heads.length, 'Historial de participaciones · ${p.name}', period);
+    r = TrainingExcelExport._header(parts, r, heads);
+    for (var i = 0; i < s.items.length; i++) {
+      final a = s.items[i];
+      TrainingExcelExport._row(parts, r++, [
+        careerDate(a.eventDate),
+        a.tournament,
+        a.level.label,
+        careerPlace(a),
+        a.category,
+        kAchievementModalities[a.modality ?? ''],
+        a.medal.label,
+        a.position,
+        (a.coachName ?? '').trim().isEmpty ? null : a.coachName!.trim(),
+        (a.notes ?? '').trim().isEmpty ? null : a.notes!.trim(),
+      ], zebra: i.isOdd);
+    }
+    TrainingExcelExport._widths(parts, [12, 36, 14, 26, 11, 13, 14, 9, 26, 40]);
+
+    // ── Temporadas ──
+    final seasons = excel['Temporadas'];
+    const sh = ['Temporada', 'Torneos', 'Oro', 'Plata', 'Bronce', 'Podios', 'Mejor resultado'];
+    r = TrainingExcelExport._letterhead(seasons, sh.length, 'Trayectoria por temporada · ${p.name}', period);
+    r = TrainingExcelExport._header(seasons, r, sh);
+    for (var i = 0; i < s.years.length; i++) {
+      final y = s.years[i];
+      TrainingExcelExport._row(seasons, r++, [
+        '${y.year}',
+        y.tournaments,
+        y.gold,
+        y.silver,
+        y.bronze,
+        y.podiums,
+        y.best == null ? null : '${careerResult(y.best!)} · ${y.best!.tournament}',
+      ], zebra: i.isOdd);
+    }
+    TrainingExcelExport._widths(seasons, [12, 10, 8, 8, 8, 9, 50]);
+
+    return excel.encode() ?? <int>[];
   }
 }

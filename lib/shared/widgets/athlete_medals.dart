@@ -13,15 +13,44 @@ class MedalTallyStore extends ChangeNotifier {
   MedalTallyStore._();
   static final MedalTallyStore instance = MedalTallyStore._();
 
+  /// Tiempo tras el que un medallero se vuelve a pedir al mostrarse.
+  static const _maxAge = Duration(minutes: 2);
+
   final Map<String, MedalTally> _tallies = {};
+  final Map<String, DateTime> _fetchedAt = {};
   final Set<String> _requested = {};
   final Set<String> _pending = {};
   Timer? _debounce;
 
+  /// Mientras haya medallas en pantalla se refrescan cada [_maxAge]: así
+  /// aparece lo que registren los deportistas sin recargar.
+  Timer? _auto;
+
+  @override
+  void addListener(VoidCallback listener) {
+    super.addListener(listener);
+    _auto ??= Timer.periodic(_maxAge, (_) => refreshAll());
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    super.removeListener(listener);
+    if (!hasListeners) {
+      _auto?.cancel();
+      _auto = null;
+    }
+  }
+
   MedalTally? of(String athleteId) => _tallies[athleteId];
 
+  /// Pide el medallero si no se tiene o si ya es viejo (mientras llega se
+  /// sigue mostrando el anterior).
   void ensure(String athleteId) {
-    if (athleteId.isEmpty || _requested.contains(athleteId)) return;
+    if (athleteId.isEmpty) return;
+    if (_requested.contains(athleteId)) {
+      final at = _fetchedAt[athleteId];
+      if (at == null || DateTime.now().difference(at) < _maxAge) return;
+    }
     _requested.add(athleteId);
     _pending.add(athleteId);
     _debounce ??= Timer(const Duration(milliseconds: 60), _flush);
@@ -29,15 +58,34 @@ class MedalTallyStore extends ChangeNotifier {
 
   /// Actualiza un atleta (p. ej. al guardar un logro).
   void put(MedalTally t) {
+    if (t.athleteId.isEmpty) return;
     _requested.add(t.athleteId);
     _tallies[t.athleteId] = t;
+    _fetchedAt[t.athleteId] = DateTime.now();
     notifyListeners();
+  }
+
+  /// Vuelve a pedir el medallero de un atleta (p. ej. llegó la notificación
+  /// de un logro nuevo). Lo que se muestra no desaparece mientras llega.
+  void refresh(String athleteId) {
+    if (athleteId.isEmpty) return;
+    _requested.add(athleteId);
+    _pending.add(athleteId);
+    _debounce ??= Timer(const Duration(milliseconds: 60), _flush);
+  }
+
+  /// Vuelve a pedir, sin borrar lo que se muestra, todos los que haya.
+  void refreshAll() {
+    for (final id in _tallies.keys.toList()) {
+      refresh(id);
+    }
   }
 
   /// Vuelve a pedir todo lo que se muestre a continuacion.
   void invalidate() {
     _requested.clear();
     _tallies.clear();
+    _fetchedAt.clear();
     notifyListeners();
   }
 
@@ -54,8 +102,10 @@ class MedalTallyStore extends ChangeNotifier {
         _requested.removeAll(chunk);
         continue;
       }
+      final now = DateTime.now();
       for (final id in chunk) {
         _tallies[id] = MedalTally(athleteId: id);
+        _fetchedAt[id] = now;
       }
       for (final t in res.data ?? const <MedalTally>[]) {
         _tallies[t.athleteId] = t;
@@ -75,12 +125,21 @@ class AthleteMedals extends StatefulWidget {
   /// Muestra los torneos sin medalla cuando no hay medallas.
   final bool showTournaments;
 
+  /// Un espacio fijo por tipo (oro, plata, bronce): en tablas las medallas
+  /// quedan alineadas en columnas.
+  final bool fixedSlots;
+
+  /// Lo que se muestra si no tiene medallas (p. ej. un guion en tablas).
+  final Widget? placeholder;
+
   const AthleteMedals({
     super.key,
     required this.athleteId,
     this.size = 22,
     this.alignment = WrapAlignment.start,
     this.showTournaments = false,
+    this.fixedSlots = false,
+    this.placeholder,
   });
 
   @override
@@ -106,20 +165,18 @@ class _AthleteMedalsState extends State<AthleteMedals> {
     return ListenableBuilder(
       listenable: store,
       builder: (context, _) {
+        // Lo pide si falta o si ya es viejo (se invalidó o pasó el tiempo).
+        store.ensure(widget.athleteId);
         final t = store.of(widget.athleteId);
-        if (t == null) {
-          // Puede que se haya invalidado: se vuelve a pedir.
-          store.ensure(widget.athleteId);
-          return const SizedBox.shrink();
-        }
+        if (t == null) return const SizedBox.shrink();
         if (!t.hasMedals) {
-          if (!widget.showTournaments || t.tournaments == 0) return const SizedBox.shrink();
+          if (!widget.showTournaments || t.tournaments == 0) return widget.placeholder ?? const SizedBox.shrink();
           return Text(
             '${t.tournaments} ${t.tournaments == 1 ? 'torneo' : 'torneos'}',
             style: TextStyle(fontSize: widget.size * 0.5, color: const Color(0xFF6B7785)),
           );
         }
-        return MedalTallyRow(tally: t, size: widget.size, alignment: widget.alignment);
+        return MedalTallyRow(tally: t, size: widget.size, alignment: widget.alignment, fixedSlots: widget.fixedSlots);
       },
     );
   }
@@ -130,17 +187,45 @@ class MedalTallyRow extends StatelessWidget {
   final MedalTally tally;
   final double size;
   final WrapAlignment alignment;
-  const MedalTallyRow({super.key, required this.tally, this.size = 22, this.alignment = WrapAlignment.start});
+
+  /// Un espacio fijo por tipo aunque no tenga de ese tipo.
+  final bool fixedSlots;
+
+  const MedalTallyRow({
+    super.key,
+    required this.tally,
+    this.size = 22,
+    this.alignment = WrapAlignment.start,
+    this.fixedSlots = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final items = [
+    final all = [
       (Medal.oro, tally.gold),
       (Medal.plata, tally.silver),
       (Medal.bronce, tally.bronze),
-    ].where((e) => e.$2 > 0);
+    ];
+    final message = '${tally.gold} oro · ${tally.silver} plata · ${tally.bronze} bronce';
+    if (fixedSlots) {
+      return Tooltip(
+        message: message,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < all.length; i++) ...[
+              if (i > 0) SizedBox(width: size * 0.3),
+              all[i].$2 > 0
+                  ? MedalCountBadge(medal: all[i].$1, count: all[i].$2, size: size)
+                  : SizedBox(width: size, height: size + size * 0.42 * 0.55),
+            ],
+          ],
+        ),
+      );
+    }
+    final items = all.where((e) => e.$2 > 0);
     return Tooltip(
-      message: '${tally.gold} oro · ${tally.silver} plata · ${tally.bronze} bronce',
+      message: message,
       child: Wrap(
         alignment: alignment,
         spacing: size * 0.2,

@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/constants/app_config.dart';
 import '../../core/network/http_logger.dart';
+import '../../shared/widgets/athlete_medals.dart';
 import '../models/notification_message.dart';
 import '../providers/team_provider.dart';
 
@@ -29,6 +30,9 @@ class NotificationProvider extends ChangeNotifier {
   Timer? _poll;
   bool _silentBusy = false;
   DateTime? _lastLoadedAt;
+
+  /// Notificaciones ya vistas: las nuevas de logros refrescan el medallero.
+  final Set<String> _seenIds = {};
 
   String get _base => '${AppConfig.baseUrl}/v1/me/notifications';
   static const _json = {'Content-Type': 'application/json'};
@@ -108,6 +112,17 @@ class NotificationProvider extends ChangeNotifier {
     }
   }
 
+  /// Un deportista registró un logro: se actualizan sus medallas en pantalla.
+  void _refreshMedalsFromNew() {
+    for (final n in _notifications) {
+      if (!_seenIds.add(n.notificationMessageId)) continue;
+      final t = n.target ?? '';
+      if (t.startsWith('achievements:')) {
+        MedalTallyStore.instance.refresh(t.substring('achievements:'.length).trim());
+      }
+    }
+  }
+
   /// null = cargó bien; si no, el mensaje de error.
   Future<String?> _loadPage() async {
     try {
@@ -120,6 +135,7 @@ class NotificationProvider extends ChangeNotifier {
             .whereType<Map<String, dynamic>>()
             .map(NotificationMessage.fromJson)
             .toList();
+        _refreshMedalsFromNew();
         _serverUnread = (data['unreadCount'] as num?)?.toInt();
         _lastLoadedAt = DateTime.now();
         return null;

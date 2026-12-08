@@ -6,6 +6,10 @@ import '../constants/app_constants.dart';
 import '../../data/models/geo.dart';
 
 class UserService {
+  /// Fecha sin hora (yyyy-MM-dd) para que no cambie de día por la zona horaria.
+  static String _day(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
   final String _base = AppConfig.baseUrl;
 
   // GET /api/User
@@ -114,6 +118,16 @@ class UserService {
     String? category,
     DateTime? seniority,
     bool? status,
+    // Datos personales y deportivos: null = no cambia, vacío = se borra.
+    DateTime? birthDate,
+    String? gender,
+    String? documentType,
+    String? phone,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    String? dominantHand,
+    String? sportAssistant,
+    String? club,
   }) async {
     try {
       final response = await HttpLogger.put(
@@ -133,7 +147,16 @@ class UserService {
           if (location != null) ...location.toApi(),
           if (image != null) 'image': image,
           if (category != null) 'category': category,
-          if (seniority != null) 'seniority': seniority.toIso8601String(),
+          if (seniority != null) 'seniority': _day(seniority),
+          if (birthDate != null) 'birthDate': _day(birthDate),
+          if (gender != null) 'gender': gender,
+          if (documentType != null) 'documentType': documentType,
+          if (phone != null) 'phone': phone,
+          if (emergencyContactName != null) 'emergencyContactName': emergencyContactName,
+          if (emergencyContactPhone != null) 'emergencyContactPhone': emergencyContactPhone,
+          if (dominantHand != null) 'dominantHand': dominantHand,
+          if (sportAssistant != null) 'sportAssistant': sportAssistant,
+          if (club != null) 'club': club,
           if (status != null) 'status': status,
         }),
       );
