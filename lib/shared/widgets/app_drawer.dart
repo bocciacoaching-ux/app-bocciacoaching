@@ -20,6 +20,7 @@ enum AppDrawerRoute {
   macrociclos,
   entrenamiento,
   enVivo,
+  boccias,
   miCalendario,
   misEvaluaciones,
   entrenar,
@@ -302,6 +303,25 @@ class AppDrawer extends StatelessWidget {
                               if (activeRoute != AppDrawerRoute.logros) {
                                 MenuNavigation.go(
                                     context, AppRoutes.achievements);
+                              }
+                            },
+                          ),
+
+                        // Atleta BC3: calibración de sus bolas (rampa).
+                        if (isAthlete &&
+                            (session?.categories ?? const [])
+                                .any((c) => c.toUpperCase().contains('BC3')))
+                          _item(
+                            context,
+                            icon: Icons.sports_baseball_outlined,
+                            activeIcon: Icons.sports_baseball,
+                            label: 'Mis boccias',
+                            active: activeRoute == AppDrawerRoute.boccias,
+                            onTap: () {
+                              _close(context);
+                              if (activeRoute != AppDrawerRoute.boccias) {
+                                MenuNavigation.go(
+                                    context, AppRoutes.bocciaBalls);
                               }
                             },
                           ),

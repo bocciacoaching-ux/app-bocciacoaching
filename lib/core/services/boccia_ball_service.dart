@@ -1,0 +1,96 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../../data/models/boccia_ball.dart';
+import '../constants/app_config.dart';
+import '../network/http_logger.dart';
+
+class BallResult<T> {
+  final T? data;
+  final String? error;
+  final String? message;
+  const BallResult({this.data, this.error, this.message});
+  bool get ok => error == null && data != null;
+}
+
+/// Bocias del atleta BC3 (`/api/v1/me/boccia-balls`): registrar bolas,
+/// mediciones de calibración y la selección de las 6 por color.
+class BocciaBallService {
+  BocciaBallService._();
+  static final BocciaBallService instance = BocciaBallService._();
+
+  String get _base => '${AppConfig.baseUrl}/v1/me/boccia-balls';
+  static const _json = {'Content-Type': 'application/json'};
+
+  /// Bolas del atleta autenticado o, con [athleteId], las de un atleta del
+  /// entrenador (solo lectura).
+  Future<BallResult<List<BocciaBall>>> list({String? athleteId}) => _call(
+        () => HttpLogger.get(
+            Uri.parse(athleteId == null ? _base : '${AppConfig.baseUrl}/v1/coach/athletes/$athleteId/boccia-balls'),
+            showErrorNotices: false),
+        (d) => (d as List).whereType<Map<String, dynamic>>().map(BocciaBall.fromJson).toList(),
+        'No se pudieron cargar las bocias.',
+      );
+
+  Future<BallResult<BocciaBall>> save({String? ballId, required String color, required String name, String? notes}) =>
+      _call(
+        () => ballId == null
+            ? HttpLogger.post(Uri.parse(_base),
+                headers: _json, showErrorNotices: false, body: jsonEncode({'color': color, 'name': name, 'notes': notes}))
+            : HttpLogger.put(Uri.parse('$_base/$ballId'),
+                headers: _json, showErrorNotices: false, body: jsonEncode({'color': color, 'name': name, 'notes': notes})),
+        (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar la bola.',
+      );
+
+  Future<BallResult<bool>> delete(String ballId) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/$ballId'), showErrorNotices: false),
+        (_) => true,
+        'No se pudo eliminar la bola.',
+      );
+
+  Future<BallResult<BocciaBall>> setSelected(String ballId, bool selected) => _call(
+        () => HttpLogger.put(Uri.parse('$_base/$ballId/selected'),
+            headers: _json, showErrorNotices: false, body: jsonEncode({'selected': selected})),
+        (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
+        'No se pudo cambiar la selección.',
+      );
+
+  Future<BallResult<BocciaBall>> addPoint(String ballId, {required double heightCm, required double distanceCm}) =>
+      _call(
+        () => HttpLogger.post(Uri.parse('$_base/$ballId/points'),
+            headers: _json,
+            showErrorNotices: false,
+            body: jsonEncode({'rampHeightCm': heightCm, 'distanceCm': distanceCm})),
+        (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar la medición.',
+      );
+
+  Future<BallResult<BocciaBall>> deletePoint(String pointId) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/points/$pointId'), showErrorNotices: false),
+        (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
+        'No se pudo eliminar la medición.',
+      );
+
+  Future<BallResult<T>> _call<T>(
+    Future<http.Response> Function() request,
+    T Function(Object? data) parse,
+    String fallback,
+  ) async {
+    try {
+      final res = await request();
+      final body = res.body.isEmpty ? null : jsonDecode(res.body);
+      final message = body is Map ? body['message']?.toString() : null;
+      if (res.statusCode >= 200 && res.statusCode < 300 && body is Map && body['success'] != false) {
+        return BallResult(data: parse(body['data']), message: message);
+      }
+      if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
+        return const BallResult(error: 'El servidor aún no tiene la calibración de boccias. Despliega la API.');
+      }
+      return BallResult(error: message ?? fallback);
+    } catch (_) {
+      return const BallResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+    }
+  }
+}

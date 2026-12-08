@@ -5,6 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../data/models/achievement.dart';
+import '../../data/models/boccia_ball.dart';
 import '../../data/models/my_evaluations.dart';
 import 'athlete_career.dart';
 import 'stats_report_models.dart';
@@ -673,6 +674,126 @@ class StatsPdfBuilder {
   // ════════════════════════════════════════════════════════════════════
   // PAGINA CON MEMBRETE
   // ════════════════════════════════════════════════════════════════════
+
+  /// Calibración de boccias (BC3): una hoja por color con las bolas elegidas
+  /// y la altura estimada de la rampa para cada distancia (150 a 1000 cm).
+  Future<Uint8List> buildBallCalibration({
+    required String athleteName,
+    required List<BocciaBall> red,
+    required List<BocciaBall> blue,
+  }) async {
+    await _loadAssets();
+    final now = DateTime.now();
+    final doc = _newDocument('Calibración de boccias - $athleteName');
+    final redColor = PdfColor.fromHex('#C0392B');
+    final blueColor = PdfColor.fromHex('#2E6DA4');
+
+    void addColorPage(String label, List<BocciaBall> balls, PdfColor color) {
+      doc.addPage(_page(
+        headerTitle: 'Calibración de boccias',
+        headerSubtitle: athleteName,
+        generatedAt: now,
+        body: [
+          pw.Row(children: [
+            pw.Container(
+                width: 14,
+                height: 14,
+                decoration: pw.BoxDecoration(color: color, shape: pw.BoxShape.circle)),
+            pw.SizedBox(width: 6),
+            pw.Expanded(child: _sectionTitle('Bolas ${label}s')),
+          ]),
+          if (balls.isEmpty)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(top: 10),
+              child: pw.Text('Sin bolas ${label}s elegidas para jugar.',
+                  style: pw.TextStyle(color: _muted, fontStyle: pw.FontStyle.italic)),
+            )
+          else ...[
+            // Resumen de cada bola: mediciones y rango calibrado.
+            pw.Wrap(spacing: 10, runSpacing: 6, children: [
+              for (final b in balls)
+                pw.Container(
+                  padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: pw.BoxDecoration(
+                    color: _cream,
+                    borderRadius: pw.BorderRadius.circular(5),
+                    border: pw.Border.all(color: _line, width: 0.6),
+                  ),
+                  child: pw.Text(
+                    '${b.name} · ${b.points.length} ${b.points.length == 1 ? 'medición' : 'mediciones'}'
+                    '${b.minDistanceCm == null ? '' : ' · calibrada de ${fmtCm(b.minDistanceCm!)} a ${fmtCm(b.maxDistanceCm!)}'}'
+                    '${b.r2 == null ? '' : ' · ajuste ${(b.r2! * 100).round()} %'}',
+                    style: const pw.TextStyle(fontSize: 8.5),
+                  ),
+                ),
+            ]),
+            pw.SizedBox(height: 10),
+            _ballTable(balls, color),
+            pw.SizedBox(height: 8),
+            pw.Text(
+              'Altura de la rampa (cm) para que la bola recorra cada distancia en la cancha (cm), soltada en '
+              'caída libre (sin impulso). * Distancia fuera del rango medido de esa bola: estimación, verifícala '
+              'en pista. — Sin mediciones suficientes.',
+              style: pw.TextStyle(fontSize: 8, color: _muted),
+            ),
+          ],
+        ],
+      ));
+    }
+
+    addColorPage('roja', red, redColor);
+    addColorPage('azul', blue, blueColor);
+    return doc.save();
+  }
+
+  pw.Widget _ballTable(List<BocciaBall> balls, PdfColor color) {
+    pw.Widget th(String text, {pw.TextAlign align = pw.TextAlign.center}) => pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+          child: pw.Text(text,
+              textAlign: align,
+              style: pw.TextStyle(
+                  fontSize: 9, fontWeight: pw.FontWeight.bold, color: PdfColors.white)),
+        );
+    pw.Widget td(String text, {bool strong = false}) => pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4.4),
+          alignment: pw.Alignment.center,
+          child: pw.Text(text,
+              style: pw.TextStyle(
+                  fontSize: 9,
+                  fontWeight: strong ? pw.FontWeight.bold : pw.FontWeight.normal,
+                  color: _text)),
+        );
+
+    return pw.Table(
+      border: pw.TableBorder.all(color: _line, width: 0.5),
+      columnWidths: {
+        0: const pw.FixedColumnWidth(58),
+        for (var i = 0; i < balls.length; i++) i + 1: const pw.FlexColumnWidth(),
+      },
+      children: [
+        pw.TableRow(
+          decoration: pw.BoxDecoration(color: color),
+          children: [
+            th('Distancia'),
+            for (final b in balls) th(b.name, align: pw.TextAlign.center),
+          ],
+        ),
+        for (final (i, d) in ballTargetDistances.indexed)
+          pw.TableRow(
+            decoration: pw.BoxDecoration(color: i.isOdd ? _rowAlt : PdfColors.white),
+            children: [
+              td(fmtCm(d), strong: true),
+              for (final b in balls)
+                td(() {
+                  final e = b.estimateFor(d);
+                  if (e == null) return '—';
+                  return '${e.heightCm.toStringAsFixed(1)}${e.extrapolated ? ' *' : ''}';
+                }()),
+            ],
+          ),
+      ],
+    );
+  }
 
   pw.Document _newDocument(String title) => pw.Document(
         title: title,

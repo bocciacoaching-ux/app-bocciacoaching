@@ -67,6 +67,7 @@ import '../../modules/wellness/wellness_gate.dart';
 import '../../modules/wellness/wellness_navigation.dart';
 import '../../modules/athlete/views/training_hub_screen.dart';
 import '../../modules/coach/views/live_trainings_screen.dart';
+import '../../modules/athlete/views/boccia_calibration_screen.dart';
 /// Páginas de la aplicación registradas con GetX.
 /// Usa las pantallas originales (*_screen.dart) para mantener la funcionalidad.
 abstract final class AppPages {
@@ -359,6 +360,16 @@ abstract final class AppPages {
       transitionDuration: Duration.zero,
       middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachTraining)],
       page: () => const MicrocycleOverviewScreen(),
+    ),
+
+    // ── Calibración de boccias (atleta BC3) ──────────────────────
+    GetPage(
+      name: AppRoutes.bocciaBalls,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
+      middlewares: _gated,
+      page: () => const BocciaCalibrationScreen(),
     ),
 
     // ── Entrenamientos en vivo (entrenador) ──────────────────────

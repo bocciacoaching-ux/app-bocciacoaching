@@ -16,6 +16,7 @@ import '../../athlete/views/achievements_screen.dart';
 import '../widgets/athlete_career_export.dart';
 import 'rating_comparison_screen.dart';
 import 'intensity_calibration_screen.dart';
+import '../../athlete/views/boccia_calibration_screen.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../../shared/widgets/athlete_sizes_card.dart';
 import '../../../data/models/athlete_sizes.dart';
@@ -211,6 +212,26 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => IntensityCalibrationScreen.athlete(
                                 athleteId: athlete.id, title: athlete.name),
+                          )),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // Bocias del atleta BC3: su calibración en la rampa (solo lectura).
+                      _Card(
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const CircleAvatar(
+                            backgroundColor: AppColors.accent5x25,
+                            child: Icon(Icons.sports_baseball_outlined, color: AppColors.accent5),
+                          ),
+                          title: const Text('Boccias (BC3)',
+                              style: TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: const Text(
+                              'Sus bolas y la calibración en la rampa: altura y distancia en cm'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => BocciaCalibrationScreen(
+                                athleteId: athlete.id, athleteName: athlete.name),
                           )),
                         ),
                       ),

@@ -216,6 +216,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       }
                     },
                   ),
+                if (isAthlete &&
+                    (session?.categories ?? const []).any((c) => c.toUpperCase().contains('BC3')))
+                  _Tile(
+                    icon: Icons.sports_baseball_outlined,
+                    title: 'Calibrar boccias',
+                    subtitle: 'Tus bolas, su calibración en la rampa y el PDF para competir',
+                    onTap: () => Get.toNamed(AppRoutes.bocciaBalls),
+                  ),
                 _Tile(
                   icon: Icons.photo_camera_outlined,
                   title: 'Foto de perfil',

@@ -38,6 +38,7 @@ abstract final class AppRoutes {
   static const String sectionForm = '/section-form';
   static const String microcycleOverview = '/microcycle-overview';
   static const String liveTrainings = '/live-trainings';
+  static const String bocciaBalls = '/boccia-balls';
   static const String athleteCalendar = '/athlete-calendar';
   static const String onboardingIntro = '/onboarding-intro';
   static const String bodyMap = '/body-map';
