@@ -158,10 +158,10 @@ class _LocationPickerState extends State<LocationPicker> {
     if (sc == null) return;
     final m = await showGeoSheet<GeoMunicipality>(
       context,
-      title: 'Municipio',
+      title: _munLabel,
       load: () => _geo.municipalities(sc),
       label: (m) => m.name,
-      subtitle: (m) => m.type == 'Municipio' ? null : m.type,
+      subtitle: (m) => m.type == 'Municipio' || m.type == _munLabel ? null : m.type,
       searchKeys: (m) => [m.name, m.code],
       selected: (m) => m.code == _value.municipalityCode,
     );
@@ -177,6 +177,7 @@ class _LocationPickerState extends State<LocationPicker> {
   }
 
   String get _subLabel => _country?.subdivisionLabel ?? 'Departamento / estado';
+  String get _munLabel => _country?.municipalityTitle ?? 'Municipio';
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +216,7 @@ class _LocationPickerState extends State<LocationPicker> {
       if (widget.showCity)
         muni
             ? _GeoField(
-                decoration: _dec('Municipio', Icons.location_city_rounded),
+                decoration: _dec(_munLabel, Icons.location_city_rounded),
                 value: _value.municipalityName,
                 placeholder: _value.subdivisionCode == null ? 'Primero el ${_subLabel.toLowerCase()}' : 'Selecciona',
                 enabled: widget.enabled && _value.subdivisionCode != null,
@@ -433,7 +434,7 @@ class _PlaceSearchSheetState extends State<_PlaceSearchSheet> {
         decoration: _searchDecoration('Montería, Antioquia, Brasil…'),
       ),
       child: _ctrl.text.trim().length < 2
-          ? const _SheetHint('Escribe al menos 2 letras. Aparecen los municipios de Colombia (DIVIPOLA) y Brasil (IBGE).')
+          ? const _SheetHint('Escribe al menos 2 letras. Aparecen los municipios de Colombia y Brasil y las localidades de Argentina.')
           : _loading && _results.isEmpty && countryMatches.isEmpty
               ? const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
               : (_results.isEmpty && countryMatches.isEmpty)
@@ -590,10 +591,16 @@ String normalizeGeo(String s) {
   const to = 'aaaaaeeeeiiiiooooouuuunc';
   final b = StringBuffer();
   for (final ch in s.toLowerCase().split('')) {
+    // Apóstrofos fuera y guiones como espacio: "Santa Bárbara d'Oeste", "Olhos-d'Água".
+    if ("'’‘`´".contains(ch)) continue;
+    if (ch == '-') {
+      b.write(' ');
+      continue;
+    }
     final i = from.indexOf(ch);
     b.write(i >= 0 ? to[i] : ch);
   }
-  return b.toString();
+  return b.toString().replaceAll(RegExp(r'\s+'), ' ');
 }
 
 /// Hoja con buscador para elegir un elemento del catálogo.

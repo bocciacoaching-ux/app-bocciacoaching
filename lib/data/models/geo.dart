@@ -1,5 +1,6 @@
 /// División política: países ISO 3166-1, primer nivel ISO 3166-2 y
-/// municipios de Colombia (DIVIPOLA del DANE) y Brasil (IBGE). Ver `GET /api/v1/geo`.
+/// municipios de Colombia (DIVIPOLA del DANE), Brasil (IBGE) y localidades de
+/// Argentina (INDEC, 8 dígitos). Ver `GET /api/v1/geo`.
 library;
 
 class GeoCountry {
@@ -10,6 +11,8 @@ class GeoCountry {
   final String flag;
   final String? subdivisionLabel; // Departamento, Estado, Provincia...
   final bool hasMunicipalities;
+  /// Segundo nivel: "Municipio" (Colombia, Brasil) o "Localidad" (Argentina).
+  final String? municipalityLabel;
 
   const GeoCountry({
     required this.code,
@@ -19,7 +22,10 @@ class GeoCountry {
     this.flag = '',
     this.subdivisionLabel,
     this.hasMunicipalities = false,
+    this.municipalityLabel,
   });
+
+  String get municipalityTitle => (municipalityLabel ?? '').isEmpty ? 'Municipio' : municipalityLabel!;
 
   factory GeoCountry.fromJson(Map<String, dynamic> j) => GeoCountry(
         code: (j['code'] ?? '').toString(),
@@ -29,6 +35,7 @@ class GeoCountry {
         flag: (j['flag'] ?? '').toString(),
         subdivisionLabel: j['subdivisionLabel']?.toString(),
         hasMunicipalities: j['hasMunicipalities'] == true,
+        municipalityLabel: j['municipalityLabel']?.toString(),
       );
 }
 

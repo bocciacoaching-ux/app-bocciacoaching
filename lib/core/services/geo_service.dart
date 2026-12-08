@@ -18,10 +18,41 @@ class GeoService {
   final Map<String, List<GeoMunicipality>> _muns = {};
   final Map<String, GeoLocation> _resolved = {};
 
+  /// Versión del catálogo (`GET /geo`, sin caché). Va en `?v=` para que el
+  /// navegador no reutilice respuestas guardadas de un catálogo anterior
+  /// (por ejemplo, antes de que existieran los municipios de Brasil).
+  String? _version;
+  Future<String?>? _versionLoading;
+
+  Future<String?> _catalogVersion() {
+    if (_version != null) return Future.value(_version);
+    return _versionLoading ??= _get(_base).then((d) {
+      final v = d is Map ? d['version']?.toString() : null;
+      return _version = (v == null || v.isEmpty) ? null : v;
+    }).catchError((_) => null).whenComplete(() => _versionLoading = null);
+  }
+
+  /// [path] con `?v=<versión>` (o `&v=`) cuando se conoce la versión.
+  Future<String> _versioned(String path) async {
+    final v = await _catalogVersion();
+    final url = '$_base$path';
+    if (v == null) return url;
+    return '$url${url.contains('?') ? '&' : '?'}v=${Uri.encodeQueryComponent(v)}';
+  }
+
+  /// Olvida lo guardado en memoria (p. ej. tras desplegar un catálogo nuevo).
+  void clearCache() {
+    _countries = null;
+    _version = null;
+    _subs.clear();
+    _muns.clear();
+    _resolved.clear();
+  }
+
   /// Países ordenados por nombre (Colombia primero).
   Future<List<GeoCountry>> countries() {
     if (_countries != null) return Future.value(_countries);
-    return _countriesLoading ??= _get('$_base/countries').then((d) {
+    return _countriesLoading ??= _versioned('/countries').then(_get).then((d) {
       final list = (d as List).map((e) => GeoCountry.fromJson(e as Map<String, dynamic>)).toList();
       final co = list.where((c) => c.code == 'CO');
       _countries = [...co, ...list.where((c) => c.code != 'CO')];
@@ -42,7 +73,7 @@ class GeoService {
     final key = countryCode.toUpperCase();
     final cached = _subs[key];
     if (cached != null) return cached;
-    final d = await _get('$_base/countries/$key/subdivisions');
+    final d = await _get(await _versioned('/countries/$key/subdivisions'));
     return _subs[key] = (d as List).map((e) => GeoSubdivision.fromJson(e as Map<String, dynamic>)).toList();
   }
 
@@ -50,7 +81,7 @@ class GeoService {
     final key = subdivisionCode.toUpperCase();
     final cached = _muns[key];
     if (cached != null) return cached;
-    final d = await _get('$_base/subdivisions/$key/municipalities');
+    final d = await _get(await _versioned('/subdivisions/$key/municipalities'));
     return _muns[key] = (d as List).map((e) => GeoMunicipality.fromJson(e as Map<String, dynamic>)).toList();
   }
 
@@ -84,12 +115,12 @@ class GeoService {
   }
 
   /// Ubicación a partir de un único código de lugar: municipio (DIVIPOLA de 5
-  /// dígitos o IBGE de 7), departamento/estado (ISO 3166-2) o país.
+  /// dígitos, IBGE de 7 o localidad INDEC de 8), departamento/estado (ISO 3166-2) o país.
   Future<GeoLocation?> resolvePlace(String? code) async {
     if (code == null || code.trim().isEmpty) return null;
     final c = code.trim().toUpperCase();
     try {
-      if (RegExp(r'^\d{5}(\d{2})?$').hasMatch(c)) return await resolve(municipalityCode: c);
+      if (RegExp(r'^\d{5}(\d{2,3})?$').hasMatch(c)) return await resolve(municipalityCode: c);
       if (c.contains('-')) return await resolve(subdivisionCode: c);
       return await resolve(countryCode: c);
     } catch (_) {
