@@ -8,6 +8,18 @@ final _demoQuizzes = <Map<String, dynamic>>[];
 final _demoQuestions = <Map<String, dynamic>>[];
 
 extension _DemoOscarNew on _DemoStore {
+  Map<String, dynamic> _emptyAchievements(String id) => {
+        'athleteId': id,
+        'athleteName': nameOf(id),
+        'gold': 0,
+        'silver': 0,
+        'bronze': 0,
+        'tournaments': 0,
+        'byLevel': <String, int>{},
+        'byTeam': <Object>[],
+        'items': <Object>[],
+      };
+
   /// Microciclos y sesiones de los macrociclos del coach que caen entre
   /// [from] y [to] (yyyy-MM-dd, ambos incluidos).
   Map<String, List<Map<String, dynamic>>> _agendaPlans(String from, String to, String team) {
@@ -102,6 +114,28 @@ extension _DemoOscarNew on _DemoStore {
           _demoTemplates.removeWhere((t) => t['templateId'] == m.group(1));
           return true;
         },
+
+
+        // ── Palmarés y medallas (vacío: el atleta puede cargar los suyos) ──
+        'GET /v1/me/achievements': (req, body, m) => _emptyAchievements(_me),
+        'GET /v1/athletes/([^/]+)/achievements': (req, body, m) => _emptyAchievements(m.group(1)!),
+        'GET /v1/achievements/medals': (req, body, m) => [
+              for (final id in _q(req, 'athleteIds').split(',').where((e) => e.isNotEmpty))
+                {'athleteId': id, 'gold': 0, 'silver': 0, 'bronze': 0}
+            ],
+
+        // ── Indicadores de entrenamiento (sin datos en el demo) ──────
+        'GET /v1/statistics/training': (req, body, m) => {
+              'athleteId': _q(req, 'athleteId').isEmpty ? null : _q(req, 'athleteId'),
+              'from': _q(req, 'from'),
+              'to': _q(req, 'to'),
+              'sessions': 0,
+              'sessionsDone': 0,
+              'athletes': 0,
+              'avgRpe': 0,
+              'total': <String, Object>{},
+            },
+        'POST /v1/me/push-tokens': (req, body, m) => true,
 
         // ── Entrenamiento teórico ─────────────────────────────────────
         'GET /v1/rule-questions': (req, body, m) => {
