@@ -429,17 +429,24 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     final info = s?.statusInfo;
     final color = info?.$2;
 
+    final many = daySessions.length > 1;
     return Tooltip(
       message: s == null
           ? (inMicro ? '${_dayNames[i]}: libre · toca para crear una sesión' : _dayNames[i])
-          : '${_dayNames[i]}: ${info!.$1}${s.duration > 0 ? ' · ${s.duration} min' : ''}',
+          : many
+              ? '${_dayNames[i]}: ${daySessions.length} sesiones · toca para verlas'
+              : '${_dayNames[i]}: ${info!.$1}${s.duration > 0 ? ' · ${s.duration} min' : ''}'
+                  '${s.scheduledTime == null ? '' : ' · ${s.scheduledTime}'} · mantén presionado para agregar otra',
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
-        onTap: s != null
-            ? () => _openSession(s.id)
-            : inMicro
-                ? () => _createSession(micro!, i)
-                : null,
+        onTap: many
+            ? () => _daySessionsSheet(micro, i, daySessions)
+            : s != null
+                ? () => _openSession(s.id)
+                : inMicro
+                    ? () => _createSession(micro!, i)
+                    : null,
+        onLongPress: s != null && inMicro ? () => _daySessionsSheet(micro, i, daySessions) : null,
         child: Container(
           height: 58,
           decoration: BoxDecoration(
@@ -463,7 +470,10 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                   fontWeight: FontWeight.w900,
                   color: color != null ? AppColors.white : (inMicro ? AppColors.textPrimary : AppColors.neutral6),
                 )),
-            if (s != null)
+            if (many)
+              Text('×${daySessions.length}',
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: AppColors.white))
+            else if (s != null)
               Icon(
                 s.hasTheory ? Icons.menu_book_rounded : info!.$3,
                 size: 13,
@@ -541,6 +551,52 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     }
     await Navigator.of(context).pushNamed(AppRoutes.trainingSessions, arguments: m);
     _refreshAll();
+  }
+
+  /// Sesiones de un día (un atleta puede tener varias) y opción de agregar otra.
+  Future<void> _daySessionsSheet(AgendaMicro? micro, int dayIndex, List<AgendaSession> sessions) async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: AppColors.surface,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text('${_dayNames[dayIndex]} · ${sessions.length} ${sessions.length == 1 ? 'sesión' : 'sesiones'}',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ),
+          for (final (k, x) in sessions.indexed)
+            ListTile(
+              leading: CircleAvatar(
+                backgroundColor: x.statusInfo.$2.withValues(alpha: 0.15),
+                child: Icon(x.statusInfo.$3, color: x.statusInfo.$2, size: 20),
+              ),
+              title: Text(['Sesión ${k + 1}', if (x.scheduledTime != null) x.scheduledTime!].join(' · '),
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text('${x.statusInfo.$1} · ${x.throws} lanz.${x.duration > 0 ? ' · ${x.duration} min' : ''}'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.pop(ctx, x.id),
+            ),
+          if (micro != null)
+            ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: AppColors.primary10,
+                child: Icon(Icons.add_rounded, color: AppColors.primary),
+              ),
+              title: const Text('Agregar otra sesión este día', style: TextStyle(fontWeight: FontWeight.w700)),
+              onTap: () => Navigator.pop(ctx, '+'),
+            ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (action == null || !mounted) return;
+    if (action == '+') {
+      if (micro != null) await _createSession(micro, dayIndex);
+    } else {
+      await _openSession(action);
+    }
   }
 
   Future<void> _openSession(String id) async {

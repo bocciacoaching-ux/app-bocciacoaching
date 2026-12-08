@@ -147,6 +147,12 @@ class MicroPlanDay {
   final String? note;
   final List<MicroPlanComponent> components;
 
+  /// Intensidad que el entrenador espera de la sesión (RPE 0-10).
+  int? plannedRpe;
+
+  /// Hora programada ("HH:mm"); útil cuando hay varias sesiones el mismo día.
+  String? scheduledTime;
+
   MicroPlanDay({
     required this.day,
     required this.label,
@@ -157,6 +163,7 @@ class MicroPlanDay {
     required this.blocked,
     required this.note,
     required this.components,
+    this.plannedRpe,
   });
 
   int get throws => components.fold(0, (a, c) => a + c.throws);
@@ -186,6 +193,7 @@ class MicroPlanDay {
         blocked: j['blocked'] == true,
         note: j['note']?.toString(),
         components: _list(j['components']).map(MicroPlanComponent.fromJson).toList(),
+        plannedRpe: (j['plannedRpe'] as num?)?.toInt(),
       );
 }
 
@@ -382,6 +390,8 @@ class MicroPlan {
                 'day': d.day,
                 'percent': weekVpm <= 0 ? 0 : d.throws / weekVpm,
                 'duration': d.duration,
+                'plannedRpe': d.plannedRpe,
+                'scheduledTime': d.scheduledTime,
                 'components': d.components.map((c) => c.toJson()).toList(),
               },
         ],

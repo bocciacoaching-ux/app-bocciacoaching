@@ -12,6 +12,7 @@ import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/adaptive_layout.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../views/athletes_screen.dart' show Athlete;
+import 'live_training_widgets.dart';
 import 'macrocycle_style.dart';
 
 /// Inicio del entrenador con datos reales del equipo seleccionado:
@@ -194,6 +195,8 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       final top = <Widget>[
         _header(h),
         const SizedBox(height: 16),
+        // Atletas entrenando en este momento (solo aparece si hay alguno).
+        LiveNowBanner(onOpen: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings)),
         _kpis(h),
         const SizedBox(height: 20),
       ];

@@ -201,6 +201,16 @@ class SessionPart {
   final int? athleteRpe;
   final String? photoEvidence;
 
+  /// Cómo le salió el bloque según el atleta (1-5).
+  final int? athleteScore;
+
+  /// Calificación del entrenador: RPE observado (0-10), calidad (1-5) y nota.
+  final int? coachRpe;
+  final int? coachScore;
+  final String? coachNote;
+
+  bool get coachRated => coachRpe != null || coachScore != null;
+
   const SessionPart({
     this.sessionPartId,
     this.name,
@@ -210,6 +220,10 @@ class SessionPart {
     this.quizId,
     this.athleteRpe,
     this.photoEvidence,
+    this.athleteScore,
+    this.coachRpe,
+    this.coachScore,
+    this.coachNote,
   });
 
   /// Número total de lanzamientos asignados en todas las secciones.
@@ -232,6 +246,10 @@ class SessionPart {
       quizId: quizId,
       athleteRpe: athleteRpe,
       photoEvidence: photoEvidence,
+      athleteScore: athleteScore,
+      coachRpe: coachRpe,
+      coachScore: coachScore,
+      coachNote: coachNote,
     );
   }
 
@@ -275,6 +293,10 @@ class SessionPart {
       quizId: json['quizId']?.toString(),
       athleteRpe: (json['athleteRpe'] as num?)?.toInt(),
       photoEvidence: (json['photoEvidence']?.toString() ?? '').isEmpty ? null : json['photoEvidence'].toString(),
+      athleteScore: (json['athleteScore'] as num?)?.toInt(),
+      coachRpe: (json['coachRpe'] as num?)?.toInt(),
+      coachScore: (json['coachScore'] as num?)?.toInt(),
+      coachNote: (json['coachNote']?.toString() ?? '').isEmpty ? null : json['coachNote'].toString(),
     );
   }
 }
@@ -338,6 +360,12 @@ class TrainingSession {
   /// Fatiga percibida (RPE 0-10) que reportó el atleta al iniciar.
   final int? startFatigueRpe;
 
+  /// Intensidad que esperaba el entrenador (RPE 0-10), fijada antes de que el atleta entrene.
+  final int? plannedRpe;
+
+  /// Hora programada ("HH:mm"); puede haber varias sesiones el mismo día.
+  final String? scheduledTime;
+
   /// Retroalimentación del atleta al terminar: esfuerzo (1-10), cómo se sintió (1-5) y comentario.
   final int? athleteRpe;
   final int? athleteSatisfaction;
@@ -366,6 +394,8 @@ class TrainingSession {
     this.updatedAt,
     this.parts = const [],
     this.startFatigueRpe,
+    this.plannedRpe,
+    this.scheduledTime,
     this.athleteRpe,
     this.athleteSatisfaction,
     this.athleteFeedback,
@@ -430,6 +460,8 @@ class TrainingSession {
       updatedAt: updatedAt ?? this.updatedAt,
       parts: parts ?? this.parts,
       startFatigueRpe: startFatigueRpe,
+      plannedRpe: plannedRpe,
+      scheduledTime: scheduledTime,
       athleteRpe: athleteRpe,
       athleteSatisfaction: athleteSatisfaction,
       athleteFeedback: athleteFeedback,
@@ -515,6 +547,8 @@ class TrainingSession {
               .toList() ??
           [],
       startFatigueRpe: (json['startFatigueRpe'] as num?)?.toInt(),
+      plannedRpe: (json['plannedRpe'] as num?)?.toInt(),
+      scheduledTime: (json['scheduledTime']?.toString() ?? '').isEmpty ? null : json['scheduledTime'].toString(),
       athleteRpe: (json['athleteRpe'] as num?)?.toInt(),
       athleteSatisfaction: (json['athleteSatisfaction'] as num?)?.toInt(),
       athleteFeedback: json['athleteFeedback'] as String?,
@@ -544,6 +578,9 @@ class TrainingSessionSummary {
   final int totalSections;
   final DateTime? createdAt;
 
+  /// Hora programada ("HH:mm"); ordena varias sesiones del mismo día.
+  final String? scheduledTime;
+
   const TrainingSessionSummary({
     required this.trainingSessionId,
     required this.microcycleId,
@@ -555,6 +592,7 @@ class TrainingSessionSummary {
     this.totalParts = 0,
     this.totalSections = 0,
     this.createdAt,
+    this.scheduledTime,
   });
 
   Map<String, dynamic> toJson() => {
@@ -585,6 +623,7 @@ class TrainingSessionSummary {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : null,
+      scheduledTime: (json['scheduledTime']?.toString() ?? '').isEmpty ? null : json['scheduledTime'].toString(),
     );
   }
 }

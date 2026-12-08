@@ -105,6 +105,9 @@ class AgendaSession {
   final int parts;
   final bool hasTheory;
 
+  /// Hora programada ("HH:mm"); puede haber varias sesiones el mismo día.
+  final String? scheduledTime;
+
   const AgendaSession({
     required this.id,
     required this.microcycleId,
@@ -121,6 +124,7 @@ class AgendaSession {
     required this.throws,
     required this.parts,
     required this.hasTheory,
+    this.scheduledTime,
   });
 
   String get statusKey => status.trim().toLowerCase();
@@ -152,6 +156,7 @@ class AgendaSession {
         throws: _i(j['throws']),
         parts: _i(j['parts']),
         hasTheory: j['hasTheory'] == true,
+        scheduledTime: (j['scheduledTime']?.toString() ?? '').isEmpty ? null : j['scheduledTime'].toString(),
       );
 }
 

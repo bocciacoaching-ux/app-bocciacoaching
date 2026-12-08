@@ -9,6 +9,7 @@ import '../../data/models/user_session.dart';
 import '../../modules/athlete/views/achievements_screen.dart';
 import '../../modules/athlete/views/quiz_take_screen.dart';
 import '../../modules/coach/views/quiz_results_screen.dart';
+import '../../modules/coach/views/live_training_screen.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/notification_message.dart';
 import '../../data/providers/notification_provider.dart';
@@ -501,6 +502,8 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
       return _openAthleteCalendar;
     case 'my-evaluations':
       return (c) => _push(c, athlete ? AppRoutes.myEvaluations : AppRoutes.evaluations);
+    case 'live-training':
+      if (id.isNotEmpty && coach) return (c) => _pushPage(c, LiveTrainingScreen(sessionId: id));
     case 'training-session':
       if (id.isNotEmpty) return (c) => _push(c, AppRoutes.trainingSessionDetail, arguments: id);
     case 'achievements':

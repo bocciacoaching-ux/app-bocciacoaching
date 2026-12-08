@@ -249,7 +249,18 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         Expanded(
           child: list.isEmpty
               ? _restTile(i)
-              : Column(children: [for (final s in list) _sessionCard(s, i)]),
+              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (final (k, s) in list.indexed) _sessionCard(s, i, index: k + 1, count: list.length),
+                  // Un atleta puede tener varias sesiones el mismo día.
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => _create(day: i),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('Otra sesión este día'),
+                    ),
+                  ),
+                ]),
         ),
       ]),
     );
@@ -278,7 +289,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         ),
       );
 
-  Widget _sessionCard(TrainingSessionSummary s, int? day) {
+  Widget _sessionCard(TrainingSessionSummary s, int? day, {int index = 1, int count = 1}) {
     final (label, color, icon) = _status(s.status);
     final cancelled = label == 'Cancelada';
     return MacroCard(
@@ -292,7 +303,14 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
             Row(children: [
               Flexible(
                 child: Text(
-                  day == null ? (s.dayOfWeek ?? 'Sesión') : 'Sesión del ${_days[day].toLowerCase()}',
+                  [
+                    day == null
+                        ? (s.dayOfWeek ?? 'Sesión')
+                        : count > 1
+                            ? 'Sesión $index del ${_days[day].toLowerCase()}'
+                            : 'Sesión del ${_days[day].toLowerCase()}',
+                    if ((s.scheduledTime ?? '').isNotEmpty) s.scheduledTime!,
+                  ].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

@@ -19,6 +19,7 @@ enum AppDrawerRoute {
   estadisticas,
   macrociclos,
   entrenamiento,
+  enVivo,
   miCalendario,
   misEvaluaciones,
   entrenar,
@@ -340,6 +341,21 @@ class AppDrawer extends StatelessWidget {
                                   AppDrawerRoute.entrenamiento) {
                                 MenuNavigation.go(
                                     context, AppRoutes.microcycleOverview);
+                              }
+                            },
+                          ),
+                          _item(
+                            context,
+                            icon: Icons.sensors_outlined,
+                            activeIcon: Icons.sensors,
+                            label: 'En vivo',
+                            featureKey: FeatureKeys.coachTraining,
+                            active: activeRoute == AppDrawerRoute.enVivo,
+                            onTap: () {
+                              _close(context);
+                              if (activeRoute != AppDrawerRoute.enVivo) {
+                                MenuNavigation.go(
+                                    context, AppRoutes.liveTrainings);
                               }
                             },
                           ),

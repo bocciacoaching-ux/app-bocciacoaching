@@ -14,6 +14,8 @@ import 'throw_time_screen.dart';
 import '../../../shared/widgets/athlete_medals.dart';
 import '../../athlete/views/achievements_screen.dart';
 import '../widgets/athlete_career_export.dart';
+import 'rating_comparison_screen.dart';
+import 'intensity_calibration_screen.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../../shared/widgets/athlete_sizes_card.dart';
 import '../../../data/models/athlete_sizes.dart';
@@ -170,6 +172,46 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                               'Exporta sus logros, participaciones y trayectoria en PDF o Excel'),
                           trailing: const Icon(Icons.download_rounded),
                           onTap: () => _exportCareer(teamName),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // Cómo percibe el atleta cada componente frente a la calificación del entrenador.
+                      _Card(
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const CircleAvatar(
+                            backgroundColor: AppColors.accent6x15,
+                            child: Icon(Icons.compare_arrows_rounded, color: AppColors.accent6),
+                          ),
+                          title: const Text('Atleta vs. entrenador',
+                              style: TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: const Text(
+                              'Compara su RPE y cómo le salió cada componente con tu calificación'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => RatingComparisonScreen(
+                                athleteId: athlete.id, athleteName: athlete.name),
+                          )),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // Intensidad que esperabas de cada sesión vs. el RPE que reportó.
+                      _Card(
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const CircleAvatar(
+                            backgroundColor: AppColors.primary10,
+                            child: Icon(Icons.speed_rounded, color: AppColors.primary),
+                          ),
+                          title: const Text('Calibración de la intensidad',
+                              style: TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: const Text(
+                              'Lo que esperabas de cada sesión frente al RPE que reportó'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => IntensityCalibrationScreen.athlete(
+                                athleteId: athlete.id, title: athlete.name),
+                          )),
                         ),
                       ),
                       const SizedBox(height: 24),

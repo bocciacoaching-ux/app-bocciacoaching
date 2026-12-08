@@ -90,6 +90,11 @@ class TrainingSessionCard {
   final int sectionsDone;
   final int? durationSeconds;
 
+  /// Hora programada ("HH:mm") y posición entre las sesiones de ese día.
+  final String? scheduledTime;
+  final int dayIndex;
+  final int dayCount;
+
   const TrainingSessionCard({
     required this.id,
     this.date,
@@ -103,10 +108,16 @@ class TrainingSessionCard {
     this.sections = 0,
     this.sectionsDone = 0,
     this.durationSeconds,
+    this.scheduledTime,
+    this.dayIndex = 1,
+    this.dayCount = 1,
   });
 
   bool get inProgress => _norm(status) == 'en_proceso';
   bool get isDone => _norm(status) == 'terminada' || _norm(status) == 'finalizada';
+
+  /// "Sesión 2 de 2 · 16:00" (vacío si es la única del día y no tiene hora).
+  String get dayLabel => sessionDayLabel(dayIndex, dayCount, scheduledTime);
 
   factory TrainingSessionCard.fromJson(Map<String, dynamic> j) => TrainingSessionCard(
         id: _s(j['trainingSessionId']),
@@ -121,7 +132,19 @@ class TrainingSessionCard {
         sections: _i(j['sections']),
         sectionsDone: _i(j['sectionsDone']),
         durationSeconds: j['durationSeconds'] == null ? null : _i(j['durationSeconds']),
+        scheduledTime: (j['scheduledTime']?.toString() ?? '').isEmpty ? null : j['scheduledTime'].toString(),
+        dayIndex: _i(j['dayIndex']) == 0 ? 1 : _i(j['dayIndex']),
+        dayCount: _i(j['dayCount']) == 0 ? 1 : _i(j['dayCount']),
       );
+}
+
+/// "Sesión 2 de 2 · 16:00", "16:00" o "" según haya varias sesiones el mismo día y hora programada.
+String sessionDayLabel(int index, int count, String? time) {
+  final parts = [
+    if (count > 1) 'Sesión $index de $count',
+    if ((time ?? '').isNotEmpty) time!,
+  ];
+  return parts.join(' · ');
 }
 
 class TrainingStreak {
@@ -140,6 +163,9 @@ class TrainingStreak {
   final TrainingSessionCard? current;
   final List<TrainingSessionCard> upcoming;
   final List<TrainingSessionCard> recent;
+
+  /// Todas las sesiones de hoy, en orden (puede haber varias).
+  final List<TrainingSessionCard> today;
   final bool streakAtRisk;
   final String message;
 
@@ -159,6 +185,7 @@ class TrainingStreak {
     this.current,
     this.upcoming = const [],
     this.recent = const [],
+    this.today = const [],
     this.streakAtRisk = false,
     this.message = '',
   });
@@ -179,6 +206,7 @@ class TrainingStreak {
         current: j['current'] is Map<String, dynamic> ? TrainingSessionCard.fromJson(j['current'] as Map<String, dynamic>) : null,
         upcoming: _list(j['upcoming']).map(TrainingSessionCard.fromJson).toList(),
         recent: _list(j['recent']).map(TrainingSessionCard.fromJson).toList(),
+        today: _list(j['today']).map(TrainingSessionCard.fromJson).toList(),
         streakAtRisk: j['streakAtRisk'] == true,
         message: _s(j['message']),
       );
@@ -264,13 +292,17 @@ class TrainingBlock {
   /// Foto de evidencia del bloque.
   String? photoUrl;
 
-  TrainingBlock({required this.id, required this.name, this.rpe, this.photoUrl});
+  /// Cómo le salió el bloque según el atleta (1 mal - 5 excelente).
+  int? score;
+
+  TrainingBlock({required this.id, required this.name, this.rpe, this.photoUrl, this.score});
 
   factory TrainingBlock.fromJson(Map<String, dynamic> j) => TrainingBlock(
         id: _s(j['sessionPartId']),
         name: _s(j['name']),
         rpe: _iN(j['rpe']),
         photoUrl: (j['photoUrl']?.toString() ?? '').isEmpty ? null : j['photoUrl'].toString(),
+        score: _iN(j['score']),
       );
 }
 
@@ -306,6 +338,13 @@ class TrainingPlayer {
   /// Fatiga percibida (RPE 0-10) que reportó al iniciar.
   final int? startFatigueRpe;
 
+  /// Hora programada y posición entre las sesiones del día.
+  final String? scheduledTime;
+  final int dayIndex;
+  final int dayCount;
+
+  String get dayLabel => sessionDayLabel(dayIndex, dayCount, scheduledTime);
+
   const TrainingPlayer({
     required this.id,
     this.date,
@@ -327,6 +366,9 @@ class TrainingPlayer {
     this.feedback,
     this.blocks = const [],
     this.startFatigueRpe,
+    this.scheduledTime,
+    this.dayIndex = 1,
+    this.dayCount = 1,
   });
 
   TrainingBlock? blockById(String id) => blocks.where((b) => b.id == id).firstOrNull;
@@ -354,6 +396,9 @@ class TrainingPlayer {
       partNames: parts.map((p) => _s(p['name'])).toList(),
       partDurations: {for (final p in parts) _s(p['name']): _i(p['durationSeconds'])},
       isToday: j['isToday'] != false,
+      scheduledTime: (j['scheduledTime']?.toString() ?? '').isEmpty ? null : j['scheduledTime'].toString(),
+      dayIndex: _i(j['dayIndex']) == 0 ? 1 : _i(j['dayIndex']),
+      dayCount: _i(j['dayCount']) == 0 ? 1 : _i(j['dayCount']),
       sinceLastMarkSeconds: _i(j['sinceLastMarkSeconds']),
       rules: j['rules'] is Map<String, dynamic> ? TrainingRules.fromJson(j['rules'] as Map<String, dynamic>) : const TrainingRules(),
       photos: _list(j['photos']).map(TrainingPhoto.fromJson).toList(),

@@ -66,6 +66,7 @@ import '../../modules/wellness/views/wellness_result_screen.dart';
 import '../../modules/wellness/wellness_gate.dart';
 import '../../modules/wellness/wellness_navigation.dart';
 import '../../modules/athlete/views/training_hub_screen.dart';
+import '../../modules/coach/views/live_trainings_screen.dart';
 /// Páginas de la aplicación registradas con GetX.
 /// Usa las pantallas originales (*_screen.dart) para mantener la funcionalidad.
 abstract final class AppPages {
@@ -358,6 +359,15 @@ abstract final class AppPages {
       transitionDuration: Duration.zero,
       middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachTraining)],
       page: () => const MicrocycleOverviewScreen(),
+    ),
+
+    // ── Entrenamientos en vivo (entrenador) ──────────────────────
+    GetPage(
+      name: AppRoutes.liveTrainings,
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
+      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachTraining)],
+      page: () => LiveTrainingsScreen(focusSessionId: Get.arguments is String ? Get.arguments as String : null),
     ),
 
     // ── Calendario del atleta ────────────────────────────────────

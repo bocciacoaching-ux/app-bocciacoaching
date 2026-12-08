@@ -18,10 +18,18 @@ class TrainingResult<T> {
 
 /// Modo entrenamiento del atleta autenticado (`/api/v1/me/training`).
 class AthleteTrainingService {
-  AthleteTrainingService._();
-  static final AthleteTrainingService instance = AthleteTrainingService._();
+  AthleteTrainingService._(this._path);
 
-  String get _base => '${AppConfig.baseUrl}/v1/me/training';
+  /// El atleta autenticado entrena su propia sesión.
+  static final AthleteTrainingService instance = AthleteTrainingService._('me/training');
+
+  /// El entrenador conduce la sesión de un atleta desde su dispositivo
+  /// (`/api/v1/coach/training`, mismas rutas). El atleta puede retomarla después.
+  static final AthleteTrainingService coach = AthleteTrainingService._('coach/training');
+
+  final String _path;
+
+  String get _base => '${AppConfig.baseUrl}/v1/$_path';
   Map<String, String> get _headers => {
         'Content-Type': 'application/json',
         'X-Time-Zone': TimeZoneService.instance.timeZone,
@@ -100,12 +108,13 @@ class AthleteTrainingService {
       );
 
   /// RPE (0-10) al terminar un bloque.
-  Future<TrainingResult<TrainingPlayer>> setPartRpe(String partId, int rpe) => _call(
+  /// RPE del bloque (0-10) y, opcional, cómo le salió [score] (1-5).
+  Future<TrainingResult<TrainingPlayer>> setPartRpe(String partId, int rpe, {int? score}) => _call(
         () => HttpLogger.put(
           Uri.parse('$_base/parts/$partId/rpe'),
           headers: _headers,
           showErrorNotices: false,
-          body: jsonEncode({'rpe': rpe}),
+          body: jsonEncode({'rpe': rpe, if (score != null) 'score': score}),
         ),
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
         'No se pudo guardar el RPE del bloque.',

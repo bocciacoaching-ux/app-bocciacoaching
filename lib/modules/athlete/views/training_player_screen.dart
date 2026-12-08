@@ -22,7 +22,12 @@ import '../../../shared/widgets/app_notice.dart';
 /// al terminar, resumen con XP ganada y la racha.
 class TrainingPlayerScreen extends StatefulWidget {
   final String sessionId;
-  const TrainingPlayerScreen({super.key, required this.sessionId});
+
+  /// El entrenador registra la sesión por el atleta (que no tiene dispositivo).
+  final bool coachMode;
+  final String? athleteName;
+
+  const TrainingPlayerScreen({super.key, required this.sessionId, this.coachMode = false, this.athleteName});
 
   @override
   State<TrainingPlayerScreen> createState() => _TrainingPlayerScreenState();
@@ -31,7 +36,7 @@ class TrainingPlayerScreen extends StatefulWidget {
 enum _Phase { loading, intro, playing, wrapup, finishing, result, error }
 
 class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with TickerProviderStateMixin {
-  final _service = AthleteTrainingService.instance;
+  late final _service = widget.coachMode ? AthleteTrainingService.coach : AthleteTrainingService.instance;
 
   _Phase _phase = _Phase.loading;
   TrainingPlayer? _player;
@@ -135,7 +140,8 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
 
   /// Segundos que faltan para poder marcar la tanda como hecha (ritmo según el VPM).
   int _remaining(TrainingSection s) {
-    if (s.minSeconds <= 0) return 0;
+    // El entrenador registra lo que observa: sin ritmo mínimo.
+    if (widget.coachMode || s.minSeconds <= 0) return 0;
     return math.max(0, s.minSeconds - DateTime.now().difference(_lastMark).inSeconds);
   }
 
@@ -159,7 +165,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     }
     setState(() => _busy = true);
     LocationFix? fix;
-    if (p.isScheduled && p.rules.requireLocation) {
+    if (p.isScheduled && p.rules.requireLocation && !widget.coachMode) {
       final loc = await LocationService.current();
       if (!mounted) return;
       if (!loc.ok) {
@@ -220,6 +226,11 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
 
     int? hits;
     if (done && section.isQuiz) {
+      if (widget.coachMode && !section.quizAnswered) {
+        _animateTo(Offset.zero);
+        _snack('El cuestionario lo responde el atleta desde su app. Desliza a la izquierda si no lo hará hoy.');
+        return;
+      }
       // Bloque teórico: primero se responde el cuestionario.
       if (!section.quizAnswered) {
         _animateTo(Offset.zero);
@@ -406,6 +417,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       if (local == null) continue;
       local.rpe = b.rpe;
       local.photoUrl = b.photoUrl;
+      local.score = b.score;
     }
   }
 
@@ -437,9 +449,13 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     }
   }
 
-  /// Hoja de cierre del bloque: RPE (obligatorio) y foto de evidencia (opcional).
+  static const _scoreFaces = ['😣', '😕', '😐', '🙂', '🤩'];
+  static const _scoreLabels = ['Mal', 'Regular', 'Bien', 'Muy bien', 'Excelente'];
+
+  /// Hoja de cierre del bloque: RPE (obligatorio), cómo le salió y foto de evidencia (opcionales).
   Future<void> _closeBlock(TrainingBlock block) async {
     int? rpe = block.rpe;
+    int? score = block.score;
     var saving = false;
     var uploading = false;
     final seconds = _player?.partDurations[block.name] ??
@@ -478,7 +494,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         Future<void> save() async {
           if (rpe == null) return;
           setSheet(() => saving = true);
-          final r = await _service.setPartRpe(block.id, rpe!);
+          final r = await _service.setPartRpe(block.id, rpe!, score: score);
           if (!mounted) return;
           if (!r.ok) {
             setSheet(() => saving = false);
@@ -524,6 +540,42 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   Text('10 · Máximo', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                 ]),
               ),
+              const SizedBox(height: 18),
+              Text('¿Cómo te salió?${score == null ? ' (opcional)' : '  ${_scoreLabels[score! - 1]}'}',
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+              const SizedBox(height: 8),
+              Row(children: [
+                for (var i = 1; i <= 5; i++)
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: i < 5 ? 6 : 0),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => setSheet(() => score = score == i ? null : i),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 150),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          decoration: BoxDecoration(
+                            color: score == i ? color.withValues(alpha: 0.14) : AppColors.neutral9,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: score == i ? color : AppColors.neutral8, width: score == i ? 1.6 : 1),
+                          ),
+                          child: Column(children: [
+                            Text(_scoreFaces[i - 1], style: const TextStyle(fontSize: 22)),
+                            const SizedBox(height: 2),
+                            Text(_scoreLabels[i - 1],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: score == i ? FontWeight.w800 : FontWeight.w500,
+                                    color: score == i ? AppColors.textPrimary : AppColors.textSecondary)),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+              ]),
               const SizedBox(height: 18),
               Row(children: [
                 const Icon(Icons.photo_camera_outlined, size: 18, color: AppColors.primary),
@@ -848,20 +900,44 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
-              child: switch (_phase) {
-                _Phase.loading || _Phase.finishing => _loadingView(),
-                _Phase.error => _errorView(),
-                _Phase.intro => _introView(),
-                _Phase.playing => _playView(),
-                _Phase.wrapup => _wrapupView(),
-                _Phase.result => _resultView(),
-              },
+              child: Column(children: [
+                if (widget.coachMode) _coachBanner(),
+                Expanded(
+                  child: switch (_phase) {
+                    _Phase.loading || _Phase.finishing => _loadingView(),
+                    _Phase.error => _errorView(),
+                    _Phase.intro => _introView(),
+                    _Phase.playing => _playView(),
+                    _Phase.wrapup => _wrapupView(),
+                    _Phase.result => _resultView(),
+                  },
+                ),
+              ]),
             ),
           ),
         ),
       ),
     );
   }
+
+  /// Franja del modo entrenador: registra por el atleta.
+  Widget _coachBanner() => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
+        child: Row(children: [
+          const Icon(Icons.sports_rounded, size: 18, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Modo entrenador · registras por ${(widget.athleteName ?? '').trim().isEmpty ? 'el atleta' : widget.athleteName!.trim()}. '
+              'Puede retomarla desde su app.',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
+            ),
+          ),
+        ]),
+      );
 
   Widget _loadingView() => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         const CircularProgressIndicator(color: AppColors.primary),
@@ -920,7 +996,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             ),
           ),
           const SizedBox(height: 20),
-          Text('Sesión del ${p.dayOfWeek}',
+          Text('Sesión del ${p.dayOfWeek}${p.dayLabel.isEmpty ? '' : ' · ${p.dayLabel}'}',
               textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
           Text('${p.macrocycleName} · Semana ${p.microcycleNumber}',

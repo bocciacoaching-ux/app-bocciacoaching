@@ -116,7 +116,11 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
       const SizedBox(height: 20),
       if (s.current != null) ...[
         MacroSectionTitle(
-          title: s.current!.inProgress ? 'Sesión en curso' : 'Tu sesión de hoy',
+          title: s.current!.inProgress
+              ? 'Sesión en curso'
+              : s.today.length > 1
+                  ? 'Tus sesiones de hoy (${s.today.where((t) => t.isDone).length} de ${s.today.length} hechas)'
+                  : 'Tu sesión de hoy',
           icon: Icons.sports_handball_rounded,
           subtitle: s.current!.inProgress ? 'Retómala donde la dejaste' : 'Desliza cada ejercicio a medida que lo haces',
         ),
@@ -454,7 +458,14 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
   static const _days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
+  /// Día de la sesión y, si hay varias ese día o tiene hora, "Sesión 2 de 2 · 16:00".
   static String _dayTitle(TrainingSessionCard s) {
+    final label = s.dayLabel;
+    final base = _dayOnly(s);
+    return label.isEmpty ? base : '$base · $label';
+  }
+
+  static String _dayOnly(TrainingSessionCard s) {
     final d = s.date;
     if (d == null) return s.dayOfWeek;
     final now = DateTime.now();

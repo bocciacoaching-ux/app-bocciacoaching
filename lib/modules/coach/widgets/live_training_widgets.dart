@@ -1,0 +1,1299 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../core/services/live_training_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/athlete_training.dart' show formatElapsed;
+import '../../../data/models/live_training.dart';
+import '../../../shared/widgets/user_avatar.dart';
+import '../../athlete/views/training_player_screen.dart';
+import 'intensity_widgets.dart';
+
+/// Abre el modo entrenamiento para que el entrenador registre la sesión por el
+/// atleta (sin dispositivo). Devuelve cuando el entrenador sale.
+Future<void> openCoachConducted(BuildContext context, {required String sessionId, String? athleteName}) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => TrainingPlayerScreen(sessionId: sessionId, coachMode: true, athleteName: athleteName),
+    ));
+
+// ═══════════════════════════════════════════════════════════════════════
+// COLORES Y PIEZAS COMUNES
+// ═══════════════════════════════════════════════════════════════════════
+
+/// Color de un bloque según su nombre (igual en tablero, panel y comparación).
+Color livePartColor(String name, [int index = 0]) {
+  final n = name.toLowerCase();
+  if (n.contains('propul') || n.contains('físic') || n.contains('fisic')) return AppColors.accent6;
+  if (n.contains('sarem')) return AppColors.primary;
+  if (n.contains('2x1') || n.contains('2 x 1')) return AppColors.accent5;
+  if (n.contains('escen') || n.contains('tác') || n.contains('tac')) return AppColors.accent4;
+  if (n.contains('teór') || n.contains('teor') || n.contains('cuestion')) return AppColors.secondary;
+  const palette = [AppColors.primary, AppColors.accent6, AppColors.accent5, AppColors.accent4, AppColors.secondary];
+  return palette[index % palette.length];
+}
+
+Color rpeColor(int? v) {
+  if (v == null) return AppColors.neutral5;
+  if (v >= 8) return AppColors.error;
+  if (v >= 6) return AppColors.warning;
+  return AppColors.success;
+}
+
+Color stateColor(LiveState s) => switch (s) {
+      LiveState.inProgress => AppColors.success,
+      LiveState.scheduled => AppColors.neutral5,
+      LiveState.finished => AppColors.primary,
+    };
+
+/// Punto que "late" para indicar que algo está en vivo.
+class LivePulse extends StatefulWidget {
+  final Color color;
+  final double size;
+  const LivePulse({super.key, this.color = AppColors.success, this.size = 10});
+
+  @override
+  State<LivePulse> createState() => _LivePulseState();
+}
+
+class _LivePulseState extends State<LivePulse> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.size;
+    return SizedBox(
+      width: s * 2,
+      height: s * 2,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (_, __) => Stack(alignment: Alignment.center, children: [
+          Container(
+            width: s + s * _c.value,
+            height: s + s * _c.value,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: widget.color.withValues(alpha: 0.35 * (1 - _c.value)),
+            ),
+          ),
+          Container(width: s, height: s, decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color)),
+        ]),
+      ),
+    );
+  }
+}
+
+class LiveStateChip extends StatelessWidget {
+  final LiveState state;
+  final bool idle;
+  const LiveStateChip({super.key, required this.state, this.idle = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = idle ? AppColors.warning : stateColor(state);
+    final label = idle ? 'Sin actividad' : state.label;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(4, 2, 10, 2),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (state == LiveState.inProgress && !idle)
+          LivePulse(color: color, size: 7)
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Icon(
+                idle
+                    ? Icons.hourglass_bottom_rounded
+                    : state == LiveState.finished
+                        ? Icons.check_circle_rounded
+                        : Icons.schedule_rounded,
+                size: 13,
+                color: color),
+          ),
+        Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: color)),
+      ]),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  final String value;
+  final String label;
+  final Color? color;
+  const _Stat(this.value, this.label, {this.color});
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(value,
+            style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+                color: color ?? AppColors.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()])),
+        Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+      ]);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// TARJETA DEL TABLERO
+// ═══════════════════════════════════════════════════════════════════════
+
+class LiveTrainingCard extends StatelessWidget {
+  final LiveTrainingSummary s;
+  final DateTime now;
+  final bool selected;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+
+  /// Registrar la sesión desde el dispositivo del entrenador.
+  final VoidCallback? onConduct;
+
+  const LiveTrainingCard({
+    super.key,
+    required this.s,
+    required this.now,
+    this.selected = false,
+    this.onTap,
+    this.trailing,
+    this.onConduct,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = s.idle ? AppColors.warning : stateColor(s.state);
+    final since = s.minutesSinceActivity(now);
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: selected ? AppColors.primary : (s.live ? color.withValues(alpha: 0.45) : AppColors.neutral8),
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              UserAvatar(image: s.athleteImage, name: s.athleteName, radius: 20, fontSize: 13),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(s.athleteName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+                  Text(
+                    [
+                      if (s.dayCount > 1) 'Sesión ${s.dayIndex} de ${s.dayCount}',
+                      if (s.scheduledTime != null) s.scheduledTime!,
+                      if (s.teamName != null) s.teamName!,
+                      '${s.plannedMinutes} min',
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                  ),
+                ]),
+              ),
+              if (trailing != null) trailing!,
+            ]),
+            const SizedBox(height: 10),
+            Row(children: [
+              LiveStateChip(state: s.state, idle: s.idle),
+              const Spacer(),
+              if (s.state != LiveState.scheduled)
+                Text(formatElapsed(s.elapsedNow(now)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                        color: s.live ? AppColors.textPrimary : AppColors.textSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()])),
+            ]),
+            if (s.state != LiveState.scheduled) ...[
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: s.progress,
+                  minHeight: 8,
+                  backgroundColor: AppColors.neutral8,
+                  valueColor: AlwaysStoppedAnimation(s.state == LiveState.finished ? AppColors.primary : color),
+                ),
+              ),
+              const SizedBox(height: 8),
+              if (s.live && s.currentPart != null)
+                Text.rich(
+                  TextSpan(children: [
+                    const TextSpan(text: 'Ahora: ', style: TextStyle(color: AppColors.textSecondary)),
+                    TextSpan(
+                        text: s.currentPart,
+                        style: TextStyle(fontWeight: FontWeight.w800, color: livePartColor(s.currentPart!))),
+                    if (s.currentSection != null) TextSpan(text: ' · ${s.currentSection}'),
+                  ]),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5),
+                )
+              else if (s.live)
+                const Text('Registró todas las tandas: falta cerrar la sesión',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+              const SizedBox(height: 10),
+              Wrap(spacing: 16, runSpacing: 8, children: [
+                _Stat('${s.sectionsDone + s.sectionsSkipped}/${s.sectionsTotal}', 'tandas'),
+                _Stat('${s.throwsDone}', 'de ${s.throwsPlanned} bolas'),
+                if (s.effectiveness != null)
+                  _Stat('${s.effectiveness!.round()} %', 'aciertos', color: AppColors.success),
+                if (s.startFatigueRpe != null)
+                  _Stat('${s.startFatigueRpe}/10', 'fatiga al llegar', color: rpeColor(s.startFatigueRpe)),
+                if (s.lastPartRpe != null) _Stat('${s.lastPartRpe}/10', 'RPE último bloque', color: rpeColor(s.lastPartRpe)),
+                if (s.plannedRpe != null) _Stat('${s.plannedRpe}/10', 'esperabas', color: zoneColor(s.plannedRpe!)),
+                if (s.sessionRpe != null) _Stat('${s.sessionRpe}/10', 'RPE de la sesión', color: zoneColor(s.sessionRpe!)),
+              ]),
+              const SizedBox(height: 10),
+              Row(children: [
+                Icon(Icons.rate_review_outlined,
+                    size: 15, color: s.partsRated > 0 ? AppColors.primary : AppColors.neutral5),
+                const SizedBox(width: 4),
+                Text('Calificaste ${s.partsRated} de ${s.partsTotal} bloques',
+                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                const Spacer(),
+                if (s.live && since != null)
+                  Text(since <= 0 ? 'activo ahora' : 'última marca hace $since min',
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          color: s.idle ? AppColors.warning : AppColors.textSecondary,
+                          fontWeight: s.idle ? FontWeight.w800 : FontWeight.w500)),
+              ]),
+            ] else
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text('Sesión de hoy. Te avisaremos cuando empiece.',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+              ),
+            if (s.startedByCoach && s.state != LiveState.scheduled)
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text('La registras tú desde tu dispositivo',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.primary, fontWeight: FontWeight.w700)),
+              ),
+            if (onConduct != null && s.state != LiveState.finished) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: onConduct,
+                  icon: Icon(s.state == LiveState.scheduled ? Icons.play_arrow_rounded : Icons.edit_note_rounded, size: 18),
+                  label: Text(s.state == LiveState.scheduled ? 'Iniciar por el atleta' : 'Registrar desde aquí'),
+                ),
+              ),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// CALIFICACIÓN DEL ENTRENADOR
+// ═══════════════════════════════════════════════════════════════════════
+
+/// Hoja para calificar un bloque: RPE observado (0-10), calidad (1-5) y nota.
+/// Devuelve el bloque guardado, o null si se canceló.
+Future<LivePart?> showCoachRatingSheet(
+  BuildContext context, {
+  required String partId,
+  required String partName,
+  int? athleteRpe,
+  int? athleteScore,
+  int? coachRpe,
+  int? coachScore,
+  String? coachNote,
+}) {
+  return showModalBottomSheet<LivePart>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: AppColors.surface,
+    constraints: const BoxConstraints(maxWidth: 640),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    builder: (_) => _RatingSheet(
+      partId: partId,
+      partName: partName,
+      athleteRpe: athleteRpe,
+      athleteScore: athleteScore,
+      coachRpe: coachRpe,
+      coachScore: coachScore,
+      coachNote: coachNote,
+    ),
+  );
+}
+
+class _RatingSheet extends StatefulWidget {
+  final String partId;
+  final String partName;
+  final int? athleteRpe;
+  final int? athleteScore;
+  final int? coachRpe;
+  final int? coachScore;
+  final String? coachNote;
+
+  const _RatingSheet({
+    required this.partId,
+    required this.partName,
+    this.athleteRpe,
+    this.athleteScore,
+    this.coachRpe,
+    this.coachScore,
+    this.coachNote,
+  });
+
+  @override
+  State<_RatingSheet> createState() => _RatingSheetState();
+}
+
+class _RatingSheetState extends State<_RatingSheet> {
+  late int? _rpe = widget.coachRpe;
+  late int? _score = widget.coachScore;
+  late final _note = TextEditingController(text: widget.coachNote ?? '');
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  bool get _hadRating => widget.coachRpe != null || widget.coachScore != null;
+
+  Future<void> _save({bool clear = false}) async {
+    if (!clear && _rpe == null && _score == null) {
+      setState(() => _error = 'Elige al menos el RPE observado o la calidad.');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    final r = clear
+        ? await LiveTrainingService.instance.rate(widget.partId)
+        : await LiveTrainingService.instance.rate(widget.partId, rpe: _rpe, score: _score, note: _note.text);
+    if (!mounted) return;
+    if (!r.ok) {
+      setState(() {
+        _saving = false;
+        _error = r.error;
+      });
+      return;
+    }
+    HapticFeedback.lightImpact();
+    Navigator.of(context).pop(r.data);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = livePartColor(widget.partName);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(20, 18, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.14), shape: BoxShape.circle),
+              child: Icon(Icons.rate_review_rounded, color: color),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Calificar ${widget.partName}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                const Text('Tu mirada como entrenador, para compararla con la del atleta.',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 18),
+          _label('RPE observado', _rpe == null ? null : '$_rpe/10', athlete: widget.athleteRpe == null ? null : '${widget.athleteRpe}/10'),
+          const SizedBox(height: 8),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (var i = 0; i <= 10; i++)
+              _pill('$i', selected: _rpe == i, color: rpeColor(i), onTap: () => setState(() => _rpe = _rpe == i ? null : i)),
+          ]),
+          const Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: Text('0 · Nada · 5 · Duro · 10 · Máximo', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          ),
+          const SizedBox(height: 18),
+          _label('Calidad de ejecución', _score == null ? null : scoreLabel(_score),
+              athlete: widget.athleteScore == null ? null : scoreLabel(widget.athleteScore)),
+          const SizedBox(height: 8),
+          Row(children: [
+            for (var i = 1; i <= 5; i++)
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: i < 5 ? 6 : 0),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => setState(() => _score = _score == i ? null : i),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: _score == i ? color.withValues(alpha: 0.14) : AppColors.neutral9,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: _score == i ? color : AppColors.neutral8, width: _score == i ? 1.6 : 1),
+                      ),
+                      child: Column(children: [
+                        Text(scoreFaces[i - 1], style: const TextStyle(fontSize: 22)),
+                        Text(scoreLabels[i - 1],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: _score == i ? FontWeight.w800 : FontWeight.w500,
+                                color: _score == i ? AppColors.textPrimary : AppColors.textSecondary)),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+          ]),
+          const SizedBox(height: 18),
+          TextField(
+            controller: _note,
+            maxLength: 500,
+            minLines: 2,
+            maxLines: 4,
+            decoration: InputDecoration(
+              labelText: 'Nota para el atleta (opcional)',
+              hintText: 'Qué estuvo bien y qué corregir',
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+            ),
+          Row(children: [
+            if (_hadRating)
+              TextButton(
+                onPressed: _saving ? null : () => _save(clear: true),
+                style: TextButton.styleFrom(foregroundColor: AppColors.error),
+                child: const Text('Borrar'),
+              ),
+            const Spacer(),
+            TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+            const SizedBox(width: 8),
+            FilledButton.icon(
+              onPressed: _saving ? null : _save,
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              icon: _saving
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Icon(Icons.check_rounded, size: 18),
+              label: const Text('Guardar'),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+
+  Widget _label(String title, String? value, {String? athlete}) => Row(children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+        if (value != null) Text('  $value', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
+        const Spacer(),
+        if (athlete != null)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(20)),
+            child: Text('Atleta: $athlete', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+          ),
+      ]);
+
+  Widget _pill(String text, {required bool selected, required Color color, required VoidCallback onTap}) => InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? color : AppColors.neutral9,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: selected ? color : AppColors.neutral8),
+          ),
+          child: Text(text,
+              style: TextStyle(fontWeight: FontWeight.w800, color: selected ? Colors.white : AppColors.textPrimary)),
+        ),
+      );
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ATLETA VS. ENTRENADOR (por bloque)
+// ═══════════════════════════════════════════════════════════════════════
+
+/// Dos filas compactas: RPE y calidad, del atleta y del entrenador, con la diferencia.
+class RatingCompare extends StatelessWidget {
+  final int? athleteRpe;
+  final int? coachRpe;
+  final int? athleteScore;
+  final int? coachScore;
+
+  const RatingCompare({super.key, this.athleteRpe, this.coachRpe, this.athleteScore, this.coachScore});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _row('RPE', athleteRpe, coachRpe, 10, (v) => '$v', rpeColor),
+      const SizedBox(height: 6),
+      _row('Calidad', athleteScore, coachScore, 5, (v) => scoreLabel(v), (_) => AppColors.primary),
+    ]);
+  }
+
+  Widget _row(String label, int? a, int? c, int max, String Function(int) text, Color Function(int?) colorOf) {
+    Widget bar(int? v, Color color) => Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: v == null ? 0 : (v / max).clamp(0.0, 1.0),
+              minHeight: 6,
+              backgroundColor: AppColors.neutral8,
+              valueColor: AlwaysStoppedAnimation(color),
+            ),
+          ),
+        );
+    final gap = a != null && c != null ? a - c : null;
+    return Row(children: [
+      SizedBox(width: 58, child: Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary))),
+      SizedBox(
+          width: 74,
+          child: Text('Atleta ${a == null ? '—' : text(a)}',
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
+      bar(a, AppColors.accent6),
+      const SizedBox(width: 8),
+      SizedBox(
+          width: 64,
+          child: Text('Tú ${c == null ? '—' : text(c)}',
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
+      bar(c, AppColors.primary),
+      SizedBox(
+        width: 40,
+        child: Text(
+          gap == null ? '' : (gap == 0 ? '=' : (gap > 0 ? '+$gap' : '$gap')),
+          textAlign: TextAlign.right,
+          style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              color: gap == null || gap.abs() <= (max == 10 ? 1 : 0) ? AppColors.success : AppColors.warning),
+        ),
+      ),
+    ]);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// PANEL EN VIVO DE UNA SESIÓN
+// ═══════════════════════════════════════════════════════════════════════
+
+/// Detalle en vivo de una sesión: se actualiza solo mientras está visible.
+class LiveTrainingPanel extends StatefulWidget {
+  final String sessionId;
+  final VoidCallback? onClose;
+  final VoidCallback? onOpenDetail;
+
+  /// Sin encabezado de tarjeta (cuando la pantalla ya muestra el título).
+  final bool embedded;
+
+  const LiveTrainingPanel({super.key, required this.sessionId, this.onClose, this.onOpenDetail, this.embedded = false});
+
+  @override
+  State<LiveTrainingPanel> createState() => _LiveTrainingPanelState();
+}
+
+class _LiveTrainingPanelState extends State<LiveTrainingPanel> {
+  final _service = LiveTrainingService.instance;
+  LiveTraining? _data;
+  String? _error;
+  bool _loading = false;
+  Timer? _poll;
+  Timer? _tick;
+  DateTime _now = DateTime.now();
+  final Set<String> _open = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _poll = Timer.periodic(LiveTrainingService.pollEvery, (_) => _load(silent: true));
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && (_data?.summary.live ?? false)) setState(() => _now = DateTime.now());
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant LiveTrainingPanel old) {
+    super.didUpdateWidget(old);
+    if (old.sessionId != widget.sessionId) {
+      _data = null;
+      _open.clear();
+      _load();
+    }
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load({bool silent = false}) async {
+    if (_loading) return;
+    _loading = true;
+    if (!silent && mounted) setState(() => _error = null);
+    final r = await _service.session(widget.sessionId);
+    _loading = false;
+    if (!mounted) return;
+    setState(() {
+      if (r.ok) {
+        _data = r.data;
+        _error = null;
+        // Abre el bloque en curso la primera vez.
+        if (_open.isEmpty) {
+          for (final p in r.data!.parts) {
+            if (p.running) _open.add(p.id);
+          }
+        }
+      } else if (_data == null || !silent) {
+        _error = r.error;
+      }
+      _now = DateTime.now();
+    });
+    // Una sesión terminada ya no cambia: se deja de consultar.
+    if (r.ok && r.data!.summary.state == LiveState.finished) _poll?.cancel();
+  }
+
+  Future<void> _rate(LivePart p) async {
+    final saved = await showCoachRatingSheet(
+      context,
+      partId: p.id,
+      partName: p.name,
+      athleteRpe: p.athleteRpe,
+      athleteScore: p.athleteScore,
+      coachRpe: p.coachRpe,
+      coachScore: p.coachScore,
+      coachNote: p.coachNote,
+    );
+    if (saved != null) await _load(silent: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _data;
+    if (d == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: _error == null
+              ? const CircularProgressIndicator(color: AppColors.primary)
+              : Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.neutral5),
+                  const SizedBox(height: 10),
+                  Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+                  const SizedBox(height: 10),
+                  OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
+                ]),
+        ),
+      );
+    }
+
+    final s = d.summary;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+      children: [
+        _header(d),
+        const SizedBox(height: 12),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(children: [
+              const Icon(Icons.sync_problem_rounded, size: 16, color: AppColors.warning),
+              const SizedBox(width: 6),
+              Expanded(child: Text(_error!, style: const TextStyle(fontSize: 12, color: AppColors.warning))),
+            ]),
+          ),
+        if (s.state == LiveState.scheduled) ...[
+          _info(Icons.schedule_rounded, 'Aún no empieza',
+              'Cuando el atleta inicie la sesión verás aquí su avance tanda por tanda.'),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: () async {
+              await openCoachConducted(context, sessionId: widget.sessionId, athleteName: s.athleteName);
+              if (mounted) _load(silent: true);
+            },
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
+            icon: const Icon(Icons.play_arrow_rounded),
+            label: const Text('Iniciar por el atleta (no tiene dispositivo)'),
+          ),
+        ]
+        else ...[
+          for (var i = 0; i < d.parts.length; i++) ...[
+            _part(d.parts[i], i, s),
+            const SizedBox(height: 10),
+          ],
+          if (s.state == LiveState.finished) _finalFeedback(d),
+        ],
+      ],
+    );
+  }
+
+  Widget _header(LiveTraining d) {
+    final s = d.summary;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          UserAvatar(image: s.athleteImage, name: s.athleteName, radius: 22, fontSize: 14),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.athleteName,
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+              Text(
+                [
+                  if (s.dayCount > 1) 'Sesión ${s.dayIndex} de ${s.dayCount}',
+                  if (s.scheduledTime != null) s.scheduledTime!,
+                  if (s.teamName != null) s.teamName!,
+                  if (d.microcycleNumber > 0) 'Micro ${d.microcycleNumber}',
+                  '${s.plannedMinutes} min',
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              ),
+            ]),
+          ),
+          if (s.state != LiveState.finished)
+            IconButton(
+              tooltip: s.state == LiveState.scheduled
+                  ? 'Iniciar por el atleta (sin dispositivo)'
+                  : 'Registrar desde aquí (sin dispositivo)',
+              onPressed: () async {
+                await openCoachConducted(context, sessionId: widget.sessionId, athleteName: s.athleteName);
+                if (mounted) _load(silent: true);
+              },
+              icon: Icon(s.state == LiveState.scheduled ? Icons.play_circle_outline_rounded : Icons.edit_note_rounded,
+                  size: 22, color: AppColors.primary),
+            ),
+          if (widget.onOpenDetail != null)
+            IconButton(
+              tooltip: 'Abrir detalle de la sesión',
+              onPressed: widget.onOpenDetail,
+              icon: const Icon(Icons.open_in_new_rounded, size: 20, color: AppColors.neutral5),
+            ),
+          if (widget.onClose != null)
+            IconButton(
+              tooltip: 'Dejar de seguir',
+              onPressed: widget.onClose,
+              icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.neutral5),
+            ),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [
+          LiveStateChip(state: s.state, idle: s.idle),
+          const Spacer(),
+          if (s.state != LiveState.scheduled)
+            Text(formatElapsed(s.elapsedNow(_now)),
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()])),
+        ]),
+        if (s.state != LiveState.scheduled) ...[
+          const SizedBox(height: 10),
+          // Barra segmentada por bloque.
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              height: 10,
+              child: Row(children: [
+                for (var i = 0; i < d.parts.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 2),
+                  Expanded(
+                    flex: d.parts[i].sections.isEmpty ? 1 : d.parts[i].sections.length,
+                    child: _segment(d.parts[i], i),
+                  ),
+                ],
+              ]),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(spacing: 18, runSpacing: 8, children: [
+            _Stat('${s.sectionsDone + s.sectionsSkipped}/${s.sectionsTotal}', 'tandas'),
+            _Stat('${s.throwsDone}/${s.throwsPlanned}', 'bolas'),
+            if (s.effectiveness != null) _Stat('${s.effectiveness!.round()} %', 'aciertos', color: AppColors.success),
+            if (s.startFatigueRpe != null)
+              _Stat('${s.startFatigueRpe}/10', 'fatiga al llegar', color: rpeColor(s.startFatigueRpe)),
+            _Stat('${s.partsRated}/${d.parts.where((p) => !p.isTheory).length}', 'bloques calificados', color: AppColors.primary),
+            if (s.plannedRpe != null) _Stat('${s.plannedRpe}/10', 'intensidad esperada', color: zoneColor(s.plannedRpe!)),
+          ]),
+          if (s.idle) ...[
+            const SizedBox(height: 10),
+            _banner(Icons.hourglass_bottom_rounded, AppColors.warning,
+                'No registra nada hace ${s.minutesSinceActivity(_now) ?? 15} min. ¿Todo bien?'),
+          ],
+        ],
+      ]),
+    );
+  }
+
+  Widget _segment(LivePart p, int index) {
+    final color = livePartColor(p.name, index);
+    final total = p.sections.isEmpty ? 1 : p.sections.length;
+    final value = p.sections.isEmpty ? (p.finished ? 1.0 : 0.0) : p.registered / total;
+    return LinearProgressIndicator(
+      value: value,
+      minHeight: 10,
+      backgroundColor: color.withValues(alpha: 0.15),
+      valueColor: AlwaysStoppedAnimation(color),
+    );
+  }
+
+  Widget _part(LivePart p, int index, LiveTrainingSummary s) {
+    final color = livePartColor(p.name, index);
+    final open = _open.contains(p.id);
+    final canRate = !p.isTheory && s.state != LiveState.scheduled;
+    final stateText = p.finished ? 'Terminado' : (p.running ? 'En curso' : 'Pendiente');
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: p.running ? color.withValues(alpha: 0.6) : AppColors.neutral8, width: p.running ? 1.5 : 1),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => setState(() => open ? _open.remove(p.id) : _open.add(p.id)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+            child: Row(children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(10)),
+                child: Icon(
+                    p.isTheory
+                        ? Icons.menu_book_rounded
+                        : p.finished
+                            ? Icons.check_rounded
+                            : Icons.sports_handball_rounded,
+                    color: color,
+                    size: 19),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Flexible(
+                      child: Text(p.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                    ),
+                    if (p.running && s.live) ...[const SizedBox(width: 4), LivePulse(color: color, size: 6)],
+                  ]),
+                  Text(
+                    [
+                      stateText,
+                      '${p.registered}/${p.sections.length} tandas',
+                      if (p.durationSeconds > 0) formatElapsed(p.durationSeconds),
+                      if (p.hitsThrows > 0) 'atleta ${(p.hits * 100 / p.hitsThrows).round()} %',
+                      if (p.coachHitsThrows > 0) 'tú ${(p.coachHits * 100 / p.coachHitsThrows).round()} %',
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                  ),
+                ]),
+              ),
+              if (p.athleteRpe != null) _badge('RPE ${p.athleteRpe}', rpeColor(p.athleteRpe), tooltip: 'RPE del atleta'),
+              if (canRate)
+                IconButton(
+                  tooltip: p.coachRated ? 'Editar tu calificación' : 'Calificar bloque',
+                  onPressed: () => _rate(p),
+                  icon: Icon(p.coachRated ? Icons.star_rounded : Icons.star_outline_rounded,
+                      color: p.coachRated ? AppColors.warning : AppColors.primary),
+                ),
+              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.neutral5),
+            ]),
+          ),
+        ),
+        if (open) ...[
+          const Divider(height: 1, color: AppColors.neutral8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (final x in p.sections) _section(x, color, canCount: s.state != LiveState.scheduled && x.throws > 0),
+              if (s.state != LiveState.scheduled && p.sections.any((x) => x.throws > 0))
+                const Padding(
+                  padding: EdgeInsets.only(top: 2),
+                  child: Text('Toca una tanda para registrar los aciertos que contaste.',
+                      style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                ),
+              if (p.athleteReported || p.coachRated) ...[
+                const SizedBox(height: 10),
+                Row(children: [
+                  const Text('Atleta vs. tú', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+                  const Spacer(),
+                  if (p.photoUrl != null) _photo(p.photoUrl!),
+                ]),
+                const SizedBox(height: 6),
+                RatingCompare(
+                  athleteRpe: p.athleteRpe,
+                  coachRpe: p.coachRpe,
+                  athleteScore: p.athleteScore,
+                  coachScore: p.coachScore,
+                ),
+                if (p.coachNote != null) ...[
+                  const SizedBox(height: 8),
+                  Text('Tu nota: ${p.coachNote}',
+                      style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
+                ],
+              ] else if (p.photoUrl != null) ...[
+                const SizedBox(height: 8),
+                Align(alignment: Alignment.centerLeft, child: _photo(p.photoUrl!)),
+              ],
+              if (canRate && !p.coachRated && (p.finished || p.athleteReported))
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: OutlinedButton.icon(
+                    onPressed: () => _rate(p),
+                    icon: const Icon(Icons.star_outline_rounded, size: 18),
+                    label: const Text('Calificar este bloque'),
+                  ),
+                ),
+            ]),
+          ),
+        ],
+      ]),
+    );
+  }
+
+  /// Aciertos que contó el entrenador en una tanda (0 a sus lanzamientos).
+  Future<void> _countHits(LiveSection x) async {
+    var value = x.coachHits ?? x.hits ?? 0;
+    final result = await showDialog<({bool clear, int value})>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: Text(x.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('¿Cuántos aciertos contaste de ${x.throws} lanzamientos?',
+                textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+            const SizedBox(height: 14),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              IconButton.filledTonal(
+                onPressed: value > 0 ? () => set(() => value--) : null,
+                icon: const Icon(Icons.remove_rounded),
+              ),
+              SizedBox(
+                width: 90,
+                child: Text('$value',
+                    textAlign: TextAlign.center, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900)),
+              ),
+              IconButton.filledTonal(
+                onPressed: value < x.throws ? () => set(() => value++) : null,
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ]),
+            Slider(
+              value: value.toDouble(),
+              min: 0,
+              max: x.throws.toDouble(),
+              divisions: x.throws,
+              activeColor: AppColors.primary,
+              onChanged: (v) => set(() => value = v.round()),
+            ),
+            Text('${(value * 100 / x.throws).round()} % de aciertos',
+                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+            if (x.hits != null) ...[
+              const SizedBox(height: 8),
+              Text('El atleta registró ${x.hits}/${x.throws}',
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+            ],
+          ]),
+          actions: [
+            if (x.coachHits != null)
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, (clear: true, value: 0)),
+                style: TextButton.styleFrom(foregroundColor: AppColors.error),
+                child: const Text('Borrar'),
+              ),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, (clear: false, value: value)),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              child: const Text('Guardar'),
+            ),
+          ],
+        );
+      }),
+    );
+    if (result == null || !mounted) return;
+    final r = await _service.setCoachHits(x.id, result.clear ? null : result.value);
+    if (!mounted) return;
+    if (!r.ok) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.error!)));
+      return;
+    }
+    HapticFeedback.selectionClick();
+    await _load(silent: true);
+  }
+
+  Widget _section(LiveSection x, Color color, {bool canCount = false}) {
+    final icon = x.done
+        ? Icons.check_circle_rounded
+        : x.skipped
+            ? Icons.cancel_rounded
+            : x.current
+                ? Icons.play_circle_fill_rounded
+                : Icons.radio_button_unchecked_rounded;
+    final c = x.done
+        ? AppColors.success
+        : x.skipped
+            ? AppColors.error
+            : x.current
+                ? color
+                : AppColors.neutral6;
+    final row = Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: x.current ? color.withValues(alpha: 0.08) : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(children: [
+        Icon(icon, size: 18, color: c),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(x.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: x.current ? FontWeight.w800 : FontWeight.w500,
+                  color: x.pending && !x.current ? AppColors.textSecondary : AppColors.textPrimary)),
+        ),
+        Text('${x.throws} bolas', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+        if (x.hits != null) ...[
+          const SizedBox(width: 6),
+          _badge('Atleta ${x.hits}/${x.throws}', AppColors.success, tooltip: 'Aciertos que registró el atleta'),
+        ],
+        if (x.coachHits != null) ...[
+          const SizedBox(width: 4),
+          _badge('Tú ${x.coachHits}/${x.throws}', AppColors.primary, tooltip: 'Aciertos que contaste'),
+        ] else if (canCount) ...[
+          const SizedBox(width: 4),
+          Icon(Icons.add_task_rounded, size: 16, color: AppColors.primary.withValues(alpha: 0.7)),
+        ],
+        if (x.seconds > 0) ...[
+          const SizedBox(width: 8),
+          Text(formatElapsed(x.seconds),
+              style: const TextStyle(fontSize: 11.5, fontFeatures: [FontFeature.tabularFigures()])),
+        ],
+        if (x.current) ...[
+          const SizedBox(width: 8),
+          Text('ahora', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color)),
+        ],
+      ]),
+    );
+    return canCount
+        ? InkWell(borderRadius: BorderRadius.circular(10), onTap: () => _countHits(x), child: row)
+        : row;
+  }
+
+  Widget _photo(String url) => GestureDetector(
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (ctx) => Dialog(
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: AppImage(
+              source: url,
+              width: 520,
+              height: 520,
+              fit: BoxFit.contain,
+              fallback: const SizedBox(height: 200, child: Center(child: Icon(Icons.broken_image_outlined))),
+            ),
+          ),
+        ),
+        child: AppImage(
+          source: url,
+          width: 44,
+          height: 44,
+          borderRadius: BorderRadius.circular(8),
+          fallback: const SizedBox(width: 44, height: 44, child: Icon(Icons.broken_image_outlined, size: 18)),
+        ),
+      );
+
+  Widget _finalFeedback(LiveTraining d) {
+    const feelings = ['Mal', 'Regular', 'Normal', 'Bien', 'Excelente'];
+    final sat = d.athleteSatisfaction;
+    if (d.athleteRpe == null && sat == null && d.athleteFeedback == null) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Al terminar, el atleta reportó', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+        const SizedBox(height: 8),
+        if (d.athleteRpe != null) ...[
+          IntensityVs(planned: d.summary.plannedRpe, athlete: d.athleteRpe, dense: true),
+          const SizedBox(height: 8),
+        ],
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          if (d.athleteRpe != null) _badge('Esfuerzo ${d.athleteRpe}/10', rpeColor(d.athleteRpe)),
+          if (sat != null && sat >= 1 && sat <= 5) _badge('${scoreFaces[sat - 1]} ${feelings[sat - 1]}', AppColors.primary),
+        ]),
+        if (d.athleteFeedback != null) ...[
+          const SizedBox(height: 8),
+          Text('“${d.athleteFeedback}”', style: const TextStyle(fontStyle: FontStyle.italic)),
+        ],
+      ]),
+    );
+  }
+
+  Widget _badge(String text, Color color, {String? tooltip}) {
+    final w = Container(
+      margin: const EdgeInsets.only(left: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(20)),
+      child: Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color)),
+    );
+    return tooltip == null ? w : Tooltip(message: tooltip, child: w);
+  }
+
+  Widget _info(IconData icon, String title, String text) => Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.neutral8),
+        ),
+        child: Column(children: [
+          Icon(icon, size: 36, color: AppColors.neutral5),
+          const SizedBox(height: 8),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
+        ]),
+      );
+
+  Widget _banner(IconData icon, Color color, String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+        child: Row(children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 12.5, color: color, fontWeight: FontWeight.w700))),
+        ]),
+      );
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// AVISO EN EL INICIO DEL ENTRENADOR
+// ═══════════════════════════════════════════════════════════════════════
+
+/// Franja "N atletas entrenando ahora". Solo aparece si hay alguien en vivo.
+class LiveNowBanner extends StatefulWidget {
+  final VoidCallback onOpen;
+  const LiveNowBanner({super.key, required this.onOpen});
+
+  @override
+  State<LiveNowBanner> createState() => _LiveNowBannerState();
+}
+
+class _LiveNowBannerState extends State<LiveNowBanner> {
+  List<LiveTrainingSummary> _live = const [];
+  Timer? _poll;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _poll = Timer.periodic(const Duration(seconds: 20), (_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final r = await LiveTrainingService.instance.board();
+    if (!mounted || !r.ok) return;
+    setState(() => _live = r.data!.where((x) => x.live).toList());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_live.isEmpty) return const SizedBox.shrink();
+    final names = _live.map((x) => x.athleteName.split(' ').first).take(3).join(', ');
+    final more = _live.length > 3 ? ' y ${_live.length - 3} más' : '';
+    final idle = _live.where((x) => x.idle).length;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Material(
+        color: AppColors.successBg,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: widget.onOpen,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(children: [
+              const LivePulse(size: 9),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(
+                    _live.length == 1 ? '1 atleta entrenando ahora' : '${_live.length} atletas entrenando ahora',
+                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
+                  ),
+                  Text(
+                    '$names$more${idle > 0 ? ' · $idle sin actividad' : ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: idle > 0 ? AppColors.warning : AppColors.textSecondary),
+                  ),
+                ]),
+              ),
+              const Text('Ver en vivo', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.success)),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.success),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}

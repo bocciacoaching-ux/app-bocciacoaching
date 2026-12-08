@@ -13,6 +13,10 @@ import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/section_setup_widgets.dart';
+import '../widgets/live_training_widgets.dart';
+import '../widgets/intensity_widgets.dart';
+import '../../../core/services/live_training_service.dart';
+import 'live_training_screen.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/features/feature_keys.dart';
@@ -46,7 +50,7 @@ class _TrainingSessionDetailScreenState
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      maxContentWidth: AppContentWidth.medium,
+      maxContentWidth: AppContentWidth.wide,
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -127,39 +131,240 @@ class _TrainingSessionDetailScreenState
     );
   }
 
+  /// Ancho desde el que se usan dos paneles (tablet horizontal y escritorio).
+  static const double _twoPaneBreakpoint = 900;
+
+  /// Ancho desde el que el encabezado y los lanzamientos van lado a lado.
+  static const double _pairBreakpoint = 620;
+
+  bool _hasAthleteReport(TrainingSession session) =>
+      session.feedbackAt != null ||
+      session.startDistanceMeters != null ||
+      session.startFatigueRpe != null ||
+      session.startTime != null ||
+      session.parts.any((p) => p.athleteRpe != null || p.photoEvidence != null || p.coachRated) ||
+      _hitsThrows(session) > 0;
+
+  bool _isFinished(TrainingSession s) {
+    final st = (s.status ?? '').toLowerCase();
+    return st == 'finalizada' || st == 'terminada' || st == 'cancelada';
+  }
+
+  /// Hora programada de la sesión (ordena varias sesiones del mismo día).
+  Future<void> _editTime(TrainingSession session) async {
+    final parts = (session.scheduledTime ?? '').split(':');
+    final initial = parts.length == 2
+        ? TimeOfDay(hour: int.tryParse(parts[0]) ?? 8, minute: int.tryParse(parts[1]) ?? 0)
+        : const TimeOfDay(hour: 8, minute: 0);
+    final t = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      helpText: 'Hora de la sesión',
+      cancelText: session.scheduledTime == null ? 'Cancelar' : 'Quitar hora',
+      builder: (ctx, child) => MediaQuery(
+        data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+    if (!mounted) return;
+    // "Quitar hora" (cancelar con hora asignada) la borra.
+    if (t == null && session.scheduledTime == null) return;
+    final value = t == null ? null : '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+    final r = await LiveTrainingService.instance.setTime(widget.sessionId, value);
+    if (!mounted) return;
+    if (!r.ok) {
+      AppNotice.error(context, r.error!);
+      return;
+    }
+    await context.read<TrainingSessionProvider>().loadFullSession(widget.sessionId);
+  }
+
+  bool _notStarted(TrainingSession s) =>
+      s.startTime == null && (s.status ?? 'programada').toLowerCase() == 'programada';
+
+  /// Intensidad que esperaba el entrenador frente al RPE del atleta.
+  Widget _buildIntensityCard(TrainingSession session) {
+    final editable = _notStarted(session);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.speed_rounded, size: 20, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text('Intensidad de la sesión', style: AppTextStyles.titleMedium.copyWith(fontSize: 15))),
+          if (editable)
+            TextButton.icon(
+              onPressed: () async {
+                final ok = await showPlannedRpeSheet(context, sessionId: widget.sessionId, current: session.plannedRpe);
+                if (ok && mounted) await context.read<TrainingSessionProvider>().loadFullSession(widget.sessionId);
+              },
+              icon: Icon(session.plannedRpe == null ? Icons.add_rounded : Icons.edit_outlined, size: 18),
+              label: Text(session.plannedRpe == null ? 'Indicar' : 'Cambiar'),
+            ),
+        ]),
+        const SizedBox(height: 10),
+        IntensityVs(planned: session.plannedRpe, athlete: session.athleteRpe),
+        if (editable && session.plannedRpe == null) ...[
+          const SizedBox(height: 8),
+          const Text('Indica qué tan dura esperas que sea antes de que el atleta entrene; al terminar la compararemos con su RPE.',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        ] else if (!editable && session.plannedRpe == null) ...[
+          const SizedBox(height: 8),
+          const Text('No se indicó la intensidad esperada antes de iniciar, así que esta sesión no cuenta en la calibración.',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        ],
+      ]),
+    );
+  }
+
+  bool _isLive(TrainingSession s) => (s.status ?? '').toLowerCase().replaceAll('_', '') == 'enproceso';
+
+  /// Calificación del entrenador de un bloque (RPE observado, calidad y nota).
+  Future<void> _rateBlock(SessionPart part) async {
+    final id = part.sessionPartId;
+    if (id == null) return;
+    final saved = await showCoachRatingSheet(
+      context,
+      partId: id,
+      partName: part.name ?? 'Bloque ${part.order}',
+      athleteRpe: part.athleteRpe,
+      athleteScore: part.athleteScore,
+      coachRpe: part.coachRpe,
+      coachScore: part.coachScore,
+      coachNote: part.coachNote,
+    );
+    if (saved != null && mounted) {
+      await context.read<TrainingSessionProvider>().loadFullSession(widget.sessionId);
+    }
+  }
+
+  Widget _liveBanner(TrainingSession session) => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Material(
+          color: AppColors.successBg,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => LiveTrainingScreen(sessionId: widget.sessionId),
+            )),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(children: [
+                LivePulse(size: 8),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text('El atleta está entrenando ahora',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
+                ),
+                Text('Ver en vivo', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.success)),
+                Icon(Icons.chevron_right_rounded, color: AppColors.success),
+              ]),
+            ),
+          ),
+        ),
+      );
+
   Widget _buildBody(
     BuildContext context,
     TrainingSession session,
     TrainingSessionProvider provider,
   ) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSessionHeader(session),
-          const SizedBox(height: 16),
-          _buildThrowsSummary(session),
-          const SizedBox(height: 16),
-          _buildStatusSection(session, provider),
-          const SizedBox(height: 20),
-          if (session.photoEvidences.isNotEmpty) ...[
-            _sectionTitle(
-                'Evidencias Fotográficas', Icons.photo_library_outlined),
-            const SizedBox(height: 8),
-            _buildPhotoEvidences(session),
-            const SizedBox(height: 20),
+    return LayoutBuilder(builder: (context, c) {
+      final w = c.maxWidth;
+
+      // Tablet horizontal y escritorio: resumen a la izquierda (fijo) y
+      // bloques a la derecha, cada panel con su propio desplazamiento.
+      if (w >= _twoPaneBreakpoint) {
+        final side = (w * 0.36).clamp(340.0, 440.0);
+        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            width: side,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 20, 10, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: _summaryChildren(session, provider, paired: false),
+              ),
+            ),
+          ),
+          const VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 20, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: _blocksChildren(session),
+              ),
+            ),
+          ),
+        ]);
+      }
+
+      // Teléfono y tablet vertical: una columna; en tablet el encabezado y
+      // los lanzamientos comparten fila.
+      return SingleChildScrollView(
+        padding: EdgeInsets.all(w >= _pairBreakpoint ? 20 : 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ..._summaryChildren(session, provider, paired: w >= _pairBreakpoint),
+            ..._blocksChildren(session),
           ],
-          if (session.feedbackAt != null ||
-              session.startDistanceMeters != null ||
-              session.startFatigueRpe != null ||
-              session.parts.any((p) => p.athleteRpe != null || p.photoEvidence != null) ||
-              _hitsThrows(session) > 0) ...[
-            _sectionTitle('Lo que reportó el atleta', Icons.forum_outlined),
-            const SizedBox(height: 8),
-            _buildAthleteReport(session),
-            const SizedBox(height: 20),
-          ],
+        ),
+      );
+    });
+  }
+
+  /// Resumen: encabezado, lanzamientos, estado, lo que reportó el atleta y fotos.
+  List<Widget> _summaryChildren(
+    TrainingSession session,
+    TrainingSessionProvider provider, {
+    required bool paired,
+  }) {
+    return [
+      if (_isLive(session)) _liveBanner(session),
+      if (paired)
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(child: _buildSessionHeader(session)),
+            const SizedBox(width: 16),
+            Expanded(child: _buildThrowsSummary(session)),
+          ]),
+        )
+      else ...[
+        _buildSessionHeader(session),
+        const SizedBox(height: 16),
+        _buildThrowsSummary(session),
+      ],
+      const SizedBox(height: 16),
+      _buildIntensityCard(session),
+      const SizedBox(height: 16),
+      _buildStatusSection(session, provider),
+      const SizedBox(height: 20),
+      if (_hasAthleteReport(session)) ...[
+        _sectionTitle('Lo que reportó el atleta', Icons.forum_outlined),
+        const SizedBox(height: 8),
+        _buildAthleteReport(session),
+        const SizedBox(height: 20),
+      ],
+      if (session.photoEvidences.isNotEmpty) ...[
+        _sectionTitle('Evidencias Fotográficas', Icons.photo_library_outlined),
+        const SizedBox(height: 8),
+        _buildPhotoEvidences(session),
+        const SizedBox(height: 20),
+      ],
+    ];
+  }
+
+  /// Bloques de la sesión con su botón para agregar.
+  List<Widget> _blocksChildren(TrainingSession session) {
+    return [
           Row(children: [
             Expanded(child: _sectionTitle('Bloques de la sesión', Icons.view_agenda_outlined)),
             PopupMenuButton<String>(
@@ -195,9 +400,7 @@ class _TrainingSessionDetailScreenState
               .map((entry) => _buildPartCard(entry.value, entry.key)),
           if (session.parts.isEmpty) _buildEmptyParts(),
           const SizedBox(height: 24),
-        ],
-      ),
-    );
+    ];
   }
 
   // ── Header de la sesión ──────────────────────────────────────────
@@ -242,6 +445,24 @@ class _TrainingSessionDetailScreenState
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                       ),
+                    ),
+                    const SizedBox(height: 6),
+                    // Hora programada (un atleta puede tener varias sesiones el mismo día).
+                    InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: _isFinished(session) ? null : () => _editTime(session),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.schedule_rounded, size: 15, color: AppColors.primary),
+                        const SizedBox(width: 4),
+                        Text(
+                          session.scheduledTime == null ? 'Sin hora · asignar' : 'Hora: ${session.scheduledTime}',
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary),
+                        ),
+                        if (!_isFinished(session)) ...[
+                          const SizedBox(width: 2),
+                          const Icon(Icons.edit_outlined, size: 13, color: AppColors.primary),
+                        ],
+                      ]),
                     ),
                   ],
                 ),
@@ -952,16 +1173,18 @@ class _TrainingSessionDetailScreenState
                 'Inició a ${session.startDistanceMeters!.round()} m del escenario', AppColors.accent6),
         ]),
         // RPE y foto de cada bloque.
-        if (session.parts.any((p) => p.athleteRpe != null || p.photoEvidence != null)) ...[
+        if (session.startTime != null ||
+            session.parts.any((p) => p.athleteRpe != null || p.photoEvidence != null || p.coachRated)) ...[
           const SizedBox(height: 14),
-          const Text('Al terminar cada bloque',
+          const Text('Cada bloque: lo que reportó el atleta y tu calificación',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
           const SizedBox(height: 8),
           for (final part in [...session.parts]..sort((a, b) => a.order.compareTo(b.order)))
-            if (part.athleteRpe != null || part.photoEvidence != null)
+            if (part.quizId == null || part.athleteRpe != null || part.photoEvidence != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(children: [
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
                   if (part.photoEvidence != null)
                     GestureDetector(
                       onTap: () => showDialog<void>(
@@ -1009,6 +1232,32 @@ class _TrainingSessionDetailScreenState
                   if (part.athleteRpe != null)
                     _infoChip(Icons.fitness_center_rounded, 'RPE ${part.athleteRpe}/10',
                         part.athleteRpe! >= 8 ? AppColors.error : (part.athleteRpe! >= 6 ? AppColors.warning : AppColors.success)),
+                  if (part.quizId == null && session.startTime != null)
+                    IconButton(
+                      tooltip: part.coachRated ? 'Editar tu calificación' : 'Calificar bloque',
+                      onPressed: () => _rateBlock(part),
+                      icon: Icon(part.coachRated ? Icons.star_rounded : Icons.star_outline_rounded,
+                          color: part.coachRated ? AppColors.warning : AppColors.primary),
+                    ),
+                ]),
+                if (part.coachRated || part.athleteScore != null) ...[
+                  const SizedBox(height: 6),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 68),
+                    child: RatingCompare(
+                      athleteRpe: part.athleteRpe,
+                      coachRpe: part.coachRpe,
+                      athleteScore: part.athleteScore,
+                      coachScore: part.coachScore,
+                    ),
+                  ),
+                ],
+                if (part.coachNote != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 68, top: 4),
+                    child: Text('Tu nota: ${part.coachNote}',
+                        style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
+                  ),
                 ]),
               ),
         ],

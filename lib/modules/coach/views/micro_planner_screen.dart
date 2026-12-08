@@ -12,6 +12,9 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../data/models/section_setup.dart';
 import '../widgets/macrocycle_style.dart';
 import '../widgets/planning_alerts_card.dart';
+import '../widgets/intensity_widgets.dart';
+import '../../../core/services/live_training_service.dart';
+import '../../../data/models/live_training.dart' show IntensityCalibration;
 import '../widgets/section_setup_widgets.dart';
 import 'throw_time_screen.dart';
 
@@ -85,6 +88,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   AthleteEffectiveness? _eff;
   bool _effLoading = false;
 
+  /// Calibración de la intensidad del atleta (lo que esperaba el entrenador vs. su RPE).
+  IntensityCalibration? _calib;
+  String? _calibAthleteId;
+
   static Color componentColor(String key) => switch (key) {
         'propulsion' => AppColors.primary,
         'saremas' => AppColors.accent6,
@@ -135,6 +142,48 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     });
     final athleteId = result.data?.athleteId ?? '';
     if (athleteId.isNotEmpty && _eff?.athleteId != athleteId) _loadEffectiveness(athleteId);
+    if (athleteId.isNotEmpty && _calibAthleteId != athleteId) _loadCalibration(athleteId);
+  }
+
+  Future<void> _loadCalibration(String athleteId) async {
+    _calibAthleteId = athleteId;
+    final r = await LiveTrainingService.instance.calibration(athleteId: athleteId);
+    if (!mounted || !r.ok) return;
+    setState(() => _calib = r.data);
+  }
+
+  /// Pide confirmar si hay sesiones sin intensidad esperada. Devuelve false si el entrenador quiere completarlas.
+  Future<bool> _confirmIntensity(List<MicroPlanDay> days) async {
+    final missing = days.where((d) => !d.blocked && d.throws > 0 && d.plannedRpe == null).toList();
+    if (missing.isEmpty) return true;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: const Icon(Icons.speed_rounded, color: AppColors.primary, size: 32),
+        title: const Text('¿Qué intensidad esperas?'),
+        content: Text(
+          missing.length == 1
+              ? 'No indicaste la intensidad esperada del ${missing.first.label.toLowerCase()}. '
+                  'Con ella comparamos tu percepción con el RPE del atleta para calibrar la carga.'
+              : 'No indicaste la intensidad esperada de ${missing.map((d) => d.label.toLowerCase()).join(', ')}. '
+                  'Con ella comparamos tu percepción con el RPE del atleta para calibrar la carga.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Guardar sin ella')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            child: const Text('Indicarla'),
+          ),
+        ],
+      ),
+    );
+    if (go == false && mounted) {
+      final i = _plan!.days.indexOf(missing.first);
+      if (i >= 0) setState(() => _dayIndex = i);
+    }
+    return go ?? false;
   }
 
   Future<void> _loadEffectiveness(String athleteId) async {
@@ -414,6 +463,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       showMacroSnack(context, 'No hay lanzamientos programados en ningún día.', error: true);
       return;
     }
+    if (!await _confirmIntensity(plan.days)) return;
+    if (!mounted) return;
     setState(() => _saving = true);
     final result = await _service.save(plan, replaceExisting: _replaceExisting);
     if (!mounted) return;
@@ -464,6 +515,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       showMacroSnack(context, 'Este día no tiene lanzamientos para la sesión.', error: true);
       return;
     }
+    if (!await _confirmIntensity([day])) return;
+    if (!mounted) return;
     setState(() => _saving = true);
     final result = await _service.save(
       plan,
@@ -952,6 +1005,35 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                         style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                   ]),
                 ),
+                if (!day.blocked) ...[
+                  // Hora (opcional): ordena varias sesiones del mismo día.
+                  ActionChip(
+                    avatar: const Icon(Icons.schedule_rounded, size: 16, color: AppColors.primary),
+                    label: Text(day.scheduledTime ?? 'Hora'),
+                    backgroundColor: AppColors.primary10,
+                    side: BorderSide.none,
+                    onPressed: () async {
+                      final parts = (day.scheduledTime ?? '').split(':');
+                      final initial = parts.length == 2
+                          ? TimeOfDay(hour: int.tryParse(parts[0]) ?? 8, minute: int.tryParse(parts[1]) ?? 0)
+                          : const TimeOfDay(hour: 8, minute: 0);
+                      final t = await showTimePicker(
+                        context: context,
+                        initialTime: initial,
+                        helpText: 'Hora de la sesión',
+                        builder: (ctx, child) => MediaQuery(
+                          data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
+                          child: child!,
+                        ),
+                      );
+                      if (t == null) return;
+                      day.scheduledTime =
+                          '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+                      _changed();
+                    },
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 if (!day.blocked)
                   ActionChip(
                     avatar: const Icon(Icons.timer_outlined, size: 16, color: AppColors.primary),
@@ -1026,7 +1108,18 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     _dirty = true;
                   }),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 14),
+                // Intensidad que espera el entrenador (se cruza con el RPE del atleta).
+                IntensityPicker(
+                  value: day.plannedRpe,
+                  calibration: _calib,
+                  athleteName: plan.athleteName,
+                  onChanged: (v) => setState(() {
+                    day.plannedRpe = v;
+                    _dirty = true;
+                  }),
+                ),
+                const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: () => _editDaySetup(day),
                   icon: const Icon(Icons.tune_rounded, size: 18),
