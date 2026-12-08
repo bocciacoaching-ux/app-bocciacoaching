@@ -152,7 +152,9 @@ class BrandDialog extends StatelessWidget {
                   ),
                   IconButton(
                     tooltip: 'Cerrar',
-                    onPressed: busy ? null : () => Navigator.of(context).pop(false),
+                    // Sin valor: el marco lo usan diálogos que devuelven tipos distintos
+                    // (bool al registrar/invitar, el archivo en la hoja de vida).
+                    onPressed: busy ? null : () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded, color: Colors.white),
                   ),
                 ],

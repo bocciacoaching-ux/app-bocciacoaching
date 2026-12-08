@@ -14,6 +14,8 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../../shared/widgets/athlete_medals.dart';
 import '../../../core/reports/athlete_career.dart';
+import '../../../core/reports/report_file_saver.dart';
+import '../../../core/reports/training_excel_export.dart';
 import '../widgets/athlete_add_dialogs.dart';
 import '../widgets/athlete_career_export.dart';
 import '../widgets/macrocycle_style.dart';
@@ -393,6 +395,39 @@ class _AthletesScreenState extends State<AthletesScreen> {
     );
   }
 
+  // ── Tallas del equipo (implementación deportiva) ─────────────────────────
+  bool _exportingSizes = false;
+
+  Future<void> _exportSizes() async {
+    final tp = context.read<TeamProvider>();
+    final team = tp.selectedTeam;
+    if (team == null || tp.members.isEmpty) {
+      showMacroSnack(context, 'Selecciona un equipo con deportistas.', error: true);
+      return;
+    }
+    final missing = tp.members.where((m) => !m.sizes.hasGarments).length;
+    setState(() => _exportingSizes = true);
+    try {
+      final (name, path) = await TeamSizesExcelExport.export(tp.members, teamName: team.nameTeam);
+      if (!mounted) return;
+      if (!reportDownloadsDirectly && path != null) {
+        await shareReportFile(path, mimeType: TrainingExcelExport.xlsxMimeType, subject: 'Tallas · ${team.nameTeam}');
+      }
+      if (!mounted) return;
+      showMacroSnack(
+        context,
+        missing > 0
+            ? 'Tallas exportadas ($name). $missing ${missing == 1 ? 'deportista no ha' : 'deportistas no han'} registrado sus tallas.'
+            : 'Tallas exportadas: $name',
+        success: missing == 0,
+      );
+    } catch (_) {
+      if (mounted) showMacroSnack(context, 'No se pudo generar el Excel de tallas.', error: true);
+    } finally {
+      if (mounted) setState(() => _exportingSizes = false);
+    }
+  }
+
   // ── AppBar con hamburguesa (drawer) + chip de equipo (endDrawer) ─────────
   PreferredSizeWidget _buildAppBar() {
     final selectedTeamModel = context.watch<TeamProvider>().selectedTeam;
@@ -414,6 +449,14 @@ class _AthletesScreenState extends State<AthletesScreen> {
           onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
         ),
       actions: [
+        IconButton(
+          tooltip: 'Tallas del equipo (Excel)',
+          icon: _exportingSizes
+              ? const SizedBox(
+                  width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
+              : const Icon(Icons.checkroom_outlined, color: AppColors.primary),
+          onPressed: _exportingSizes ? null : _exportSizes,
+        ),
         _buildNotificationButton(),
         const ProfileMenuButton(),
         const SizedBox(width: 8),

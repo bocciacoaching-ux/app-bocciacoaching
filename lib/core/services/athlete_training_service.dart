@@ -40,12 +40,20 @@ class AthleteTrainingService {
       );
 
   /// Inicia la sesión. Si el equipo exige estar en el escenario, se envía la ubicación.
-  Future<TrainingResult<TrainingPlayer>> start(String id, {double? latitude, double? longitude, double? accuracy}) => _call(
+  /// Inicia la sesión. [fatigueRpe]: fatiga percibida al llegar (0-10).
+  Future<TrainingResult<TrainingPlayer>> start(String id,
+          {double? latitude, double? longitude, double? accuracy, int? fatigueRpe}) =>
+      _call(
         () => HttpLogger.post(
           Uri.parse('$_base/sessions/$id/start'),
           headers: _headers,
           showErrorNotices: false,
-          body: jsonEncode({'latitude': latitude, 'longitude': longitude, 'accuracy': accuracy}),
+          body: jsonEncode({
+            'latitude': latitude,
+            'longitude': longitude,
+            'accuracy': accuracy,
+            if (fatigueRpe != null) 'fatigueRpe': fatigueRpe,
+          }),
         ),
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
         'No se pudo iniciar la sesión.',
@@ -89,6 +97,38 @@ class AthleteTrainingService {
         },
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
         'No se pudo subir la foto.',
+      );
+
+  /// RPE (0-10) al terminar un bloque.
+  Future<TrainingResult<TrainingPlayer>> setPartRpe(String partId, int rpe) => _call(
+        () => HttpLogger.put(
+          Uri.parse('$_base/parts/$partId/rpe'),
+          headers: _headers,
+          showErrorNotices: false,
+          body: jsonEncode({'rpe': rpe}),
+        ),
+        (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar el RPE del bloque.',
+      );
+
+  /// Foto de evidencia de un bloque (una por bloque).
+  Future<TrainingResult<TrainingPlayer>> uploadPartPhoto(String partId, Uint8List bytes, String fileName) => _call(
+        () async {
+          final req = http.MultipartRequest('POST', Uri.parse('$_base/parts/$partId/photo'));
+          final token = await AuthService.instance.validAccessToken();
+          if (token != null) req.headers['Authorization'] = 'Bearer $token';
+          req.headers['X-Time-Zone'] = TimeZoneService.instance.timeZone;
+          req.files.add(http.MultipartFile.fromBytes('file', bytes, filename: fileName.isEmpty ? 'bloque.jpg' : fileName));
+          return http.Response.fromStream(await req.send());
+        },
+        (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
+        'No se pudo subir la foto del bloque.',
+      );
+
+  Future<TrainingResult<TrainingPlayer>> deletePartPhoto(String partId) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/parts/$partId/photo'), headers: _headers, showErrorNotices: false),
+        (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
+        'No se pudo borrar la foto del bloque.',
       );
 
   Future<TrainingResult<TrainingPlayer>> deletePhoto(String id, int slot) => _call(

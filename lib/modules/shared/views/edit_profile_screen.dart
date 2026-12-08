@@ -10,6 +10,7 @@ import '../../../core/services/user_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../data/models/user_session.dart';
+import '../../../data/models/athlete_sizes.dart';
 import '../../../data/models/geo.dart';
 import '../../../shared/widgets/location_picker.dart';
 import '../../../data/providers/session_provider.dart';
@@ -55,6 +56,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String? _gender;
   String? _documentType;
   String? _hand;
+
+  // Tallas y medidas (implementación deportiva).
+  final _heightCtrl = TextEditingController();
+  final _weightCtrl = TextEditingController();
+  final _shoeCtrl = TextEditingController();
+  final _sizeNotesCtrl = TextEditingController();
+  String? _shirtSize;
+  String? _jacketSize;
+  String? _pantsSize;
+
+  static String _numText(double? v) =>
+      v == null ? '' : (v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1));
+
+  static double? _parseNum(String s) {
+    final v = double.tryParse(s.trim().replaceAll(',', '.'));
+    return v == null || v <= 0 ? null : v;
+  }
+
+  AthleteSizes get _sizes => AthleteSizes(
+        heightCm: _parseNum(_heightCtrl.text),
+        weightKg: _parseNum(_weightCtrl.text),
+        shirtSize: _shirtSize,
+        jacketSize: _jacketSize,
+        pantsSize: _pantsSize,
+        shoeSize: _shoeCtrl.text.trim().isEmpty ? null : _shoeCtrl.text.trim().replaceAll(',', '.'),
+        notes: _sizeNotesCtrl.text.trim().isEmpty ? null : _sizeNotesCtrl.text.trim(),
+      );
 
   /// Categorías que entrena (entrenador; puede ser más de una).
   final Set<String> _coachCategories = {};
@@ -114,6 +142,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _gender = session.gender;
       _documentType = _documentTypes.containsKey(session.documentType) ? session.documentType : null;
       _hand = session.dominantHand;
+      final z = session.sizes;
+      _heightCtrl.text = _numText(z.heightCm);
+      _weightCtrl.text = _numText(z.weightKg);
+      _shoeCtrl.text = z.shoeSize ?? '';
+      _sizeNotesCtrl.text = z.notes ?? '';
+      _shirtSize = z.shirtSize;
+      _jacketSize = z.jacketSize;
+      _pantsSize = z.pantsSize;
       _coachCategories
         ..clear()
         ..addAll(session.categories.where(_allCategories.contains));
@@ -135,6 +171,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _emergencyPhoneCtrl.dispose();
     _assistantCtrl.dispose();
     _clubCtrl.dispose();
+    _heightCtrl.dispose();
+    _weightCtrl.dispose();
+    _shoeCtrl.dispose();
+    _sizeNotesCtrl.dispose();
     super.dispose();
   }
 
@@ -228,6 +268,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       dominantHand: _hand ?? '',
       sportAssistant: _assistantCtrl.text.trim(),
       club: _clubCtrl.text.trim(),
+      sizes: _sizes,
     );
 
     if (!mounted) return;
@@ -278,6 +319,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             dominantHand: _hand,
             sportAssistant: txt(_assistantCtrl.text),
             club: txt(_clubCtrl.text),
+            sizes: _sizes,
           ));
 
       if (!mounted) return;
@@ -441,6 +483,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             onSelected: (sel) => onChanged(sel ? e.key : null),
           ),
       ],
+    );
+  }
+
+  /// Selector de talla de prenda (XS…XXXL e infantiles), con opción de quitarla.
+  Widget _sizePicker({required String? value, required IconData icon, required ValueChanged<String?> onChanged}) {
+    final options = [...AthleteSizes.garmentSizes, if (value != null && !AthleteSizes.garmentSizes.contains(value)) value];
+    return DropdownButtonFormField<String?>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: _decoration(hint: 'Talla', prefixIcon: icon),
+      items: [
+        const DropdownMenuItem<String?>(value: null, child: Text('Sin definir')),
+        for (final s in options)
+          DropdownMenuItem<String?>(
+            value: s,
+            child: Text(int.tryParse(s) != null ? '$s (infantil)' : s),
+          ),
+      ],
+      onChanged: onChanged,
     );
   }
 
@@ -671,6 +732,89 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
+  /// Encabezado horizontal para pantallas grandes: foto, nombre y datos clave.
+  Widget _headerWide(UserSession? session) {
+    final name = '${_firstNameCtrl.text} ${_lastNameCtrl.text}'.trim();
+    final chips = <(IconData, String)>[
+      if ((session?.email ?? '').isNotEmpty) (Icons.alternate_email_rounded, session!.email),
+      if (_categoryValue.isNotEmpty) (Icons.workspace_premium_outlined, _categoryValue.replaceAll(',', ' · ')),
+      if ((session?.club ?? '').isNotEmpty) (Icons.shield_outlined, session!.club!),
+      if (_birthDate != null) (Icons.cake_outlined, '${_years(_birthDate!)} años'),
+    ];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(children: [
+        _buildAvatar(session),
+        const SizedBox(width: 20),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              name.isEmpty ? 'Tu perfil' : name,
+              style: const TextStyle(color: AppColors.white, fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            const Text('Mantén tus datos al día: tus entrenadores los usan para planificar y para la dotación.',
+                style: TextStyle(color: AppColors.accent1, fontSize: 13)),
+            if (chips.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final (icon, label) in chips)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(icon, size: 15, color: AppColors.white),
+                      const SizedBox(width: 6),
+                      Text(label,
+                          style: const TextStyle(color: AppColors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                    ]),
+                  ),
+              ]),
+            ],
+          ]),
+        ),
+        const SizedBox(width: 16),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          TextButton.icon(
+            onPressed: _loading ? null : _onPickImage,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.white,
+              backgroundColor: AppColors.white.withValues(alpha: 0.14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+            icon: const Icon(Icons.image_outlined, size: 18),
+            label: Text(_pickedImage == null ? 'Cambiar foto de perfil' : 'Elegir otra imagen'),
+          ),
+          if (_pickedImage != null) ...[
+            const SizedBox(height: 6),
+            const Text('Se guarda al tocar "Guardar cambios".',
+                style: TextStyle(color: AppColors.accent1, fontSize: 12)),
+          ],
+        ]),
+      ]),
+    );
+  }
+
   Widget _saveBar() {
     return Container(
       padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
@@ -679,7 +823,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
       ),
       child: ResponsiveUtils.constrainedContainer(
-        maxWidth: AppContentWidth.medium,
+        maxWidth: AppContentWidth.wide,
         child: Row(
           children: [
             Expanded(
@@ -756,11 +900,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               top: false,
               bottom: false,
               child: ResponsiveUtils.constrainedContainer(
-                maxWidth: AppContentWidth.medium,
+                maxWidth: AppContentWidth.wide,
                 child: LayoutBuilder(builder: (context, c) {
                   // Tablet y computador: foto a la izquierda y formulario a la derecha,
                   // con los campos cortos de a dos por fila.
-                  final wide = c.maxWidth >= 860;
+                  final wide = c.maxWidth >= 760;
+                  // Dos columnas de secciones desde 1100 px.
+                  final twoColumns = c.maxWidth >= 1100;
                   Widget pair(List<Widget> a, List<Widget> b) => wide
                       ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: a)),
@@ -768,7 +914,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: b)),
                         ])
                       : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...a, const SizedBox(height: 16), ...b]);
-                  final sections = <Widget>[
+                  final personal = <Widget>[
                         // ── Datos personales ──
                         _section(
                           title: 'Datos personales',
@@ -856,10 +1002,99 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ],
                               decoration: _decoration(hint: 'Ej. +57 300 123 4567', prefixIcon: Icons.phone_iphone_rounded),
                             ),
+                            // ── Tallas y medidas (implementación deportiva) ──
+                            const SizedBox(height: 20),
+                            const Divider(height: 1, color: AppColors.neutral8),
+                            const SizedBox(height: 16),
+                            const Row(children: [
+                              Icon(Icons.checkroom_outlined, size: 18, color: AppColors.primary),
+                              SizedBox(width: 8),
+                              Text('Tallas y medidas',
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                            ]),
+                            const SizedBox(height: 12),
+                            pair([
+                              _label('Estatura (cm)', required: false),
+                              TextFormField(
+                                controller: _heightCtrl,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                textInputAction: TextInputAction.next,
+                                decoration: _decoration(hint: 'Ej. 165', prefixIcon: Icons.height_rounded),
+                                validator: (v) {
+                                  if ((v ?? '').trim().isEmpty) return null;
+                                  final n = _parseNum(v!);
+                                  return n == null || n < 50 || n > 250 ? 'Entre 50 y 250 cm' : null;
+                                },
+                              ),
+                            ], [
+                              _label('Peso (kg)', required: false),
+                              TextFormField(
+                                controller: _weightCtrl,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                textInputAction: TextInputAction.next,
+                                decoration: _decoration(hint: 'Ej. 58.5', prefixIcon: Icons.monitor_weight_outlined),
+                                validator: (v) {
+                                  if ((v ?? '').trim().isEmpty) return null;
+                                  final n = _parseNum(v!);
+                                  return n == null || n < 10 || n > 250 ? 'Entre 10 y 250 kg' : null;
+                                },
+                              ),
+                            ]),
+                            const SizedBox(height: 16),
+                            pair([
+                              _label('Camiseta', required: false),
+                              _sizePicker(
+                                value: _shirtSize,
+                                icon: Icons.checkroom_outlined,
+                                onChanged: (v) => setState(() => _shirtSize = v),
+                              ),
+                            ], [
+                              _label('Chaqueta o sudadera', required: false),
+                              _sizePicker(
+                                value: _jacketSize,
+                                icon: Icons.dry_cleaning_outlined,
+                                onChanged: (v) => setState(() => _jacketSize = v),
+                              ),
+                            ]),
+                            const SizedBox(height: 16),
+                            pair([
+                              _label('Pantalón', required: false),
+                              _sizePicker(
+                                value: _pantsSize,
+                                icon: Icons.straighten_rounded,
+                                onChanged: (v) => setState(() => _pantsSize = v),
+                              ),
+                            ], [
+                              _label('Calzado', required: false),
+                              TextFormField(
+                                controller: _shoeCtrl,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                textInputAction: TextInputAction.next,
+                                maxLength: 6,
+                                decoration: _decoration(hint: 'Ej. 38 o 40.5', prefixIcon: Icons.directions_walk_rounded)
+                                    .copyWith(counterText: ''),
+                              ),
+                            ]),
+                            const SizedBox(height: 16),
+                            _label('Observaciones', required: false),
+                            TextFormField(
+                              controller: _sizeNotesCtrl,
+                              maxLines: 2,
+                              maxLength: 300,
+                              textCapitalization: TextCapitalization.sentences,
+                              decoration: _decoration(
+                                hint: 'Ej. silla de ruedas, prótesis, pantalón con corte especial',
+                                prefixIcon: Icons.notes_rounded,
+                              ),
+                            ),
+                            const Text(
+                              'Se usan para la dotación de uniformes e implementación deportiva del equipo.',
+                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 16),
-
+                  ];
+                  final others = <Widget>[
                         // ── Contacto y ubicación ──
                         _section(
                           title: 'Contacto y ubicación',
@@ -1041,7 +1276,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ],
                           ],
                         ),
-
+                  ];
+                  final footer = <Widget>[
                         if (_errorMessage != null) ...[
                           const SizedBox(height: 16),
                           _errorBanner(_errorMessage!),
@@ -1062,23 +1298,44 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                   ];
                   final pad = wide ? 24.0 : 16.0;
+                  Widget column(List<Widget> children) =>
+                      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+                  final Widget body;
+                  if (twoColumns) {
+                    // Pantalla grande: encabezado horizontal arriba y el formulario en dos columnas
+                    // (datos personales y tallas | contacto, emergencia y perfil deportivo).
+                    body = column([
+                      _headerWide(session),
+                      const SizedBox(height: 20),
+                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Expanded(child: column(personal)),
+                        const SizedBox(width: 20),
+                        Expanded(child: column(others)),
+                      ]),
+                      ...footer,
+                    ]);
+                  } else if (wide) {
+                    body = column([
+                      _headerWide(session),
+                      const SizedBox(height: 20),
+                      ...personal,
+                      const SizedBox(height: 16),
+                      ...others,
+                      ...footer,
+                    ]);
+                  } else {
+                    body = column([
+                      _header(session),
+                      const SizedBox(height: 20),
+                      ...personal,
+                      const SizedBox(height: 16),
+                      ...others,
+                      ...footer,
+                    ]);
+                  }
                   return SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(pad, pad, pad, 24),
-                    child: Form(
-                      key: _formKey,
-                      child: wide
-                          ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              SizedBox(width: 300, child: _header(session)),
-                              const SizedBox(width: 24),
-                              Expanded(
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections),
-                              ),
-                            ])
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [_header(session), const SizedBox(height: 20), ...sections],
-                            ),
-                    ),
+                    child: Form(key: _formKey, child: body),
                   );
                 }),
               ),

@@ -60,8 +60,6 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
     return null;
   }
 
-  /// Etiqueta "Lunes" en el formato que guarda la API ("Miercoles", "Sabado").
-  static String _apiDay(int i) => DayOfWeek.values[i].label;
 
   static String _statusKey(String? s) => _fold(s ?? '').replaceAll(' ', '_').replaceAll('enproceso', 'en_proceso');
 
@@ -372,18 +370,63 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
     });
   }
 
-  void _create({int? day}) {
+  /// Claves de día del planificador.
+  static const _planDays = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+
+  /// Nueva sesión: el mismo planificador de la semana, solo para el día
+  /// elegido (cargas del macrociclo, alertas del atleta y ejercicios).
+  Future<void> _create({int? day}) async {
     final id = _microId;
     if (id == null) return;
-    Navigator.of(context).pushNamed(
-      AppRoutes.trainingSessionForm,
-      arguments: {
-        'microcycleId': id,
-        'microcycleLabel': widget.microcycle.label,
-        if (day != null) 'dayOfWeek': _apiDay(day),
-      },
-    ).then((_) => _reload());
+    final chosen = day ?? await _pickDay();
+    if (chosen == null || chosen < 0 || chosen >= _planDays.length || !mounted) return;
+    final created = await Navigator.of(context).push<bool>(MaterialPageRoute(
+      builder: (_) => MicroPlannerScreen(
+        microcycleId: id,
+        initialDay: _planDays[chosen],
+        title: 'Nueva sesión · ${_days[chosen]}',
+      ),
+    ));
+    if (created == true) _reload();
   }
+
+  /// Elige el día de la nueva sesión.
+  Future<int?> _pickDay() => showModalBottomSheet<int>(
+        context: context,
+        showDragHandle: true,
+        backgroundColor: AppColors.surface,
+        builder: (ctx) => SafeArea(
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 0, 20, 4),
+                child: Text('¿Qué día es la sesión?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Text('Se planifica con las cargas del macrociclo y las alertas del atleta.',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+              ),
+              for (var i = 0; i < 7; i++)
+                ListTile(
+                  leading: CircleAvatar(
+                    radius: 18,
+                    backgroundColor: _isToday(_dateOf(i)) ? AppColors.primary : AppColors.primary10,
+                    child: Text(_short[i].substring(0, 2),
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: _isToday(_dateOf(i)) ? AppColors.white : AppColors.primary)),
+                  ),
+                  title: Text('${_days[i]} ${_dateOf(i).day}/${_dateOf(i).month}'),
+                  subtitle: _isToday(_dateOf(i)) ? const Text('Hoy') : null,
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.pop(ctx, i),
+                ),
+            ]),
+          ),
+        ),
+      );
 
   void _openDetail(String sessionId) {
     Navigator.of(context).pushNamed(AppRoutes.trainingSessionDetail, arguments: sessionId).then((_) => _reload());

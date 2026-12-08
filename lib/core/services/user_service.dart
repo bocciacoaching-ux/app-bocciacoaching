@@ -3,6 +3,7 @@ import 'dart:io';
 import '../network/http_logger.dart';
 import '../constants/app_config.dart';
 import '../constants/app_constants.dart';
+import '../../data/models/athlete_sizes.dart';
 import '../../data/models/geo.dart';
 
 class UserService {
@@ -128,6 +129,8 @@ class UserService {
     String? dominantHand,
     String? sportAssistant,
     String? club,
+    // Tallas y medidas: se envían todas juntas (0 / vacío borran).
+    AthleteSizes? sizes,
   }) async {
     try {
       final response = await HttpLogger.put(
@@ -157,6 +160,7 @@ class UserService {
           if (dominantHand != null) 'dominantHand': dominantHand,
           if (sportAssistant != null) 'sportAssistant': sportAssistant,
           if (club != null) 'club': club,
+          if (sizes != null) ...sizes.toUpdateJson(),
           if (status != null) 'status': status,
         }),
       );

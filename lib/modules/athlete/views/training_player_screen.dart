@@ -58,6 +58,9 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   // Ritmo: desde cuándo corre la tanda actual (última tanda registrada o inicio).
   DateTime _lastMark = DateTime.now();
 
+  // Fatiga percibida al llegar (RPE de fatiga 0-10), antes de iniciar.
+  int? _fatigue;
+
   // Cierre: fotos y retroalimentación del atleta.
   int? _rpe;
   int? _satisfaction;
@@ -150,6 +153,10 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       _snack('Solo puedes realizar la sesión del día de hoy.');
       return;
     }
+    if (p.isScheduled && _fatigue == null) {
+      _snack('Antes de empezar, cuéntanos qué tan fatigado llegas (0 a 10).');
+      return;
+    }
     setState(() => _busy = true);
     LocationFix? fix;
     if (p.isScheduled && p.rules.requireLocation) {
@@ -167,6 +174,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       latitude: fix?.latitude,
       longitude: fix?.longitude,
       accuracy: fix?.accuracy,
+      fatigueRpe: p.isScheduled ? _fatigue : null,
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -378,8 +386,249 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       section.durationSeconds = r.data!.durationSeconds;
       _lastMark = DateTime.now();
     });
+    // Fin de un bloque: RPE del bloque y, si quiere, foto de evidencia.
+    final block = _player?.blockById(section.partId);
+    if (block != null && block.rpe == null && _sections.where((s) => s.partId == block.id).every((s) => !s.isPending)) {
+      await _closeBlock(block);
+      if (!mounted) return;
+    }
     if (_pending.isEmpty) setState(() => _phase = _Phase.wrapup);
   }
+
+  // ══════════════════════════════════════════════════════════════════
+  // FIN DE CADA BLOQUE: RPE Y FOTO
+  // ══════════════════════════════════════════════════════════════════
+
+  /// Toma el RPE y la foto de los bloques de la respuesta sin perder el estado local.
+  void _mergeBlocks(TrainingPlayer fresh) {
+    for (final b in fresh.blocks) {
+      final local = _player?.blockById(b.id);
+      if (local == null) continue;
+      local.rpe = b.rpe;
+      local.photoUrl = b.photoUrl;
+    }
+  }
+
+  Future<XFile?> _pickImage() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+            title: const Text('Tomar foto'),
+            onTap: () => Navigator.pop(ctx, ImageSource.camera),
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+            title: const Text('Elegir de la galería'),
+            onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+          ),
+        ]),
+      ),
+    );
+    if (source == null || !mounted) return null;
+    try {
+      return await ImagePicker().pickImage(source: source, maxWidth: 1600, maxHeight: 1600, imageQuality: 80);
+    } catch (_) {
+      _snack('No se pudo acceder a la cámara o la galería.');
+      return null;
+    }
+  }
+
+  /// Hoja de cierre del bloque: RPE (obligatorio) y foto de evidencia (opcional).
+  Future<void> _closeBlock(TrainingBlock block) async {
+    int? rpe = block.rpe;
+    var saving = false;
+    var uploading = false;
+    final seconds = _player?.partDurations[block.name] ??
+        _sections.where((s) => s.partId == block.id).fold<int>(0, (a, s) => a + (s.durationSeconds ?? 0));
+    final done = _sections.where((s) => s.partId == block.id && s.isDone).length;
+    final total = _sections.where((s) => s.partId == block.id).length;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) {
+        Future<void> addPhoto() async {
+          final file = await _pickImage();
+          if (file == null) return;
+          setSheet(() => uploading = true);
+          final r = await _service.uploadPartPhoto(block.id, await file.readAsBytes(), file.name);
+          if (!mounted) return;
+          if (r.ok) _mergeBlocks(r.data!);
+          setSheet(() => uploading = false);
+          if (!r.ok) _snack(r.error!);
+        }
+
+        Future<void> removePhoto() async {
+          setSheet(() => uploading = true);
+          final r = await _service.deletePartPhoto(block.id);
+          if (!mounted) return;
+          if (r.ok) _mergeBlocks(r.data!);
+          setSheet(() => uploading = false);
+          if (!r.ok) _snack(r.error!);
+        }
+
+        Future<void> save() async {
+          if (rpe == null) return;
+          setSheet(() => saving = true);
+          final r = await _service.setPartRpe(block.id, rpe!);
+          if (!mounted) return;
+          if (!r.ok) {
+            setSheet(() => saving = false);
+            _snack(r.error!);
+            return;
+          }
+          _mergeBlocks(r.data!);
+          HapticFeedback.lightImpact();
+          if (ctx.mounted) Navigator.of(ctx).pop();
+        }
+
+        final color = _partColor(block.name);
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, 18, 20, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.14), shape: BoxShape.circle),
+                  child: Icon(Icons.flag_rounded, color: color),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('¡Terminaste ${block.name}!',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                    Text('$done de $total tandas${seconds > 0 ? ' · ${formatElapsed(seconds)}' : ''}',
+                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                  ]),
+                ),
+              ]),
+              const SizedBox(height: 18),
+              Text('¿Qué tan duro fue este bloque?${rpe == null ? '' : '  $rpe · ${_rpeLabel(rpe!)}'}',
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+              const SizedBox(height: 8),
+              _scale(value: rpe, min: 0, onChanged: (v) => setSheet(() => rpe = v)),
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  Text('0 · Nada', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  Text('10 · Máximo', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                ]),
+              ),
+              const SizedBox(height: 18),
+              Row(children: [
+                const Icon(Icons.photo_camera_outlined, size: 18, color: AppColors.primary),
+                const SizedBox(width: 6),
+                const Expanded(
+                  child: Text('Evidencia del bloque (opcional)',
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                ),
+                if (uploading)
+                  const SizedBox(
+                      width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
+              ]),
+              const SizedBox(height: 8),
+              if (block.photoUrl != null)
+                Row(children: [
+                  AppImage(
+                    source: block.photoUrl!,
+                    width: 110,
+                    height: 110,
+                    borderRadius: BorderRadius.circular(14),
+                    fallback: Container(
+                      width: 110,
+                      height: 110,
+                      color: AppColors.neutral9,
+                      child: const Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      TextButton.icon(
+                        onPressed: uploading ? null : addPhoto,
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: const Text('Cambiar foto'),
+                      ),
+                      TextButton.icon(
+                        onPressed: uploading ? null : removePhoto,
+                        style: TextButton.styleFrom(foregroundColor: AppColors.error),
+                        icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                        label: const Text('Quitar'),
+                      ),
+                    ]),
+                  ),
+                ])
+              else
+                OutlinedButton.icon(
+                  onPressed: uploading ? null : addPhoto,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary30),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  icon: const Icon(Icons.add_a_photo_outlined),
+                  label: const Text('Agregar foto del bloque'),
+                ),
+              const SizedBox(height: 20),
+              SizedBox(
+                height: 54,
+                child: FilledButton(
+                  onPressed: rpe == null || saving || uploading ? null : save,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _done,
+                    disabledBackgroundColor: AppColors.neutral7,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                  ),
+                  child: saving
+                      ? const SizedBox(
+                          width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
+                      : Text(rpe == null ? 'Elige tu RPE para continuar' : 'GUARDAR Y CONTINUAR'),
+                ),
+              ),
+            ]),
+          ),
+        );
+      }),
+    );
+    if (mounted) setState(() {});
+  }
+
+  /// Escala de 0 (o 1) a 10 con el color de cada nivel de esfuerzo.
+  Widget _scale({required int? value, required ValueChanged<int> onChanged, int min = 1}) => Row(children: [
+        for (var i = min; i <= 10; i++)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => onChanged(i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: value == i ? _rpeColor(i) : _rpeColor(i).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text('$i',
+                      style: TextStyle(fontWeight: FontWeight.w900, color: value == i ? Colors.white : _rpeColor(i))),
+                ),
+              ),
+            ),
+          ),
+      ]);
 
   Future<void> _undo() async {
     if (_history.isEmpty || _busy) return;
@@ -544,6 +793,8 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       rules: p.rules,
       photos: fresh.photos,
       feedback: p.feedback,
+      blocks: p.blocks,
+      startFatigueRpe: p.startFatigueRpe,
     );
   }
 
@@ -720,6 +971,41 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 ),
               ]),
             ),
+          if (p.isScheduled && p.isToday && p.sections.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            // RPE de fatiga al iniciar: cómo llega el atleta a la sesión.
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: _fatigue == null ? AppColors.warning.withValues(alpha: 0.5) : AppColors.neutral8),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  const Icon(Icons.battery_charging_full_rounded, color: AppColors.primary, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _fatigue == null
+                          ? '¿Qué tan fatigado llegas?'
+                          : 'Fatiga al llegar: $_fatigue · ${_fatigueLabel(_fatigue!)}',
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 10),
+                _scale(value: _fatigue, min: 0, onChanged: (v) => setState(() => _fatigue = v)),
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Text('0 · Descansado', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                    Text('10 · Agotado', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  ]),
+                ),
+              ]),
+            ),
+          ],
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(12),
@@ -740,7 +1026,9 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           SizedBox(
             height: 58,
             child: FilledButton(
-              onPressed: _busy || p.sections.isEmpty || (!p.isToday && p.isScheduled) ? null : _start,
+              onPressed: _busy || p.sections.isEmpty || (!p.isToday && p.isScheduled) || (p.isScheduled && _fatigue == null)
+                  ? null
+                  : _start,
               style: FilledButton.styleFrom(
                 backgroundColor: _done,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -752,7 +1040,9 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                       ? 'Sesión sin ejercicios'
                       : (!p.isToday && p.isScheduled)
                           ? 'Disponible el día de la sesión'
-                          : p.inProgress
+                          : (p.isScheduled && _fatigue == null)
+                              ? 'Indica tu fatiga para empezar'
+                              : p.inProgress
                               ? '¡CONTINUAR!'
                               : '¡COMENZAR!'),
             ),
@@ -1394,6 +1684,67 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             ]),
             const SizedBox(height: 24),
 
+            // RPE y foto de cada bloque.
+            if ((p.blocks).isNotEmpty) ...[
+              const Row(children: [
+                Icon(Icons.view_agenda_outlined, color: AppColors.primary, size: 20),
+                SizedBox(width: 8),
+                Text('Bloques', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              ]),
+              const SizedBox(height: 8),
+              for (final b in p.blocks)
+                if (_sections.any((s) => s.partId == b.id))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Material(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => _closeBlock(b),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: b.rpe == null ? AppColors.warning.withValues(alpha: 0.5) : AppColors.neutral8),
+                          ),
+                          child: Row(children: [
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(color: _partColor(b.name), shape: BoxShape.circle),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            ),
+                            if (b.photoUrl != null) ...[
+                              const Icon(Icons.photo_outlined, size: 18, color: AppColors.primary),
+                              const SizedBox(width: 8),
+                            ],
+                            if (b.rpe != null)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: _rpeColor(b.rpe!).withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text('RPE ${b.rpe}',
+                                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: _rpeColor(b.rpe!))),
+                              )
+                            else
+                              const Text('Registrar RPE',
+                                  style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w800, fontSize: 12)),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+              const SizedBox(height: 16),
+            ],
+
             // Retroalimentación del atleta.
             const Row(children: [
               Icon(Icons.forum_outlined, color: AppColors.primary, size: 20),
@@ -1506,6 +1857,16 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               : v <= 8
                   ? const Color(0xFFF97316)
                   : const Color(0xFFEF4444);
+
+  static String _fatigueLabel(int v) => v <= 1
+      ? 'Descansado'
+      : v <= 3
+          ? 'Leve'
+          : v <= 5
+              ? 'Moderada'
+              : v <= 7
+                  ? 'Alta'
+                  : 'Muy alta';
 
   static String _rpeLabel(int v) => v <= 2
       ? 'Muy suave'

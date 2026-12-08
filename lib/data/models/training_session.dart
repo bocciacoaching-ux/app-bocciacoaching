@@ -197,6 +197,10 @@ class SessionPart {
   /// Bloque teórico: cuestionario del reglamento (null = bloque práctico).
   final String? quizId;
 
+  /// RPE (0-10) que reportó el atleta al terminar el bloque y su foto de evidencia.
+  final int? athleteRpe;
+  final String? photoEvidence;
+
   const SessionPart({
     this.sessionPartId,
     this.name,
@@ -204,6 +208,8 @@ class SessionPart {
     this.createdAt,
     this.sections = const [],
     this.quizId,
+    this.athleteRpe,
+    this.photoEvidence,
   });
 
   /// Número total de lanzamientos asignados en todas las secciones.
@@ -224,6 +230,8 @@ class SessionPart {
       createdAt: createdAt ?? this.createdAt,
       sections: sections ?? this.sections,
       quizId: quizId,
+      athleteRpe: athleteRpe,
+      photoEvidence: photoEvidence,
     );
   }
 
@@ -265,6 +273,8 @@ class SessionPart {
               .toList() ??
           [],
       quizId: json['quizId']?.toString(),
+      athleteRpe: (json['athleteRpe'] as num?)?.toInt(),
+      photoEvidence: (json['photoEvidence']?.toString() ?? '').isEmpty ? null : json['photoEvidence'].toString(),
     );
   }
 }
@@ -325,6 +335,9 @@ class TrainingSession {
   final DateTime? updatedAt;
   final List<SessionPart> parts;
 
+  /// Fatiga percibida (RPE 0-10) que reportó el atleta al iniciar.
+  final int? startFatigueRpe;
+
   /// Retroalimentación del atleta al terminar: esfuerzo (1-10), cómo se sintió (1-5) y comentario.
   final int? athleteRpe;
   final int? athleteSatisfaction;
@@ -352,6 +365,7 @@ class TrainingSession {
     this.createdAt,
     this.updatedAt,
     this.parts = const [],
+    this.startFatigueRpe,
     this.athleteRpe,
     this.athleteSatisfaction,
     this.athleteFeedback,
@@ -415,6 +429,7 @@ class TrainingSession {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       parts: parts ?? this.parts,
+      startFatigueRpe: startFatigueRpe,
       athleteRpe: athleteRpe,
       athleteSatisfaction: athleteSatisfaction,
       athleteFeedback: athleteFeedback,
@@ -499,6 +514,7 @@ class TrainingSession {
                   SessionPart.fromJson(p as Map<String, dynamic>))
               .toList() ??
           [],
+      startFatigueRpe: (json['startFatigueRpe'] as num?)?.toInt(),
       athleteRpe: (json['athleteRpe'] as num?)?.toInt(),
       athleteSatisfaction: (json['athleteSatisfaction'] as num?)?.toInt(),
       athleteFeedback: json['athleteFeedback'] as String?,

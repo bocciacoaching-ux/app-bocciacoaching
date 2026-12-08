@@ -1,7 +1,7 @@
 import '../../core/services/planning_names_service.dart';
 
 /// Mesociclo — agrupación de microciclos dentro de un período.
-/// Generalmente dura entre 3 y 6 semanas.
+/// Se generan en bloques de 4 semanas (el último puede ser menor).
 class Mesocycle {
   final String? mesocycleId;
   final int number;

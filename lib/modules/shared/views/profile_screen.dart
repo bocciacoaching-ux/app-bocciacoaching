@@ -200,7 +200,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _Tile(
                   icon: Icons.edit_outlined,
                   title: 'Editar información personal',
-                  subtitle: 'Nombre, documento, contacto${isAthlete ? ' y categoría' : ''}',
+                  subtitle: 'Nombre, documento, contacto, tallas${isAthlete ? ' y categoría' : ''}',
                   onTap: _openEditProfile,
                 ),
                 if (isAthlete)

@@ -150,7 +150,11 @@ class _TrainingSessionDetailScreenState
             _buildPhotoEvidences(session),
             const SizedBox(height: 20),
           ],
-          if (session.feedbackAt != null || session.startDistanceMeters != null || _hitsThrows(session) > 0) ...[
+          if (session.feedbackAt != null ||
+              session.startDistanceMeters != null ||
+              session.startFatigueRpe != null ||
+              session.parts.any((p) => p.athleteRpe != null || p.photoEvidence != null) ||
+              _hitsThrows(session) > 0) ...[
             _sectionTitle('Lo que reportó el atleta', Icons.forum_outlined),
             const SizedBox(height: 8),
             _buildAthleteReport(session),
@@ -928,6 +932,13 @@ class _TrainingSessionDetailScreenState
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(spacing: 8, runSpacing: 8, children: [
+          if (session.startFatigueRpe != null)
+            _infoChip(
+                Icons.battery_charging_full_rounded,
+                'Fatiga al llegar ${session.startFatigueRpe}/10',
+                session.startFatigueRpe! >= 7
+                    ? AppColors.error
+                    : (session.startFatigueRpe! >= 4 ? AppColors.warning : AppColors.success)),
           if (ht > 0)
             _infoChip(Icons.gps_fixed_rounded,
                 '${_hits(session)}/$ht aciertos · ${(_hits(session) * 100 / ht).round()} %', AppColors.success),
@@ -940,6 +951,67 @@ class _TrainingSessionDetailScreenState
             _infoChip(Icons.location_on_outlined,
                 'Inició a ${session.startDistanceMeters!.round()} m del escenario', AppColors.accent6),
         ]),
+        // RPE y foto de cada bloque.
+        if (session.parts.any((p) => p.athleteRpe != null || p.photoEvidence != null)) ...[
+          const SizedBox(height: 14),
+          const Text('Al terminar cada bloque',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          const SizedBox(height: 8),
+          for (final part in [...session.parts]..sort((a, b) => a.order.compareTo(b.order)))
+            if (part.athleteRpe != null || part.photoEvidence != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(children: [
+                  if (part.photoEvidence != null)
+                    GestureDetector(
+                      onTap: () => showDialog<void>(
+                        context: context,
+                        builder: (ctx) => Dialog(
+                          clipBehavior: Clip.antiAlias,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          child: AppImage(
+                            source: part.photoEvidence!,
+                            width: 520,
+                            height: 520,
+                            fit: BoxFit.contain,
+                            fallback: const SizedBox(
+                                height: 200, child: Center(child: Icon(Icons.broken_image_outlined))),
+                          ),
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: AppImage(
+                          source: part.photoEvidence!,
+                          width: 56,
+                          height: 56,
+                          fallback: Container(
+                            width: 56,
+                            height: 56,
+                            color: AppColors.neutral9,
+                            child: const Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
+                      child: const Icon(Icons.view_agenda_outlined, color: AppColors.neutral5),
+                    ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(part.name ?? 'Bloque ${part.order}',
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                  ),
+                  if (part.athleteRpe != null)
+                    _infoChip(Icons.fitness_center_rounded, 'RPE ${part.athleteRpe}/10',
+                        part.athleteRpe! >= 8 ? AppColors.error : (part.athleteRpe! >= 6 ? AppColors.warning : AppColors.success)),
+                ]),
+              ),
+        ],
         if ((session.athleteFeedback ?? '').isNotEmpty) ...[
           const SizedBox(height: 12),
           Container(

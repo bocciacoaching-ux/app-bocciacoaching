@@ -309,6 +309,12 @@ class MicroPlan {
   final List<MicroPlanDay> days;
   final List<MicroPlanExisting> existing;
 
+  /// Cargas que el macrociclo planificó para la semana (null si no tiene distribución).
+  final MicroPlanMacroLoad? macroLoad;
+
+  /// Alertas por el estado de salud y las evaluaciones del atleta.
+  final PlanningAlerts? alerts;
+
   /// VPM de la semana que se usa en la app (puede editarse).
   int weekVpm;
 
@@ -326,6 +332,8 @@ class MicroPlan {
     required this.days,
     required this.existing,
     required this.weekVpm,
+    this.macroLoad,
+    this.alerts,
   });
 
   int get weekThrows => days.fold(0, (a, d) => a + d.throws);
@@ -356,15 +364,20 @@ class MicroPlan {
           .map((e) => MicroPlanExisting(_s(e['trainingSessionId']), _s(e['day']), _s(e['status']), _i(e['throws'])))
           .toList(),
       weekVpm: vpm.calculated,
+      macroLoad: j['macroLoad'] is Map<String, dynamic> ? MicroPlanMacroLoad.fromJson(_map(j['macroLoad'])) : null,
+      alerts: j['alerts'] is Map<String, dynamic> ? PlanningAlerts.fromJson(_map(j['alerts'])) : null,
     );
   }
 
-  Map<String, dynamic> toSaveJson({required bool replaceExisting}) => {
+  /// Plan a guardar. Con [onlyDay] solo se envía ese día (nueva sesión) y
+  /// con [append] se agrega aunque el día ya tenga sesiones.
+  Map<String, dynamic> toSaveJson({required bool replaceExisting, String? onlyDay, bool append = false}) => {
         'vpm': weekVpm,
         'replaceExisting': replaceExisting,
+        'append': append,
         'days': [
           for (final d in days)
-            if (!d.blocked && d.throws > 0)
+            if (!d.blocked && d.throws > 0 && (onlyDay == null || d.day == onlyDay))
               {
                 'day': d.day,
                 'percent': weekVpm <= 0 ? 0 : d.throws / weekVpm,
@@ -456,3 +469,157 @@ const microTemplateTypes = <String, String>{
   'descarga': 'Descarga',
   'evaluacion': 'Evaluación',
 };
+
+// ── Cargas del macrociclo ────────────────────────────────────────────
+
+/// Distribución del macrociclo para la semana convertida a una sesión al
+/// 100 % (lo mismo que muestra el detalle del macrociclo).
+class MicroPlanMacroLoad {
+  /// true si el VPM y el reparto salen del macrociclo (hay prueba de tiempo).
+  final bool matches;
+  final int sessionMinutes;
+  final double? secondsPerBall;
+  final int? throws;
+  final int nonThrowMinutes;
+  final String? note;
+  final List<MicroPlanMacroItem> items;
+
+  const MicroPlanMacroLoad({
+    required this.matches,
+    required this.sessionMinutes,
+    this.secondsPerBall,
+    this.throws,
+    required this.nonThrowMinutes,
+    this.note,
+    required this.items,
+  });
+
+  factory MicroPlanMacroLoad.fromJson(Map<String, dynamic> j) => MicroPlanMacroLoad(
+        matches: j['matches'] == true,
+        sessionMinutes: _i(j['sessionMinutes']),
+        secondsPerBall: j['secondsPerBall'] == null ? null : _d(j['secondsPerBall']),
+        throws: j['throws'] == null ? null : _i(j['throws']),
+        nonThrowMinutes: _i(j['nonThrowMinutes']),
+        note: j['note']?.toString(),
+        items: _list(j['items']).map(MicroPlanMacroItem.fromJson).toList(),
+      );
+
+  /// Lanzamientos que el macro asigna a un componente de la sesión al 100 %
+  /// (la táctica se reparte entre 2x1 y escenarios en el plan del día).
+  MicroPlanMacroItem? itemFor(String componentKey) =>
+      items.where((i) => i.components.contains(componentKey)).firstOrNull;
+}
+
+class MicroPlanMacroItem {
+  final String key;
+  final String label;
+  final double percent;
+  final int? minutes;
+  final int? throws;
+  final List<String> components;
+
+  const MicroPlanMacroItem({
+    required this.key,
+    required this.label,
+    required this.percent,
+    this.minutes,
+    this.throws,
+    this.components = const [],
+  });
+
+  bool get isThrows => components.isNotEmpty;
+
+  factory MicroPlanMacroItem.fromJson(Map<String, dynamic> j) => MicroPlanMacroItem(
+        key: _s(j['key']),
+        label: _s(j['label']),
+        percent: _d(j['percent']),
+        minutes: j['minutes'] == null ? null : _i(j['minutes']),
+        throws: j['throws'] == null ? null : _i(j['throws']),
+        components: (j['components'] is List) ? (j['components'] as List).map((e) => '$e').toList() : const [],
+      );
+}
+
+// ── Alertas de planificación ─────────────────────────────────────────
+
+enum AlertSeverity { critical, warning, focus, info }
+
+class PlanningAlert {
+  final AlertSeverity severity;
+
+  /// salud | evaluacion | datos
+  final String category;
+  final String title;
+  final String message;
+  final String? suggestion;
+  final String? componentKey;
+
+  const PlanningAlert({
+    required this.severity,
+    required this.category,
+    required this.title,
+    required this.message,
+    this.suggestion,
+    this.componentKey,
+  });
+
+  factory PlanningAlert.fromJson(Map<String, dynamic> j) => PlanningAlert(
+        severity: switch (_s(j['severity']).toLowerCase()) {
+          'critical' => AlertSeverity.critical,
+          'warning' => AlertSeverity.warning,
+          'focus' => AlertSeverity.focus,
+          _ => AlertSeverity.info,
+        },
+        category: _s(j['category']),
+        title: _s(j['title']),
+        message: _s(j['message']),
+        suggestion: j['suggestion']?.toString(),
+        componentKey: j['componentKey']?.toString(),
+      );
+}
+
+class PlanningReadiness {
+  final DateTime? date;
+
+  /// Green | Yellow | Red
+  final String? level;
+  final int totalScore;
+  final int daysAgo;
+
+  const PlanningReadiness({this.date, this.level, required this.totalScore, required this.daysAgo});
+
+  factory PlanningReadiness.fromJson(Map<String, dynamic> j) => PlanningReadiness(
+        date: _date(j['date']),
+        level: j['level']?.toString(),
+        totalScore: _i(j['totalScore']),
+        daysAgo: _i(j['daysAgo']),
+      );
+}
+
+/// Alertas al planificar: bienestar del atleta e histórico de evaluaciones.
+class PlanningAlerts {
+  final PlanningReadiness? readiness;
+
+  /// Factor de volumen sugerido por la salud (1 = sin cambio).
+  final double suggestedLoadFactor;
+
+  /// Componentes a reforzar según las evaluaciones.
+  final List<String> focusComponents;
+  final List<PlanningAlert> alerts;
+
+  const PlanningAlerts({
+    this.readiness,
+    this.suggestedLoadFactor = 1,
+    this.focusComponents = const [],
+    this.alerts = const [],
+  });
+
+  bool get isEmpty => alerts.isEmpty;
+
+  factory PlanningAlerts.fromJson(Map<String, dynamic> j) => PlanningAlerts(
+        readiness: j['readiness'] is Map<String, dynamic> ? PlanningReadiness.fromJson(_map(j['readiness'])) : null,
+        suggestedLoadFactor: j['suggestedLoadFactor'] == null ? 1 : _d(j['suggestedLoadFactor']),
+        focusComponents:
+            (j['focusComponents'] is List) ? (j['focusComponents'] as List).map((e) => '$e').toList() : const [],
+        alerts: _list(j['alerts']).map(PlanningAlert.fromJson).toList(),
+      );
+}

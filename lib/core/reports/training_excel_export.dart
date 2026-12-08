@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:excel/excel.dart';
 
 import '../../data/models/achievement.dart';
+import '../../data/models/team_member.dart';
 import '../../data/models/training_indicators.dart';
 import 'athlete_career.dart';
 import 'report_file_saver.dart';
@@ -334,5 +335,97 @@ class AthleteCareerExcelExport {
     TrainingExcelExport._widths(seasons, [12, 10, 8, 8, 8, 9, 50]);
 
     return excel.encode() ?? <int>[];
+  }
+}
+
+/// Tallas y medidas del equipo a Excel (.xlsx), para pedir uniformes e
+/// implementación deportiva: una hoja por deportista y un resumen de cuántas
+/// prendas de cada talla se necesitan.
+class TeamSizesExcelExport {
+  static Future<(String, String?)> export(List<TeamMember> members, {required String teamName}) async {
+    final bytes = buildBytes(members, teamName: teamName);
+    final team = teamName.trim().replaceAll(RegExp(r'[^\wÁÉÍÓÚáéíóúÑñÜü\s-]'), '').replaceAll(RegExp(r'\s+'), '_');
+    final now = DateTime.now();
+    final fileName =
+        'Tallas_${team}_${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}.xlsx';
+    final path = await saveReportFile(Uint8List.fromList(bytes), fileName, mimeType: TrainingExcelExport.xlsxMimeType);
+    return (fileName, path);
+  }
+
+  static List<int> buildBytes(List<TeamMember> members, {required String teamName}) {
+    final excel = Excel.createExcel();
+    final def = excel.getDefaultSheet() ?? 'Sheet1';
+    final sheet = excel['Tallas'];
+    if (def != 'Tallas' && excel.sheets.containsKey(def)) excel.delete(def);
+    excel.setDefaultSheet('Tallas');
+
+    final list = [...members]..sort((a, b) => a.fullName.toLowerCase().compareTo(b.fullName.toLowerCase()));
+    final date = formatShortDate(DateTime.now());
+    const heads = [
+      'Deportista', 'Documento', 'Clasificación', 'Camiseta', 'Chaqueta', 'Pantalón', 'Calzado',
+      'Estatura (cm)', 'Peso (kg)', 'Observaciones',
+    ];
+    var r = TrainingExcelExport._letterhead(sheet, heads.length, 'Tallas y medidas · $teamName', date);
+    r = TrainingExcelExport._header(sheet, r, heads);
+    for (var i = 0; i < list.length; i++) {
+      final m = list[i];
+      final z = m.sizes;
+      TrainingExcelExport._row(sheet, r++, [
+        m.fullName.trim(),
+        m.dni.trim().isEmpty ? null : m.dni.trim(),
+        m.category,
+        z.shirtSize,
+        z.jacketSize,
+        z.pantsSize,
+        z.shoeSize,
+        z.heightCm,
+        z.weightKg,
+        z.notes,
+      ], zebra: i.isOdd);
+    }
+    TrainingExcelExport._widths(sheet, [30, 16, 13, 11, 11, 11, 10, 13, 11, 40]);
+
+    // ── Resumen para el pedido ──
+    final summary = excel['Pedido'];
+    r = TrainingExcelExport._letterhead(summary, 3, 'Cantidades por talla · $teamName', date);
+    r = TrainingExcelExport._header(summary, r, ['Prenda', 'Talla', 'Cantidad']);
+    var z = 0;
+    for (final (label, pick) in <(String, String? Function(TeamMember))>[
+      ('Camiseta', (m) => m.sizes.shirtSize),
+      ('Chaqueta', (m) => m.sizes.jacketSize),
+      ('Pantalón', (m) => m.sizes.pantsSize),
+      ('Calzado', (m) => m.sizes.shoeSize),
+    ]) {
+      final counts = <String, int>{};
+      var missing = 0;
+      for (final m in list) {
+        final v = pick(m);
+        if (v == null || v.trim().isEmpty) {
+          missing++;
+        } else {
+          counts[v] = (counts[v] ?? 0) + 1;
+        }
+      }
+      final keys = counts.keys.toList()..sort(_sizeOrder);
+      for (final k in keys) {
+        TrainingExcelExport._row(summary, r++, [label, k, counts[k]], zebra: (z++).isOdd);
+      }
+      if (missing > 0) TrainingExcelExport._row(summary, r++, [label, 'Sin registrar', missing], zebra: (z++).isOdd);
+    }
+    TrainingExcelExport._widths(summary, [16, 16, 12]);
+
+    return excel.encode() ?? <int>[];
+  }
+
+  /// XS < S < M < L < XL < XXL < XXXL; números (infantiles y calzado) en orden numérico.
+  static int _sizeOrder(String a, String b) {
+    const order = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+    final na = double.tryParse(a), nb = double.tryParse(b);
+    if (na != null && nb != null) return na.compareTo(nb);
+    if (na != null) return -1;
+    if (nb != null) return 1;
+    final ia = order.indexOf(a), ib = order.indexOf(b);
+    if (ia >= 0 && ib >= 0) return ia.compareTo(ib);
+    return a.compareTo(b);
   }
 }

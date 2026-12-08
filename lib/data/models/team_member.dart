@@ -1,3 +1,5 @@
+import 'athlete_sizes.dart';
+
 class TeamMember {
   final String userId;
   final String dni;
@@ -13,6 +15,9 @@ class TeamMember {
   final String? gender;
   final String? dominantHand;
   final String? club;
+
+  /// Tallas y medidas para la implementación deportiva.
+  final AthleteSizes sizes;
   final bool status;
   final String? createdAt;
   final String? updatedAt;
@@ -32,6 +37,7 @@ class TeamMember {
     this.gender,
     this.dominantHand,
     this.club,
+    this.sizes = AthleteSizes.empty,
     required this.status,
     this.createdAt,
     this.updatedAt,
@@ -73,6 +79,7 @@ class TeamMember {
       gender: json['gender'] as String?,
       dominantHand: json['dominantHand'] as String?,
       club: json['club'] as String?,
+      sizes: AthleteSizes.fromJson(json),
       status: json['status'] as bool? ?? true,
       createdAt: json['createdAt'] as String?,
       updatedAt: json['updatedAt'] as String?,
@@ -94,6 +101,7 @@ class TeamMember {
         'gender': gender,
         'dominantHand': dominantHand,
         'club': club,
+        ...sizes.toJson(),
         'status': status,
         'createdAt': createdAt,
         'updatedAt': updatedAt,

@@ -24,6 +24,7 @@ import '../../modules/coach/views/macrocycle_builder_screen.dart';
 import '../../modules/coach/views/macrocycle_detail_screen.dart';
 import '../../modules/coach/views/training_session_list_screen.dart';
 import '../../modules/coach/views/training_session_detail_screen.dart';
+import '../../modules/coach/views/micro_planner_screen.dart';
 import '../../modules/coach/views/training_session_form_screen.dart';
 import '../../modules/coach/views/section_form_screen.dart';
 import '../../modules/coach/views/microcycle_overview_screen.dart';
@@ -314,6 +315,15 @@ abstract final class AppPages {
         final session = args['session'] as TrainingSession?;
         final microcycleId = args['microcycleId'] as String;
         final microcycleLabel = args['microcycleLabel'] as String?;
+        // Nueva sesión: el mismo planificador de la semana, solo para ese día.
+        if (session == null) {
+          return MicroPlannerScreen(
+            microcycleId: microcycleId,
+            initialDay: MicroPlannerScreen.dayKey(args['dayOfWeek'] as String?) ??
+                MicroPlannerScreen.defaultDay(args['weekStart'] as DateTime?),
+            title: 'Nueva sesión',
+          );
+        }
         return TrainingSessionFormScreen(
           microcycleId: microcycleId,
           microcycleLabel: microcycleLabel,

@@ -575,31 +575,47 @@ class MacrocycleProvider extends ChangeNotifier {
     ];
   }
 
-  static List<Mesocycle> _blockMesocycles(List<(DateTime, DateTime)> weeks, _BlockPlan plan) {
-    final mesocycles = <Mesocycle>[];
-    var number = 1;
-    var i = 0;
-    while (i < weeks.length) {
-      final block = plan.weeks[i];
-      var j = i;
-      while (j + 1 < weeks.length &&
-          plan.weeks[j + 1].stage == block.stage &&
-          plan.weeks[j + 1].block == block.block) {
-        j++;
-      }
-      mesocycles.add(Mesocycle(
-        number: number,
-        name: 'Meso $number – ${block.block.label}',
-        type: block.block,
-        startDate: weeks[i].$1,
-        endDate: weeks[j].$2,
-        weeks: j - i + 1,
-        objective: _defaultObjective(block.block),
-      ));
-      number++;
-      i = j + 1;
+  /// Semanas por mesociclo (igual que el servidor): bloques de 4, el último
+  /// puede ser menor.
+  static const weeksPerMesocycle = 4;
+
+  /// Índices de semanas de cada mesociclo de 4 semanas.
+  static List<List<int>> _fourWeekBlocks(int weekCount) => [
+        for (var i = 0; i < weekCount; i += weeksPerMesocycle)
+          [for (var w = i; w < (i + weeksPerMesocycle).clamp(0, weekCount); w++) w],
+      ];
+
+  /// El valor que más se repite (si empatan, el primero que aparece).
+  static T _predominant<T>(List<T> values) {
+    final counts = <T, int>{};
+    for (final v in values) {
+      counts[v] = (counts[v] ?? 0) + 1;
     }
-    return mesocycles;
+    var best = values.first;
+    for (final v in values) {
+      if (counts[v]! > counts[best]!) best = v;
+    }
+    return best;
+  }
+
+  static List<Mesocycle> _blockMesocycles(List<(DateTime, DateTime)> weeks, _BlockPlan plan) {
+    final blocks = _fourWeekBlocks(weeks.length);
+    return [
+      for (var n = 0; n < blocks.length; n++)
+        () {
+          final idx = blocks[n];
+          final type = _predominant([for (final w in idx) plan.weeks[w].block]);
+          return Mesocycle(
+            number: n + 1,
+            name: 'Meso ${n + 1} – ${type.label}',
+            type: type,
+            startDate: weeks[idx.first].$1,
+            endDate: weeks[idx.last].$2,
+            weeks: idx.length,
+            objective: _defaultObjective(type),
+          );
+        }(),
+    ];
   }
 
   /// Lunes de la semana (o el mismo día si ya es lunes).
@@ -734,36 +750,42 @@ class MacrocycleProvider extends ChangeNotifier {
     return periods;
   }
 
-  /// Mesociclos de hasta 4 semanas dentro de cada etapa.
+  /// Mesociclos consecutivos de 4 semanas (el último puede ser menor). El tipo
+  /// sale de la etapa que predomina en esas semanas (igual que el servidor).
   static List<Mesocycle> _calculateMesocycles(
     List<Microcycle> microcycles,
     List<MacrocyclePeriod> periods,
   ) {
-    final mesocycles = <Mesocycle>[];
-    var number = 1;
-    for (final period in periods) {
-      final micros = microcycles
-          .where((m) =>
-              !m.startDate.isBefore(period.startDate) &&
-              !m.startDate.isAfter(period.endDate))
-          .toList();
-      for (var i = 0; i < micros.length; i += 4) {
-        final block = micros.sublist(i, (i + 4).clamp(0, micros.length));
-        final type = _mesoTypeFromPeriod(period.type, isFirst: i == 0);
-        final typeName = type.name[0].toUpperCase() + type.name.substring(1);
-        mesocycles.add(Mesocycle(
-          number: number,
-          name: 'Meso $number – $typeName',
-          type: type,
-          startDate: block.first.startDate,
-          endDate: block.last.endDate,
-          weeks: block.length,
-          objective: _defaultObjective(type),
-        ));
-        number++;
-      }
-    }
-    return mesocycles;
+    final ordered = [...microcycles]..sort((a, b) => a.startDate.compareTo(b.startDate));
+    if (ordered.isEmpty) return [];
+    final periodOfWeek = [
+      for (final m in ordered)
+        periods
+                .where((p) => !_day(m.startDate).isBefore(_day(p.startDate)) && !_day(m.startDate).isAfter(_day(p.endDate)))
+                .firstOrNull
+                ?.type ??
+            (periods.isEmpty ? PeriodType.preparatorioGeneral : periods.last.type),
+    ];
+    final seen = <PeriodType>{};
+    final blocks = _fourWeekBlocks(ordered.length);
+    return [
+      for (var n = 0; n < blocks.length; n++)
+        () {
+          final idx = blocks[n];
+          final periodType = _predominant([for (final w in idx) periodOfWeek[w]]);
+          final type = _mesoTypeFromPeriod(periodType, isFirst: seen.add(periodType));
+          final typeName = type.name[0].toUpperCase() + type.name.substring(1);
+          return Mesocycle(
+            number: n + 1,
+            name: 'Meso ${n + 1} – $typeName',
+            type: type,
+            startDate: ordered[idx.first].startDate,
+            endDate: ordered[idx.last].endDate,
+            weeks: idx.length,
+            objective: _defaultObjective(type),
+          );
+        }(),
+    ];
   }
 
   static MesocycleType _mesoTypeFromPeriod(PeriodType type, {required bool isFirst}) {

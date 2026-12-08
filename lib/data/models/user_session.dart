@@ -1,4 +1,5 @@
 import '../../core/constants/app_constants.dart';
+import 'athlete_sizes.dart';
 import 'geo.dart';
 
 class UserSession {
@@ -32,6 +33,9 @@ class UserSession {
   final String? dominantHand; // derecha | izquierda | ambas
   final String? sportAssistant;
   final String? club;
+
+  /// Tallas y medidas para la implementación deportiva.
+  final AthleteSizes sizes;
   final bool status;
   final String rolId;
   final String? createdAt;
@@ -63,6 +67,7 @@ class UserSession {
     this.dominantHand,
     this.sportAssistant,
     this.club,
+    this.sizes = AthleteSizes.empty,
     required this.status,
     required this.rolId,
     this.createdAt,
@@ -116,6 +121,7 @@ class UserSession {
     String? dominantHand,
     String? sportAssistant,
     String? club,
+    AthleteSizes? sizes,
   }) =>
       UserSession(
         userId: userId,
@@ -143,6 +149,7 @@ class UserSession {
         dominantHand: dominantHand,
         sportAssistant: sportAssistant,
         club: club,
+        sizes: sizes ?? this.sizes,
         status: status,
         rolId: rolId,
         createdAt: createdAt,
@@ -193,6 +200,7 @@ class UserSession {
         dominantHand: dominantHand,
         sportAssistant: sportAssistant,
         club: club,
+        sizes: sizes,
         status: status,
         rolId: rolId,
         createdAt: createdAt,
@@ -242,6 +250,7 @@ class UserSession {
       dominantHand: str('dominantHand'),
       sportAssistant: str('sportAssistant'),
       club: str('club'),
+      sizes: AthleteSizes.fromJson(json),
       status: json['status'] is bool ? json['status'] as bool : true,
       rolId: rolId,
       createdAt: str('createdAt'),
@@ -275,6 +284,7 @@ class UserSession {
         'dominantHand': dominantHand,
         'sportAssistant': sportAssistant,
         'club': club,
+        ...sizes.toJson(),
         'status': status,
         'rolId': rolId,
         'createdAt': createdAt,
@@ -327,6 +337,7 @@ class UserSession {
       dominantHand: this.dominantHand,
       sportAssistant: this.sportAssistant,
       club: this.club,
+      sizes: this.sizes,
       status: status ?? this.status,
       rolId: rolId ?? this.rolId,
       createdAt: createdAt ?? this.createdAt,

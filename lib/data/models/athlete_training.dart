@@ -200,6 +200,9 @@ class TrainingSection {
   /// Parte (componente) a la que pertenece: Propulsión, SAREMAS+…
   final String partName;
 
+  /// Id del bloque (parte de la sesión) al que pertenece.
+  final String partId;
+
   /// Aciertos de la tanda (null si no se registraron).
   int? hits;
 
@@ -228,6 +231,7 @@ class TrainingSection {
     required this.observation,
     required this.status,
     required this.partName,
+    this.partId = '',
     this.setup = SectionSetup.empty,
     this.hits,
     this.durationSeconds,
@@ -246,6 +250,28 @@ class TrainingSection {
     final i = name.indexOf(' · ');
     return i > 0 ? (name.substring(0, i), name.substring(i + 3)) : (null, name);
   }
+}
+
+/// Bloque de la sesión (Propulsión, SAREMAS+…) con el RPE y la foto que el
+/// atleta registra al terminarlo.
+class TrainingBlock {
+  final String id;
+  final String name;
+
+  /// RPE (0-10) al terminar el bloque.
+  int? rpe;
+
+  /// Foto de evidencia del bloque.
+  String? photoUrl;
+
+  TrainingBlock({required this.id, required this.name, this.rpe, this.photoUrl});
+
+  factory TrainingBlock.fromJson(Map<String, dynamic> j) => TrainingBlock(
+        id: _s(j['sessionPartId']),
+        name: _s(j['name']),
+        rpe: _iN(j['rpe']),
+        photoUrl: (j['photoUrl']?.toString() ?? '').isEmpty ? null : j['photoUrl'].toString(),
+      );
 }
 
 class TrainingPlayer {
@@ -274,6 +300,12 @@ class TrainingPlayer {
   final List<TrainingPhoto> photos;
   final TrainingFeedback? feedback;
 
+  /// Bloques con su RPE y foto al terminar.
+  final List<TrainingBlock> blocks;
+
+  /// Fatiga percibida (RPE 0-10) que reportó al iniciar.
+  final int? startFatigueRpe;
+
   const TrainingPlayer({
     required this.id,
     this.date,
@@ -293,7 +325,11 @@ class TrainingPlayer {
     this.rules = const TrainingRules(),
     this.photos = const [],
     this.feedback,
+    this.blocks = const [],
+    this.startFatigueRpe,
   });
+
+  TrainingBlock? blockById(String id) => blocks.where((b) => b.id == id).firstOrNull;
 
   int get hits => sections.where((s) => s.isDone && s.hits != null).fold(0, (a, s) => a + s.hits!);
   int get hitsThrows => sections.where((s) => s.isDone && s.hits != null).fold(0, (a, s) => a + s.throws);
@@ -322,6 +358,8 @@ class TrainingPlayer {
       rules: j['rules'] is Map<String, dynamic> ? TrainingRules.fromJson(j['rules'] as Map<String, dynamic>) : const TrainingRules(),
       photos: _list(j['photos']).map(TrainingPhoto.fromJson).toList(),
       feedback: j['feedback'] is Map<String, dynamic> ? TrainingFeedback.fromJson(j['feedback'] as Map<String, dynamic>) : null,
+      blocks: parts.map(TrainingBlock.fromJson).toList(),
+      startFatigueRpe: _iN(j['startFatigueRpe']),
       sections: [
         for (final p in parts)
           for (final s in _list(p['sections']))
@@ -334,6 +372,7 @@ class TrainingPlayer {
               setup: SectionSetup.fromJson(s),
               status: _s(s['status']).isEmpty ? 'pendiente' : _s(s['status']),
               partName: _s(p['name']),
+              partId: _s(p['sessionPartId']),
               hits: _iN(s['hits']),
               durationSeconds: _iN(s['durationSeconds']),
               minSeconds: _i(s['minSeconds']),

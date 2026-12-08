@@ -15,6 +15,7 @@ import '../../../data/models/throw_time.dart';
 import '../../../data/providers/macrocycle_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_export_actions.dart';
+import '../widgets/macrocycle_overview.dart';
 import '../widgets/macrocycle_style.dart';
 import 'mesocycle_distribution_screen.dart';
 import 'micro_planner_screen.dart';
@@ -49,6 +50,79 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
 
   /// Porcentajes por tipo de mesociclo definidos por el entrenador.
   Map<MesocycleType, TrainingDistribution> _mesoDistributions = const {};
+
+  /// Secciones del detalle (barra de navegación superior).
+  static const _sectionsNav = [
+    ('Resumen', Icons.dashboard_outlined),
+    ('Mapa', Icons.view_timeline_outlined),
+    ('Mesociclos', Icons.view_week_outlined),
+    ('Semanas', Icons.grid_view_rounded),
+    ('Distribución', Icons.stacked_bar_chart_rounded),
+    ('Eventos', Icons.event_outlined),
+    ('Etapas', Icons.layers_outlined),
+  ];
+  final _sectionKeys = List.generate(7, (_) => GlobalKey());
+  final Map<int, GlobalKey> _mesoKeys = {};
+  int _activeSection = 0;
+
+  void _goTo(int i) {
+    setState(() => _activeSection = i);
+    final ctx = _sectionKeys[i].currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+    }
+  }
+
+  void _goToMeso(Mesocycle meso) {
+    final i = _macrocycle.mesocycles.indexOf(meso);
+    if (_isEditing && i >= 0) {
+      _mesoDialog(meso, i);
+      return;
+    }
+    final ctx = _mesoKeys[i]?.currentContext;
+    if (ctx != null) {
+      setState(() => _activeSection = 2);
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic, alignment: 0.1);
+    }
+  }
+
+  /// Barra fija con las secciones del detalle.
+  Widget _sectionBar() {
+    if (_macrocycle.isSummary) return const SizedBox.shrink();
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.neutral8)),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(children: [
+          for (var i = 0; i < _sectionsNav.length; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            ChoiceChip(
+              avatar: Icon(_sectionsNav[i].$2,
+                  size: 16, color: _activeSection == i ? AppColors.white : AppColors.primary),
+              label: Text(_sectionsNav[i].$1),
+              selected: _activeSection == i,
+              showCheckmark: false,
+              selectedColor: AppColors.primary,
+              backgroundColor: AppColors.primary10,
+              side: BorderSide.none,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              labelStyle: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: _activeSection == i ? AppColors.white : AppColors.headerGradientTop,
+              ),
+              onSelected: (_) => _goTo(i),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -304,6 +378,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         appBar: _appBar(),
         body: Column(
           children: [
+            _sectionBar(),
             if (_saving || _refreshing)
               const LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
             Expanded(
@@ -516,20 +591,90 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         const SizedBox(height: 12),
       ],
       _header(),
-      const SizedBox(height: 24),
+      const SizedBox(height: 20),
 
+      // ── Resumen: indicadores y dónde estamos hoy ──
       MacroSectionTitle(
-        title: 'Etapas',
-        icon: Icons.layers_outlined,
-        subtitle: '${m.periods.length} etapas de la temporada',
+        key: _sectionKeys[0],
+        title: 'Resumen',
+        icon: Icons.dashboard_outlined,
+        subtitle: 'Lo más importante de la temporada de un vistazo',
       ),
-      ...m.periods.asMap().entries.map((e) => _periodCard(e.value, e.key)),
-      const SizedBox(height: 18),
+      MacroOverview(macrocycle: m),
+      const SizedBox(height: 22),
 
+      // ── Mapa de la temporada ──
       MacroSectionTitle(
+        key: _sectionKeys[1],
+        title: 'Mapa de la temporada',
+        icon: Icons.view_timeline_outlined,
+        subtitle: 'Etapas, mesociclos de 4 semanas y semanas en una sola línea de tiempo',
+      ),
+      MacroSeasonMap(macrocycle: m, onMesoTap: _goToMeso),
+      const SizedBox(height: 22),
+
+      // ── Mesociclos ──
+      MacroSectionTitle(
+        key: _sectionKeys[2],
+        title: 'Mesociclos',
+        icon: Icons.view_week_outlined,
+        subtitle: '${m.mesocycles.length} bloques de 4 semanas, su objetivo y distribución',
+        trailing: _isEditing
+            ? null
+            : TextButton.icon(
+                onPressed: _openMesoDistributions,
+                icon: const Icon(Icons.tune_rounded, size: 18),
+                label: const Text('Porcentajes'),
+              ),
+      ),
+      LayoutBuilder(builder: (context, c) {
+        final cols = c.maxWidth >= 760 ? 2 : 1;
+        const gap = 12.0;
+        final w = (c.maxWidth - gap * (cols - 1)) / cols;
+        return Wrap(
+          spacing: gap,
+          children: [
+            for (final e in m.mesocycles.asMap().entries)
+              SizedBox(
+                key: _mesoKeys.putIfAbsent(e.key, () => GlobalKey()),
+                width: w,
+                child: _mesoCard(e.value, e.key),
+              ),
+          ],
+        );
+      }),
+      const SizedBox(height: 12),
+
+      // ── Semanas ──
+      MacroSectionTitle(
+        key: _sectionKeys[3],
+        title: 'Semanas (microciclos)',
+        icon: Icons.grid_view_rounded,
+        subtitle: _isEditing ? 'Toca el tipo de una semana para cambiarlo' : 'Tipo de cada semana y sus sesiones',
+      ),
+      _microLegend(),
+      const SizedBox(height: 10),
+      _microTable(),
+      const SizedBox(height: 22),
+
+      // ── Distribución ──
+      MacroSectionTitle(
+        key: _sectionKeys[4],
+        title: 'Distribución del entrenamiento',
+        icon: Icons.stacked_bar_chart_rounded,
+        subtitle: 'Porcentaje de cada componente por semana',
+      ),
+      _distribution(),
+      const SizedBox(height: 22),
+
+      // ── Eventos ──
+      MacroSectionTitle(
+        key: _sectionKeys[5],
         title: 'Eventos',
         icon: Icons.event_outlined,
-        subtitle: 'Competencias, concentraciones, evaluaciones…',
+        subtitle: events.isEmpty
+            ? 'Competencias, concentraciones, evaluaciones…'
+            : '${events.length} eventos en la temporada',
         trailing: _isEditing
             ? TextButton.icon(
                 onPressed: () => _eventDialog(),
@@ -542,39 +687,16 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         _empty('Sin eventos registrados')
       else
         ...events.map(_eventCard),
-      const SizedBox(height: 18),
+      const SizedBox(height: 22),
 
+      // ── Etapas ──
       MacroSectionTitle(
-        title: 'Mesociclos',
-        icon: Icons.view_week_outlined,
-        subtitle: 'Bloques de hasta 4 semanas y su distribución',
-        trailing: _isEditing
-            ? null
-            : TextButton.icon(
-                onPressed: _openMesoDistributions,
-                icon: const Icon(Icons.tune_rounded, size: 18),
-                label: const Text('Porcentajes'),
-              ),
+        key: _sectionKeys[6],
+        title: 'Etapas',
+        icon: Icons.layers_outlined,
+        subtitle: '${m.periods.length} etapas de la temporada',
       ),
-      ...m.mesocycles.asMap().entries.map((e) => _mesoCard(e.value, e.key)),
-      const SizedBox(height: 18),
-
-      MacroSectionTitle(
-        title: 'Semanas (microciclos)',
-        icon: Icons.grid_view_rounded,
-        subtitle: _isEditing ? 'Toca el tipo de una semana para cambiarlo' : 'Tipo de cada semana y sus sesiones',
-      ),
-      _microLegend(),
-      const SizedBox(height: 10),
-      _microTable(),
-      const SizedBox(height: 18),
-
-      const MacroSectionTitle(
-        title: 'Distribución del entrenamiento',
-        icon: Icons.stacked_bar_chart_rounded,
-        subtitle: 'Porcentaje de cada componente por semana',
-      ),
-      _distribution(),
+      ...m.periods.asMap().entries.map((e) => _periodCard(e.value, e.key)),
       if ((m.notes ?? '').trim().isNotEmpty) ...[
         const SizedBox(height: 18),
         const MacroSectionTitle(title: 'Notas', icon: Icons.notes_outlined),
@@ -641,21 +763,23 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       bottom: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(12),
+          // Avance de la temporada.
+          Row(children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: MacroStyle.progress(m),
+                  minHeight: 8,
+                  color: AppColors.secondary,
+                  backgroundColor: AppColors.white.withValues(alpha: 0.18),
+                ),
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                MacroPeriodBar(macrocycle: m, height: 24, showLabels: true),
-                const SizedBox(height: 8),
-                MacroPeriodLegend(periods: m.periods),
-              ],
-            ),
-          ),
+            const SizedBox(width: 10),
+            Text('${(MacroStyle.progress(m) * 100).round()}%',
+                style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+          ]),
           if (_isEditing) ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(
@@ -1174,9 +1298,13 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
 
   Widget _mesoCard(Mesocycle meso, int index) {
     final color = MacroStyle.meso(meso.type);
+    final today = DateTime.now();
+    final current = !DateTime(today.year, today.month, today.day).isBefore(meso.startDate) &&
+        !DateTime(today.year, today.month, today.day).isAfter(meso.endDate);
     return MacroCard(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
+      accent: color,
       onTap: _isEditing ? () => _mesoDialog(meso, index) : null,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1204,11 +1332,15 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 4, children: [
                   MacroTag(label: meso.type.label, color: color),
+                  if (current)
+                    const MacroTag(label: 'En curso', color: AppColors.success, icon: Icons.play_arrow_rounded),
                   if (_mesoDistributions.containsKey(meso.type))
                     const MacroTag(
                         label: 'Tu distribución', color: AppColors.success, icon: Icons.tune_rounded),
                 ]),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
+                MesoWeekStrip(macrocycle: _macrocycle, meso: meso),
+                const SizedBox(height: 10),
                 _mesoDistributionBar(meso),
                 if ((meso.objective ?? '').isNotEmpty) ...[
                   const SizedBox(height: 6),

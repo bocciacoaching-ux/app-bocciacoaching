@@ -11,6 +11,7 @@ import '../../../data/models/microcycle.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../data/models/section_setup.dart';
 import '../widgets/macrocycle_style.dart';
+import '../widgets/planning_alerts_card.dart';
 import '../widgets/section_setup_widgets.dart';
 import 'throw_time_screen.dart';
 
@@ -24,7 +25,39 @@ class MicroPlannerScreen extends StatefulWidget {
   /// Texto opcional mientras carga (p. ej. "Semana 12").
   final String? title;
 
-  const MicroPlannerScreen({super.key, required this.microcycleId, this.title});
+  /// Día de la API ("martes", "miercoles"…): planifica una sola sesión de ese
+  /// día ("Nueva sesión") con el mismo formato que la semana.
+  final String? initialDay;
+
+  const MicroPlannerScreen({super.key, required this.microcycleId, this.title, this.initialDay});
+
+  /// Clave del planificador para un día como lo guarda la API ("Miercoles",
+  /// "Sábado"…): "miercoles", "sabado". Null si no lo reconoce.
+  static String? dayKey(String? day) {
+    final s = (day ?? '')
+        .trim()
+        .toLowerCase()
+        .replaceAll('á', 'a')
+        .replaceAll('é', 'e')
+        .replaceAll('í', 'i')
+        .replaceAll('ó', 'o')
+        .replaceAll('ú', 'u');
+    const keys = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+    return keys.contains(s) ? s : null;
+  }
+
+  /// Día de hoy si cae en la semana [start]..[start]+6; si no, el lunes.
+  static String defaultDay(DateTime? weekStart) {
+    const keys = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    if (weekStart != null) {
+      final s = DateTime(weekStart.year, weekStart.month, weekStart.day);
+      final diff = today.difference(s).inDays;
+      if (diff >= 0 && diff < 7) return keys[diff];
+    }
+    return 'lunes';
+  }
 
   @override
   State<MicroPlannerScreen> createState() => _MicroPlannerScreenState();
@@ -40,6 +73,13 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   bool _dirty = false;
   bool _replaceExisting = true;
   int _dayIndex = 0;
+
+  /// Nueva sesión de un solo día.
+  bool get _single => widget.initialDay != null;
+
+  /// Sugerencias de las alertas ya aplicadas.
+  bool _loadApplied = false;
+  bool _focusApplied = false;
 
   /// Efectividad actual del atleta por ejercicio (para el popup).
   AthleteEffectiveness? _eff;
@@ -72,16 +112,24 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       _loading = true;
       _error = null;
     });
-    final result = await _service.preview(widget.microcycleId, vpm: vpm, type: type);
+    final result = await _service.preview(widget.microcycleId, vpm: vpm, type: type, day: widget.initialDay);
     if (!mounted) return;
     setState(() {
       _loading = false;
       if (result.data != null) {
         _plan = result.data;
         _dirty = false;
-        // Primer día con entrenamiento.
-        final i = _plan!.days.indexWhere((d) => !d.blocked && d.throws > 0);
-        _dayIndex = i < 0 ? 0 : i;
+        _loadApplied = false;
+        _focusApplied = false;
+        _replaceExisting = !_single;
+        if (_single) {
+          final i = _plan!.days.indexWhere((d) => d.day == widget.initialDay);
+          _dayIndex = i < 0 ? 0 : i;
+        } else {
+          // Primer día con entrenamiento.
+          final i = _plan!.days.indexWhere((d) => !d.blocked && d.throws > 0);
+          _dayIndex = i < 0 ? 0 : i;
+        }
       }
       _error = result.data == null ? result.error : null;
     });
@@ -146,6 +194,49 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   }
 
   void _changed() => setState(() => _dirty = true);
+
+  /// Días a los que se aplican las sugerencias (el día de la sesión o la semana).
+  List<MicroPlanDay> _targetDays(MicroPlan plan) => _single
+      ? [plan.days[_dayIndex]]
+      : plan.days.where((d) => !d.blocked && d.throws > 0).toList();
+
+  /// Baja el volumen con el factor que sugiere el estado de salud.
+  void _applyLoad(MicroPlan plan) {
+    final f = plan.alerts?.suggestedLoadFactor ?? 1;
+    if (f >= 1) return;
+    setState(() {
+      for (final d in _targetDays(plan)) {
+        d.setVolume(plan.weekVpm, d.percent * f);
+        d.duration = (d.duration * (0.5 + f / 2)).round();
+      }
+      _loadApplied = true;
+      _dirty = true;
+    });
+    showMacroSnack(context, 'Volumen ajustado al ${(f * 100).round()} % por el estado del atleta', success: true);
+  }
+
+  /// Da un 25 % más de peso a los componentes que salieron bajos en las
+  /// evaluaciones, sin cambiar el volumen total del día.
+  void _applyFocus(MicroPlan plan) {
+    final focus = plan.alerts?.focusComponents ?? const <String>[];
+    if (focus.isEmpty) return;
+    setState(() {
+      for (final d in _targetDays(plan)) {
+        final total = d.throws;
+        if (total <= 0) continue;
+        final weights = [
+          for (final c in d.components) c.throws * (focus.contains(c.key) ? 1.25 : 1.0),
+        ];
+        final parts = distributeThrows(total, weights);
+        for (var i = 0; i < d.components.length; i++) {
+          d.components[i].setThrows(parts[i]);
+        }
+      }
+      _focusApplied = true;
+      _dirty = true;
+    });
+    showMacroSnack(context, 'Se dio más peso a ${focus.map(componentLabel).join(' y ')}', success: true);
+  }
 
   Future<bool> _confirmDiscard() async {
     if (!_dirty) return true;
@@ -317,6 +408,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
 
   Future<void> _create() async {
     final plan = _plan!;
+    if (_single) return _createOne(plan);
     final trainingDays = plan.days.where((d) => !d.blocked && d.throws > 0).length;
     if (trainingDays == 0) {
       showMacroSnack(context, 'No hay lanzamientos programados en ningún día.', error: true);
@@ -364,6 +456,37 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     if (mounted && r.created > 0) Navigator.of(context).pop(true);
   }
 
+  /// Crea la sesión del día elegido (se agrega a las que ya tenga ese día, o
+  /// reemplaza la programada si el entrenador lo marcó).
+  Future<void> _createOne(MicroPlan plan) async {
+    final day = plan.days[_dayIndex];
+    if (day.blocked || day.throws == 0) {
+      showMacroSnack(context, 'Este día no tiene lanzamientos para la sesión.', error: true);
+      return;
+    }
+    setState(() => _saving = true);
+    final result = await _service.save(
+      plan,
+      replaceExisting: _replaceExisting,
+      onlyDay: day.day,
+      append: !_replaceExisting,
+    );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (!result.ok) {
+      showMacroSnack(context, result.error!, error: true);
+      return;
+    }
+    final r = result.data!;
+    if (r.created == 0) {
+      showMacroSnack(context, r.skipped.isEmpty ? 'No se creó la sesión.' : r.skipped.first, error: true);
+      return;
+    }
+    _dirty = false;
+    showMacroSnack(context, 'Sesión del ${day.label.toLowerCase()} creada · ${day.throws} lanzamientos', success: true);
+    Navigator.of(context).pop(true);
+  }
+
   // ══════════════════════════════════════════════════════════════════
   // BUILD
   // ══════════════════════════════════════════════════════════════════
@@ -387,7 +510,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           elevation: 0,
           scrolledUnderElevation: 1,
           title: Text(
-            plan == null ? (widget.title ?? 'Planificar semana') : 'Semana ${plan.context.weekNumber}',
+            plan == null
+                ? (widget.title ?? (_single ? 'Nueva sesión' : 'Planificar semana'))
+                : _single
+                    ? 'Nueva sesión · ${plan.days[_dayIndex].label}'
+                    : 'Semana ${plan.context.weekNumber}',
             style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
           ),
           actions: [
@@ -476,9 +603,57 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       maxWidth: 1040,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        children: [
+        children: _single ? _singleDayBody(plan) : _weekBody(plan),
+      ),
+    );
+  }
+
+  Widget? _alertsCard(MicroPlan plan) {
+    final a = plan.alerts;
+    if (a == null) return null;
+    return PlanningAlertsCard(
+      alerts: a,
+      athleteName: plan.athleteName,
+      onApplyLoad: _loadApplied ? null : () => _applyLoad(plan),
+      onApplyFocus: _focusApplied ? null : () => _applyFocus(plan),
+    );
+  }
+
+  /// "Nueva sesión": lo mismo que la semana, solo para el día elegido.
+  List<Widget> _singleDayBody(MicroPlan plan) {
+    final day = plan.days[_dayIndex];
+    final alerts = _alertsCard(plan);
+    final sameDay = plan.existing.where((e) => e.day.toLowerCase() == day.day).length;
+    return [
+      _header(plan),
+      const SizedBox(height: 14),
+      if (alerts != null) ...[alerts, const SizedBox(height: 14)],
+      if (plan.macroLoad != null) ...[MacroLoadCard(load: plan.macroLoad!, day: day), const SizedBox(height: 14)],
+      _contextCard(plan),
+      const SizedBox(height: 14),
+      _vpmCard(plan),
+      const SizedBox(height: 20),
+      MacroSectionTitle(
+        title: '${day.label}${day.date == null ? '' : ' · ${MacroStyle.date(day.date!)}'}',
+        icon: Icons.today_rounded,
+        subtitle: sameDay > 0
+            ? 'Ya hay $sameDay ${sameDay == 1 ? 'sesión' : 'sesiones'} este día: la nueva se agrega'
+            : 'Ajusta el volumen y los ejercicios de la sesión',
+      ),
+      _dayEditor(plan, day),
+    ];
+  }
+
+  List<Widget> _weekBody(MicroPlan plan) {
+    final alerts = _alertsCard(plan);
+    return [
           _header(plan),
           const SizedBox(height: 14),
+          if (alerts != null) ...[alerts, const SizedBox(height: 14)],
+          if (plan.macroLoad != null) ...[
+            MacroLoadCard(load: plan.macroLoad!, day: plan.days[_dayIndex]),
+            const SizedBox(height: 14),
+          ],
           _contextCard(plan),
           const SizedBox(height: 14),
           _vpmCard(plan),
@@ -498,9 +673,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             subtitle: 'Lanzamientos por componente y día',
           ),
           _weekSummary(plan),
-        ],
-      ),
-    );
+    ];
   }
 
   // ── Encabezado y contexto ─────────────────────────────────────────
@@ -639,14 +812,32 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           const Text('Lanzamientos de una sesión al 100 %. Cada día trabaja un % de este valor.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           const SizedBox(height: 12),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            factor('Base del atleta', '${v.base}', caption: v.baseSource),
-            op,
-            factor('Etapa', '${(v.stageFactor * 100).round()} %', caption: v.stageLabel),
-            op,
-            factor('Progresión', '${(v.progressionFactor * 100).round()} %',
-                caption: v.progressionFactor < 1 ? 'Semana de carga progresiva' : 'Sin ajuste'),
-          ]),
+          if (plan.macroLoad?.matches == true && !v.isOverride)
+            // El VPM sale de la distribución del macrociclo para esta semana.
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              factor('Sesión de referencia', '${plan.macroLoad!.sessionMinutes} min', caption: 'Perfil del atleta'),
+              op,
+              factor(
+                'Lanzamientos en el macro',
+                '${(plan.macroLoad!.items.where((i) => i.isThrows).fold<double>(0, (a, i) => a + i.percent) * 100).round()} %',
+                caption: 'F. especial + técnica + táctica',
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: Text('÷', style: TextStyle(fontSize: 18, color: AppColors.neutral5)),
+              ),
+              factor('Tiempo por bola', '${plan.macroLoad!.secondsPerBall!.toStringAsFixed(1)} s',
+                  caption: 'Prueba de 10 bolas'),
+            ])
+          else
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              factor('Base del atleta', '${v.base}', caption: v.baseSource),
+              op,
+              factor('Etapa', '${(v.stageFactor * 100).round()} %', caption: v.stageLabel),
+              op,
+              factor('Progresión', '${(v.progressionFactor * 100).round()} %',
+                  caption: v.progressionFactor < 1 ? 'Semana de carga progresiva' : 'Sin ajuste'),
+            ]),
           const Divider(height: 24),
           Row(children: [
             Expanded(
@@ -985,8 +1176,16 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
             child: Icon(componentIcon(c.key), color: color, size: 19),
           ),
-          title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5)),
-          subtitle: Text('${c.throws} lanzamientos · ${(share * 100).round()} % del día',
+          title: Row(children: [
+            Flexible(child: Text(c.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5))),
+            if (plan.alerts?.focusComponents.contains(c.key) == true) ...[
+              const SizedBox(width: 6),
+              const MacroTag(label: 'Reforzar', color: AppColors.accent6, icon: Icons.center_focus_strong_rounded),
+            ],
+          ]),
+          subtitle: Text(
+              '${c.throws} lanzamientos · ${(share * 100).round()} % del día'
+              '${_macroExpected(plan, day, c)}',
               style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           children: [
             Row(children: [
@@ -1214,7 +1413,64 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
 
   // ── Barra inferior ────────────────────────────────────────────────
 
+  /// " · macro: 120" con lo que el macrociclo planificó para ese componente en el día.
+  String _macroExpected(MicroPlan plan, MicroPlanDay day, MicroPlanComponent c) {
+    final load = plan.macroLoad;
+    if (load == null || !load.matches || c.key == '2x1' || c.key == 'escenarios') return '';
+    final item = load.itemFor(c.key);
+    if (item?.throws == null) return '';
+    return ' · macro: ${(item!.throws! * day.percent).round()}';
+  }
+
+  Widget _singleSaveBar(MicroPlan plan) {
+    final day = plan.days[_dayIndex];
+    final scheduled = plan.existing.where((e) => e.isScheduled && e.day.toLowerCase() == day.day).length;
+    return Container(
+      padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.of(context).padding.bottom),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (scheduled > 0)
+          Row(children: [
+            Checkbox(
+              value: _replaceExisting,
+              activeColor: AppColors.primary,
+              onChanged: (v) => setState(() => _replaceExisting = v ?? false),
+            ),
+            Expanded(
+              child: Text(
+                'Reemplazar ${scheduled == 1 ? 'la sesión programada' : 'las $scheduled sesiones programadas'} del ${day.label.toLowerCase()}',
+                style: const TextStyle(fontSize: 12.5),
+              ),
+            ),
+          ]),
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text('${day.throws} lanzamientos', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              Text('${day.duration} min · ${(day.percent * 100).round()} % del VPM ${plan.weekVpm}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            ]),
+          ),
+          FilledButton.icon(
+            onPressed: _saving || day.blocked || day.throws == 0 ? null : _create,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            icon: const Icon(Icons.add_task_rounded, size: 20),
+            label: const Text('Crear sesión'),
+          ),
+        ]),
+      ]),
+    );
+  }
+
   Widget _saveBar(MicroPlan plan) {
+    if (_single) return _singleSaveBar(plan);
     final scheduled = plan.existing.where((e) => e.isScheduled).length;
     final started = plan.existing.length - scheduled;
     return Container(

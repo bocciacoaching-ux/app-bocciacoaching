@@ -27,23 +27,26 @@ class MicroPlanService {
 
   /// Plan sugerido de la semana. [vpm] reemplaza el calculado y [type] usa
   /// la plantilla de otro tipo de microciclo.
-  Future<MicroPlanResult<MicroPlan>> preview(String microcycleId, {int? vpm, String? type}) {
+  /// Plan sugerido. Con [day] = "domingo" se incluye también ese día (nueva sesión).
+  Future<MicroPlanResult<MicroPlan>> preview(String microcycleId, {int? vpm, String? type, String? day}) {
     final query = {
       if (vpm != null) 'vpm': '$vpm',
       if (type != null && type.isNotEmpty) 'type': type,
+      if (day != null && day.isNotEmpty) 'day': day,
     };
     final uri = Uri.parse('$_base/microcycles/$microcycleId/plan').replace(queryParameters: query.isEmpty ? null : query);
     return _call(() => HttpLogger.get(uri, showErrorNotices: false),
         (d) => MicroPlan.fromJson(d as Map<String, dynamic>), 'No se pudo generar el plan de la semana.');
   }
 
-  Future<MicroPlanResult<MicroPlanSaveResult>> save(MicroPlan plan, {required bool replaceExisting}) {
+  Future<MicroPlanResult<MicroPlanSaveResult>> save(MicroPlan plan,
+      {required bool replaceExisting, String? onlyDay, bool append = false}) {
     return _call(
       () => HttpLogger.post(
         Uri.parse('$_base/microcycles/${plan.microcycleId}/plan'),
         headers: _json,
         showErrorNotices: false,
-        body: jsonEncode(plan.toSaveJson(replaceExisting: replaceExisting)),
+        body: jsonEncode(plan.toSaveJson(replaceExisting: replaceExisting, onlyDay: onlyDay, append: append)),
       ),
       (d) {
         final m = d as Map<String, dynamic>;

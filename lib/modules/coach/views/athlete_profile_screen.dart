@@ -15,6 +15,8 @@ import '../../../shared/widgets/athlete_medals.dart';
 import '../../athlete/views/achievements_screen.dart';
 import '../widgets/athlete_career_export.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../../../shared/widgets/athlete_sizes_card.dart';
+import '../../../data/models/athlete_sizes.dart';
 
 // ---------------------------------------------------------------------------
 // Perfil de un atleta: encabezado con la marca, información, rendimiento
@@ -389,19 +391,38 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
       _InfoItem(Icons.public_rounded, 'Nacionalidad',
           athlete.nationality.isNotEmpty ? athlete.nationality : '—'),
     ];
+    final sizes = athlete.member?.sizes ?? AthleteSizes.empty;
     return _Card(
-      child: LayoutBuilder(builder: (context, c) {
-        final columns = c.maxWidth >= 700 ? 3 : 2;
-        final width = (c.maxWidth - (columns - 1) * 12) / columns;
-        return Wrap(
-          spacing: 12,
-          runSpacing: 16,
-          children: [
-            for (final item in items)
-              SizedBox(width: width, child: _infoTile(item)),
-          ],
-        );
-      }),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        LayoutBuilder(builder: (context, c) {
+          final columns = c.maxWidth >= 700 ? 3 : 2;
+          final width = (c.maxWidth - (columns - 1) * 12) / columns;
+          return Wrap(
+            spacing: 12,
+            runSpacing: 16,
+            children: [
+              for (final item in items)
+                SizedBox(width: width, child: _infoTile(item)),
+            ],
+          );
+        }),
+        // Tallas y medidas (implementación deportiva), dentro de la información personal.
+        const SizedBox(height: 16),
+        const Divider(height: 1, color: AppColors.neutral8),
+        const SizedBox(height: 14),
+        const Row(children: [
+          Icon(Icons.checkroom_outlined, size: 18, color: AppColors.primary),
+          SizedBox(width: 8),
+          Text('Tallas y medidas',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        ]),
+        const SizedBox(height: 10),
+        AthleteSizesCard(
+          sizes: sizes,
+          flat: true,
+          emptyText: 'El deportista aún no registra sus tallas. Puede completarlas en su perfil.',
+        ),
+      ]),
     );
   }
 
