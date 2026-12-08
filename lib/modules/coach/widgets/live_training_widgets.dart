@@ -627,7 +627,7 @@ class LiveTrainingPanel extends StatefulWidget {
   State<LiveTrainingPanel> createState() => _LiveTrainingPanelState();
 }
 
-class _LiveTrainingPanelState extends State<LiveTrainingPanel> {
+class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindingObserver {
   final _service = LiveTrainingService.instance;
   LiveTraining? _data;
   String? _error;
@@ -640,11 +640,34 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
-    _poll = Timer.periodic(LiveTrainingService.pollEvery, (_) => _load(silent: true));
+    _schedule(LiveTrainingService.pollEvery);
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted && (_data?.summary.live ?? false)) setState(() => _now = DateTime.now());
     });
+  }
+
+  Duration _interval = LiveTrainingService.pollEvery;
+
+  void _schedule(Duration every) {
+    if (_poll != null && _interval == every) return;
+    _poll?.cancel();
+    _interval = every;
+    _poll = Timer.periodic(every, (_) => _load(silent: true));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (_data?.summary.state != LiveState.finished) {
+        _load(silent: true);
+        _schedule(_interval);
+      }
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      _poll?.cancel();
+      _poll = null;
+    }
   }
 
   @override
@@ -659,6 +682,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _poll?.cancel();
     _tick?.cancel();
     super.dispose();
@@ -686,8 +710,16 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> {
       }
       _now = DateTime.now();
     });
-    // Una sesión terminada ya no cambia: se deja de consultar.
-    if (r.ok && r.data!.summary.state == LiveState.finished) _poll?.cancel();
+    // Una sesión terminada ya no cambia: se deja de consultar. Sin iniciar: ritmo lento.
+    if (r.ok) {
+      final st = r.data!.summary.state;
+      if (st == LiveState.finished) {
+        _poll?.cancel();
+        _poll = null;
+      } else {
+        _schedule(st == LiveState.inProgress ? LiveTrainingService.pollEvery : LiveTrainingService.pollIdle);
+      }
+    }
   }
 
   Future<void> _rate(LivePart p) async {
@@ -1240,7 +1272,8 @@ class _LiveNowBannerState extends State<LiveNowBanner> {
   void initState() {
     super.initState();
     _load();
-    _poll = Timer.periodic(const Duration(seconds: 20), (_) => _load());
+    // Franja del inicio: cada 45 s basta (al abrir "En vivo" el sondeo es más frecuente).
+    _poll = Timer.periodic(const Duration(seconds: 45), (_) => _load());
   }
 
   @override

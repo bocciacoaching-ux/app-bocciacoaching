@@ -157,8 +157,26 @@ class NotificationProvider extends ChangeNotifier {
     _status = NotificationLoadStatus.idle;
   }
 
+  /// Sondeo ligero: cada 60 s se consulta solo el contador (`unread-count`,
+  /// una fila) y la lista completa se recarga únicamente si cambió algo.
   void _startPolling() {
-    _poll ??= Timer.periodic(const Duration(seconds: 60), (_) => refreshSilently());
+    _poll ??= Timer.periodic(const Duration(seconds: 60), (_) => _pollLight());
+  }
+
+  String? _lastStamp;
+
+  Future<void> _pollLight() async {
+    if (_userId == null || _silentBusy || isLoading) return;
+    try {
+      final res = await HttpLogger.get(Uri.parse('$_base/unread-count'), headers: _json, showErrorNotices: false);
+      final body = _decode(res);
+      if (res.statusCode != 200 || body?['data'] is! Map) return;
+      final data = body!['data'] as Map;
+      final stamp = '${data['unreadCount']}|${data['latestAt']}';
+      if (stamp == _lastStamp) return;
+      _lastStamp = stamp;
+      await refreshSilently();
+    } catch (_) {}
   }
 
   // ── Acciones ─────────────────────────────────────────────────────

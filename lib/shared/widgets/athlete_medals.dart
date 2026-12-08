@@ -14,7 +14,7 @@ class MedalTallyStore extends ChangeNotifier {
   static final MedalTallyStore instance = MedalTallyStore._();
 
   /// Tiempo tras el que un medallero se vuelve a pedir al mostrarse.
-  static const _maxAge = Duration(minutes: 2);
+  static const _maxAge = Duration(minutes: 5);
 
   final Map<String, MedalTally> _tallies = {};
   final Map<String, DateTime> _fetchedAt = {};

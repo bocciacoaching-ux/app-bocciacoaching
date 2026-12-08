@@ -32,7 +32,8 @@ class HttpLogger {
 
   /// Activa o desactiva globalmente la impresión por consola.
   /// Las peticiones se siguen ejecutando con normalidad.
-  static bool enabled = true;
+  /// Solo en depuración: en release, formatear y redactar cada body costaba CPU en cada petición.
+  static bool enabled = kDebugMode;
 
   /// Máximo de caracteres a imprimir del body de la petición/respuesta.
   /// Evita saturar la consola con payloads grandes (imágenes base64, etc.).

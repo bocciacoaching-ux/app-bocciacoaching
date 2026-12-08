@@ -32,7 +32,7 @@ class LiveTrainingsScreen extends StatefulWidget {
 
 enum _Filter { all, live, scheduled, finished }
 
-class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> {
+class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsBindingObserver {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _service = LiveTrainingService.instance;
 
@@ -54,15 +54,38 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> {
   void initState() {
     super.initState();
     if (widget.focusSessionId != null) _pinned.add(widget.focusSessionId!);
+    WidgetsBinding.instance.addObserver(this);
     _load();
-    _poll = Timer.periodic(LiveTrainingService.pollEvery, (_) => _load(silent: true));
+    _schedule(LiveTrainingService.pollEvery);
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted && (_items?.any((x) => x.live) ?? false)) setState(() => _now = DateTime.now());
     });
   }
 
+  Duration _interval = LiveTrainingService.pollEvery;
+
+  /// Sondeo rápido si alguien entrena; lento si no. Se detiene en segundo plano.
+  void _schedule(Duration every) {
+    if (_poll != null && _interval == every) return;
+    _poll?.cancel();
+    _interval = every;
+    _poll = Timer.periodic(every, (_) => _load(silent: true));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _load(silent: true);
+      _schedule(_interval);
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      _poll?.cancel();
+      _poll = null;
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _poll?.cancel();
     _tick?.cancel();
     super.dispose();
@@ -84,6 +107,9 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> {
       }
       _now = DateTime.now();
     });
+    if (r.ok) {
+      _schedule(r.data!.any((x) => x.live) ? LiveTrainingService.pollEvery : LiveTrainingService.pollIdle);
+    }
   }
 
   int _maxPinned(double width) => width >= 1500 ? 3 : (width >= 1180 ? 2 : 1);

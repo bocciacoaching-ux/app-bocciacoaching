@@ -21,8 +21,11 @@ class LiveTrainingService {
   LiveTrainingService._();
   static final LiveTrainingService instance = LiveTrainingService._();
 
-  /// Cada cuánto se consulta el avance mientras la pantalla está abierta.
+  /// Cada cuánto se consulta el avance mientras hay alguien entrenando.
   static const Duration pollEvery = Duration(seconds: 6);
+
+  /// Ritmo cuando nadie entrena (solo sesiones sin iniciar o terminadas).
+  static const Duration pollIdle = Duration(seconds: 30);
 
   String get _base => '${AppConfig.baseUrl}/v1/coach';
   Map<String, String> get _headers => {
