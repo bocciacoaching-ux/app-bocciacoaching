@@ -675,8 +675,8 @@ class StatsPdfBuilder {
   // PAGINA CON MEMBRETE
   // ════════════════════════════════════════════════════════════════════
 
-  /// Calibración de boccias (BC3): una hoja por color con las bolas elegidas
-  /// y la altura estimada de la rampa para cada distancia (150 a 1000 cm).
+  /// Calibración de boccias (BC3): una hoja por color, con una tarjeta por
+  /// bola y la tabla de alturas para cada distancia (150 a 1000 cm).
   Future<Uint8List> buildBallCalibration({
     required String athleteName,
     required List<BocciaBall> red,
@@ -685,113 +685,268 @@ class StatsPdfBuilder {
     await _loadAssets();
     final now = DateTime.now();
     final doc = _newDocument('Calibración de boccias - $athleteName');
-    final redColor = PdfColor.fromHex('#C0392B');
-    final blueColor = PdfColor.fromHex('#2E6DA4');
-
-    void addColorPage(String label, List<BocciaBall> balls, PdfColor color) {
-      doc.addPage(_page(
-        headerTitle: 'Calibración de boccias',
-        headerSubtitle: athleteName,
-        generatedAt: now,
-        body: [
-          pw.Row(children: [
-            pw.Container(
-                width: 14,
-                height: 14,
-                decoration: pw.BoxDecoration(color: color, shape: pw.BoxShape.circle)),
-            pw.SizedBox(width: 6),
-            pw.Expanded(child: _sectionTitle('Bolas ${label}s')),
-          ]),
-          if (balls.isEmpty)
-            pw.Padding(
-              padding: const pw.EdgeInsets.only(top: 10),
-              child: pw.Text('Sin bolas ${label}s elegidas para jugar.',
-                  style: pw.TextStyle(color: _muted, fontStyle: pw.FontStyle.italic)),
-            )
-          else ...[
-            // Resumen de cada bola: mediciones y rango calibrado.
-            pw.Wrap(spacing: 10, runSpacing: 6, children: [
-              for (final b in balls)
-                pw.Container(
-                  padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: pw.BoxDecoration(
-                    color: _cream,
-                    borderRadius: pw.BorderRadius.circular(5),
-                    border: pw.Border.all(color: _line, width: 0.6),
-                  ),
-                  child: pw.Text(
-                    '${b.name} · ${b.points.length} ${b.points.length == 1 ? 'medición' : 'mediciones'}'
-                    '${b.minDistanceCm == null ? '' : ' · calibrada de ${fmtCm(b.minDistanceCm!)} a ${fmtCm(b.maxDistanceCm!)}'}'
-                    '${b.r2 == null ? '' : ' · ajuste ${(b.r2! * 100).round()} %'}',
-                    style: const pw.TextStyle(fontSize: 8.5),
-                  ),
-                ),
-            ]),
-            pw.SizedBox(height: 10),
-            _ballTable(balls, color),
-            pw.SizedBox(height: 8),
-            pw.Text(
-              'Altura de la rampa (cm) para que la bola recorra cada distancia en la cancha (cm), soltada en '
-              'caída libre (sin impulso). * Distancia fuera del rango medido de esa bola: estimación, verifícala '
-              'en pista. — Sin mediciones suficientes.',
-              style: pw.TextStyle(fontSize: 8, color: _muted),
-            ),
-          ],
-        ],
-      ));
-    }
-
-    addColorPage('roja', red, redColor);
-    addColorPage('azul', blue, blueColor);
+    _addBallPage(doc, now, athleteName, 'rojas', red, PdfColor.fromHex('#C0392B'));
+    _addBallPage(doc, now, athleteName, 'azules', blue, PdfColor.fromHex('#2E6DA4'));
     return doc.save();
   }
 
-  pw.Widget _ballTable(List<BocciaBall> balls, PdfColor color) {
-    pw.Widget th(String text, {pw.TextAlign align = pw.TextAlign.center}) => pw.Container(
-          padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-          child: pw.Text(text,
-              textAlign: align,
-              style: pw.TextStyle(
-                  fontSize: 9, fontWeight: pw.FontWeight.bold, color: PdfColors.white)),
-        );
-    pw.Widget td(String text, {bool strong = false}) => pw.Container(
-          padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4.4),
-          alignment: pw.Alignment.center,
-          child: pw.Text(text,
-              style: pw.TextStyle(
-                  fontSize: 9,
-                  fontWeight: strong ? pw.FontWeight.bold : pw.FontWeight.normal,
-                  color: _text)),
-        );
+  void _addBallPage(pw.Document doc, DateTime now, String athleteName, String label,
+      List<BocciaBall> balls, PdfColor color) {
+    doc.addPage(_page(
+      headerTitle: 'Calibración de boccias',
+      headerSubtitle: athleteName,
+      generatedAt: now,
+      body: [
+        // ── Título de la hoja ──
+        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
+          pw.Container(
+            width: 26,
+            height: 26,
+            decoration: pw.BoxDecoration(
+              color: color,
+              shape: pw.BoxShape.circle,
+              border: pw.Border.all(color: PdfColors.white, width: 1.5),
+              boxShadow: const [pw.BoxShadow(color: PdfColor.fromInt(0x22000000), blurRadius: 2)],
+            ),
+          ),
+          pw.SizedBox(width: 10),
+          pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Text('Bolas ${label}',
+                style: pw.TextStyle(fontSize: 17, fontWeight: pw.FontWeight.bold, color: _dark)),
+            pw.Text('Dónde poner cada bola en la rampa según la distancia que necesitas',
+                style: pw.TextStyle(fontSize: 9, color: _muted)),
+          ]),
+          pw.Spacer(),
+          if (balls.isNotEmpty)
+            pw.Container(
+              padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: pw.BoxDecoration(
+                color: _cream,
+                borderRadius: pw.BorderRadius.circular(12),
+              ),
+              child: pw.Text('${balls.length} ${balls.length == 1 ? 'bola' : 'bolas'} · caída libre, sin impulso',
+                  style: pw.TextStyle(fontSize: 8.5, color: _dark, fontWeight: pw.FontWeight.bold)),
+            ),
+        ]),
+        pw.SizedBox(height: 10),
 
-    return pw.Table(
-      border: pw.TableBorder.all(color: _line, width: 0.5),
-      columnWidths: {
-        0: const pw.FixedColumnWidth(58),
-        for (var i = 0; i < balls.length; i++) i + 1: const pw.FlexColumnWidth(),
-      },
-      children: [
-        pw.TableRow(
-          decoration: pw.BoxDecoration(color: color),
-          children: [
-            th('Distancia'),
-            for (final b in balls) th(b.name, align: pw.TextAlign.center),
-          ],
-        ),
-        for (final (i, d) in ballTargetDistances.indexed)
-          pw.TableRow(
-            decoration: pw.BoxDecoration(color: i.isOdd ? _rowAlt : PdfColors.white),
+        if (balls.isEmpty)
+          pw.Container(
+            padding: const pw.EdgeInsets.all(16),
+            decoration: pw.BoxDecoration(
+              color: _rowAlt,
+              borderRadius: pw.BorderRadius.circular(8),
+            ),
+            child: pw.Text('Sin bolas ${label} elegidas para jugar.',
+                style: pw.TextStyle(color: _muted, fontStyle: pw.FontStyle.italic)),
+          )
+        else ...[
+          // ── Cómo usar la hoja ──
+          pw.Container(
+            padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: pw.BoxDecoration(
+              color: _cream,
+              borderRadius: pw.BorderRadius.circular(8),
+              border: pw.Border.all(color: _secondary, width: 0.8),
+            ),
+            child: pw.Row(children: [
+              _howStep('1', 'Mide a qué distancia necesitas llegar'),
+              _howStep('2', 'Busca esa fila y la columna de tu bola'),
+              _howStep('3', 'Suelta la bola a esa altura de la rampa', last: true),
+            ]),
+          ),
+          pw.SizedBox(height: 10),
+
+          // ── Una tarjeta por bola ──
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              td(fmtCm(d), strong: true),
-              for (final b in balls)
-                td(() {
-                  final e = b.estimateFor(d);
-                  if (e == null) return '—';
-                  return '${e.heightCm.toStringAsFixed(1)}${e.extrapolated ? ' *' : ''}';
-                }()),
+              for (var i = 0; i < balls.length; i++) ...[
+                if (i > 0) pw.SizedBox(width: 6),
+                pw.Expanded(child: _ballCard(i + 1, balls[i], color)),
+              ],
             ],
           ),
+          pw.SizedBox(height: 10),
+
+          _ballTable(balls, color),
+          pw.SizedBox(height: 8),
+
+          // ── Leyenda ──
+          pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+            pw.Expanded(
+              child: pw.Text(
+                'Cada celda es la ALTURA EN LA RAMPA (cm). Los valores con * están fuera de lo medido '
+                'en esa bola: verifícalos en pista. “—” = la bola aún no tiene mediciones suficientes. '
+                'Las líneas gruesas separan tiro corto, medio y largo.',
+                style: pw.TextStyle(fontSize: 8, color: _muted),
+              ),
+            ),
+          ]),
+        ],
       ],
+    ));
+  }
+
+  pw.Widget _howStep(String n, String text, {bool last = false}) => pw.Expanded(
+        child: pw.Row(children: [
+          pw.Container(
+            width: 13,
+            height: 13,
+            alignment: pw.Alignment.center,
+            decoration: pw.BoxDecoration(color: _primary, shape: pw.BoxShape.circle),
+            child: pw.Text(n,
+                style: pw.TextStyle(fontSize: 8, color: PdfColors.white, fontWeight: pw.FontWeight.bold)),
+          ),
+          pw.SizedBox(width: 5),
+          pw.Expanded(child: pw.Text(text, style: pw.TextStyle(fontSize: 8.2, color: _text))),
+          if (!last) pw.SizedBox(width: 6),
+        ]),
+      );
+
+  pw.Widget _ballCard(int number, BocciaBall b, PdfColor color) {
+    final range = b.minDistanceCm == null
+        ? 'Sin mediciones'
+        : 'Llega de ${fmtCm(b.minDistanceCm!)} a ${fmtCm(b.maxDistanceCm!)}';
+    return pw.Container(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+      decoration: pw.BoxDecoration(
+        color: PdfColors.white,
+        borderRadius: pw.BorderRadius.circular(7),
+        border: pw.Border.all(color: _line, width: 0.8),
+      ),
+      child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.Row(children: [
+          _ballChip(number, color, size: 15),
+          pw.SizedBox(width: 5),
+          pw.Expanded(
+            child: pw.Text(b.name,
+                maxLines: 1,
+                overflow: pw.TextOverflow.clip,
+                style: pw.TextStyle(fontSize: 9.5, fontWeight: pw.FontWeight.bold, color: _dark)),
+          ),
+        ]),
+        pw.SizedBox(height: 4),
+        pw.Text(range, style: pw.TextStyle(fontSize: 7.6, color: _muted)),
+        pw.Text(
+          '${b.points.length} ${b.points.length == 1 ? 'medición' : 'mediciones'}'
+          '${b.r2 == null ? '' : ' · confianza ${(b.r2! * 100).round()} %'}',
+          style: pw.TextStyle(fontSize: 7.6, color: _muted),
+        ),
+        if ((b.notes ?? '').isNotEmpty) ...[
+          pw.SizedBox(height: 3),
+          pw.Text(b.notes!,
+              maxLines: 2,
+              overflow: pw.TextOverflow.clip,
+              style: pw.TextStyle(fontSize: 7.4, color: _text, fontStyle: pw.FontStyle.italic)),
+        ],
+      ]),
+    );
+  }
+
+  pw.Widget _ballChip(int number, PdfColor color, {double size = 14}) => pw.Container(
+        width: size,
+        height: size,
+        alignment: pw.Alignment.center,
+        decoration: pw.BoxDecoration(color: color, shape: pw.BoxShape.circle),
+        child: pw.Text('$number',
+            style: pw.TextStyle(
+                fontSize: size * 0.55, color: PdfColors.white, fontWeight: pw.FontWeight.bold)),
+      );
+
+  pw.Widget _ballTable(List<BocciaBall> balls, PdfColor color) {
+    // Separadores de tiro corto (≤300), medio (350-650) y largo (≥700).
+    const zoneBreaks = {350.0, 700.0};
+
+    pw.Widget distanceCell(double d) => pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text('${d.round()} cm',
+              style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold, color: _dark)),
+        );
+
+    pw.Widget valueCell(BocciaBall b, double d) {
+      final e = b.estimateFor(d);
+      if (e == null) {
+        return pw.Container(
+          padding: const pw.EdgeInsets.symmetric(vertical: 4),
+          alignment: pw.Alignment.center,
+          child: pw.Text('—', style: pw.TextStyle(fontSize: 9, color: _line)),
+        );
+      }
+      final text = e.heightCm == e.heightCm.roundToDouble()
+          ? '${e.heightCm.round()}'
+          : e.heightCm.toStringAsFixed(1);
+      return pw.Container(
+        padding: const pw.EdgeInsets.symmetric(vertical: 4),
+        alignment: pw.Alignment.center,
+        child: pw.Text(e.extrapolated ? '$text *' : text,
+            style: pw.TextStyle(
+              fontSize: 9.3,
+              fontWeight: e.extrapolated ? pw.FontWeight.normal : pw.FontWeight.bold,
+              fontStyle: e.extrapolated ? pw.FontStyle.italic : pw.FontStyle.normal,
+              color: e.extrapolated ? _muted : _text,
+            )),
+      );
+    }
+
+    return pw.ClipRRect(
+      horizontalRadius: 7,
+      verticalRadius: 7,
+      child: pw.Table(
+        border: pw.TableBorder(
+          verticalInside: pw.BorderSide(color: _line, width: 0.4),
+          left: pw.BorderSide(color: _line, width: 0.8),
+          right: pw.BorderSide(color: _line, width: 0.8),
+          top: pw.BorderSide(color: _line, width: 0.8),
+          bottom: pw.BorderSide(color: _line, width: 0.8),
+        ),
+        columnWidths: {
+          0: const pw.FixedColumnWidth(74),
+          for (var i = 0; i < balls.length; i++) i + 1: const pw.FlexColumnWidth(),
+        },
+        children: [
+          // Encabezado: número y nombre de cada bola.
+          pw.TableRow(
+            decoration: pw.BoxDecoration(color: _dark),
+            children: [
+              pw.Container(
+                padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                alignment: pw.Alignment.centerRight,
+                child: pw.Text('DISTANCIA',
+                    style: pw.TextStyle(
+                        fontSize: 7.5, color: PdfColors.white, fontWeight: pw.FontWeight.bold)),
+              ),
+              for (var i = 0; i < balls.length; i++)
+                pw.Container(
+                  padding: const pw.EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+                  child: pw.Column(children: [
+                    _ballChip(i + 1, color, size: 13),
+                    pw.SizedBox(height: 2),
+                    pw.Text(balls[i].name,
+                        maxLines: 1,
+                        overflow: pw.TextOverflow.clip,
+                        textAlign: pw.TextAlign.center,
+                        style: pw.TextStyle(fontSize: 7.5, color: PdfColors.white)),
+                  ]),
+                ),
+            ],
+          ),
+          for (final (i, d) in ballTargetDistances.indexed)
+            pw.TableRow(
+              decoration: pw.BoxDecoration(
+                color: i.isOdd ? _rowAlt : PdfColors.white,
+                border: zoneBreaks.contains(d)
+                    ? pw.Border(top: pw.BorderSide(color: _primary, width: 1.4))
+                    : null,
+              ),
+              children: [
+                distanceCell(d),
+                for (final b in balls) valueCell(b, d),
+              ],
+            ),
+        ],
+      ),
     );
   }
 
