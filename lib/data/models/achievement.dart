@@ -58,6 +58,11 @@ class Achievement {
   final String? coachId;
   final String? coachName;
   final String? coachImage;
+
+  /// Equipo, club o selección con el que compitió. El logro es del atleta:
+  /// se ve aunque haya cambiado de equipo.
+  final String? teamId;
+  final String? teamName;
   final String? notes;
 
   const Achievement({
@@ -75,6 +80,8 @@ class Achievement {
     this.coachId,
     this.coachName,
     this.coachImage,
+    this.teamId,
+    this.teamName,
     this.notes,
   });
 
@@ -101,6 +108,8 @@ class Achievement {
         coachId: j['coachId']?.toString(),
         coachName: j['coachName']?.toString(),
         coachImage: j['coachImage']?.toString(),
+        teamId: j['teamId']?.toString(),
+        teamName: j['teamName']?.toString(),
         notes: j['notes']?.toString(),
       );
 
@@ -117,6 +126,8 @@ class Achievement {
         'position': position,
         'coachId': coachId,
         'coachName': coachName,
+        'teamId': teamId,
+        'teamName': teamName,
         'notes': notes,
       };
 }
@@ -130,6 +141,9 @@ class AchievementsSummary {
   final int bronze;
   final int tournaments;
   final Map<String, int> byLevel;
+
+  /// Medallas por equipo o club (de todos los equipos en los que ha estado).
+  final List<AchievementTeamTally> byTeam;
   final List<Achievement> items;
 
   const AchievementsSummary({
@@ -140,6 +154,7 @@ class AchievementsSummary {
     required this.bronze,
     required this.tournaments,
     required this.byLevel,
+    this.byTeam = const [],
     required this.items,
   });
 
@@ -153,9 +168,65 @@ class AchievementsSummary {
         byLevel: {
           for (final e in ((j['byLevel'] as Map?) ?? const {}).entries) e.key.toString(): (e.value as num).toInt(),
         },
+        byTeam: ((j['byTeam'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(AchievementTeamTally.fromJson)
+            .toList(),
         items: ((j['items'] as List?) ?? const [])
             .map((e) => Achievement.fromJson(e as Map<String, dynamic>))
             .toList(),
+      );
+}
+
+/// Medallas del atleta con un equipo o club.
+class AchievementTeamTally {
+  final String? teamId;
+  final String name;
+
+  /// El atleta sigue en ese equipo.
+  final bool current;
+  final int gold;
+  final int silver;
+  final int bronze;
+  final int tournaments;
+
+  const AchievementTeamTally({
+    this.teamId,
+    required this.name,
+    this.current = false,
+    this.gold = 0,
+    this.silver = 0,
+    this.bronze = 0,
+    this.tournaments = 0,
+  });
+
+  bool get isUnassigned => teamId == null && name == 'Sin equipo registrado';
+
+  factory AchievementTeamTally.fromJson(Map<String, dynamic> j) => AchievementTeamTally(
+        teamId: j['teamId']?.toString(),
+        name: (j['name'] ?? '').toString(),
+        current: j['current'] == true,
+        gold: (j['gold'] as num?)?.toInt() ?? 0,
+        silver: (j['silver'] as num?)?.toInt() ?? 0,
+        bronze: (j['bronze'] as num?)?.toInt() ?? 0,
+        tournaments: (j['tournaments'] as num?)?.toInt() ?? 0,
+      );
+}
+
+/// Equipo o club que el atleta puede asociar a un logro.
+class AchievementTeam {
+  final String? teamId;
+  final String name;
+
+  /// true = equipo actual en la app; false = usado en logros anteriores.
+  final bool current;
+
+  const AchievementTeam({this.teamId, required this.name, this.current = false});
+
+  factory AchievementTeam.fromJson(Map<String, dynamic> j) => AchievementTeam(
+        teamId: j['teamId']?.toString(),
+        name: (j['name'] ?? '').toString(),
+        current: j['current'] == true,
       );
 }
 
@@ -166,13 +237,17 @@ class AchievementCoach {
   final String? image;
   final String? teamName;
 
-  const AchievementCoach({required this.id, required this.name, this.image, this.teamName});
+  /// false = entrenador de un equipo anterior (ya marcado en otros logros).
+  final bool current;
+
+  const AchievementCoach({required this.id, required this.name, this.image, this.teamName, this.current = true});
 
   factory AchievementCoach.fromJson(Map<String, dynamic> j) => AchievementCoach(
         id: (j['coachId'] ?? '').toString(),
         name: (j['name'] ?? '').toString(),
         image: j['image']?.toString(),
         teamName: j['teamName']?.toString(),
+        current: j['current'] != false,
       );
 }
 

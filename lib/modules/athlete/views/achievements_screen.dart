@@ -30,6 +30,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   final _service = AchievementService.instance;
   AchievementsSummary? _data;
   List<AchievementCoach> _coaches = const [];
+  List<AchievementTeam> _teams = const [];
   String? _error;
   bool _loading = true;
   AchievementLevel? _filter;
@@ -48,9 +49,11 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       _error = null;
     });
     final res = _isOwn ? await _service.mine() : await _service.ofAthlete(widget.args!.athleteId);
-    if (_isOwn && res.ok && _coaches.isEmpty) {
-      final c = await _service.coaches();
+    if (_isOwn && res.ok) {
+      // Se recargan siempre: un logro nuevo puede sumar un equipo o club.
+      final (c, t) = await (_service.coaches(), _service.teams()).wait;
       if (c.ok) _coaches = c.data ?? const [];
+      if (t.ok) _teams = t.data ?? const [];
     }
     if (!mounted) return;
     setState(() {
@@ -69,7 +72,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _AchievementEditor(initial: a, coaches: _coaches),
+      builder: (_) => _AchievementEditor(initial: a, coaches: _coaches, teams: _teams),
     );
     if (saved == true && mounted) {
       showMacroSnack(context, a == null ? 'Logro agregado' : 'Logro actualizado', success: true);
@@ -159,6 +162,18 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         const SizedBox(height: 16),
         _LevelSummary(byLevel: data.byLevel, selected: _filter, onSelect: (l) => setState(() => _filter = l)),
         const SizedBox(height: 8),
+        if (data.byTeam.isNotEmpty && (data.byTeam.length > 1 || !data.byTeam.first.current)) ...[
+          const SizedBox(height: 8),
+          MacroSectionTitle(
+            title: 'Por equipo',
+            icon: Icons.shield_outlined,
+            subtitle: _isOwn
+                ? 'Tus logros son tuyos: se suman los de todos tus equipos y clubes.'
+                : 'Logros con todos los equipos y clubes en los que ha estado.',
+          ),
+          _TeamTallyList(teams: data.byTeam),
+          const SizedBox(height: 8),
+        ],
         if (items.isEmpty)
           _Empty(isOwn: _isOwn, filtered: _filter != null, onAdd: () => _openEditor())
         else
@@ -352,6 +367,19 @@ class _AchievementCard extends StatelessWidget {
                       MacroTag(label: kAchievementModalities[a.modality] ?? a.modality!, color: AppColors.neutral3),
                   ],
                 ),
+                if ((a.teamName ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(Icons.shield_outlined, size: 16, color: AppColors.neutral4),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text('Con: ${a.teamName}',
+                            style: const TextStyle(color: AppColors.neutral3, fontSize: 12.5)),
+                      ),
+                    ],
+                  ),
+                ],
                 if ((a.coachName ?? '').isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Row(
@@ -380,7 +408,8 @@ class _AchievementCard extends StatelessWidget {
 class _AchievementEditor extends StatefulWidget {
   final Achievement? initial;
   final List<AchievementCoach> coaches;
-  const _AchievementEditor({this.initial, required this.coaches});
+  final List<AchievementTeam> teams;
+  const _AchievementEditor({this.initial, required this.coaches, this.teams = const []});
 
   @override
   State<_AchievementEditor> createState() => _AchievementEditorState();
@@ -395,6 +424,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
   late final TextEditingController _location;
   late final TextEditingController _position;
   late final TextEditingController _coachName;
+  late final TextEditingController _teamName;
   late final TextEditingController _notes;
   String? _placeCode;
   late DateTime _date;
@@ -403,6 +433,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
   String? _category;
   String? _modality;
   late String _coachChoice;
+  late String _teamChoice;
   bool _saving = false;
   String? _error;
 
@@ -428,10 +459,31 @@ class _AchievementEditorState extends State<_AchievementEditor> {
       _coachChoice = _other;
       _coachName = TextEditingController(text: a!.coachName);
     } else {
-      _coachChoice = a == null && widget.coaches.length == 1 ? widget.coaches.first.id : _none;
+      final current = widget.coaches.where((c) => c.current).toList();
+      _coachChoice = a == null && current.length == 1 ? current.first.id : _none;
       _coachName = TextEditingController();
     }
+
+    // Equipo o club: de la lista (actual o de logros anteriores) o escrito.
+    _teamName = TextEditingController();
+    final byId = a?.teamId == null ? null : widget.teams.where((t) => t.teamId == a!.teamId).firstOrNull;
+    final byName = (a?.teamName ?? '').trim().isEmpty
+        ? null
+        : widget.teams.where((t) => t.name.toLowerCase() == a!.teamName!.trim().toLowerCase()).firstOrNull;
+    if (byId != null) {
+      _teamChoice = _teamValue(byId);
+    } else if (byName != null) {
+      _teamChoice = _teamValue(byName);
+    } else if ((a?.teamName ?? '').trim().isNotEmpty) {
+      _teamChoice = _other;
+      _teamName.text = a!.teamName!.trim();
+    } else {
+      final current = widget.teams.where((t) => t.current).toList();
+      _teamChoice = a == null && current.length == 1 ? _teamValue(current.first) : _none;
+    }
   }
+
+  static String _teamValue(AchievementTeam t) => t.teamId != null ? 'id:${t.teamId}' : 'name:${t.name}';
 
   @override
   void dispose() {
@@ -439,6 +491,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
     _location.dispose();
     _position.dispose();
     _coachName.dispose();
+    _teamName.dispose();
     _notes.dispose();
     super.dispose();
   }
@@ -464,6 +517,15 @@ class _AchievementEditorState extends State<_AchievementEditor> {
       coachId = c.id;
       coachName = c.name;
     }
+    String? teamId;
+    String? teamName;
+    if (_teamChoice == _other) {
+      teamName = _teamName.text.trim().isEmpty ? null : _teamName.text.trim();
+    } else if (_teamChoice != _none) {
+      final t = widget.teams.firstWhere((t) => _teamValue(t) == _teamChoice);
+      teamId = t.teamId;
+      teamName = t.name;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -481,6 +543,8 @@ class _AchievementEditorState extends State<_AchievementEditor> {
       position: int.tryParse(_position.text.trim()),
       coachId: coachId,
       coachName: coachName,
+      teamId: teamId,
+      teamName: teamName,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
     ));
     if (!mounted) return;
@@ -691,6 +755,39 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                         ),
                     ],
                   ),
+                  _label('Equipo o club'),
+                  DropdownButtonFormField<String>(
+                    initialValue: _teamChoice,
+                    isExpanded: true,
+                    decoration: _dec('¿Con qué equipo compitió?', icon: Icons.shield_outlined),
+                    items: [
+                      const DropdownMenuItem(value: _none, child: Text('Sin equipo')),
+                      for (final t in widget.teams)
+                        DropdownMenuItem(
+                          value: _teamValue(t),
+                          child: Text(t.current ? t.name : '${t.name} · anterior', overflow: TextOverflow.ellipsis),
+                        ),
+                      const DropdownMenuItem(value: _other, child: Text('Otro equipo, club o selección…')),
+                    ],
+                    onChanged: (v) => setState(() => _teamChoice = v ?? _none),
+                  ),
+                  if (_teamChoice == _other) ...[
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _teamName,
+                      textCapitalization: TextCapitalization.words,
+                      maxLength: 150,
+                      decoration: _dec('Nombre del equipo o club', icon: Icons.groups_2_outlined,
+                          hint: 'Ej. Club Boccia Montería, Selección Córdoba'),
+                      validator: (v) =>
+                          _teamChoice == _other && (v ?? '').trim().length < 2 ? 'Escribe el nombre' : null,
+                    ),
+                  ],
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Text('El logro es tuyo: se sigue viendo aunque cambies de equipo.',
+                        style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
+                  ),
                   _label('Entrenador a cargo'),
                   DropdownButtonFormField<String>(
                     initialValue: _coachChoice,
@@ -702,7 +799,11 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                         DropdownMenuItem(
                           value: c.id,
                           child: Text(
-                            c.teamName == null || c.teamName!.isEmpty ? c.name : '${c.name} · ${c.teamName}',
+                            [
+                              c.name,
+                              if ((c.teamName ?? '').isNotEmpty) c.teamName!,
+                              if (!c.current) 'anterior',
+                            ].join(' · '),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -771,6 +872,73 @@ class _AchievementEditorState extends State<_AchievementEditor> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+// ── Medallas por equipo o club ──────────────────────────────────────────
+
+class _TeamTallyList extends StatelessWidget {
+  final List<AchievementTeamTally> teams;
+  const _TeamTallyList({required this.teams});
+
+  @override
+  Widget build(BuildContext context) {
+    return MacroCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      child: Column(
+        children: [
+          for (var i = 0; i < teams.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: AppColors.neutral8),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: teams[i].isUnassigned ? AppColors.neutral8 : AppColors.primary10,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(teams[i].isUnassigned ? Icons.help_outline_rounded : Icons.shield_outlined,
+                      size: 20, color: teams[i].isUnassigned ? AppColors.neutral4 : AppColors.primary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Flexible(
+                        child: Text(teams[i].name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral1)),
+                      ),
+                      if (teams[i].current) ...[
+                        const SizedBox(width: 6),
+                        const MacroTag(label: 'Actual', color: AppColors.success),
+                      ],
+                    ]),
+                    Text('${teams[i].tournaments} ${teams[i].tournaments == 1 ? 'torneo' : 'torneos'}',
+                        style: const TextStyle(fontSize: 12, color: AppColors.neutral4)),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                MedalTallyRow(
+                  tally: MedalTally(
+                    athleteId: '',
+                    gold: teams[i].gold,
+                    silver: teams[i].silver,
+                    bronze: teams[i].bronze,
+                    tournaments: teams[i].tournaments,
+                  ),
+                  size: 22,
+                  fixedSlots: true,
+                ),
+              ]),
+            ),
+          ],
+        ],
       ),
     );
   }

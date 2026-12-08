@@ -52,6 +52,13 @@ class AchievementService {
         'No se pudieron cargar tus entrenadores.',
       );
 
+  /// Equipos actuales y los usados en logros anteriores (otros equipos o clubes).
+  Future<AchievementResult<List<AchievementTeam>>> teams() => _call(
+        () => HttpLogger.get(Uri.parse('$_me/teams'), headers: _json, showErrorNotices: false),
+        (d) => (d as List<dynamic>).map((e) => AchievementTeam.fromJson(e as Map<String, dynamic>)).toList(),
+        'No se pudieron cargar tus equipos.',
+      );
+
   Future<AchievementResult<Achievement>> save(Achievement a) => _call(
         () => a.id == null
             ? HttpLogger.post(Uri.parse(_me), headers: _json, body: jsonEncode(a.toJson()), showErrorNotices: false)

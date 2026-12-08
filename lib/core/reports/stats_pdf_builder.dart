@@ -547,6 +547,26 @@ class StatsPdfBuilder {
             ], color: _teal),
           ],
 
+          if (s.byTeam.isNotEmpty) ...[
+            _subTitle('Por equipo o club'),
+            _note('Los logros son del deportista: se suman los de todos los equipos y clubes en los que ha estado.'),
+            pw.SizedBox(height: 4),
+            _table(
+              headers: ['Equipo o club', 'Torneos', 'Oro', 'Plata', 'Bronce'],
+              rows: [
+                for (final t in s.byTeam)
+                  [
+                    t.current ? '${t.name} (actual)' : t.name,
+                    '${t.tournaments}',
+                    '${t.gold}',
+                    '${t.silver}',
+                    '${t.bronze}',
+                  ],
+              ],
+              flex: [4, 1, 0.8, 0.8, 0.8],
+            ),
+          ],
+
           // ── Trayectoria por año ──
           _sectionTitle('Trayectoria por temporada'),
           _columnChart([
@@ -598,7 +618,7 @@ class StatsPdfBuilder {
           // ── Historial ──
           _sectionTitle('Historial de participaciones'),
           _table(
-            headers: ['Fecha', 'Torneo', 'Nivel', 'Lugar', 'Cat.', 'Modalidad', 'Resultado', 'Entrenador'],
+            headers: ['Fecha', 'Torneo', 'Nivel', 'Lugar', 'Equipo', 'Cat.', 'Modalidad', 'Resultado', 'Entrenador'],
             rows: [
               for (final a in s.items)
                 [
@@ -606,13 +626,14 @@ class StatsPdfBuilder {
                   a.tournament,
                   a.level.label,
                   careerPlace(a),
+                  careerTeam(a),
                   a.category ?? '-',
                   kAchievementModalities[a.modality ?? ''] ?? '-',
                   careerResult(a),
                   (a.coachName ?? '').trim().isEmpty ? '-' : a.coachName!.trim(),
                 ],
             ],
-            flex: [1.3, 3, 1.4, 2, 0.8, 1.4, 1.6, 2],
+            flex: [1.2, 2.6, 1.2, 1.6, 1.7, 0.7, 1.2, 1.4, 1.7],
           ),
         ],
         if (signature != null) _signatureBlock(signature, now),

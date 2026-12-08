@@ -110,6 +110,9 @@ class AthleteCareerStats {
   final Map<AchievementLevel, int> byLevel;
   final Map<String, int> byModality;
   final Map<AchievementLevel, int> medalsByLevel;
+
+  /// Medallas por equipo o club (todos los equipos en los que ha estado).
+  final List<AchievementTeamTally> byTeam;
   final int gold;
   final int silver;
   final int bronze;
@@ -120,6 +123,7 @@ class AthleteCareerStats {
     required this.byLevel,
     required this.byModality,
     required this.medalsByLevel,
+    required this.byTeam,
     required this.gold,
     required this.silver,
     required this.bronze,
@@ -162,6 +166,7 @@ class AthleteCareerStats {
       byLevel: byLevel,
       byModality: byModality,
       medalsByLevel: medalsByLevel,
+      byTeam: s.byTeam,
       gold: gold,
       silver: silver,
       bronze: bronze,
@@ -214,6 +219,9 @@ String careerResult(Achievement a) {
   ];
   return parts.join(' · ');
 }
+
+/// Equipo o club con el que compitió.
+String careerTeam(Achievement a) => (a.teamName ?? '').trim().isEmpty ? '-' : a.teamName!.trim();
 
 String careerDate(DateTime? d) => d == null
     ? '-'

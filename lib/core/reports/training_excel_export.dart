@@ -279,7 +279,7 @@ class AthleteCareerExcelExport {
 
     // ── Participaciones ──
     final parts = excel['Participaciones'];
-    const heads = ['Fecha', 'Torneo', 'Nivel', 'Lugar', 'Categoría', 'Modalidad', 'Resultado', 'Puesto', 'Entrenador', 'Notas'];
+    const heads = ['Fecha', 'Torneo', 'Nivel', 'Lugar', 'Equipo o club', 'Categoría', 'Modalidad', 'Resultado', 'Puesto', 'Entrenador', 'Notas'];
     r = TrainingExcelExport._letterhead(parts, heads.length, 'Historial de participaciones · ${p.name}', period);
     r = TrainingExcelExport._header(parts, r, heads);
     for (var i = 0; i < s.items.length; i++) {
@@ -289,6 +289,7 @@ class AthleteCareerExcelExport {
         a.tournament,
         a.level.label,
         careerPlace(a),
+        (a.teamName ?? '').trim().isEmpty ? null : a.teamName!.trim(),
         a.category,
         kAchievementModalities[a.modality ?? ''],
         a.medal.label,
@@ -297,7 +298,21 @@ class AthleteCareerExcelExport {
         (a.notes ?? '').trim().isEmpty ? null : a.notes!.trim(),
       ], zebra: i.isOdd);
     }
-    TrainingExcelExport._widths(parts, [12, 36, 14, 26, 11, 13, 14, 9, 26, 40]);
+    TrainingExcelExport._widths(parts, [12, 36, 14, 26, 28, 11, 13, 14, 9, 26, 40]);
+
+    // ── Por equipo o club ──
+    if (s.byTeam.isNotEmpty) {
+      final teams = excel['Por equipo'];
+      const th = ['Equipo o club', 'Actual', 'Torneos', 'Oro', 'Plata', 'Bronce'];
+      r = TrainingExcelExport._letterhead(teams, th.length, 'Logros por equipo o club · ${p.name}', period);
+      r = TrainingExcelExport._header(teams, r, th);
+      for (var i = 0; i < s.byTeam.length; i++) {
+        final t = s.byTeam[i];
+        TrainingExcelExport._row(teams, r++, [t.name, t.current ? 'Sí' : 'No', t.tournaments, t.gold, t.silver, t.bronze],
+            zebra: i.isOdd);
+      }
+      TrainingExcelExport._widths(teams, [36, 10, 10, 8, 8, 8]);
+    }
 
     // ── Temporadas ──
     final seasons = excel['Temporadas'];
