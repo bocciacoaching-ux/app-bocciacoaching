@@ -124,10 +124,13 @@ class MockApiClient extends http.BaseClient {
         'coach.statistics', 'coach.body_map', 'coach.wellness.team',
         'coach.planning.macrocycles', 'coach.planning.macrocycles.export',
         'coach.planning.training',
+        'coach.planning.training.rules', 'coach.planning.agenda',
+        'coach.planning.theory', 'coach.evaluations.saremas.design',
       ];
       const athlete = [
         'athlete.calendar', 'athlete.statistics',
         'athlete.wellness.history', 'athlete.body_map',
+        'athlete.achievements',
       ];
       return {
         'plan': plan,
