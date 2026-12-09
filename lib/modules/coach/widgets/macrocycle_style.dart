@@ -486,8 +486,8 @@ class MacroTag extends StatelessWidget {
   }
 }
 
-/// Barra horizontal con las etapas del macrociclo y, si está en curso, una
-/// marca en la fecha de hoy.
+/// Barra horizontal con las etapas del macrociclo (o sus bloques/mesociclos en el
+/// modelo ATR, que no tiene etapas) y, si está en curso, una marca en la fecha de hoy.
 class MacroPeriodBar extends StatelessWidget {
   final Macrocycle macrocycle;
   final double height;
@@ -502,7 +502,13 @@ class MacroPeriodBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final periods = macrocycle.periods;
+    final periods = macrocycle.isBlockModel
+        ? ([...macrocycle.mesocycles]..sort((a, b) => a.startDate.compareTo(b.startDate)))
+            .map((x) => (name: x.name, startDate: x.startDate, endDate: x.endDate, weeks: x.weeks, color: MacroStyle.meso(x.type)))
+            .toList()
+        : macrocycle.periods
+            .map((p) => (name: p.name, startDate: p.startDate, endDate: p.endDate, weeks: p.weeks, color: MacroStyle.period(p.type)))
+            .toList();
     final totalDays = macrocycle.endDate.difference(macrocycle.startDate).inDays + 1;
     if (periods.isEmpty || totalDays <= 0) {
       return ClipRRect(
@@ -535,7 +541,7 @@ class MacroPeriodBar extends StatelessWidget {
                             '${periods[i].name}\n${MacroStyle.range(periods[i].startDate, periods[i].endDate)} · ${periods[i].weeks} sem.',
                         child: Container(
                           margin: EdgeInsets.only(left: i == 0 ? 0 : 2),
-                          color: MacroStyle.period(periods[i].type),
+                          color: periods[i].color,
                           alignment: Alignment.center,
                           child: showLabels
                               ? Text(

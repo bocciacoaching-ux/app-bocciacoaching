@@ -20,6 +20,7 @@ import '../widgets/macrocycle_style.dart';
 import 'mesocycle_distribution_screen.dart';
 import 'micro_planner_screen.dart';
 import 'throw_time_screen.dart';
+import '../../../shared/widgets/date_range_pick.dart';
 
 /// Detalle de un macrociclo: resumen con la línea de tiempo de etapas,
 /// eventos, mesociclos, semanas y distribución del entrenamiento.
@@ -99,7 +100,9 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(children: [
-          for (var i = 0; i < _sectionsNav.length; i++) ...[
+          for (var i = 0; i < _sectionsNav.length; i++)
+            // En el modelo por bloques (ATR) no hay etapas.
+            if (!(i == 6 && _macrocycle.isBlockModel)) ...[
             if (i > 0) const SizedBox(width: 6),
             ChoiceChip(
               avatar: Icon(_sectionsNav[i].$2,
@@ -608,7 +611,9 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         key: _sectionKeys[1],
         title: 'Mapa de la temporada',
         icon: Icons.view_timeline_outlined,
-        subtitle: 'Etapas, mesociclos de 4 semanas y semanas en una sola línea de tiempo',
+        subtitle: m.isBlockModel
+            ? 'Bloques (mesociclos) y semanas en una sola línea de tiempo'
+            : 'Etapas, mesociclos de 4 semanas y semanas en una sola línea de tiempo',
       ),
       MacroSeasonMap(macrocycle: m, onMesoTap: _goToMeso),
       const SizedBox(height: 22),
@@ -689,14 +694,16 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         ...events.map(_eventCard),
       const SizedBox(height: 22),
 
-      // ── Etapas ──
-      MacroSectionTitle(
-        key: _sectionKeys[6],
-        title: 'Etapas',
-        icon: Icons.layers_outlined,
-        subtitle: '${m.periods.length} etapas de la temporada',
-      ),
-      ...m.periods.asMap().entries.map((e) => _periodCard(e.value, e.key)),
+      // ── Etapas (solo modelo clásico: el modelo por bloques ATR no tiene etapas) ──
+      if (!m.isBlockModel) ...[
+        MacroSectionTitle(
+          key: _sectionKeys[6],
+          title: 'Etapas',
+          icon: Icons.layers_outlined,
+          subtitle: '${m.periods.length} etapas de la temporada',
+        ),
+        ...m.periods.asMap().entries.map((e) => _periodCard(e.value, e.key)),
+      ],
       if ((m.notes ?? '').trim().isNotEmpty) ...[
         const SizedBox(height: 18),
         const MacroSectionTitle(title: 'Notas', icon: Icons.notes_outlined),
@@ -1092,16 +1099,18 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 Row(children: [
                   Expanded(
                     child: _dateButton('Inicio', start, () async {
-                      final picked = await showDatePicker(
-                        context: ctx,
-                        initialDate: _clamp(start ?? first, first, last),
+                      final range = await pickDateRange(
+                        ctx,
+                        start: start,
+                        end: end,
                         firstDate: first,
                         lastDate: last,
+                        helpText: 'Fechas del evento',
                       );
-                      if (picked != null) {
+                      if (range != null) {
                         setD(() {
-                          start = picked;
-                          if (end != null && end!.isBefore(picked)) end = picked;
+                          start = range.start;
+                          end = range.end;
                         });
                       }
                     }),
@@ -1109,14 +1118,20 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _dateButton('Fin', end, () async {
-                      final from = start ?? first;
-                      final picked = await showDatePicker(
-                        context: ctx,
-                        initialDate: _clamp(end ?? from, from, last),
-                        firstDate: from,
+                      final range = await pickDateRange(
+                        ctx,
+                        start: start,
+                        end: end,
+                        firstDate: first,
                         lastDate: last,
+                        helpText: 'Fechas del evento',
                       );
-                      if (picked != null) setD(() => end = picked);
+                      if (range != null) {
+                        setD(() {
+                          start = range.start;
+                          end = range.end;
+                        });
+                      }
                     }),
                   ),
                 ]),
@@ -1166,9 +1181,6 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       ),
     );
   }
-
-  static DateTime _clamp(DateTime d, DateTime min, DateTime max) =>
-      d.isBefore(min) ? min : (d.isAfter(max) ? max : d);
 
   Widget _dateButton(String label, DateTime? date, VoidCallback onTap) {
     return InkWell(
@@ -1223,25 +1235,39 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 Row(children: [
                   Expanded(
                     child: _dateButton('Inicio', start, () async {
-                      final picked = await showDatePicker(
-                        context: ctx,
-                        initialDate: start,
+                      final range = await pickDateRange(
+                        ctx,
+                        start: start,
+                        end: end,
                         firstDate: DateTime(start.year - 2),
-                        lastDate: DateTime(end.year + 2, 12, 31),
+                        lastDate: DateTime(end.year + 3, 12, 31),
+                        helpText: 'Inicio y fin del macrociclo',
                       );
-                      if (picked != null) setD(() => start = picked);
+                      if (range != null) {
+                        setD(() {
+                          start = range.start;
+                          end = range.end;
+                        });
+                      }
                     }),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: _dateButton('Fin', end, () async {
-                      final picked = await showDatePicker(
-                        context: ctx,
-                        initialDate: end,
-                        firstDate: start,
+                      final range = await pickDateRange(
+                        ctx,
+                        start: start,
+                        end: end,
+                        firstDate: DateTime(start.year - 2),
                         lastDate: DateTime(end.year + 3, 12, 31),
+                        helpText: 'Inicio y fin del macrociclo',
                       );
-                      if (picked != null) setD(() => end = picked);
+                      if (range != null) {
+                        setD(() {
+                          start = range.start;
+                          end = range.end;
+                        });
+                      }
                     }),
                   ),
                 ]),

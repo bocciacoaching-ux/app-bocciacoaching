@@ -577,15 +577,18 @@ class MacrocycleExcelExport {
       return row + 1;
     }
 
-    row = section(
-      'Etapas',
-      ['Etapa', 'Tipo', 'Inicio', 'Fin', 'Semanas'],
-      [
-        for (final p in m.periods)
-          [p.name, p.type.label, _date(p.startDate), _date(p.endDate), '${p.weeks}'],
-      ],
-      spans: [4, 3, 2, 2, 3],
-    );
+    // El modelo por bloques (ATR) no tiene etapas.
+    if (!m.isBlockModel) {
+      row = section(
+        'Etapas',
+        ['Etapa', 'Tipo', 'Inicio', 'Fin', 'Semanas'],
+        [
+          for (final p in m.periods)
+            [p.name, p.type.label, _date(p.startDate), _date(p.endDate), '${p.weeks}'],
+        ],
+        spans: [4, 3, 2, 2, 3],
+      );
+    }
 
     row = section(
       'Mesociclos',
@@ -942,7 +945,9 @@ class _Info {
         duration = '${m.microcycles.isEmpty ? m.totalWeeks : m.microcycles.length} semanas (${m.totalDays} días)',
         team = (teamName ?? '').trim().isEmpty ? '—' : teamName!.trim(),
         coach = (coachName ?? '').trim().isEmpty ? '—' : coachName!.trim(),
-        structure = '${m.periods.length} etapas · ${m.mesocycles.length} mesociclos · ${m.events.length} eventos',
+        structure = m.isBlockModel
+            ? 'Por bloques (ATR) · ${m.mesocycles.length} mesociclos · ${m.events.length} eventos'
+            : '${m.periods.length} etapas · ${m.mesocycles.length} mesociclos · ${m.events.length} eventos',
         generated = _d(DateTime.now());
 
   static String _d(DateTime d) =>

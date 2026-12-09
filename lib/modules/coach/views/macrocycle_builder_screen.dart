@@ -17,6 +17,7 @@ import '../widgets/macrocycle_style.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/location_picker.dart';
+import '../../../shared/widgets/date_range_pick.dart';
 /// Pantalla para construir un macrociclo nuevo.
 ///
 /// Flujo:
@@ -466,7 +467,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               Expanded(
                 child: Text(
                   isBlock
-                      ? 'Etapas de 6 a 10 semanas, cada una con tres bloques concentrados: '
+                      ? 'Sin etapas: la temporada se organiza en ciclos de 6 a 10 semanas con tres bloques concentrados: '
                           'Acumulación (volumen y técnica de base), Transformación (intensidad, '
                           'precisión y táctica) y Realización (descarga y pico para la competencia). '
                           'Tras cada competencia se programa una semana de recuperación.'
@@ -573,33 +574,23 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     );
   }
 
+  /// Inicio y fin de la temporada en un solo calendario de rango (lo abren ambos botones).
   Future<void> _selectDate({required bool isStart}) async {
     final now = DateTime.now();
-    final initial = isStart
-        ? (_startDate ?? DateTime(now.year, 1, 1))
-        : (_endDate ?? DateTime(now.year, 12, 31));
-
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initial,
+    final range = await pickDateRange(
+      context,
+      start: _startDate,
+      end: _endDate,
       firstDate: DateTime(now.year - 1),
       lastDate: DateTime(now.year + 2, 12, 31),
+      helpText: 'Inicio y fin de la temporada',
     );
-
-    if (picked != null) {
-      _invalidatePreview();
-      setState(() {
-        if (isStart) {
-          _startDate = picked;
-          // Asegurar coherencia
-          if (_endDate != null && _endDate!.isBefore(picked)) {
-            _endDate = null;
-          }
-        } else {
-          _endDate = picked;
-        }
-      });
-    }
+    if (range == null) return;
+    _invalidatePreview();
+    setState(() {
+      _startDate = range.start;
+      _endDate = range.end;
+    });
   }
 
   // ══════════════════════════════════════════════════════════════════════
@@ -611,7 +602,9 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Agrega los eventos de la temporada. Las competencias definen las etapas: 2 semanas antes empieza el Preparatorio Especial y después de la última viene la Transición.',
+          _planningModel == Macrocycle.blockModel
+              ? 'Agrega los eventos de la temporada. Cada competencia cierra un ciclo de bloques (Acumulación, Transformación y Realización) y después viene una semana de recuperación.'
+              : 'Agrega los eventos de la temporada. Las competencias definen las etapas: 2 semanas antes empieza el Preparatorio Especial y después de la última viene la Transición.',
           style: AppTextStyles.bodyMedium.copyWith(
             color: AppColors.textSecondary,
           ),
@@ -789,7 +782,25 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
+        builder: (ctx, setDialogState) {
+          // Inicio y fin del evento en un solo calendario de rango (dentro de la temporada).
+          Future<void> pickEventRange() async {
+            final range = await pickDateRange(
+              ctx,
+              start: eventStart,
+              end: eventEnd,
+              firstDate: _startDate ?? DateTime(DateTime.now().year - 1),
+              lastDate: _endDate ?? DateTime(DateTime.now().year + 2, 12, 31),
+              helpText: 'Fechas del evento',
+            );
+            if (range == null) return;
+            setDialogState(() {
+              eventStart = range.start;
+              eventEnd = range.end;
+            });
+          }
+
+          return AlertDialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -874,20 +885,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                       child: _dialogDateButton(
                         label: 'Inicio',
                         date: eventStart,
-                        onTap: () async {
-                          final picked = await showDatePicker(
-                            context: ctx,
-                            initialDate:
-                                eventStart ?? _startDate ?? DateTime.now(),
-                            firstDate: _startDate ??
-                                DateTime(DateTime.now().year - 1),
-                            lastDate: _endDate ??
-                                DateTime(DateTime.now().year + 2, 12, 31),
-                          );
-                          if (picked != null) {
-                            setDialogState(() => eventStart = picked);
-                          }
-                        },
+                        onTap: () => pickEventRange(),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -895,21 +893,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                       child: _dialogDateButton(
                         label: 'Fin',
                         date: eventEnd,
-                        onTap: () async {
-                          final picked = await showDatePicker(
-                            context: ctx,
-                            initialDate:
-                                eventEnd ?? eventStart ?? DateTime.now(),
-                            firstDate: eventStart ??
-                                _startDate ??
-                                DateTime(DateTime.now().year - 1),
-                            lastDate: _endDate ??
-                                DateTime(DateTime.now().year + 2, 12, 31),
-                          );
-                          if (picked != null) {
-                            setDialogState(() => eventEnd = picked);
-                          }
-                        },
+                        onTap: () => pickEventRange(),
                       ),
                     ),
                   ],
@@ -973,7 +957,8 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               child: Text(editing == null ? 'Agregar' : 'Guardar'),
             ),
           ],
-        ),
+        );
+        },
       ),
     );
   }
@@ -1049,7 +1034,9 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         ),
         child: Center(
           child: Text(
-            'Presiona "Calcular" para ver etapas, mesociclos y semanas antes de guardar.',
+            _planningModel == Macrocycle.blockModel
+                ? 'Presiona "Calcular" para ver los bloques (mesociclos) y semanas antes de guardar.'
+                : 'Presiona "Calcular" para ver etapas, mesociclos y semanas antes de guardar.',
             style: AppTextStyles.bodyMedium.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -1089,7 +1076,8 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   'Duración', '${macro.totalWeeks} semanas (${macro.totalDays} días)'),
               _previewRow('Modelo',
                   macro.isBlockModel ? 'Por bloques (ATR)' : 'Clásico'),
-              _previewRow('Etapas', '${macro.periods.length}'),
+              // El modelo por bloques (ATR) no tiene etapas.
+              if (!macro.isBlockModel) _previewRow('Etapas', '${macro.periods.length}'),
               _previewRow('Mesociclos', '${macro.mesocycles.length}'),
               _previewRow('Microciclos', '${macro.microcycles.length}'),
               _previewRow('Eventos', '${macro.events.length}'),
@@ -1120,7 +1108,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         ],
 
         // Períodos
-        if (macro.periods.isNotEmpty) ...[
+        if (!macro.isBlockModel && macro.periods.isNotEmpty) ...[
           _previewSectionTitle('Etapas / Períodos'),
           ...macro.periods.map((p) => _buildPeriodChip(p)),
           const SizedBox(height: 12),

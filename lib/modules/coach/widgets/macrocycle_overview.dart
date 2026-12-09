@@ -184,6 +184,8 @@ class _NowCard extends StatelessWidget {
         const SizedBox(height: 14),
         LayoutBuilder(builder: (context, c) {
           final items = [
+            // En el modelo por bloques (ATR) no hay etapas: el mesociclo es el bloque.
+            if (!macrocycle.isBlockModel)
             _NowItem(
               title: 'Etapa',
               value: period?.name ?? '—',
@@ -494,6 +496,8 @@ class MacroSeasonMap extends StatelessWidget {
       i = j + 1;
     }
 
+    // En el modelo por bloques (ATR) no hay etapas: solo mesociclos (bloques) y semanas.
+    final showPeriods = !m.isBlockModel;
     final periods = <(int, int, Widget)>[
       for (final p in [...m.periods]..sort((a, b) => a.startDate.compareTo(b.startDate)))
         if (span(p.startDate, p.endDate) case (final a, final b))
@@ -551,8 +555,10 @@ class MacroSeasonMap extends StatelessWidget {
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(height: 18, child: label('', Icons.calendar_today_outlined)),
               const SizedBox(height: 6),
-              SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: label('Etapas', Icons.layers_outlined))),
-              const SizedBox(height: 6),
+              if (showPeriods) ...[
+                SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: label('Etapas', Icons.layers_outlined))),
+                const SizedBox(height: 6),
+              ],
               SizedBox(height: 34, child: Align(alignment: Alignment.centerLeft, child: label('Mesociclos', Icons.view_week_outlined))),
               const SizedBox(height: 6),
               SizedBox(height: _cell + 14, child: Align(alignment: Alignment.centerLeft, child: label('Semanas', Icons.grid_view_rounded))),
@@ -560,8 +566,10 @@ class MacroSeasonMap extends StatelessWidget {
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(height: 18, child: spanRow(months)),
               const SizedBox(height: 6),
-              SizedBox(height: 30, child: spanRow(periods)),
-              const SizedBox(height: 6),
+              if (showPeriods) ...[
+                SizedBox(height: 30, child: spanRow(periods)),
+                const SizedBox(height: 6),
+              ],
               SizedBox(height: 34, child: spanRow(mesos)),
               const SizedBox(height: 6),
               SizedBox(height: _cell + 14, child: weekRow),

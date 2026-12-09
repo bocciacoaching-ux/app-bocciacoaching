@@ -15,6 +15,7 @@ import '../../../shared/widgets/user_avatar.dart';
 import '../services/team_macrocycle_excel_export.dart';
 import '../widgets/macrocycle_style.dart';
 import '../../../shared/widgets/location_picker.dart';
+import '../../../shared/widgets/date_range_pick.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // LISTA
@@ -605,21 +606,20 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
   // ── Datos generales ───────────────────────────────────────────────
 
   Widget _headerCard() {
+    // Inicio y fin en un solo calendario de rango (lo abren ambos botones).
     Future<void> pick(bool start) async {
-      final picked = await showDatePicker(
-        context: context,
-        initialDate: start ? _start : _end,
+      final range = await pickDateRange(
+        context,
+        start: _start,
+        end: _end,
         firstDate: DateTime(DateTime.now().year - 2),
         lastDate: DateTime(DateTime.now().year + 3, 12, 31),
+        helpText: 'Inicio y fin del macrociclo',
       );
-      if (picked == null) return;
+      if (range == null) return;
       _changed(() {
-        if (start) {
-          _start = _monday(picked);
-          if (!_end.isAfter(_start)) _end = _start.add(const Duration(days: 7 * 20 - 1));
-        } else {
-          _end = picked.isAfter(_start) ? picked : _start.add(const Duration(days: 6));
-        }
+        _start = _monday(range.start);
+        _end = range.end.isAfter(_start) ? range.end : _start.add(const Duration(days: 6));
       });
     }
 
@@ -1009,7 +1009,25 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
     showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setD) => AlertDialog(
+        builder: (ctx, setD) {
+          // Inicio y fin del evento en un solo calendario de rango (dentro del macrociclo).
+          Future<void> pickEventRange() async {
+            final range = await pickDateRange(
+              ctx,
+              start: start != null ? _clamp(start!) : null,
+              end: end != null ? _clamp(end!) : null,
+              firstDate: _start,
+              lastDate: _end,
+              helpText: 'Fechas del evento',
+            );
+            if (range == null) return;
+            setD(() {
+              start = range.start;
+              end = range.end;
+            });
+          }
+
+          return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           title: Text(event == null ? 'Nuevo evento' : 'Editar evento'),
           content: SizedBox(
@@ -1057,33 +1075,11 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                 const SizedBox(height: 12),
                 Row(children: [
                   Expanded(
-                    child: _dateTile('Inicio', start ?? _start, () async {
-                      final p = await showDatePicker(
-                        context: ctx,
-                        initialDate: _clamp(start ?? _start),
-                        firstDate: _start,
-                        lastDate: _end,
-                      );
-                      if (p != null) {
-                        setD(() {
-                          start = p;
-                          if (end == null || end!.isBefore(p)) end = p;
-                        });
-                      }
-                    }),
+                    child: _dateTile('Inicio', start ?? _start, pickEventRange),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: _dateTile('Fin', end ?? start ?? _start, () async {
-                      final from = start ?? _start;
-                      final p = await showDatePicker(
-                        context: ctx,
-                        initialDate: _clamp(end ?? from).isBefore(from) ? from : _clamp(end ?? from),
-                        firstDate: from,
-                        lastDate: _end,
-                      );
-                      if (p != null) setD(() => end = p);
-                    }),
+                    child: _dateTile('Fin', end ?? start ?? _start, pickEventRange),
                   ),
                 ]),
                 const SizedBox(height: 14),
@@ -1154,7 +1150,8 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
               child: Text(event == null ? 'Agregar' : 'Aplicar'),
             ),
           ],
-        ),
+        );
+        },
       ),
     );
   }

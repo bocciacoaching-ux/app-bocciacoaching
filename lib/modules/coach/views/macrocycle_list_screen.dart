@@ -473,7 +473,8 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    _pill(Icons.layers_outlined, '${macro.periods.length} etapas'),
+                    // El modelo por bloques (ATR) no tiene etapas.
+                    if (!macro.isBlockModel) _pill(Icons.layers_outlined, '${macro.periods.length} etapas'),
                     _pill(Icons.view_week_outlined, '${macro.mesocycleCount} mesociclos'),
                     if (macro.isBlockModel) _pill(Icons.view_week_rounded, 'Bloques ATR'),
                     _pill(Icons.event_outlined, '${macro.events.length} eventos'),
