@@ -60,7 +60,7 @@ class AthleteReadinessView extends StatelessWidget {
             icon: Icon(primaryIcon),
             label: Text(primaryLabel),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.headerGradientTop,
+              backgroundColor: AppColors.primaryFill,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12)),
             ),
