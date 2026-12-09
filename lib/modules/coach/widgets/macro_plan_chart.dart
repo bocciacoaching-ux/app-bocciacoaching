@@ -1,0 +1,739 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/macrocycle.dart';
+import '../../../data/models/macrocycle_event.dart';
+import '../../../data/models/mesocycle.dart';
+import '../../../data/models/microcycle.dart';
+import 'macrocycle_style.dart';
+
+/// Plan anual del macrociclo como en el Excel ("Plan anual"), pero interactivo:
+/// meses, semanas, eventos, etapa, mesociclo, microciclo, pico de rendimiento,
+/// escala de carga y distribución del entrenamiento por semana.
+///
+/// Tocar una semana (cualquier celda de su columna) llama a [onWeekTap] para
+/// editar sus cargas. La columna de etiquetas queda fija y las semanas se
+/// desplazan en horizontal.
+class MacroPlanChart extends StatefulWidget {
+  final Macrocycle macrocycle;
+
+  /// Semana tocada y su índice en `macrocycle.microcycles`.
+  final void Function(Microcycle week, int index)? onWeekTap;
+
+  /// Número de semana resaltada (la que se está editando).
+  final int? highlightedWeek;
+
+  /// Semanas con cargas editadas a mano (se marcan con un punto).
+  final Set<int> customWeeks;
+
+  const MacroPlanChart({
+    super.key,
+    required this.macrocycle,
+    this.onWeekTap,
+    this.highlightedWeek,
+    this.customWeeks = const {},
+  });
+
+  @override
+  State<MacroPlanChart> createState() => _MacroPlanChartState();
+}
+
+class _MacroPlanChartState extends State<MacroPlanChart> {
+  final _scroll = ScrollController();
+  int? _hover;
+
+  // Medidas
+  static const _cellW = 42.0;
+  static const _hMonth = 24.0;
+  static const _hWeek = 26.0;
+  static const _hDates = 30.0;
+  static const _hEvent = 22.0;
+  static const _hRow = 26.0;
+  static const _hMicro = 28.0;
+  static const _hPeak = 22.0;
+  static const _hSection = 22.0;
+  static const _hLoad = 96.0;
+  static const _hDist = 24.0;
+
+  static const _eventRows = <(String, bool Function(EventType), String, Color)>[
+    ('Concentraciones', _isCamp, 'L', Color(0xFF6366F1)),
+    ('Competencias', _isComp, 'CN', Color(0xFFC0392B)),
+    ('Evaluaciones', _isEval, 'X', Color(0xFF0EA5E9)),
+    ('Controles técnicos', _isControl, 'X', Color(0xFF477D9E)),
+    ('Intercambios', _isExchange, 'X', Color(0xFF14B8A6)),
+    ('Descanso', _isRest, 'D', Color(0xFF1B9337)),
+  ];
+  static bool _isCamp(EventType t) => t == EventType.concentracion || t == EventType.campus;
+  static bool _isComp(EventType t) => t == EventType.competencia;
+  static bool _isEval(EventType t) => t == EventType.evaluacion;
+  static bool _isControl(EventType t) => t == EventType.controlTecnico;
+  static bool _isExchange(EventType t) => t == EventType.intercambio;
+  static bool _isRest(EventType t) => t == EventType.descanso;
+
+  static const _months = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = widget.macrocycle;
+    final weeks = [...m.microcycles]..sort((a, b) => a.startDate.compareTo(b.startDate));
+    if (weeks.isEmpty) {
+      return const MacroCard(child: Text('Sin semanas para mostrar.'));
+    }
+    final showPeriods = !m.isBlockModel;
+    // Solo las filas de eventos que tienen algo (el Excel las muestra todas).
+    final eventRows = _eventRows
+        .where((r) => m.events.any((e) => r.$2(e.type) && weeks.any((w) => _overlaps(e, w))))
+        .toList();
+
+    return LayoutBuilder(builder: (context, c) {
+      final labelW = c.maxWidth < 520 ? 104.0 : 150.0;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.neutral8),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _labels(labelW, eventRows, showPeriods),
+            Expanded(
+              child: Scrollbar(
+                controller: _scroll,
+                thumbVisibility: true,
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    _monthRow(weeks),
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      for (var i = 0; i < weeks.length; i++) _weekColumn(m, weeks, i, eventRows, showPeriods),
+                    ]),
+                  ]),
+                ),
+              ),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 10),
+        _legend(),
+      ]);
+    });
+  }
+
+  // ── Etiquetas (columna fija) ────────────────────────────────────────
+
+  Widget _labels(double w, List<(String, bool Function(EventType), String, Color)> eventRows, bool showPeriods) {
+    Widget label(String text, double h, {Color? bg, bool bold = true, Color? fg, Widget? leading}) => Container(
+          height: h,
+          width: w,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          alignment: Alignment.centerLeft,
+          decoration: BoxDecoration(
+            color: bg ?? AppColors.neutral9,
+            border: const Border(
+              bottom: BorderSide(color: AppColors.neutral8),
+              right: BorderSide(color: AppColors.neutral7),
+            ),
+          ),
+          child: Row(children: [
+            if (leading != null) ...[leading, const SizedBox(width: 6)],
+            Expanded(
+              child: Text(text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
+                    color: fg ?? AppColors.headerGradientTop,
+                  )),
+            ),
+          ]),
+        );
+
+    return Column(children: [
+      label('Meses', _hMonth, bg: AppColors.headerGradientTop, fg: AppColors.white),
+      label('Semana', _hWeek),
+      label('Fechas', _hDates, bold: false),
+      for (final r in eventRows) label(r.$1, _hEvent, bold: false, fg: r.$4),
+      if (showPeriods) label('Etapa', _hRow),
+      label('Mesociclo', _hRow),
+      label('Microciclo', _hMicro),
+      label('Pico de rendimiento', _hPeak, bold: false),
+      label('CARGA', _hSection, bg: AppColors.accent1),
+      Container(
+        height: _hLoad,
+        width: w,
+        decoration: const BoxDecoration(
+          color: AppColors.neutral9,
+          border: Border(bottom: BorderSide(color: AppColors.neutral8), right: BorderSide(color: AppColors.neutral7)),
+        ),
+        padding: const EdgeInsets.only(right: 6, top: 4, bottom: 4),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('100%', style: TextStyle(fontSize: 9, color: AppColors.neutral5)),
+            Text('50%', style: TextStyle(fontSize: 9, color: AppColors.neutral5)),
+            Text('0%', style: TextStyle(fontSize: 9, color: AppColors.neutral5)),
+          ],
+        ),
+      ),
+      label('DISTRIBUCIÓN (%)', _hSection, bg: AppColors.accent1),
+      for (final (name, color) in MacroStyle.distribution)
+        label(name, _hDist,
+            bold: false,
+            fg: AppColors.textPrimary,
+            leading: Container(width: 9, height: 9, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)))),
+      label('TOTAL', _hDist, bg: AppColors.headerGradientTop, fg: AppColors.white),
+    ]);
+  }
+
+  // ── Meses (celdas combinadas) ───────────────────────────────────────
+
+  Widget _monthRow(List<Microcycle> weeks) {
+    final spans = <(String, int)>[];
+    for (final w in weeks) {
+      final name = '${_months[w.startDate.month - 1]}${weeks.first.startDate.year != weeks.last.startDate.year ? ' ${w.startDate.year % 100}' : ''}';
+      if (spans.isNotEmpty && spans.last.$1 == name) {
+        spans[spans.length - 1] = (name, spans.last.$2 + 1);
+      } else {
+        spans.add((name, 1));
+      }
+    }
+    return Row(children: [
+      for (final (name, n) in spans)
+        Container(
+          width: _cellW * n,
+          height: _hMonth,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: AppColors.primary,
+            border: Border(right: BorderSide(color: AppColors.white, width: 1.5)),
+          ),
+          child: Text(n == 1 ? name.substring(0, 3) : name,
+              maxLines: 1,
+              overflow: TextOverflow.clip,
+              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.white, letterSpacing: 0.5)),
+        ),
+    ]);
+  }
+
+  // ── Columna de una semana ──────────────────────────────────────────
+
+  Widget _weekColumn(
+    Macrocycle m,
+    List<Microcycle> weeks,
+    int i,
+    List<(String, bool Function(EventType), String, Color)> eventRows,
+    bool showPeriods,
+  ) {
+    final w = weeks[i];
+    final index = m.microcycles.indexWhere((x) => x.number == w.number);
+    final selected = widget.highlightedWeek == w.number;
+    final hovered = _hover == i;
+    final current = _isCurrent(w);
+    final meso = m.mesocycles.where((x) => x.name == w.mesocycleName).firstOrNull;
+    final competition = m.events.any((e) => e.type == EventType.competencia && _overlaps(e, w));
+    final peak = w.hasPeakPerformance || w.type == MicrocycleType.competitivo;
+    final values = MacroStyle.distributionValues(w.trainingDistribution);
+    final total = (w.trainingDistribution.total * 100).round();
+    final (barPct, barColor) = competition
+        ? (100, const Color(0xFFE74C3C))
+        : (w.type == MicrocycleType.competitivo || w.type == MicrocycleType.choque)
+            ? (w.type == MicrocycleType.competitivo ? 100 : _barPercent(w.type), AppColors.accent2)
+            : (_barPercent(w.type), AppColors.primary);
+    final weekEvents = m.events.where((e) => _overlaps(e, w)).map((e) => e.name).toList();
+
+    Widget cell(double h, {Widget? child, Color? bg, String? text, Color? fg, bool bold = false, double size = 10.5}) =>
+        Container(
+          height: h,
+          width: _cellW,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: bg,
+            border: const Border(
+              bottom: BorderSide(color: AppColors.neutral8),
+              right: BorderSide(color: AppColors.neutral8),
+            ),
+          ),
+          child: child ??
+              (text == null || text.isEmpty
+                  ? null
+                  : Text(text,
+                      maxLines: 1,
+                      overflow: TextOverflow.clip,
+                      style: TextStyle(
+                        fontSize: size,
+                        fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+                        color: fg ?? AppColors.textPrimary,
+                      ))),
+        );
+
+    final tooltip = [
+      'Semana ${w.number} · ${MacroStyle.range(w.startDate, w.endDate)}',
+      'Microciclo: ${w.type.label}${peak ? ' · pico de rendimiento' : ''}',
+      if (meso != null) 'Mesociclo: ${meso.name}',
+      if (showPeriods && (w.periodName ?? '').isNotEmpty) 'Etapa: ${w.periodName}',
+      if (weekEvents.isNotEmpty) 'Eventos: ${weekEvents.join(', ')}',
+      for (var k = 0; k < 6; k++) '${MacroStyle.distribution[k].$1}: ${(values[k] * 100).round()}%',
+      if (widget.onWeekTap != null) 'Toca para editar las cargas',
+    ].join('\n');
+
+    final column = Column(children: [
+      cell(_hWeek,
+          text: '${w.number}',
+          bold: true,
+          fg: selected ? AppColors.white : AppColors.headerGradientTop,
+          bg: selected ? AppColors.primary : (current ? AppColors.secondary : null),
+          child: widget.customWeeks.contains(w.number)
+              ? Stack(alignment: Alignment.center, children: [
+                  Text('${w.number}',
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color: selected ? AppColors.white : AppColors.headerGradientTop)),
+                  Positioned(
+                    top: 3,
+                    right: 4,
+                    child: Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: selected ? AppColors.white : AppColors.accent2,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ])
+              : null),
+      cell(_hDates,
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text('${w.startDate.day}', style: const TextStyle(fontSize: 9.5, color: AppColors.textSecondary)),
+            Text('${w.endDate.day}', style: const TextStyle(fontSize: 9.5, color: AppColors.textSecondary)),
+          ])),
+      for (final r in eventRows)
+        () {
+          final hit = m.events.any((e) => r.$2(e.type) && _overlaps(e, w));
+          return cell(_hEvent, text: hit ? r.$3 : '', bold: true, fg: r.$4, bg: hit ? r.$4.withValues(alpha: 0.08) : null);
+        }(),
+      if (showPeriods)
+        () {
+          final type = _periodType(m, w);
+          return cell(_hRow,
+              text: _periodAbbrev(weeks, i), bold: true, size: 10, bg: type == null ? null : MacroStyle.period(type).withValues(alpha: 0.22));
+        }(),
+      cell(_hRow,
+          text: meso == null ? '' : _mesoAbbrev(meso.type),
+          bold: true,
+          size: 10,
+          fg: meso == null ? null : MacroStyle.meso(meso.type),
+          bg: meso == null ? null : MacroStyle.meso(meso.type).withValues(alpha: 0.12)),
+      cell(_hMicro,
+          text: _microLabel(w.type),
+          bold: true,
+          fg: MacroStyle.micro(w.type),
+          bg: MacroStyle.micro(w.type).withValues(alpha: 0.14)),
+      cell(_hPeak, text: peak ? '▲' : '', fg: const Color(0xFFC0392B), bg: peak ? const Color(0xFFFADBD8) : null),
+      cell(_hSection, bg: AppColors.accent1),
+      cell(_hLoad,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(7, 4, 7, 0),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: FractionallySizedBox(
+                heightFactor: (barPct / 100).clamp(0.02, 1.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: barColor,
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                  ),
+                ),
+              ),
+            ),
+          )),
+      cell(_hSection, bg: AppColors.accent1),
+      for (var k = 0; k < 6; k++)
+        cell(_hDist,
+            text: '${(values[k] * 100).round()}',
+            size: 10,
+            fg: values[k] >= 0.3 ? AppColors.white : AppColors.textPrimary,
+            // Mapa de calor: más intenso cuanto mayor es el porcentaje.
+            bg: values[k] <= 0 ? null : MacroStyle.distribution[k].$2.withValues(alpha: (0.12 + values[k] * 1.6).clamp(0.12, 0.95))),
+      cell(_hDist,
+          text: '$total',
+          bold: true,
+          size: 10,
+          fg: AppColors.white,
+          bg: total == 100 ? AppColors.headerGradientTop : AppColors.error),
+    ]);
+
+    final interactive = widget.onWeekTap != null && index >= 0;
+    return MouseRegion(
+      cursor: interactive ? SystemMouseCursors.click : MouseCursor.defer,
+      onEnter: (_) => setState(() => _hover = i),
+      onExit: (_) => setState(() => _hover = null),
+      child: Tooltip(
+        message: tooltip,
+        waitDuration: const Duration(milliseconds: 450),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: interactive ? () => widget.onWeekTap!(m.microcycles[index], index) : null,
+          child: Container(
+            foregroundDecoration: BoxDecoration(
+              color: hovered && interactive ? AppColors.primary.withValues(alpha: 0.07) : null,
+              border: selected ? Border.all(color: AppColors.primary, width: 2) : null,
+            ),
+            child: column,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── Leyenda ────────────────────────────────────────────────────────
+
+  Widget _legend() {
+    Widget chip(String code, String text, Color color) => Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(4)),
+            child: Text(code, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: color)),
+          ),
+          const SizedBox(width: 4),
+          Text(text, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        ]);
+    Widget bar(String text, Color color) => Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+          const SizedBox(width: 4),
+          Text(text, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        ]);
+    return Wrap(spacing: 12, runSpacing: 6, children: [
+      for (final t in MicrocycleType.values) chip(_microLabel(t), t.label, MacroStyle.micro(t)),
+      bar('Carga normal', AppColors.primary),
+      bar('Choque / competitivo', AppColors.accent2),
+      bar('Semana de competencia', const Color(0xFFE74C3C)),
+      if (widget.customWeeks.isNotEmpty)
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 7, height: 7, decoration: const BoxDecoration(color: AppColors.accent2, shape: BoxShape.circle)),
+          const SizedBox(width: 4),
+          const Text('Cargas editadas', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        ]),
+    ]);
+  }
+
+  // ── Utilidades (mismas abreviaturas del Excel) ──────────────────────
+
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  static bool _overlaps(MacrocycleEvent e, Microcycle w) =>
+      !_day(w.startDate).isAfter(_day(e.endDate)) && !_day(w.endDate).isBefore(_day(e.startDate));
+
+  static bool _isCurrent(Microcycle w) {
+    final today = _day(DateTime.now());
+    return !today.isBefore(_day(w.startDate)) && !today.isAfter(_day(w.endDate));
+  }
+
+  static PeriodType? _periodType(Macrocycle m, Microcycle w) {
+    for (final p in m.periods) {
+      if (p.name == w.periodName) return p.type;
+    }
+    final d = _day(w.startDate);
+    for (final p in m.periods) {
+      if (!d.isBefore(_day(p.startDate)) && !d.isAfter(_day(p.endDate))) return p.type;
+    }
+    return null;
+  }
+
+  /// Abreviatura de la etapa (G1, E1, C1, TO…), solo en la primera semana de cada tramo.
+  static String _periodAbbrev(List<Microcycle> weeks, int index) {
+    final name = weeks[index].periodName ?? '';
+    if (index > 0 && weeks[index - 1].periodName == name) return '';
+    final lower = name.toLowerCase();
+    if (lower.contains('recuperaci')) return 'RC';
+    if (lower.contains('transici')) return 'TO';
+    final prefix = lower.contains('general')
+        ? 'G'
+        : lower.contains('especial')
+            ? 'E'
+            : lower.contains('precompet')
+                ? 'P'
+                : lower.contains('compet')
+                    ? 'C'
+                    : '';
+    if (prefix.isEmpty) return '';
+    var count = 0;
+    for (var j = 0; j <= index; j++) {
+      final pn = weeks[j].periodName ?? '';
+      final starts = j == 0 || weeks[j - 1].periodName != pn;
+      final l = pn.toLowerCase();
+      final same = switch (prefix) {
+        'G' => l.contains('general'),
+        'E' => l.contains('especial'),
+        'P' => l.contains('precompet'),
+        _ => l.contains('compet') && !l.contains('precompet'),
+      };
+      if (starts && same) count++;
+    }
+    return '$prefix$count';
+  }
+
+  static String _mesoAbbrev(MesocycleType type) => switch (type) {
+        MesocycleType.introductorio => 'MI',
+        MesocycleType.desarrollador => 'MB',
+        MesocycleType.estabilizador => 'ME',
+        MesocycleType.precompetitivo => 'MP',
+        MesocycleType.competitivo => 'MCP',
+        MesocycleType.recuperacion => 'MR',
+        MesocycleType.acumulacion => 'AC',
+        MesocycleType.transformacion => 'TF',
+        MesocycleType.realizacion => 'RE',
+      };
+
+  static String _microLabel(MicrocycleType type) => switch (type) {
+        MicrocycleType.transitorio => 'μ1',
+        MicrocycleType.ordinario => 'μ2',
+        MicrocycleType.activacion => 'μ3',
+        MicrocycleType.choque => 'μ4',
+        MicrocycleType.competitivo => 'μ5',
+        MicrocycleType.recuperacion => 'μ7',
+        MicrocycleType.evaluacion => 'EV',
+        MicrocycleType.descarga => 'DE',
+      };
+
+  /// Llenado de la barra de carga según el tipo de semana (igual que el Excel).
+  static int _barPercent(MicrocycleType type) => switch (type) {
+        MicrocycleType.transitorio => 42,
+        MicrocycleType.ordinario => 48,
+        MicrocycleType.activacion => 58,
+        MicrocycleType.choque => 56,
+        MicrocycleType.competitivo => 64,
+        MicrocycleType.recuperacion => 43,
+        MicrocycleType.evaluacion => 50,
+        MicrocycleType.descarga => 40,
+      };
+}
+
+// ════════════════════════════════════════════════════════════════════
+// Editar las cargas de una semana
+// ════════════════════════════════════════════════════════════════════
+
+/// Diálogo para editar las cargas de una semana: tipo de microciclo, pico de
+/// rendimiento y distribución del entrenamiento (debe sumar 100%).
+/// Devuelve la semana modificada o null si se canceló.
+Future<Microcycle?> showWeekLoadsDialog(BuildContext context, Microcycle micro) {
+  return showDialog<Microcycle>(
+    context: context,
+    builder: (_) => _WeekLoadsDialog(micro: micro),
+  );
+}
+
+class _WeekLoadsDialog extends StatefulWidget {
+  final Microcycle micro;
+  const _WeekLoadsDialog({required this.micro});
+
+  @override
+  State<_WeekLoadsDialog> createState() => _WeekLoadsDialogState();
+}
+
+class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
+  late MicrocycleType _type = widget.micro.type;
+  late bool _peak = widget.micro.hasPeakPerformance;
+  late List<int> _values = _percent(widget.micro.trainingDistribution);
+  // Personalizada si la semana ya no coincide con la distribución de su tipo.
+  late bool _custom = !_same(_values, _percent(TrainingDistribution.forMicrocycleType(widget.micro.type)));
+
+  static List<int> _percent(TrainingDistribution d) =>
+      MacroStyle.distributionValues(d).map((v) => (v * 100).round()).toList();
+  static bool _same(List<int> a, List<int> b) {
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  int get _total => _values.fold(0, (s, v) => s + v);
+
+  void _setType(MicrocycleType t) => setState(() {
+        _type = t;
+        if (!_custom) _values = _percent(TrainingDistribution.forMicrocycleType(t));
+      });
+
+  void _setValue(int i, int v) => setState(() {
+        _custom = true;
+        _values = [..._values]..[i] = v.clamp(0, 100);
+      });
+
+  /// Ajusta el último componente con valor para que el total quede en 100%.
+  void _balance() => setState(() {
+        final diff = 100 - _total;
+        var target = _values.lastIndexWhere((v) => v > 0);
+        if (target < 0) target = 2;
+        _values = [..._values]..[target] = (_values[target] + diff).clamp(0, 100);
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget.micro;
+    final valid = _total == 100;
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      titlePadding: const EdgeInsets.fromLTRB(22, 20, 22, 4),
+      title: Row(children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: MacroStyle.micro(_type).withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text('S${w.number}',
+              style: TextStyle(fontWeight: FontWeight.w800, color: MacroStyle.micro(_type), fontSize: 14)),
+        ),
+        const SizedBox(width: 10),
+        const Expanded(child: Text('Cargas de la semana')),
+      ]),
+      content: SizedBox(
+        width: wide ? 520 : double.maxFinite,
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              '${MacroStyle.range(w.startDate, w.endDate)}'
+              '${(w.mesocycleName ?? '').isEmpty ? '' : ' · ${w.mesocycleName}'}',
+              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 14),
+            const Text('Tipo de microciclo', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final t in MicrocycleType.values)
+                ChoiceChip(
+                  label: Text(t.label),
+                  selected: t == _type,
+                  showCheckmark: false,
+                  selectedColor: MacroStyle.micro(t),
+                  backgroundColor: MacroStyle.micro(t).withValues(alpha: 0.08),
+                  labelStyle: TextStyle(
+                      color: t == _type ? AppColors.white : MacroStyle.micro(t), fontWeight: FontWeight.w600, fontSize: 12),
+                  side: BorderSide(color: MacroStyle.micro(t).withValues(alpha: 0.4)),
+                  onSelected: (_) => _setType(t),
+                ),
+            ]),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              value: _peak,
+              title: const Text('Pico de rendimiento'),
+              onChanged: (v) => setState(() => _peak = v),
+            ),
+            Row(children: [
+              const Expanded(child: Text('Distribución del entrenamiento', style: TextStyle(fontWeight: FontWeight.w700))),
+              if (_custom)
+                TextButton(
+                  onPressed: () => setState(() {
+                    _custom = false;
+                    _values = _percent(TrainingDistribution.forMicrocycleType(_type));
+                  }),
+                  child: const Text('Usar la del tipo'),
+                ),
+            ]),
+            const SizedBox(height: 4),
+            for (var i = 0; i < 6; i++)
+              Row(children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(color: MacroStyle.distribution[i].$2, borderRadius: BorderRadius.circular(3)),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: wide ? 120 : 96,
+                  child: Text(MacroStyle.distribution[i].$1, style: const TextStyle(fontSize: 12.5)),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: _values[i].toDouble(),
+                    min: 0,
+                    max: 100,
+                    divisions: 20,
+                    activeColor: MacroStyle.distribution[i].$2,
+                    label: '${_values[i]}%',
+                    onChanged: (v) => _setValue(i, v.round()),
+                  ),
+                ),
+                SizedBox(
+                  width: 74,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    _step(Icons.remove_rounded, () => _setValue(i, _values[i] - 1)),
+                    Expanded(
+                      child: Text('${_values[i]}%',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    ),
+                    _step(Icons.add_rounded, () => _setValue(i, _values[i] + 1)),
+                  ]),
+                ),
+              ]),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: valid ? AppColors.successBg : AppColors.errorBg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(children: [
+                Expanded(
+                  child: Text(valid ? 'Total' : 'Los porcentajes deben sumar 100%',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600, fontSize: 12.5, color: valid ? AppColors.success : AppColors.error)),
+                ),
+                if (!valid)
+                  TextButton(onPressed: _balance, child: const Text('Ajustar a 100%')),
+                Text('$_total%',
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 15, color: valid ? AppColors.success : AppColors.error)),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+        FilledButton(
+          onPressed: valid
+              ? () {
+                  double v(int i) => _values[i] / 100;
+                  Navigator.of(context).pop(w.copyWith(
+                    type: _type,
+                    hasPeakPerformance: _peak,
+                    trainingDistribution: TrainingDistribution(
+                      fisicaGeneral: v(0),
+                      fisicaEspecial: v(1),
+                      tecnica: v(2),
+                      tactica: v(3),
+                      teorica: v(4),
+                      psicologica: v(5),
+                    ),
+                  ));
+                }
+              : null,
+          style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+          child: const Text('Aplicar'),
+        ),
+      ],
+    );
+  }
+
+  Widget _step(IconData icon, VoidCallback onTap) => InkResponse(
+        onTap: onTap,
+        radius: 16,
+        child: Padding(padding: const EdgeInsets.all(2), child: Icon(icon, size: 16, color: AppColors.neutral4)),
+      );
+}

@@ -14,6 +14,7 @@ import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
+import '../widgets/macro_plan_chart.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/location_picker.dart';
@@ -59,6 +60,12 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
   /// Mapa de número de microciclo → tipo de microciclo seleccionado del backend.
   final Map<int, MicrocycleTypeDto> _microcycleTypeAssignments = {};
 
+  /// Semanas cuyas cargas editó el entrenador en el plan (se guardan tal cual).
+  final Set<int> _customLoads = {};
+
+  /// Semana abierta en el editor de cargas (se resalta en el plan).
+  int? _editingWeek;
+
   @override
   void initState() {
     super.initState();
@@ -85,6 +92,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       setState(() {
         _previewMacrocycle = null;
         _microcycleTypeAssignments.clear();
+        _customLoads.clear();
       });
     }
   }
@@ -1107,66 +1115,50 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           const SizedBox(height: 12),
         ],
 
-        // Períodos
-        if (!macro.isBlockModel && macro.periods.isNotEmpty) ...[
-          _previewSectionTitle('Etapas / Períodos'),
-          ...macro.periods.map((p) => _buildPeriodChip(p)),
-          const SizedBox(height: 12),
-        ],
-
-        // Mesociclos
-        if (macro.mesocycles.isNotEmpty) ...[
-          _previewSectionTitle('Mesociclos'),
-          ...macro.mesocycles.map((m) => _buildMesocycleChip(m)),
-          const SizedBox(height: 12),
-        ],
-
-        // ── Tipos de microciclo por semana ──────────────────────────
-        if (macro.microcycles.isNotEmpty) ...[
-          _previewSectionTitle('Tipo de microciclo por semana'),
-          if (typeProvider.isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-            )
-          else ...[
-            if (typeProvider.usingDefaults)
-              Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline,
-                        color: AppColors.primary, size: 16),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Usando tipos de microciclo por defecto. Podrás editar los porcentajes una vez creado el macrociclo.',
-                        style: AppTextStyles.bodySmall
-                            .copyWith(color: AppColors.primary),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => typeProvider.loadAll(force: true),
-                      child: const Text('Actualizar'),
-                    ),
-                  ],
+        // ── Plan anual (como el Excel), interactivo ──────────────────
+        _previewSectionTitle('Plan anual'),
+        Text(
+          'Toca una semana para editar sus cargas: tipo de microciclo, pico de rendimiento y distribución del entrenamiento.',
+          style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 10),
+        if (typeProvider.usingDefaults && !typeProvider.isLoading)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.primary10,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+            ),
+            child: Row(children: [
+              const Icon(Icons.info_outline, color: AppColors.primary, size: 16),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Usando tipos de microciclo por defecto.',
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary),
                 ),
               ),
-            ...macro.microcycles
-                .map((micro) => _buildMicrocycleTypeSelector(
-                      micro,
-                      typeProvider.types,
-                    )),
-          ],
-          const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => typeProvider.loadAll(force: true),
+                child: const Text('Actualizar'),
+              ),
+            ]),
+          ),
+        MacroPlanChart(
+          macrocycle: macro,
+          highlightedWeek: _editingWeek,
+          customWeeks: _customLoads,
+          onWeekTap: (week, index) => _editWeek(week, index, typeProvider.types),
+        ),
+        if (_customLoads.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            '${_customLoads.length} ${_customLoads.length == 1 ? 'semana con cargas editadas' : 'semanas con cargas editadas'}. '
+            'Se guardan con el macrociclo.',
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+          ),
         ],
 
         const SizedBox(height: 20),
@@ -1198,143 +1190,6 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
     );
   }
 
-  /// Tarjeta con selector de tipo de microciclo para una semana.
-  Widget _buildMicrocycleTypeSelector(
-    Microcycle micro,
-    List<MicrocycleTypeDto> types,
-  ) {
-    final assigned = _microcycleTypeAssignments[micro.number];
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: assigned != null
-              ? AppColors.primary.withValues(alpha: 0.4)
-              : AppColors.neutral8,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Encabezado: semana y período
-          Row(
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: MacroStyle.micro(micro.type).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  'Semana ${micro.number}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: MacroStyle.micro(micro.type),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '${_formatDate(micro.startDate)} – ${_formatDate(micro.endDate)}',
-                  style: AppTextStyles.bodySmall
-                      .copyWith(color: AppColors.textSecondary),
-                ),
-              ),
-              if (micro.periodName != null)
-                Text(
-                  micro.periodName!,
-                  style: AppTextStyles.bodySmall
-                      .copyWith(color: AppColors.textSecondary),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-
-          // Dropdown de tipos
-          DropdownButtonFormField<String>(
-            key: ValueKey(
-                'micro-type-${micro.number}-${assigned?.microcycleTypeId}'),
-            initialValue: assigned?.microcycleTypeId,
-            isExpanded: true,
-            decoration: InputDecoration(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide:
-                    const BorderSide(color: AppColors.neutral7),
-              ),
-              hintText: 'Automático: ${micro.type.label}',
-              hintStyle: AppTextStyles.bodySmall
-                  .copyWith(color: AppColors.neutral5),
-            ),
-            items: types
-                .where((t) => t.status)
-                .map((t) => DropdownMenuItem(
-                      value: t.microcycleTypeId,
-                      child: Text(
-                        t.name,
-                        style: const TextStyle(fontSize: 13),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ))
-                .toList(),
-            onChanged: (value) {
-              if (value == null) return;
-              final selected =
-                  types.firstWhere((t) => t.microcycleTypeId == value);
-              setState(() {
-                _microcycleTypeAssignments[micro.number] = selected;
-              });
-            },
-          ),
-          if (assigned != null)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () =>
-                    setState(() => _microcycleTypeAssignments.remove(micro.number)),
-                child: const Text('Usar el automático'),
-              ),
-            ),
-
-          // Detalle de días del tipo seleccionado
-          if (assigned != null && assigned.days.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: assigned.daysOrdered.map((day) {
-                return Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary10,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    '${day.dayOfWeek}: ${day.throwPercentage}%',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
   Widget _previewRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -1361,102 +1216,6 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       ),
     );
   }
-
-  Widget _buildPeriodChip(MacrocyclePeriod period) {
-    final color = _colorForPeriod(period.type);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
-        border: Border(
-          left: BorderSide(color: color, width: 3),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  period.name,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                    color: color,
-                  ),
-                ),
-                Text(
-                  '${_formatDate(period.startDate)} – ${_formatDate(period.endDate)} · ${period.weeks} sem.',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMesocycleChip(Mesocycle meso) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.neutral9,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Center(
-              child: Text(
-                '${meso.number}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                  color: AppColors.primary,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  meso.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
-                ),
-                Text(
-                  '${meso.weeks} semanas · ${meso.type.label}',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Color _colorForPeriod(PeriodType type) => MacroStyle.period(type);
 
   // ══════════════════════════════════════════════════════════════════════
   // NAVEGACIÓN DE STEPS
@@ -1544,7 +1303,33 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       setState(() {
         _previewMacrocycle = macro;
         _isCalculating = false;
+        // Un cálculo nuevo descarta las cargas editadas del anterior.
+        _customLoads.clear();
+        _microcycleTypeAssignments.clear();
       });
+    });
+  }
+
+  /// Abre el editor de cargas de una semana del plan y aplica el cambio a la vista previa.
+  Future<void> _editWeek(Microcycle week, int index, List<MicrocycleTypeDto> types) async {
+    setState(() => _editingWeek = week.number);
+    final edited = await showWeekLoadsDialog(context, week);
+    if (!mounted) return;
+    setState(() => _editingWeek = null);
+    if (edited == null || _previewMacrocycle == null) return;
+    final micros = [..._previewMacrocycle!.microcycles];
+    if (index < 0 || index >= micros.length) return;
+    micros[index] = edited;
+    setState(() {
+      _previewMacrocycle = _previewMacrocycle!.copyWith(microcycles: micros);
+      _customLoads.add(edited.number);
+      // Tipo del catálogo del entrenador para esa semana (días e intensidad de cada día).
+      final dto = types.where((t) => MicrocycleType.parse(t.name) == edited.type).firstOrNull;
+      if (dto != null) {
+        _microcycleTypeAssignments[edited.number] = dto;
+      } else {
+        _microcycleTypeAssignments.remove(edited.number);
+      }
     });
   }
 
@@ -1565,9 +1350,12 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           ?.type;
       return micro.copyWith(
         type: type,
-        // La distribución del tipo de mesociclo (si el entrenador la definió) manda.
-        trainingDistribution: (mesoType == null ? null : _mesoDistributions[mesoType]) ??
-            TrainingDistribution.forMicrocycleType(type),
+        // Cargas editadas en el plan: se guardan tal cual. Si no, manda la distribución
+        // del tipo de mesociclo (si el entrenador la definió) o la del tipo de semana.
+        trainingDistribution: _customLoads.contains(micro.number)
+            ? micro.trainingDistribution
+            : (mesoType == null ? null : _mesoDistributions[mesoType]) ??
+                TrainingDistribution.forMicrocycleType(type),
         microcycleTypeId: selected.microcycleTypeId,
         days: selected.days
             .map((d) => {
