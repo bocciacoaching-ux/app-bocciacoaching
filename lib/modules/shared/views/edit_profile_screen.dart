@@ -715,7 +715,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.white,
               backgroundColor: AppColors.onColorOverlay,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
@@ -798,7 +798,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.white,
               backgroundColor: AppColors.onColorOverlay,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),

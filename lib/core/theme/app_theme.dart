@@ -9,6 +9,11 @@ import 'app_text_styles.dart';
 abstract final class AppTheme {
   static ThemeData get light => current;
 
+  /// Esquina de todos los botones.
+  static const _buttonShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(12)),
+  );
+
   static ColorScheme get _scheme => ColorScheme(
         brightness: AppColors.isDark ? Brightness.dark : Brightness.light,
         primary: AppColors.primaryFill,
@@ -83,6 +88,20 @@ abstract final class AppTheme {
             ),
             textStyle: AppTextStyles.buttonLarge,
           ),
+        ),
+        // Todos los botones con esquina de radio 12.
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primaryFill,
+            foregroundColor: AppColors.onColor,
+            shape: _buttonShape,
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(shape: _buttonShape),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(shape: _buttonShape),
         ),
         textTheme: const TextTheme(
           headlineLarge: AppTextStyles.headlineLarge,

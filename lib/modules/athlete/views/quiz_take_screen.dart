@@ -208,7 +208,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               onPressed: () => setState(() => _started = true),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primaryFill,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
               ),
               child: const Text('EMPEZAR'),

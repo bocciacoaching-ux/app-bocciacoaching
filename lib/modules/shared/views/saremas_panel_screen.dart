@@ -1274,7 +1274,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(double.infinity, 50),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               side: BorderSide(color: AppColors.border),
               foregroundColor: AppColors.textSecondary,
@@ -1292,7 +1292,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               foregroundColor: AppColors.white,
               minimumSize: const Size(double.infinity, 50),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               elevation: 0,
             ),

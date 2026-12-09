@@ -219,7 +219,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               label: const Text('Adjuntar capturas o fotos'),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
             PendingImagesStrip(
@@ -267,7 +267,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primaryFill,
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
           ],

@@ -321,7 +321,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                 foregroundColor: AppColors.primary,
                 side: BorderSide(color: AppColors.primary),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6)),
+                    borderRadius: BorderRadius.circular(12)),
               ),
             ),
           )
@@ -503,7 +503,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                           foregroundColor: AppColors.textPrimary,
                           side: BorderSide(color: AppColors.border),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6)),
+                              borderRadius: BorderRadius.circular(12)),
                         ),
                         child: const Text('Omitir',
                             style: TextStyle(
@@ -528,7 +528,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                             AppColors.actionPrimaryDisabled,
                         disabledForegroundColor: AppColors.iconMuted,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6)),
+                            borderRadius: BorderRadius.circular(12)),
                       ),
                       child: const Text('Enviar',
                           style: TextStyle(

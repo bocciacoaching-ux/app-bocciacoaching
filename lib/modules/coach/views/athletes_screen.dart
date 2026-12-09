@@ -396,7 +396,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                 backgroundColor: AppColors.primaryFill,
                 foregroundColor: AppColors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 elevation: 0,
               ),
             ),
