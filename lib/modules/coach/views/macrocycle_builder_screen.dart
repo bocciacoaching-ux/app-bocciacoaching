@@ -1098,16 +1098,16 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.successBg,
+              color: AppColors.infoBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(children: [
-              Icon(Icons.tune_rounded, color: AppColors.success, size: 18),
+              Icon(Icons.tune_rounded, color: AppColors.info, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Las semanas usan tu distribución por mesociclo (${_mesoDistributions.length} de ${MesocycleType.values.length} tipos definidos).',
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.success, fontWeight: FontWeight.w600),
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.info, fontWeight: FontWeight.w600),
                 ),
               ),
             ]),

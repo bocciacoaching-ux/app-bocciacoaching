@@ -868,17 +868,17 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
   Color _scoreColor(int score) {
     switch (score) {
       case 0:
-        return AppColors.error; // red
+        return AppColors.scaleLow;
       case 1:
-        return AppColors.warning; // orange
+        return AppColors.scaleLow;
       case 2:
-        return AppColors.warning; // amber
+        return AppColors.scaleMid;
       case 3:
-        return AppColors.chart1; // sky
+        return AppColors.scaleMid;
       case 4:
-        return AppColors.success; // emerald
+        return AppColors.scaleHigh;
       case 5:
-        return AppColors.success; // green
+        return AppColors.scaleHigh;
       default:
         return AppColors.iconMuted;
     }

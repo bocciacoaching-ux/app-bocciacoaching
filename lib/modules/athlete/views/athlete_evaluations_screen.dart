@@ -409,7 +409,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           if (_filter == k && l.isNotEmpty) {
             items.add(_KpiData('Tendencia', l.last.tendency,
                 'izq. ${_pct(l.last.deviatedLeft)} · der. ${_pct(l.last.deviatedRight)}',
-                AppColors.warning, Icons.swap_horiz_rounded, null));
+                AppColors.chart3, Icons.swap_horiz_rounded, null));
           }
         case MyEvalKind.saremas:
           final l = data.saremas;
@@ -736,7 +736,7 @@ class _KpiTile extends StatelessWidget {
             const SizedBox(height: 8),
             MacroTag(
               label: '${t >= 0 ? '+' : ''}${t.toStringAsFixed(1)} pts',
-              color: t >= 0 ? AppColors.success : AppColors.error,
+              color: t >= 0 ? AppColors.trendUp : AppColors.trendDown,
               icon: t >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
             ),
           ],
@@ -1118,7 +1118,7 @@ class _DeviationRow extends StatelessWidget {
                     FractionallySizedBox(
                       alignment: isLeft ? Alignment.centerRight : Alignment.centerLeft,
                       widthFactor: (v / 100).clamp(0.0, 1.0),
-                      child: Container(color: AppColors.warningFill),
+                      child: Container(color: isLeft ? AppColors.chart1 : AppColors.chart3),
                     ),
                   ]),
                 ),

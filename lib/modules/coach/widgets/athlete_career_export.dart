@@ -192,7 +192,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
               _FormatOption(
                 selected: _format == _Format.pdf,
                 icon: Icons.picture_as_pdf_outlined,
-                color: AppColors.error,
+                color: AppColors.primary,
                 title: 'PDF para compartir',
                 subtitle: 'Perfil, palmarés, trayectoria por temporada, logros destacados e historial completo.',
                 onTap: () => setState(() => _format = _Format.pdf),
@@ -201,7 +201,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
               _FormatOption(
                 selected: _format == _Format.excel,
                 icon: Icons.table_chart_outlined,
-                color: AppColors.success,
+                color: AppColors.primary,
                 title: 'Excel para analizar',
                 subtitle: 'Hojas de perfil, participaciones y temporadas, listas para filtrar.',
                 onTap: () => setState(() => _format = _Format.excel),

@@ -25,7 +25,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
   String? _error;
   bool _loading = true;
 
-  static Color get flame => AppColors.warning;
+  static Color get flame => AppColors.streakFlame;
 
   @override
   void initState() {
@@ -266,7 +266,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [AppColors.chart5, AppColors.warning]),
+            gradient: LinearGradient(colors: [AppColors.chart5, AppColors.streakFlame]),
             shape: BoxShape.circle,
           ),
           child: Text('${s.level}',
@@ -311,7 +311,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
     final type = MicrocycleType.parse(s.microcycleType);
     final progress = s.sections == 0 ? 0.0 : s.sectionsDone / s.sections;
     return MacroCard(
-      accent: s.inProgress ? AppColors.warning : AppColors.primary,
+      accent: s.inProgress ? AppColors.inProgress : AppColors.primary,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(
@@ -351,7 +351,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           child: FilledButton.icon(
             onPressed: () => _open(s),
             style: FilledButton.styleFrom(
-              backgroundColor: s.inProgress ? AppColors.warning : AppColors.success,
+              backgroundColor: s.inProgress ? AppColors.inProgress : AppColors.primaryFill,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
@@ -437,7 +437,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           ),
         );
     return Row(children: [
-      tile(Icons.check_circle_outline_rounded, '${s.totalCompleted}', 'sesiones', AppColors.success),
+      tile(Icons.check_circle_outline_rounded, '${s.totalCompleted}', 'sesiones', AppColors.chart3),
       const SizedBox(width: 10),
       tile(Icons.timer_outlined, '${s.totalMinutes}', 'minutos', AppColors.primary),
       const SizedBox(width: 10),

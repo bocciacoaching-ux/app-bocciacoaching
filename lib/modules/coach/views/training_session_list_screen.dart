@@ -82,7 +82,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
   static String _statusKey(String? s) => _fold(s ?? '').replaceAll(' ', '_').replaceAll('enproceso', 'en_proceso');
 
   static (String, Color, IconData) _status(String? s) => switch (_statusKey(s)) {
-        'en_proceso' => ('En curso', AppColors.warning, Icons.timelapse_rounded),
+        'en_proceso' => ('En curso', AppColors.inProgress, Icons.timelapse_rounded),
         'terminada' || 'finalizada' => ('Realizada', AppColors.success, Icons.check_circle_rounded),
         'cancelada' => ('Cancelada', AppColors.error, Icons.cancel_outlined),
         _ => ('Programada', AppColors.primary, Icons.event_available_rounded),

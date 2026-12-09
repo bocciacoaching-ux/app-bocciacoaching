@@ -143,8 +143,8 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
       case 'activa':
       case 'active':
       case 'en curso':
-        stateColor = AppColors.warning;
-        stateBgColor = AppColors.warningBg;
+        stateColor = AppColors.inProgress;
+        stateBgColor = AppColors.inProgressBg;
         stateIcon = Icons.timer_outlined;
         break;
       case 'completada':
@@ -432,8 +432,8 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
       case 'activa':
       case 'active':
       case 'en curso':
-        stateColor = AppColors.warning;
-        stateBgColor = AppColors.warningBg;
+        stateColor = AppColors.inProgress;
+        stateBgColor = AppColors.inProgressBg;
         stateIcon = Icons.timer_outlined;
         break;
       case 'completada':

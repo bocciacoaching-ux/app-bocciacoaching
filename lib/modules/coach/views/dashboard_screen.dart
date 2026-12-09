@@ -874,14 +874,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                         ? Icons.trending_up_rounded
                         : Icons.trending_down_rounded,
                     size: 14,
-                    color: isUp ? AppColors.success : AppColors.error,
+                    color: isUp ? AppColors.trendUp : AppColors.trendDown,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     isUp ? 'En progreso' : 'Necesita atención',
                     style: TextStyle(
                       fontSize: 11,
-                      color: isUp ? AppColors.success : AppColors.error,
+                      color: isUp ? AppColors.trendUp : AppColors.trendDown,
                     ),
                   ),
                 ],

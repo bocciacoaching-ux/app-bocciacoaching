@@ -136,9 +136,9 @@ class _ReadinessBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, label) = switch ((readiness.level ?? '').toLowerCase()) {
-      'red' => (AppColors.error, 'Rojo'),
-      'yellow' => (AppColors.warning, 'Amarillo'),
-      'green' => (AppColors.success, 'Verde'),
+      'red' => (AppColors.readinessRed, 'Rojo'),
+      'yellow' => (AppColors.readinessAmber, 'Amarillo'),
+      'green' => (AppColors.readinessGreen, 'Verde'),
       _ => (AppColors.iconMuted, '—'),
     };
     final when = readiness.daysAgo == 0

@@ -535,7 +535,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
     return Row(
       children: [
         step(0, _SelectedPoint.launch, 'Lanzamiento',
-            Icon(Icons.change_history_rounded, size: 17, color: AppColors.success)),
+            Icon(Icons.change_history_rounded, size: 17, color: AppColors.chart4)),
         const SizedBox(width: 8),
         step(1, _SelectedPoint.white, 'Blanca', dot(AppColors.white, border: AppColors.iconMuted)),
         const SizedBox(width: 8),
@@ -926,18 +926,18 @@ class _BocciaCourtPainter extends CustomPainter {
       canvas.drawPath(
           launchPath,
           Paint()
-            ..color = AppColors.success
+            ..color = AppColors.chart4
             ..style = PaintingStyle.fill);
       canvas.drawPath(
           launchPath,
           Paint()
-            ..color = const Color(0xFF12682A)
+            ..color = AppColors.chart3
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5);
 
       // Halo de selección
       if (isSelected) {
-        _drawSelectionHalo(canvas, lp, s * 1.8, AppColors.success);
+        _drawSelectionHalo(canvas, lp, s * 1.8, AppColors.chart4);
       }
     }
 

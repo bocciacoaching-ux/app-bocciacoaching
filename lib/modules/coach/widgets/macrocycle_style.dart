@@ -16,7 +16,7 @@ abstract final class MacroStyle {
   static Color period(PeriodType type) => switch (type) {
         PeriodType.preparatorioGeneral => AppColors.primary,
         PeriodType.preparatorioEspecial => AppColors.chart2,
-        PeriodType.competitivo => AppColors.error,
+        PeriodType.competitivo => AppColors.planCompetition,
         PeriodType.transicion => AppColors.actionSecondaryActive,
         PeriodType.etapa => AppColors.primary,
       };
@@ -38,12 +38,12 @@ abstract final class MacroStyle {
         MesocycleType.introductorio => AppColors.chart6,
         MesocycleType.desarrollador => AppColors.primary,
         MesocycleType.estabilizador => AppColors.chart3,
-        MesocycleType.competitivo => AppColors.error,
-        MesocycleType.recuperacion => AppColors.success,
+        MesocycleType.competitivo => AppColors.planCompetition,
+        MesocycleType.recuperacion => AppColors.planRecovery,
         MesocycleType.precompetitivo => AppColors.chart2,
         MesocycleType.acumulacion => AppColors.primary,
         MesocycleType.transformacion => AppColors.chart4,
-        MesocycleType.realizacion => AppColors.error,
+        MesocycleType.realizacion => AppColors.planCompetition,
       };
 
   /// `true` para los mesociclos-bloque del modelo ATR.
@@ -61,11 +61,11 @@ abstract final class MacroStyle {
       };
 
   static Color event(EventType type) => switch (type) {
-        EventType.competencia => AppColors.error,
+        EventType.competencia => AppColors.planCompetition,
         EventType.concentracion => AppColors.chart3,
         EventType.campus => AppColors.chart4,
         EventType.evaluacion => AppColors.chart6,
-        EventType.descanso => AppColors.success,
+        EventType.descanso => AppColors.planRecovery,
         EventType.controlTecnico => AppColors.primary,
         EventType.intercambio => AppColors.chart2,
         EventType.otro => AppColors.iconMuted,
@@ -73,7 +73,7 @@ abstract final class MacroStyle {
 
   /// Color del alcance del evento.
   static Color level(EventLevel level) => switch (level) {
-        EventLevel.local => AppColors.success,
+        EventLevel.local => AppColors.chart1,
         EventLevel.regional => AppColors.chart2,
         EventLevel.nacional => AppColors.chart5,
         EventLevel.internacional => AppColors.chart4,
@@ -103,7 +103,7 @@ abstract final class MacroStyle {
     ('Física específica', AppColors.accent6),
     ('Técnica', AppColors.success),
     ('Táctica', AppColors.chart5),
-    ('Teórica', AppColors.error),
+    ('Teórica', AppColors.chart4),
     ('Psicológica', AppColors.chart2),
   ];
 
@@ -209,7 +209,7 @@ enum MacroStatus {
 
   Color get color => switch (this) {
         MacroStatus.upcoming => AppColors.chart6,
-        MacroStatus.active => AppColors.success,
+        MacroStatus.active => AppColors.inProgress,
         MacroStatus.finished => AppColors.iconMuted,
       };
 }

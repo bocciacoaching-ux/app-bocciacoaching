@@ -910,7 +910,7 @@ class _TeamTallyList extends StatelessWidget {
                       ),
                       if (teams[i].current) ...[
                         const SizedBox(width: 6),
-                        MacroTag(label: 'Actual', color: AppColors.success),
+                        MacroTag(label: 'Actual', color: AppColors.primary),
                       ],
                     ]),
                     Text('${teams[i].tournaments} ${teams[i].tournaments == 1 ? 'torneo' : 'torneos'}',

@@ -31,7 +31,7 @@ enum ActivityType {
   Color get color => switch (this) {
         ActivityType.reunion => AppColors.primary,
         ActivityType.viaje => AppColors.chart6,
-        ActivityType.competencia => AppColors.error,
+        ActivityType.competencia => AppColors.planCompetition,
         ActivityType.administrativo => AppColors.iconMuted,
         ActivityType.formacion => AppColors.chart4,
         ActivityType.personal => AppColors.chart2,
@@ -144,7 +144,7 @@ class AgendaSession {
   (String, Color, IconData) get statusInfo => isDone
       ? ('Realizada', AppColors.success, Icons.check_circle_rounded)
       : inProgress
-          ? ('En curso', AppColors.warning, Icons.timelapse_rounded)
+          ? ('En curso', AppColors.inProgress, Icons.timelapse_rounded)
           : cancelled
               ? ('Cancelada', AppColors.error, Icons.cancel_outlined)
               : ('Programada', AppColors.primary, Icons.event_available_rounded);

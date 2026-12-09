@@ -317,7 +317,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
 
   Widget _statusLegend() => Wrap(spacing: 12, runSpacing: 6, children: [
         _legendDot(AppColors.primary, 'Programada'),
-        _legendDot(AppColors.warning, 'En curso'),
+        _legendDot(AppColors.inProgress, 'En curso'),
         _legendDot(AppColors.success, 'Realizada'),
         _legendDot(AppColors.error, 'Cancelada'),
         Row(mainAxisSize: MainAxisSize.min, children: [

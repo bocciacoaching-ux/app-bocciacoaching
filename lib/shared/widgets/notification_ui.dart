@@ -51,7 +51,7 @@ abstract final class NotificationStyle {
         NotificationKind.planning => AppColors.chart6,
         NotificationKind.team => AppColors.chart3,
         NotificationKind.evaluation => AppColors.chart4,
-        NotificationKind.performance => AppColors.success,
+        NotificationKind.performance => AppColors.chart4,
         NotificationKind.alert => AppColors.warning,
         NotificationKind.support => AppColors.chart2,
         NotificationKind.general => AppColors.primaryStrong,

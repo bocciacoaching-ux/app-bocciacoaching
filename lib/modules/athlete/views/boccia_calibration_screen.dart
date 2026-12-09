@@ -1466,14 +1466,14 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               (b.selected
                   ? Tooltip(
                       message: 'Elegida para jugar',
-                      child: Icon(Icons.star_rounded, color: AppColors.warning))
+                      child: Icon(Icons.star_rounded, color: AppColors.rating))
                   : const SizedBox.shrink())
             else
               IconButton(
                 tooltip: b.selected ? 'Quitar del juego' : 'Elegir para jugar (máx. 6)',
                 onPressed: () => _toggleSelected(b),
                 icon: Icon(b.selected ? Icons.star_rounded : Icons.star_outline_rounded,
-                    color: b.selected ? AppColors.warning : AppColors.iconMuted),
+                    color: b.selected ? AppColors.rating : AppColors.iconMuted),
               ),
             Icon(Icons.expand_more_rounded, color: AppColors.iconMuted),
           ]),

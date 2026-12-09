@@ -112,7 +112,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               const SizedBox(height: 12),
               _permissionToggle(
                 icon: Icons.location_on_outlined,
-                iconColor: AppColors.warning,
+                iconColor: AppColors.chart4,
                 title: 'Ubicación',
                 subtitle: 'Usada para registrar la sede de los entrenamientos',
                 value: _locationPermission,

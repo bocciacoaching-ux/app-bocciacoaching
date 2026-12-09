@@ -296,7 +296,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       if (w.available)
         _Kpi(
           icon: Icons.favorite_rounded,
-          color: w.red > 0 ? AppColors.error : (w.yellow > 0 ? AppColors.warning : AppColors.success),
+          color: w.red > 0 ? AppColors.readinessRed : (w.yellow > 0 ? AppColors.readinessAmber : AppColors.readinessGreen),
           label: 'Bienestar hoy',
           value: '${w.completed}/${w.total}',
           caption: w.red > 0
@@ -378,18 +378,18 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                   child: w.total == 0
                       ? Container(color: AppColors.surfaceVariant)
                       : Row(children: [
-                          seg(w.green, AppColors.success),
-                          seg(w.yellow, AppColors.warning),
-                          seg(w.red, AppColors.error),
+                          seg(w.green, AppColors.readinessGreen),
+                          seg(w.yellow, AppColors.readinessAmber),
+                          seg(w.red, AppColors.readinessRed),
                           seg(total - w.green - w.yellow - w.red, AppColors.surfaceVariant),
                         ]),
                 ),
               ),
               const SizedBox(height: 10),
               Wrap(spacing: 14, runSpacing: 6, children: [
-                _legend(AppColors.success, 'Óptimo ${w.green}'),
-                _legend(AppColors.warning, 'Precaución ${w.yellow}'),
-                _legend(AppColors.error, 'Riesgo ${w.red}'),
+                _legend(AppColors.readinessGreen, 'Óptimo ${w.green}'),
+                _legend(AppColors.readinessAmber, 'Precaución ${w.yellow}'),
+                _legend(AppColors.readinessRed, 'Riesgo ${w.red}'),
                 _legend(AppColors.iconMuted, 'Sin responder ${w.pending}'),
               ]),
               if (w.alerts.isNotEmpty) ...[
@@ -650,7 +650,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                       style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ]),
               ),
-              MacroTag(label: 'En curso', color: AppColors.warning, icon: Icons.timelapse_rounded),
+              MacroTag(label: 'En curso', color: AppColors.inProgress, icon: Icons.timelapse_rounded),
             ]),
             const SizedBox(height: 10),
             Row(children: [
@@ -784,7 +784,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     final medal = switch (rank) {
       1 => AppColors.chart5,
       2 => AppColors.iconMuted,
-      3 => AppColors.warning,
+      3 => AppColors.medalBronze,
       _ => AppColors.primary30,
     };
     final t = a.trend;
@@ -824,9 +824,9 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
             if (t != null)
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(t >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-                    size: 14, color: t >= 0 ? AppColors.success : AppColors.error),
+                    size: 14, color: t >= 0 ? AppColors.trendUp : AppColors.trendDown),
                 Text(' ${t >= 0 ? '+' : ''}${t.toStringAsFixed(1)}',
-                    style: TextStyle(fontSize: 11, color: t >= 0 ? AppColors.success : AppColors.error)),
+                    style: TextStyle(fontSize: 11, color: t >= 0 ? AppColors.trendUp : AppColors.trendDown)),
               ]),
           ]),
         ]),
@@ -893,7 +893,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     final color = s.isDone
         ? AppColors.success
         : s.statusKey == 'en_proceso'
-            ? AppColors.warning
+            ? AppColors.inProgress
             : s.statusKey == 'cancelada'
                 ? AppColors.error
                 : AppColors.primary;
@@ -1044,7 +1044,7 @@ class _KpiTile extends StatelessWidget {
             const SizedBox(height: 6),
             MacroTag(
               label: '${t > 0 ? '+' : ''}${t.toStringAsFixed(0)}${k.trendSuffix}',
-              color: t > 0 ? AppColors.success : AppColors.error,
+              color: t > 0 ? AppColors.trendUp : AppColors.trendDown,
               icon: t > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
             ),
           ],

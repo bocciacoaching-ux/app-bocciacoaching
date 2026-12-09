@@ -78,7 +78,7 @@ class StatisticsPanel extends StatelessWidget {
               label: 'Efectivos · fallidos',
               value: '${stats.effectiveThrows} · ${stats.failedThrows}',
               caption: _streakCaption(points),
-              color: AppColors.success,
+              color: AppColors.chart3,
               icon: Icons.check_circle_outline_rounded,
             ),
           ]),
