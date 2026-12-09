@@ -136,6 +136,10 @@ extension _DemoOscarNew on _DemoStore {
               'total': <String, Object>{},
             },
         'POST /v1/me/push-tokens': (req, body, m) => true,
+        // Entrenamientos en vivo y bochas calibradas: vacíos en el demo.
+        'GET /v1/coach/live-trainings': (req, body, m) => <Object>[],
+        'GET /v1/me/boccia-balls': (req, body, m) => <Object>[],
+        'GET /v1/coach/athletes/([^/]+)/boccia-balls': (req, body, m) => <Object>[],
 
         // ── Entrenamiento teórico ─────────────────────────────────────
         'GET /v1/rule-questions': (req, body, m) => {
