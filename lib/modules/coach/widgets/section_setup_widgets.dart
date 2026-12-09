@@ -11,8 +11,8 @@ import '../../shared/widgets/court_drawing.dart';
 import '../../../shared/widgets/app_modal.dart';
 
 /// Colores de las bolas de boccia.
-final kBallRed = AppColors.error;
-final kBallBlue = AppColors.chart1;
+Color get kBallRed => AppColors.error;
+Color get kBallBlue => AppColors.chart1;
 
 Color ballColorOf(String? c) => c == 'azul' ? kBallBlue : (c == 'roja' ? kBallRed : AppColors.neutral6);
 

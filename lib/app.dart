@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_controller.dart';
 import 'core/routes/app_pages.dart';
 import 'core/routes/app_routes.dart';
 import 'core/constants/app_constants.dart';
@@ -17,7 +18,10 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
+    // Se vuelve a armar el tema cuando la persona cambia claro/oscuro.
+    return ListenableBuilder(
+      listenable: ThemeController.instance,
+      builder: (context, _) => GetMaterialApp(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       // Permite mostrar avisos (403, 429, sesion expirada) desde la capa HTTP.
@@ -46,6 +50,7 @@ class App extends StatelessWidget {
         Locale('es', 'ES'),
         Locale('en', 'US'),
       ],
+      ),
     );
   }
 }

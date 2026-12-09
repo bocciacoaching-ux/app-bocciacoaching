@@ -90,9 +90,9 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   final _comment = TextEditingController();
   bool _uploading = false;
 
-  static final _done = AppColors.success;
-  static final _skip = AppColors.error;
-  static final _flame = AppColors.warning;
+  static Color get _done => AppColors.success;
+  static Color get _skip => AppColors.error;
+  static Color get _flame => AppColors.warning;
 
   @override
   void initState() {

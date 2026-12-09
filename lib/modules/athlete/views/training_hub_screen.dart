@@ -25,7 +25,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
   String? _error;
   bool _loading = true;
 
-  static final flame = AppColors.warning;
+  static Color get flame => AppColors.warning;
 
   @override
   void initState() {

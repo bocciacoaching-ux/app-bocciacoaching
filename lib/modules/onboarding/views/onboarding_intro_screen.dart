@@ -585,7 +585,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
   }
 }
 
-final _backgroundGradient = LinearGradient(
+LinearGradient get _backgroundGradient => LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
   colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],

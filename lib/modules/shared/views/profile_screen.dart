@@ -283,6 +283,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // ── Preferencias y seguridad ──
               const _SectionTitle(title: 'Preferencias y seguridad', icon: Icons.tune_rounded),
               _Group(children: [
+                // Tema de la app: automático (como el dispositivo), claro u oscuro.
+                Column(children: [
+                  _Tile(
+                    icon: Icons.contrast_rounded,
+                    title: 'Apariencia',
+                    subtitle: 'Automático usa el modo claro u oscuro del dispositivo',
+                    trailing: const SizedBox.shrink(),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(14, 0, 14, 14),
+                    child: ThemeModeSelector(),
+                  ),
+                ]),
                 if (_biometricAvailable)
                   _Tile(
                     icon: Icons.fingerprint_rounded,

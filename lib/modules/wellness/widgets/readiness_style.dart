@@ -22,9 +22,9 @@ class ReadinessStyle {
     this.semanticLabel,
   );
 
-  static final Color green = AppColors.readinessGreen;
-  static final Color amber = AppColors.readinessAmber;
-  static final Color red = AppColors.readinessRed;
+  static Color get green => AppColors.readinessGreen;
+  static Color get amber => AppColors.readinessAmber;
+  static Color get red => AppColors.readinessRed;
 
   static ReadinessStyle of(ReadinessLevel level) => switch (level) {
         ReadinessLevel.green => ReadinessStyle._(green,

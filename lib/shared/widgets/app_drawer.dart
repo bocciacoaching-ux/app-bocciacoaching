@@ -480,7 +480,13 @@ class AppDrawer extends StatelessWidget {
                   ),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  child: InkWell(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                  // Tema: automático (como el dispositivo), claro u oscuro.
+                  const ThemeModeSelector(),
+                  const SizedBox(height: 12),
+                  InkWell(
                     borderRadius: BorderRadius.circular(10),
                     onTap: () {
                       _close(context);
@@ -528,6 +534,8 @@ class AppDrawer extends StatelessWidget {
                             size: 13, color: AppColors.neutral5),
                       ],
                     ),
+                  ),
+                    ],
                   ),
                 );
               },
