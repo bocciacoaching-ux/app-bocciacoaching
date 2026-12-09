@@ -352,7 +352,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             onPressed: () => _open(s),
             style: FilledButton.styleFrom(
               backgroundColor: s.inProgress ? AppColors.inProgress : AppColors.primaryFill,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
             icon: Icon(s.inProgress ? Icons.play_circle_fill_rounded : Icons.bolt_rounded),

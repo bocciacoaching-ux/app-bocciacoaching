@@ -441,7 +441,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
                 onPressed: _finished ? null : _tap,
                 style: FilledButton.styleFrom(
                   backgroundColor: _running ? color : AppColors.primary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 icon: Icon(_running ? Icons.flag_rounded : Icons.play_arrow_rounded, size: 28),
                 label: Text(buttonLabel, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),

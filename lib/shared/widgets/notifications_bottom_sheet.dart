@@ -151,7 +151,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
                 onPressed: _openAll,
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primaryFill,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   textStyle: const TextStyle(fontWeight: FontWeight.w800),
                 ),
                 icon: const Icon(Icons.open_in_full_rounded, size: 18),

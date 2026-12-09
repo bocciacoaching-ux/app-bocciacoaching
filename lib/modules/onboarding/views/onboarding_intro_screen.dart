@@ -551,7 +551,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                   foregroundColor: AppColors.primary,
                   side: BorderSide(color: AppColors.primary),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   textStyle: const TextStyle(
                       fontSize: 15, fontWeight: FontWeight.w600),
@@ -570,7 +570,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                   foregroundColor: AppColors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   textStyle: const TextStyle(
                       fontSize: 15, fontWeight: FontWeight.w600),

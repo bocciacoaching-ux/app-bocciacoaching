@@ -777,7 +777,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               minimumSize: const Size(double.infinity, 58),
               padding: const EdgeInsets.symmetric(vertical: 10),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               side: BorderSide(color: AppColors.border),
               foregroundColor: AppColors.textSecondary,
@@ -821,7 +821,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               minimumSize: const Size(double.infinity, 58),
               padding: const EdgeInsets.symmetric(vertical: 10),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               elevation: 0,
             ),

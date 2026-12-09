@@ -175,7 +175,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                       foregroundColor: AppColors.white,
                       minimumSize: const Size(120, 44),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     child: Text(
@@ -628,7 +628,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             foregroundColor: AppColors.primary,
             side: BorderSide(color: AppColors.primary),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
             ),
             minimumSize: const Size(double.infinity, 44),
           ),
@@ -959,7 +959,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 backgroundColor: AppColors.primaryFill,
                 foregroundColor: AppColors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
               child: Text(editing == null ? 'Agregar' : 'Guardar'),

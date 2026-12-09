@@ -349,7 +349,7 @@ class _WellnessQuestionnaireScreenState
               disabledBackgroundColor: AppColors.border,
               disabledForegroundColor: AppColors.borderStrong.withAlpha(0xB3),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6)),
+                  borderRadius: BorderRadius.circular(12)),
             ),
             child: _submitting
                 ? const SizedBox(

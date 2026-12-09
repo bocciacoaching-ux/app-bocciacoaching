@@ -842,7 +842,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     minimumSize: const Size(0, 48),
                     foregroundColor: AppColors.primary,
                     side: BorderSide(color: AppColors.primary30),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   icon: const Icon(Icons.add_a_photo_outlined),
                   label: const Text('Agregar foto del bloque'),
@@ -855,7 +855,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primaryFill,
                     disabledBackgroundColor: AppColors.border,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                   ),
                   child: saving
@@ -1353,7 +1353,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   : _start,
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primaryFill,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 0.5),
               ),
               child: _busy
@@ -2437,7 +2437,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             onPressed: _uploading ? null : _submitFinish,
             style: FilledButton.styleFrom(
               backgroundColor: _photosMissing || _rpe == null || _satisfaction == null ? AppColors.iconMuted : AppColors.primaryFill,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
             ),
             child: const Text('TERMINAR SESIÓN'),
@@ -2613,7 +2613,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               onPressed: () => Navigator.of(context).pop(true),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primaryFill,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
               ),
               child: const Text('CONTINUAR'),

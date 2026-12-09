@@ -344,7 +344,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     foregroundColor: AppColors.error,
                     backgroundColor: AppColors.surface,
                     side: BorderSide(color: AppColors.error.withValues(alpha: 0.4)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
                   icon: const Icon(Icons.logout_rounded, size: 20),

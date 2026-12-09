@@ -416,7 +416,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primaryFill,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6)),
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
                 ),

@@ -412,7 +412,7 @@ class _NotificationCardState extends State<NotificationCard> {
             foregroundColor: AppColors.textSecondary,
             side: BorderSide(color: AppColors.border),
             minimumSize: const Size(0, 40),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
       ),
@@ -425,7 +425,7 @@ class _NotificationCardState extends State<NotificationCard> {
           style: FilledButton.styleFrom(
             backgroundColor: color,
             minimumSize: const Size(0, 40),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
       ),

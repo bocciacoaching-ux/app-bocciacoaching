@@ -215,7 +215,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.textPrimary,
           side: BorderSide(color: AppColors.border),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           visualDensity: VisualDensity.compact,
         ),
         child: const Text('Hoy'),

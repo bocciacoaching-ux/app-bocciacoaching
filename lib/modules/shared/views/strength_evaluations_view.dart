@@ -1311,7 +1311,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 backgroundColor: AppColors.primaryFill,
                 foregroundColor: AppColors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -1372,7 +1372,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                   foregroundColor: AppColors.primary,
                   side: BorderSide(color: AppColors.primary),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
