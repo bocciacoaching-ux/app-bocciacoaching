@@ -438,7 +438,7 @@ class MacroCard extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: selected ? AppColors.primary : AppColors.neutral8, width: selected ? 1.6 : 1),
+              border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
               boxShadow: MacroStyle.cardShadow,
             ),
             child: Column(

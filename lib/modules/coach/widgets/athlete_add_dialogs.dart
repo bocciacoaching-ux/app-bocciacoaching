@@ -791,7 +791,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
         actions: [
           TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Volver')),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             onPressed: () => Navigator.of(c).pop(true),
             child: const Text('Cancelar invitación'),
           ),
@@ -878,7 +878,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                   Icons.schedule_send_outlined,
                   pending.isEmpty ? null : '${pending.length} sin responder',
                   _pendingError != null && pending.isEmpty
-                      ? Text(_pendingError!, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))
+                      ? Text(_pendingError!, style: TextStyle(fontSize: 13, color: AppColors.textSecondary))
                       : Column(children: [
                           for (var i = 0; i < pending.length; i++) ...[
                             if (i > 0) const Divider(height: 16),
@@ -945,12 +945,12 @@ class _PendingRow extends StatelessWidget {
           Text(p.displayName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           if (p.displayName != p.email)
             Text(p.email,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           const SizedBox(height: 2),
           Text('$status · ${_fmtDate(p.sentAt)}${p.sentCount > 1 ? ' · ${p.sentCount} envíos' : ''}',
               style: TextStyle(fontSize: 11.5, color: color, fontWeight: FontWeight.w600)),
@@ -965,12 +965,12 @@ class _PendingRow extends StatelessWidget {
         IconButton(
           tooltip: p.hasAccount ? 'Recordar invitación' : 'Reenviar correo',
           onPressed: onResend,
-          icon: const Icon(Icons.refresh_rounded, size: 20, color: AppColors.primary),
+          icon: Icon(Icons.refresh_rounded, size: 20, color: AppColors.primary),
         ),
         IconButton(
           tooltip: 'Cancelar invitación',
           onPressed: onCancel,
-          icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.neutral5),
+          icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
         ),
       ],
     ]);
