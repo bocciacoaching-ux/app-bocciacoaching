@@ -405,6 +405,9 @@ class MacroCard extends StatelessWidget {
   final VoidCallback? onTap;
   final EdgeInsetsGeometry margin;
 
+  /// Abierta en el panel de detalle (lista + detalle): borde de marca.
+  final bool selected;
+
   const MacroCard({
     super.key,
     required this.child,
@@ -412,6 +415,7 @@ class MacroCard extends StatelessWidget {
     this.accent,
     this.onTap,
     this.margin = EdgeInsets.zero,
+    this.selected = false,
   });
 
   @override
@@ -419,7 +423,7 @@ class MacroCard extends StatelessWidget {
     return Padding(
       padding: margin,
       child: Material(
-        color: AppColors.surface,
+        color: selected ? AppColors.primary10 : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -427,7 +431,7 @@ class MacroCard extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.neutral8),
+              border: Border.all(color: selected ? AppColors.primary : AppColors.neutral8, width: selected ? 1.6 : 1),
               boxShadow: MacroStyle.cardShadow,
             ),
             child: Column(

@@ -9,6 +9,8 @@ import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
 import 'micro_planner_screen.dart';
+import 'training_session_detail_screen.dart';
+import '../../../shared/widgets/master_detail.dart';
 
 /// Semana de entrenamiento (microciclo) del entrenador: cada día con sus
 /// sesiones, su estado y accesos directos para verlas, editarlas, duplicarlas
@@ -28,10 +30,25 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
 
   String? get _microId => widget.microcycle.microcycleId;
 
+  /// Lista + detalle en pantallas grandes: la sesión se abre a la derecha.
+  final _md = MasterDetailController();
+
   @override
   void initState() {
     super.initState();
+    _md.selected.addListener(_onSelected);
     WidgetsBinding.instance.addPostFrameCallback((_) => _reload());
+  }
+
+  void _onSelected() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _md.selected.removeListener(_onSelected);
+    _md.dispose();
+    super.dispose();
   }
 
   Future<void> _reload() async {
@@ -86,7 +103,8 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
   Widget build(BuildContext context) {
     final micro = widget.microcycle;
     return AppScaffold(
-      maxContentWidth: AppContentWidth.medium,
+      // Sin límite aquí (ResponsiveContent usa un LayoutBuilder y el panel de
+      // detalle no puede ir dentro de uno); la lista se limita sola.
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
@@ -109,21 +127,36 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
       ),
       floatingActionButton: _microId == null
           ? null
-          : FloatingActionButton.extended(
-              onPressed: () => _create(),
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
-              icon: const Icon(Icons.add),
-              label: const Text('Nueva sesión'),
+          : ValueListenableBuilder<int>(
+              valueListenable: MasterDetail.openDetails,
+              builder: (_, open, __) => open > 0
+                  ? const SizedBox.shrink()
+                  : FloatingActionButton.extended(
+                      onPressed: () => _create(),
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.white,
+                      icon: const Icon(Icons.add),
+                      label: const Text('Nueva sesión'),
+                    ),
             ),
-      body: Consumer<TrainingSessionProvider>(
-        builder: (context, provider, _) {
-          final sessions = provider.sessionSummaries;
-          if (provider.isLoading && sessions.isEmpty) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
-          }
-          return RefreshIndicator(onRefresh: _reload, child: _content(sessions));
-        },
+      body: MasterDetailLayout(
+        controller: _md,
+        masterWidth: 400,
+        master: Consumer<TrainingSessionProvider>(
+          builder: (context, provider, _) {
+            final sessions = provider.sessionSummaries;
+            if (sessions.isEmpty && provider.isLoading) {
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+            }
+            return Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: AppContentWidth.medium),
+                child: RefreshIndicator(onRefresh: _reload, child: _content(sessions)),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -297,6 +330,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
       accent: color,
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
       onTap: () => _openDetail(s.trainingSessionId),
+      selected: _md.isSelected(s.trainingSessionId),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -447,7 +481,9 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
       );
 
   void _openDetail(String sessionId) {
-    Navigator.of(context).pushNamed(AppRoutes.trainingSessionDetail, arguments: sessionId).then((_) => _reload());
+    _md
+        .open(context, (_) => TrainingSessionDetailScreen(sessionId: sessionId), key: sessionId)
+        .then((_) => _reload());
   }
 
   Future<void> _editData(String sessionId) async {

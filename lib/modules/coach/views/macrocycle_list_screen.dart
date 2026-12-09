@@ -16,6 +16,8 @@ import '../widgets/macrocycle_export_actions.dart';
 import '../widgets/macrocycle_style.dart';
 import 'mesocycle_distribution_screen.dart';
 import 'team_macrocycle_screen.dart';
+import 'macrocycle_detail_screen.dart';
+import '../../../shared/widgets/master_detail.dart';
 
 /// Lista de macrociclos del equipo seleccionado, agrupados por atleta.
 /// Permite crear, ver, exportar a Excel y eliminar.
@@ -36,13 +38,28 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
   String? _requestedTeamId;
   bool _requested = false;
 
+  /// Lista + detalle en pantallas grandes.
+  final _md = MasterDetailController();
+
   @override
   void initState() {
     super.initState();
+    _md.selected.addListener(_onSelected);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await PlanningNamesService.instance.load();
       if (mounted) _reload();
     });
+  }
+
+  void _onSelected() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _md.selected.removeListener(_onSelected);
+    _md.dispose();
+    super.dispose();
   }
 
   Future<void> _reload() {
@@ -56,8 +73,10 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
     await Navigator.of(context).pushNamed(AppRoutes.macrocycleBuilder);
   }
 
+  /// Pantalla grande: el detalle se abre a la derecha de la lista.
   Future<void> _openDetail(Macrocycle macro) async {
-    await Navigator.of(context).pushNamed(AppRoutes.macrocycleDetail, arguments: macro);
+    await _md.open(context, (_) => MacrocycleDetailScreen(macrocycle: macro), key: macro.macrocycleId);
+    if (mounted) _reload();
   }
 
   @override
@@ -110,14 +129,23 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       ),
       floatingActionButton: provider.isOffline || team == null
           ? null
-          : FloatingActionButton.extended(
-              onPressed: _openBuilder,
-              backgroundColor: AppColors.actionPrimaryDefault,
-              foregroundColor: AppColors.white,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Nuevo macrociclo'),
+          // Con un detalle abierto a la derecha, el botón taparía el detalle.
+          : ValueListenableBuilder<int>(
+              valueListenable: MasterDetail.openDetails,
+              builder: (_, open, __) => open > 0
+                  ? const SizedBox.shrink()
+                  : FloatingActionButton.extended(
+                      onPressed: _openBuilder,
+                      backgroundColor: AppColors.actionPrimaryDefault,
+                      foregroundColor: AppColors.white,
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('Nuevo macrociclo'),
+                    ),
             ),
-      body: ResponsiveUtils.constrainedContainer(
+      body: MasterDetailLayout(
+        controller: _md,
+        masterWidth: 360,
+        master: ResponsiveUtils.constrainedContainer(
         maxWidth: AppContentWidth.medium,
         child: RefreshIndicator(
           color: AppColors.primary,
@@ -137,6 +165,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -376,6 +405,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       accent: status.color,
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
       onTap: () => _openDetail(macro),
+      selected: _md.isSelected(macro.macrocycleId),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

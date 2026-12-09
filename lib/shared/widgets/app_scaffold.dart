@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/menu_navigation.dart';
 import '../../core/utils/navigation_helper.dart';
 import '../../core/utils/responsive_utils.dart';
+import 'master_detail.dart';
 
 /// Anchos maximos de contenido recomendados para pantallas grandes.
 abstract final class AppContentWidth {
@@ -200,6 +201,8 @@ class _MenuBackHandler extends StatelessWidget {
       canPop: !isMenuRoot,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
+        // Lista + detalle: su propio "atrás" cierra primero el detalle.
+        if (MasterDetail.hasOpenDetail) return;
         final scaffold = Scaffold.maybeOf(context);
         if (scaffold != null && scaffold.isDrawerOpen) {
           scaffold.closeDrawer();

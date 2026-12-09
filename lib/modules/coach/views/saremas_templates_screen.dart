@@ -7,6 +7,7 @@ import '../../../data/models/saremas_plan.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/saremas_level_animation.dart';
 import '../widgets/macrocycle_style.dart';
+import '../../../shared/widgets/master_detail.dart';
 
 const _red = Color(0xFFE53935);
 const _blue = Color(0xFF1E88E5);
@@ -43,13 +44,24 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
     });
   }
 
+  /// Lista + detalle en pantallas grandes: el editor se abre a la derecha.
+  final _md = MasterDetailController();
+
+  @override
+  void dispose() {
+    _md.dispose();
+    super.dispose();
+  }
+
   Future<void> _openEditor(SaremasTemplate? t, {bool copy = false}) async {
     final base = t ?? const SaremasTemplate(name: '', plan: SaremasPlan(items: []));
     final initial = copy
         ? SaremasTemplate(name: 'Copia de ${base.name}', description: base.description, plan: base.plan)
         : base;
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => SaremasTemplateEditorScreen(template: initial)),
+    final saved = await _md.open<bool>(
+      context,
+      (_) => SaremasTemplateEditorScreen(template: initial),
+      key: copy || t?.id == null ? null : t!.id,
     );
     if (saved == true) _load();
   }
@@ -87,16 +99,28 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
         title: const Text('Pruebas SAREMAS+',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openEditor(null),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.white,
-        icon: const Icon(Icons.add),
-        label: const Text('Nueva prueba'),
+      floatingActionButton: ValueListenableBuilder<int>(
+        valueListenable: MasterDetail.openDetails,
+        builder: (_, open, __) => open > 0
+            ? const SizedBox.shrink()
+            : FloatingActionButton.extended(
+                onPressed: () => _openEditor(null),
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.white,
+                icon: const Icon(Icons.add),
+                label: const Text('Nueva prueba'),
+              ),
       ),
-      body: ResponsiveUtils.constrainedContainer(
-        maxWidth: 900,
-        child: RefreshIndicator(onRefresh: _load, child: _body()),
+      body: MasterDetailLayout(
+        controller: _md,
+        masterWidth: 380,
+        master: ValueListenableBuilder<Object?>(
+          valueListenable: _md.selected,
+          builder: (_, __, ___) => ResponsiveUtils.constrainedContainer(
+            maxWidth: 900,
+            child: RefreshIndicator(onRefresh: _load, child: _body()),
+          ),
+        ),
       ),
     );
   }
@@ -138,6 +162,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       accent: t.isBuiltIn ? AppColors.headerGradientTop : AppColors.primary,
       onTap: t.isBuiltIn ? () => _openEditor(t, copy: true) : () => _openEditor(t),
+      selected: _md.isSelected(t.id),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Icon(t.isBuiltIn ? Icons.verified_outlined : Icons.tune_rounded, color: AppColors.primary),

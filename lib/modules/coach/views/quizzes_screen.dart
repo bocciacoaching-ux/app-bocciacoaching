@@ -9,6 +9,7 @@ import '../widgets/macrocycle_style.dart';
 import '../widgets/theory_widgets.dart';
 import 'quiz_editor_screen.dart';
 import 'quiz_results_screen.dart';
+import '../../../shared/widgets/master_detail.dart';
 
 /// Entrenamiento teórico del entrenador: cuestionarios sobre el reglamento
 /// World Boccia. Se crean a mano, desde el banco de preguntas o generados al
@@ -52,11 +53,28 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
     });
   }
 
+  /// Lista + detalle en pantallas grandes: editor y resultados a la derecha.
+  final _md = MasterDetailController();
+
+  @override
+  void dispose() {
+    _md.dispose();
+    super.dispose();
+  }
+
   Future<void> _openEditor({String? id, Quiz? draft}) async {
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => QuizEditorScreen(quizId: id, draft: draft)),
+    final saved = await _md.open<bool>(
+      context,
+      (_) => QuizEditorScreen(quizId: id, draft: draft),
+      key: id == null ? null : 'edit:$id',
     );
     if (saved == true) _load();
+  }
+
+  void _openResults(QuizSummary q) {
+    _md
+        .open(context, (_) => QuizResultsScreen(quizId: q.id, title: q.title), key: 'results:${q.id}')
+        .then((_) => _load());
   }
 
   Future<void> _generate() async {
@@ -105,17 +123,34 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
         title: Text(widget.pickMode ? 'Elige un cuestionario' : 'Entrenamiento teórico',
             style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openEditor(),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.white,
-        icon: const Icon(Icons.add),
-        label: const Text('Nuevo cuestionario'),
+      floatingActionButton: ValueListenableBuilder<int>(
+        valueListenable: MasterDetail.openDetails,
+        builder: (_, open, __) => open > 0
+            ? const SizedBox.shrink()
+            : FloatingActionButton.extended(
+                onPressed: () => _openEditor(),
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.white,
+                icon: const Icon(Icons.add),
+                label: const Text('Nuevo cuestionario'),
+              ),
       ),
-      body: ResponsiveUtils.constrainedContainer(
-        maxWidth: 900,
-        child: RefreshIndicator(onRefresh: _load, child: _body()),
-      ),
+      body: widget.pickMode
+          ? ResponsiveUtils.constrainedContainer(
+              maxWidth: 900,
+              child: RefreshIndicator(onRefresh: _load, child: _body()),
+            )
+          : MasterDetailLayout(
+              controller: _md,
+              masterWidth: 380,
+              master: ValueListenableBuilder<Object?>(
+                valueListenable: _md.selected,
+                builder: (_, __, ___) => ResponsiveUtils.constrainedContainer(
+                  maxWidth: 900,
+                  child: RefreshIndicator(onRefresh: _load, child: _body()),
+                ),
+              ),
+            ),
     );
   }
 
@@ -203,6 +238,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
       accent: AppColors.primary,
       padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
       onTap: () => widget.pickMode ? Navigator.of(context).pop(q) : _openEditor(id: q.id),
+      selected: _md.isSelected('edit:${q.id}') || _md.isSelected('results:${q.id}'),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -238,9 +274,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                 case 'edit':
                   _openEditor(id: q.id);
                 case 'results':
-                  Navigator.of(context)
-                      .push(MaterialPageRoute(builder: (_) => QuizResultsScreen(quizId: q.id, title: q.title)))
-                      .then((_) => _load());
+                  _openResults(q);
                 case 'delete':
                   _delete(q);
               }

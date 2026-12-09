@@ -4,7 +4,6 @@ import '../../../data/models/team.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/routes/app_routes.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
@@ -13,6 +12,8 @@ import 'team_training_settings_screen.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
+import '../../../shared/widgets/master_detail.dart';
+import 'team_form_screen.dart';
 class TeamsScreen extends StatefulWidget {
   const TeamsScreen({super.key});
 
@@ -256,10 +257,8 @@ class _TeamsScreenState extends State<TeamsScreen> {
   // ── Crear / Editar equipo ─────────────────────────────────────────────────
 
   Future<void> _openTeamForm({Team? team}) async {
-    final result = await Navigator.of(context).pushNamed(
-      AppRoutes.teamForm,
-      arguments: team,
-    );
+    // Ventana flotante en tablet y escritorio.
+    final result = await openAdaptive<bool>(context, (_) => TeamFormScreen(team: team), maxWidth: 860);
     if (result == true && mounted) {
       await _loadTeams();
     }
@@ -289,7 +288,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
       ),
     );
     if (team == null || !mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TeamTrainingSettingsScreen(team: team!)));
+    await openAdaptive<void>(context, (_) => TeamTrainingSettingsScreen(team: team!));
   }
 
   void _showManageTeamsSheet(List<Team> teams) {

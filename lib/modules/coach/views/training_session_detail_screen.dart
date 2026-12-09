@@ -11,6 +11,7 @@ import 'quizzes_screen.dart';
 import '../../../data/models/training_session.dart';
 import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/section_setup_widgets.dart';
 import '../widgets/live_training_widgets.dart';
@@ -21,6 +22,13 @@ import 'live_training_screen.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
+/// Abre el detalle de una sesión sin perder la pantalla de origen: en
+/// escritorio como ventana amplia (con sus dos paneles), en el celular y la
+/// tablet vertical como pantalla completa.
+Future<void> openSessionDetail(BuildContext context, String sessionId) =>
+    openAdaptive<void>(context, (_) => TrainingSessionDetailScreen(sessionId: sessionId),
+        maxWidth: 1180, breakpoint: 1000);
+
 /// Pantalla de detalle de una sesión de entrenamiento.
 ///
 /// Muestra la información completa de la sesión, sus 4 partes

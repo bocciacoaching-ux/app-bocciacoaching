@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/routes/app_routes.dart';
 import '../../../core/services/live_training_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -16,6 +15,7 @@ import '../../../data/providers/team_provider.dart';
 import '../widgets/live_training_widgets.dart';
 import 'intensity_calibration_screen.dart';
 import 'live_training_screen.dart';
+import 'training_session_detail_screen.dart' show openSessionDetail;
 
 /// Tablero "En vivo" del entrenador: solo las sesiones de hoy, con
 /// el avance de cada uno actualizándose solo. En pantallas grandes se pueden
@@ -376,7 +376,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
               key: ValueKey(id),
               sessionId: id,
               onClose: () => setState(() => _pinned.remove(id)),
-              onOpenDetail: () => Navigator.of(context).pushNamed(AppRoutes.trainingSessionDetail, arguments: id),
+              onOpenDetail: () => openSessionDetail(context, id),
             ),
           ),
         ),

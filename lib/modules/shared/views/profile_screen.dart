@@ -32,6 +32,7 @@ import 'privacy_security_screen.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
 import '../../../shared/widgets/app_notice.dart';
@@ -480,7 +481,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (updated == true && mounted) setState(() {});
   }
 
-  void _push(Widget screen) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  /// Ajustes: ventana flotante en tablet y escritorio, pantalla completa en el celular.
+  void _push(Widget screen) => openAdaptive<void>(context, (_) => screen);
 
   // ── Plan ──────────────────────────────────────────────────────────
 

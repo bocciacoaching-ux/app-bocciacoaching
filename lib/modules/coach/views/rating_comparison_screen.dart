@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/routes/app_routes.dart';
 import '../../../core/services/live_training_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/live_training.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/live_training_widgets.dart';
+import 'training_session_detail_screen.dart' show openSessionDetail;
 
 /// Atleta vs. entrenador: cómo percibe el atleta cada componente (RPE y
 /// calidad de ejecución) frente a la calificación del entrenador.
@@ -280,7 +280,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
           const SizedBox(width: 6),
           Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800))),
           TextButton(
-            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.trainingSessionDetail, arguments: s.id),
+            onPressed: () => openSessionDetail(context, s.id),
             child: const Text('Ver sesión'),
           ),
         ]),

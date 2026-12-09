@@ -14,6 +14,7 @@ import '../../../shared/widgets/user_avatar.dart';
 import '../views/athletes_screen.dart' show Athlete;
 import 'live_training_widgets.dart';
 import 'macrocycle_style.dart';
+import '../views/training_session_detail_screen.dart' show openSessionDetail;
 
 /// Inicio del entrenador con datos reales del equipo seleccionado:
 /// bienestar de hoy, evaluaciones abiertas y recientes, rendimiento por
@@ -904,7 +905,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     };
     final type = (s.microcycleType ?? '').isEmpty ? null : MicrocycleType.parse(s.microcycleType);
     return InkWell(
-      onTap: () => Navigator.of(context).pushNamed(AppRoutes.trainingSessionDetail, arguments: s.id),
+      onTap: () => openSessionDetail(context, s.id),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(children: [

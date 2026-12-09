@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/live_training_widgets.dart';
+import 'training_session_detail_screen.dart' show openSessionDetail;
 
 /// Seguimiento en vivo de una sola sesión (teléfono, o al tocar la notificación).
 class LiveTrainingScreen extends StatelessWidget {
@@ -46,7 +47,7 @@ class LiveTrainingScreen extends StatelessWidget {
       body: LiveTrainingPanel(
         sessionId: sessionId,
         embedded: true,
-        onOpenDetail: () => Navigator.of(context).pushNamed(AppRoutes.trainingSessionDetail, arguments: sessionId),
+        onOpenDetail: () => openSessionDetail(context, sessionId),
       ),
     );
   }

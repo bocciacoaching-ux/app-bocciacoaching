@@ -63,7 +63,8 @@ abstract final class MenuNavigation {
 
   /// Abre [route] como seccion del menu: reemplaza toda la pila.
   static void go(BuildContext context, String route, {Object? arguments}) {
-    Navigator.of(context)
+    // Siempre en el navegador principal (también desde un panel de detalle).
+    Navigator.of(context, rootNavigator: true)
         .pushNamedAndRemoveUntil(route, (_) => false, arguments: arguments);
   }
 }

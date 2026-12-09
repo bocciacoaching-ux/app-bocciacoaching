@@ -20,6 +20,7 @@ import 'micro_planner_screen.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../core/features/feature_guard.dart';
 import '../../../data/providers/feature_provider.dart';
+import 'training_session_detail_screen.dart' show openSessionDetail;
 
 /// Entrenamiento del entrenador:
 /// - **Atletas**: la semana de cada atleta en una fila (L-D) para ver de un
@@ -600,7 +601,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   }
 
   Future<void> _openSession(String id) async {
-    await Navigator.of(context).pushNamed(AppRoutes.trainingSessionDetail, arguments: id);
+    await openSessionDetail(context, id);
     _refreshAll();
   }
 

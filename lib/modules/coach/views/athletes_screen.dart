@@ -21,6 +21,8 @@ import '../widgets/athlete_career_export.dart';
 import '../widgets/macrocycle_style.dart';
 
 import '../../../shared/widgets/notification_ui.dart';
+import '../../../shared/widgets/master_detail.dart';
+import 'athlete_profile_screen.dart';
 // ---------------------------------------------------------------------------
 // Modelo UI de atleta (construido a partir de TeamMember de la API)
 // ---------------------------------------------------------------------------
@@ -233,7 +235,9 @@ class _AthletesScreenState extends State<AthletesScreen> {
       body: SafeArea(
         top: false,
         bottom: false,
-        child: ResponsiveUtils.constrainedContainer(
+        // Pantalla grande: tabla de atletas y, al abrir uno, su perfil a la derecha.
+        child: MasterDetailLayout(
+          master: ResponsiveUtils.constrainedContainer(
           maxWidth: 1440,
           child: Column(
             children: [
@@ -254,8 +258,13 @@ class _AthletesScreenState extends State<AthletesScreen> {
             ],
           ),
         ),
+        ),
       ),
-      floatingActionButton: _buildSpeedDial(),
+      // Con el perfil abierto a la derecha, el botón flotante taparía el detalle.
+      floatingActionButton: ValueListenableBuilder<int>(
+        valueListenable: MasterDetail.openDetails,
+        builder: (_, open, __) => open > 0 ? const SizedBox.shrink() : _buildSpeedDial(),
+      ),
     );
   }
 
@@ -751,28 +760,20 @@ class _AthletesScreenState extends State<AthletesScreen> {
           itemBuilder: (_, i) => _AthleteCard(athlete: _filtered[i]),
         );
       }
-      return _cardsMobile(bottomPadding);
+      return _cardsMobile(bottomPadding, c.maxWidth);
     });
   }
 
-  Widget _cardsMobile(double bottomPadding) {
+  /// Menos de 600 px (celular o la lista angosta junto al perfil abierto):
+  /// las columnas salen del ancho real, no del de la pantalla.
+  Widget _cardsMobile(double bottomPadding, double width) {
     return GridView.builder(
       padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomPadding),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: ResponsiveUtils.valueByDevice<int>(
-          context,
-          mobile: 2,
-          tablet: 3,
-          desktop: 4,
-        ),
+        crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: ResponsiveUtils.valueByDevice<double>(
-          context,
-          mobile: MediaQuery.of(context).size.width < 360 ? 0.64 : 0.78,
-          tablet: 1.0,
-          desktop: 1.1,
-        ),
+        childAspectRatio: width < 360 ? 0.64 : 0.78,
       ),
       itemCount: _filtered.length,
       itemBuilder: (_, i) => _AthleteCard(athlete: _filtered[i]),
@@ -831,13 +832,14 @@ class _AthleteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inactive = athlete.status == 'Inactivo';
+    final selected = MasterDetail.selectedKey(context) == athlete.id;
     return GestureDetector(
-      onTap: () => Navigator.of(context).pushNamed('/athlete-profile', arguments: athlete),
+      onTap: () => MasterDetail.open(context, (_) => AthleteProfileScreen(athlete: athlete), key: athlete.id),
       child: Opacity(
         opacity: inactive ? 0.5 : 1.0,
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: selected ? AppColors.primary10 : AppColors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: const [
               BoxShadow(
@@ -955,14 +957,15 @@ class _AthleteListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inactive = athlete.status == 'Inactivo';
+    final selected = MasterDetail.selectedKey(context) == athlete.id;
     return GestureDetector(
-      onTap: () => Navigator.of(context).pushNamed('/athlete-profile', arguments: athlete),
+      onTap: () => MasterDetail.open(context, (_) => AthleteProfileScreen(athlete: athlete), key: athlete.id),
       child: Opacity(
         opacity: inactive ? 0.5 : 1.0,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: selected ? AppColors.primary10 : AppColors.white,
             borderRadius: BorderRadius.circular(14),
             boxShadow: const [
               BoxShadow(
@@ -1135,7 +1138,7 @@ class _AthleteTableRow extends StatelessWidget {
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,
-        onTap: () => Navigator.of(context).pushNamed('/athlete-profile', arguments: athlete),
+        onTap: () => MasterDetail.open(context, (_) => AthleteProfileScreen(athlete: athlete), key: athlete.id),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(

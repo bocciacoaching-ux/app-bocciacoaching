@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/routes/app_routes.dart';
 import '../../../core/services/live_training_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -8,6 +7,7 @@ import '../../../data/models/live_training.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/intensity_widgets.dart';
+import 'training_session_detail_screen.dart' show openSessionDetail;
 
 /// Calibración de la intensidad: lo que el entrenador esperaba de cada sesión
 /// frente al RPE que reportó el atleta. De un atleta o de todo un equipo.
@@ -288,7 +288,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
     final gap = p.gap;
     return InkWell(
       borderRadius: BorderRadius.circular(10),
-      onTap: () => Navigator.of(context).pushNamed(AppRoutes.trainingSessionDetail, arguments: p.sessionId),
+      onTap: () => openSessionDetail(context, p.sessionId),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(children: [
