@@ -1,0 +1,106 @@
+.components {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.component {
+  --accent: var(--primary);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-top: 4px solid var(--accent);
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+  header input { font-weight: 600; font-size: 15px; }
+  header .field > span { display: inline-flex; gap: 6px; align-items: center; }
+}
+
+.original {
+  margin: -4px 0 0 22px;
+  font-size: 12px;
+  color: var(--n4);
+}
+
+.link {
+  border: 0;
+  background: none;
+  color: var(--primary);
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: underline;
+  padding: 0 4px;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--n8);
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .code {
+    min-width: 52px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 4px;
+    border-radius: 6px;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--n8);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 13.5px;
+    &:focus { outline: none; border-color: var(--primary); }
+  }
+  &.custom input { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  &.dirty input { background: #fffbeb; border-color: #eab308; }
+}
+
+.icon-btn {
+  border: 0;
+  background: none;
+  color: var(--n4);
+  cursor: pointer;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 6px;
+  &:hover { color: var(--primary); background: var(--n8); }
+}
+
+.savebar {
+  position: sticky;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
