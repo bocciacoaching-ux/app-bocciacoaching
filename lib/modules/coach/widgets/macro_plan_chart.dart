@@ -96,9 +96,9 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.neutral8),
+            border: Border.all(color: AppColors.border),
           ),
           clipBehavior: Clip.antiAlias,
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -137,10 +137,10 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           alignment: Alignment.centerLeft,
           decoration: BoxDecoration(
-            color: bg ?? AppColors.neutral9,
-            border: const Border(
-              bottom: BorderSide(color: AppColors.neutral8),
-              right: BorderSide(color: AppColors.neutral7),
+            color: bg ?? AppColors.background,
+            border: Border(
+              bottom: BorderSide(color: AppColors.border),
+              right: BorderSide(color: AppColors.border),
             ),
           ),
           child: Row(children: [
@@ -167,26 +167,26 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
       label('Mesociclo', _hRow),
       label('Microciclo', _hMicro),
       label('Pico de rendimiento', _hPeak, bold: false),
-      label('CARGA', _hSection, bg: AppColors.accent1),
+      label('CARGA', _hSection, bg: AppColors.onColorMuted),
       Container(
         height: _hLoad,
         width: w,
-        decoration: const BoxDecoration(
-          color: AppColors.neutral9,
-          border: Border(bottom: BorderSide(color: AppColors.neutral8), right: BorderSide(color: AppColors.neutral7)),
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          border: Border(bottom: BorderSide(color: AppColors.border), right: BorderSide(color: AppColors.border)),
         ),
         padding: const EdgeInsets.only(right: 6, top: 4, bottom: 4),
-        child: const Column(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('100%', style: TextStyle(fontSize: 9, color: AppColors.neutral5)),
-            Text('50%', style: TextStyle(fontSize: 9, color: AppColors.neutral5)),
-            Text('0%', style: TextStyle(fontSize: 9, color: AppColors.neutral5)),
+            Text('100%', style: TextStyle(fontSize: 9, color: AppColors.textSecondary)),
+            Text('50%', style: TextStyle(fontSize: 9, color: AppColors.textSecondary)),
+            Text('0%', style: TextStyle(fontSize: 9, color: AppColors.textSecondary)),
           ],
         ),
       ),
-      label('DISTRIBUCIÓN (%)', _hSection, bg: AppColors.accent1),
+      label('DISTRIBUCIÓN (%)', _hSection, bg: AppColors.onColorMuted),
       for (final (name, color) in MacroStyle.distribution)
         label(name, _hDist,
             bold: false,
@@ -214,8 +214,8 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
           width: _cellW * n,
           height: _hMonth,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: AppColors.primary,
+          decoration: BoxDecoration(
+            color: AppColors.primaryFill,
             border: Border(right: BorderSide(color: AppColors.white, width: 1.5)),
           ),
           child: Text(n == 1 ? name.substring(0, 3) : name,
@@ -248,7 +248,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
     final (barPct, barColor) = competition
         ? (100, const Color(0xFFE74C3C))
         : (w.type == MicrocycleType.competitivo || w.type == MicrocycleType.choque)
-            ? (w.type == MicrocycleType.competitivo ? 100 : _barPercent(w.type), AppColors.accent2)
+            ? (w.type == MicrocycleType.competitivo ? 100 : _barPercent(w.type), AppColors.chart5)
             : (_barPercent(w.type), AppColors.primary);
     final weekEvents = m.events.where((e) => _overlaps(e, w)).map((e) => e.name).toList();
 
@@ -259,9 +259,9 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: bg,
-            border: const Border(
-              bottom: BorderSide(color: AppColors.neutral8),
-              right: BorderSide(color: AppColors.neutral8),
+            border: Border(
+              bottom: BorderSide(color: AppColors.border),
+              right: BorderSide(color: AppColors.border),
             ),
           ),
           child: child ??
@@ -307,7 +307,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
-                        color: selected ? AppColors.white : AppColors.accent2,
+                        color: selected ? AppColors.white : AppColors.chart5,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -316,8 +316,8 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
               : null),
       cell(_hDates,
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('${w.startDate.day}', style: const TextStyle(fontSize: 9.5, color: AppColors.textSecondary)),
-            Text('${w.endDate.day}', style: const TextStyle(fontSize: 9.5, color: AppColors.textSecondary)),
+            Text('${w.startDate.day}', style: TextStyle(fontSize: 9.5, color: AppColors.textSecondary)),
+            Text('${w.endDate.day}', style: TextStyle(fontSize: 9.5, color: AppColors.textSecondary)),
           ])),
       for (final r in eventRows)
         () {
@@ -342,7 +342,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
           fg: MacroStyle.micro(w.type),
           bg: MacroStyle.micro(w.type).withValues(alpha: 0.14)),
       cell(_hPeak, text: peak ? '▲' : '', fg: const Color(0xFFC0392B), bg: peak ? const Color(0xFFFADBD8) : null),
-      cell(_hSection, bg: AppColors.accent1),
+      cell(_hSection, bg: AppColors.onColorMuted),
       cell(_hLoad,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(7, 4, 7, 0),
@@ -359,7 +359,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
               ),
             ),
           )),
-      cell(_hSection, bg: AppColors.accent1),
+      cell(_hSection, bg: AppColors.onColorMuted),
       for (var k = 0; k < 6; k++)
         cell(_hDist,
             text: '${(values[k] * 100).round()}',
@@ -408,23 +408,23 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
             child: Text(code, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: color)),
           ),
           const SizedBox(width: 4),
-          Text(text, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          Text(text, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
         ]);
     Widget bar(String text, Color color) => Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
           const SizedBox(width: 4),
-          Text(text, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          Text(text, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
         ]);
     return Wrap(spacing: 12, runSpacing: 6, children: [
       for (final t in MicrocycleType.values) chip(_microLabel(t), t.label, MacroStyle.micro(t)),
       bar('Carga normal', AppColors.primary),
-      bar('Choque / competitivo', AppColors.accent2),
+      bar('Choque / competitivo', AppColors.chart5),
       bar('Semana de competencia', const Color(0xFFE74C3C)),
       if (widget.customWeeks.isNotEmpty)
         Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 7, height: 7, decoration: const BoxDecoration(color: AppColors.accent2, shape: BoxShape.circle)),
+          Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.chart5, shape: BoxShape.circle)),
           const SizedBox(width: 4),
-          const Text('Cargas editadas', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          Text('Cargas editadas', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
         ]),
     ]);
   }
@@ -611,7 +611,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
             Text(
               '${MacroStyle.range(w.startDate, w.endDate)}'
               '${(w.mesocycleName ?? '').isEmpty ? '' : ' · ${w.mesocycleName}'}',
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 14),
             const Text('Tipo de microciclo', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -728,7 +728,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
                   ));
                 }
               : null,
-          style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
           child: const Text('Aplicar'),
         ),
       ],
@@ -738,6 +738,6 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
   Widget _step(IconData icon, VoidCallback onTap) => InkResponse(
         onTap: onTap,
         radius: 16,
-        child: Padding(padding: const EdgeInsets.all(2), child: Icon(icon, size: 16, color: AppColors.neutral4)),
+        child: Padding(padding: const EdgeInsets.all(2), child: Icon(icon, size: 16, color: AppColors.iconMuted)),
       );
 }
