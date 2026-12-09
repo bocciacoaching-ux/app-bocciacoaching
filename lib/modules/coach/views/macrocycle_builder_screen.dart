@@ -1132,7 +1132,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
             ),
             child: Row(children: [
-              const Icon(Icons.info_outline, color: AppColors.primary, size: 16),
+              Icon(Icons.info_outline, color: AppColors.primary, size: 16),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
