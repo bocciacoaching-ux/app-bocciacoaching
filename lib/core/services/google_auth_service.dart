@@ -233,6 +233,8 @@ class GoogleAuthService {
     required String rol,
     String? region,
     String? countryCode,
+    // Código del enlace de invitación a un equipo: la invitación pasa a sus notificaciones.
+    String? inviteToken,
   }) async {
     try {
       final response = await HttpLogger.post(
@@ -244,6 +246,7 @@ class GoogleAuthService {
           if (region != null && region.isNotEmpty) 'region': region,
           if (countryCode != null) 'countryCode': countryCode,
           'rol': rol,
+          if (inviteToken != null) 'inviteToken': inviteToken,
         }),
       );
 

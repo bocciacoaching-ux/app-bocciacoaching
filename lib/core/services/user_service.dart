@@ -35,6 +35,8 @@ class UserService {
     required String rol,
     String? category,
     String? countryCode,
+    // Código del enlace de invitación a un equipo: la invitación pasa a sus notificaciones.
+    String? inviteToken,
   }) async {
     // El backend solo acepta Coach o Athlete en el registro (nunca Admin).
     final String roleValue;
@@ -64,6 +66,7 @@ class UserService {
           'rol': roleValue,
           'category': category,
           if (countryCode != null) 'countryCode': countryCode,
+          if (inviteToken != null) 'inviteToken': inviteToken,
         }),
       );
       if (response.statusCode == 200) {

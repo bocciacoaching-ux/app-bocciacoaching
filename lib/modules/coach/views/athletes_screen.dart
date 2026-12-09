@@ -351,13 +351,14 @@ class _AthletesScreenState extends State<AthletesScreen> {
   // ── Formulario para invitar atleta ──────────────────────────────────────
   Future<void> _showInviteAthleteSheet() async {
     final team = context.read<TeamProvider>().selectedTeam;
-    final sent = await showInviteAthleteDialog(
+    final message = await showInviteAthleteDialog(
       context,
       teamId: team?.teamId,
       teamName: team?.nameTeam,
       coachId: context.read<SessionProvider>().session?.userId,
     );
-    if (sent && mounted) showMacroSnack(context, 'Invitación enviada', success: true);
+    // Con cuenta: "la verá en sus notificaciones"; sin cuenta: "le enviamos un correo para crearla".
+    if (message != null && mounted) showMacroSnack(context, message, success: true);
   }
 
   Widget _buildMembersError(TeamProvider tp) {

@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/services/user_service.dart';
 import '../../../core/services/email_service.dart';
 import '../../../core/services/google_auth_service.dart';
+import '../../../core/services/team_invitation_service.dart';
 import 'widgets/responsive_auth_layout.dart';
 
 import '../../../shared/widgets/app_notice.dart';
@@ -51,6 +52,10 @@ class _RegisterScreenState extends State<RegisterScreen>
   bool _isGoogleFlow = false; // true cuando el registro proviene de Google
   String? _googleIdToken; // idToken de Firebase obtenido en la verificación
 
+  // ── Invitación a un equipo (enlace del correo: ?invite=...) ───────
+  TeamInviteInfo? _invite;
+  String? _inviteNotice;
+
   late AnimationController _animController;
   late Animation<double> _fadeIn;
   late Animation<Offset> _slideUp;
@@ -69,6 +74,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
     _animController.forward();
+    _loadInvite();
 
     // Auto-focus siguiente casilla y auto-validación cuando se completan los 6 dígitos
     for (var i = 0; i < _codeCtrls.length; i++) {
@@ -97,6 +103,68 @@ class _RegisterScreenState extends State<RegisterScreen>
       n.dispose();
     }
     super.dispose();
+  }
+
+  // ── Invitación a un equipo ────────────────────────────────────────
+
+  /// Si llegó con el enlace del correo de invitación, prellena el correo y el nombre
+  /// y deja el rol en Deportista. Al crear la cuenta, la invitación queda en sus notificaciones.
+  Future<void> _loadInvite() async {
+    final token = TeamInvitationService.launchToken;
+    if (token == null) return;
+    final r = await TeamInvitationService.instance.info(token);
+    if (!mounted) return;
+    final info = r.data;
+    if (info == null) {
+      TeamInvitationService.launchToken = null;
+      return;
+    }
+    if (!info.isPending) {
+      TeamInvitationService.launchToken = null;
+      setState(() => _inviteNotice = switch (info.status) {
+            'claimed' => 'Esta invitación ya se usó. Si ya tienes cuenta, inicia sesión para verla.',
+            'expired' => 'La invitación de ${info.coachName} venció. Pídele que te la reenvíe.',
+            _ => 'La invitación de ${info.coachName} fue cancelada.',
+          });
+      return;
+    }
+    setState(() {
+      _invite = info;
+      if (_emailCtrl.text.trim().isEmpty) _emailCtrl.text = info.email;
+      if (_nameCtrl.text.trim().isEmpty && (info.name ?? '').trim().isNotEmpty) _nameCtrl.text = info.name!.trim();
+      _selectedRole = 'Deportista';
+    });
+  }
+
+  Widget _buildInviteBanner() {
+    final invite = _invite;
+    final text = invite != null
+        ? '${invite.coachName} te invitó a unirte a ${invite.teamName}. Crea tu cuenta como Deportista '
+            'y verás la invitación en tus notificaciones para aceptarla.'
+        : _inviteNotice!;
+    final color = invite != null ? AppColors.primary : AppColors.warning;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(invite != null ? Icons.groups_2_outlined : Icons.info_outline_rounded, color: color, size: 22),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (invite != null)
+              const Text('Invitación a un equipo',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+            if (invite != null) const SizedBox(height: 3),
+            Text(text, style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.textPrimary)),
+          ]),
+        ),
+      ]),
+    );
   }
 
   // ── Navigation helpers ────────────────────────────────────────────
@@ -264,12 +332,15 @@ class _RegisterScreenState extends State<RegisterScreen>
         rol: _selectedRole ?? 'Deportista',
         category: _selectedCategory,
         countryCode: _country.countryCode,
+        inviteToken: TeamInvitationService.launchToken,
       );
 
       if (!mounted) return;
       setState(() => _loading = false);
 
       if (result != null && result['success'] == true) {
+        // La invitación ya quedó en sus notificaciones: no volver a abrir el registro.
+        TeamInvitationService.launchToken = null;
         ScaffoldMessenger.of(context).showSnackBar(
           AppNotice.snackBar('¡Cuenta creada exitosamente!', type: NoticeType.success),
         );
@@ -357,12 +428,14 @@ class _RegisterScreenState extends State<RegisterScreen>
       name: _nameCtrl.text.trim(),
       rol: _rolToUuid(_selectedRole ?? 'Deportista'),
       countryCode: _country.countryCode,
+      inviteToken: TeamInvitationService.launchToken,
     );
 
     if (!mounted) return;
     setState(() => _loading = false);
 
     if (result['success'] == true) {
+      TeamInvitationService.launchToken = null;
       ScaffoldMessenger.of(context).showSnackBar(
         AppNotice.snackBar('¡Cuenta creada exitosamente!', type: NoticeType.success),
       );
@@ -1197,6 +1270,7 @@ class _RegisterScreenState extends State<RegisterScreen>
             ),
             const SizedBox(height: 20),
           ],
+          if (_invite != null || _inviteNotice != null) _buildInviteBanner(),
           _buildStepper(),
           const SizedBox(height: 24),
           if (_step == 0) _buildStep0Email(),

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/services/athlete_service.dart';
-import '../../../core/services/notification_service.dart';
+import '../../../core/services/team_invitation_service.dart';
 import '../../../core/theme/app_colors.dart';
 import 'macrocycle_style.dart';
 
@@ -28,20 +28,19 @@ Future<bool> showAddAthleteDialog(
   return ok == true;
 }
 
-/// Invita por correo a un deportista que ya tiene (o tendrá) cuenta.
-/// Devuelve `true` si se envió la invitación.
-Future<bool> showInviteAthleteDialog(
+/// Invita por correo a un deportista, tenga o no cuenta: si no la tiene, le llega
+/// un correo para crearla y, al registrarse, ve la invitación en sus notificaciones.
+/// Devuelve el mensaje para mostrar si se envió la invitación (o null si se cerró).
+Future<String?> showInviteAthleteDialog(
   BuildContext context, {
   required String? teamId,
   required String? teamName,
   required String? coachId,
-}) async {
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (_) => _InviteAthleteDialog(teamId: teamId, teamName: teamName, coachId: coachId),
-  );
-  return ok == true;
-}
+}) =>
+    showDialog<String>(
+      context: context,
+      builder: (_) => _InviteAthleteDialog(teamId: teamId, teamName: teamName, coachId: coachId),
+    );
 
 // ── Piezas comunes ───────────────────────────────────────────────────
 
@@ -705,20 +704,44 @@ class _InviteAthleteDialog extends StatefulWidget {
 class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
+  final _name = TextEditingController();
   final _message = TextEditingController();
   bool _sending = false;
   String? _error;
 
+  // Invitaciones del equipo que siguen sin responder.
+  List<PendingTeamInvitation>? _pending;
+  String? _pendingError;
+  final Set<String> _busyIds = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPending();
+  }
+
   @override
   void dispose() {
     _email.dispose();
+    _name.dispose();
     _message.dispose();
     super.dispose();
   }
 
+  Future<void> _loadPending() async {
+    final teamId = widget.teamId;
+    if (teamId == null) return;
+    final r = await TeamInvitationService.instance.pending(teamId);
+    if (!mounted) return;
+    setState(() {
+      _pending = r.data ?? _pending ?? const [];
+      _pendingError = r.ok ? null : r.error;
+    });
+  }
+
   Future<void> _submit() async {
     if (_sending) return;
-    if (widget.teamId == null || (widget.coachId ?? '').isEmpty) {
+    if (widget.teamId == null) {
       setState(() => _error = 'Selecciona un equipo antes de enviar la invitación.');
       return;
     }
@@ -727,36 +750,74 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
       _sending = true;
       _error = null;
     });
-    Map<String, dynamic>? result;
-    try {
-      result = await NotificationService().sendTeamInvitation(
-        coachId: widget.coachId!,
-        email: _email.text.trim(),
-        teamId: widget.teamId!,
-        message: _message.text.trim().isEmpty ? null : _message.text.trim(),
-      );
-    } catch (_) {
-      result = null;
-    }
+    final r = await TeamInvitationService.instance.invite(
+      teamId: widget.teamId!,
+      email: _email.text,
+      name: _name.text,
+      message: _message.text,
+    );
     if (!mounted) return;
-    if (result != null) {
-      Navigator.of(context).pop(true);
+    if (r.ok && r.data != null) {
+      final d = r.data!;
+      final fallback = d.hasAccount
+          ? 'Invitación enviada. ${d.athleteName ?? d.email} la verá en sus notificaciones.'
+          : 'Le enviamos un correo a ${d.email} para que cree su cuenta. Al hacerlo verá la invitación.';
+      Navigator.of(context).pop(r.message ?? fallback);
       return;
     }
     setState(() {
       _sending = false;
-      _error = 'No se pudo enviar la invitación. Verifica que el correo pertenezca a un deportista registrado.';
+      _error = r.error ?? 'No se pudo enviar la invitación.';
     });
+  }
+
+  Future<void> _resend(PendingTeamInvitation p) async {
+    setState(() => _busyIds.add(p.invitationId));
+    final r = await TeamInvitationService.instance.resend(widget.teamId!, p.invitationId);
+    if (!mounted) return;
+    setState(() => _busyIds.remove(p.invitationId));
+    showMacroSnack(context, r.ok ? (r.message ?? 'Invitación reenviada.') : r.error!, success: r.ok, error: !r.ok);
+    if (r.ok) _loadPending();
+  }
+
+  Future<void> _cancel(PendingTeamInvitation p) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Cancelar invitación'),
+        content: Text(p.hasAccount
+            ? '${p.displayName} ya no verá la invitación en sus notificaciones.'
+            : 'El enlace del correo enviado a ${p.email} dejará de funcionar.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Volver')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('Cancelar invitación'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _busyIds.add(p.invitationId));
+    final r = await TeamInvitationService.instance.cancel(widget.teamId!, p.invitationId);
+    if (!mounted) return;
+    setState(() {
+      _busyIds.remove(p.invitationId);
+      if (r.ok) _pending = _pending?.where((x) => x.invitationId != p.invitationId).toList();
+    });
+    showMacroSnack(context, r.ok ? (r.message ?? 'Invitación cancelada.') : r.error!, success: r.ok, error: !r.ok);
   }
 
   @override
   Widget build(BuildContext context) {
+    final pending = _pending ?? const <PendingTeamInvitation>[];
     return PopScope(
       canPop: !_sending,
       child: BrandDialog(
         icon: Icons.mark_email_unread_outlined,
         title: 'Invitar deportista',
-        subtitle: 'Envía una invitación para que se una a tu equipo.',
+        subtitle: 'Tenga o no cuenta en Boccia Coaching, le llegará la invitación a tu equipo.',
         busy: _sending,
         body: Form(
           key: _formKey,
@@ -771,20 +832,31 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                 Icons.send_outlined,
                 null,
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  TextFormField(
-                    controller: _email,
-                    autofocus: true,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    textInputAction: TextInputAction.next,
-                    decoration: _dec('Correo del deportista *', Icons.alternate_email_rounded,
-                        hint: 'nombre@correo.com'),
-                    validator: (v) {
-                      final s = (v ?? '').trim();
-                      if (s.isEmpty) return 'Escribe el correo';
-                      if (!_emailRe.hasMatch(s)) return 'Correo no válido';
-                      return null;
-                    },
+                  _pair(
+                    context,
+                    TextFormField(
+                      controller: _email,
+                      autofocus: true,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      textInputAction: TextInputAction.next,
+                      decoration: _dec('Correo del deportista *', Icons.alternate_email_rounded,
+                          hint: 'nombre@correo.com'),
+                      validator: (v) {
+                        final s = (v ?? '').trim();
+                        if (s.isEmpty) return 'Escribe el correo';
+                        if (!_emailRe.hasMatch(s)) return 'Correo no válido';
+                        return null;
+                      },
+                    ),
+                    TextFormField(
+                      controller: _name,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      maxLength: 100,
+                      decoration: _dec('Nombre (opcional)', Icons.person_outline_rounded,
+                          helper: 'Para saludarlo en el correo si aún no tiene cuenta.'),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -799,6 +871,27 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                 ]),
               ),
               const _HowItWorks(),
+              if (widget.teamId != null && (pending.isNotEmpty || _pendingError != null)) ...[
+                const SizedBox(height: 16),
+                _section(
+                  'Invitaciones pendientes',
+                  Icons.schedule_send_outlined,
+                  pending.isEmpty ? null : '${pending.length} sin responder',
+                  _pendingError != null && pending.isEmpty
+                      ? Text(_pendingError!, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))
+                      : Column(children: [
+                          for (var i = 0; i < pending.length; i++) ...[
+                            if (i > 0) const Divider(height: 16),
+                            _PendingRow(
+                              item: pending[i],
+                              busy: _busyIds.contains(pending[i].invitationId),
+                              onResend: () => _resend(pending[i]),
+                              onCancel: () => _cancel(pending[i]),
+                            ),
+                          ],
+                        ]),
+                ),
+              ],
               const SizedBox(height: 8),
             ],
           ),
@@ -806,8 +899,8 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
         actions: [
           TextButton(
             style: _secondaryStyle,
-            onPressed: _sending ? null : () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
+            onPressed: _sending ? null : () => Navigator.of(context).pop(),
+            child: const Text('Cerrar'),
           ),
           const SizedBox(width: 8),
           FilledButton.icon(
@@ -822,6 +915,68 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
   }
 }
 
+/// Una invitación pendiente: con cuenta (en sus notificaciones) o sin cuenta (correo enviado).
+class _PendingRow extends StatelessWidget {
+  final PendingTeamInvitation item;
+  final bool busy;
+  final VoidCallback onResend;
+  final VoidCallback onCancel;
+  const _PendingRow({required this.item, required this.busy, required this.onResend, required this.onCancel});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = item;
+    final (IconData icon, Color color, String status) = p.hasAccount
+        ? (Icons.notifications_active_outlined, AppColors.primary, 'Tiene cuenta · en sus notificaciones')
+        : p.expired
+            ? (Icons.timer_off_outlined, AppColors.error, 'Sin cuenta · la invitación venció')
+            : (Icons.mark_email_unread_outlined, AppColors.warning, 'Sin cuenta · esperando que la cree');
+    return Row(children: [
+      Container(
+        width: 36,
+        height: 36,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), shape: BoxShape.circle),
+        child: Icon(icon, size: 18, color: color),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(p.displayName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+          if (p.displayName != p.email)
+            Text(p.email,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          const SizedBox(height: 2),
+          Text('$status · ${_fmtDate(p.sentAt)}${p.sentCount > 1 ? ' · ${p.sentCount} envíos' : ''}',
+              style: TextStyle(fontSize: 11.5, color: color, fontWeight: FontWeight.w600)),
+        ]),
+      ),
+      if (busy)
+        const Padding(
+          padding: EdgeInsets.all(12),
+          child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+        )
+      else ...[
+        IconButton(
+          tooltip: p.hasAccount ? 'Recordar invitación' : 'Reenviar correo',
+          onPressed: onResend,
+          icon: const Icon(Icons.refresh_rounded, size: 20, color: AppColors.primary),
+        ),
+        IconButton(
+          tooltip: 'Cancelar invitación',
+          onPressed: onCancel,
+          icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.neutral5),
+        ),
+      ],
+    ]);
+  }
+}
+
 /// Pasos de la invitación: qué pasa después de enviarla.
 class _HowItWorks extends StatelessWidget {
   const _HowItWorks();
@@ -829,7 +984,8 @@ class _HowItWorks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const steps = [
-      (Icons.notifications_active_outlined, 'Recibe la invitación en la app'),
+      (Icons.notifications_active_outlined, 'Si ya tiene cuenta, recibe la invitación en la app'),
+      (Icons.person_add_alt_1_outlined, 'Si no tiene, le llega un correo para crearla con ese mismo correo'),
       (Icons.how_to_reg_outlined, 'La acepta desde sus notificaciones'),
       (Icons.groups_2_outlined, 'Aparece en tus deportistas'),
     ];

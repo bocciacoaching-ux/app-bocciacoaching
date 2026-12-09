@@ -8,6 +8,7 @@ import '../../../core/utils/navigation_helper.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/network/app_messenger.dart';
+import '../../../core/services/team_invitation_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -20,6 +21,8 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    // Web: enlace del correo de invitación a un equipo (?invite=...).
+    TeamInvitationService.readLaunchToken();
     _navigateToNext();
   }
 
@@ -53,6 +56,8 @@ class _SplashScreenState extends State<SplashScreen> {
       } else {
         NavigationHelper.goToDashboard(context);
       }
+      // Abrió el enlace de invitación con la sesión iniciada: la invitación pasa a sus notificaciones.
+      TeamInvitationService.claimLaunchToken();
       return;
     }
 
@@ -72,7 +77,14 @@ class _SplashScreenState extends State<SplashScreen> {
     final hadSession = hasUser || auth.tokens != null;
     if (hadSession) await auth.logoutLocal();
     if (!mounted) return;
-    Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+    final nav = Navigator.of(context);
+    nav.pushReplacementNamed(AppRoutes.login);
+    // Llegó con el enlace de invitación y no tiene sesión: directo a crear la cuenta
+    // (con "Atrás" vuelve al inicio de sesión, por si ya tiene una).
+    if (!hadSession && TeamInvitationService.launchToken != null) {
+      nav.pushNamed(AppRoutes.register);
+      return;
+    }
     if (hadSession) {
       AppMessenger.showAfterFrame(AppMessenger.sessionExpiredMessage);
     }
