@@ -117,7 +117,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))),
         )
       else if (_recent.isEmpty)
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(vertical: 8),
           child: Text('Aún no tienes tickets. Si algo falla, repórtalo arriba y sigue la respuesta aquí.',
               style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4)),
@@ -151,7 +151,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'Ayuda y soporte',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -233,11 +233,11 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                         color: AppColors.primary10,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.sports,
+                      child: Icon(Icons.sports,
                           color: AppColors.primary, size: 26),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Boccia Coaching App',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
@@ -246,7 +246,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
+                    Text(
                       'Versión 1.0.0',
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -326,7 +326,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
   Widget _sectionTitle(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontWeight: FontWeight.bold,
         fontSize: 15,
         color: AppColors.textPrimary,
@@ -361,7 +361,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                     color: AppColors.textPrimary,
@@ -370,7 +370,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                   ),
@@ -378,7 +378,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               ],
             ),
           ),
-          const Icon(Icons.arrow_forward_ios_rounded,
+          Icon(Icons.arrow_forward_ios_rounded,
               size: 14, color: AppColors.neutral5),
         ],
       ),
@@ -409,7 +409,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
                 color: AppColors.textPrimary,
@@ -424,7 +424,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             ),
             child: Text(
               duration,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 color: AppColors.primary,
                 fontWeight: FontWeight.w600,
@@ -502,7 +502,7 @@ class _FaqTileState extends State<_FaqTile>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 1),
                     child: Icon(Icons.help_outline_rounded,
                         color: AppColors.primary, size: 18),
@@ -511,7 +511,7 @@ class _FaqTileState extends State<_FaqTile>
                   Expanded(
                     child: Text(
                       widget.item.question,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                         color: AppColors.textPrimary,
@@ -521,7 +521,7 @@ class _FaqTileState extends State<_FaqTile>
                   const SizedBox(width: 8),
                   RotationTransition(
                     turns: _rotation,
-                    child: const Icon(Icons.keyboard_arrow_down_rounded,
+                    child: Icon(Icons.keyboard_arrow_down_rounded,
                         color: AppColors.neutral5, size: 20),
                   ),
                 ],
@@ -534,7 +534,7 @@ class _FaqTileState extends State<_FaqTile>
                 padding: const EdgeInsets.fromLTRB(46, 0, 16, 16),
                 child: Text(
                   widget.item.answer,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
                     height: 1.5,

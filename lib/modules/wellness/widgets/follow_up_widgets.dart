@@ -16,19 +16,19 @@ class FollowUpFlagStyle {
   const FollowUpFlagStyle._(this.icon, this.color, this.background, this.name);
 
   static FollowUpFlagStyle of(FollowUpFlag flag) => switch (flag) {
-        FollowUpFlag.red => const FollowUpFlagStyle._(Icons.report_rounded,
-            ReadinessStyle.red, Color(0x1AD32F2F), 'Bandera roja'),
-        FollowUpFlag.caution => const FollowUpFlagStyle._(
+        FollowUpFlag.red => FollowUpFlagStyle._(Icons.report_rounded,
+            ReadinessStyle.red, AppColors.errorContainer.withAlpha(0x1A), 'Bandera roja'),
+        FollowUpFlag.caution => FollowUpFlagStyle._(
             Icons.warning_amber_rounded,
             AppColors.warning,
             AppColors.warningBg,
             'Precaución'),
-        FollowUpFlag.green => const FollowUpFlagStyle._(
+        FollowUpFlag.green => FollowUpFlagStyle._(
             Icons.self_improvement_rounded,
             ReadinessStyle.green,
             AppColors.successBg,
             'Ruta verde'),
-        FollowUpFlag.none => const FollowUpFlagStyle._(
+        FollowUpFlag.none => FollowUpFlagStyle._(
             Icons.info_outline_rounded,
             AppColors.primary,
             AppColors.primary10,
@@ -99,7 +99,7 @@ class FollowUpAlertLine extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
                         '«${alert.note}»',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           height: 18 / 13,
                           fontStyle: FontStyle.italic,
@@ -167,7 +167,7 @@ class FollowUpSummaryCard extends StatelessWidget {
             header: true,
             child: Row(
               children: [
-                const Icon(Icons.healing_rounded,
+                Icon(Icons.healing_rounded,
                     size: 20, color: AppColors.primary),
                 const SizedBox(width: 8),
                 Expanded(
@@ -193,7 +193,7 @@ class FollowUpSummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(label,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 13, color: AppColors.textSecondary)),
                     Text(value,
                         style: const TextStyle(
@@ -237,7 +237,7 @@ class _FlagBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 20 / 14,
                   fontWeight: FontWeight.w700,

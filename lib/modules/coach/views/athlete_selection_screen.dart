@@ -90,7 +90,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
       maxContentWidth: AppContentWidth.compact,
       appBar: AppBar(
         title: Text(_getEvaluationTitle()),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryFill,
         foregroundColor: AppColors.white,
       ),
       body: SafeArea(
@@ -105,7 +105,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Elige la/o(s) atletas que harán la prueba',
                   style: TextStyle(
                     fontSize: 18,
@@ -114,7 +114,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Escribe las primeras 3 letras del nombre del atleta y selecciónalo.',
                   style: TextStyle(
                     fontSize: 14,
@@ -127,21 +127,21 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                   controller: _searchController,
                   decoration: InputDecoration(
                     hintText: 'Buscar atleta...',
-                    hintStyle: const TextStyle(color: AppColors.neutral7),
-                    prefixIcon: const Icon(Icons.search, color: AppColors.neutral5),
+                    hintStyle: TextStyle(color: AppColors.neutral7),
+                    prefixIcon: Icon(Icons.search, color: AppColors.neutral5),
                     filled: true,
                     fillColor: AppColors.background,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.neutral8),
+                      borderSide: BorderSide(color: AppColors.neutral8),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.neutral8),
+                      borderSide: BorderSide(color: AppColors.neutral8),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
+                      borderSide: BorderSide(
                         color: AppColors.primary,
                         width: 2,
                       ),
@@ -215,7 +215,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                     ),
                     subtitle: Text(
                       athlete['team']!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: AppColors.neutral6,
                       ),

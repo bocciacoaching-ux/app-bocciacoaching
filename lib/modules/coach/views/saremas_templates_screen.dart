@@ -10,8 +10,8 @@ import '../widgets/macrocycle_style.dart';
 import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/app_modal.dart';
 
-const _red = Color(0xFFE53935);
-const _blue = Color(0xFF1E88E5);
+final _red = AppColors.error;
+final _blue = AppColors.chart1;
 Color _diagColor(String d) => d == 'Azul' ? _blue : _red;
 
 /// Pruebas SAREMAS+ del entrenador: la estándar (28) y las que diseña él
@@ -76,7 +76,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Eliminar'),
           ),
@@ -97,7 +97,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text('Pruebas SAREMAS+',
+        title: Text('Pruebas SAREMAS+',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
       ),
       floatingActionButton: ValueListenableBuilder<int>(
@@ -127,7 +127,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
   }
 
   Widget _body() {
-    if (_loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+    if (_loading) return Center(child: CircularProgressIndicator(color: AppColors.primary));
     final own = _templates.where((t) => !t.isBuiltIn).length;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -148,7 +148,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
-            child: Text(_error!, style: const TextStyle(color: AppColors.textPrimary)),
+            child: Text(_error!, style: TextStyle(color: AppColors.textPrimary)),
           ),
         ],
         const SizedBox(height: 16),
@@ -161,7 +161,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
     final reds = t.plan.items.where((i) => i.isRed).length;
     return MacroCard(
       margin: const EdgeInsets.only(bottom: 12),
-      accent: t.isBuiltIn ? AppColors.headerGradientTop : AppColors.primary,
+      accent: t.isBuiltIn ? AppColors.primaryStrong : AppColors.primary,
       onTap: t.isBuiltIn ? () => _openEditor(t, copy: true) : () => _openEditor(t),
       selected: _md.isSelected(t.id),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -172,7 +172,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(t.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
               if ((t.description ?? '').isNotEmpty)
-                Text(t.description!, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                Text(t.description!, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
             ]),
           ),
           PopupMenuButton<String>(
@@ -185,7 +185,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
               if (!t.isBuiltIn) const PopupMenuItem(value: 'edit', child: Text('Editar')),
               const PopupMenuItem(value: 'copy', child: Text('Duplicar y editar')),
               if (!t.isBuiltIn)
-                const PopupMenuItem(value: 'delete', child: Text('Eliminar', style: TextStyle(color: AppColors.error))),
+                PopupMenuItem(value: 'delete', child: Text('Eliminar', style: TextStyle(color: AppColors.error))),
             ],
           ),
         ]),
@@ -196,7 +196,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
           MacroTag(label: '${t.plan.length - reds} diagonal azul', color: _blue),
           if (t.plan.rubrics.isNotEmpty)
             MacroTag(label: 'Niveles propios', color: AppColors.accent4, icon: Icons.edit_note_rounded),
-          if (t.isBuiltIn) const MacroTag(label: 'Toca para duplicarla', color: AppColors.neutral5),
+          if (t.isBuiltIn) MacroTag(label: 'Toca para duplicarla', color: AppColors.neutral5),
         ]),
         const SizedBox(height: 10),
         SaremasPlanStrip(plan: t.plan),
@@ -213,7 +213,7 @@ class SaremasPlanStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (plan.items.isEmpty) {
-      return const Text('Sin lanzamientos', style: TextStyle(color: AppColors.textSecondary, fontSize: 12));
+      return Text('Sin lanzamientos', style: TextStyle(color: AppColors.textSecondary, fontSize: 12));
     }
     return Wrap(spacing: 5, runSpacing: 5, children: [
       for (final it in plan.items)
@@ -225,7 +225,7 @@ class SaremasPlanStrip extends StatelessWidget {
             border: Border.all(color: _diagColor(it.diagonal).withValues(alpha: 0.45)),
           ),
           child: Text('${it.number}. ${it.component}',
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
         ),
     ]);
   }
@@ -403,7 +403,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
           backgroundColor: AppColors.surface,
           elevation: 0,
           title: Text(widget.template.id == null ? 'Nueva prueba' : 'Editar prueba',
-              style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+              style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 10),
@@ -475,7 +475,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
                   ],
                 ),
               ]),
-              const Text('Arrastra para cambiar el orden. Toca la diagonal para cambiarla.',
+              Text('Arrastra para cambiar el orden. Toca la diagonal para cambiarla.',
                   style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
               const SizedBox(height: 8),
               if (_items.isEmpty)
@@ -486,7 +486,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: AppColors.neutral8),
                   ),
-                  child: const Text('Agrega el primer componente técnico a evaluar.',
+                  child: Text('Agrega el primer componente técnico a evaluar.',
                       textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                 ),
             ]),
@@ -505,7 +505,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
                   const SizedBox(height: 22),
                   const MacroSectionTitle(title: 'Qué vale cada nivel', icon: Icons.stairs_outlined),
                   const SizedBox(height: 4),
-                  const Text('Revisa o reescribe la descripción de los niveles 0 a 5 de cada componente de esta prueba.',
+                  Text('Revisa o reescribe la descripción de los niveles 0 a 5 de cada componente de esta prueba.',
                       style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                   const SizedBox(height: 8),
                   for (final c in components) _rubricRow(c),
@@ -535,7 +535,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
       child: Row(children: [
         ReorderableDragStartListener(
           index: i,
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 14),
             child: Icon(Icons.drag_indicator_rounded, color: AppColors.neutral5),
           ),
@@ -558,7 +558,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
                 Text(info.hint,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
               ]),
             ),
           ),
@@ -579,7 +579,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
             if (v == 'levels') _editRubric(it.component);
             if (v == 'delete') _remove(i);
           },
-          itemBuilder: (_) => const [
+          itemBuilder: (_) => [
             PopupMenuItem(value: 'change', child: Text('Cambiar componente')),
             PopupMenuItem(value: 'dup', child: Text('Duplicar')),
             PopupMenuItem(value: 'levels', child: Text('Ver / editar niveles')),
@@ -661,13 +661,13 @@ class _ComponentPickerState extends State<_ComponentPicker> {
                 title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: Text(c.hint),
                 selected: c.name == widget.current,
-                trailing: c.name == widget.current ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: c.name == widget.current ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 onTap: () => Navigator.pop(context, c.name),
               ),
             const Divider(height: 24),
             const Text('Componente propio', style: TextStyle(fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
-            const Text('Se califica con los niveles de "libre"; puedes reescribirlos.',
+            Text('Se califica con los niveles de "libre"; puedes reescribirlos.',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             const SizedBox(height: 8),
             Row(children: [
@@ -735,7 +735,7 @@ class _RubricEditorScreenState extends State<_RubricEditorScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text('Niveles · ${widget.component}',
-            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
         actions: [
           TextButton(
             onPressed: () => setState(() {
@@ -756,7 +756,7 @@ class _RubricEditorScreenState extends State<_RubricEditorScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
           children: [
-            const Text(
+            Text(
               'Así verá el evaluador cada nivel. La animación es la misma para todos; '
               'el texto lo puedes adaptar a tu criterio.',
               style: TextStyle(color: AppColors.textSecondary),

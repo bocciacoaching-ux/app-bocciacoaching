@@ -86,7 +86,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'Privacidad y seguridad',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -235,7 +235,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   Widget _sectionTitle(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontWeight: FontWeight.bold,
         fontSize: 15,
         color: AppColors.textPrimary,
@@ -246,7 +246,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   Widget _infoText(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 12,
         color: AppColors.textSecondary,
         height: 1.5,
@@ -258,8 +258,8 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, Color(0xFF3F6F8D)],
+        gradient: LinearGradient(
+          colors: [AppColors.primary, AppColors.primary],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -278,7 +278,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                 color: AppColors.white, size: 26),
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -347,7 +347,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                       color: AppColors.textPrimary,
@@ -356,7 +356,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
                       height: 1.4,
@@ -427,7 +427,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                       Flexible(
                         child: Text(
                           session.device,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
                             color: AppColors.textPrimary,
@@ -443,7 +443,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                             color: AppColors.primary10,
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text(
+                          child: Text(
                             'Actual',
                             style: TextStyle(
                               fontSize: 10,
@@ -458,7 +458,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                   const SizedBox(height: 2),
                   Text(
                     '${session.location} · ${session.lastActive}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
                     ),
@@ -468,7 +468,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
             ),
             if (!session.isCurrent)
               IconButton(
-                icon: const Icon(Icons.logout_rounded,
+                icon: Icon(Icons.logout_rounded,
                     color: AppColors.error, size: 18),
                 onPressed: () => _confirmCloseSession(context, session),
                 tooltip: 'Cerrar sesión',
@@ -518,14 +518,14 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                     color: AppColors.textPrimary,
                   ),
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded,
+              Icon(Icons.arrow_forward_ios_rounded,
                   size: 14, color: AppColors.neutral5),
             ],
           ),
@@ -554,7 +554,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                     color: AppColors.error,
@@ -618,7 +618,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
       context: ctx,
       builder: (dCtx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Eliminar cuenta',
+        title: Text('Eliminar cuenta',
             style: TextStyle(
                 fontWeight: FontWeight.bold, color: AppColors.error)),
         content: const Text(
@@ -633,7 +633,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               Navigator.of(dCtx).pop();
               _showComingSoon(ctx);
             },
-            child: const Text('Eliminar',
+            child: Text('Eliminar',
                 style: TextStyle(color: AppColors.error)),
           ),
         ],

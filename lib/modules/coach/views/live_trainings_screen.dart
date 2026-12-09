@@ -147,21 +147,21 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(activeRoute: AppDrawerRoute.enVivo),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : (Navigator.of(context).canPop()
                 ? IconButton(
-                    icon: const Icon(Icons.arrow_back, color: AppColors.neutral3),
+                    icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
                     onPressed: () => Navigator.of(context).pop(),
                   )
                 : IconButton(
-                    icon: const Icon(Icons.menu, color: AppColors.neutral3),
+                    icon: Icon(Icons.menu, color: AppColors.neutral3),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
         title: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (live > 0) ...[const LivePulse(size: 8), const SizedBox(width: 6)],
+          if (live > 0) ...[LivePulse(size: 8), const SizedBox(width: 6)],
           const Text('Entrenamientos en vivo', style: AppTextStyles.titleLarge),
         ]),
         centerTitle: true,
@@ -180,12 +180,12 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
                 builder: (_) => IntensityCalibrationScreen.team(teamId: id, title: team?.nameTeam),
               ));
             },
-            icon: const Icon(Icons.speed_rounded, color: AppColors.neutral5),
+            icon: Icon(Icons.speed_rounded, color: AppColors.neutral5),
           ),
           IconButton(
             tooltip: 'Actualizar',
             onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.neutral5),
+            icon: Icon(Icons.refresh_rounded, color: AppColors.neutral5),
           ),
           const ProfileMenuButton(),
           const SizedBox(width: 8),
@@ -203,7 +203,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
         final boardWidth = (c.maxWidth * 0.3).clamp(330.0, 400.0);
         return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(width: boardWidth, child: _board(boardWidth, split: true)),
-          const VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
+          VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
           Expanded(child: _followArea(maxPinned)),
         ]);
       }),
@@ -217,7 +217,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
     if (items == null) {
       return Center(
         child: _error == null
-            ? const CircularProgressIndicator(color: AppColors.primary)
+            ? CircularProgressIndicator(color: AppColors.primary)
             : _empty(Icons.cloud_off_rounded, 'No pudimos cargar', _error!,
                 action: OutlinedButton(onPressed: _load, child: const Text('Reintentar'))),
       );
@@ -241,7 +241,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Text(_error!, style: const TextStyle(color: AppColors.warning, fontSize: 12)),
+              child: Text(_error!, style: TextStyle(color: AppColors.warning, fontSize: 12)),
             ),
           if (items.isEmpty)
             _empty(Icons.sports_handball_outlined, 'No hay sesiones hoy',
@@ -267,7 +267,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
                     trailing: split
                         ? Icon(_pinned.contains(s.id) ? Icons.push_pin_rounded : Icons.push_pin_outlined,
                             size: 18, color: _pinned.contains(s.id) ? AppColors.primary : AppColors.neutral6)
-                        : const Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
+                        : Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
                   ),
                 ),
             ]),
@@ -305,12 +305,12 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
           child: Row(children: [
-            const Icon(Icons.hourglass_bottom_rounded, size: 16, color: AppColors.warning),
+            Icon(Icons.hourglass_bottom_rounded, size: 16, color: AppColors.warning),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                   idle == 1 ? '1 atleta no registra nada hace más de 15 min' : '$idle atletas no registran nada hace más de 15 min',
-                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.warning)),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.warning)),
             ),
           ]),
         ),
@@ -368,7 +368,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
     }
     return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final (i, id) in _pinned.indexed) ...[
-        if (i > 0) const VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
+        if (i > 0) VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
         Expanded(
           child: ColoredBox(
             color: AppColors.background,
@@ -391,7 +391,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
           const SizedBox(height: 10),
           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           const SizedBox(height: 4),
-          Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+          Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
           if (action != null) ...[const SizedBox(height: 12), action],
         ]),
       );

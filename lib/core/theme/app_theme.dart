@@ -3,14 +3,55 @@ import 'app_colors.dart';
 import 'app_text_styles.dart';
 
 /// Tema centralizado de la aplicación.
+///
+/// Se arma con los tokens de [AppColors], que ya responden a
+/// [AppColors.isDark]: el mismo tema sirve para claro y oscuro.
 abstract final class AppTheme {
-  static ThemeData get light => ThemeData(
+  static ThemeData get light => current;
+
+  static ColorScheme get _scheme => ColorScheme(
+        brightness: AppColors.isDark ? Brightness.dark : Brightness.light,
+        primary: AppColors.primaryFill,
+        onPrimary: AppColors.onColor,
+        primaryContainer: AppColors.primaryContainer,
+        onPrimaryContainer: AppColors.textStrong,
+        secondary: AppColors.secondary,
+        onSecondary: AppColors.textStrong,
+        tertiary: AppColors.chart3,
+        onTertiary: AppColors.onColor,
+        error: AppColors.errorFill,
+        onError: AppColors.onColor,
+        errorContainer: AppColors.errorContainer,
+        onErrorContainer: AppColors.error,
+        surface: AppColors.surface,
+        onSurface: AppColors.textPrimary,
+        onSurfaceVariant: AppColors.textSecondary,
+        surfaceContainerLowest: AppColors.surface,
+        surfaceContainerLow: AppColors.surface,
+        surfaceContainer: AppColors.surface,
+        surfaceContainerHigh: AppColors.surfaceVariant,
+        surfaceContainerHighest: AppColors.surfaceVariant,
+        outline: AppColors.borderStrong,
+        outlineVariant: AppColors.border,
+        inverseSurface: AppColors.surfaceInverse,
+        onInverseSurface: AppColors.isDark ? AppColors.background : AppColors.onColor,
+        inversePrimary: AppColors.primaryContainer,
+        shadow: AppColors.shadow,
+        scrim: AppColors.shadow,
+        surfaceTint: Colors.transparent,
+      );
+
+  static ThemeData get current => ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
-        scaffoldBackgroundColor: AppColors.white,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.white,
-          foregroundColor: AppColors.black,
+        brightness: AppColors.isDark ? Brightness.dark : Brightness.light,
+        colorScheme: _scheme,
+        scaffoldBackgroundColor: AppColors.surface,
+        canvasColor: AppColors.surface,
+        cardColor: AppColors.surface,
+        dividerColor: AppColors.border,
+        appBarTheme: AppBarTheme(
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.textStrong,
           elevation: 0,
           centerTitle: true,
         ),
@@ -19,15 +60,15 @@ abstract final class AppTheme {
           fillColor: AppColors.neutral9,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.neutral7),
+            borderSide: BorderSide(color: AppColors.neutral7),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.neutral7),
+            borderSide: BorderSide(color: AppColors.neutral7),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 2),
+            borderSide: BorderSide(color: AppColors.primary, width: 2),
           ),
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -35,7 +76,7 @@ abstract final class AppTheme {
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.actionPrimaryDefault,
-            foregroundColor: AppColors.white,
+            foregroundColor: AppColors.onColor,
             minimumSize: const Size(double.infinity, 52),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -51,6 +92,6 @@ abstract final class AppTheme {
           bodyLarge: AppTextStyles.bodyLarge,
           bodyMedium: AppTextStyles.bodyMedium,
           labelLarge: AppTextStyles.buttonLarge,
-        ),
+        ).apply(bodyColor: AppColors.textPrimary, displayColor: AppColors.textStrong),
       );
 }

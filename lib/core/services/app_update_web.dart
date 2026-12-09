@@ -53,9 +53,9 @@ void _showBanner() {
         'Hay una nueva versión de Boccia Coaching',
         style: TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: 14.5),
       ),
-      messageText: const Text(
+      messageText: Text(
         'Actualiza para ver los últimos cambios. Lo que guardaste no se pierde.',
-        style: TextStyle(color: Color(0xE6FFFFFF), fontSize: 13),
+        style: TextStyle(color: AppColors.surface.withAlpha(0xE6), fontSize: 13),
       ),
       icon: const Icon(Icons.system_update_alt_rounded, color: AppColors.white),
       backgroundColor: AppColors.headerGradientTop,

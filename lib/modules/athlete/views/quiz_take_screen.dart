@@ -143,7 +143,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               child: _error != null
                   ? _errorView()
                   : q == null
-                      ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                      ? Center(child: CircularProgressIndicator(color: AppColors.primary))
                       : _result != null
                           ? _resultView(q, _result!)
                           : !_started
@@ -159,7 +159,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
   Widget _errorView() => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
+          Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
           const SizedBox(height: 10),
           Text(_error!, textAlign: TextAlign.center),
           const SizedBox(height: 12),
@@ -181,7 +181,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
             width: 110,
             height: 110,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom]),
             ),
@@ -190,7 +190,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           const SizedBox(height: 20),
           Text(q.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
           const SizedBox(height: 6),
-          const Text('Reglamento World Boccia', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+          Text('Reglamento World Boccia', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           if ((q.description ?? '').isNotEmpty) ...[
             const SizedBox(height: 14),
             Text(q.description!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, height: 1.4)),
@@ -207,7 +207,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
             child: FilledButton(
               onPressed: () => setState(() => _started = true),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.primaryFill,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
               ),
@@ -238,7 +238,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
         child: Row(children: [
-          IconButton(icon: const Icon(Icons.close_rounded, color: AppColors.neutral4), onPressed: () => Navigator.maybePop(context)),
+          IconButton(icon: Icon(Icons.close_rounded, color: AppColors.neutral4), onPressed: () => Navigator.maybePop(context)),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -246,7 +246,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
                 value: total == 0 ? 0 : answered / total,
                 minHeight: 10,
                 backgroundColor: AppColors.neutral8,
-                valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                valueColor: AlwaysStoppedAnimation(AppColors.primary),
               ),
             ),
           ),
@@ -335,7 +335,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
       children: [
         Row(children: [
           Text('Pregunta $n de $total',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
           const Spacer(),
           Text('${formatPoints(item.points)} ${item.points == 1 ? 'punto' : 'puntos'}',
               style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: color)),
@@ -433,7 +433,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               child: selected
                   ? const Icon(Icons.check_rounded, size: 18, color: AppColors.white)
                   : Text(String.fromCharCode(65 + i),
-                      style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.neutral3)),
+                      style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.neutral3)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -473,10 +473,10 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               : '$correct de ${r.answers.length} correctas · ${formatPoints(r.score)} de ${formatPoints(r.maxScore)} puntos · '
                   'se aprueba con ${r.passPercent} %',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
+          style: TextStyle(color: AppColors.textSecondary, height: 1.4),
         ),
         const SizedBox(height: 18),
-        const Row(children: [
+        Row(children: [
           Icon(Icons.fact_check_outlined, color: AppColors.primary, size: 20),
           SizedBox(width: 8),
           Text('Revisa tus respuestas', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),

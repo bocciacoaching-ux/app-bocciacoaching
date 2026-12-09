@@ -98,7 +98,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
   Widget _buildEvaluationsContent(
       StatisticsProvider statsProvider, double bottomPadding) {
     if (statsProvider.isLoadingEvaluations) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
@@ -200,7 +200,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 color: AppColors.primary10,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.assessment_outlined,
                 color: AppColors.primary,
                 size: 22,
@@ -214,7 +214,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 children: [
                   Text(
                     description,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -231,7 +231,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                         const SizedBox(width: 4),
                         Text(
                           formattedDate,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
                           ),
@@ -244,7 +244,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                         const SizedBox(width: 4),
                         Text(
                           'Equipo #$teamId',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textSecondary,
                           ),
@@ -280,7 +280,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(Icons.arrow_forward_ios,
+            Icon(Icons.arrow_forward_ios,
                 size: 14, color: AppColors.neutral6),
           ],
         ),
@@ -299,7 +299,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
         // Barra de navegación de vuelta
         Container(
           padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surface,
             border: Border(
               bottom: BorderSide(color: AppColors.neutral8),
@@ -311,12 +311,12 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 onPressed: () {
                   context.read<StatisticsProvider>().clearSelectedEvaluation();
                 },
-                icon: const Icon(Icons.arrow_back_ios_new,
+                icon: Icon(Icons.arrow_back_ios_new,
                     size: 18, color: AppColors.textPrimary),
               ),
               Text(
                 'Evaluación #${statsProvider.selectedEvaluationId}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -339,7 +339,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
         statsProvider.isLoadingStats || statsProvider.isLoadingDetails;
 
     if (isLoading) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -474,7 +474,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                   color: AppColors.primary10,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.assessment_rounded,
+                child: Icon(Icons.assessment_rounded,
                     color: AppColors.primary, size: 24),
               ),
               const SizedBox(width: 14),
@@ -486,7 +486,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                       description.isNotEmpty
                           ? description
                           : 'Evaluación de Fuerza',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: AppColors.black,
@@ -496,12 +496,12 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.calendar_today_outlined,
+                          Icon(Icons.calendar_today_outlined,
                               size: 12, color: AppColors.textSecondary),
                           const SizedBox(width: 4),
                           Text(
                             formattedDate,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
                             ),
@@ -538,7 +538,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(color: AppColors.neutral8, height: 1),
+          Divider(color: AppColors.neutral8, height: 1),
           const SizedBox(height: 16),
           // Info row: Equipo + Entrenador
           Row(
@@ -582,7 +582,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             children: [
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textSecondary,
@@ -592,7 +592,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               const SizedBox(height: 2),
               Text(
                 value.isNotEmpty ? value : '—',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -666,7 +666,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
           // ── Header del atleta ─────────────────────────────
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [AppColors.primary, AppColors.actionPrimaryActive],
                 begin: Alignment.centerLeft,
@@ -753,7 +753,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 const SizedBox(height: 20),
 
                 // ── Rendimiento por distancia ────────────────
-                const Text(
+                Text(
                   'Rendimiento por Distancia',
                   style: TextStyle(
                     fontSize: 14,
@@ -847,7 +847,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
           const SizedBox(height: 10),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.textSecondary,
@@ -903,7 +903,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               minHeight: 8,
               backgroundColor: AppColors.errorBg,
               valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppColors.success),
+                  AlwaysStoppedAnimation<Color>(AppColors.success),
             ),
           ),
         ],
@@ -930,7 +930,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             ),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 color: AppColors.textSecondary,
               ),
@@ -977,7 +977,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               const SizedBox(width: 8),
               Text(
                 'Distancia $label',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
@@ -1005,7 +1005,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
           // Barra de efectividad
           Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 75,
                 child: Text(
                   'Efectividad',
@@ -1045,7 +1045,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
           // Barra de precisión
           Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 75,
                 child: Text(
                   'Precisión',
@@ -1089,7 +1089,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 Expanded(
                   child: Text(
                     'Puntaje prom: ${throwAccuracy.toStringAsFixed(2)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       color: AppColors.textSecondary,
                     ),
@@ -1152,7 +1152,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                         backgroundColor: AppColors.secondary,
                         child: Text(
                           _getInitials(entry.key),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.actionSecondaryInverted,
                             fontWeight: FontWeight.bold,
                             fontSize: 10,
@@ -1163,7 +1163,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                       Expanded(
                         child: Text(
                           entry.key,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
@@ -1179,7 +1179,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                         ),
                         child: Text(
                           '${entry.value.length} tiros',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: AppColors.primary,
@@ -1189,7 +1189,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                     ],
                   ),
                 ),
-                const Divider(color: AppColors.neutral8, height: 1),
+                Divider(color: AppColors.neutral8, height: 1),
                 // Tabla de tiros
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
@@ -1277,14 +1277,14 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 color: AppColors.primary10,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.bar_chart_outlined,
                 color: AppColors.primary,
                 size: 36,
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'Sin evaluaciones',
               style: TextStyle(
                 fontSize: 18,
@@ -1293,7 +1293,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Aún no hay evaluaciones para este equipo.\nRealiza una evaluación para ver las estadísticas.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1308,7 +1308,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               icon: const Icon(Icons.add, size: 18),
               label: const Text('Nueva Evaluación'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.primaryFill,
                 foregroundColor: AppColors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -1337,14 +1337,14 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 color: AppColors.errorBg,
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.error_outline_rounded,
                 color: AppColors.error,
                 size: 32,
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Error',
               style: TextStyle(
                 fontSize: 18,
@@ -1356,7 +1356,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
                 height: 1.4,
@@ -1370,7 +1370,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 label: const Text('Reintentar'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
+                  side: BorderSide(color: AppColors.primary),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -1390,7 +1390,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
   Widget _sectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.bold,
         color: AppColors.black,
@@ -1430,7 +1430,7 @@ class _TableHeader extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.bold,
           color: AppColors.primary,

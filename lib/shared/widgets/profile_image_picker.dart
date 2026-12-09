@@ -138,7 +138,7 @@ class _SourcePickerSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Selecciona el origen de la imagen',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -248,7 +248,7 @@ class _SourceOption extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
@@ -256,7 +256,7 @@ class _SourceOption extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.arrow_forward_ios_rounded,
               size: 14,
               color: AppColors.neutral5,

@@ -153,27 +153,27 @@ class InfoCard extends StatelessWidget {
   // ── Helpers de estilo ────────────────────────────────────────────
 
   _InfoCardStyle get _style => switch (type) {
-        InfoCardType.info => const _InfoCardStyle(
+        InfoCardType.info => _InfoCardStyle(
             foreground: AppColors.info,
             background: AppColors.infoBg,
             icon: Icons.info_outline_rounded,
           ),
-        InfoCardType.success => const _InfoCardStyle(
+        InfoCardType.success => _InfoCardStyle(
             foreground: AppColors.success,
             background: AppColors.successBg,
             icon: Icons.check_circle_outline_rounded,
           ),
-        InfoCardType.warning => const _InfoCardStyle(
+        InfoCardType.warning => _InfoCardStyle(
             foreground: AppColors.warning,
             background: AppColors.warningBg,
             icon: Icons.warning_amber_rounded,
           ),
-        InfoCardType.error => const _InfoCardStyle(
+        InfoCardType.error => _InfoCardStyle(
             foreground: AppColors.error,
             background: AppColors.errorBg,
             icon: Icons.error_outline_rounded,
           ),
-        InfoCardType.neutral => const _InfoCardStyle(
+        InfoCardType.neutral => _InfoCardStyle(
             foreground: AppColors.neutral4,
             background: AppColors.neutral9,
             icon: Icons.info_outline_rounded,

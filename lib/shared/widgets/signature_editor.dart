@@ -138,13 +138,13 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
             const Text('Firma para informes',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Se agrega al final de los informes en PDF cuando eliges incluirla.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 16),
             if (_loading)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(32),
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
@@ -171,7 +171,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                 height: 160,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.neutral7),
                 ),
@@ -179,7 +179,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
               ),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(_error!, style: const TextStyle(color: AppColors.error, fontSize: 13)),
+              Text(_error!, style: TextStyle(color: AppColors.error, fontSize: 13)),
             ],
             const SizedBox(height: 16),
             if (!_loading)
@@ -208,7 +208,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                     )
                   else
                     FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
                       onPressed: _saving ? null : _saveDrawing,
                       icon: _saving
                           ? const SizedBox(
@@ -220,7 +220,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                     ),
                   if (!_drawing)
                     FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
                       onPressed: () => Navigator.pop(context, _current),
                       child: const Text('Listo'),
                     ),
@@ -284,7 +284,7 @@ class _SignaturePadState extends State<_SignaturePad> {
       return Container(
         height: 180,
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.primary40, width: 1.5),
         ),
@@ -299,7 +299,7 @@ class _SignaturePadState extends State<_SignaturePad> {
                 child: Container(height: 1, color: AppColors.neutral7),
               ),
               if (isEmpty)
-                const Center(
+                Center(
                   child: Text('Firma aquí',
                       style: TextStyle(color: AppColors.neutral6, fontSize: 16)),
                 ),
@@ -327,7 +327,7 @@ class _SignaturePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF1D2B3A)
+      ..color = AppColors.textStrong
       ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round

@@ -87,7 +87,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -211,7 +211,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
                   icon: const Icon(Icons.fingerprint),
                   label: Text('Usar $_biometricLabel'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.white,
+                    backgroundColor: AppColors.surface,
                     foregroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 32,

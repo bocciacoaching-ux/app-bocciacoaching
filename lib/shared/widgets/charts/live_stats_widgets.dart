@@ -40,7 +40,7 @@ class LiveStatsHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -171,14 +171,14 @@ class KpiTile extends StatelessWidget {
             Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
             const SizedBox(height: 1),
-            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+            Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
             if (caption != null)
               Text(caption!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
+                  style: TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
           ]),
         ),
       ]),
@@ -226,20 +226,20 @@ class LiveSection extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.neutral8),
-        boxShadow: [BoxShadow(color: AppColors.black.withValues(alpha: 0.03), blurRadius: 8, offset: const Offset(0, 2))],
+        boxShadow: [BoxShadow(color: AppColors.shadow.withValues(alpha: 0.03), blurRadius: 8, offset: const Offset(0, 2))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Icon(icon, size: 17, color: AppColors.primary),
           const SizedBox(width: 7),
           Expanded(
-            child: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+            child: Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
           ),
           if (trailing != null) trailing!,
         ]),
         if (caption != null) ...[
           const SizedBox(height: 2),
-          Text(caption!, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.3)),
+          Text(caption!, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.3)),
         ],
         const SizedBox(height: 12),
         child,
@@ -257,9 +257,9 @@ class LiveEmpty extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.neutral6),
+          Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.neutral6),
           const SizedBox(width: 6),
-          Flexible(child: Text(text, style: const TextStyle(color: AppColors.neutral5, fontSize: 12.5))),
+          Flexible(child: Text(text, style: TextStyle(color: AppColors.neutral5, fontSize: 12.5))),
         ]),
       );
 }
@@ -286,7 +286,7 @@ class LiveBarRow extends StatelessWidget {
             child: Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           ),
           Text(value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: color)),
         ]),
@@ -302,7 +302,7 @@ class LiveBarRow extends StatelessWidget {
         ),
         if (caption != null) ...[
           const SizedBox(height: 3),
-          Text(caption!, style: const TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
+          Text(caption!, style: TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
         ],
       ]),
     );
@@ -359,7 +359,7 @@ class AverageBarChart extends StatelessWidget {
                 interval: 1,
                 reservedSize: 22,
                 getTitlesWidget: (v, _) => Text('${v.toInt()}',
-                    style: const TextStyle(fontSize: 10, color: AppColors.neutral5)),
+                    style: TextStyle(fontSize: 10, color: AppColors.neutral5)),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -374,7 +374,7 @@ class AverageBarChart extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(top: 5),
                     child: Text(labels[i],
-                        style: const TextStyle(fontSize: 9.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                        style: TextStyle(fontSize: 9.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
                   );
                 },
               ),
@@ -453,7 +453,7 @@ class BlockTrendChart extends StatelessWidget {
                 showTitles: true,
                 interval: 1,
                 reservedSize: 22,
-                getTitlesWidget: (v, _) => Text('${v.toInt()}', style: const TextStyle(fontSize: 10, color: AppColors.neutral5)),
+                getTitlesWidget: (v, _) => Text('${v.toInt()}', style: TextStyle(fontSize: 10, color: AppColors.neutral5)),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -464,7 +464,7 @@ class BlockTrendChart extends StatelessWidget {
                 getTitlesWidget: (v, _) => Padding(
                   padding: const EdgeInsets.only(top: 5),
                   child: Text('$prefix${v.toInt() + 1}',
-                      style: const TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                      style: TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
                 ),
               ),
             ),
@@ -479,7 +479,7 @@ class BlockTrendChart extends StatelessWidget {
                 label: HorizontalLineLabel(
                   show: true,
                   alignment: Alignment.topRight,
-                  style: const TextStyle(fontSize: 9.5, color: AppColors.neutral4, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 9.5, color: AppColors.neutral4, fontWeight: FontWeight.w700),
                   labelResolver: (l) => 'Prom. ${l.y.toStringAsFixed(1)}',
                 ),
               ),
@@ -575,7 +575,7 @@ class ScoreDistributionChart extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(total == 0 ? '—' : '${(100 * counts[i] / total).round()}%',
-                  style: const TextStyle(fontSize: 10, color: AppColors.neutral5)),
+                  style: TextStyle(fontSize: 10, color: AppColors.neutral5)),
             ]),
           ),
       ]),
@@ -652,13 +652,13 @@ class _BiasText extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(10)),
       child: Row(children: [
-        const Icon(Icons.my_location_rounded, size: 16, color: AppColors.primary),
+        Icon(Icons.my_location_rounded, size: 16, color: AppColors.primary),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             'Tendencia · ${parts.join(' · ')}'
             '${vertical ? '' : ' · Fallos: $left izq. / $right der.'}',
-            style: const TextStyle(fontSize: 11.5, color: AppColors.headerGradientTop, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 11.5, color: AppColors.headerGradientTop, fontWeight: FontWeight.w600),
           ),
         ),
       ]),

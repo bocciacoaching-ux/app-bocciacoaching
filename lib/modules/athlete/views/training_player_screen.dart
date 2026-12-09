@@ -90,9 +90,9 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   final _comment = TextEditingController();
   bool _uploading = false;
 
-  static const _done = Color(0xFF22C55E);
-  static const _skip = Color(0xFFEF4444);
-  static const _flame = Color(0xFFFF8A00);
+  static final _done = AppColors.success;
+  static final _skip = AppColors.error;
+  static final _flame = AppColors.warning;
 
   @override
   void initState() {
@@ -515,8 +515,8 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 ),
                 const SizedBox(width: 14),
                 Column(children: [
-                  Text('$value', style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w900, color: _done, height: 1)),
-                  Text('$pct %', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                  Text('$value', style: TextStyle(fontSize: 46, fontWeight: FontWeight.w900, color: _done, height: 1)),
+                  Text('$pct %', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                 ]),
                 const SizedBox(width: 14),
                 IconButton.filledTonal(
@@ -643,12 +643,12 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
-            leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+            leading: Icon(Icons.photo_camera_outlined, color: AppColors.primary),
             title: const Text('Tomar foto'),
             onTap: () => Navigator.pop(ctx, ImageSource.camera),
           ),
           ListTile(
-            leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+            leading: Icon(Icons.photo_library_outlined, color: AppColors.primary),
             title: const Text('Elegir de la galería'),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
@@ -739,7 +739,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     Text('¡Terminaste ${block.name}!',
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                     Text('$done de $total tandas${seconds > 0 ? ' · ${formatElapsed(seconds)}' : ''}',
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                   ]),
                 ),
               ]),
@@ -748,7 +748,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
               const SizedBox(height: 8),
               _scale(value: rpe, min: 0, onChanged: (v) => setSheet(() => rpe = v)),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 4),
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Text('0 · Nada', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
@@ -793,14 +793,14 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               ]),
               const SizedBox(height: 18),
               Row(children: [
-                const Icon(Icons.photo_camera_outlined, size: 18, color: AppColors.primary),
+                Icon(Icons.photo_camera_outlined, size: 18, color: AppColors.primary),
                 const SizedBox(width: 6),
                 const Expanded(
                   child: Text('Evidencia del bloque (opcional)',
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
                 ),
                 if (uploading)
-                  const SizedBox(
+                  SizedBox(
                       width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
               ]),
               const SizedBox(height: 8),
@@ -815,7 +815,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                       width: 110,
                       height: 110,
                       color: AppColors.neutral9,
-                      child: const Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
+                      child: Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -841,7 +841,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 48),
                     foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary30),
+                    side: BorderSide(color: AppColors.primary30),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   icon: const Icon(Icons.add_a_photo_outlined),
@@ -999,12 +999,12 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
-            leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+            leading: Icon(Icons.photo_camera_outlined, color: AppColors.primary),
             title: const Text('Tomar foto'),
             onTap: () => Navigator.pop(ctx, ImageSource.camera),
           ),
           ListTile(
-            leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+            leading: Icon(Icons.photo_library_outlined, color: AppColors.primary),
             title: const Text('Elegir de la galería'),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
@@ -1080,7 +1080,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir entrenando')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
             child: Text(action),
           ),
         ],
@@ -1146,29 +1146,29 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
-          const Icon(Icons.sports_rounded, size: 18, color: AppColors.primary),
+          Icon(Icons.sports_rounded, size: 18, color: AppColors.primary),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Modo entrenador · registras por ${(widget.athleteName ?? '').trim().isEmpty ? 'el atleta' : widget.athleteName!.trim()}. '
               'Puede retomarla desde su app.',
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
             ),
           ),
         ]),
       );
 
   Widget _loadingView() => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        const CircularProgressIndicator(color: AppColors.primary),
+        CircularProgressIndicator(color: AppColors.primary),
         const SizedBox(height: 14),
         Text(_phase == _Phase.finishing ? 'Guardando tu sesión…' : 'Preparando tu entrenamiento…',
-            style: const TextStyle(color: AppColors.textSecondary)),
+            style: TextStyle(color: AppColors.textSecondary)),
       ]);
 
   Widget _errorView() => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
+          Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
           const SizedBox(height: 10),
           Text(_error ?? 'No se pudo cargar la sesión.', textAlign: TextAlign.center),
           const SizedBox(height: 16),
@@ -1196,7 +1196,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           Align(
             alignment: Alignment.centerLeft,
             child: IconButton(
-              icon: const Icon(Icons.close_rounded, color: AppColors.neutral4),
+              icon: Icon(Icons.close_rounded, color: AppColors.neutral4),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ),
@@ -1211,7 +1211,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               height: 120,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: AppColors.primary10, shape: BoxShape.circle),
-              child: const Icon(Icons.sports_handball_rounded, size: 64, color: AppColors.primary),
+              child: Icon(Icons.sports_handball_rounded, size: 64, color: AppColors.primary),
             ),
           ),
           const SizedBox(height: 20),
@@ -1219,7 +1219,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
           Text('${p.macrocycleName} · Semana ${p.microcycleNumber}',
-              textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+              textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 20),
           Wrap(
             alignment: WrapAlignment.center,
@@ -1260,7 +1260,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(14)),
-              child: const Row(children: [
+              child: Row(children: [
                 Icon(Icons.event_busy_rounded, color: AppColors.warning),
                 SizedBox(width: 10),
                 Expanded(
@@ -1281,7 +1281,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
-                  const Icon(Icons.battery_charging_full_rounded, color: AppColors.primary, size: 20),
+                  Icon(Icons.battery_charging_full_rounded, color: AppColors.primary, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1294,7 +1294,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 ]),
                 const SizedBox(height: 10),
                 _scale(value: _fatigue, min: 0, onChanged: (v) => setState(() => _fatigue = v)),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Text('0 · Descansado', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
@@ -1332,7 +1332,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(14)),
-            child: const Row(children: [
+            child: Row(children: [
               Icon(Icons.swipe_rounded, color: AppColors.primary),
               SizedBox(width: 10),
               Expanded(
@@ -1411,7 +1411,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           // Barra superior: salir, avance y cronómetro.
           Row(children: [
             IconButton(
-              icon: const Icon(Icons.close_rounded, color: AppColors.neutral4),
+              icon: Icon(Icons.close_rounded, color: AppColors.neutral4),
               onPressed: () => Navigator.maybePop(context),
             ),
             Expanded(
@@ -1425,7 +1425,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     value: v,
                     minHeight: 14,
                     backgroundColor: AppColors.neutral8,
-                    valueColor: const AlwaysStoppedAnimation(_done),
+                    valueColor: AlwaysStoppedAnimation(_done),
                   ),
                 ),
               ),
@@ -1436,7 +1436,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.neutral8)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.timer_outlined, size: 16, color: AppColors.primary),
+                Icon(Icons.timer_outlined, size: 16, color: AppColors.primary),
                 const SizedBox(width: 4),
                 Text(formatElapsed(_elapsed),
                     style: const TextStyle(fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
@@ -1449,7 +1449,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   color: AppColors.primary),
             ),
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded, color: AppColors.neutral4),
+              icon: Icon(Icons.more_vert_rounded, color: AppColors.neutral4),
               onSelected: (v) {
                 if (v == 'finish') _finish(early: true);
                 if (v == 'order') _showOrderSheet();
@@ -1464,11 +1464,11 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           const SizedBox(height: 6),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text('Ejercicio ${math.min(_answered + 1, total)} de $total',
-                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
             if (_combo >= 2)
               Row(children: [
-                const Icon(Icons.local_fire_department_rounded, size: 18, color: _flame),
-                Text(' x$_combo', style: const TextStyle(fontWeight: FontWeight.w900, color: _flame)),
+                Icon(Icons.local_fire_department_rounded, size: 18, color: _flame),
+                Text(' x$_combo', style: TextStyle(fontWeight: FontWeight.w900, color: _flame)),
               ]),
           ]),
           const SizedBox(height: 10),
@@ -1553,7 +1553,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             ],
           ),
           const SizedBox(height: 6),
-          const Text('← No la hice       ·       La hice →',
+          Text('← No la hice       ·       La hice →',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ],
       ),
@@ -1635,7 +1635,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     Text('${s.throws}',
                         style: TextStyle(fontSize: 54, fontWeight: FontWeight.w900, color: color, height: 1)),
                     const SizedBox(width: 6),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(bottom: 8),
                       child: Text('lanzamientos', style: TextStyle(fontSize: 15, color: AppColors.textSecondary)),
                     ),
@@ -1651,10 +1651,10 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   if (_estSeconds(s) > 0) ...[
                     const SizedBox(height: 4),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      const Icon(Icons.timer_outlined, size: 16, color: AppColors.textSecondary),
+                      Icon(Icons.timer_outlined, size: 16, color: AppColors.textSecondary),
                       const SizedBox(width: 4),
                       Text('~${formatElapsed(_estSeconds(s))} min',
-                          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                          style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
                     ]),
                   ],
                   const SizedBox(height: 14),
@@ -1671,7 +1671,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                       s.observation != 'Con oponente' &&
                       s.observation != 'Con oponente a 3 m')
                     Text(s.observation!, textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                   if (!preview && s.minSeconds > 0) ...[
                     const SizedBox(height: 10),
                     _paceChip(s),
@@ -1929,7 +1929,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
 
   /// Tarjeta del bloque teórico: cuestionario del reglamento.
   Widget _quizCard(TrainingSection s, {bool preview = false}) {
-    const color = AppColors.accent4;
+    final color = AppColors.accent4;
     final right = preview ? 0.0 : (_drag.dx / 120).clamp(0.0, 1.0);
     final answered = s.quizAnswered;
     final pct = s.quizPercent;
@@ -1949,7 +1949,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-                child: const Text('Bloque teórico', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13)),
+                child: Text('Bloque teórico', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13)),
               ),
               const Spacer(),
             ]),
@@ -1957,7 +1957,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             Container(
               width: 104,
               height: 104,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(colors: [AppColors.accent4, AppColors.accent6]),
               ),
@@ -1995,7 +1995,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                       ),
               ),
             if (!preview && answered)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 8),
                 child: Text('Desliza a la derecha para continuar', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ),
@@ -2145,7 +2145,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
         child: Row(children: [
           IconButton(
-            icon: const Icon(Icons.close_rounded, color: AppColors.neutral4),
+            icon: Icon(Icons.close_rounded, color: AppColors.neutral4),
             onPressed: () => Navigator.maybePop(context),
           ),
           const Expanded(
@@ -2177,7 +2177,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
 
             // Fotos de evidencia.
             Row(children: [
-              const Icon(Icons.photo_camera_outlined, color: AppColors.primary, size: 20),
+              Icon(Icons.photo_camera_outlined, color: AppColors.primary, size: 20),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text('Evidencias', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
@@ -2215,7 +2215,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                       width: 96,
                       height: 96,
                       color: AppColors.neutral9,
-                      child: const Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
+                      child: Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
                     ),
                   ),
                   Positioned(
@@ -2250,7 +2250,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     child: _uploading
                         ? const Center(
                             child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5)))
-                        : const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
                             SizedBox(height: 4),
                             Text('Agregar', style: TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w700)),
@@ -2262,7 +2262,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
 
             // RPE y foto de cada bloque.
             if ((p.blocks).isNotEmpty) ...[
-              const Row(children: [
+              Row(children: [
                 Icon(Icons.view_agenda_outlined, color: AppColors.primary, size: 20),
                 SizedBox(width: 8),
                 Text('Bloques', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
@@ -2295,7 +2295,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                               child: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                             ),
                             if (b.photoUrl != null) ...[
-                              const Icon(Icons.photo_outlined, size: 18, color: AppColors.primary),
+                              Icon(Icons.photo_outlined, size: 18, color: AppColors.primary),
                               const SizedBox(width: 8),
                             ],
                             if (b.rpe != null)
@@ -2309,10 +2309,10 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: _rpeColor(b.rpe!))),
                               )
                             else
-                              const Text('Registrar RPE',
+                              Text('Registrar RPE',
                                   style: TextStyle(color: AppColors.warning, fontWeight: FontWeight.w800, fontSize: 12)),
                             const SizedBox(width: 4),
-                            const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+                            Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
                           ]),
                         ),
                       ),
@@ -2322,7 +2322,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             ],
 
             // Retroalimentación del atleta.
-            const Row(children: [
+            Row(children: [
               Icon(Icons.forum_outlined, color: AppColors.primary, size: 20),
               SizedBox(width: 8),
               Text('¿Cómo te fue?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
@@ -2357,7 +2357,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   ),
                 ),
             ]),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 4),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Text('Muy suave', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
@@ -2384,7 +2384,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                       Text(const ['😣', '😕', '😐', '🙂', '🤩'][i - 1],
                           style: TextStyle(fontSize: _satisfaction == i ? 34 : 28)),
                       Text(const ['Mal', 'Regular', 'Normal', 'Bien', 'Excelente'][i - 1],
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                          style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                     ]),
                   ),
                 ),
@@ -2448,14 +2448,14 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   }
 
   static Color _rpeColor(int v) => v <= 3
-      ? const Color(0xFF22C55E)
+      ? AppColors.success
       : v <= 5
-          ? const Color(0xFF84CC16)
+          ? AppColors.success
           : v <= 7
-              ? const Color(0xFFF59E0B)
+              ? AppColors.warning
               : v <= 8
-                  ? const Color(0xFFF97316)
-                  : const Color(0xFFEF4444);
+                  ? AppColors.warning
+                  : AppColors.error;
 
   static String _fatigueLabel(int v) => v <= 1
       ? 'Descansado'
@@ -2525,7 +2525,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
           const SizedBox(height: 6),
           Text('$done de $total ejercicios completados',
-              textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary, fontSize: 15)),
+              textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 15)),
           const SizedBox(height: 24),
           Row(children: [
             _resultTile(Icons.timer_outlined, formatElapsed(seconds), 'tiempo', AppColors.primary),
@@ -2556,7 +2556,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 border: Border.all(color: AppColors.neutral8),
               ),
               child: Column(children: [
-                const Row(children: [
+                Row(children: [
                   Icon(Icons.timer_outlined, size: 16, color: AppColors.primary),
                   SizedBox(width: 6),
                   Text('Tiempo por bloque', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -2582,7 +2582,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFFFFB347), _flame]),
+                gradient: LinearGradient(colors: [AppColors.warning, _flame]),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(children: [
@@ -2612,7 +2612,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             child: FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.primaryFill,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
               ),
@@ -2638,7 +2638,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             Icon(icon, color: color),
             const SizedBox(height: 6),
             FittedBox(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20))),
-            Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+            Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
           ]),
         ),
       );

@@ -73,7 +73,7 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Alertas para planificar a $first',
-                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.headerGradientTop)),
+                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
               Text(
                 list.isEmpty
                     ? 'Sin alertas: bienestar y evaluaciones en orden.'
@@ -82,7 +82,7 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
                         if (warnings > 0) '$warnings ${warnings == 1 ? 'aviso' : 'avisos'}',
                         if (focus > 0) '$focus ${focus == 1 ? 'aspecto a mejorar' : 'aspectos a mejorar'}',
                       ].join(' · '),
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ]),
           ),
@@ -102,7 +102,7 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
             ),
         ],
         if (a.suggestedLoadFactor < 1 || a.focusComponents.isNotEmpty) ...[
-          const Divider(height: 20, color: AppColors.neutral8),
+          Divider(height: 20, color: AppColors.neutral8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             if (a.suggestedLoadFactor < 1)
               _ActionButton(
@@ -185,13 +185,13 @@ class _AlertRow extends StatelessWidget {
             Row(children: [
               Expanded(
                 child: Text(alert.title,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
               ),
               if (alert.componentKey != null)
                 MacroTag(label: componentLabel(alert.componentKey!), color: color),
             ]),
             const SizedBox(height: 2),
-            Text(alert.message, style: const TextStyle(fontSize: 12.5, color: AppColors.neutral2, height: 1.3)),
+            Text(alert.message, style: TextStyle(fontSize: 12.5, color: AppColors.neutral2, height: 1.3)),
             if ((alert.suggestion ?? '').isNotEmpty) ...[
               const SizedBox(height: 4),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -254,7 +254,7 @@ class MacroLoadCard extends StatelessWidget {
       accent: AppColors.primary,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.calendar_month_rounded, color: AppColors.primary, size: 18),
+          Icon(Icons.calendar_month_rounded, color: AppColors.primary, size: 18),
           const SizedBox(width: 8),
           const Expanded(
             child: Text('Cargas planificadas en el macrociclo',
@@ -271,7 +271,7 @@ class MacroLoadCard extends StatelessWidget {
           'Sesión al 100 %: ${load.sessionMinutes} min'
           '${load.throws == null ? '' : ' · ${load.throws} lanzamientos'}'
           '${load.secondsPerBall == null ? '' : ' (${load.secondsPerBall!.toStringAsFixed(1)} s por bola)'}',
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 10),
         for (var i = 0; i < load.items.length; i++)
@@ -279,7 +279,7 @@ class MacroLoadCard extends StatelessWidget {
               d == null || !load.items[i].isThrows ? null : dayThrows(load.items[i]), pct),
         if (load.note != null) ...[
           const SizedBox(height: 6),
-          Text(load.note!, style: const TextStyle(fontSize: 11.5, color: AppColors.warning)),
+          Text(load.note!, style: TextStyle(fontSize: 11.5, color: AppColors.warning)),
         ],
       ]),
     );
@@ -307,7 +307,7 @@ class MacroLoadCard extends StatelessWidget {
               if (item.components.isNotEmpty)
                 TextSpan(
                   text: ' → ${item.components.map(componentLabel).join(' + ')}',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
                 ),
             ]),
             style: const TextStyle(fontSize: 12.5),
@@ -316,7 +316,7 @@ class MacroLoadCard extends StatelessWidget {
         SizedBox(
           width: 42,
           child: Text('${(item.percent * 100).round()}%',
-              textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ),
         SizedBox(
           width: 74,

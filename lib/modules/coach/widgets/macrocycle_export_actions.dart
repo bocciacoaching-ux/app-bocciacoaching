@@ -103,7 +103,7 @@ Future<void> exportMacrocycleToExcel(
                     color: AppColors.successBg,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.table_view_rounded, color: AppColors.success),
+                  child: Icon(Icons.table_view_rounded, color: AppColors.success),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -116,7 +116,7 @@ Future<void> exportMacrocycleToExcel(
                       Text(result.fileName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                     ],
                   ),
                 ),
@@ -153,7 +153,7 @@ Future<void> exportMacrocycleToExcel(
                     icon: const Icon(Icons.share_outlined, size: 18),
                     label: const Text('Compartir'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.primaryFill,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -173,7 +173,7 @@ class _ExportingDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Dialog(
+    return Dialog(
       child: Padding(
         padding: EdgeInsets.all(22),
         child: Row(

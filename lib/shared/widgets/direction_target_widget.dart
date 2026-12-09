@@ -93,7 +93,7 @@ class DirectionTargetWidgetState extends State<DirectionTargetWidget> {
             borderRadius: BorderRadius.circular(8),
             boxShadow: [
               BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.12),
+                color: AppColors.shadow.withValues(alpha: 0.12),
                 blurRadius: 12,
                 spreadRadius: 2,
               ),
@@ -317,7 +317,7 @@ class DirectionCourtPainter extends CustomPainter {
       Offset(center.dx + 1, center.dy + 1.5),
       radius,
       Paint()
-        ..color = AppColors.black.withValues(alpha: 0.2)
+        ..color = AppColors.shadow.withValues(alpha: 0.2)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
     );
     canvas.drawCircle(
@@ -401,7 +401,7 @@ class DirectionCourtPainter extends CustomPainter {
       Offset(center.dx + 1, center.dy + 1),
       radius,
       Paint()
-        ..color = AppColors.black.withValues(alpha: 0.2)
+        ..color = AppColors.shadow.withValues(alpha: 0.2)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
     );
     canvas.drawCircle(
@@ -510,7 +510,7 @@ class DirectionCourtPainter extends CustomPainter {
       Offset(ballX + 1.5, ballY + 1.5),
       ballRadius,
       Paint()
-        ..color = AppColors.black.withValues(alpha: 0.3)
+        ..color = AppColors.shadow.withValues(alpha: 0.3)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
     );
     canvas.drawCircle(

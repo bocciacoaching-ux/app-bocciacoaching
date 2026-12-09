@@ -115,30 +115,30 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
       prefixIcon: Icon(prefixIcon, color: AppColors.neutral5, size: 20),
       hintText: hint,
       hintStyle:
-          const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+          TextStyle(color: AppColors.textSecondary, fontSize: 14),
       filled: true,
-      fillColor: AppColors.white,
+      fillColor: AppColors.surface,
       contentPadding:
           const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.inputBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.inputBorder),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error),
+        borderSide: BorderSide(color: AppColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+        borderSide: BorderSide(color: AppColors.error, width: 1.5),
       ),
       suffixIcon: suffixIcon,
     );
@@ -152,13 +152,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         TextSpan(children: [
           TextSpan(
             text: text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),
-          const TextSpan(
+          TextSpan(
             text: ' *',
             style: TextStyle(
                 color: AppColors.error, fontWeight: FontWeight.w600),
@@ -183,13 +183,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline_rounded,
+          Icon(Icons.error_outline_rounded,
               color: AppColors.error, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
                 color: AppColors.error,
@@ -214,7 +214,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         border: Border.all(
             color: AppColors.success.withAlpha((0.35 * 255).round())),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.check_circle_outline_rounded,
@@ -276,7 +276,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         backgroundColor: AppColors.surface,
         elevation: 0,
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Cambiar contraseña',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -288,7 +288,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         leading: forced
             ? null
             : IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                icon: Icon(Icons.arrow_back_ios_new_rounded,
                     color: AppColors.textSecondary, size: 20),
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -332,7 +332,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                             color: AppColors.primary20,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(Icons.lock_reset_rounded,
+                          child: Icon(Icons.lock_reset_rounded,
                               color: AppColors.primary, size: 24),
                         ),
                         const SizedBox(width: 14),
@@ -375,7 +375,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                     elevation: 3,
                     shadowColor: AppColors.primary20,
                     borderRadius: BorderRadius.circular(20),
-                    color: AppColors.white,
+                    color: AppColors.surface,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                       child: Form(
@@ -563,7 +563,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                 child: OutlinedButton(
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.primary,
-                                    side: const BorderSide(
+                                    side: BorderSide(
                                         color: AppColors.primary, width: 1.5),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -587,7 +587,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                   const SizedBox(height: 24),
 
                   // ── Nota de seguridad ────────────────────────────
-                  const Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.shield_outlined,

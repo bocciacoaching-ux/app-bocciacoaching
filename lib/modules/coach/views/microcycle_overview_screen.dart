@@ -154,12 +154,12 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(activeRoute: AppDrawerRoute.entrenamiento),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : IconButton(
-                icon: const Icon(Icons.menu, color: AppColors.neutral3),
+                icon: Icon(Icons.menu, color: AppColors.neutral3),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
         title: const Text('Entrenamiento', style: AppTextStyles.titleLarge),
@@ -180,7 +180,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       floatingActionButton: _tabs.index == 1 && context.watch<FeatureProvider>().isEnabled(FeatureKeys.coachAgenda)
           ? FloatingActionButton.extended(
               onPressed: () => _editActivity(null, day: _selectedDay),
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               foregroundColor: AppColors.white,
               icon: const Icon(Icons.add),
               label: const Text('Nueva actividad'),
@@ -240,7 +240,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         _statusLegend(),
         const SizedBox(height: 12),
         if ((macros.isLoading && macros.macrocycles.isEmpty) || _loadingWeek)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(40),
             child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
           )
@@ -263,7 +263,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 10, 8, 14),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -330,14 +330,14 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             ),
           ),
           const SizedBox(width: 4),
-          const Text('Libre', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+          Text('Libre', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
         ]),
       ]);
 
   Widget _legendDot(Color c, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 12, height: 12, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 4),
-        Text(text, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+        Text(text, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
       ]);
 
   Widget _athleteWeekCard(String athleteId, String name, CoachAgenda week, List<AgendaSession> sessions) {
@@ -359,7 +359,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             radius: 20,
             backgroundColor: AppColors.primary10,
             child: Text(_initials(name),
-                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900, fontSize: 13)),
+                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900, fontSize: 13)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -370,7 +370,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                 micro == null ? 'Sin microciclo esta semana' : '${micro.macrocycleName} · Semana ${micro.number}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ]),
           ),
@@ -496,7 +496,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             else if (unavailable)
               const Icon(Icons.block_rounded, size: 13, color: AppColors.warning)
             else if (inMicro)
-              const Icon(Icons.add_rounded, size: 13, color: AppColors.neutral5)
+              Icon(Icons.add_rounded, size: 13, color: AppColors.neutral5)
             else
               const SizedBox(height: 13),
           ]),
@@ -514,7 +514,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 15, color: AppColors.primary),
             const SizedBox(width: 4),
-            Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+            Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
           ]),
         ),
       );
@@ -522,11 +522,11 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   Widget _emptyAthletes() => Padding(
         padding: const EdgeInsets.symmetric(vertical: 40),
         child: Column(children: [
-          const Icon(Icons.fitness_center_outlined, size: 56, color: AppColors.neutral6),
+          Icon(Icons.fitness_center_outlined, size: 56, color: AppColors.neutral6),
           const SizedBox(height: 10),
           const Text('Sin macrociclos activos', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
           const SizedBox(height: 4),
-          const Text('Crea un macrociclo para planificar las sesiones de tus atletas.',
+          Text('Crea un macrociclo para planificar las sesiones de tus atletas.',
               textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 14),
           FilledButton.icon(
@@ -540,7 +540,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   Widget _errorBox(String error, VoidCallback retry) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 30),
         child: Column(children: [
-          const Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
+          Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
           const SizedBox(height: 8),
           Text(error, textAlign: TextAlign.center),
           const SizedBox(height: 10),
@@ -596,7 +596,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             ),
           if (micro != null)
             ListTile(
-              leading: const CircleAvatar(
+              leading: CircleAvatar(
                 backgroundColor: AppColors.primary10,
                 child: Icon(Icons.add_rounded, color: AppColors.primary),
               ),
@@ -650,7 +650,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         _layerToggles(),
         const SizedBox(height: 10),
         if (_loadingMonth)
-          const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator(color: AppColors.primary)))
+          Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator(color: AppColors.primary)))
         else if (_monthError != null)
           _errorBox(_monthError!, _loadMonth)
         else ...[
@@ -710,7 +710,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           onSelected: (v) => setState(() => _showActivities = v),
         ),
         FilterChip(
-          avatar: const SizedBox(width: 18, height: 12, child: HatchedBox(color: AppColors.primary, radius: 3)),
+          avatar: SizedBox(width: 18, height: 12, child: HatchedBox(color: AppColors.primary, radius: 3)),
           label: Text('Sesiones de mis atletas (${_monthAgenda?.sessions.length ?? 0})'),
           selected: _showSessions,
           showCheckmark: false,
@@ -736,7 +736,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               Expanded(
                 child: Text(d,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
               ),
           ]),
         ),
@@ -768,8 +768,8 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         decoration: BoxDecoration(
           color: selected ? AppColors.primary10 : (inMonth ? AppColors.surface : AppColors.neutral9),
           border: Border(
-            top: const BorderSide(color: AppColors.neutral8),
-            right: const BorderSide(color: AppColors.neutral8, width: 0.5),
+            top: BorderSide(color: AppColors.neutral8),
+            right: BorderSide(color: AppColors.neutral8, width: 0.5),
           ),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -793,7 +793,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           if (items.length > maxBars)
             Text('+${items.length - maxBars}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
         ]),
       ),
     );
@@ -850,20 +850,20 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.neutral8),
           ),
-          child: const Text('Nada programado este día. Mantén presionado un día del calendario para crear una actividad.',
+          child: Text('Nada programado este día. Mantén presionado un día del calendario para crear una actividad.',
               textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
         ),
       if (acts.isNotEmpty) ...[
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 6, left: 2),
           child: Text('MIS ACTIVIDADES',
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.headerGradientTop, letterSpacing: 0.6)),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primaryStrong, letterSpacing: 0.6)),
         ),
         for (final a in acts) _activityCard(a),
       ],
       if (sess.isNotEmpty) ...[
         const SizedBox(height: 6),
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 6, left: 2),
           child: Text('SESIONES DE MIS ATLETAS',
               style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary, letterSpacing: 0.6)),
@@ -942,7 +942,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Sesión de ${s.athleteName}',
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: AppColors.textPrimary)),
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: AppColors.textPrimary)),
                   const SizedBox(height: 2),
                   Text(
                     [
@@ -950,7 +950,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                       if (s.duration > 0) '${s.duration} min',
                       if (s.hasTheory) 'con teoría',
                     ].join(' · '),
-                    style: const TextStyle(fontSize: 12, color: AppColors.neutral2),
+                    style: TextStyle(fontSize: 12, color: AppColors.neutral2),
                   ),
                 ]),
               ),
@@ -1232,7 +1232,7 @@ class _ActivitySheetState extends State<_ActivitySheet> {
               Text(widget.activity == null ? 'Nueva actividad' : 'Editar actividad',
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
               const SizedBox(height: 4),
-              const Text('Tus actividades se ven con color sólido; las sesiones de tus atletas, rayadas.',
+              Text('Tus actividades se ven con color sólido; las sesiones de tus atletas, rayadas.',
                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               const SizedBox(height: 14),
               TextField(

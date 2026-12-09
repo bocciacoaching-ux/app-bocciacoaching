@@ -35,7 +35,7 @@ class CoachOnlyView extends StatelessWidget {
         backgroundColor: AppColors.surface,
         elevation: 0,
         automaticallyImplyLeading: canPop,
-        title: const Text('Evaluaciones',
+        title: Text('Evaluaciones',
             style: TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 18)),
       ),
       body: Center(
@@ -53,7 +53,7 @@ class CoachOnlyView extends StatelessWidget {
                     color: AppColors.primary10,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Icon(Icons.lock_person_outlined, color: AppColors.primary, size: 34),
+                  child: Icon(Icons.lock_person_outlined, color: AppColors.primary, size: 34),
                 ),
                 const SizedBox(height: 18),
                 const Text(
@@ -62,7 +62,7 @@ class CoachOnlyView extends StatelessWidget {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Cuando termine una evaluación, verás tus resultados, estadísticas y '
                   'gráficas en "Mis evaluaciones".',
                   textAlign: TextAlign.center,
@@ -72,7 +72,7 @@ class CoachOnlyView extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: () => MenuNavigation.go(context, AppRoutes.myEvaluations),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.primaryFill,
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),

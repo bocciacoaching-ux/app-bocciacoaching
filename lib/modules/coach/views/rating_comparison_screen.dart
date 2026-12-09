@@ -58,10 +58,10 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       maxContentWidth: AppContentWidth.medium,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.neutral3),
+          icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text('Atleta vs. entrenador', style: AppTextStyles.titleLarge.copyWith(fontSize: 18)),
@@ -76,7 +76,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
           children: [
             if (name != null)
               Text(name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-            const Text(
+            Text(
               'Compara el RPE y la calidad que el atleta reporta al cerrar cada bloque con tu calificación. '
               'Una diferencia constante indica que conviene conversar sobre cómo percibe la carga.',
               style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
@@ -99,7 +99,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
             ]),
             const SizedBox(height: 14),
             if (_loading && _data == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 60),
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
@@ -140,7 +140,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
             : Column(children: [a, const SizedBox(height: 12), b]);
       }),
       const SizedBox(height: 8),
-      Text('${d.pairs} bloques en ${d.sessions} sesiones', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      Text('${d.pairs} bloques en ${d.sessions} sesiones', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
       const SizedBox(height: 18),
       const Text('Por componente', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
       const SizedBox(height: 8),
@@ -178,7 +178,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
     Widget bar(String label, double? v, Color color) => Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(children: [
-            SizedBox(width: 60, child: Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary))),
+            SizedBox(width: 60, child: Text(label, style: TextStyle(fontSize: 12, color: AppColors.textSecondary))),
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(5),
@@ -210,7 +210,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
         ]),
         const SizedBox(height: 12),
         if (pairs == 0)
-          const Text('Sin calificaciones de los dos todavía.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5))
+          Text('Sin calificaciones de los dos todavía.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5))
         else ...[
           bar('Atleta', athlete, AppColors.accent6),
           bar('Tú', coach, AppColors.primary),
@@ -229,7 +229,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
   }
 
   Widget _kv(String k, String v) => Text.rich(TextSpan(children: [
-        TextSpan(text: '$k: ', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+        TextSpan(text: '$k: ', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
         TextSpan(text: v, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
       ]));
 
@@ -248,7 +248,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text(c.component, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14))),
-          Text('${c.blocks} bloques', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+          Text('${c.blocks} bloques', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
         ]),
         const SizedBox(height: 8),
         Wrap(spacing: 18, runSpacing: 6, children: [
@@ -276,7 +276,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.event_rounded, size: 16, color: AppColors.primary),
+          Icon(Icons.event_rounded, size: 16, color: AppColors.primary),
           const SizedBox(width: 6),
           Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800))),
           TextButton(
@@ -293,7 +293,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text('Tu nota: ${p.coachNote}',
-                  style: const TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
             ),
         ],
       ]),
@@ -307,7 +307,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
           const SizedBox(height: 10),
           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           const SizedBox(height: 4),
-          Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+          Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
         ]),
       );
 }

@@ -1,165 +1,251 @@
 import 'package:flutter/material.dart';
 
-/// Paleta de colores centralizada de Boccia Coaching App.
-/// Basada en el sistema de diseño (Design Tokens – Mode 1).
+/// Paleta de colores centralizada de Boccia Coaching App, con modo claro y
+/// oscuro.
+///
+/// Los colores son tokens: cada nombre tiene un valor para el modo claro y
+/// otro para el oscuro (ver la propuesta de tokens revisada con diseño). El
+/// modo se elige al iniciar la app con [AppColors.isDark]; al cambiarlo hay
+/// que reconstruir la app completa.
+///
+/// Los dibujos (cancha, bochas, blancos de tiro, animaciones) usan colores
+/// propios y no dependen del modo.
 abstract final class AppColors {
-  // ──────────────────────────────────────────────────────────────────
-  // Primary
-  // ──────────────────────────────────────────────────────────────────
-  static const Color primary = Color(0xFF477D9E);
-  static const Color primary90 = Color(0xE5477D9E);
-  static const Color primary80 = Color(0xCC477D9E);
-  static const Color primary70 = Color(0xB2477D9E);
-  static const Color primary60 = Color(0x99477D9E);
-  static const Color primary50 = Color(0x80477D9E);
-  static const Color primary40 = Color(0x66477D9E);
-  static const Color primary30 = Color(0x4D477D9E);
-  static const Color primary20 = Color(0x33477D9E);
-  static const Color primary10 = Color(0x1A477D9E);
+  /// Modo oscuro activo. Se fija antes de `runApp`.
+  static bool isDark = false;
+
+  static Color _t(int light, int dark) => Color(isDark ? dark : light);
+
+  /// Mismo color con otra opacidad (0x00–0xFF).
+  static Color _a(Color c, int alpha) => c.withAlpha(alpha);
 
   // ──────────────────────────────────────────────────────────────────
-  // Secondary
-  // ──────────────────────────────────────────────────────────────────
-  static const Color secondary = Color(0xFFA9D9DB);
-  static const Color secondary90 = Color(0xE5A9D9DB);
-  static const Color secondary80 = Color(0xCCA9D9DB);
-  static const Color secondary70 = Color(0xB2A9D9DB);
-  static const Color secondary60 = Color(0x99A9D9DB);
-  static const Color secondary50 = Color(0x80A9D9DB);
-  static const Color secondary40 = Color(0x66A9D9DB);
-  static const Color secondary30 = Color(0x4DA9D9DB);
-  static const Color secondary20 = Color(0x33A9D9DB);
-  static const Color secondary10 = Color(0x1AA9D9DB);
-
-  // ──────────────────────────────────────────────────────────────────
-  // Neutral
-  // ──────────────────────────────────────────────────────────────────
-  static const Color black = Color(0xFF09101D);
-  static const Color neutral1 = Color(0xFF2C3A4B);
-  static const Color neutral2 = Color(0xFF394452);
-  static const Color neutral3 = Color(0xFF545D69);
-  static const Color neutral4 = Color(0xFF6D7580);
-  static const Color neutral5 = Color(0xFF858C94);
-  static const Color neutral6 = Color(0xFFA5ABB3);
-  static const Color neutral7 = Color(0xFFDADEE3);
-  static const Color neutral8 = Color(0xFFEBEEF2);
-  static const Color neutral9 = Color(0xFFF4F6F9);
-  static const Color white = Color(0xFFFFFFFF);
-
-  // ──────────────────────────────────────────────────────────────────
-  // Accent
-  // ──────────────────────────────────────────────────────────────────
-  static const Color accent1 = Color(0xFFF2F7ED);
-  static const Color accent1x28 = Color(0x47F2F7ED);
-  static const Color accent2 = Color(0xFFEAB308); // Yellow
-  static const Color accent2x10 = Color(0x1AEAB308);
-  static const Color accent3 = Color(0xFF0EA5E9); // Sky Blue
-  static const Color accent3x23 = Color(0x1A0EA5E9);
-  static const Color accent4 = Color(0xFFA855F7); // Purple
-  static const Color accent4x10 = Color(0x1AA855F7);
-  static const Color accent5 = Color(0xFF14B8A6); // Teal
-  static const Color accent5x25 = Color(0x1A14B8A6);
-  static const Color accent6 = Color(0xFF6366F1); // Indigo
-  static const Color accent6x15 = Color(0x1A6366F1);
-
-  // ──────────────────────────────────────────────────────────────────
-  // Status
-  // ──────────────────────────────────────────────────────────────────
-  static const Color success = Color(0xFF1B9337);
-  static const Color successBg = Color(0x1A1B9337);
-  static const Color warning = Color(0xFFDA821E);
-  static const Color warningBg = Color(0x1ADA821E);
-  static const Color error = Color(0xFFEE1619);
-  static const Color errorBg = Color(0x1AEE1619);
-  static const Color info = Color(0xFF477D9E);
-  static const Color infoBg = Color(0x1A477D9E);
-
-  // ──────────────────────────────────────────────────────────────────
-  // Action – Primary
-  // ──────────────────────────────────────────────────────────────────
-  static const Color actionPrimaryDefault = Color(0xFF477D9E);
-  static const Color actionPrimaryHover = Color(0xFF3F6F8D);
-  static const Color actionPrimaryActive = Color(0xFF2F536A);
-  static const Color actionPrimaryDisabled = Color(0xFFE6E6E6);
-  static const Color actionPrimaryHover10 = Color(0x1A3F6F8D);
-  static const Color actionPrimaryActive20 = Color(0x333F6F8D);
-  static const Color actionPrimaryInverted = Color(0xFFFFFFFF);
-  static const Color actionPrimaryVisited = Color(0xFF123145);
-
-  // ──────────────────────────────────────────────────────────────────
-  // Action – Secondary
-  // ──────────────────────────────────────────────────────────────────
-  static const Color actionSecondaryDefault = Color(0xFFA9D9DB);
-  static const Color actionSecondaryHover = Color(0xFF97C3C5);
-  static const Color actionSecondaryActive = Color(0xFF83ADAF);
-  static const Color actionSecondaryDisabled = Color(0xFFE6E6E6);
-  static const Color actionSecondaryHover10 = Color(0x1A97C3C5);
-  static const Color actionSecondaryActive20 = Color(0x3397C3C5);
-  static const Color actionSecondaryInverted = Color(0xFF1D3557);
-  static const Color actionSecondaryVisited = Color(0xFF123145);
-
-  // ──────────────────────────────────────────────────────────────────
-  // Action – Neutral
-  // ──────────────────────────────────────────────────────────────────
-  static const Color actionNeutralDefault = Color(0xFF9098A1);
-  static const Color actionNeutralHover = Color(0xFF858C94);
-  static const Color actionNeutralActive = Color(0xFF798087);
-  static const Color actionNeutralDisabled = Color(0xB29098A1);
-  static const Color actionNeutralHover10 = Color(0x1A6D7580);
-  static const Color actionNeutralActive20 = Color(0x336D7580);
-  static const Color actionNeutralInverted = Color(0xFFFFFFFF);
-  static const Color actionNeutralVisited = Color(0xFF123145);
-
-  // ──────────────────────────────────────────────────────────────────
-  // Header gradient – auth screens
+  // Superficies
   // ──────────────────────────────────────────────────────────────────
 
-  /// Parte superior del degradado del header (azul marino oscuro).
-  static const Color headerGradientTop = Color(0xFF2F536A);
+  /// Fondo de pantalla.
+  static Color get background => _t(0xFFF4F6F9, 0xFF0E1620);
 
-  /// Parte inferior del degradado del header (azul acero medio).
-  static const Color headerGradientBottom = Color(0xFF477D9E);
+  /// Tarjetas, hojas y barras.
+  static Color get surface => _t(0xFFFFFFFF, 0xFF16212C);
+
+  /// Chips, campos y filas alternas.
+  static Color get surfaceVariant => _t(0xFFEBEEF2, 0xFF1F2C38);
+
+  /// Avisos (snackbar).
+  static Color get surfaceInverse => _t(0xFF2C3A4B, 0xFFE6EBF0);
+
+  /// Fondo del splash.
+  static Color get splashBackground => surface;
 
   // ──────────────────────────────────────────────────────────────────
-  // Semantic aliases (convenience)
+  // Bordes
   // ──────────────────────────────────────────────────────────────────
 
-  /// Fondo general de la app (gris muy claro).
-  static const Color background = neutral9;
+  /// Bordes de tarjetas y divisores.
+  static Color get border => _t(0xFFDADEE3, 0xFF2E3D4B);
 
-  /// Fondo de tarjetas / paneles.
-  static const Color surface = white;
-
-  /// Fondo del splash screen (blanco cálido que combina con el logo).
-  static const Color splashBackground = white;
+  /// Bordes de campos y controles (3:1 sobre la superficie).
+  static Color get borderStrong => _t(0xFF858C94, 0xFF6E7D8B);
 
   /// Borde de inputs.
-  static const Color inputBorder = neutral8;
-
-  /// Color de texto principal.
-  static const Color textPrimary = neutral1;
-
-  /// Color de texto secundario / hint.
-  static const Color textSecondary = neutral4;
-
-  /// Color de texto deshabilitado.
-  static const Color textDisabled = neutral6;
+  static Color get inputBorder => surfaceVariant;
 
   // ──────────────────────────────────────────────────────────────────
-  // Distance tokens (short / medium / long)
-  // Usados en la pantalla de estadísticas para identificar rangos
-  // de distancia de forma consistente.
+  // Texto
   // ──────────────────────────────────────────────────────────────────
 
-  /// Distancia corta – tono primario (azul acero).
-  static const Color distanceShort = primary;
-  static const Color distanceShortBg = primary10;
+  /// Títulos.
+  static Color get textStrong => _t(0xFF09101D, 0xFFF4F7FA);
 
-  /// Distancia media – tono secundario (celeste/teal claro).
-  static const Color distanceMedium = accent5;
-  static const Color distanceMediumBg = accent5x25;
+  /// Texto principal.
+  static Color get textPrimary => _t(0xFF2C3A4B, 0xFFE1E7ED);
 
-  /// Distancia larga – tono acento índigo.
-  static const Color distanceLong = accent6;
-  static const Color distanceLongBg = accent6x15;
+  /// Texto secundario y ayudas.
+  static Color get textSecondary => _t(0xFF545D69, 0xFFA9B4BF);
+
+  /// Texto deshabilitado.
+  static Color get textDisabled => _t(0xFFA5ABB3, 0xFF5D6B78);
+
+  /// Texto e íconos sobre rellenos de color (botones, encabezados): blanco
+  /// en ambos modos.
+  static const Color onColor = Color(0xFFFFFFFF);
+
+  // ──────────────────────────────────────────────────────────────────
+  // Marca
+  // ──────────────────────────────────────────────────────────────────
+
+  /// Azul de marca para texto, íconos, bordes y selección.
+  static Color get primary => _t(0xFF3F6F8D, 0xFF7DB2D3);
+
+  /// Azul de marca para rellenos con texto blanco encima (botones, chips
+  /// llenos): 4,5:1 con blanco en ambos modos.
+  static Color get primaryFill => _t(0xFF3F6F8D, 0xFF3F6F8D);
+
+  /// Botón presionado.
+  /// Azul profundo de la marca para texto, íconos y bordes sobre superficies
+  /// (en claro es el tono del encabezado; en oscuro se aclara para leerse).
+  static Color get primaryStrong => _t(0xFF2F536A, 0xFFA6CCE2);
+  static Color get primaryPressed => _t(0xFF2F536A, 0xFFA6CCE2);
+
+  /// Fondos suaves de marca.
+  static Color get primaryContainer => _t(0xFFEDF2F5, 0xFF1B3445);
+
+  /// Texto sobre fondo suave de marca.
+  static Color get onPrimaryContainer => _t(0xFF2F536A, 0xFFBFDCEC);
+
+  static Color get primary90 => _a(primary, 0xE5);
+  static Color get primary80 => _a(primary, 0xCC);
+  static Color get primary70 => _a(primary, 0xB2);
+  static Color get primary60 => _a(primary, 0x99);
+  static Color get primary50 => _a(primary, 0x80);
+  static Color get primary40 => _a(primary, 0x66);
+  static Color get primary30 => _a(primary, 0x4D);
+  static Color get primary20 => _a(primary, 0x33);
+  static Color get primary10 => _a(primary, 0x1A);
+
+  /// Acento turquesa.
+  static Color get secondary => _t(0xFFA9D9DB, 0xFF5FA9AC);
+  static Color get secondary90 => _a(secondary, 0xE5);
+  static Color get secondary80 => _a(secondary, 0xCC);
+  static Color get secondary70 => _a(secondary, 0xB2);
+  static Color get secondary60 => _a(secondary, 0x99);
+  static Color get secondary50 => _a(secondary, 0x80);
+  static Color get secondary40 => _a(secondary, 0x66);
+  static Color get secondary30 => _a(secondary, 0x4D);
+  static Color get secondary20 => _a(secondary, 0x33);
+  static Color get secondary10 => _a(secondary, 0x1A);
+
+  /// Cabeceras y parte superior del degradado.
+  static Color get headerGradientTop => _t(0xFF2F536A, 0xFF132634);
+
+  /// Parte inferior del degradado.
+  static Color get headerGradientBottom => _t(0xFF477D9E, 0xFF24465C);
+
+  // ──────────────────────────────────────────────────────────────────
+  // Neutros (escala de Figma; en oscuro se invierte)
+  // ──────────────────────────────────────────────────────────────────
+  static Color get black => textStrong;
+  static Color get neutral1 => textPrimary;
+  static Color get neutral2 => _t(0xFF394452, 0xFFCBD3DB);
+  static Color get neutral3 => textSecondary;
+  static Color get neutral4 => _t(0xFF6D7580, 0xFF95A1AD);
+  static Color get neutral5 => borderStrong;
+  static Color get neutral6 => textDisabled;
+  static Color get neutral7 => border;
+  static Color get neutral8 => surfaceVariant;
+  static Color get neutral9 => background;
+
+  /// Blanco en ambos modos (texto sobre color). Para fondos usar [surface].
+  static const Color white = Color(0xFFFFFFFF);
+
+  /// Sombras y velos (siempre negro, con transparencia).
+  static const Color shadow = Color(0xFF000000);
+
+  // ──────────────────────────────────────────────────────────────────
+  // Estados
+  // ──────────────────────────────────────────────────────────────────
+
+  /// Éxito (texto e íconos).
+  static Color get success => _t(0xFF1A7F33, 0xFF5CCB78);
+  static Color get successFill => _t(0xFF1A7F33, 0xFF1A7F33);
+  static Color get successContainer => _t(0xFFE8F4EB, 0xFF123321);
+  static Color get successBg => _a(success, 0x1A);
+
+  /// Precaución (texto e íconos).
+  static Color get warning => _t(0xFFA65F0E, 0xFFF2A957);
+  static Color get warningFill => _t(0xFFA65F0E, 0xFFA65F0E);
+  static Color get warningContainer => _t(0xFFFBF3E8, 0xFF3A2810);
+  static Color get warningBg => _a(warning, 0x1A);
+
+  /// Error (texto e íconos).
+  static Color get error => _t(0xFFC8191C, 0xFFFF7A75);
+  static Color get errorFill => _t(0xFFC8191C, 0xFFC8191C);
+  static Color get errorContainer => _t(0xFFFDE8E8, 0xFF3D1517);
+  static Color get errorBg => _a(error, 0x1A);
+
+  /// Información.
+  static Color get info => primary;
+  static Color get infoContainer => primaryContainer;
+  static Color get infoBg => _a(info, 0x1A);
+
+  // ──────────────────────────────────────────────────────────────────
+  // Semáforo de disponibilidad
+  // ──────────────────────────────────────────────────────────────────
+  static Color get readinessGreen => _t(0xFF1B9337, 0xFF4CC46A);
+  static Color get readinessAmber => _t(0xFFDA821E, 0xFFF2A957);
+  static Color get readinessRed => _t(0xFFC8191C, 0xFFCC4A43);
+  static const Color readinessOnRed = Color(0xFFFFFFFF);
+
+  // ──────────────────────────────────────────────────────────────────
+  // Gráficos
+  // ──────────────────────────────────────────────────────────────────
+  static Color get chart1 => primary;
+  static Color get chart2 => _t(0xFF14B8A6, 0xFF2DD4BF);
+  static Color get chart3 => _t(0xFF6366F1, 0xFF9497FF);
+  static Color get chart4 => _t(0xFFA855F7, 0xFFC38BFA);
+  static Color get chart5 => _t(0xFFEAB308, 0xFFF5CC4A);
+
+  // ──────────────────────────────────────────────────────────────────
+  // Medallas
+  // ──────────────────────────────────────────────────────────────────
+  static Color get medalGold => _t(0xFFD4A017, 0xFFE5B53A);
+  static Color get medalSilver => _t(0xFF9AA5B1, 0xFFB8C2CC);
+  static Color get medalBronze => _t(0xFFCD7F32, 0xFFD9955A);
+
+  // ──────────────────────────────────────────────────────────────────
+  // Acentos de Figma (se mantienen los nombres)
+  // ──────────────────────────────────────────────────────────────────
+  static Color get accent1 => _t(0xFFF2F7ED, 0xFFF2F7ED); // texto sobre encabezados de color: igual en ambos temas
+  static Color get accent1x28 => _a(accent1, 0x47);
+  static Color get accent2 => chart5;
+  static Color get accent2x10 => _a(accent2, 0x1A);
+  static Color get accent3 => _t(0xFF0EA5E9, 0xFF38BDF8);
+  static Color get accent3x23 => _a(accent3, 0x1A);
+  static Color get accent4 => chart4;
+  static Color get accent4x10 => _a(accent4, 0x1A);
+  static Color get accent5 => chart2;
+  static Color get accent5x25 => _a(accent5, 0x1A);
+  static Color get accent6 => chart3;
+  static Color get accent6x15 => _a(accent6, 0x1A);
+
+  // ──────────────────────────────────────────────────────────────────
+  // Acciones (botones)
+  // ──────────────────────────────────────────────────────────────────
+  static Color get actionPrimaryDefault => primaryFill;
+  static Color get actionPrimaryHover => _t(0xFF365F79, 0xFF4A7FA1);
+  static Color get actionPrimaryActive => _t(0xFF2F536A, 0xFF2F536A);
+  static Color get actionPrimaryDisabled => _t(0xFFE6E6E6, 0xFF2A3743);
+  static Color get actionPrimaryHover10 => _a(actionPrimaryHover, 0x1A);
+  static Color get actionPrimaryActive20 => _a(actionPrimaryHover, 0x33);
+  static const Color actionPrimaryInverted = Color(0xFFFFFFFF);
+  static Color get actionPrimaryVisited => _t(0xFF123145, 0xFFA6CCE2);
+
+  static Color get actionSecondaryDefault => secondary;
+  static Color get actionSecondaryHover => _t(0xFF97C3C5, 0xFF6FB6B9);
+  static Color get actionSecondaryActive => _t(0xFF83ADAF, 0xFF82C3C6);
+  static Color get actionSecondaryDisabled => actionPrimaryDisabled;
+  static Color get actionSecondaryHover10 => _a(actionSecondaryHover, 0x1A);
+  static Color get actionSecondaryActive20 => _a(actionSecondaryHover, 0x33);
+  static Color get actionSecondaryInverted => _t(0xFF1D3557, 0xFF0B1824);
+  static Color get actionSecondaryVisited => actionPrimaryVisited;
+
+  static Color get actionNeutralDefault => _t(0xFF9098A1, 0xFF6E7D8B);
+  static Color get actionNeutralHover => borderStrong;
+  static Color get actionNeutralActive => _t(0xFF798087, 0xFF8593A0);
+  static Color get actionNeutralDisabled => _a(actionNeutralDefault, 0xB2);
+  static Color get actionNeutralHover10 => _a(neutral4, 0x1A);
+  static Color get actionNeutralActive20 => _a(neutral4, 0x33);
+  static const Color actionNeutralInverted = Color(0xFFFFFFFF);
+  static Color get actionNeutralVisited => actionPrimaryVisited;
+
+  // ──────────────────────────────────────────────────────────────────
+  // Distancias (corta / media / larga) en estadísticas
+  // ──────────────────────────────────────────────────────────────────
+  static Color get distanceShort => chart1;
+  static Color get distanceShortBg => primary10;
+  static Color get distanceMedium => chart2;
+  static Color get distanceMediumBg => accent5x25;
+  static Color get distanceLong => chart3;
+  static Color get distanceLongBg => accent6x15;
 }

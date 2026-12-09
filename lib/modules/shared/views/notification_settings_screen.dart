@@ -133,7 +133,7 @@ class _NotificationSettingsScreenState
       initialTime: initial,
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: const ColorScheme.light(
+          colorScheme: ColorScheme.light(
             primary: AppColors.primary,
             onSurface: AppColors.textPrimary,
           ),
@@ -159,7 +159,7 @@ class _NotificationSettingsScreenState
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'Notificaciones',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -170,7 +170,7 @@ class _NotificationSettingsScreenState
         actions: [
           TextButton(
             onPressed: _saveSettings,
-            child: const Text(
+            child: Text(
               'Guardar',
               style: TextStyle(
                 color: AppColors.primary,
@@ -339,9 +339,9 @@ class _NotificationSettingsScreenState
               Center(
                 child: TextButton.icon(
                   onPressed: _resetToDefaults,
-                  icon: const Icon(Icons.refresh_rounded,
+                  icon: Icon(Icons.refresh_rounded,
                       color: AppColors.neutral4, size: 18),
-                  label: const Text(
+                  label: Text(
                     'Restablecer valores predeterminados',
                     style: TextStyle(
                       color: AppColors.neutral4,
@@ -362,7 +362,7 @@ class _NotificationSettingsScreenState
   Widget _sectionTitle(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontWeight: FontWeight.bold,
         fontSize: 15,
         color: AppColors.textPrimary,
@@ -373,7 +373,7 @@ class _NotificationSettingsScreenState
   Widget _infoText(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 12,
         color: AppColors.textSecondary,
         height: 1.5,
@@ -422,7 +422,7 @@ class _NotificationSettingsScreenState
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                       color: AppColors.textPrimary,
@@ -431,7 +431,7 @@ class _NotificationSettingsScreenState
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
                       height: 1.4,
@@ -496,7 +496,7 @@ class _NotificationSettingsScreenState
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                     color: AppColors.textPrimary,
@@ -505,7 +505,7 @@ class _NotificationSettingsScreenState
                 const SizedBox(height: 1),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11,
                   ),
@@ -524,7 +524,7 @@ class _NotificationSettingsScreenState
   }
 
   Widget _divider() {
-    return const Divider(
+    return Divider(
       height: 1,
       thickness: 1,
       indent: 16,
@@ -556,7 +556,7 @@ class _NotificationSettingsScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Inicio',
                     style: TextStyle(
                       fontSize: 12,
@@ -579,7 +579,7 @@ class _NotificationSettingsScreenState
                       ),
                       child: Text(
                         _formatTime(_quietStart),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary,
                           fontSize: 16,
@@ -590,7 +590,7 @@ class _NotificationSettingsScreenState
                 ],
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 12),
               child: Text('—',
                   style: TextStyle(
@@ -601,7 +601,7 @@ class _NotificationSettingsScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Fin',
                     style: TextStyle(
                       fontSize: 12,
@@ -624,7 +624,7 @@ class _NotificationSettingsScreenState
                       ),
                       child: Text(
                         _formatTime(_quietEnd),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary,
                           fontSize: 16,

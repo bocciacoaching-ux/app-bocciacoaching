@@ -80,7 +80,7 @@ class _TeamMacrocycleListScreenState extends State<TeamMacrocycleListScreen> {
           ? null
           : FloatingActionButton.extended(
               onPressed: () => _open(),
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               foregroundColor: AppColors.white,
               icon: const Icon(Icons.add),
               label: const Text('Nuevo'),
@@ -103,16 +103,16 @@ class _TeamMacrocycleListScreenState extends State<TeamMacrocycleListScreen> {
                 if (_loading)
                   const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
                 else if (_error != null)
-                  Text(_error!, style: const TextStyle(color: AppColors.error))
+                  Text(_error!, style: TextStyle(color: AppColors.error))
                 else if (_items.isEmpty)
                   MacroCard(
                     child: Column(children: [
-                      const Icon(Icons.event_note_outlined, size: 48, color: AppColors.neutral6),
+                      Icon(Icons.event_note_outlined, size: 48, color: AppColors.neutral6),
                       const SizedBox(height: 8),
                       const Text('Aún no hay un macrociclo general',
                           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Crea el calendario del equipo con todos los eventos y marca qué atletas van a cada uno.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: AppColors.textSecondary),
@@ -131,14 +131,14 @@ class _TeamMacrocycleListScreenState extends State<TeamMacrocycleListScreen> {
                           width: 46,
                           height: 46,
                           decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
-                          child: const Icon(Icons.calendar_view_month_rounded, color: AppColors.primary),
+                          child: Icon(Icons.calendar_view_month_rounded, color: AppColors.primary),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(m.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                             Text(MacroStyle.range(m.startDate, m.endDate),
-                                style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                                style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                             const SizedBox(height: 6),
                             Wrap(spacing: 6, runSpacing: 4, children: [
                               MacroTag(label: '${m.athleteCount} atletas', color: AppColors.primary, icon: Icons.groups_outlined),
@@ -151,7 +151,7 @@ class _TeamMacrocycleListScreenState extends State<TeamMacrocycleListScreen> {
                             ]),
                           ]),
                         ),
-                        const Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
+                        Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
                       ]),
                     ),
               ]),
@@ -355,7 +355,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             children: [
               const Text('Macrociclos generados', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              if (message != null) Text(message, style: const TextStyle(color: AppColors.textSecondary)),
+              if (message != null) Text(message, style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: 12),
               for (final i in result.items)
                 ListTile(
@@ -410,13 +410,13 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
           actions: [
             IconButton(
               tooltip: 'Exportar a Excel',
-              icon: const Icon(Icons.table_view_rounded, color: AppColors.success),
+              icon: Icon(Icons.table_view_rounded, color: AppColors.success),
               onPressed: _loading || _saving ? null : _exportExcel,
             ),
             if (_id != null)
               IconButton(
                 tooltip: 'Eliminar',
-                icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                icon: Icon(Icons.delete_outline_rounded, color: AppColors.error),
                 onPressed: _delete,
               ),
           ],
@@ -461,7 +461,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surface,
           border: Border(top: BorderSide(color: AppColors.neutral8)),
         ),
@@ -532,12 +532,12 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              const Icon(Icons.table_view_rounded, color: AppColors.success, size: 32),
+              Icon(Icons.table_view_rounded, color: AppColors.success, size: 32),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('Excel listo', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  Text(result.fileName, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(result.fileName, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ]),
               ),
             ]),
@@ -589,7 +589,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Eliminar', style: TextStyle(color: AppColors.error)),
+            child: Text('Eliminar', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -660,11 +660,11 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
             border: Border.all(color: AppColors.neutral8),
           ),
           child: Row(children: [
-            const Icon(Icons.event_outlined, size: 18, color: AppColors.primary),
+            Icon(Icons.event_outlined, size: 18, color: AppColors.primary),
             const SizedBox(width: 8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                Text(label, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                 Text(MacroStyle.dateYear(d), style: const TextStyle(fontWeight: FontWeight.w600)),
               ]),
             ),
@@ -695,7 +695,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
         ),
         const SizedBox(height: 8),
         if (members.isEmpty)
-          const Text('El equipo no tiene atletas.', style: TextStyle(color: AppColors.textSecondary))
+          Text('El equipo no tiene atletas.', style: TextStyle(color: AppColors.textSecondary))
         else
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final m in members)
@@ -775,7 +775,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                 decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(8)),
                 child: Column(children: [
                   Text(_monthShort(month),
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                   const SizedBox(height: 4),
                   Wrap(spacing: 3, runSpacing: 3, alignment: WrapAlignment.center, children: [
                     for (final e in events.where((e) => _inMonth(e, month)))
@@ -810,7 +810,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
       ]),
       const SizedBox(height: 8),
       if (events.isEmpty)
-        const Padding(
+        Padding(
           padding: EdgeInsets.all(24),
           child: Text('Sin eventos. Agrega las competencias, concentraciones y evaluaciones de la temporada.',
               textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
@@ -820,7 +820,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
             child: Text(_monthLong(month),
-                style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
+                style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
           ),
           for (final e in events.where((e) => e.startDate.month == month.month && e.startDate.year == month.year))
             _eventCard(e),
@@ -867,11 +867,11 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                 '${e.durationDays} ${e.durationDays == 1 ? 'día' : 'días'}',
                 if ((e.location ?? '').isNotEmpty) e.location!,
               ].join(' · '),
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 8),
             Row(children: [
-              const Icon(Icons.groups_outlined, size: 16, color: AppColors.neutral4),
+              Icon(Icons.groups_outlined, size: 16, color: AppColors.neutral4),
               const SizedBox(width: 6),
               Text(e.allAthletes ? 'Todos (${ids.length})' : '${ids.length} atletas',
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
@@ -889,7 +889,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
             ]),
           ]),
         ),
-        const Icon(Icons.edit_outlined, size: 18, color: AppColors.neutral5),
+        Icon(Icons.edit_outlined, size: 18, color: AppColors.neutral5),
       ]),
     );
   }
@@ -900,7 +900,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
     final events = _visibleEvents;
     final athletes = _athletes.toList()..sort((a, b) => _nameOf(a).compareTo(_nameOf(b)));
     if (events.isEmpty || athletes.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(24),
         child: Text('Agrega atletas y eventos para ver quién va a cada uno.',
             textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
@@ -944,7 +944,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                         textAlign: TextAlign.center,
                         style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700)),
                     Text(MacroStyle.date(e.startDate),
-                        style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
                   ]),
                 ),
               ),
@@ -1103,7 +1103,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                   ]),
                 if (error != null) ...[
                   const SizedBox(height: 10),
-                  Text(error!, style: const TextStyle(color: AppColors.error, fontSize: 12.5)),
+                  Text(error!, style: TextStyle(color: AppColors.error, fontSize: 12.5)),
                 ],
               ]),
             ),
@@ -1115,7 +1115,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                   _changed(() => _events = _events.where((x) => !identical(x, event)).toList());
                   Navigator.pop(ctx);
                 },
-                child: const Text('Eliminar', style: TextStyle(color: AppColors.error)),
+                child: Text('Eliminar', style: TextStyle(color: AppColors.error)),
               ),
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
             FilledButton(

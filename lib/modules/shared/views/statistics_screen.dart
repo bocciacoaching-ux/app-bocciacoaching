@@ -305,7 +305,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           width: 140,
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: AppColors.white,
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: AppColors.neutral7),
                           ),
@@ -335,7 +335,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               child: const Text('Cancelar'),
             ),
             FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
               onPressed: selected.isEmpty
                   ? null
                   : () => Navigator.pop(
@@ -394,10 +394,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               Text(fileName,
-                  style: const TextStyle(color: AppColors.textSecondary)),
+                  style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: 12),
               ListTile(
-                leading: const Icon(Icons.open_in_new, color: AppColors.primary),
+                leading: Icon(Icons.open_in_new, color: AppColors.primary),
                 title: const Text('Abrir PDF'),
                 onTap: () async {
                   Navigator.pop(ctx);
@@ -409,7 +409,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.share_outlined, color: AppColors.primary),
+                leading: Icon(Icons.share_outlined, color: AppColors.primary),
                 title: const Text('Compartir'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -454,13 +454,13 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       tooltip: 'Exportar PDF',
       onPressed: _exporting ? null : _exportPdf,
       icon: _exporting
-          ? const SizedBox(
+          ? SizedBox(
               width: 20,
               height: 20,
               child: CircularProgressIndicator(
                   strokeWidth: 2, color: AppColors.primary),
             )
-          : const Icon(Icons.picture_as_pdf_outlined, color: AppColors.primary),
+          : Icon(Icons.picture_as_pdf_outlined, color: AppColors.primary),
     );
 
     final scaffold = AppScaffold(
@@ -470,7 +470,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: isAthlete
-            ? const Text('Mis estadísticas',
+            ? Text('Mis estadísticas',
                 style: TextStyle(
                     color: AppColors.black, fontWeight: FontWeight.bold))
             : TeamSelectorChip(
@@ -483,7 +483,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         actions: [exportButton, const ProfileMenuButton(), const SizedBox(width: 8)],
         bottom: isAthlete
             ? null
-            : const TabBar(
+            : TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
                 labelColor: AppColors.primary,
@@ -532,7 +532,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       );
     }
     if (_loading && _report == null) {
-      return const Center(
+      return Center(
           child: CircularProgressIndicator(color: AppColors.primary));
     }
     if (_error != null && _report == null) {
@@ -572,7 +572,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottom),
         children: [
-          if (_loading) const LinearProgressIndicator(color: AppColors.primary),
+          if (_loading) LinearProgressIndicator(color: AppColors.primary),
           ...children,
         ],
       ),
@@ -1072,14 +1072,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       if (_athleteId == null)
         const _InlineEmpty('Elige un atleta para ver su informe individual.')
       else if (_athleteLoading && _athlete == null)
-        const Padding(
+        Padding(
           padding: EdgeInsets.all(32),
           child: Center(
               child: CircularProgressIndicator(color: AppColors.primary)),
         )
       else if (_athlete != null) ...[
         if (_athleteLoading)
-          const LinearProgressIndicator(color: AppColors.primary),
+          LinearProgressIndicator(color: AppColors.primary),
         ..._athleteContent(_athlete!),
       ],
     ];
@@ -1090,7 +1090,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final session = context.read<SessionProvider>().session;
     if (_athlete == null) {
       return _athleteLoading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: AppColors.primary))
           : const _EmptyState(
               icon: Icons.insights_outlined,
@@ -1123,7 +1123,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             color: AppColors.primary10,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             child: ListTile(
-              leading: const Icon(Icons.fitness_center_rounded, color: AppColors.primary),
+              leading: Icon(Icons.fitness_center_rounded, color: AppColors.primary),
               title: const Text('Mis indicadores de entrenamiento', style: TextStyle(fontWeight: FontWeight.w700)),
               subtitle: const Text('Efectividad y volumen por componente técnico, con informes'),
               trailing: const Icon(Icons.chevron_right_rounded),
@@ -1269,11 +1269,11 @@ InputDecoration _fieldDecoration(String label) => InputDecoration(
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.neutral7),
+        borderSide: BorderSide(color: AppColors.neutral7),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.neutral7),
+        borderSide: BorderSide(color: AppColors.neutral7),
       ),
     );
 
@@ -1287,8 +1287,8 @@ class _Kpi extends StatelessWidget {
   final IconData icon;
   final Color color;
 
-  const _Kpi(this.label, this.value, this.icon,
-      {this.color = AppColors.primary});
+  _Kpi(this.label, this.value, this.icon,
+      {Color? color}) : color = color ?? AppColors.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -1318,14 +1318,14 @@ class _Kpi extends StatelessWidget {
                 Text(value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
                         color: AppColors.black)),
                 Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 11.5, color: AppColors.textSecondary)),
               ],
             ),
@@ -1382,14 +1382,14 @@ class _SectionCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                   color: AppColors.black)),
           if (subtitle != null) ...[
             const SizedBox(height: 2),
             Text(subtitle!,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12, color: AppColors.textSecondary)),
           ],
           const SizedBox(height: 12),
@@ -1435,7 +1435,7 @@ class _HBarList extends StatelessWidget {
                       child: Text(it.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 12.5, color: AppColors.textPrimary)),
                     ),
                     Expanded(
@@ -1461,7 +1461,7 @@ class _HBarList extends StatelessWidget {
                       width: 56,
                       child: Text(it.display,
                           textAlign: TextAlign.right,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary)),
@@ -1494,7 +1494,7 @@ class _LegendDot extends StatelessWidget {
           const SizedBox(width: 6),
           Text(label,
               style:
-                  const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ],
       );
 }
@@ -1513,7 +1513,7 @@ class _DistanceChart extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Wrap(spacing: 16, children: [
+        Wrap(spacing: 16, children: [
           _LegendDot('Efectividad', AppColors.primary),
           _LegendDot('Precisión', AppColors.secondary),
         ]),
@@ -1543,7 +1543,7 @@ class _DistanceChart extends StatelessWidget {
                     reservedSize: 36,
                     interval: 25,
                     getTitlesWidget: (v, meta) => Text('${v.toInt()}%',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 10, color: AppColors.textSecondary)),
                   ),
                 ),
@@ -1554,7 +1554,7 @@ class _DistanceChart extends StatelessWidget {
                     getTitlesWidget: (v, meta) => Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(_names[v.toInt().clamp(0, 2)],
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 12, color: AppColors.textPrimary)),
                     ),
                   ),
@@ -1664,7 +1664,7 @@ class _LineChartCard extends StatelessWidget {
                     interval: top / 4,
                     getTitlesWidget: (v, meta) => Text(
                         '${v.toStringAsFixed(0)}$suffix',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 10, color: AppColors.textSecondary)),
                   ),
                 ),
@@ -1684,7 +1684,7 @@ class _LineChartCard extends StatelessWidget {
                       return Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(labels[i],
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 10,
                                 color: AppColors.textSecondary)),
                       );
@@ -1751,7 +1751,7 @@ class _DeviationBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.west, size: 16, color: AppColors.warning),
+            Icon(Icons.west, size: 16, color: AppColors.warning),
             const SizedBox(width: 4),
             Text('Izquierda $left',
                 style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -1759,7 +1759,7 @@ class _DeviationBar extends StatelessWidget {
             Text('Derecha $right',
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(width: 4),
-            const Icon(Icons.east, size: 16, color: AppColors.distanceLong),
+            Icon(Icons.east, size: 16, color: AppColors.distanceLong),
           ],
         ),
         const SizedBox(height: 8),
@@ -1773,7 +1773,7 @@ class _DeviationBar extends StatelessWidget {
                     children: [
                       Expanded(
                         flex: (lf * 1000).round().clamp(1, 999),
-                        child: Container(color: AppColors.warning),
+                        child: Container(color: AppColors.warningFill),
                       ),
                       const SizedBox(width: 2),
                       Expanded(
@@ -1793,7 +1793,7 @@ class _DeviationBar extends StatelessWidget {
                   : 'Tendencia a desviar hacia la '
                       '${left > right ? 'izquierda' : 'derecha'} '
                       '(${(100 * (left > right ? lf : 1 - lf)).toStringAsFixed(0)}%)',
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -1816,12 +1816,12 @@ class _DataTableCard extends StatelessWidget {
         columnSpacing: 20,
         horizontalMargin: 8,
         headingRowColor: WidgetStateProperty.all(AppColors.primary10),
-        headingTextStyle: const TextStyle(
+        headingTextStyle: TextStyle(
             fontWeight: FontWeight.bold,
-            color: AppColors.headerGradientTop,
+            color: AppColors.primaryStrong,
             fontSize: 12.5),
         dataTextStyle:
-            const TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+            TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
         columns: [for (final h in headers) DataColumn(label: Text(h))],
         rows: [
           for (final r in rows)
@@ -1867,7 +1867,7 @@ class _RankTile extends StatelessWidget {
       title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
       trailing: Text(value,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppColors.primary)),
@@ -1920,7 +1920,7 @@ class _EvaluationPicker extends StatelessWidget {
         ),
         if (loading) ...[
           const SizedBox(width: 12),
-          const SizedBox(
+          SizedBox(
             width: 20,
             height: 20,
             child: CircularProgressIndicator(
@@ -1949,7 +1949,7 @@ class _AthleteHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1981,7 +1981,7 @@ class _AthleteHeader extends StatelessWidget {
                       ? 'Sin macrociclo activo'
                       : '${dashboard.activeMacrocycleName}'
                           '${dashboard.currentPeriod != null ? ' · ${dashboard.currentPeriod}' : ''}',
-                  style: const TextStyle(color: AppColors.accent1, fontSize: 12.5),
+                  style: TextStyle(color: AppColors.accent1, fontSize: 12.5),
                 ),
                 if (dashboard.macrocycleProgress != null) ...[
                   const SizedBox(height: 8),
@@ -1998,7 +1998,7 @@ class _AthleteHeader extends StatelessWidget {
                   Text(
                       'Avance del macrociclo: '
                       '${pct(dashboard.macrocycleProgress, decimals: 0)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.accent1, fontSize: 11.5)),
                 ],
               ],
@@ -2023,7 +2023,7 @@ class _InlineEmpty extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(message,
-            style: const TextStyle(color: AppColors.textSecondary)),
+            style: TextStyle(color: AppColors.textSecondary)),
       );
 }
 
@@ -2051,7 +2051,7 @@ class _EmptyState extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(18),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.primary10,
               shape: BoxShape.circle,
             ),
@@ -2060,11 +2060,11 @@ class _EmptyState extends StatelessWidget {
           const SizedBox(height: 14),
           Text(message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary)),
+              style: TextStyle(color: AppColors.textSecondary)),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 14),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
               onPressed: onAction,
               child: Text(actionLabel!),
             ),

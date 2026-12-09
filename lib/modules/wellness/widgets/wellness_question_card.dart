@@ -69,7 +69,7 @@ class WellnessQuestionCard extends StatelessWidget {
             header: true,
             child: Text(
               question.dimension,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 height: 20 / 18,
                 fontWeight: FontWeight.w600,
@@ -91,7 +91,7 @@ class WellnessQuestionCard extends StatelessWidget {
                 : '${_labelFor(value!)}, $value de $maxScore',
             onChanged: onChanged,
           ),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Icon(Icons.sentiment_dissatisfied_outlined,
@@ -123,7 +123,7 @@ class WellnessQuestionCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: ExcludeSemantics(
                 child: value == null
-                    ? const Text(
+                    ? Text(
                         'Toca o desliza la barra para responder',
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 13, color: AppColors.neutral3),
@@ -146,14 +146,14 @@ class WellnessQuestionCard extends StatelessWidget {
                               TextSpan(children: [
                                 TextSpan(
                                   text: _labelFor(value!),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.neutral1,
                                   ),
                                 ),
                                 TextSpan(text: ' · $value de $maxScore'),
                               ]),
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 13, color: AppColors.neutral3),
                             ),
                           ),
@@ -169,7 +169,7 @@ class WellnessQuestionCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   errors.join('\n'),
-                  style: const TextStyle(color: AppColors.error, fontSize: 13),
+                  style: TextStyle(color: AppColors.error, fontSize: 13),
                 ),
               ),
             ),
@@ -189,7 +189,7 @@ class _EdgeLabel extends StatelessWidget {
     return Text(
       text,
       textAlign: align,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 11,
         height: 16 / 11,
         color: AppColors.black,
@@ -286,7 +286,7 @@ class _HeatSlider extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(90),
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: double.infinity,
                       height: _barHeight,
                       // Rojo · degradado · naranja · degradado · verde
@@ -318,12 +318,12 @@ class _HeatSlider extends StatelessWidget {
                       width: _thumb,
                       height: _thumb,
                       decoration: BoxDecoration(
-                        color: AppColors.white,
+                        color: AppColors.surface,
                         shape: BoxShape.circle,
                         border: Border.all(color: thumbBorder, width: 1.5),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.black.withValues(alpha: 0.18),
+                            color: AppColors.shadow.withValues(alpha: 0.18),
                             blurRadius: 4,
                             offset: const Offset(0, 1),
                           ),

@@ -54,7 +54,7 @@ abstract final class NotificationStyle {
         NotificationKind.performance => AppColors.success,
         NotificationKind.alert => AppColors.warning,
         NotificationKind.support => AppColors.accent5,
-        NotificationKind.general => AppColors.headerGradientTop,
+        NotificationKind.general => AppColors.primaryStrong,
       };
 }
 
@@ -67,7 +67,7 @@ abstract final class NotificationStyle {
 class NotificationBell extends StatefulWidget {
   final VoidCallback onPressed;
   final Color color;
-  const NotificationBell({super.key, required this.onPressed, this.color = AppColors.textSecondary});
+  NotificationBell({super.key, required this.onPressed, Color? color}) : color = color ?? AppColors.textSecondary;
 
   @override
   State<NotificationBell> createState() => _NotificationBellState();
@@ -122,7 +122,7 @@ class _NotificationBellState extends State<NotificationBell> {
                 padding: const EdgeInsets.symmetric(horizontal: 5),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.error,
+                  color: AppColors.errorFill,
                   borderRadius: BorderRadius.circular(9),
                   border: Border.all(color: AppColors.surface, width: 2),
                 ),
@@ -250,7 +250,7 @@ class _NotificationCardState extends State<NotificationCard> {
                                 style: TextStyle(
                                     fontSize: 10, fontWeight: FontWeight.w800, color: color, letterSpacing: 0.6)),
                             const Spacer(),
-                            Text(n.timeAgo, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                            Text(n.timeAgo, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                             if (unread) ...[
                               const SizedBox(width: 6),
                               Container(
@@ -291,7 +291,7 @@ class _NotificationCardState extends State<NotificationCard> {
                           if ((n.senderName ?? '').isNotEmpty) ...[
                             const SizedBox(height: 6),
                             Row(children: [
-                              const Icon(Icons.person_outline_rounded, size: 13, color: AppColors.textSecondary),
+                              Icon(Icons.person_outline_rounded, size: 13, color: AppColors.textSecondary),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: VerifiedName(n.senderName!,
@@ -394,11 +394,11 @@ class _NotificationCardState extends State<NotificationCard> {
       );
     }
     if (!_pending) {
-      return const Text('Invitación respondida',
+      return Text('Invitación respondida',
           style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontStyle: FontStyle.italic));
     }
     if (_busy) {
-      return const Center(
+      return Center(
         child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary)),
       );
     }
@@ -410,7 +410,7 @@ class _NotificationCardState extends State<NotificationCard> {
           label: const Text('Rechazar'),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.neutral3,
-            side: const BorderSide(color: AppColors.neutral7),
+            side: BorderSide(color: AppColors.neutral7),
             minimumSize: const Size(0, 40),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -604,17 +604,17 @@ class NotificationGroupHeader extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
         child: Row(children: [
           Text(label.toUpperCase(),
-              style: const TextStyle(
-                  fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.headerGradientTop, letterSpacing: 0.8)),
+              style: TextStyle(
+                  fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primaryStrong, letterSpacing: 0.8)),
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
             decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(8)),
             child: Text('$count',
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary)),
           ),
           const SizedBox(width: 8),
-          const Expanded(child: Divider(color: AppColors.neutral8, height: 1)),
+          Expanded(child: Divider(color: AppColors.neutral8, height: 1)),
         ]),
       );
 }
@@ -631,7 +631,7 @@ class NotificationEmpty extends StatelessWidget {
           Container(
             width: 96,
             height: 96,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 colors: [AppColors.secondary30, AppColors.primary10],
@@ -639,18 +639,18 @@ class NotificationEmpty extends StatelessWidget {
                 end: Alignment.bottomRight,
               ),
             ),
-            child: const Icon(Icons.notifications_paused_rounded, size: 44, color: AppColors.primary),
+            child: Icon(Icons.notifications_paused_rounded, size: 44, color: AppColors.primary),
           ),
           const SizedBox(height: 16),
           Text(filtered ? 'Nada por aquí' : '¡Estás al día!',
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
           const SizedBox(height: 6),
           Text(
             filtered
                 ? 'No hay notificaciones con este filtro.'
                 : 'Aquí verás invitaciones, sesiones de entrenamiento, evaluaciones y avisos de tu equipo.',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
           ),
         ]),
       );

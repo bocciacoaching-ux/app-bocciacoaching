@@ -75,7 +75,7 @@ class AthleteReadinessView extends StatelessWidget {
               icon: const Icon(Icons.edit_outlined, size: 20),
               label: const Text('Corregir respuestas'),
               style: TextButton.styleFrom(
-                  foregroundColor: AppColors.headerGradientTop),
+                  foregroundColor: AppColors.primaryStrong),
             ),
           ),
         ],
@@ -107,7 +107,7 @@ class AthleteDayStatus {
     final painRedFlag = a.followUp != null &&
         evaluatePainFlag(a.followUp) == FollowUpFlag.red;
     if (painRedFlag) {
-      return const AthleteDayStatus._(
+      return AthleteDayStatus._(
         'Hoy no entrenes',
         'Tu dolor necesita una evaluación. No entrenes hasta que te revise '
             'el fisioterapeuta o tu entrenador.',
@@ -119,7 +119,7 @@ class AthleteDayStatus {
       );
     }
     return switch (a.readinessLevel) {
-      ReadinessLevel.red => const AthleteDayStatus._(
+      ReadinessLevel.red => AthleteDayStatus._(
           'Hoy no entrenes',
           'Tu cuerpo necesita recuperarse. Cambia la sesión por descanso '
               'activo y avísale a tu entrenador.',
@@ -342,7 +342,7 @@ class _AnswerTile extends StatelessWidget {
               Text(
                 short,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.neutral1,
@@ -381,11 +381,11 @@ class _RecommendationsState extends State<_Recommendations> {
     const training = Icons.sports_handball_rounded;
     final items = <(IconData, Color, String)>[
       if (f.trainingActions.isNotEmpty)
-        (training, AppColors.headerGradientTop, f.trainingActions.first),
+        (training, AppColors.primaryStrong, f.trainingActions.first),
       for (final alert in f.itemAlerts)
         (Icons.warning_amber_rounded, AppColors.warning, alert.message),
       for (final t in f.trainingActions.skip(1))
-        (training, AppColors.headerGradientTop, t),
+        (training, AppColors.primaryStrong, t),
       for (final l in f.lifestyleActions)
         (Icons.spa_outlined, ReadinessStyle.green, l),
     ];
@@ -421,7 +421,7 @@ class _RecommendationsState extends State<_Recommendations> {
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
                         text,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           height: 1.35,
                           color: AppColors.neutral1,
@@ -438,7 +438,7 @@ class _RecommendationsState extends State<_Recommendations> {
               child: TextButton(
                 onPressed: () => setState(() => _expanded = !_expanded),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.headerGradientTop,
+                  foregroundColor: AppColors.primaryStrong,
                   minimumSize: const Size(48, 48),
                 ),
                 child: Text(_expanded ? 'Ver menos' : 'Ver más ($hidden)'),
@@ -477,7 +477,7 @@ class _Details extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          title: const Text(
+          title: Text(
             'Ver detalle',
             style: TextStyle(
                 fontSize: 15,
@@ -495,7 +495,7 @@ class _Details extends StatelessWidget {
                       Flexible(
                         child: Text(
                           flagStyle.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: AppColors.neutral1),
@@ -513,7 +513,7 @@ class _Details extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text('Tus observaciones: $notes',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 14, color: AppColors.neutral1)),
               ),
             ],
@@ -545,7 +545,7 @@ class _Card extends StatelessWidget {
             header: true,
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.black,

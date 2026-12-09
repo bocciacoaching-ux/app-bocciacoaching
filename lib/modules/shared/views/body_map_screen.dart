@@ -282,7 +282,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                     _setView(front ? BodyView.front : BodyView.back),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Text(
                 'Toca los músculos donde sientes molestia. '
@@ -382,7 +382,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                         child: IconButton(
                           tooltip: 'Restablecer zoom',
                           onPressed: _resetZoom,
-                          icon: const Icon(Icons.zoom_out_map_rounded,
+                          icon: Icon(Icons.zoom_out_map_rounded,
                               color: AppColors.primary),
                         ),
                       ),
@@ -414,7 +414,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                         ? 'Confirmar sin zonas'
                         : 'Confirmar zonas (${_selected.length})'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.primaryFill,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(6)),
                     ),
@@ -528,7 +528,7 @@ class _SideTag extends StatelessWidget {
         ),
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
             color: AppColors.neutral4,
@@ -554,9 +554,9 @@ class _FeedbackPill extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withValues(alpha: 0.4)),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x1F000000),
+            color: AppColors.shadow.withAlpha(0x1F),
             blurRadius: 10,
             offset: Offset(0, 3),
           ),
@@ -610,21 +610,21 @@ class _SelectedPanel extends StatelessWidget {
     final isBack = viewOfMuscle(id) == BodyView.back;
     return InputChip(
       onPressed: () => onTapChip(id),
-      backgroundColor: const Color(0x1AE53935),
-      side: const BorderSide(color: Color(0x33E53935)),
+      backgroundColor: AppColors.error.withAlpha(0x1A),
+      side: BorderSide(color: AppColors.error.withAlpha(0x33)),
       avatar: Icon(
         isBack ? Icons.flip_to_back_rounded : Icons.flip_to_front_rounded,
         size: 16,
-        color: const Color(0xFFB71C1C),
+        color: AppColors.error,
       ),
       tooltip: isBack ? 'Vista posterior' : 'Vista frontal',
       label: Text(name),
-      labelStyle: const TextStyle(
-        color: Color(0xFFB71C1C),
+      labelStyle: TextStyle(
+        color: AppColors.error,
         fontWeight: FontWeight.w600,
       ),
       deleteIcon: const Icon(Icons.close, size: 16),
-      deleteIconColor: const Color(0xFFB71C1C),
+      deleteIconColor: AppColors.error,
       onDeleted: () => onRemove(id),
     );
   }
@@ -634,12 +634,12 @@ class _SelectedPanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxHeight: 200),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x14000000),
+            color: AppColors.shadow.withAlpha(0x14),
             blurRadius: 12,
             offset: Offset(0, -2),
           ),
@@ -658,7 +658,7 @@ class _SelectedPanel extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48),
             child: Row(
             children: [
-              const Icon(Icons.healing, size: 18, color: AppColors.primary),
+              Icon(Icons.healing, size: 18, color: AppColors.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -687,7 +687,7 @@ class _SelectedPanel extends StatelessWidget {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        const Text(
+                        Text(
                           'Aún no marcaste zonas.',
                           style: TextStyle(color: AppColors.neutral5),
                         ),
@@ -816,7 +816,7 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
             ),
             Expanded(
               child: byGroup.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'Sin resultados',
                         style: TextStyle(color: AppColors.neutral5),
@@ -833,7 +833,7 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
                                   const EdgeInsets.fromLTRB(16, 14, 16, 4),
                               child: Text(
                                 group.label.toUpperCase(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   letterSpacing: 0.6,
                                   fontWeight: FontWeight.w700,

@@ -128,7 +128,7 @@ class _BocciaShotAnimationState extends State<BocciaShotAnimation> with SingleTi
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
             ),
             if (_play.success != null)
               Padding(

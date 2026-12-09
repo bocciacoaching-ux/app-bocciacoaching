@@ -276,7 +276,7 @@ class _LocationPickerState extends State<LocationPicker> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(_error!, style: const TextStyle(color: AppColors.error, fontSize: 12)),
+              child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: 12)),
             ),
         ],
       );
@@ -542,7 +542,7 @@ class _SheetFrame extends StatelessWidget {
           height: mq.size.height * 0.8,
           margin: EdgeInsets.only(top: mq.padding.top + 24),
           padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
@@ -577,7 +577,7 @@ class _SheetHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.all(24),
-        child: Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.neutral4)),
+        child: Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.neutral4)),
       );
 }
 
@@ -705,7 +705,7 @@ class _GeoListSheetState<T> extends State<_GeoListSheet<T>> {
                 title: Text(widget.label(e),
                     style: TextStyle(fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
                 subtitle: sub == null || sub.isEmpty ? null : Text(sub),
-                trailing: sel ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: sel ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 selected: sel,
                 onTap: () => Navigator.pop(context, e),
               );

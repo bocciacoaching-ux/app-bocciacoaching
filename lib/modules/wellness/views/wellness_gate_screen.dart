@@ -103,7 +103,7 @@ class _WellnessGateScreenState extends State<WellnessGateScreen> {
                         onRetry: _check,
                         onLogout: _logout,
                       )
-                    : const Column(
+                    : Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           CircularProgressIndicator(color: AppColors.primary),
@@ -141,12 +141,12 @@ class _ErrorView extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.cloud_off_rounded, size: 56, color: AppColors.neutral5),
+        Icon(Icons.cloud_off_rounded, size: 56, color: AppColors.neutral5),
         const SizedBox(height: 16),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
+          style: TextStyle(fontSize: 15, color: AppColors.textPrimary),
         ),
         const SizedBox(height: 24),
         SizedBox(
@@ -156,7 +156,7 @@ class _ErrorView extends StatelessWidget {
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded),
             label: const Text('Reintentar'),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
           ),
         ),
         const SizedBox(height: 8),

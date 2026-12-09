@@ -154,7 +154,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                   const SizedBox(height: 16),
                   _Section(
                     child: Text(feedback.diagnosis,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 16, height: 1.4,
                             color: AppColors.textPrimary)),
                   ),
@@ -213,7 +213,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                       ? 'Ir al inicio'
                       : 'Volver'),
                   style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary),
+                      backgroundColor: AppColors.primaryFill),
                 ),
               ),
             ],
@@ -316,7 +316,7 @@ class _Header extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Row(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(Icons.info_outline_rounded,
@@ -358,28 +358,28 @@ class _AlertCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFF4E5),
+            color: AppColors.warningContainer,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFEF6C00), width: 1.5),
+            border: Border.all(color: AppColors.readinessAmber, width: 1.5),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.warning_amber_rounded,
-                  color: Color(0xFFEF6C00), size: 26),
+              Icon(Icons.warning_amber_rounded,
+                  color: AppColors.readinessAmber, size: 26),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('$name · ${alert.score}',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 15,
                             color: AppColors.textPrimary)),
                     const SizedBox(height: 4),
                     Text(alert.message,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 14, color: AppColors.textPrimary)),
                   ],
                 ),
@@ -493,7 +493,7 @@ class _ActionList extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 7, right: 10),
                       child: Icon(Icons.circle,
                           size: 7, color: AppColors.primary),
@@ -524,7 +524,7 @@ class _AnswersDetail extends StatelessWidget {
       title: 'Tus respuestas',
       icon: Icons.checklist_rounded,
       child: q == null
-          ? const Text('Cargando detalle…',
+          ? Text('Cargando detalle…',
               style: TextStyle(color: AppColors.textSecondary))
           : Column(
               children: [
@@ -594,7 +594,7 @@ class _AnswerRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(dimension,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 13, color: AppColors.textSecondary)),
                   if (label != null)
                     Text(label!,

@@ -209,7 +209,7 @@ class _Legend extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
         ]);
     return Wrap(spacing: 12, runSpacing: 4, children: [
       dot(AppColors.white, 'Blanca', border: true),
@@ -217,7 +217,7 @@ class _Legend extends StatelessWidget {
       dot(const Color(0xFFC2D6A8), 'Menos de 50 cm'),
       dot(_red, 'Roja: sale a su lado'),
       dot(_blue, 'Azul: lado contrario'),
-      const Text('La otra bola de color es del rival. La roja hace la salida a su lado y el rival lanza '
+      Text('La otra bola de color es del rival. La roja hace la salida a su lado y el rival lanza '
           'desde el box contrario: la línea discontinua es lo que ve desde ahí y la raya verde indica que está bloqueado.',
           style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
     ]);

@@ -87,11 +87,11 @@ class _LockedMessage extends StatelessWidget {
               Container(
                 width: 80,
                 height: 80,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.accent2x10,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.lock_rounded,
+                child: Icon(Icons.lock_rounded,
                     size: 40, color: AppColors.accent2),
               ),
               const SizedBox(height: 20),
@@ -107,7 +107,7 @@ class _LockedMessage extends StatelessWidget {
                     ? 'Esta funcionalidad está bloqueada en tu plan ${plan.name}.'
                     : 'Esta funcionalidad está bloqueada en tu plan.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                     color: AppColors.textSecondary, height: 1.4),
               ),
               const SizedBox(height: 24),

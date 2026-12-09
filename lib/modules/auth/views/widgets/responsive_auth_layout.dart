@@ -45,21 +45,21 @@ class ResponsiveAuthLayout extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       body: Row(
         children: [
           // Left Panel: Gradient and Logo
           Expanded(
             flex: 1,
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 // Fondo azul gradiente horizontal de #477D9E a #2F536A
                 gradient: LinearGradient(
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                   colors: [
-                    Color(0xFF477D9E),
-                    Color(0xFF2F536A),
+                    AppColors.headerGradientBottom,
+                    AppColors.headerGradientTop,
                   ],
                 ),
               ),
@@ -99,8 +99,8 @@ class ResponsiveAuthLayout extends StatelessWidget {
 
     Widget innerContent = Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: AppColors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(32),
           topRight: Radius.circular(32),
@@ -120,19 +120,19 @@ class ResponsiveAuthLayout extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF477D9E),
+      backgroundColor: AppColors.headerGradientBottom,
       resizeToAvoidBottomInset: true,
       body: SizedBox.expand(
         child: Container(
           width: double.infinity,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             // Fondo azul gradiente vertical de #477D9E a #2F536A
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color(0xFF477D9E),
-                Color(0xFF2F536A),
+                AppColors.headerGradientBottom,
+                AppColors.headerGradientTop,
               ],
             ),
           ),

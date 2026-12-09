@@ -156,11 +156,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         elevation: 0,
         scrolledUnderElevation: 1,
         centerTitle: true,
-        title: const Text('Mi perfil',
+        title: Text('Mi perfil',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
         leading: Navigator.of(context).canPop()
             ? IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
+                icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
                 onPressed: () => Navigator.of(context).pop(),
               )
             : null,
@@ -258,7 +258,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   subtitle: (session?.image ?? '').isEmpty ? 'Agrega una foto' : 'Cambiar o quitar la foto',
                   onTap: _uploadingPhoto ? null : _onQuickPhotoTap,
                   trailing: _uploadingPhoto
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
                       : null,
                 ),
@@ -338,7 +338,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Center(
+              Center(
                 child: Text('Boccia Coaching · v${AppConstants.appVersion}',
                     style: TextStyle(fontSize: 11.5, color: AppColors.neutral5)),
               ),
@@ -387,7 +387,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -423,7 +423,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Text(email,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AppColors.accent1, fontSize: 13)),
+                          style: TextStyle(color: AppColors.accent1, fontSize: 13)),
                     ],
                     const SizedBox(height: 10),
                     _HeaderChip(icon: _roleIcon(rolId), label: _roleLabel(rolId), highlight: true),
@@ -472,8 +472,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: FilledButton.icon(
                   onPressed: _openEditProfile,
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.white,
-                    foregroundColor: AppColors.headerGradientTop,
+                    backgroundColor: AppColors.surface,
+                    foregroundColor: AppColors.primaryStrong,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
@@ -538,7 +538,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
                   ),
                   borderRadius: BorderRadius.circular(12),
@@ -557,20 +557,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 2),
                     Text(
                       features.loaded ? features.planValidityLabel : 'Consultando tu plan…',
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
                     ),
                   ],
                 ),
               ),
-              const Text('Ver detalle',
+              Text('Ver detalle',
                   style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 12.5)),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+              Icon(Icons.chevron_right_rounded, color: AppColors.primary),
             ],
           ),
           if (features.loaded && roleFeatures.isNotEmpty) ...[
             const SizedBox(height: 14),
             Row(children: [
-              const Text('Funcionalidades incluidas',
+              Text('Funcionalidades incluidas',
                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               const Spacer(),
               Text('$enabled de ${roleFeatures.length}',
@@ -583,7 +583,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 value: ratio,
                 minHeight: 6,
                 backgroundColor: AppColors.neutral8,
-                valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                valueColor: AlwaysStoppedAnimation(AppColors.primary),
               ),
             ),
           ],
@@ -618,16 +618,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                 const SizedBox(height: 2),
                 Text(_roleDescription(rolId),
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
           ),
           if (isActive)
-            const _Pill(label: 'Activo', color: AppColors.primary)
+            _Pill(label: 'Activo', color: AppColors.primary)
           else if (_switchingRole)
             const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
           else if (enabled)
-            const Text('Cambiar',
+            Text('Cambiar',
                 style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 13)),
         ],
       ),
@@ -702,7 +702,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onBackgroundImageError: imageProvider == null ? null : (_, __) {},
                   child: imageProvider == null
                       ? Text(initials,
-                          style: const TextStyle(
+                          style: TextStyle(
                               color: AppColors.headerGradientTop, fontWeight: FontWeight.bold, fontSize: 26))
                       : null,
                 ),
@@ -722,11 +722,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   width: 30,
                   height: 30,
                   child: _uploadingPhoto
-                      ? const Padding(
+                      ? Padding(
                           padding: EdgeInsets.all(7),
                           child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.headerGradientTop),
                         )
-                      : const Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.headerGradientTop),
+                      : Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.headerGradientTop),
                 ),
               ),
             ),
@@ -883,9 +883,9 @@ class _SectionTitle extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                    style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                 if (subtitle != null)
-                  Text(subtitle!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(subtitle!, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -940,7 +940,7 @@ class _Group extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, indent: 64, color: AppColors.neutral8),
+            if (i > 0) Divider(height: 1, indent: 64, color: AppColors.neutral8),
             children[i],
           ],
         ],
@@ -957,14 +957,14 @@ class _Tile extends StatelessWidget {
   final Widget? trailing;
   final Color color;
 
-  const _Tile({
+  _Tile({
     required this.icon,
     required this.title,
     this.subtitle,
     this.onTap,
     this.trailing,
-    this.color = AppColors.primary,
-  });
+    Color? color,
+  }) : color = color ?? AppColors.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -991,16 +991,16 @@ class _Tile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title,
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary)),
+                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textPrimary)),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
-                      Text(subtitle!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      Text(subtitle!, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                     ],
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              trailing ?? const Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
+              trailing ?? Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
             ],
           ),
         ),

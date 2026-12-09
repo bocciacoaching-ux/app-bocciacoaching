@@ -82,13 +82,16 @@ class AppDrawer extends StatelessWidget {
             // ── Header con logo y botón de cierre ──────────────────────
             Container(
               padding: const EdgeInsets.fromLTRB(20, 20, 12, 20),
-              color: AppColors.white,
+              color: AppColors.surface,
               child: Row(
                 children: [
                   Expanded(
                     child: Image.asset(
                       'assets/images/isologo-horizontal.png',
                       height: 40,
+                      // En modo oscuro el logo va en claro para que se lea sobre el fondo.
+                      color: AppColors.isDark ? AppColors.textStrong : null,
+                      colorBlendMode: BlendMode.srcIn,
                       fit: BoxFit.contain,
                       alignment: Alignment.centerLeft,
                     ),
@@ -96,7 +99,7 @@ class AppDrawer extends StatelessWidget {
                   if (!embedded)
                     IconButton(
                       onPressed: () => _close(context),
-                      icon: const Icon(Icons.close,
+                      icon: Icon(Icons.close,
                           color: AppColors.neutral4, size: 22),
                       tooltip: 'Cerrar menú',
                     ),
@@ -104,7 +107,7 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
             // Acento de color en la parte inferior del header
-            Container(height: 3, color: AppColors.primary),
+            Container(height: 3, color: AppColors.primaryFill),
 
             // ── Navegación principal ────────────────────────────────────
             Expanded(
@@ -471,8 +474,8 @@ class AppDrawer extends StatelessWidget {
                     : '';
 
                 return Container(
-                  decoration: const BoxDecoration(
-                    color: AppColors.white,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
                     border: Border(top: BorderSide(color: AppColors.neutral8)),
                   ),
                   padding:
@@ -498,7 +501,7 @@ class AppDrawer extends StatelessWidget {
                             children: [
                               Text(
                                 fullName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
                                   color: AppColors.textPrimary,
@@ -512,7 +515,7 @@ class AppDrawer extends StatelessWidget {
                                     if (rolLabel.isNotEmpty) rolLabel,
                                     if (planName != null) 'Plan $planName',
                                   ].join(' · '),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontSize: 11,
                                       color: AppColors.textSecondary),
                                   maxLines: 1,
@@ -521,7 +524,7 @@ class AppDrawer extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const Icon(Icons.arrow_forward_ios,
+                        Icon(Icons.arrow_forward_ios,
                             size: 13, color: AppColors.neutral5),
                       ],
                     ),
@@ -543,7 +546,7 @@ class AppDrawer extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 8, 16, 6),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontWeight: FontWeight.bold,
           fontSize: 11,
           color: AppColors.neutral5,
@@ -639,7 +642,7 @@ class AppDrawer extends StatelessWidget {
                 ),
                 child: Text(
                   badge,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: AppColors.accent2,
@@ -647,7 +650,7 @@ class AppDrawer extends StatelessWidget {
                 ),
               ),
             ] else if (!active) ...[
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(right: 14),
                 child: Icon(Icons.arrow_forward_ios,
                     size: 12, color: AppColors.neutral6),

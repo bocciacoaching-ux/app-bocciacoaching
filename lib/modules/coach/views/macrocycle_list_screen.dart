@@ -98,13 +98,13 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(activeRoute: AppDrawerRoute.macrociclos),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : IconButton(
-                icon: const Icon(Icons.menu, color: AppColors.neutral3),
+                icon: Icon(Icons.menu, color: AppColors.neutral3),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
         title: const Text('Macrociclos', style: AppTextStyles.titleLarge),
@@ -112,14 +112,14 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
         actions: [
           IconButton(
             tooltip: 'Macrociclo general del equipo',
-            icon: const Icon(Icons.calendar_view_month_rounded, color: AppColors.primary),
+            icon: Icon(Icons.calendar_view_month_rounded, color: AppColors.primary),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const TeamMacrocycleListScreen()),
             ),
           ),
           IconButton(
             tooltip: 'Distribución por mesociclo',
-            icon: const Icon(Icons.tune_rounded, color: AppColors.primary),
+            icon: Icon(Icons.tune_rounded, color: AppColors.primary),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const MesocycleDistributionScreen()),
             ),
@@ -214,9 +214,9 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.cloud_off_rounded, color: AppColors.warning, size: 20),
+          Icon(Icons.cloud_off_rounded, color: AppColors.warning, size: 20),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Text(
               'Sin conexión: estás viendo la última copia guardada. No se pueden crear ni editar macrociclos.',
               style: TextStyle(fontSize: 12.5, color: AppColors.warning, height: 1.35),
@@ -232,7 +232,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
 
   List<Widget> _content(MacrocycleProvider provider, bool hasTeam) {
     if (provider.isLoading && !provider.hasMacrocycles) {
-      return const [
+      return [
         Padding(
           padding: EdgeInsets.symmetric(vertical: 48),
           child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
@@ -268,7 +268,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             icon: const Icon(Icons.add_rounded),
             label: const Text('Crear macrociclo'),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             ),
           ),
@@ -362,7 +362,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             radius: 16,
             backgroundColor: AppColors.secondary,
             child: Text(initials,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: AppColors.headerGradientTop)),
@@ -370,7 +370,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(name,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.black)),
           ),
           MacroTag(label: '$count', color: AppColors.primary),
@@ -427,7 +427,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                   color: AppColors.primary10,
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: const Icon(Icons.calendar_month_rounded,
+                child: Icon(Icons.calendar_month_rounded,
                     color: AppColors.primary, size: 24),
               ),
               const SizedBox(width: 12),
@@ -451,13 +451,13 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                       macro.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.black),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       MacroStyle.range(macro.startDate, macro.endDate),
-                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -483,7 +483,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                               fontSize: 12, fontWeight: FontWeight.w600, color: status.color)),
                     ),
                     Text('$totalWeeks semanas',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -516,7 +516,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                             'Próximo: ${nextEvent.name} · ${MacroStyle.date(nextEvent.startDate)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+                            style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
                           ),
                         ),
                         MacroTag(
@@ -548,7 +548,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           Icon(icon, size: 13, color: AppColors.neutral4),
           const SizedBox(width: 5),
           Text(label,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 11.5, fontWeight: FontWeight.w500, color: AppColors.neutral3)),
         ],
       ),
@@ -569,7 +569,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
         );
     return PopupMenuButton<String>(
       tooltip: 'Opciones',
-      icon: const Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
+      icon: Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       onSelected: (value) {
         switch (value) {
@@ -607,7 +607,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(18),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.primary10,
               shape: BoxShape.circle,
             ),
@@ -616,12 +616,12 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           const SizedBox(height: 16),
           Text(title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.black)),
           const SizedBox(height: 8),
           Text(message,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13.5, color: AppColors.textSecondary, height: 1.45)),
+              style: TextStyle(fontSize: 13.5, color: AppColors.textSecondary, height: 1.45)),
           if (action != null) ...[
             const SizedBox(height: 20),
             action,
@@ -636,7 +636,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 32),
+        icon: Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 32),
         title: const Text('Eliminar macrociclo'),
         content: Text(
           'Se eliminará "${macro.name}" de ${macro.athleteName} con sus etapas, mesociclos, '
@@ -650,7 +650,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             child: const Text('Eliminar'),
           ),
         ],

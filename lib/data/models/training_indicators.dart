@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Componentes técnicos del microciclo (mismas claves que la API).
 class TrainingComponentStyle {
   static const order = ['propulsion', 'saremas', '2x1', 'escenarios', 'otros'];
 
   static Color color(String key) => switch (key) {
-        'propulsion' => const Color(0xFF477D9E),
-        'saremas' => const Color(0xFF6366F1),
-        '2x1' => const Color(0xFF14B8A6),
-        'escenarios' => const Color(0xFFEAB308),
-        _ => const Color(0xFF858C94),
+        'propulsion' => AppColors.headerGradientBottom,
+        'saremas' => AppColors.chart3,
+        '2x1' => AppColors.chart2,
+        'escenarios' => AppColors.chart5,
+        _ => AppColors.borderStrong,
       };
 
   static String hex(String key) => switch (key) {

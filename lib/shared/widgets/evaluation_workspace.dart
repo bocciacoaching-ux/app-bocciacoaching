@@ -45,17 +45,17 @@ class EvaluationWorkspace extends StatelessWidget {
   final int leadFlex;
   final int controlsFlex;
 
-  const EvaluationWorkspace({
+  EvaluationWorkspace({
     super.key,
     this.progress,
-    this.progressColor = AppColors.primary,
+    Color? progressColor,
     this.banner,
     required this.lead,
     required this.controls,
     required this.stats,
     this.leadFlex = 11,
     this.controlsFlex = 9,
-  });
+  }) : progressColor = progressColor ?? AppColors.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +117,7 @@ class EvaluationWorkspace extends StatelessWidget {
       if (!showStats) return main;
       return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(child: main),
-        const VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
+        VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
         SizedBox(width: statsWidth, child: stats),
       ]);
     });

@@ -192,7 +192,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 ),
           title: Text(
             ticket?.ticketNumber ?? 'Ticket',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
               fontSize: 17,
@@ -201,12 +201,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           actions: [
             IconButton(
               tooltip: 'Actualizar',
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
+              icon: Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
               onPressed: _loading ? null : _load,
             ),
             if (ticket != null && !ticket.isClosed)
               PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
+                icon: Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
                 onSelected: (v) {
                   if (v == 'close') _close();
                 },
@@ -275,7 +275,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                 const SizedBox(height: 10),
                 if (visibleMessages.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Text(
                       'Aún no hay respuestas. Te avisaremos por correo cuando el equipo de soporte responda.',
@@ -311,7 +311,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
               Expanded(
                 child: Text(
                   t.subject,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                     color: AppColors.textPrimary,
@@ -337,7 +337,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           const Divider(height: 24),
           SelectableText(
             t.description,
-            style: const TextStyle(fontSize: 14, height: 1.45, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: 14, height: 1.45, color: AppColors.textPrimary),
           ),
           if (t.initialAttachments.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -385,7 +385,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     final bottom = MediaQuery.of(context).padding.bottom;
     return Container(
       padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         boxShadow: [
           BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.06), blurRadius: 8, offset: Offset(0, -2)),
@@ -449,7 +449,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                   : IconButton.filled(
                       tooltip: 'Enviar',
                       onPressed: _send,
-                      style: IconButton.styleFrom(backgroundColor: AppColors.primary),
+                      style: IconButton.styleFrom(backgroundColor: AppColors.primaryFill),
                       icon: const Icon(Icons.send_rounded, color: AppColors.white, size: 20),
                     ),
             ],
@@ -467,9 +467,9 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
       color: AppColors.surface,
       child: Row(
         children: [
-          const Icon(Icons.lock_outline_rounded, color: AppColors.textSecondary, size: 18),
+          Icon(Icons.lock_outline_rounded, color: AppColors.textSecondary, size: 18),
           const SizedBox(width: 8),
-          const Expanded(
+          Expanded(
             child: Text('Este ticket está cerrado.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
           ),
@@ -517,7 +517,7 @@ class _MessageBubble extends StatelessWidget {
             child: Text(
               '${message.body} · ${relativeTicketDate(message.createdAt)}',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
           ),
         ),
@@ -537,7 +537,7 @@ class _MessageBubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!mine) ...[
-            const CircleAvatar(
+            CircleAvatar(
               radius: 14,
               backgroundColor: AppColors.primary10,
               child: Icon(Icons.support_agent_rounded, size: 16, color: AppColors.primary),
@@ -572,7 +572,7 @@ class _MessageBubble extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
                           message.authorName ?? 'Equipo de soporte',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                             color: AppColors.primary,
@@ -631,11 +631,11 @@ class _ErrorState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.neutral5),
+              Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.neutral5),
               const SizedBox(height: 12),
               Text(message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textSecondary)),
+                  style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: 12),
               OutlinedButton(onPressed: onRetry, child: const Text('Reintentar')),
             ],

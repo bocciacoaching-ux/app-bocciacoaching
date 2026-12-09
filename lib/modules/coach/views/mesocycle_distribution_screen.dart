@@ -97,7 +97,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             child: const Text('Restablecer'),
           ),
         ],
@@ -137,7 +137,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          icon: const Icon(Icons.sync_alt_rounded, color: AppColors.primary, size: 30),
+          icon: Icon(Icons.sync_alt_rounded, color: AppColors.primary, size: 30),
           title: const Text('¿Dónde aplicarla?'),
           content: Text(
             'La nueva distribución se usará en los macrociclos que crees de ahora en adelante.\n\n'
@@ -149,7 +149,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
             TextButton(onPressed: () => Navigator.of(ctx).pop('new'), child: const Text('Solo nuevos')),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop('all'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
               child: const Text('Aplicar a todos'),
             ),
           ],
@@ -218,11 +218,11 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
         maxContentWidth: AppContentWidth.medium,
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.white,
+          backgroundColor: AppColors.surface,
           elevation: 0,
           scrolledUnderElevation: 1,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
+            icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
             onPressed: () async {
               if (await _confirmLeave() && context.mounted) Navigator.of(context).pop();
             },
@@ -232,7 +232,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
         ),
         body: Column(
           children: [
-            if (_saving) const LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
+            if (_saving) LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
             Expanded(child: _body(defined)),
             if (_dirty.isNotEmpty) _saveBar(),
           ],
@@ -242,15 +242,15 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
   }
 
   Widget _body(int defined) {
-    if (_loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+    if (_loading) return Center(child: CircularProgressIndicator(color: AppColors.primary));
     if (_error != null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.neutral5),
+            Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.neutral5),
             const SizedBox(height: 12),
-            Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+            Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 12),
             OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
           ]),
@@ -284,7 +284,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
               color: AppColors.primary10,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 20),
@@ -294,7 +294,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
                     'Cada semana de tus macrociclos toma los porcentajes del tipo de mesociclo al que pertenece. '
                     'Los tipos que no definas siguen usando la distribución de su tipo de microciclo. '
                     'Los macrociclos nuevos la usan automáticamente; a los existentes puedes aplicarla al guardar o desde su detalle.',
-                    style: TextStyle(fontSize: 12.5, color: AppColors.headerGradientTop, height: 1.4),
+                    style: TextStyle(fontSize: 12.5, color: AppColors.primaryStrong, height: 1.4),
                   ),
                 ),
               ],
@@ -337,15 +337,15 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Mesociclo ${c.label.toLowerCase()}',
-                        style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: AppColors.black)),
+                        style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: AppColors.black)),
                     const SizedBox(height: 4),
                     Wrap(spacing: 6, children: [
                       if (dirty)
-                        const MacroTag(label: 'SIN GUARDAR', color: AppColors.warning, icon: Icons.edit_outlined)
+                        MacroTag(label: 'SIN GUARDAR', color: AppColors.warning, icon: Icons.edit_outlined)
                       else if (c.isCustom)
-                        const MacroTag(label: 'DEFINIDO', color: AppColors.success, icon: Icons.check_rounded)
+                        MacroTag(label: 'DEFINIDO', color: AppColors.success, icon: Icons.check_rounded)
                       else
-                        const MacroTag(label: 'SUGERIDO', color: AppColors.neutral4),
+                        MacroTag(label: 'SUGERIDO', color: AppColors.neutral4),
                     ]),
                   ],
                 ),
@@ -480,7 +480,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
     final invalid = _dirty.where((t) => _total(t) != 100).length;
     return Container(
       padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.of(context).padding.bottom),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
       ),
@@ -507,7 +507,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
             icon: const Icon(Icons.save_outlined, size: 18),
             label: const Text('Guardar'),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           ),

@@ -543,25 +543,25 @@ class _RegisterScreenState extends State<RegisterScreen>
     return InputDecoration(
       prefixIcon: Icon(prefixIcon, color: AppColors.neutral5, size: 20),
       hintText: hint,
-      hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+      hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),
       filled: true,
-      fillColor: AppColors.white,
+      fillColor: AppColors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.inputBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.inputBorder),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error),
+        borderSide: BorderSide(color: AppColors.error),
       ),
       suffixIcon: suffixIcon,
     );
@@ -574,14 +574,14 @@ class _RegisterScreenState extends State<RegisterScreen>
         TextSpan(children: [
           TextSpan(
             text: text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),
           if (required)
-            const TextSpan(
+            TextSpan(
               text: ' *',
               style: TextStyle(
                   color: AppColors.error, fontWeight: FontWeight.w600),
@@ -650,7 +650,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 onPressed: loading ? null : onBack,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
+                  side: BorderSide(color: AppColors.primary),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -1571,7 +1571,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (showHeader) ...[
-            const Text(
+            Text(
               'Crea tu cuenta',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -1584,14 +1584,14 @@ class _RegisterScreenState extends State<RegisterScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
+                Text(
                   '¿Ya tienes usuario? ',
                   style:
                       TextStyle(fontSize: 14, color: AppColors.textSecondary),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushReplacementNamed('/'),
-                  child: const Text(
+                  child: Text(
                     'Inicia sesión',
                     style: TextStyle(
                       fontSize: 14,

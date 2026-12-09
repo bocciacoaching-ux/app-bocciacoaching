@@ -180,7 +180,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             children: [
               const Text('Informe generado', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
-              Text(name, style: const TextStyle(color: AppColors.textSecondary)),
+              Text(name, style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: 12),
               Row(children: [
                 Expanded(
@@ -353,7 +353,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
           children: [
             Icon(icon, size: 44, color: AppColors.neutral5),
             const SizedBox(height: 10),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+            Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             if (action != null) ...[const SizedBox(height: 8), action],
           ],
         ),
@@ -374,7 +374,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text('Indicadores de ${d.athleteName}',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.textPrimary)),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.textPrimary)),
             ),
           KpiGrid(tiles: [
             KpiTile(
@@ -388,7 +388,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             KpiTile(
               label: 'Cumplimiento',
               value: _pct(d.total.compliance),
-              color: const Color(0xFF14B8A6),
+              color: AppColors.chart2,
               icon: Icons.task_alt_rounded,
               ring: (d.total.compliance ?? 0) / 100,
               caption: '${d.total.done} de ${d.total.planned} lanzamientos',
@@ -396,14 +396,14 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             KpiTile(
               label: 'Sesiones hechas',
               value: '${d.sessionsDone}/${d.sessions}',
-              color: const Color(0xFF6366F1),
+              color: AppColors.chart3,
               icon: Icons.event_available_rounded,
               caption: d.athleteName == null ? '${d.athletes} atletas' : 'del periodo',
             ),
             KpiTile(
               label: 'Esfuerzo (RPE)',
               value: d.avgRpe == null ? '–' : d.avgRpe!.toStringAsFixed(1),
-              color: const Color(0xFFDA821E),
+              color: AppColors.readinessAmber,
               icon: Icons.local_fire_department_outlined,
               caption: 'promedio reportado (1-10)',
             ),
@@ -504,7 +504,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                 gridData: FlGridData(
                   drawVerticalLine: false,
                   horizontalInterval: 25,
-                  getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                  getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
                 ),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
@@ -516,7 +516,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                       interval: 25,
                       reservedSize: 34,
                       getTitlesWidget: (v, _) =>
-                          Text('${v.toInt()}%', style: const TextStyle(fontSize: 10, color: AppColors.neutral4)),
+                          Text('${v.toInt()}%', style: TextStyle(fontSize: 10, color: AppColors.neutral4)),
                     ),
                   ),
                   bottomTitles: AxisTitles(
@@ -530,7 +530,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                         final w = weeks[i].weekStart;
                         return Padding(
                           padding: const EdgeInsets.only(top: 6),
-                          child: Text('${w.day}/${w.month}', style: const TextStyle(fontSize: 10, color: AppColors.neutral4)),
+                          child: Text('${w.day}/${w.month}', style: TextStyle(fontSize: 10, color: AppColors.neutral4)),
                         );
                       },
                     ),
@@ -549,7 +549,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   Container(width: 10, height: 10, decoration: BoxDecoration(color: TrainingComponentStyle.color(comp.key), shape: BoxShape.circle)),
                   const SizedBox(width: 6),
-                  Text(comp.name, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(comp.name, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ]),
             ],
           ),
@@ -621,7 +621,7 @@ class _ComponentCard extends StatelessWidget {
             const SizedBox(height: 12),
             Text(eff == null ? '–' : '${eff.toStringAsFixed(1)} %',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: color)),
-            const Text('efectividad', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            Text('efectividad', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
             const SizedBox(height: 10),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
@@ -635,7 +635,7 @@ class _ComponentCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               '${comp.v.done}/${comp.v.planned} lanz. · ${comp.v.setsDone}/${comp.v.setsPlanned} tandas',
-              style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -663,7 +663,7 @@ class _AthleteRow extends StatelessWidget {
           children: [
             SizedBox(
               width: 24,
-              child: Text('$rank', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral4)),
+              child: Text('$rank', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral4)),
             ),
             UserAvatar(image: row.image, name: row.name, radius: 18, fontSize: 12),
             const SizedBox(width: 10),
@@ -693,12 +693,12 @@ class _AthleteRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(eff == null ? '–' : '${eff.toStringAsFixed(1)} %',
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.primary)),
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.primary)),
                 Text('${row.sessionsDone}/${row.sessions} ses. · ${row.v.done} lanz.',
-                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
               ],
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+            Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
           ],
         ),
       ),

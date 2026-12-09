@@ -206,7 +206,7 @@ class StatisticsPanel extends StatelessWidget {
         colors: [for (final d in distances) colorFor(d)],
       ),
       const SizedBox(height: 4),
-      const Text('Distancia (m)', style: TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
+      Text('Distancia (m)', style: TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
     ]);
   }
 }

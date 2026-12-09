@@ -231,13 +231,13 @@ class _LoginScreenState extends State<LoginScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline_rounded,
+          Icon(Icons.error_outline_rounded,
               color: AppColors.error, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: AppColors.error,
@@ -287,25 +287,25 @@ class _LoginScreenState extends State<LoginScreen>
     return InputDecoration(
       prefixIcon: Icon(prefixIcon, color: AppColors.neutral5, size: 20),
       hintText: hint,
-      hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+      hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),
       filled: true,
-      fillColor: AppColors.white,
+      fillColor: AppColors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.inputBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.inputBorder),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error),
+        borderSide: BorderSide(color: AppColors.error),
       ),
       suffixIcon: suffixIcon,
     );
@@ -318,14 +318,14 @@ class _LoginScreenState extends State<LoginScreen>
         TextSpan(children: [
           TextSpan(
             text: text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),
           if (required)
-            const TextSpan(
+            TextSpan(
               text: ' *',
               style: TextStyle(
                   color: AppColors.error, fontWeight: FontWeight.w600),
@@ -357,7 +357,7 @@ class _LoginScreenState extends State<LoginScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             '¡Bienvenido!',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -371,7 +371,7 @@ class _LoginScreenState extends State<LoginScreen>
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
+              Text(
                 '¿Primera vez en Boccia Coaching? ',
                 style: TextStyle(
                   fontSize: 14,
@@ -380,7 +380,7 @@ class _LoginScreenState extends State<LoginScreen>
               ),
               GestureDetector(
                 onTap: () => Navigator.of(context).pushNamed('/register'),
-                child: const Text(
+                child: Text(
                   'Regístrate',
                   style: TextStyle(
                     fontSize: 14,
@@ -480,7 +480,7 @@ class _LoginScreenState extends State<LoginScreen>
                       minimumSize: const Size(0, 32),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text(
+                    child: Text(
                       '¿Olvidaste tu contraseña?',
                       style: TextStyle(
                         color: AppColors.primary,
@@ -544,7 +544,7 @@ class _LoginScreenState extends State<LoginScreen>
           // ── Separador ────────────────────────────
           Row(
             children: [
-              const Expanded(child: Divider(color: AppColors.neutral7)),
+              Expanded(child: Divider(color: AppColors.neutral7)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
@@ -555,7 +555,7 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
               ),
-              const Expanded(child: Divider(color: AppColors.neutral7)),
+              Expanded(child: Divider(color: AppColors.neutral7)),
             ],
           ),
           const SizedBox(height: 18),

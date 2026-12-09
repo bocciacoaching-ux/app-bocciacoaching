@@ -99,7 +99,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       floatingActionButton: _isOwn && _data != null
           ? FloatingActionButton.extended(
               onPressed: () => _openEditor(),
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.emoji_events_outlined),
               label: const Text('Agregar logro'),
@@ -113,7 +113,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
 
   Widget _body() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
     final data = _data;
     if (data == null) {
@@ -121,7 +121,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         padding: const EdgeInsets.all(24),
         children: [
           const SizedBox(height: 60),
-          const Icon(Icons.info_outline_rounded, size: 48, color: AppColors.neutral5),
+          Icon(Icons.info_outline_rounded, size: 48, color: AppColors.neutral5),
           const SizedBox(height: 12),
           Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
           const SizedBox(height: 16),
@@ -130,7 +130,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               onPressed: _load,
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('Reintentar'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
             ),
           ),
         ],
@@ -261,7 +261,7 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.all(28),
       child: Column(
         children: [
-          const Icon(Icons.emoji_events_outlined, size: 48, color: AppColors.neutral5),
+          Icon(Icons.emoji_events_outlined, size: 48, color: AppColors.neutral5),
           const SizedBox(height: 10),
           Text(
             filtered
@@ -270,7 +270,7 @@ class _Empty extends StatelessWidget {
                     ? 'Aún no registras logros. Agrega tus torneos y medallas.'
                     : 'Este atleta aún no registra logros.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.neutral3),
+            style: TextStyle(color: AppColors.neutral3),
           ),
           if (isOwn && !filtered) ...[
             const SizedBox(height: 14),
@@ -278,7 +278,7 @@ class _Empty extends StatelessWidget {
               onPressed: onAdd,
               icon: const Icon(Icons.add_rounded),
               label: const Text('Agregar logro'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
             ),
           ],
         ],
@@ -352,11 +352,11 @@ class _AchievementCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(a.tournament,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.neutral1)),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.neutral1)),
                 const SizedBox(height: 2),
                 Text(a.resultLabel, style: TextStyle(color: a.medal.isMedal ? a.medal.color : AppColors.primary, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text(meta, style: const TextStyle(color: AppColors.neutral4, fontSize: 12.5)),
+                Text(meta, style: TextStyle(color: AppColors.neutral4, fontSize: 12.5)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
@@ -372,11 +372,11 @@ class _AchievementCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.shield_outlined, size: 16, color: AppColors.neutral4),
+                      Icon(Icons.shield_outlined, size: 16, color: AppColors.neutral4),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text('Con: ${a.teamName}',
-                            style: const TextStyle(color: AppColors.neutral3, fontSize: 12.5)),
+                            style: TextStyle(color: AppColors.neutral3, fontSize: 12.5)),
                       ),
                     ],
                   ),
@@ -385,11 +385,11 @@ class _AchievementCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.sports_outlined, size: 16, color: AppColors.neutral4),
+                      Icon(Icons.sports_outlined, size: 16, color: AppColors.neutral4),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text('Entrenador: ${a.coachName}',
-                            style: const TextStyle(color: AppColors.neutral3, fontSize: 12.5)),
+                            style: TextStyle(color: AppColors.neutral3, fontSize: 12.5)),
                       ),
                     ],
                   ),
@@ -397,7 +397,7 @@ class _AchievementCard extends StatelessWidget {
               ],
             ),
           ),
-          if (onTap != null) const Icon(Icons.edit_outlined, size: 18, color: AppColors.neutral5),
+          if (onTap != null) Icon(Icons.edit_outlined, size: 18, color: AppColors.neutral5),
         ],
       ),
     );
@@ -569,7 +569,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             child: const Text('Eliminar'),
           ),
         ],
@@ -599,7 +599,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
 
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 8),
-        child: Text(t, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral2)),
+        child: Text(t, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral2)),
       );
 
   @override
@@ -618,7 +618,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
         constraints: const BoxConstraints(maxWidth: 760),
         child: Container(
           margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 24),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
@@ -643,7 +643,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                         IconButton(
                           tooltip: 'Eliminar',
                           onPressed: _saving ? null : _delete,
-                          icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                          icon: Icon(Icons.delete_outline_rounded, color: AppColors.error),
                         ),
                     ],
                   ),
@@ -777,7 +777,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                           _teamChoice == _other && (v ?? '').trim().length < 2 ? 'Escribe el nombre' : null,
                     ),
                   ],
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Text('El logro es tuyo: se sigue viendo aunque cambies de equipo.',
                         style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
@@ -817,7 +817,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                     ),
                   ],
                   if (widget.coaches.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 6),
                       child: Text('Cuando pertenezcas a un equipo, podrás elegir a tu entrenador de la lista.',
                           style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
@@ -832,7 +832,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   if (_error != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(_error!, style: const TextStyle(color: AppColors.error)),
+                      child: Text(_error!, style: TextStyle(color: AppColors.error)),
                     ),
                   const SizedBox(height: 4),
                   Row(
@@ -856,7 +856,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                               : const Icon(Icons.check_rounded),
                           label: const Text('Guardar'),
                           style: FilledButton.styleFrom(
-                              minimumSize: const Size(48, 48), backgroundColor: AppColors.primary),
+                              minimumSize: const Size(48, 48), backgroundColor: AppColors.primaryFill),
                         ),
                       ),
                     ],
@@ -884,7 +884,7 @@ class _TeamTallyList extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < teams.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: AppColors.neutral8),
+            if (i > 0) Divider(height: 1, color: AppColors.neutral8),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(children: [
@@ -906,15 +906,15 @@ class _TeamTallyList extends StatelessWidget {
                         child: Text(teams[i].name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral1)),
+                            style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral1)),
                       ),
                       if (teams[i].current) ...[
                         const SizedBox(width: 6),
-                        const MacroTag(label: 'Actual', color: AppColors.success),
+                        MacroTag(label: 'Actual', color: AppColors.success),
                       ],
                     ]),
                     Text('${teams[i].tournaments} ${teams[i].tournaments == 1 ? 'torneo' : 'torneos'}',
-                        style: const TextStyle(fontSize: 12, color: AppColors.neutral4)),
+                        style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
                   ]),
                 ),
                 const SizedBox(width: 8),

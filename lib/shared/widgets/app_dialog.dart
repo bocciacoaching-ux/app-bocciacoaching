@@ -265,37 +265,37 @@ class AppDialog extends StatelessWidget {
   // ── Helpers de estilo ────────────────────────────────────────────
 
   _DialogStyle get _style => switch (type) {
-        AppDialogType.confirm => const _DialogStyle(
+        AppDialogType.confirm => _DialogStyle(
             accent: AppColors.primary,
             background: AppColors.infoBg,
             icon: Icons.help_outline_rounded,
             defaultConfirmLabel: 'Confirmar',
           ),
-        AppDialogType.alert => const _DialogStyle(
+        AppDialogType.alert => _DialogStyle(
             accent: AppColors.info,
             background: AppColors.infoBg,
             icon: Icons.info_outline_rounded,
             defaultConfirmLabel: 'Aceptar',
           ),
-        AppDialogType.warning => const _DialogStyle(
+        AppDialogType.warning => _DialogStyle(
             accent: AppColors.warning,
             background: AppColors.warningBg,
             icon: Icons.warning_amber_rounded,
             defaultConfirmLabel: 'Continuar',
           ),
-        AppDialogType.error => const _DialogStyle(
+        AppDialogType.error => _DialogStyle(
             accent: AppColors.error,
             background: AppColors.errorBg,
             icon: Icons.error_outline_rounded,
             defaultConfirmLabel: 'Aceptar',
           ),
-        AppDialogType.success => const _DialogStyle(
+        AppDialogType.success => _DialogStyle(
             accent: AppColors.success,
             background: AppColors.successBg,
             icon: Icons.check_circle_outline_rounded,
             defaultConfirmLabel: 'Aceptar',
           ),
-        AppDialogType.destructive => const _DialogStyle(
+        AppDialogType.destructive => _DialogStyle(
             accent: AppColors.error,
             background: AppColors.errorBg,
             icon: Icons.delete_outline_rounded,
@@ -389,7 +389,7 @@ class AppDialog extends StatelessWidget {
                       const SizedBox(height: 24),
 
                       // ── Separador ──────────────────────────────────────
-                      const Divider(height: 1, color: AppColors.neutral8),
+                      Divider(height: 1, color: AppColors.neutral8),
 
                       // ── Botones ────────────────────────────────────────
                       Padding(
@@ -454,7 +454,7 @@ class AppDialog extends StatelessWidget {
               onPressed: () => Navigator.of(context).pop(false),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
-                side: const BorderSide(color: AppColors.neutral7),
+                side: BorderSide(color: AppColors.neutral7),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),

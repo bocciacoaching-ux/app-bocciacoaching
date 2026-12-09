@@ -75,7 +75,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final top = MediaQuery.of(context).padding.top;
     return Container(
       padding: EdgeInsets.fromLTRB(8, top + 6, 8, 18),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
@@ -141,7 +141,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Widget _body(NotificationProvider provider) {
     if (provider.isLoading && provider.notifications.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
     if (provider.hasError && provider.notifications.isEmpty) {
       return Center(
@@ -151,12 +151,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             Container(
               width: 80,
               height: 80,
-              decoration: const BoxDecoration(color: AppColors.errorBg, shape: BoxShape.circle),
-              child: const Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
+              decoration: BoxDecoration(color: AppColors.errorBg, shape: BoxShape.circle),
+              child: Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
             ),
             const SizedBox(height: 14),
             Text(provider.errorMessage ?? 'No se pudieron cargar las notificaciones.',
-                textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+                textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: _load,
@@ -184,7 +184,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               children: [
                 for (final g in _groups) ..._group(g, list.where((n) => n.dayGroup == g).toList()),
                 if (list.any((n) => !n.isRead && n.kind != NotificationKind.invitation))
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 14),
                     child: Text('Desliza a la izquierda para marcar como leída y a la derecha para borrar.',
                         textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),

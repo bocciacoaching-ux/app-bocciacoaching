@@ -209,7 +209,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir editando')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             child: const Text('Salir'),
           ),
         ],
@@ -395,7 +395,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               decoration: BoxDecoration(
                 borderRadius: radius,
                 border: Border.all(color: Colors.white, width: 3),
-                boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 4))],
+                boxShadow: [BoxShadow(color: AppColors.shadow.withAlpha(0x33), blurRadius: 10, offset: Offset(0, 4))],
               ),
               child: image,
             ),
@@ -406,7 +406,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: AppColors.primaryFill,
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2.5),
                 ),
@@ -443,11 +443,11 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.neutral7),
+          borderSide: BorderSide(color: AppColors.neutral7),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
+          borderSide: BorderSide(color: AppColors.primary, width: 1.6),
         ),
       );
 
@@ -500,7 +500,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                 child: Text(
                   'Guardado antes como "${[_legacyRegion, _legacyCountry].whereType<String>().join(', ')}". '
                   'Elige el país de la lista para completarlo.',
-                  style: const TextStyle(fontSize: 12, color: AppColors.neutral4),
+                  style: TextStyle(fontSize: 12, color: AppColors.neutral4),
                 ),
               ),
           ],
@@ -610,11 +610,11 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.error_outline, color: AppColors.error, size: 18),
+            Icon(Icons.error_outline, color: AppColors.error, size: 18),
             const SizedBox(width: 10),
             Expanded(
               child: Text(message,
-                  style: const TextStyle(color: AppColors.error, fontSize: 13, fontWeight: FontWeight.w500)),
+                  style: TextStyle(color: AppColors.error, fontSize: 13, fontWeight: FontWeight.w500)),
             ),
           ],
         ),
@@ -628,7 +628,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
           : Icon(_isEditing ? Icons.save_outlined : Icons.add_rounded),
       label: Text(_isEditing ? 'Guardar cambios' : 'Crear equipo'),
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryFill,
         minimumSize: const Size(180, 52),
         textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -712,9 +712,9 @@ class _ToggleTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral1)),
+                    Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral1)),
                     const SizedBox(height: 2),
-                    Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.neutral4, height: 1.3)),
+                    Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.neutral4, height: 1.3)),
                   ],
                 ),
               ),

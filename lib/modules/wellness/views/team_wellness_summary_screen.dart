@@ -162,7 +162,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
       return const [_Empty(message: 'No tienes equipos todavía.')];
     }
     if (_loading) {
-      return const [
+      return [
         Padding(
           padding: EdgeInsets.all(40),
           child: Center(
@@ -185,7 +185,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
               label: const Text('Reintentar'),
               style: FilledButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primary),
+                  backgroundColor: AppColors.primaryFill),
             ),
           ),
       ];
@@ -215,7 +215,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         ),
         const SizedBox(height: 8),
         if (visible.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Text('Ningún atleta en este filtro.',
                 textAlign: TextAlign.center,
@@ -326,7 +326,7 @@ class _Counters extends StatelessWidget {
                           color: color)),
                   Text(label,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
@@ -451,12 +451,12 @@ class _AssessmentTile extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.warning_amber_rounded,
-                          size: 16, color: Color(0xFFEF6C00)),
+                      Icon(Icons.warning_amber_rounded,
+                          size: 16, color: AppColors.readinessAmber),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(alert.message,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 13, color: AppColors.textSecondary)),
                       ),
                     ],
@@ -565,7 +565,7 @@ class _PendingTile extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.schedule_rounded, color: AppColors.neutral5),
+              Icon(Icons.schedule_rounded, color: AppColors.neutral5),
               const SizedBox(width: 8),
               Text(athlete.athleteName,
                   style: const TextStyle(
