@@ -1,0 +1,349 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/services/availability_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../shared/widgets/app_drawer.dart';
+import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
+
+/// "Mis días de entrenamiento": el atleta indica qué días puede entrenar, en qué
+/// franjas (mañana, tarde, noche) y cuántas sesiones puede hacer cada día.
+/// Es una guía para su entrenador al programar las sesiones.
+class AvailabilityScreen extends StatefulWidget {
+  const AvailabilityScreen({super.key});
+
+  @override
+  State<AvailabilityScreen> createState() => _AvailabilityScreenState();
+}
+
+class _AvailabilityScreenState extends State<AvailabilityScreen> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final _notes = TextEditingController();
+  List<AvailabilityDay>? _days;
+  bool _isSet = false;
+  DateTime? _updatedAt;
+  String? _error;
+  bool _saving = false;
+  bool _dirty = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() => _error = null);
+    final r = await AvailabilityService.instance.mine();
+    if (!mounted) return;
+    setState(() {
+      if (r.ok) {
+        final a = r.data!;
+        _isSet = a.isSet;
+        // Si aún no la definió: lunes a viernes como punto de partida.
+        _days = a.isSet ? a.days : AthleteAvailability.defaultDays;
+        _notes.text = a.notes ?? '';
+        _updatedAt = a.updatedAt;
+        _dirty = !a.isSet;
+      } else {
+        _error = r.error;
+      }
+    });
+  }
+
+  void _setDay(AvailabilityDay d) => setState(() {
+        _days = [for (final x in _days!) x.dayOfWeek == d.dayOfWeek ? d : x];
+        _dirty = true;
+      });
+
+  Future<void> _save() async {
+    final days = _days;
+    if (days == null || _saving) return;
+    if (!days.any((d) => d.available)) {
+      _snack('Marca al menos un día en el que puedas entrenar.', error: true);
+      return;
+    }
+    if (days.any((d) => d.available && d.slots.isEmpty)) {
+      _snack('Elige al menos una franja (mañana, tarde o noche) en cada día disponible.', error: true);
+      return;
+    }
+    setState(() => _saving = true);
+    final r = await AvailabilityService.instance.save(days, _notes.text.trim().isEmpty ? null : _notes.text.trim());
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (r.ok) {
+        _isSet = true;
+        _dirty = false;
+        _days = r.data!.days;
+        _updatedAt = r.data!.updatedAt ?? DateTime.now();
+      }
+    });
+    _snack(r.ok ? (r.message ?? 'Disponibilidad guardada.') : r.error!, error: !r.ok);
+  }
+
+  void _snack(String text, {bool error = false}) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(text),
+        backgroundColor: error ? AppColors.error : AppColors.success,
+        behavior: SnackBarBehavior.floating,
+      ));
+
+  @override
+  Widget build(BuildContext context) {
+    final days = _days;
+    return AppScaffold(
+      key: _scaffoldKey,
+      maxContentWidth: AppContentWidth.medium,
+      backgroundColor: AppColors.background,
+      drawer: const AppDrawer(activeRoute: AppDrawerRoute.disponibilidad),
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        leading: Navigator.of(context).canPop() && !AppScaffold.usesPersistentDrawer(context)
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back, color: AppColors.neutral3),
+                onPressed: () => Navigator.of(context).maybePop(),
+              )
+            : (AppScaffold.usesPersistentDrawer(context)
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.menu, color: AppColors.neutral3),
+                    onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                  )),
+        title: Text('Mis días de entrenamiento', style: AppTextStyles.titleLarge.copyWith(fontSize: 18)),
+        centerTitle: true,
+        actions: const [ProfileMenuButton(), SizedBox(width: 8)],
+      ),
+      body: days == null
+          ? Center(
+              child: _error == null
+                  ? const CircularProgressIndicator(color: AppColors.primary)
+                  : Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.neutral5),
+                        const SizedBox(height: 10),
+                        Text(_error!, textAlign: TextAlign.center),
+                        const SizedBox(height: 10),
+                        OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
+                      ]),
+                    ),
+            )
+          : LayoutBuilder(builder: (context, c) {
+              final wide = c.maxWidth >= 760;
+              final cards = [for (final d in days) _DayCard(day: d, onChanged: _setDay)];
+              return ListView(
+                padding: EdgeInsets.fromLTRB(wide ? 20 : 16, 14, wide ? 20 : 16, 100),
+                children: [
+                  _intro(),
+                  const SizedBox(height: 14),
+                  AvailabilityWeekStrip(days: days),
+                  const SizedBox(height: 14),
+                  if (wide)
+                    Wrap(spacing: 12, runSpacing: 12, children: [
+                      for (final card in cards) SizedBox(width: (c.maxWidth - 40 - 12) / 2, child: card),
+                    ])
+                  else
+                    ...[for (final card in cards) Padding(padding: const EdgeInsets.only(bottom: 10), child: card)],
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _notes,
+                    maxLines: 3,
+                    maxLength: 300,
+                    onChanged: (_) => setState(() => _dirty = true),
+                    decoration: InputDecoration(
+                      labelText: 'Notas para tu entrenador (opcional)',
+                      hintText: 'Ej.: los martes salgo de clase a las 4 p. m.; el sábado solo hasta mediodía.',
+                      filled: true,
+                      fillColor: AppColors.surface,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 52,
+                    child: FilledButton.icon(
+                      onPressed: _saving || !_dirty ? null : _save,
+                      icon: _saving
+                          ? const SizedBox(
+                              width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
+                          : const Icon(Icons.save_outlined),
+                      label: Text(_saving ? 'Guardando…' : (_dirty ? 'Guardar disponibilidad' : 'Guardada')),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
+    );
+  }
+
+  Widget _intro() => Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.primary10,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.event_available_outlined, color: AppColors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              _isSet
+                  ? 'Tu entrenador ve estos días al programar tus sesiones y recibe un aviso si elige uno en el que no puedes.'
+                      '${_updatedAt == null ? '' : ' Última actualización: ${_updatedAt!.day}/${_updatedAt!.month}/${_updatedAt!.year}.'}'
+                  : 'Aún no has indicado tus días. Marca cuándo puedes entrenar, en qué franjas y cuántas sesiones puedes hacer cada día, y guarda.',
+              style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary, height: 1.4),
+            ),
+          ),
+        ]),
+      );
+}
+
+/// Tarjeta de un día: disponible, franjas y máximo de sesiones.
+class _DayCard extends StatelessWidget {
+  final AvailabilityDay day;
+  final ValueChanged<AvailabilityDay> onChanged;
+  const _DayCard({required this.day, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = day;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      padding: const EdgeInsets.fromLTRB(14, 8, 10, 12),
+      decoration: BoxDecoration(
+        color: d.available ? AppColors.white : AppColors.neutral9,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: d.available ? AppColors.primary.withValues(alpha: 0.35) : AppColors.neutral8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: Text(d.name,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: d.available ? AppColors.headerGradientTop : AppColors.neutral5,
+                )),
+          ),
+          Text(d.available ? 'Puedo' : 'No puedo',
+              style: TextStyle(fontSize: 12.5, color: d.available ? AppColors.success : AppColors.neutral5)),
+          Switch(
+            value: d.available,
+            activeTrackColor: AppColors.primary,
+            onChanged: (v) => onChanged(v
+                ? d.copyWith(available: true, morning: true, afternoon: true, evening: true, maxSessions: d.maxSessions < 1 ? 1 : d.maxSessions)
+                : d.copyWith(available: false)),
+          ),
+        ]),
+        if (d.available) ...[
+          const Text('¿En qué franjas?', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final s in DaySlot.values)
+              FilterChip(
+                avatar: Icon(s.icon, size: 16, color: d.hasSlot(s) ? AppColors.white : AppColors.primary),
+                label: Text(s.label),
+                tooltip: s.hours,
+                selected: d.hasSlot(s),
+                showCheckmark: false,
+                selectedColor: AppColors.primary,
+                backgroundColor: AppColors.primary10,
+                side: BorderSide.none,
+                labelStyle: TextStyle(
+                  color: d.hasSlot(s) ? AppColors.white : AppColors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+                onSelected: (v) => onChanged(d.withSlot(s, v)),
+              ),
+          ]),
+          if (d.slots.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: Text('Elige al menos una franja.', style: TextStyle(fontSize: 12, color: AppColors.error)),
+            ),
+          const SizedBox(height: 10),
+          Row(children: [
+            const Expanded(
+              child: Text('Sesiones que puedo hacer ese día',
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+            ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: d.maxSessions > 1 ? () => onChanged(d.copyWith(maxSessions: d.maxSessions - 1)) : null,
+              icon: const Icon(Icons.remove_circle_outline),
+              color: AppColors.primary,
+            ),
+            Text('${d.maxSessions}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: d.maxSessions < 4 ? () => onChanged(d.copyWith(maxSessions: d.maxSessions + 1)) : null,
+              icon: const Icon(Icons.add_circle_outline),
+              color: AppColors.primary,
+            ),
+          ]),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Franja L-D con la disponibilidad del atleta (la usan el atleta y su entrenador).
+class AvailabilityWeekStrip extends StatelessWidget {
+  final List<AvailabilityDay> days;
+  const AvailabilityWeekStrip({super.key, required this.days});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      for (var i = 0; i < 7; i++) ...[
+        if (i > 0) const SizedBox(width: 5),
+        Expanded(
+          child: Builder(builder: (context) {
+            final d = days.firstWhere((x) => x.dayOfWeek == i + 1, orElse: () => AvailabilityDay(dayOfWeek: i + 1));
+            return Tooltip(
+              message: '${d.name}: ${d.summary}',
+              child: Container(
+                height: 58,
+                decoration: BoxDecoration(
+                  color: d.available ? AppColors.primary : AppColors.neutral9,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: d.available ? AppColors.primary : AppColors.neutral8),
+                ),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(availabilityDayShort[i],
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        color: d.available ? AppColors.white : AppColors.neutral5,
+                      )),
+                  const SizedBox(height: 2),
+                  if (d.available)
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      for (final s in d.slots) Icon(s.icon, size: 11, color: AppColors.white),
+                    ])
+                  else
+                    const Icon(Icons.block_rounded, size: 13, color: AppColors.neutral5),
+                  if (d.available && d.maxSessions > 1)
+                    Text('×${d.maxSessions}',
+                        style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.white)),
+                ]),
+              ),
+            );
+          }),
+        ),
+      ],
+    ]);
+  }
+}

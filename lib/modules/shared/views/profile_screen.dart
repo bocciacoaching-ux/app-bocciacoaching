@@ -217,6 +217,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       }
                     },
                   ),
+                if (isAthlete)
+                  _Tile(
+                    icon: Icons.event_available_outlined,
+                    title: 'Mis días de entrenamiento',
+                    subtitle: 'Cuándo puedes entrenar: tu entrenador lo verá al programar tus sesiones',
+                    onTap: () => Get.toNamed(AppRoutes.availability),
+                  ),
                 if (isAthlete &&
                     (session?.categories ?? const []).any((c) => c.toUpperCase().contains('BC3')))
                   _Tile(

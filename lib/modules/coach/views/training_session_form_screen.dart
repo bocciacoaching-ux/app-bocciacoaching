@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/services/availability_service.dart';
 import '../../../data/models/training_session.dart';
 import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -50,6 +51,14 @@ class _TrainingSessionFormScreenState
   TimeOfDay? _endTime;
   bool _isSaving = false;
 
+  /// Disponibilidad del atleta en esta semana y sesiones que ya tiene (para advertir).
+  MicrocycleAvailability? _availability;
+
+  int get _dayNumber => DayOfWeek.values.indexWhere((d) => d.label == _selectedDay) + 1;
+
+  /// Advertencias del día y hora elegidos (vacía si todo está bien o si el atleta no la definió).
+  List<String> get _warnings => _availability?.warningsFor(_dayNumber, time: _startTime) ?? const [];
+
   bool get _isEditing => widget.session != null;
 
   @override
@@ -74,6 +83,14 @@ class _TrainingSessionFormScreenState
       _endTime =
           TimeOfDay(hour: s!.endTime!.hour, minute: s.endTime!.minute);
     }
+    _loadAvailability();
+  }
+
+  Future<void> _loadAvailability() async {
+    final r = await AvailabilityService.instance
+        .forMicrocycle(widget.microcycleId, excludeSessionId: widget.session?.trainingSessionId);
+    if (!mounted || !r.ok) return;
+    setState(() => _availability = r.data);
   }
 
   @override
@@ -114,6 +131,7 @@ class _TrainingSessionFormScreenState
                 const SizedBox(height: 20),
               ],
               _buildDaySelector(),
+              _buildAvailabilityInfo(),
               const SizedBox(height: 20),
               _buildDurationField(),
               const SizedBox(height: 20),
@@ -172,9 +190,20 @@ class _TrainingSessionFormScreenState
           runSpacing: 8,
           children: DayOfWeek.values.map((day) {
             final isSelected = day.label == _selectedDay;
+            final number = DayOfWeek.values.indexOf(day) + 1;
+            final a = _availability;
+            // Día que el atleta marcó como no disponible: se ve tachado (se puede elegir igual).
+            final unavailable = a != null && a.availability.isSet && !a.availability.day(number).available;
+            final existing = a?.sessionsOn(number) ?? 0;
             return GestureDetector(
               onTap: () => setState(() => _selectedDay = day.label),
-              child: Container(
+              child: Tooltip(
+                message: unavailable
+                    ? '${a!.athleteName.split(' ').first} no puede entrenar este día'
+                    : existing > 0
+                        ? 'Ya tiene $existing ${existing == 1 ? 'sesión' : 'sesiones'} este día'
+                        : day.label,
+                child: Container(
                 padding: const EdgeInsets.symmetric(
                     horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
@@ -188,22 +217,100 @@ class _TrainingSessionFormScreenState
                         : AppColors.neutral7,
                   ),
                 ),
-                child: Text(
-                  day.label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight:
-                        isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: isSelected
-                        ? AppColors.white
-                        : AppColors.textPrimary,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (unavailable) ...[
+                    Icon(Icons.block_rounded, size: 14, color: isSelected ? AppColors.white : AppColors.warning),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    day.label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight:
+                          isSelected ? FontWeight.bold : FontWeight.w500,
+                      color: isSelected
+                          ? AppColors.white
+                          : (unavailable ? AppColors.neutral5 : AppColors.textPrimary),
+                      decoration: unavailable && !isSelected ? TextDecoration.lineThrough : null,
+                    ),
                   ),
-                ),
+                  if (existing > 0) ...[
+                    const SizedBox(width: 5),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppColors.white : AppColors.primary10,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text('$existing',
+                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                    ),
+                  ],
+                ]),
+              ),
               ),
             );
           }).toList(),
         ),
       ],
+    );
+  }
+
+  // ── Disponibilidad del atleta ─────────────────────────────────────
+
+  Widget _buildAvailabilityInfo() {
+    final a = _availability;
+    if (a == null) return const SizedBox.shrink();
+    final first = a.athleteName.split(' ').first;
+    if (!a.availability.isSet) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Text('$first aún no ha indicado sus días de entrenamiento.',
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+      );
+    }
+    final day = a.availability.day(_dayNumber);
+    final existing = a.sessionsOn(_dayNumber);
+    final warnings = _warnings;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(
+          'Disponibilidad de $first el ${day.name.toLowerCase()}: ${day.summary}'
+          '${existing > 0 ? ' · ya tiene $existing ${existing == 1 ? 'sesión' : 'sesiones'}' : ''}',
+          style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+        ),
+        if ((a.availability.notes ?? '').isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text('Nota: “${a.availability.notes}”',
+              style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
+        ],
+        if (warnings.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.warning.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
+            ),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (final w in warnings)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: Text(w, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary)),
+                    ),
+                ]),
+              ),
+            ]),
+          ),
+        ],
+      ]),
     );
   }
 
@@ -457,6 +564,34 @@ class _TrainingSessionFormScreenState
 
   Future<void> _saveSession() async {
     if (!_formKey.currentState!.validate()) return;
+
+    // Día u hora fuera de la disponibilidad del atleta: se advierte y se puede seguir.
+    final warnings = _warnings;
+    if (warnings.isNotEmpty) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          icon: const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 32),
+          title: const Text('Fuera de la disponibilidad del atleta'),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final w in warnings) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $w')),
+            const SizedBox(height: 4),
+            const Text('¿Quieres programarla de todas formas?',
+                style: TextStyle(fontWeight: FontWeight.w600)),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cambiar día')),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.warning),
+              child: const Text('Programar igual'),
+            ),
+          ],
+        ),
+      );
+      if (go != true || !mounted) return;
+    }
 
     setState(() => _isSaving = true);
 

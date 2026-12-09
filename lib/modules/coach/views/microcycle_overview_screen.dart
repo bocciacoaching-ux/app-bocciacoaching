@@ -429,11 +429,17 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         : (daySessions.firstWhere((x) => !x.cancelled, orElse: () => daySessions.first));
     final info = s?.statusInfo;
     final color = info?.$2;
+    // El atleta indicó que no puede entrenar este día (sus días de entrenamiento).
+    final unavailable = inMicro && (micro?.isUnavailable(i + 1) ?? false);
 
     final many = daySessions.length > 1;
     return Tooltip(
       message: s == null
-          ? (inMicro ? '${_dayNames[i]}: libre · toca para crear una sesión' : _dayNames[i])
+          ? (inMicro
+              ? (unavailable
+                  ? '${_dayNames[i]}: ${micro!.athleteName.split(' ').first} no puede entrenar este día · toca para programar igual'
+                  : '${_dayNames[i]}: libre · toca para crear una sesión')
+              : _dayNames[i])
           : many
               ? '${_dayNames[i]}: ${daySessions.length} sesiones · toca para verlas'
               : '${_dayNames[i]}: ${info!.$1}${s.duration > 0 ? ' · ${s.duration} min' : ''}'
@@ -450,8 +456,14 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         onLongPress: s != null && inMicro ? () => _daySessionsSheet(micro, i, daySessions) : null,
         child: Container(
           height: 58,
+          foregroundDecoration: unavailable && s == null
+              ? BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.warning.withValues(alpha: 0.6)),
+                )
+              : null,
           decoration: BoxDecoration(
-            color: color ?? (inMicro ? AppColors.surface : AppColors.neutral9),
+            color: color ?? (inMicro ? (unavailable ? AppColors.neutral9 : AppColors.surface) : AppColors.neutral9),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: today ? AppColors.headerGradientTop : (color ?? (inMicro ? AppColors.neutral7 : AppColors.neutral8)),
@@ -480,6 +492,8 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                 size: 13,
                 color: AppColors.white,
               )
+            else if (unavailable)
+              const Icon(Icons.block_rounded, size: 13, color: AppColors.warning)
             else if (inMicro)
               const Icon(Icons.add_rounded, size: 13, color: AppColors.neutral5)
             else
@@ -606,6 +620,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   }
 
   Future<void> _createSession(AgendaMicro micro, int dayIndex) async {
+    // La advertencia de disponibilidad (día no disponible o lleno) la muestra el formulario.
     await Navigator.of(context).pushNamed(AppRoutes.trainingSessionForm, arguments: {
       'microcycleId': micro.microcycleId,
       'microcycleLabel': '${micro.athleteName} · Semana ${micro.number}',
