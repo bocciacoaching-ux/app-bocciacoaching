@@ -8,7 +8,7 @@ import 'macrocycle_style.dart';
 (Color, IconData) alertStyle(AlertSeverity s) => switch (s) {
       AlertSeverity.critical => (AppColors.error, Icons.report_rounded),
       AlertSeverity.warning => (AppColors.warning, Icons.warning_amber_rounded),
-      AlertSeverity.focus => (AppColors.accent6, Icons.center_focus_strong_rounded),
+      AlertSeverity.focus => (AppColors.chart3, Icons.center_focus_strong_rounded),
       AlertSeverity.info => (AppColors.primary, Icons.info_outline_rounded),
     };
 
@@ -102,7 +102,7 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
             ),
         ],
         if (a.suggestedLoadFactor < 1 || a.focusComponents.isNotEmpty) ...[
-          Divider(height: 20, color: AppColors.neutral8),
+          Divider(height: 20, color: AppColors.border),
           Wrap(spacing: 8, runSpacing: 8, children: [
             if (a.suggestedLoadFactor < 1)
               _ActionButton(
@@ -116,7 +116,7 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
             if (a.focusComponents.isNotEmpty)
               _ActionButton(
                 icon: Icons.center_focus_strong_rounded,
-                color: AppColors.accent6,
+                color: AppColors.chart3,
                 label: widget.onApplyFocus == null
                     ? 'Se reforzó ${a.focusComponents.map(componentLabel).join(' y ')}'
                     : 'Reforzar ${a.focusComponents.map(componentLabel).join(' y ')}',
@@ -139,7 +139,7 @@ class _ReadinessBadge extends StatelessWidget {
       'red' => (AppColors.error, 'Rojo'),
       'yellow' => (AppColors.warning, 'Amarillo'),
       'green' => (AppColors.success, 'Verde'),
-      _ => (AppColors.neutral5, '—'),
+      _ => (AppColors.iconMuted, '—'),
     };
     final when = readiness.daysAgo == 0
         ? 'hoy'
@@ -191,7 +191,7 @@ class _AlertRow extends StatelessWidget {
                 MacroTag(label: componentLabel(alert.componentKey!), color: color),
             ]),
             const SizedBox(height: 2),
-            Text(alert.message, style: TextStyle(fontSize: 12.5, color: AppColors.neutral2, height: 1.3)),
+            Text(alert.message, style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary, height: 1.3)),
             if ((alert.suggestion ?? '').isNotEmpty) ...[
               const SizedBox(height: 4),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

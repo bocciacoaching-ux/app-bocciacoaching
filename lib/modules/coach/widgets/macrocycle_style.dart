@@ -15,7 +15,7 @@ abstract final class MacroStyle {
 
   static Color period(PeriodType type) => switch (type) {
         PeriodType.preparatorioGeneral => AppColors.primary,
-        PeriodType.preparatorioEspecial => AppColors.accent5,
+        PeriodType.preparatorioEspecial => AppColors.chart2,
         PeriodType.competitivo => AppColors.error,
         PeriodType.transicion => AppColors.actionSecondaryActive,
         PeriodType.etapa => AppColors.primary,
@@ -30,19 +30,19 @@ abstract final class MacroStyle {
         MicrocycleType.competitivo => AppColors.error,
         MicrocycleType.recuperacion => AppColors.success,
         MicrocycleType.transitorio => AppColors.actionSecondaryActive,
-        MicrocycleType.evaluacion => AppColors.accent3,
-        MicrocycleType.descarga => AppColors.accent5,
+        MicrocycleType.evaluacion => AppColors.chart6,
+        MicrocycleType.descarga => AppColors.chart2,
       };
 
   static Color meso(MesocycleType type) => switch (type) {
-        MesocycleType.introductorio => AppColors.accent3,
+        MesocycleType.introductorio => AppColors.chart6,
         MesocycleType.desarrollador => AppColors.primary,
-        MesocycleType.estabilizador => AppColors.accent6,
+        MesocycleType.estabilizador => AppColors.chart3,
         MesocycleType.competitivo => AppColors.error,
         MesocycleType.recuperacion => AppColors.success,
-        MesocycleType.precompetitivo => AppColors.accent5,
+        MesocycleType.precompetitivo => AppColors.chart2,
         MesocycleType.acumulacion => AppColors.primary,
-        MesocycleType.transformacion => AppColors.accent4,
+        MesocycleType.transformacion => AppColors.chart4,
         MesocycleType.realizacion => AppColors.error,
       };
 
@@ -62,13 +62,13 @@ abstract final class MacroStyle {
 
   static Color event(EventType type) => switch (type) {
         EventType.competencia => AppColors.error,
-        EventType.concentracion => AppColors.accent6,
-        EventType.campus => AppColors.accent4,
-        EventType.evaluacion => AppColors.accent3,
+        EventType.concentracion => AppColors.chart3,
+        EventType.campus => AppColors.chart4,
+        EventType.evaluacion => AppColors.chart6,
         EventType.descanso => AppColors.success,
         EventType.controlTecnico => AppColors.primary,
-        EventType.intercambio => AppColors.accent5,
-        EventType.otro => AppColors.neutral4,
+        EventType.intercambio => AppColors.chart2,
+        EventType.otro => AppColors.iconMuted,
       };
 
   /// Color del alcance del evento.
@@ -102,9 +102,9 @@ abstract final class MacroStyle {
     ('Física general', AppColors.accent3),
     ('Física específica', AppColors.accent6),
     ('Técnica', AppColors.success),
-    ('Táctica', AppColors.accent2),
+    ('Táctica', AppColors.chart5),
     ('Teórica', AppColors.error),
-    ('Psicológica', AppColors.accent5),
+    ('Psicológica', AppColors.chart2),
   ];
 
   /// Componentes que se planifican en minutos: física general, teórica y
@@ -208,9 +208,9 @@ enum MacroStatus {
   const MacroStatus(this.label, this.icon);
 
   Color get color => switch (this) {
-        MacroStatus.upcoming => AppColors.accent3,
+        MacroStatus.upcoming => AppColors.chart6,
         MacroStatus.active => AppColors.success,
-        MacroStatus.finished => AppColors.neutral4,
+        MacroStatus.finished => AppColors.iconMuted,
       };
 }
 
@@ -278,7 +278,7 @@ class MacroHeader extends StatelessWidget {
                       Text(
                         subtitle!,
                         style: TextStyle(
-                            color: AppColors.accent1, fontSize: 13.5, height: 1.3),
+                            color: AppColors.onColorMuted, fontSize: 13.5, height: 1.3),
                       ),
                     ],
                   ],
@@ -289,7 +289,7 @@ class MacroHeader extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: AppColors.white.withValues(alpha: 0.14),
+                  color: AppColors.onColorOverlay,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(icon, color: AppColors.white, size: 28),
@@ -387,7 +387,7 @@ class MacroSectionTitle extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.black,
+                    color: AppColors.textStrong,
                   ),
                 ),
                 if (subtitle != null)
@@ -520,7 +520,7 @@ class MacroPeriodBar extends StatelessWidget {
     if (periods.isEmpty || totalDays <= 0) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(height),
-        child: Container(height: height, color: AppColors.neutral8),
+        child: Container(height: height, color: AppColors.surfaceVariant),
       );
     }
     final status = MacroStyle.status(macrocycle);
@@ -577,7 +577,7 @@ class MacroPeriodBar extends StatelessWidget {
               child: Container(
                 width: 3,
                 decoration: BoxDecoration(
-                  color: AppColors.black,
+                  color: AppColors.textStrong,
                   borderRadius: BorderRadius.circular(2),
                   border: Border.all(color: AppColors.white, width: 0.5),
                 ),

@@ -63,7 +63,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
       shadowColor: AppColors.shadow.withValues(alpha: 0.10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: AppColors.neutral8),
+        side: BorderSide(color: AppColors.border),
       ),
       itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
         // ── Encabezado: info del usuario ─────────────────────────────
@@ -159,7 +159,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: AppColors.neutral8,
+                  color: AppColors.surfaceVariant,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(Icons.person_outline, size: 18, color: AppColors.textPrimary),

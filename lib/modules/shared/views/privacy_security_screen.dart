@@ -80,7 +80,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
         backgroundColor: AppColors.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
-        shadowColor: AppColors.neutral8,
+        shadowColor: AppColors.border,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
@@ -121,7 +121,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               const SizedBox(height: 10),
               _permissionToggle(
                 icon: Icons.camera_alt_outlined,
-                iconColor: AppColors.accent3,
+                iconColor: AppColors.chart6,
                 title: 'Cámara',
                 subtitle: 'Necesaria para capturar fotos de perfil y ejercicios',
                 value: _cameraPermission,
@@ -137,7 +137,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               const SizedBox(height: 12),
               _permissionToggle(
                 icon: Icons.bar_chart_rounded,
-                iconColor: AppColors.accent5,
+                iconColor: AppColors.chart2,
                 title: 'Análisis de uso',
                 subtitle: 'Estadísticas anónimas sobre cómo usas la app',
                 value: _analyticsEnabled,
@@ -155,7 +155,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               const SizedBox(height: 10),
               _permissionToggle(
                 icon: Icons.mail_outline_rounded,
-                iconColor: AppColors.accent6,
+                iconColor: AppColors.chart3,
                 title: 'Correos de marketing',
                 subtitle: 'Novedades, promociones y actualizaciones del plan',
                 value: _marketingEmails,
@@ -403,7 +403,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               decoration: BoxDecoration(
                 color: session.isCurrent
                     ? AppColors.primary10
-                    : AppColors.neutral8,
+                    : AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
@@ -413,7 +413,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                     : Icons.laptop_mac_rounded,
                 color: session.isCurrent
                     ? AppColors.primary
-                    : AppColors.neutral5,
+                    : AppColors.iconMuted,
                 size: 22,
               ),
             ),
@@ -526,7 +526,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                 ),
               ),
               Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: AppColors.neutral5),
+                  size: 14, color: AppColors.iconMuted),
             ],
           ),
         ),

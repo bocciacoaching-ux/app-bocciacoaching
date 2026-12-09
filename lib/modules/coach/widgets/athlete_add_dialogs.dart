@@ -54,7 +54,7 @@ InputDecoration _dec(String label, IconData icon, {String? hint, Widget? suffix,
       hintText: hint,
       helperText: helper,
       helperMaxLines: 2,
-      prefixIcon: Icon(icon, size: 20, color: AppColors.neutral5),
+      prefixIcon: Icon(icon, size: 20, color: AppColors.iconMuted),
       suffixIcon: suffix,
       filled: true,
       fillColor: AppColors.surface,
@@ -63,7 +63,7 @@ InputDecoration _dec(String label, IconData icon, {String? hint, Widget? suffix,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.neutral7),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -170,7 +170,7 @@ class BrandDialog extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.neutral8)),
+                border: Border(top: BorderSide(color: AppColors.border)),
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
             ),
@@ -261,8 +261,8 @@ Widget _pair(BuildContext context, Widget a, Widget b) => LayoutBuilder(builder:
     });
 
 ButtonStyle get _primaryStyle => FilledButton.styleFrom(
-      backgroundColor: AppColors.actionPrimaryDefault,
-      foregroundColor: AppColors.actionPrimaryInverted,
+      backgroundColor: AppColors.primaryFill,
+      foregroundColor: AppColors.onColor,
       disabledBackgroundColor: AppColors.actionPrimaryDisabled,
       minimumSize: const Size(0, 46),
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -271,7 +271,7 @@ ButtonStyle get _primaryStyle => FilledButton.styleFrom(
     );
 
 ButtonStyle get _secondaryStyle => TextButton.styleFrom(
-      foregroundColor: AppColors.neutral3,
+      foregroundColor: AppColors.textSecondary,
       minimumSize: const Size(0, 46),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -485,7 +485,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                         IconButton(
                           tooltip: _showPassword ? 'Ocultar' : 'Mostrar',
                           icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                              size: 20, color: AppColors.neutral5),
+                              size: 20, color: AppColors.iconMuted),
                           onPressed: () => setState(() => _showPassword = !_showPassword),
                         ),
                       ]),
@@ -509,17 +509,17 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                     subtitle: _seniority == null ? 'Sin fecha' : _fmtDate(_seniority!),
                     onTap: _pickSeniority,
                     trailing: _seniority == null
-                        ? Icon(Icons.chevron_right_rounded, color: AppColors.neutral5)
+                        ? Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted)
                         : IconButton(
                             tooltip: 'Quitar fecha',
-                            icon: Icon(Icons.close_rounded, size: 18, color: AppColors.neutral5),
+                            icon: Icon(Icons.close_rounded, size: 18, color: AppColors.iconMuted),
                             onPressed: () => setState(() => _seniority = null),
                           ),
                   ),
                   const SizedBox(height: 10),
                   _OptionTile(
                     icon: _active ? Icons.check_circle_outline_rounded : Icons.pause_circle_outline_rounded,
-                    iconColor: _active ? AppColors.success : AppColors.neutral5,
+                    iconColor: _active ? AppColors.success : AppColors.iconMuted,
                     title: 'Deportista activo',
                     subtitle: _active ? 'Aparece en entrenamientos y evaluaciones' : 'Queda registrado pero inactivo',
                     onTap: () => setState(() => _active = !_active),
@@ -643,7 +643,7 @@ class _OptionTile extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 56),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.neutral8),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(children: [
               Icon(icon, size: 22, color: iconColor ?? AppColors.primary),

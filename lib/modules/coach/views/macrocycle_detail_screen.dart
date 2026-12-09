@@ -148,7 +148,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.neutral8)),
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -466,7 +466,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       elevation: 0,
       scrolledUnderElevation: 1,
       leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
+        icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
         onPressed: () async {
           if (await _confirmLeave() && mounted) Navigator.of(context).pop();
         },
@@ -858,7 +858,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   value: MacroStyle.progress(m),
                   minHeight: 8,
                   color: AppColors.secondary,
-                  backgroundColor: AppColors.white.withValues(alpha: 0.18),
+                  backgroundColor: AppColors.onColorOverlay,
                 ),
               ),
             ),
@@ -910,9 +910,9 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.neutral9,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Text(message,
           textAlign: TextAlign.center,
@@ -922,7 +922,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
 
   Widget _editHint() => Padding(
         padding: EdgeInsets.only(left: 6),
-        child: Icon(Icons.edit_outlined, size: 16, color: AppColors.neutral5),
+        child: Icon(Icons.edit_outlined, size: 16, color: AppColors.iconMuted),
       );
 
   // ══════════════════════════════════════════════════════════════════
@@ -1075,7 +1075,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   ],
                   if ((event.location ?? '').isNotEmpty) ...[
                     const SizedBox(width: 8),
-                    Icon(Icons.location_on_outlined, size: 13, color: AppColors.neutral5),
+                    Icon(Icons.location_on_outlined, size: 13, color: AppColors.iconMuted),
                     Flexible(
                       child: Text(' ${event.location}',
                           maxLines: 1,
@@ -1268,9 +1268,9 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.neutral9,
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: date != null ? AppColors.primary : AppColors.neutral7),
+          border: Border.all(color: date != null ? AppColors.primary : AppColors.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
@@ -1280,7 +1280,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: date != null ? FontWeight.w600 : FontWeight.w400,
-              color: date != null ? AppColors.textPrimary : AppColors.neutral5,
+              color: date != null ? AppColors.textPrimary : AppColors.textSecondary,
             ),
           ),
         ]),
@@ -1452,11 +1452,11 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.flag_outlined, size: 14, color: AppColors.neutral5),
+                      Icon(Icons.flag_outlined, size: 14, color: AppColors.iconMuted),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(meso.objective!,
-                            style: TextStyle(fontSize: 12.5, color: AppColors.neutral3, height: 1.35)),
+                            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.35)),
                       ),
                     ],
                   ),
@@ -1631,7 +1631,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
         boxShadow: MacroStyle.cardShadow,
       ),
       clipBehavior: Clip.antiAlias,
@@ -1694,7 +1694,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 DataCell(Text(mi.mesocycleName ?? '—', style: const TextStyle(fontSize: 12))),
                 DataCell(mi.hasPeakPerformance
                     ? Icon(Icons.trending_up_rounded, size: 18, color: AppColors.error)
-                    : Text('—', style: TextStyle(color: AppColors.neutral6))),
+                    : Text('—', style: TextStyle(color: AppColors.textDisabled))),
                 DataCell(
                   mi.microcycleId != null
                       ? Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1721,7 +1721,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                         ])
                       : Tooltip(
                           message: 'Disponible al guardar el macrociclo',
-                          child: Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.neutral6),
+                          child: Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.iconMuted),
                         ),
                 ),
               ],

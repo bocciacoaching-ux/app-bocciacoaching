@@ -136,7 +136,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
+          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -327,7 +327,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.neutral7),
+            border: Border.all(color: AppColors.border),
           ),
           child: SectionSetupEditor(
             value: _setup,
@@ -386,7 +386,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
           color: isSelected ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.neutral7,
+            color: isSelected ? AppColors.primary : AppColors.border,
             width: isSelected ? 1.5 : 1,
           ),
         ),
@@ -471,14 +471,14 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.inputBorder),
+          border: Border.all(color: AppColors.borderStrong),
         ),
         child: Row(
           children: [
             Icon(
               value != null ? Icons.access_time_filled : Icons.access_time,
               size: 20,
-              color: value != null ? AppColors.primary : AppColors.neutral5,
+              color: value != null ? AppColors.primary : AppColors.iconMuted,
             ),
             const SizedBox(width: 8),
             Text(
@@ -520,10 +520,10 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? color.withValues(alpha: 0.15)
-                      : AppColors.neutral9,
+                      : AppColors.background,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isSelected ? color : AppColors.neutral7,
+                    color: isSelected ? color : AppColors.border,
                     width: isSelected ? 1.5 : 1,
                   ),
                 ),
@@ -583,7 +583,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
             : Icon(_isEditing ? Icons.save_outlined : Icons.add),
         label: Text(_isEditing ? 'Guardar Cambios' : 'Agregar Sección'),
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.actionPrimaryDefault,
+          backgroundColor: AppColors.primaryFill,
           foregroundColor: AppColors.white,
           disabledBackgroundColor: AppColors.actionPrimaryDisabled,
           minimumSize: const Size(0, 52),
@@ -686,11 +686,11 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
           : null,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -706,17 +706,17 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
   Color _statusColor(String? status) {
     switch (status) {
       case 'Programada':
-        return AppColors.accent2;
+        return AppColors.chart5;
       case 'EnProceso':
-        return AppColors.accent3;
+        return AppColors.chart6;
       case 'Terminada':
-        return AppColors.accent5;
+        return AppColors.chart2;
       case 'Finalizada':
         return AppColors.success;
       case 'Cancelada':
         return AppColors.error;
       default:
-        return AppColors.neutral5;
+        return AppColors.iconMuted;
     }
   }
 }

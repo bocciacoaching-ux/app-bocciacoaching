@@ -435,7 +435,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
   InputDecoration _dec(String label, IconData icon, {String? hint}) => InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: Icon(icon, size: 20, color: AppColors.neutral5),
+        prefixIcon: Icon(icon, size: 20, color: AppColors.iconMuted),
         filled: true,
         fillColor: AppColors.surface,
         isDense: true,
@@ -443,7 +443,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.neutral7),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -500,7 +500,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                 child: Text(
                   'Guardado antes como "${[_legacyRegion, _legacyCountry].whereType<String>().join(', ')}". '
                   'Elige el país de la lista para completarlo.',
-                  style: TextStyle(fontSize: 12, color: AppColors.neutral4),
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
               ),
           ],
@@ -673,7 +673,7 @@ class _ToggleTile extends StatelessWidget {
         ? AppColors.primary
         : showError
             ? AppColors.error.withValues(alpha: 0.5)
-            : AppColors.neutral7;
+            : AppColors.border;
     return Semantics(
       checked: selected,
       button: true,
@@ -695,16 +695,16 @@ class _ToggleTile extends StatelessWidget {
                 height: 38,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.primary : AppColors.neutral9,
+                  color: selected ? AppColors.primary : AppColors.background,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: icon != null
-                    ? Icon(icon, size: 20, color: selected ? Colors.white : AppColors.neutral4)
+                    ? Icon(icon, size: 20, color: selected ? Colors.white : AppColors.iconMuted)
                     : Text(title,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
-                          color: selected ? Colors.white : AppColors.neutral3,
+                          color: selected ? Colors.white : AppColors.textSecondary,
                         )),
               ),
               const SizedBox(width: 12),
@@ -712,15 +712,15 @@ class _ToggleTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral1)),
+                    Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                     const SizedBox(height: 2),
-                    Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.neutral4, height: 1.3)),
+                    Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.3)),
                   ],
                 ),
               ),
               Icon(
                 selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-                color: selected ? AppColors.primary : AppColors.neutral6,
+                color: selected ? AppColors.primary : AppColors.iconMuted,
               ),
             ],
           ),

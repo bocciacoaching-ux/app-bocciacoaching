@@ -153,7 +153,7 @@ class _NotificationSettingsScreenState
         backgroundColor: AppColors.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
-        shadowColor: AppColors.neutral8,
+        shadowColor: AppColors.border,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
@@ -203,7 +203,7 @@ class _NotificationSettingsScreenState
               const SizedBox(height: 10),
               _channelCard(
                 icon: Icons.email_outlined,
-                iconColor: AppColors.accent3,
+                iconColor: AppColors.chart6,
                 title: 'Notificaciones por correo',
                 subtitle: 'Resúmenes y alertas en tu email',
                 value: _emailEnabled,
@@ -216,7 +216,7 @@ class _NotificationSettingsScreenState
               const SizedBox(height: 12),
               _channelCard(
                 icon: Icons.volume_up_outlined,
-                iconColor: AppColors.accent5,
+                iconColor: AppColors.chart2,
                 title: 'Sonido',
                 subtitle: 'Reproducir sonido al recibir notificaciones',
                 value: _soundEnabled,
@@ -225,7 +225,7 @@ class _NotificationSettingsScreenState
               const SizedBox(height: 10),
               _channelCard(
                 icon: Icons.vibration_rounded,
-                iconColor: AppColors.accent4,
+                iconColor: AppColors.chart4,
                 title: 'Vibración',
                 subtitle: 'Vibrar al recibir notificaciones',
                 value: _vibrationEnabled,
@@ -261,7 +261,7 @@ class _NotificationSettingsScreenState
                 _divider(),
                 _categoryRow(
                   icon: Icons.person_outline_rounded,
-                  iconColor: AppColors.accent3,
+                  iconColor: AppColors.chart6,
                   title: 'Actualizaciones de deportistas',
                   subtitle: 'Cambios en perfiles y logros alcanzados',
                   value: _athleteUpdates,
@@ -270,7 +270,7 @@ class _NotificationSettingsScreenState
                 _divider(),
                 _categoryRow(
                   icon: Icons.group_outlined,
-                  iconColor: AppColors.accent6,
+                  iconColor: AppColors.chart3,
                   title: 'Noticias del equipo',
                   subtitle: 'Cambios en equipos y convocatorias',
                   value: _teamNews,
@@ -279,7 +279,7 @@ class _NotificationSettingsScreenState
                 _divider(),
                 _categoryRow(
                   icon: Icons.bar_chart_rounded,
-                  iconColor: AppColors.accent5,
+                  iconColor: AppColors.chart2,
                   title: 'Reporte semanal',
                   subtitle: 'Resumen de rendimiento cada lunes',
                   value: _weeklyReport,
@@ -288,7 +288,7 @@ class _NotificationSettingsScreenState
                 _divider(),
                 _categoryRow(
                   icon: Icons.system_update_outlined,
-                  iconColor: AppColors.neutral4,
+                  iconColor: AppColors.iconMuted,
                   title: 'Actualizaciones de la app',
                   subtitle: 'Nuevas funciones y correcciones',
                   value: _appUpdates,
@@ -306,7 +306,7 @@ class _NotificationSettingsScreenState
                 _divider(),
                 _categoryRow(
                   icon: Icons.local_offer_outlined,
-                  iconColor: AppColors.accent2,
+                  iconColor: AppColors.chart5,
                   title: 'Promociones y ofertas',
                   subtitle: 'Descuentos en planes y novedades',
                   value: _promotions,
@@ -323,7 +323,7 @@ class _NotificationSettingsScreenState
               const SizedBox(height: 12),
               _channelCard(
                 icon: Icons.bedtime_outlined,
-                iconColor: AppColors.accent6,
+                iconColor: AppColors.chart3,
                 title: 'Activar horario silencioso',
                 subtitle: 'Silenciar notificaciones en horas específicas',
                 value: _quietHoursEnabled,
@@ -340,11 +340,11 @@ class _NotificationSettingsScreenState
                 child: TextButton.icon(
                   onPressed: _resetToDefaults,
                   icon: Icon(Icons.refresh_rounded,
-                      color: AppColors.neutral4, size: 18),
+                      color: AppColors.iconMuted, size: 18),
                   label: Text(
                     'Restablecer valores predeterminados',
                     style: TextStyle(
-                      color: AppColors.neutral4,
+                      color: AppColors.textSecondary,
                       fontSize: 13,
                     ),
                   ),
@@ -529,7 +529,7 @@ class _NotificationSettingsScreenState
       thickness: 1,
       indent: 16,
       endIndent: 16,
-      color: AppColors.neutral8,
+      color: AppColors.border,
     );
   }
 
@@ -594,7 +594,7 @@ class _NotificationSettingsScreenState
               padding: EdgeInsets.symmetric(horizontal: 12),
               child: Text('—',
                   style: TextStyle(
-                      color: AppColors.neutral5,
+                      color: AppColors.textSecondary,
                       fontWeight: FontWeight.bold)),
             ),
             Expanded(

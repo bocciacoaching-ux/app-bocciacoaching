@@ -90,19 +90,19 @@ class TeamEndDrawer extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.black,
+                            color: AppColors.textStrong,
                           ),
                         ),
                         Text(
                           'Selecciona tu equipo activo',
-                          style: TextStyle(fontSize: 11, color: AppColors.neutral2),
+                          style: TextStyle(fontSize: 11, color: AppColors.textPrimary),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close, color: AppColors.neutral2, size: 20),
+                    icon: Icon(Icons.close, color: AppColors.textPrimary, size: 20),
                   ),
                 ],
               ),
@@ -128,7 +128,7 @@ class TeamEndDrawer extends StatelessWidget {
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 11,
-                                  color: AppColors.neutral5,
+                                  color: AppColors.textSecondary,
                                   letterSpacing: 1.2,
                                 ),
                               ),
@@ -170,7 +170,7 @@ class TeamEndDrawer extends StatelessWidget {
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11,
-                                    color: AppColors.neutral5,
+                                    color: AppColors.textSecondary,
                                     letterSpacing: 1.2,
                                   ),
                                 ),
@@ -212,7 +212,7 @@ class TeamEndDrawer extends StatelessWidget {
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11,
-                                    color: AppColors.neutral5,
+                                    color: AppColors.textSecondary,
                                     letterSpacing: 1.2,
                                   ),
                                 ),
@@ -413,7 +413,7 @@ class _TeamItem extends StatelessWidget {
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: isSelected ? AppColors.black : AppColors.neutral2,
+                            color: isSelected ? AppColors.textStrong : AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -423,7 +423,7 @@ class _TeamItem extends StatelessWidget {
                               .join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, color: AppColors.neutral5),
+                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -432,7 +432,7 @@ class _TeamItem extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary10 : AppColors.neutral9,
+                      color: isSelected ? AppColors.primary10 : AppColors.background,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -441,7 +441,7 @@ class _TeamItem extends StatelessWidget {
                         Icon(
                           Icons.person_outline,
                           size: 12,
-                          color: isSelected ? AppColors.primary : AppColors.neutral5,
+                          color: isSelected ? AppColors.primary : AppColors.iconMuted,
                         ),
                         const SizedBox(width: 3),
                         Text(
@@ -449,7 +449,7 @@ class _TeamItem extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: isSelected ? AppColors.primary : AppColors.neutral5,
+                            color: isSelected ? AppColors.primary : AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -458,7 +458,7 @@ class _TeamItem extends StatelessWidget {
                   const SizedBox(width: 10),
                   isSelected
                       ? Icon(Icons.check_circle, color: AppColors.primary, size: 20)
-                      : Icon(Icons.radio_button_unchecked, color: AppColors.neutral5, size: 20),
+                      : Icon(Icons.radio_button_unchecked, color: AppColors.iconMuted, size: 20),
                   if (onEdit != null) ...[
                     const SizedBox(width: 6),
                     GestureDetector(
@@ -508,14 +508,14 @@ class _TeamItem extends StatelessWidget {
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.primary10 : AppColors.neutral9,
+        color: isSelected ? AppColors.primary10 : AppColors.background,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Center(
         child: Text(
           initial,
           style: TextStyle(
-            color: isSelected ? AppColors.primary : AppColors.neutral5,
+            color: isSelected ? AppColors.primary : AppColors.textSecondary,
             fontWeight: FontWeight.bold,
             fontSize: 16,
           ),
@@ -581,7 +581,7 @@ class _AdminItem extends StatelessWidget {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
-                  color: isDanger ? AppColors.error : AppColors.neutral2,
+                  color: isDanger ? AppColors.error : AppColors.textPrimary,
                 ),
               ),
             ),

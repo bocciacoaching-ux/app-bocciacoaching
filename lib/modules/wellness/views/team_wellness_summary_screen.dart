@@ -409,7 +409,7 @@ class _AssessmentTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: redFlag ? ReadinessStyle.red : AppColors.neutral8,
+              color: redFlag ? ReadinessStyle.red : AppColors.surfaceVariant,
               width: redFlag ? 1.5 : 1,
             ),
           ),
@@ -502,13 +502,13 @@ class _AttentionFilter extends StatelessWidget {
                   AthleteAttention.redFlag => ReadinessStyle.red,
                   AthleteAttention.caution => AppColors.warning,
                   AthleteAttention.optimal => ReadinessStyle.green,
-                  _ => AppColors.neutral3,
+                  _ => AppColors.textSecondary,
                 }),
             showCheckmark: false,
             label: Text(label),
             labelStyle: TextStyle(
               fontSize: 13,
-              color: AppColors.neutral1,
+              color: AppColors.textPrimary,
               fontWeight:
                   selected == value ? FontWeight.w700 : FontWeight.w400,
             ),
@@ -517,7 +517,7 @@ class _AttentionFilter extends StatelessWidget {
             side: BorderSide(
                 color: selected == value
                     ? AppColors.primary
-                    : AppColors.neutral7),
+                    : AppColors.border),
             materialTapTargetSize: MaterialTapTargetSize.padded,
           ),
       ],
@@ -537,7 +537,7 @@ class _PendingTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -548,7 +548,7 @@ class _PendingTile extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.schedule_rounded, color: AppColors.neutral5),
+              Icon(Icons.schedule_rounded, color: AppColors.iconMuted),
               const SizedBox(width: 8),
               Text(athlete.athleteName,
                   style: const TextStyle(
@@ -578,7 +578,7 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
       child: Column(
         children: [
-          Icon(icon, size: 48, color: AppColors.neutral5),
+          Icon(icon, size: 48, color: AppColors.iconMuted),
           const SizedBox(height: 12),
           Text(message,
               textAlign: TextAlign.center,

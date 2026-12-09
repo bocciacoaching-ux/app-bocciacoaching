@@ -53,7 +53,7 @@ abstract final class TicketLabels {
         'EnProgreso' => (fg: AppColors.primary, bg: AppColors.primary10),
         'EsperandoUsuario' => (fg: AppColors.warning, bg: AppColors.warningBg),
         'Resuelto' => (fg: AppColors.success, bg: AppColors.successBg),
-        _ => (fg: AppColors.textSecondary, bg: AppColors.neutral8),
+        _ => (fg: AppColors.textSecondary, bg: AppColors.surfaceVariant),
       };
 
   static Color priorityColor(String p) => switch (p) {
@@ -356,7 +356,7 @@ class _TicketAttachmentThumbState extends State<TicketAttachmentThumb> {
           );
         } else if (snap.data == null) {
           child = Center(
-            child: Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
+            child: Icon(Icons.broken_image_outlined, color: AppColors.iconMuted),
           );
           onTap = () => setState(_load);
         } else {
@@ -373,7 +373,7 @@ class _TicketAttachmentThumbState extends State<TicketAttachmentThumb> {
               child: Container(
                 width: size,
                 height: size,
-                color: AppColors.neutral8,
+                color: AppColors.surfaceVariant,
                 child: child,
               ),
             ),

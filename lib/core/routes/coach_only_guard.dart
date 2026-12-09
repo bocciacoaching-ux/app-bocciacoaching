@@ -36,7 +36,7 @@ class CoachOnlyView extends StatelessWidget {
         elevation: 0,
         automaticallyImplyLeading: canPop,
         title: Text('Evaluaciones',
-            style: TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: 18)),
       ),
       body: Center(
         child: Padding(

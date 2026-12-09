@@ -389,7 +389,7 @@ class AppDialog extends StatelessWidget {
                       const SizedBox(height: 24),
 
                       // ── Separador ──────────────────────────────────────
-                      Divider(height: 1, color: AppColors.neutral8),
+                      Divider(height: 1, color: AppColors.border),
 
                       // ── Botones ────────────────────────────────────────
                       Padding(
@@ -454,7 +454,7 @@ class AppDialog extends StatelessWidget {
               onPressed: () => Navigator.of(context).pop(false),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
-                side: BorderSide(color: AppColors.neutral7),
+                side: BorderSide(color: AppColors.border),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),

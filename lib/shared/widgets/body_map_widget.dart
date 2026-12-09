@@ -130,14 +130,14 @@ class MissingBodyAsset extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.neutral9,
+      color: AppColors.background,
       alignment: Alignment.center,
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.image_not_supported_outlined,
-              size: 40, color: AppColors.neutral5),
+              size: 40, color: AppColors.iconMuted),
           SizedBox(height: 12),
           Text(
             'Falta la imagen anatomica.\n\n'
@@ -145,7 +145,7 @@ class MissingBodyAsset extends StatelessWidget {
             'assets/images/body_front.png\n'
             'assets/images/body_back.png',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.neutral4, fontSize: 12),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
         ],
       ),

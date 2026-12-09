@@ -44,10 +44,10 @@ class FeatureLockIcon extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.accent2x10,
+        color: AppColors.chart5Bg,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Icon(Icons.lock_rounded, size: size, color: AppColors.accent2),
+      child: Icon(Icons.lock_rounded, size: size, color: AppColors.chart5),
     );
   }
 }
@@ -90,13 +90,13 @@ class FeatureLocked extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.lock_rounded, size: 16, color: AppColors.accent2),
+                  Icon(Icons.lock_rounded, size: 16, color: AppColors.chart5),
                   SizedBox(width: 6),
                   Text('Bloqueado',
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.neutral1)),
+                          color: AppColors.textPrimary)),
                 ],
               ),
             ),
@@ -138,10 +138,10 @@ class _UpgradeSheet extends StatelessWidget {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: AppColors.accent2x10,
+                    color: AppColors.chart5Bg,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.lock_rounded, size: 32, color: AppColors.accent2),
+                  child: Icon(Icons.lock_rounded, size: 32, color: AppColors.chart5),
                 ),
               ),
               const SizedBox(height: 16),
@@ -162,7 +162,7 @@ class _UpgradeSheet extends StatelessWidget {
                 Text(
                   feature.description,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: AppColors.neutral5, height: 1.4),
+                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
                 ),
               ],
               const SizedBox(height: 24),
@@ -239,7 +239,7 @@ class _PlanFeaturesSheet extends StatelessWidget {
                 shrinkWrap: true,
                 itemCount: features.length,
                 separatorBuilder: (_, __) =>
-                    Divider(height: 1, color: AppColors.neutral8),
+                    Divider(height: 1, color: AppColors.border),
                 itemBuilder: (context, i) {
                   final f = features[i];
                   return ListTile(
@@ -253,14 +253,14 @@ class _PlanFeaturesSheet extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                             color: f.enabled
                                 ? AppColors.textPrimary
-                                : AppColors.neutral5)),
+                                : AppColors.textSecondary)),
                     subtitle: Text(f.description,
                         style: const TextStyle(fontSize: 12)),
                     trailing: f.enabled
                         ? null
                         : Text('Bloqueado',
                             style: TextStyle(
-                                color: AppColors.neutral5,
+                                color: AppColors.textSecondary,
                                 fontWeight: FontWeight.w600)),
                     onTap: f.enabled
                         ? null

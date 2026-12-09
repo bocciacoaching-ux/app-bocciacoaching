@@ -171,7 +171,7 @@ class AppScaffold extends StatelessWidget {
             child: AppDrawerScope(embedded: true, child: drawer!),
           ),
           VerticalDivider(
-              width: 1, thickness: 1, color: AppColors.neutral8),
+              width: 1, thickness: 1, color: AppColors.border),
           Expanded(child: scaffold),
         ],
       ),

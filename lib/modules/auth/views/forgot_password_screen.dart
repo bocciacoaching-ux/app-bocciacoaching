@@ -323,11 +323,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                   contentPadding: EdgeInsets.zero,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppColors.inputBorder),
+                    borderSide: BorderSide(color: AppColors.borderStrong),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppColors.inputBorder),
+                    borderSide: BorderSide(color: AppColors.borderStrong),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -442,11 +442,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
   InputDecoration _inputDecoration({required String hint, required IconData prefixIcon, Widget? suffixIcon}) {
     return InputDecoration(
-      prefixIcon: Icon(prefixIcon, color: AppColors.neutral5, size: 20),
+      prefixIcon: Icon(prefixIcon, color: AppColors.iconMuted, size: 20),
       hintText: hint,
       filled: true,
       fillColor: AppColors.surface,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.inputBorder)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.borderStrong)),
       suffixIcon: suffixIcon,
     );
   }
@@ -456,7 +456,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       height: 50,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.actionPrimaryDefault,
+          backgroundColor: AppColors.primaryFill,
           foregroundColor: AppColors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),

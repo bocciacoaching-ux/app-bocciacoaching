@@ -110,7 +110,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.black,
+                    color: AppColors.textStrong,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -127,17 +127,17 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                   controller: _searchController,
                   decoration: InputDecoration(
                     hintText: 'Buscar atleta...',
-                    hintStyle: TextStyle(color: AppColors.neutral7),
-                    prefixIcon: Icon(Icons.search, color: AppColors.neutral5),
+                    hintStyle: TextStyle(color: AppColors.border),
+                    prefixIcon: Icon(Icons.search, color: AppColors.iconMuted),
                     filled: true,
                     fillColor: AppColors.background,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.neutral8),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: AppColors.neutral8),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -165,7 +165,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                   decoration: BoxDecoration(
                     color: isSelected ? AppColors.infoBg : AppColors.surface,
                     border: Border.all(
-                      color: isSelected ? AppColors.primary : AppColors.neutral8,
+                      color: isSelected ? AppColors.primary : AppColors.surfaceVariant,
                       width: isSelected ? 2 : 1,
                     ),
                     borderRadius: BorderRadius.circular(12),
@@ -210,14 +210,14 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: isSelected ? AppColors.primary : AppColors.black,
+                        color: isSelected ? AppColors.primary : AppColors.textStrong,
                       ),
                     ),
                     subtitle: Text(
                       athlete['team']!,
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.neutral6,
+                        color: AppColors.textDisabled,
                       ),
                     ),
                     onTap: () {
@@ -243,7 +243,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
               child: ElevatedButton(
                 onPressed: _startTest,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.actionPrimaryDefault,
+                  backgroundColor: AppColors.primaryFill,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -253,7 +253,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.actionPrimaryInverted,
+                    color: AppColors.onColor,
                   ),
                 ),
               ),

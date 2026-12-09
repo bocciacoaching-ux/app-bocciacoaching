@@ -63,7 +63,7 @@ class StatisticsPanel extends StatelessWidget {
               label: 'Precisión',
               value: '${stats.precision.toStringAsFixed(0)}%',
               caption: 'Lanzamientos de 3 o más',
-              color: AppColors.accent5,
+              color: AppColors.chart2,
               icon: Icons.gps_fixed_rounded,
               ring: stats.precision / 100,
             ),
@@ -206,7 +206,7 @@ class StatisticsPanel extends StatelessWidget {
         colors: [for (final d in distances) colorFor(d)],
       ),
       const SizedBox(height: 4),
-      Text('Distancia (m)', style: TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
+      Text('Distancia (m)', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
     ]);
   }
 }

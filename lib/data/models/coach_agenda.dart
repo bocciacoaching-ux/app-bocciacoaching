@@ -30,11 +30,11 @@ enum ActivityType {
 
   Color get color => switch (this) {
         ActivityType.reunion => AppColors.primary,
-        ActivityType.viaje => AppColors.accent3,
+        ActivityType.viaje => AppColors.chart6,
         ActivityType.competencia => AppColors.error,
-        ActivityType.administrativo => AppColors.neutral4,
-        ActivityType.formacion => AppColors.accent4,
-        ActivityType.personal => AppColors.accent5,
+        ActivityType.administrativo => AppColors.iconMuted,
+        ActivityType.formacion => AppColors.chart4,
+        ActivityType.personal => AppColors.chart2,
         ActivityType.otro => AppColors.primaryStrong,
       };
 

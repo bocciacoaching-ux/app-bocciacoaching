@@ -756,7 +756,7 @@ class _SlideText extends StatelessWidget {
               style: TextStyle(
                 fontSize: large ? 32 : 26,
                 fontWeight: FontWeight.w800,
-                color: AppColors.black,
+                color: AppColors.textStrong,
                 height: 1.18,
                 letterSpacing: -0.4,
               ),
@@ -768,7 +768,7 @@ class _SlideText extends StatelessWidget {
               slide.body,
               style: TextStyle(
                 fontSize: large ? 17 : 15,
-                color: AppColors.neutral3,
+                color: AppColors.textSecondary,
                 height: 1.55,
               ),
             ),
@@ -828,7 +828,7 @@ class _ChecklistRow extends StatelessWidget {
           color: isNext ? AppColors.primary10 : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isNext ? AppColors.primary30 : AppColors.neutral8,
+            color: isNext ? AppColors.primary30 : AppColors.surfaceVariant,
           ),
         ),
         child: Row(
@@ -844,7 +844,7 @@ class _ChecklistRow extends StatelessWidget {
                     : (isNext ? AppColors.primary : AppColors.white),
                 border: done || isNext
                     ? null
-                    : Border.all(color: AppColors.neutral6, width: 1.5),
+                    : Border.all(color: AppColors.borderStrong, width: 1.5),
               ),
               child: done
                   ? const Icon(Icons.check_rounded,
@@ -854,7 +854,7 @@ class _ChecklistRow extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: isNext ? AppColors.white : AppColors.neutral4,
+                        color: isNext ? AppColors.white : AppColors.textSecondary,
                       ),
                     ),
             ),
@@ -868,9 +868,9 @@ class _ChecklistRow extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: done ? AppColors.neutral4 : AppColors.black,
+                      color: done ? AppColors.textSecondary : AppColors.textStrong,
                       decoration: done ? TextDecoration.lineThrough : null,
-                      decorationColor: AppColors.neutral5,
+                      decorationColor: AppColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -878,7 +878,7 @@ class _ChecklistRow extends StatelessWidget {
                     step.subtitle,
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.neutral4,
+                      color: AppColors.textSecondary,
                       height: 1.35,
                     ),
                   ),
@@ -991,7 +991,7 @@ class _StepRow extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.black,
+                          color: AppColors.textStrong,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -1003,7 +1003,7 @@ class _StepRow extends StatelessWidget {
                     step.description,
                     style: TextStyle(
                       fontSize: 14,
-                      color: AppColors.neutral3,
+                      color: AppColors.textSecondary,
                       height: 1.45,
                     ),
                   ),
@@ -1047,7 +1047,7 @@ class _DotsIndicator extends StatelessWidget {
               height: 8,
               decoration: BoxDecoration(
                 // neutral6 (#A5ABB3) en vez de neutral7: visible sobre blanco.
-                color: active ? AppColors.primary : AppColors.neutral6,
+                color: active ? AppColors.primary : AppColors.iconMuted,
                 borderRadius: BorderRadius.circular(8),
               ),
             );
@@ -1269,7 +1269,7 @@ class _SlideVisual extends StatelessWidget {
               style: TextStyle(
                 fontSize: s * 0.038,
                 fontWeight: FontWeight.w700,
-                color: AppColors.neutral1,
+                color: AppColors.textPrimary,
               ),
             ),
           ],
@@ -1308,7 +1308,7 @@ class _SlideVisual extends StatelessWidget {
                     style: TextStyle(
                       fontSize: s * 0.034,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.neutral3,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),

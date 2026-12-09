@@ -35,9 +35,6 @@ abstract final class AppColors {
   /// Avisos (snackbar).
   static Color get surfaceInverse => _t(0xFF2C3A4B, 0xFFE6EBF0);
 
-  /// Fondo del splash.
-  static Color get splashBackground => surface;
-
   // ──────────────────────────────────────────────────────────────────
   // Bordes
   // ──────────────────────────────────────────────────────────────────
@@ -47,9 +44,6 @@ abstract final class AppColors {
 
   /// Bordes de campos y controles (3:1 sobre la superficie).
   static Color get borderStrong => _t(0xFF858C94, 0xFF6E7D8B);
-
-  /// Borde de inputs.
-  static Color get inputBorder => surfaceVariant;
 
   // ──────────────────────────────────────────────────────────────────
   // Texto
@@ -82,11 +76,9 @@ abstract final class AppColors {
   /// llenos): 4,5:1 con blanco en ambos modos.
   static Color get primaryFill => _t(0xFF3F6F8D, 0xFF3F6F8D);
 
-  /// Botón presionado.
   /// Azul profundo de la marca para texto, íconos y bordes sobre superficies
   /// (en claro es el tono del encabezado; en oscuro se aclara para leerse).
   static Color get primaryStrong => _t(0xFF2F536A, 0xFFA6CCE2);
-  static Color get primaryPressed => _t(0xFF2F536A, 0xFFA6CCE2);
 
   /// Fondos suaves de marca.
   static Color get primaryContainer => _t(0xFFEDF2F5, 0xFF1B3445);
@@ -94,11 +86,9 @@ abstract final class AppColors {
   /// Texto sobre fondo suave de marca.
   static Color get onPrimaryContainer => _t(0xFF2F536A, 0xFFBFDCEC);
 
-  static Color get primary90 => _a(primary, 0xE5);
   static Color get primary80 => _a(primary, 0xCC);
   static Color get primary70 => _a(primary, 0xB2);
   static Color get primary60 => _a(primary, 0x99);
-  static Color get primary50 => _a(primary, 0x80);
   static Color get primary40 => _a(primary, 0x66);
   static Color get primary30 => _a(primary, 0x4D);
   static Color get primary20 => _a(primary, 0x33);
@@ -106,11 +96,6 @@ abstract final class AppColors {
 
   /// Acento turquesa.
   static Color get secondary => _t(0xFFA9D9DB, 0xFF5FA9AC);
-  static Color get secondary90 => _a(secondary, 0xE5);
-  static Color get secondary80 => _a(secondary, 0xCC);
-  static Color get secondary70 => _a(secondary, 0xB2);
-  static Color get secondary60 => _a(secondary, 0x99);
-  static Color get secondary50 => _a(secondary, 0x80);
   static Color get secondary40 => _a(secondary, 0x66);
   static Color get secondary30 => _a(secondary, 0x4D);
   static Color get secondary20 => _a(secondary, 0x33);
@@ -122,19 +107,12 @@ abstract final class AppColors {
   /// Parte inferior del degradado.
   static Color get headerGradientBottom => _t(0xFF477D9E, 0xFF24465C);
 
-  // ──────────────────────────────────────────────────────────────────
-  // Neutros (escala de Figma; en oscuro se invierte)
-  // ──────────────────────────────────────────────────────────────────
-  static Color get black => textStrong;
-  static Color get neutral1 => textPrimary;
-  static Color get neutral2 => _t(0xFF394452, 0xFFCBD3DB);
-  static Color get neutral3 => textSecondary;
-  static Color get neutral4 => _t(0xFF6D7580, 0xFF95A1AD);
-  static Color get neutral5 => borderStrong;
-  static Color get neutral6 => textDisabled;
-  static Color get neutral7 => border;
-  static Color get neutral8 => surfaceVariant;
-  static Color get neutral9 => background;
+  // ───────────────────────────────────────────────
+  // Íconos
+  // ───────────────────────────────────────────────
+
+  /// Íconos y marcas secundarias (chevrons, leyendas, «inactivo»): 3:1.
+  static Color get iconMuted => _t(0xFF858C94, 0xFF6E7D8B);
 
   /// Blanco en ambos modos (texto sobre color). Para fondos usar [surface].
   static const Color white = Color(0xFFFFFFFF);
@@ -169,83 +147,99 @@ abstract final class AppColors {
   static Color get infoContainer => primaryContainer;
   static Color get infoBg => _a(info, 0x1A);
 
-  // ──────────────────────────────────────────────────────────────────
-  // Semáforo de disponibilidad
-  // ──────────────────────────────────────────────────────────────────
+
+  // ───────────────────────────────────────────────
+  // Semáforo de disponibilidad y bienestar
+  // ───────────────────────────────────────────────
   static Color get readinessGreen => _t(0xFF1B9337, 0xFF4CC46A);
   static Color get readinessAmber => _t(0xFFDA821E, 0xFFF2A957);
   static Color get readinessRed => _t(0xFFC8191C, 0xFFCC4A43);
-  static const Color readinessOnRed = Color(0xFFFFFFFF);
 
-  // ──────────────────────────────────────────────────────────────────
-  // Gráficos
-  // ──────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────
+  // Tendencias de rendimiento del atleta.
+  // La baja no es un error: va en ámbar, nunca en rojo.
+  // ───────────────────────────────────────────────
+  static Color get trendUp => _t(0xFF1A7F33, 0xFF5CCB78);
+  static Color get trendDown => _t(0xFFB45F0A, 0xFFF5B266);
+
+  // ───────────────────────────────────────────────
+  // Escala de intensidad y puntaje (bajo → alto)
+  // ───────────────────────────────────────────────
+  static Color get scaleLow => _t(0xFF4E95BC, 0xFF5E93B5);
+  static Color get scaleMid => _t(0xFF2F6E96, 0xFF7DB2D3);
+  static Color get scaleHigh => _t(0xFF1D3F57, 0xFFC2DEEE);
+
+  // ───────────────────────────────────────────────
+  // Estado de actividad: en curso / en vivo
+  // ───────────────────────────────────────────────
+  static Color get inProgress => _t(0xFF0A7EA4, 0xFF4CC3EE);
+  static Color get inProgressBg => _a(inProgress, 0x1A);
+
+  // ───────────────────────────────────────────────
+  // Boccia: colores de equipo y bolas
+  // ───────────────────────────────────────────────
+  static Color get teamRed => _t(0xFFC62D3A, 0xFFFF6B72);
+  static Color get teamRedBg => _a(teamRed, 0x1A);
+  static Color get teamBlue => _t(0xFF1E5BB8, 0xFF6FA3F2);
+  static Color get teamBlueBg => _a(teamBlue, 0x1A);
+
+  // ───────────────────────────────────────────────
+  // Planificación: tipos de bloque y evento
+  // ───────────────────────────────────────────────
+  static Color get planCompetition => _t(0xFF9333EA, 0xFFC38BFA);
+  static Color get planRecovery => _t(0xFF0F8A7E, 0xFF2DD4BF);
+
+  // ───────────────────────────────────────────────
+  // Gráficos (series y categorías)
+  // ───────────────────────────────────────────────
   static Color get chart1 => primary;
   static Color get chart2 => _t(0xFF14B8A6, 0xFF2DD4BF);
   static Color get chart3 => _t(0xFF6366F1, 0xFF9497FF);
   static Color get chart4 => _t(0xFFA855F7, 0xFFC38BFA);
   static Color get chart5 => _t(0xFFEAB308, 0xFFF5CC4A);
+  static Color get chart6 => _t(0xFF0EA5E9, 0xFF38BDF8);
+  static Color get chart2Bg => _a(chart2, 0x1A);
+  static Color get chart3Bg => _a(chart3, 0x1A);
+  static Color get chart4Bg => _a(chart4, 0x1A);
+  static Color get chart5Bg => _a(chart5, 0x1A);
+  static Color get chart6Bg => _a(chart6, 0x1A);
 
-  // ──────────────────────────────────────────────────────────────────
-  // Medallas
-  // ──────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────
+  // Logros y motivación
+  // ───────────────────────────────────────────────
   static Color get medalGold => _t(0xFFD4A017, 0xFFE5B53A);
   static Color get medalSilver => _t(0xFF9AA5B1, 0xFFB8C2CC);
   static Color get medalBronze => _t(0xFFCD7F32, 0xFFD9955A);
+  static Color get streakFlame => _t(0xFFD9480F, 0xFFFF8A4C);
+  static Color get rating => _t(0xFFB7791F, 0xFFF5C451);
 
-  // ──────────────────────────────────────────────────────────────────
-  // Acentos de Figma (se mantienen los nombres)
-  // ──────────────────────────────────────────────────────────────────
-  static Color get accent1 => _t(0xFFF2F7ED, 0xFFF2F7ED); // texto sobre encabezados de color: igual en ambos temas
-  static Color get accent1x28 => _a(accent1, 0x47);
-  static Color get accent2 => chart5;
-  static Color get accent2x10 => _a(accent2, 0x1A);
-  static Color get accent3 => _t(0xFF0EA5E9, 0xFF38BDF8);
-  static Color get accent3x23 => _a(accent3, 0x1A);
-  static Color get accent4 => chart4;
-  static Color get accent4x10 => _a(accent4, 0x1A);
-  static Color get accent5 => chart2;
-  static Color get accent5x25 => _a(accent5, 0x1A);
-  static Color get accent6 => chart3;
-  static Color get accent6x15 => _a(accent6, 0x1A);
+  // ───────────────────────────────────────────────
+  // Sobre encabezados de color (iguales en ambos temas)
+  // ───────────────────────────────────────────────
 
-  // ──────────────────────────────────────────────────────────────────
+  /// Texto secundario sobre encabezados de color.
+  static const Color onColorMuted = Color(0xFFF2F7ED);
+
+  /// Velo blanco para chips y botones sobre encabezados de color.
+  static const Color onColorOverlay = Color(0x29FFFFFF);
+
+  // ───────────────────────────────────────────────
   // Acciones (botones)
-  // ──────────────────────────────────────────────────────────────────
-  static Color get actionPrimaryDefault => primaryFill;
-  static Color get actionPrimaryHover => _t(0xFF365F79, 0xFF4A7FA1);
+  // ───────────────────────────────────────────────
   static Color get actionPrimaryActive => _t(0xFF2F536A, 0xFF2F536A);
   static Color get actionPrimaryDisabled => _t(0xFFE6E6E6, 0xFF2A3743);
-  static Color get actionPrimaryHover10 => _a(actionPrimaryHover, 0x1A);
-  static Color get actionPrimaryActive20 => _a(actionPrimaryHover, 0x33);
-  static const Color actionPrimaryInverted = Color(0xFFFFFFFF);
-  static Color get actionPrimaryVisited => _t(0xFF123145, 0xFFA6CCE2);
-
-  static Color get actionSecondaryDefault => secondary;
-  static Color get actionSecondaryHover => _t(0xFF97C3C5, 0xFF6FB6B9);
   static Color get actionSecondaryActive => _t(0xFF83ADAF, 0xFF82C3C6);
-  static Color get actionSecondaryDisabled => actionPrimaryDisabled;
-  static Color get actionSecondaryHover10 => _a(actionSecondaryHover, 0x1A);
-  static Color get actionSecondaryActive20 => _a(actionSecondaryHover, 0x33);
-  static Color get actionSecondaryInverted => _t(0xFF1D3557, 0xFF0B1824);
-  static Color get actionSecondaryVisited => actionPrimaryVisited;
 
-  static Color get actionNeutralDefault => _t(0xFF9098A1, 0xFF6E7D8B);
-  static Color get actionNeutralHover => borderStrong;
-  static Color get actionNeutralActive => _t(0xFF798087, 0xFF8593A0);
-  static Color get actionNeutralDisabled => _a(actionNeutralDefault, 0xB2);
-  static Color get actionNeutralHover10 => _a(neutral4, 0x1A);
-  static Color get actionNeutralActive20 => _a(neutral4, 0x33);
-  static const Color actionNeutralInverted = Color(0xFFFFFFFF);
-  static Color get actionNeutralVisited => actionPrimaryVisited;
+  /// Texto sobre el turquesa [secondary].
+  static Color get onSecondary => _t(0xFF1D3557, 0xFF0B1824);
 
-  // ──────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────
   // Distancias (corta / media / larga) en estadísticas
-  // ──────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────
   static Color get distanceShort => chart1;
   static Color get distanceShortBg => primary10;
   static Color get distanceMedium => chart2;
-  static Color get distanceMediumBg => accent5x25;
+  static Color get distanceMediumBg => chart2Bg;
   static Color get distanceLong => chart3;
-  static Color get distanceLongBg => accent6x15;
+  static Color get distanceLongBg => chart3Bg;
 }

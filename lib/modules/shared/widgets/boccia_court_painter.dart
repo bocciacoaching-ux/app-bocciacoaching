@@ -312,7 +312,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
         return Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.neutral7),
+            border: Border.all(color: AppColors.border),
             boxShadow: [
               BoxShadow(
                 color: AppColors.headerGradientTop.withValues(alpha: 0.10),
@@ -429,12 +429,12 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
   Widget _buildZoomHint() => Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.pinch_outlined, size: 15, color: AppColors.neutral5),
+          Icon(Icons.pinch_outlined, size: 15, color: AppColors.iconMuted),
           SizedBox(width: 4),
           Flexible(
             child: Text(
               'Pellizca para hacer zoom · Toca para colocar o mover',
-              style: TextStyle(fontSize: 11.5, color: AppColors.neutral5),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -448,7 +448,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
         onPressed: _resetAll,
         icon: const Icon(Icons.restart_alt_rounded, size: 18),
         label: const Text('Reiniciar posiciones'),
-        style: TextButton.styleFrom(foregroundColor: AppColors.neutral4),
+        style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
       ),
     );
   }
@@ -479,7 +479,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
       };
       final current = _placingStep == 3 ? _selectedPoint == point : _placingStep == index;
       final editable = _placingStep == 3;
-      final color = current ? AppColors.primary : AppColors.neutral4;
+      final color = current ? AppColors.primary : AppColors.iconMuted;
       return Expanded(
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -490,7 +490,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
             decoration: BoxDecoration(
               color: current ? AppColors.primary10 : AppColors.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: current ? AppColors.primary : AppColors.neutral7, width: current ? 2 : 1),
+              border: Border.all(color: current ? AppColors.primary : AppColors.border, width: current ? 2 : 1),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -503,7 +503,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
                     Icon(
                       placed ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
                       size: 15,
-                      color: placed ? AppColors.success : AppColors.neutral6,
+                      color: placed ? AppColors.success : AppColors.iconMuted,
                     ),
                   ],
                 ),
@@ -537,7 +537,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
         step(0, _SelectedPoint.launch, 'Lanzamiento',
             Icon(Icons.change_history_rounded, size: 17, color: AppColors.success)),
         const SizedBox(width: 8),
-        step(1, _SelectedPoint.white, 'Blanca', dot(AppColors.white, border: AppColors.neutral4)),
+        step(1, _SelectedPoint.white, 'Blanca', dot(AppColors.white, border: AppColors.iconMuted)),
         const SizedBox(width: 8),
         step(2, _SelectedPoint.color, 'Bola de color', dot(widget.teamBallColor)),
       ],
@@ -765,15 +765,15 @@ class _BocciaCourtPainter extends CustomPainter {
     canvas.drawRect(
       Rect.fromLTWH(0, 0, size.width, size.height),
       Paint()
-        ..color = AppColors.neutral2
+        ..color = AppColors.textPrimary
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5,
     );
 
     // ── Cajas ────────────────────────────────────────────────────
-    final boxPaint = Paint()..color = AppColors.neutral8;
+    final boxPaint = Paint()..color = AppColors.surfaceVariant;
     final boxBorderPaint = Paint()
-      ..color = AppColors.neutral4
+      ..color = AppColors.iconMuted
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final highlightPaint = Paint()
@@ -816,7 +816,7 @@ class _BocciaCourtPainter extends CustomPainter {
 
     // ── Línea V ──────────────────────────────────────────────────
     final vStrokePaint = Paint()
-      ..color = AppColors.neutral2
+      ..color = AppColors.textPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
 
@@ -840,7 +840,7 @@ class _BocciaCourtPainter extends CustomPainter {
 
     // ── Líneas horizontales ──────────────────────────────────────
     final refPaint = Paint()
-      ..color = AppColors.neutral6.withAlpha(140)
+      ..color = AppColors.iconMuted.withAlpha(140)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
 
@@ -851,7 +851,7 @@ class _BocciaCourtPainter extends CustomPainter {
 
     // ── Cruz central ─────────────────────────────────────────────
     final crossPaint = Paint()
-      ..color = AppColors.neutral2
+      ..color = AppColors.textPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
     final cax = _mToX(0.30);
@@ -951,7 +951,7 @@ class _BocciaCourtPainter extends CustomPainter {
             br * 2.2, AppColors.primary);
       }
       _drawBall(canvas, whiteBall!, br, Colors.white,
-          AppColors.neutral2, 'J', Colors.black);
+          AppColors.textPrimary, 'J', Colors.black);
     }
     if (colorBall != null) {
       final isSelected = selectedPoint == _SelectedPoint.color;
@@ -1142,7 +1142,7 @@ class _BocciaCourtPainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          color: AppColors.neutral5,
+          color: AppColors.textSecondary,
           fontSize: (courtSize.width * 0.035).clamp(8, 13).toDouble() / zoom,
         ),
       ),

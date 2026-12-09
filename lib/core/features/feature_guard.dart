@@ -88,11 +88,11 @@ class _LockedMessage extends StatelessWidget {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: AppColors.accent2x10,
+                  color: AppColors.chart5Bg,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.lock_rounded,
-                    size: 40, color: AppColors.accent2),
+                    size: 40, color: AppColors.chart5),
               ),
               const SizedBox(height: 20),
               Text(

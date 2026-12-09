@@ -426,7 +426,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     counterText: '',
                     isDense: true,
                     filled: true,
-                    fillColor: AppColors.neutral9,
+                    fillColor: AppColors.background,
                     contentPadding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(
@@ -511,7 +511,7 @@ class _MessageBubble extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.neutral8,
+              color: AppColors.surfaceVariant,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -631,7 +631,7 @@ class _ErrorState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.neutral5),
+              Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.iconMuted),
               const SizedBox(height: 12),
               Text(message,
                   textAlign: TextAlign.center,

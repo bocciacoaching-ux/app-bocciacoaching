@@ -185,8 +185,8 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
-                            backgroundColor: AppColors.accent6x15,
-                            child: Icon(Icons.compare_arrows_rounded, color: AppColors.accent6),
+                            backgroundColor: AppColors.chart3Bg,
+                            child: Icon(Icons.compare_arrows_rounded, color: AppColors.chart3),
                           ),
                           title: const Text('Atleta vs. entrenador',
                               style: TextStyle(fontWeight: FontWeight.w700)),
@@ -225,8 +225,8 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
-                            backgroundColor: AppColors.accent5x25,
-                            child: Icon(Icons.sports_baseball_outlined, color: AppColors.accent5),
+                            backgroundColor: AppColors.chart2Bg,
+                            child: Icon(Icons.sports_baseball_outlined, color: AppColors.chart2),
                           ),
                           title: const Text('Boccias',
                               style: TextStyle(fontWeight: FontWeight.w700)),
@@ -256,7 +256,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                                   visualDensity: VisualDensity.compact,
                                   onPressed: _loadStats,
                                   icon: Icon(Icons.refresh_rounded,
-                                      size: 20, color: AppColors.neutral5),
+                                      size: 20, color: AppColors.iconMuted),
                                 )),
                       _buildPerformance(),
                       const SizedBox(height: 24),
@@ -392,7 +392,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           Text(
                             teamName,
                             style: TextStyle(
-                                color: AppColors.accent1, fontSize: 13.5),
+                                color: AppColors.onColorMuted, fontSize: 13.5),
                           ),
                         ],
                         const SizedBox(height: 12),
@@ -443,7 +443,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.black,
+                  color: AppColors.textStrong,
                 ),
               ),
             ),
@@ -495,7 +495,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
         }),
         // Tallas y medidas (implementación deportiva), dentro de la información personal.
         const SizedBox(height: 16),
-        Divider(height: 1, color: AppColors.neutral8),
+        Divider(height: 1, color: AppColors.border),
         const SizedBox(height: 14),
         Row(children: [
           Icon(Icons.checkroom_outlined, size: 18, color: AppColors.primary),
@@ -553,7 +553,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
       return _Card(
         child: Row(
           children: [
-            Icon(Icons.cloud_off_rounded, color: AppColors.neutral5),
+            Icon(Icons.cloud_off_rounded, color: AppColors.iconMuted),
             const SizedBox(width: 10),
             Expanded(
               child: Text('No se pudieron cargar las estadísticas.',
@@ -656,7 +656,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                   child: LinearProgressIndicator(
                     value: ((s?.macrocycleProgress ?? 0) / 100).clamp(0.0, 1.0),
                     minHeight: 7,
-                    backgroundColor: AppColors.neutral8,
+                    backgroundColor: AppColors.surfaceVariant,
                     valueColor:
                         AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
@@ -817,7 +817,7 @@ class _Card extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
               color: AppColors.shadow.withValues(alpha: 0.04),
@@ -855,7 +855,7 @@ class _StatTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadow.withValues(alpha: 0.04),
@@ -899,7 +899,7 @@ class _StatTile extends StatelessWidget {
                           style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.black),
+                              color: AppColors.textStrong),
                           children: [
                             if (suffix != null)
                               TextSpan(

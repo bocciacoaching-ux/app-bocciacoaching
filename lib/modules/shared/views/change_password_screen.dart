@@ -112,7 +112,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
     Widget? suffixIcon,
   }) {
     return InputDecoration(
-      prefixIcon: Icon(prefixIcon, color: AppColors.neutral5, size: 20),
+      prefixIcon: Icon(prefixIcon, color: AppColors.iconMuted, size: 20),
       hintText: hint,
       hintStyle:
           TextStyle(color: AppColors.textSecondary, fontSize: 14),
@@ -122,11 +122,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
           const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -244,14 +244,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         Icon(
           met ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
           size: 14,
-          color: met ? AppColors.success : AppColors.neutral5,
+          color: met ? AppColors.success : AppColors.iconMuted,
         ),
         const SizedBox(width: 4),
         Text(
           label,
           style: TextStyle(
             fontSize: 11,
-            color: met ? AppColors.success : AppColors.neutral5,
+            color: met ? AppColors.success : AppColors.textSecondary,
           ),
         ),
       ],
@@ -357,7 +357,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                     : 'Por tu seguridad, elige una contraseña fuerte que no uses en otros sitios.',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.neutral4,
+                                  color: AppColors.textSecondary,
                                   height: 1.4,
                                 ),
                               ),
@@ -399,7 +399,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                     _obscureCurrent
                                         ? Icons.visibility_outlined
                                         : Icons.visibility_off_outlined,
-                                    color: AppColors.neutral5,
+                                    color: AppColors.iconMuted,
                                     size: 20,
                                   ),
                                   onPressed: () => setState(
@@ -431,7 +431,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                     _obscureNew
                                         ? Icons.visibility_outlined
                                         : Icons.visibility_off_outlined,
-                                    color: AppColors.neutral5,
+                                    color: AppColors.iconMuted,
                                     size: 20,
                                   ),
                                   onPressed: () => setState(
@@ -492,7 +492,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                     _obscureConfirm
                                         ? Icons.visibility_outlined
                                         : Icons.visibility_off_outlined,
-                                    color: AppColors.neutral5,
+                                    color: AppColors.iconMuted,
                                     size: 20,
                                   ),
                                   onPressed: () => setState(
@@ -528,7 +528,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor:
-                                      AppColors.actionPrimaryDefault,
+                                      AppColors.primaryFill,
                                   foregroundColor: AppColors.white,
                                   disabledBackgroundColor:
                                       AppColors.actionPrimaryDisabled,
@@ -591,13 +591,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.shield_outlined,
-                          size: 14, color: AppColors.neutral5),
+                          size: 14, color: AppColors.iconMuted),
                       SizedBox(width: 6),
                       Text(
                         'Tu información viaja cifrada de forma segura.',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.neutral5,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],

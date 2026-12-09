@@ -165,7 +165,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(width: 400, child: _listPane()),
-                VerticalDivider(width: 1, color: AppColors.neutral8),
+                VerticalDivider(width: 1, color: AppColors.border),
                 Expanded(child: _detailPane()),
               ],
             )
@@ -183,7 +183,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.forum_outlined, size: 56, color: AppColors.neutral6),
+              Icon(Icons.forum_outlined, size: 56, color: AppColors.iconMuted),
               SizedBox(height: 12),
               Text('Elige un ticket para ver la conversación',
                   textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
@@ -229,7 +229,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                       fontSize: 12,
                     ),
                     side: BorderSide(
-                        color: selected ? AppColors.primary : AppColors.neutral7),
+                        color: selected ? AppColors.primary : AppColors.border),
                     onSelected: (_) {
                       if (selected) return;
                       setState(() => _status = e.key);
@@ -325,7 +325,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         padding: const EdgeInsets.all(32),
         children: [
           const SizedBox(height: 40),
-          Icon(icon, size: 56, color: AppColors.neutral5),
+          Icon(icon, size: 56, color: AppColors.iconMuted),
           const SizedBox(height: 14),
           Text(title,
               textAlign: TextAlign.center,
@@ -421,7 +421,7 @@ class TicketSummaryCard extends StatelessWidget {
                 ),
               ),
               Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: AppColors.neutral5),
+                  size: 14, color: AppColors.iconMuted),
             ],
           ),
         ),

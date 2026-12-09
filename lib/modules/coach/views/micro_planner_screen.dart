@@ -119,10 +119,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
 
   static Color componentColor(String key) => switch (key) {
         'propulsion' => AppColors.primary,
-        'saremas' => AppColors.accent6,
-        '2x1' => AppColors.accent5,
-        'escenarios' => AppColors.accent2,
-        _ => AppColors.neutral4,
+        'saremas' => AppColors.chart3,
+        '2x1' => AppColors.chart2,
+        'escenarios' => AppColors.chart5,
+        _ => AppColors.iconMuted,
       };
 
   static IconData componentIcon(String key) => switch (key) {
@@ -1103,7 +1103,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           ]),
           if (c.focus != null) ...[
             const SizedBox(height: 10),
-            MacroTag(label: 'Enfoque: ${c.focus}', color: AppColors.accent5, icon: Icons.center_focus_strong_outlined),
+            MacroTag(label: 'Enfoque: ${c.focus}', color: AppColors.chart2, icon: Icons.center_focus_strong_outlined),
           ],
           for (final e in c.events) ...[
             const SizedBox(height: 8),
@@ -1161,7 +1161,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         );
     final op = Padding(
       padding: EdgeInsets.symmetric(horizontal: 6),
-      child: Text('×', style: TextStyle(fontSize: 18, color: AppColors.neutral5)),
+      child: Text('×', style: TextStyle(fontSize: 18, color: AppColors.textSecondary)),
     );
 
     return MacroCard(
@@ -1204,7 +1204,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               ),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 6),
-                child: Text('÷', style: TextStyle(fontSize: 18, color: AppColors.neutral5)),
+                child: Text('÷', style: TextStyle(fontSize: 18, color: AppColors.textSecondary)),
               ),
               factor('Tiempo por bola', '${plan.macroLoad!.secondsPerBall!.toStringAsFixed(1)} s',
                   caption: 'Prueba de 10 bolas'),
@@ -1273,7 +1273,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               decoration: BoxDecoration(
                 color: selected ? AppColors.primary : AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: selected ? AppColors.primary : AppColors.neutral8),
+                border: Border.all(color: selected ? AppColors.primary : AppColors.border),
               ),
               // FittedBox: si el texto del sistema es más grande, el contenido se
               // reduce en lugar de desbordarse.
@@ -1315,7 +1315,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                           ? AppColors.white
                           : d.blocked
                               ? AppColors.warning
-                              : (rest ? AppColors.neutral5 : AppColors.primary),
+                              : (rest ? AppColors.iconMuted : AppColors.primary),
                     ),
                   ),
                   Text(
@@ -1685,7 +1685,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             Flexible(child: Text(c.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5))),
             if (plan.alerts?.focusComponents.contains(c.key) == true) ...[
               const SizedBox(width: 6),
-              MacroTag(label: 'Reforzar', color: AppColors.accent6, icon: Icons.center_focus_strong_rounded),
+              MacroTag(label: 'Reforzar', color: AppColors.chart3, icon: Icons.center_focus_strong_rounded),
             ],
           ]),
           subtitle: Text(
@@ -2155,11 +2155,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             padding: EdgeInsets.zero,
             iconSize: 18,
             onPressed: onTap,
-            icon: Icon(icon, color: onTap == null ? AppColors.neutral7 : AppColors.primary),
+            icon: Icon(icon, color: onTap == null ? AppColors.border : AppColors.primary),
           ),
         );
     return Container(
-      decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         btn(Icons.remove_rounded, value > 0 ? () => onChanged(value - step < 0 ? 0 : value - step) : null),
         InkWell(
@@ -2674,7 +2674,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     ]);
                   }(),
                 DataRow(
-                  color: WidgetStatePropertyAll(AppColors.neutral9),
+                  color: WidgetStatePropertyAll(AppColors.background),
                   cells: [
                     const DataCell(Text('Total del día', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold))),
                     for (final d in plan.days)

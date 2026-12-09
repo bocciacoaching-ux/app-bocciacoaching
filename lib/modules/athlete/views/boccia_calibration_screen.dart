@@ -958,13 +958,13 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         // pantalla (perfil o modo entrenador), sí se puede volver.
         leading: _readOnly || Navigator.of(context).canPop() && !AppScaffold.usesPersistentDrawer(context)
             ? IconButton(
-                icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
+                icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : (AppScaffold.usesPersistentDrawer(context)
                 ? null
                 : IconButton(
-                    icon: Icon(Icons.menu, color: AppColors.neutral3),
+                    icon: Icon(Icons.menu, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
         title: Text(
@@ -995,7 +995,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                   : Padding(
                       padding: const EdgeInsets.all(24),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.neutral5),
+                        Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.iconMuted),
                         const SizedBox(height: 10),
                         Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         const SizedBox(height: 10),
@@ -1333,7 +1333,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.neutral8),
+            border: Border.all(color: AppColors.border),
           ),
           child: Text(
               _readOnly
@@ -1413,7 +1413,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: b.selected ? color.withValues(alpha: 0.55) : AppColors.neutral8, width: b.selected ? 1.5 : 1),
+        border: Border.all(color: b.selected ? color.withValues(alpha: 0.55) : AppColors.border, width: b.selected ? 1.5 : 1),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -1473,9 +1473,9 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 tooltip: b.selected ? 'Quitar del juego' : 'Elegir para jugar (máx. 6)',
                 onPressed: () => _toggleSelected(b),
                 icon: Icon(b.selected ? Icons.star_rounded : Icons.star_outline_rounded,
-                    color: b.selected ? AppColors.warning : AppColors.neutral6),
+                    color: b.selected ? AppColors.warning : AppColors.iconMuted),
               ),
-            Icon(Icons.expand_more_rounded, color: AppColors.neutral5),
+            Icon(Icons.expand_more_rounded, color: AppColors.iconMuted),
           ]),
           children: !_isBc3 ? _plainChildren(b) : [
             if ((b.notes ?? '').isNotEmpty)
@@ -1549,7 +1549,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                           if (!mounted) return;
                           r.ok ? _apply(r.data!) : _snack(r.error!, error: true);
                         },
-                        icon: Icon(Icons.close_rounded, color: AppColors.neutral5),
+                        icon: Icon(Icons.close_rounded, color: AppColors.iconMuted),
                       ),
                   ]),
                 ),
@@ -1566,7 +1566,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: e.extrapolated ? AppColors.neutral9 : color.withValues(alpha: 0.1),
+                        color: e.extrapolated ? AppColors.background : color.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text('${fmtCm(e.distanceCm)} → ${fmtCm(e.heightCm)}${e.extrapolated ? ' *' : ''}',

@@ -125,7 +125,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.neutral1,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -142,7 +142,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 decoration: InputDecoration(
                   labelText: 'Nombre de la Evaluación',
                   filled: true,
-                  fillColor: AppColors.neutral9,
+                  fillColor: AppColors.background,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide.none,
@@ -156,7 +156,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.neutral2,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -256,7 +256,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.neutral2,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -360,7 +360,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 : 'Cambiar atleta…',
             prefixIcon: const Icon(Icons.person_search_outlined),
             filled: true,
-            fillColor: AppColors.neutral9,
+            fillColor: AppColors.background,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -569,7 +569,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           // ── Barra de progreso ────────────────────────────────────
           LinearProgressIndicator(
             value: provider.progress,
-            backgroundColor: AppColors.neutral8,
+            backgroundColor: AppColors.surfaceVariant,
             valueColor: AlwaysStoppedAnimation<Color>(diagonalColor),
             minHeight: 5,
           ),
@@ -647,7 +647,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
-                      color: AppColors.neutral1,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -675,7 +675,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
-                            color: AppColors.neutral1,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -722,7 +722,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: AppColors.neutral1,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       if (provider.currentScore != null &&
@@ -750,7 +750,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: AppColors.neutral1,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       if (provider.currentScore != null &&
@@ -775,11 +775,11 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColors.neutral7),
+                        borderSide: BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColors.neutral7),
+                        borderSide: BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -817,7 +817,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral7),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -937,7 +937,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.neutral1,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -948,7 +948,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     provider.clearBallPositions();
                   },
                   icon: const Icon(Icons.close, size: 18),
-                  color: AppColors.neutral5,
+                  color: AppColors.iconMuted,
                   tooltip: 'Borrar posiciones',
                 ),
               ],
@@ -1042,7 +1042,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
-                          color: AppColors.white.withValues(alpha: 0.16),
+                          color: AppColors.onColorOverlay,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(Icons.my_location_rounded, color: AppColors.white),
@@ -1112,7 +1112,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    border: Border(top: BorderSide(color: AppColors.neutral8)),
+                    border: Border(top: BorderSide(color: AppColors.border)),
                   ),
                   child: Row(
                     children: [
@@ -1120,8 +1120,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         child: OutlinedButton(
                           onPressed: () => Navigator.of(dialogContext).pop(),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.neutral3,
-                            side: BorderSide(color: AppColors.neutral7),
+                            foregroundColor: AppColors.textSecondary,
+                            side: BorderSide(color: AppColors.border),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
@@ -1159,7 +1159,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.16),
+        color: AppColors.onColorOverlay,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -1229,7 +1229,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           color: isSelected ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.neutral7,
+            color: isSelected ? AppColors.primary : AppColors.border,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -1276,8 +1276,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
-              side: BorderSide(color: AppColors.neutral7),
-              foregroundColor: AppColors.neutral4,
+              side: BorderSide(color: AppColors.border),
+              foregroundColor: AppColors.textSecondary,
             ),
             child: const Text('Anterior'),
           ),
@@ -1368,7 +1368,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.neutral1,
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1388,7 +1388,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.neutral8),
+                  border: Border.all(color: AppColors.border),
                   boxShadow: [
                     BoxShadow(
                       color: AppColors.shadow.withValues(alpha: 0.05),
@@ -1483,7 +1483,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.neutral1,
+            color: AppColors.textPrimary,
           ),
         ),
       ],
@@ -1523,7 +1523,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.neutral1,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -1562,7 +1562,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.neutral1,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),

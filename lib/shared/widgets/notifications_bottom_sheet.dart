@@ -93,7 +93,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.white.withValues(alpha: 0.18),
+                  color: AppColors.onColorOverlay,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.notifications_rounded, color: AppColors.white),

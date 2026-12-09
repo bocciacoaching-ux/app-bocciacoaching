@@ -222,7 +222,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
           elevation: 0,
           scrolledUnderElevation: 1,
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
+            icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
             onPressed: () async {
               if (await _confirmLeave() && context.mounted) Navigator.of(context).pop();
             },
@@ -248,7 +248,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.neutral5),
+            Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.iconMuted),
             const SizedBox(height: 12),
             Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 12),
@@ -337,7 +337,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Mesociclo ${c.label.toLowerCase()}',
-                        style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: AppColors.black)),
+                        style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
                     const SizedBox(height: 4),
                     Wrap(spacing: 6, children: [
                       if (dirty)
@@ -345,7 +345,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
                       else if (c.isCustom)
                         MacroTag(label: 'DEFINIDO', color: AppColors.success, icon: Icons.check_rounded)
                       else
-                        MacroTag(label: 'SUGERIDO', color: AppColors.neutral4),
+                        MacroTag(label: 'SUGERIDO', color: AppColors.iconMuted),
                     ]),
                   ],
                 ),

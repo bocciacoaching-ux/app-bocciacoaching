@@ -71,7 +71,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: AppColors.neutral1,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 24),
@@ -80,7 +80,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               decoration: InputDecoration(
                 labelText: 'Nombre de la Evaluación',
                 filled: true,
-                fillColor: AppColors.neutral9,
+                fillColor: AppColors.background,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -94,7 +94,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.neutral2,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 12),
@@ -306,7 +306,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
             hintText: 'Buscar atleta del equipo…',
             prefixIcon: const Icon(Icons.person_search_outlined),
             filled: true,
-            fillColor: AppColors.neutral9,
+            fillColor: AppColors.background,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -469,7 +469,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                                         vertical: 6,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.neutral2,
+                                        color: AppColors.textPrimary,
                                         borderRadius:
                                             BorderRadius.circular(4),
                                       ),
@@ -532,13 +532,13 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                   borderSide: BorderSide(
-                                    color: AppColors.neutral7,
+                                    color: AppColors.border,
                                   ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                   borderSide: BorderSide(
-                                    color: AppColors.neutral7,
+                                    color: AppColors.border,
                                   ),
                                 ),
                               ),
@@ -585,7 +585,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral7),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadow.withValues(alpha: 0.05),
@@ -602,7 +602,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.neutral8,
+                color: AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -610,7 +610,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.neutral1,
+                  color: AppColors.textPrimary,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -622,13 +622,13 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.neutral8,
+                color: AppColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.straighten, size: 15, color: AppColors.neutral3),
+                  Icon(Icons.straighten, size: 15, color: AppColors.textSecondary),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
@@ -636,7 +636,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.neutral1,
+                        color: AppColors.textPrimary,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -664,7 +664,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                 decoration: BoxDecoration(
                   color: provider.currentScore != null
                       ? _scoreColor(provider.currentScore!)
-                      : AppColors.neutral6,
+                      : AppColors.iconMuted,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
@@ -732,7 +732,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
           color: isSelected ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.neutral7,
+            color: isSelected ? AppColors.primary : AppColors.border,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -779,8 +779,8 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
-              side: BorderSide(color: AppColors.neutral7),
-              foregroundColor: AppColors.neutral4,
+              side: BorderSide(color: AppColors.border),
+              foregroundColor: AppColors.textSecondary,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -880,7 +880,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       case 5:
         return AppColors.success; // green
       default:
-        return AppColors.neutral5;
+        return AppColors.iconMuted;
     }
   }
 }

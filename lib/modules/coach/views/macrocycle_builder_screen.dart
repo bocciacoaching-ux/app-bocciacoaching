@@ -114,7 +114,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         elevation: 0,
         scrolledUnderElevation: 1,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
@@ -146,7 +146,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   child: LinearProgressIndicator(
                     value: (_currentStep + 1) / 4,
                     minHeight: 6,
-                    backgroundColor: AppColors.white.withValues(alpha: 0.2),
+                    backgroundColor: AppColors.onColorOverlay,
                     valueColor: AlwaysStoppedAnimation(AppColors.secondary),
                   ),
                 ),
@@ -171,7 +171,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   ElevatedButton(
                     onPressed: details.onStepContinue,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.actionPrimaryDefault,
+                      backgroundColor: AppColors.primaryFill,
                       foregroundColor: AppColors.white,
                       minimumSize: const Size(120, 44),
                       shape: RoundedRectangleBorder(
@@ -463,7 +463,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.neutral9,
+            color: AppColors.background,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
@@ -503,10 +503,10 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.neutral9,
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: date != null ? AppColors.primary : AppColors.neutral7,
+            color: date != null ? AppColors.primary : AppColors.border,
           ),
         ),
         child: Row(
@@ -514,7 +514,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             Icon(icon,
                 color: date != null
                     ? AppColors.primary
-                    : AppColors.neutral5,
+                    : AppColors.iconMuted,
                 size: 22),
             const SizedBox(width: 12),
             Expanded(
@@ -539,14 +539,14 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                           : FontWeight.w400,
                       color: date != null
                           ? AppColors.textPrimary
-                          : AppColors.neutral5,
+                          : AppColors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
             Icon(Icons.calendar_today,
-                color: AppColors.neutral5, size: 20),
+                color: AppColors.iconMuted, size: 20),
           ],
         ),
       ),
@@ -640,14 +640,14 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.neutral9,
+              color: AppColors.background,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Center(
               child: Column(
                 children: [
                   Icon(Icons.event_outlined,
-                      color: AppColors.neutral5, size: 40),
+                      color: AppColors.iconMuted, size: 40),
                   const SizedBox(height: 8),
                   Text(
                     'Sin eventos agregados',
@@ -678,7 +678,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -721,7 +721,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                         event.location!.isNotEmpty) ...[
                       const SizedBox(width: 8),
                       Icon(Icons.location_on_outlined,
-                          size: 12, color: AppColors.neutral5),
+                          size: 12, color: AppColors.iconMuted),
                       const SizedBox(width: 2),
                       Text(
                         event.location!,
@@ -756,7 +756,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               setState(() => _events.removeAt(index));
             },
             icon: Icon(Icons.close,
-                color: AppColors.neutral5, size: 18),
+                color: AppColors.iconMuted, size: 18),
             tooltip: 'Eliminar',
           ),
         ],
@@ -956,7 +956,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 Navigator.of(ctx).pop();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.actionPrimaryDefault,
+                backgroundColor: AppColors.primaryFill,
                 foregroundColor: AppColors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -982,9 +982,9 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.neutral9,
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.neutral7),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1004,7 +1004,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                     date != null ? FontWeight.w600 : FontWeight.w400,
                 color: date != null
                     ? AppColors.textPrimary
-                    : AppColors.neutral5,
+                    : AppColors.textSecondary,
               ),
             ),
           ],
@@ -1037,7 +1037,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       return Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppColors.neutral9,
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Center(

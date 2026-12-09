@@ -285,7 +285,7 @@ class _LoginScreenState extends State<LoginScreen>
     Widget? suffixIcon,
   }) {
     return InputDecoration(
-      prefixIcon: Icon(prefixIcon, color: AppColors.neutral5, size: 20),
+      prefixIcon: Icon(prefixIcon, color: AppColors.iconMuted, size: 20),
       hintText: hint,
       hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),
       filled: true,
@@ -293,11 +293,11 @@ class _LoginScreenState extends State<LoginScreen>
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -442,7 +442,7 @@ class _LoginScreenState extends State<LoginScreen>
                         _obscure
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
-                        color: AppColors.neutral5,
+                        color: AppColors.iconMuted,
                         size: 20,
                       ),
                       tooltip: _obscure
@@ -509,7 +509,7 @@ class _LoginScreenState extends State<LoginScreen>
                   height: 50,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.actionPrimaryDefault,
+                      backgroundColor: AppColors.primaryFill,
                       foregroundColor: AppColors.white,
                       disabledBackgroundColor: AppColors.actionPrimaryDisabled,
                       elevation: 0,
@@ -544,7 +544,7 @@ class _LoginScreenState extends State<LoginScreen>
           // ── Separador ────────────────────────────
           Row(
             children: [
-              Expanded(child: Divider(color: AppColors.neutral7)),
+              Expanded(child: Divider(color: AppColors.border)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
@@ -555,7 +555,7 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
               ),
-              Expanded(child: Divider(color: AppColors.neutral7)),
+              Expanded(child: Divider(color: AppColors.border)),
             ],
           ),
           const SizedBox(height: 18),

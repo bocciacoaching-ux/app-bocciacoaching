@@ -61,7 +61,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
             ),
             const SizedBox(height: 24),
@@ -83,8 +83,8 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
                       Navigator.of(context).popUntil((route) => route.isFirst);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.neutral8,
-                      foregroundColor: AppColors.black,
+                      backgroundColor: AppColors.surfaceVariant,
+                      foregroundColor: AppColors.textStrong,
                     ),
                     child: const Text('Volver'),
                   ),
@@ -142,7 +142,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-                color: AppColors.black,
+                color: AppColors.textStrong,
             ),
           ),
           const SizedBox(height: 12),
@@ -150,7 +150,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
             Text(
               'Sin resultados registrados',
               style: TextStyle(
-                color: AppColors.neutral6,
+                color: AppColors.textDisabled,
                 fontSize: 13,
               ),
             )
@@ -167,7 +167,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: AppColors.neutral9,
+                    color: AppColors.background,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -202,7 +202,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: value != null ? AppColors.primary : AppColors.neutral6,
+            color: value != null ? AppColors.primary : AppColors.textDisabled,
           ),
         ),
       ],

@@ -58,7 +58,7 @@ class WellnessQuestionCard extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: hasError ? AppColors.error : AppColors.neutral7,
+          color: hasError ? AppColors.error : AppColors.border,
           width: hasError ? 1.5 : 1,
         ),
       ),
@@ -73,7 +73,7 @@ class WellnessQuestionCard extends StatelessWidget {
                 fontSize: 18,
                 height: 20 / 18,
                 fontWeight: FontWeight.w600,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
             ),
           ),
@@ -126,7 +126,7 @@ class WellnessQuestionCard extends StatelessWidget {
                     ? Text(
                         'Toca o desliza la barra para responder',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: AppColors.neutral3),
+                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                       )
                     : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -148,13 +148,13 @@ class WellnessQuestionCard extends StatelessWidget {
                                   text: _labelFor(value!),
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.neutral1,
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                                 TextSpan(text: ' · $value de $maxScore'),
                               ]),
                               style: TextStyle(
-                                  fontSize: 13, color: AppColors.neutral3),
+                                  fontSize: 13, color: AppColors.textSecondary),
                             ),
                           ),
                         ],
@@ -192,7 +192,7 @@ class _EdgeLabel extends StatelessWidget {
       style: TextStyle(
         fontSize: 11,
         height: 16 / 11,
-        color: AppColors.black,
+        color: AppColors.textStrong,
       ),
     );
   }
@@ -269,7 +269,7 @@ class _HeatSlider extends StatelessWidget {
           final t = current == null ? 0.0 : (current - min) / steps;
           final thumbLeft = t * (width - _thumb);
           final thumbBorder = current == null
-              ? AppColors.neutral1
+              ? AppColors.textPrimary
               : ReadinessStyle.forScore(current, min: min, max: max);
 
           return GestureDetector(

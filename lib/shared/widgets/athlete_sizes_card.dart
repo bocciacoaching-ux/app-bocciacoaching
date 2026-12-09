@@ -43,11 +43,11 @@ class AthleteSizesCard extends StatelessWidget {
           : BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.neutral8),
+              border: Border.all(color: AppColors.border),
             ),
       child: s.isEmpty
           ? Row(children: [
-              Icon(Icons.checkroom_outlined, color: AppColors.neutral5),
+              Icon(Icons.checkroom_outlined, color: AppColors.iconMuted),
               const SizedBox(width: 10),
               Expanded(child: Text(emptyText, style: TextStyle(color: AppColors.textSecondary, fontSize: 13))),
               if (onEdit != null) TextButton(onPressed: onEdit, child: const Text('Completar')),
@@ -112,7 +112,7 @@ class AthleteSizesCard extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: value == '—' ? AppColors.neutral5 : AppColors.primaryStrong)),
+                      color: value == '—' ? AppColors.textSecondary : AppColors.primaryStrong)),
             ]),
           ),
         ]),

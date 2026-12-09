@@ -497,14 +497,14 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
             child: LinearProgressIndicator(
               value: m.progress,
               minHeight: 6,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               valueColor: AlwaysStoppedAnimation(type == null ? AppColors.primary : MacroStyle.micro(type)),
             ),
           ),
           const SizedBox(height: 8),
           Wrap(spacing: 6, runSpacing: 6, children: [
             if ((m.periodName ?? '').isNotEmpty) MacroTag(label: m.periodName!, color: AppColors.primary),
-            if ((m.mesocycleName ?? '').isNotEmpty) MacroTag(label: m.mesocycleName!, color: AppColors.accent5),
+            if ((m.mesocycleName ?? '').isNotEmpty) MacroTag(label: m.mesocycleName!, color: AppColors.chart2),
             if (type != null) MacroTag(label: type.label, color: MacroStyle.micro(type)),
           ]),
         ],
@@ -542,7 +542,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
   Widget _eventRow(TeamHomeEvent e) {
     final start = e.startDate?.toLocal();
     final isComp = e.type.toLowerCase().contains('compet');
-    final color = isComp ? AppColors.accent2 : AppColors.primary;
+    final color = isComp ? AppColors.chart5 : AppColors.primary;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -652,7 +652,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                   child: LinearProgressIndicator(
                     value: a.progress,
                     minHeight: 6,
-                    backgroundColor: AppColors.neutral8,
+                    backgroundColor: AppColors.surfaceVariant,
                     valueColor: AlwaysStoppedAnimation(color),
                   ),
                 ),

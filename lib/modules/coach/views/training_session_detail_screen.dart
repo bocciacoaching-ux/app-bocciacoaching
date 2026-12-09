@@ -66,7 +66,7 @@ class _TrainingSessionDetailScreenState
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
+          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -76,7 +76,7 @@ class _TrainingSessionDetailScreenState
         centerTitle: true,
         actions: [
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: AppColors.neutral5),
+            icon: Icon(Icons.more_vert, color: AppColors.iconMuted),
             onSelected: (value) => _handleMenuAction(value),
             itemBuilder: (context) => [
               PopupMenuItem(
@@ -142,7 +142,7 @@ class _TrainingSessionDetailScreenState
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.error_outline,
-                      size: 48, color: AppColors.neutral5),
+                      size: 48, color: AppColors.iconMuted),
                   const SizedBox(height: 16),
                   Text(
                     provider.errorMessage ?? 'Sesión no encontrada',
@@ -220,7 +220,7 @@ class _TrainingSessionDetailScreenState
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -323,7 +323,7 @@ class _TrainingSessionDetailScreenState
               ),
             ),
           ),
-          VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
+          VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 20, 20, 24),
@@ -497,7 +497,7 @@ class _TrainingSessionDetailScreenState
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,7 +557,7 @@ class _TrainingSessionDetailScreenState
           ),
           if (session.startTime != null || session.endTime != null) ...[
             const SizedBox(height: 12),
-            Divider(height: 1, color: AppColors.neutral8),
+            Divider(height: 1, color: AppColors.border),
             const SizedBox(height: 12),
             Wrap(
               spacing: 12,
@@ -596,7 +596,7 @@ class _TrainingSessionDetailScreenState
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -626,7 +626,7 @@ class _TrainingSessionDetailScreenState
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 10,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               valueColor: AlwaysStoppedAnimation<Color>(
                 progress >= 1.0 ? AppColors.success : AppColors.primary,
               ),
@@ -637,7 +637,7 @@ class _TrainingSessionDetailScreenState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _throwStat('Asignados', '$assigned', AppColors.primary),
-              _throwStat('Máximo', '$max', AppColors.accent5),
+              _throwStat('Máximo', '$max', AppColors.chart2),
               _throwStat(
                 'Restantes',
                 '$remaining',
@@ -682,7 +682,7 @@ class _TrainingSessionDetailScreenState
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -719,10 +719,10 @@ class _TrainingSessionDetailScreenState
                   decoration: BoxDecoration(
                     color: isSelected
                         ? color.withValues(alpha: 0.15)
-                        : AppColors.neutral9,
+                        : AppColors.background,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isSelected ? color : AppColors.neutral7,
+                      color: isSelected ? color : AppColors.border,
                       width: isSelected ? 1.5 : 1,
                     ),
                   ),
@@ -760,7 +760,7 @@ class _TrainingSessionDetailScreenState
             child: Container(
               width: 120,
               height: 120,
-              color: AppColors.neutral8,
+              color: AppColors.surfaceVariant,
               // Evidencia como URL o base64.
               child: AppImage(
                 source: url,
@@ -769,7 +769,7 @@ class _TrainingSessionDetailScreenState
                 fallback: Center(
                   child: Icon(
                     Icons.broken_image_outlined,
-                    color: AppColors.neutral5,
+                    color: AppColors.iconMuted,
                     size: 32,
                   ),
                 ),
@@ -789,13 +789,13 @@ class _TrainingSessionDetailScreenState
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Center(
         child: Column(
           children: [
             Icon(Icons.view_agenda_outlined,
-                size: 40, color: AppColors.neutral6),
+                size: 40, color: AppColors.iconMuted),
             const SizedBox(height: 8),
             Text(
               'Sin partes registradas',
@@ -1048,7 +1048,7 @@ class _TrainingSessionDetailScreenState
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -1069,7 +1069,7 @@ class _TrainingSessionDetailScreenState
             _infoChip(Icons.mood_rounded, '${faces[sat - 1]} ${feelings[sat - 1]}', AppColors.primary),
           if (session.startDistanceMeters != null)
             _infoChip(Icons.location_on_outlined,
-                'Inició a ${session.startDistanceMeters!.round()} m del escenario', AppColors.accent6),
+                'Inició a ${session.startDistanceMeters!.round()} m del escenario', AppColors.chart3),
         ]),
         // RPE y foto de cada bloque.
         if (session.startTime != null ||
@@ -1110,8 +1110,8 @@ class _TrainingSessionDetailScreenState
                           fallback: Container(
                             width: 56,
                             height: 56,
-                            color: AppColors.neutral9,
-                            child: Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
+                            color: AppColors.background,
+                            child: Icon(Icons.broken_image_outlined, color: AppColors.iconMuted),
                           ),
                         ),
                       ),
@@ -1120,8 +1120,8 @@ class _TrainingSessionDetailScreenState
                     Container(
                       width: 56,
                       height: 56,
-                      decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
-                      child: Icon(Icons.view_agenda_outlined, color: AppColors.neutral5),
+                      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+                      child: Icon(Icons.view_agenda_outlined, color: AppColors.iconMuted),
                     ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -1165,7 +1165,7 @@ class _TrainingSessionDetailScreenState
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
             child: Text('“${session.athleteFeedback}”',
                 style: AppTextStyles.bodyMedium.copyWith(fontStyle: FontStyle.italic)),
           ),
@@ -1390,17 +1390,17 @@ class _TrainingSessionDetailScreenState
   Color _statusColor(String? status) {
     switch (status) {
       case 'Programada':
-        return AppColors.accent2;
+        return AppColors.chart5;
       case 'EnProceso':
-        return AppColors.accent3;
+        return AppColors.chart6;
       case 'Terminada':
-        return AppColors.accent5;
+        return AppColors.chart2;
       case 'Finalizada':
         return AppColors.success;
       case 'Cancelada':
         return AppColors.error;
       default:
-        return AppColors.neutral5;
+        return AppColors.iconMuted;
     }
   }
 

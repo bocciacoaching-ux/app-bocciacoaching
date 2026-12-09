@@ -190,7 +190,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text('Mi Calendario',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.black)),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.textStrong)),
         actions: const [ProfileMenuButton(), SizedBox(width: 8)],
       ),
       drawer: AppDrawer(activeRoute: AppDrawerRoute.miCalendario, teamName: '', teamFlag: ''),
@@ -214,7 +214,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
         onPressed: () => setState(() => _anchor = _dayOf(DateTime.now())),
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.textPrimary,
-          side: BorderSide(color: AppColors.neutral7),
+          side: BorderSide(color: AppColors.border),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           visualDensity: VisualDensity.compact,
         ),
@@ -258,7 +258,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
             (s) => s.contains(WidgetState.selected) ? AppColors.primary10 : AppColors.surface),
         foregroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary),
-        side: WidgetStatePropertyAll(BorderSide(color: AppColors.neutral7)),
+        side: WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
       ),
       onSelectionChanged: (v) => setState(() => _view = v.first),
     );
@@ -267,7 +267,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.neutral8)),
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: compact
           ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -288,7 +288,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
     return Column(children: [
       Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.neutral8))),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
         child: Row(children: [
           for (final d in const ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'])
             Expanded(
@@ -317,10 +317,10 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                         }),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: inMonth ? AppColors.surface : AppColors.neutral9,
+                            color: inMonth ? AppColors.surface : AppColors.background,
                             border: Border(
-                              right: BorderSide(color: AppColors.neutral8),
-                              bottom: BorderSide(color: AppColors.neutral8),
+                              right: BorderSide(color: AppColors.border),
+                              bottom: BorderSide(color: AppColors.border),
                             ),
                           ),
                           padding: const EdgeInsets.all(3),
@@ -343,7 +343,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                                         fontWeight: isToday ? FontWeight.bold : FontWeight.w500,
                                         color: isToday
                                             ? AppColors.white
-                                            : (inMonth ? AppColors.textPrimary : AppColors.neutral6),
+                                            : (inMonth ? AppColors.textPrimary : AppColors.iconMuted),
                                       )),
                                 ),
                               ),
@@ -381,7 +381,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
         onRefresh: _load,
         child: ListView(children: [
           const SizedBox(height: 80),
-          Icon(Icons.event_available_outlined, size: 56, color: AppColors.neutral6),
+          Icon(Icons.event_available_outlined, size: 56, color: AppColors.iconMuted),
           const SizedBox(height: 12),
           Text(
             provider.hasSessions ? 'Sin sesiones en estas semanas' : 'Tu entrenador aún no ha programado sesiones',
@@ -542,7 +542,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
   Widget _detailRow(IconData icon, String text, {Color? color}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(children: [
-          Icon(icon, size: 20, color: color ?? AppColors.neutral4),
+          Icon(icon, size: 20, color: color ?? AppColors.iconMuted),
           const SizedBox(width: 16),
           Expanded(child: Text(text, style: TextStyle(fontSize: 14, color: color ?? AppColors.textPrimary))),
         ]),
@@ -634,7 +634,7 @@ class _TimeGridState extends State<_TimeGrid> {
     return Column(children: [
       // Cabecera de días.
       Container(
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.neutral8))),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
         padding: const EdgeInsets.only(top: 6),
         child: Row(children: [
           const SizedBox(width: _gutter),
@@ -675,7 +675,7 @@ class _TimeGridState extends State<_TimeGrid> {
       // Franja "Sin hora" (como los eventos de todo el día).
       if (hasAllDay)
         Container(
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.neutral8))),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(
@@ -734,13 +734,13 @@ class _TimeGridState extends State<_TimeGrid> {
                           top: h * widget.hourHeight,
                           left: 0,
                           right: 0,
-                          child: Divider(height: 1, thickness: 1, color: AppColors.neutral8),
+                          child: Divider(height: 1, thickness: 1, color: AppColors.border),
                         ),
                       Positioned(
                         top: 0,
                         bottom: 0,
                         left: 0,
-                        child: VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
+                        child: VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
                       ),
                       if (d == today)
                         Positioned.fill(child: Container(color: AppColors.primary.withValues(alpha: 0.03))),

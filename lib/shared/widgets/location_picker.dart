@@ -510,7 +510,7 @@ class _GeoField extends StatelessWidget {
           has ? value! : placeholder,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: has ? AppColors.neutral1 : AppColors.neutral5),
+          style: TextStyle(color: has ? AppColors.textPrimary : AppColors.textSecondary),
         ),
       ),
     );
@@ -521,7 +521,7 @@ InputDecoration _searchDecoration(String hint) => InputDecoration(
       hintText: hint,
       prefixIcon: const Icon(Icons.search_rounded),
       filled: true,
-      fillColor: AppColors.neutral9,
+      fillColor: AppColors.background,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
       isDense: true,
     );
@@ -577,7 +577,7 @@ class _SheetHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.all(24),
-        child: Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.neutral4)),
+        child: Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
       );
 }
 

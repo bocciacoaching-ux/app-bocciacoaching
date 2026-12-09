@@ -66,7 +66,7 @@ class LiveStatsHeader extends StatelessWidget {
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
-            backgroundColor: AppColors.white.withValues(alpha: 0.18),
+            backgroundColor: AppColors.onColorOverlay,
             valueColor: const AlwaysStoppedAnimation(AppColors.white),
           ),
         ),
@@ -96,7 +96,7 @@ class _LivePillState extends State<_LivePill> with SingleTickerProviderStateMixi
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: AppColors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(20)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         FadeTransition(
           opacity: Tween(begin: 0.35, end: 1.0).animate(_c),
@@ -142,7 +142,7 @@ class KpiTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(children: [
         SizedBox(
@@ -158,7 +158,7 @@ class KpiTile extends StatelessWidget {
                     child: CircularProgressIndicator(
                       value: ring!.clamp(0.0, 1.0),
                       strokeWidth: 4.5,
-                      backgroundColor: AppColors.neutral8,
+                      backgroundColor: AppColors.surfaceVariant,
                       valueColor: AlwaysStoppedAnimation(color),
                     ),
                   ),
@@ -178,7 +178,7 @@ class KpiTile extends StatelessWidget {
               Text(caption!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
+                  style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
           ]),
         ),
       ]),
@@ -225,7 +225,7 @@ class LiveSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
         boxShadow: [BoxShadow(color: AppColors.shadow.withValues(alpha: 0.03), blurRadius: 8, offset: const Offset(0, 2))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -257,9 +257,9 @@ class LiveEmpty extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.neutral6),
+          Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.iconMuted),
           const SizedBox(width: 6),
-          Flexible(child: Text(text, style: TextStyle(color: AppColors.neutral5, fontSize: 12.5))),
+          Flexible(child: Text(text, style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5))),
         ]),
       );
 }
@@ -296,13 +296,13 @@ class LiveBarRow extends StatelessWidget {
           child: LinearProgressIndicator(
             value: fraction.clamp(0.0, 1.0),
             minHeight: 7,
-            backgroundColor: AppColors.neutral8,
+            backgroundColor: AppColors.surfaceVariant,
             valueColor: AlwaysStoppedAnimation(color),
           ),
         ),
         if (caption != null) ...[
           const SizedBox(height: 3),
-          Text(caption!, style: TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
+          Text(caption!, style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
         ],
       ]),
     );
@@ -347,7 +347,7 @@ class AverageBarChart extends StatelessWidget {
             show: true,
             drawVerticalLine: false,
             horizontalInterval: 1,
-            getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+            getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
@@ -359,7 +359,7 @@ class AverageBarChart extends StatelessWidget {
                 interval: 1,
                 reservedSize: 22,
                 getTitlesWidget: (v, _) => Text('${v.toInt()}',
-                    style: TextStyle(fontSize: 10, color: AppColors.neutral5)),
+                    style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -405,7 +405,7 @@ class AverageBarChart extends StatelessWidget {
                       ? Colors.transparent
                       : (colors != null ? colors![i] : averageColor(averages[i]!)),
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                  backDrawRodData: BackgroundBarChartRodData(show: true, toY: 5, color: AppColors.neutral9),
+                  backDrawRodData: BackgroundBarChartRodData(show: true, toY: 5, color: AppColors.background),
                 ),
               ]),
           ],
@@ -442,7 +442,7 @@ class BlockTrendChart extends StatelessWidget {
             show: true,
             drawVerticalLine: false,
             horizontalInterval: 1,
-            getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+            getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
@@ -453,7 +453,7 @@ class BlockTrendChart extends StatelessWidget {
                 showTitles: true,
                 interval: 1,
                 reservedSize: 22,
-                getTitlesWidget: (v, _) => Text('${v.toInt()}', style: TextStyle(fontSize: 10, color: AppColors.neutral5)),
+                getTitlesWidget: (v, _) => Text('${v.toInt()}', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -473,13 +473,13 @@ class BlockTrendChart extends StatelessWidget {
             if (overall != null)
               HorizontalLine(
                 y: overall,
-                color: AppColors.neutral5,
+                color: AppColors.iconMuted,
                 strokeWidth: 1,
                 dashArray: [4, 4],
                 label: HorizontalLineLabel(
                   show: true,
                   alignment: Alignment.topRight,
-                  style: TextStyle(fontSize: 9.5, color: AppColors.neutral4, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 9.5, color: AppColors.textSecondary, fontWeight: FontWeight.w700),
                   labelResolver: (l) => 'Prom. ${l.y.toStringAsFixed(1)}',
                 ),
               ),
@@ -552,7 +552,7 @@ class ScoreDistributionChart extends StatelessWidget {
                     curve: Curves.easeOutCubic,
                     height: maxC == 0 ? 4 : math.max(4, 82 * counts[i] / maxC),
                     decoration: BoxDecoration(
-                      color: counts[i] == 0 ? AppColors.neutral8 : scoreColor(i),
+                      color: counts[i] == 0 ? AppColors.surfaceVariant : scoreColor(i),
                       borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
                     ),
                   ),
@@ -575,7 +575,7 @@ class ScoreDistributionChart extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(total == 0 ? '—' : '${(100 * counts[i] / total).round()}%',
-                  style: TextStyle(fontSize: 10, color: AppColors.neutral5)),
+                  style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
             ]),
           ),
       ]),
@@ -794,7 +794,7 @@ class RecentScoresStrip extends StatelessWidget {
               height: 30,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: i < recent.length ? scoreColor(recent[i]) : AppColors.neutral9,
+                color: i < recent.length ? scoreColor(recent[i]) : AppColors.background,
                 borderRadius: BorderRadius.circular(7),
                 border: i == recent.length - 1 ? Border.all(color: AppColors.headerGradientTop, width: 2) : null,
               ),

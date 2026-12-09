@@ -195,8 +195,8 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
           MacroTag(label: '$reds diagonal roja', color: _red),
           MacroTag(label: '${t.plan.length - reds} diagonal azul', color: _blue),
           if (t.plan.rubrics.isNotEmpty)
-            MacroTag(label: 'Niveles propios', color: AppColors.accent4, icon: Icons.edit_note_rounded),
-          if (t.isBuiltIn) MacroTag(label: 'Toca para duplicarla', color: AppColors.neutral5),
+            MacroTag(label: 'Niveles propios', color: AppColors.chart4, icon: Icons.edit_note_rounded),
+          if (t.isBuiltIn) MacroTag(label: 'Toca para duplicarla', color: AppColors.iconMuted),
         ]),
         const SizedBox(height: 10),
         SaremasPlanStrip(plan: t.plan),
@@ -484,7 +484,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.neutral8),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Text('Agrega el primer componente técnico a evaluar.',
                       textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
@@ -537,7 +537,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
           index: i,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-            child: Icon(Icons.drag_indicator_rounded, color: AppColors.neutral5),
+            child: Icon(Icons.drag_indicator_rounded, color: AppColors.iconMuted),
           ),
         ),
         CircleAvatar(
