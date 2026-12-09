@@ -10,8 +10,8 @@ import '../widgets/macrocycle_style.dart';
 import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/app_modal.dart';
 
-Color get _red => AppColors.error;
-Color get _blue => AppColors.chart1;
+Color get _red => AppColors.teamRed;
+Color get _blue => AppColors.teamBlue;
 Color _diagColor(String d) => d == 'Azul' ? _blue : _red;
 
 /// Pruebas SAREMAS+ del entrenador: la estándar (28) y las que diseña él
@@ -453,7 +453,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
                 MacroTag(label: '${_items.length} lanzamientos', color: AppColors.primary, icon: Icons.sports_baseball_outlined),
                 MacroTag(label: '$reds en roja', color: _red),
                 MacroTag(label: '${_items.length - reds} en azul', color: _blue),
-                MacroTag(label: 'Máximo ${_items.length * 5} puntos', color: AppColors.success, icon: Icons.emoji_events_outlined),
+                MacroTag(label: 'Máximo ${_items.length * 5} puntos', color: AppColors.primary, icon: Icons.emoji_events_outlined),
               ]),
               const SizedBox(height: 16),
               Row(children: [

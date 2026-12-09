@@ -93,7 +93,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
 
   static Color get _done => AppColors.success;
   static Color get _skip => AppColors.error;
-  static Color get _flame => AppColors.warning;
+  static Color get _flame => AppColors.streakFlame;
 
   @override
   void initState() {
@@ -525,7 +525,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 ),
                 const SizedBox(width: 14),
                 Column(children: [
-                  Text('$value', style: TextStyle(fontSize: 46, fontWeight: FontWeight.w900, color: _done, height: 1)),
+                  Text('$value', style: TextStyle(fontSize: 46, fontWeight: FontWeight.w900, color: AppColors.primary, height: 1)),
                   Text('$pct %', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                 ]),
                 const SizedBox(width: 14),
@@ -551,8 +551,8 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: i == value ? _done : AppColors.surface,
-                            border: Border.all(color: i == value ? _done : AppColors.border),
+                            color: i == value ? AppColors.primaryFill : AppColors.surface,
+                            border: Border.all(color: i == value ? AppColors.primaryFill : AppColors.border),
                           ),
                           child: Text('$i',
                               style: TextStyle(
@@ -569,7 +569,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   min: 0,
                   max: s.throws.toDouble(),
                   divisions: s.throws,
-                  activeColor: _done,
+                  activeColor: AppColors.primary,
                   onChanged: (v) => setLocal(() => value = v.round()),
                 ),
             ]),
@@ -580,7 +580,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             TextButton(onPressed: () => Navigator.pop(ctx, -1), child: const Text('Sin registrar')),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, value),
-              style: FilledButton.styleFrom(backgroundColor: _done),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
               child: const Text('Guardar'),
             ),
           ],
@@ -863,7 +863,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 child: FilledButton(
                   onPressed: rpe == null || saving || uploading ? null : save,
                   style: FilledButton.styleFrom(
-                    backgroundColor: _done,
+                    backgroundColor: AppColors.primaryFill,
                     disabledBackgroundColor: AppColors.border,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
@@ -1362,7 +1362,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   ? null
                   : _start,
               style: FilledButton.styleFrom(
-                backgroundColor: _done,
+                backgroundColor: AppColors.primaryFill,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 0.5),
               ),
@@ -1435,7 +1435,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     value: v,
                     minHeight: 14,
                     backgroundColor: AppColors.surfaceVariant,
-                    valueColor: AlwaysStoppedAnimation(_done),
+                    valueColor: AlwaysStoppedAnimation(AppColors.primary),
                   ),
                 ),
               ),
@@ -2175,7 +2175,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           children: [
             // Resumen rápido.
             Row(children: [
-              _resultTile(Icons.check_circle_outline_rounded, '$done/${_sections.length}', 'tandas', _done),
+              _resultTile(Icons.check_circle_outline_rounded, '$done/${_sections.length}', 'tandas', AppColors.primary),
               const SizedBox(width: 10),
               _resultTile(Icons.gps_fixed_rounded,
                   hitsThrows == 0 ? '—' : '${p.hits}/$hitsThrows', 'aciertos', AppColors.chart3),
@@ -2446,7 +2446,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           child: FilledButton(
             onPressed: _uploading ? null : _submitFinish,
             style: FilledButton.styleFrom(
-              backgroundColor: _photosMissing || _rpe == null || _satisfaction == null ? AppColors.iconMuted : _done,
+              backgroundColor: _photosMissing || _rpe == null || _satisfaction == null ? AppColors.iconMuted : AppColors.primaryFill,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
             ),
@@ -2592,7 +2592,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [AppColors.warning, _flame]),
+                gradient: LinearGradient(colors: [AppColors.rating, _flame]),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(children: [

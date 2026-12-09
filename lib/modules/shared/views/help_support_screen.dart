@@ -195,7 +195,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               const SizedBox(height: 12),
               _contactCard(
                 icon: Icons.phone_outlined,
-                iconColor: AppColors.success,
+                iconColor: AppColors.primary,
                 title: 'Teléfono',
                 subtitle: '+1 800 123 4567',
                 onTap: () => _showComingSoon(context),

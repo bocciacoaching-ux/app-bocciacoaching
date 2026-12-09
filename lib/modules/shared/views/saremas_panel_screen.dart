@@ -484,10 +484,10 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     final diagonal = provider.currentDiagonal;
     final isDiagonalRoja = diagonal == 'Roja';
     final diagonalColor =
-        isDiagonalRoja ? AppColors.error : AppColors.chart1;
+        isDiagonalRoja ? AppColors.teamRed : AppColors.teamBlue;
     final diagonalBgColor = isDiagonalRoja
-        ? AppColors.errorContainer
-        : AppColors.chart1;
+        ? AppColors.teamRedBg
+        : AppColors.teamBlue;
 
     final athleteName = provider.currentAthleteName;
     final evalTitle = athleteName.isNotEmpty
@@ -861,7 +861,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     final hasData = provider.estimatedDistance != null;
     final isDiagonalRoja = provider.currentDiagonal == 'Roja';
     final teamColor =
-        isDiagonalRoja ? AppColors.error : AppColors.chart1;
+        isDiagonalRoja ? AppColors.teamRed : AppColors.teamBlue;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1511,7 +1511,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         'from': from,
         'to': to,
         'count': items.length,
-        'color': reds >= blues ? AppColors.error : AppColors.chart1,
+        'color': reds >= blues ? AppColors.teamRed : AppColors.teamBlue,
       });
     }
 

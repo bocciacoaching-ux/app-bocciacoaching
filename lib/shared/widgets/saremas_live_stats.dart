@@ -29,8 +29,8 @@ class SaremasLiveStats extends StatelessWidget {
     this.handComparison,
   });
 
-  static Color get _red => AppColors.error;
-  static Color get _blue => AppColors.chart1;
+  static Color get _red => AppColors.teamRed;
+  static Color get _blue => AppColors.teamBlue;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +109,7 @@ class SaremasLiveStats extends StatelessWidget {
               label: 'Efectivos · fallidos',
               value: '$effective · ${done - effective}',
               caption: 'Fallido = 2 o menos',
-              color: AppColors.success,
+              color: AppColors.chart3,
               icon: Icons.check_circle_outline_rounded,
             ),
           ]),
@@ -163,7 +163,7 @@ class SaremasLiveStats extends StatelessWidget {
                         label: c.key,
                         fraction: c.value / (failures.isEmpty ? c.value : failures.length),
                         value: '${c.value}',
-                        color: AppColors.error,
+                        color: AppColors.chart4,
                       ),
                   ]),
           ),

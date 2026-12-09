@@ -276,7 +276,7 @@ class _TrainingSessionDetailScreenState
   Widget _liveBanner(TrainingSession session) => Padding(
         padding: const EdgeInsets.only(bottom: 16),
         child: Material(
-          color: AppColors.successBg,
+          color: AppColors.inProgressBg,
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
@@ -292,8 +292,8 @@ class _TrainingSessionDetailScreenState
                   child: Text('El atleta está entrenando ahora',
                       style: TextStyle(fontWeight: FontWeight.w800)),
                 ),
-                Text('Ver en vivo', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.success)),
-                Icon(Icons.chevron_right_rounded, color: AppColors.success),
+                Text('Ver en vivo', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.inProgress)),
+                Icon(Icons.chevron_right_rounded, color: AppColors.inProgress),
               ]),
             ),
           ),
@@ -567,13 +567,13 @@ class _TrainingSessionDetailScreenState
                   _infoChip(
                     Icons.play_arrow_outlined,
                     'Inicio: ${_formatDateTime(session.startTime!)}',
-                    AppColors.success,
+                    AppColors.primary,
                   ),
                 if (session.endTime != null)
                   _infoChip(
                     Icons.stop_outlined,
                     'Fin: ${_formatDateTime(session.endTime!)}',
-                    AppColors.error,
+                    AppColors.textSecondary,
                   ),
               ],
             ),
@@ -1136,7 +1136,7 @@ class _TrainingSessionDetailScreenState
                       tooltip: part.coachRated ? 'Editar tu calificación' : 'Calificar bloque',
                       onPressed: () => _rateBlock(part),
                       icon: Icon(part.coachRated ? Icons.star_rounded : Icons.star_outline_rounded,
-                          color: part.coachRated ? AppColors.warning : AppColors.primary),
+                          color: part.coachRated ? AppColors.rating : AppColors.primary),
                     ),
                 ]),
                 if (part.coachRated || part.athleteScore != null) ...[

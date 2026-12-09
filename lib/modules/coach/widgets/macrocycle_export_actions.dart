@@ -100,10 +100,10 @@ Future<void> exportMacrocycleToExcel(
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: AppColors.successBg,
+                    color: AppColors.primary10,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(Icons.table_view_rounded, color: AppColors.success),
+                  child: Icon(Icons.table_view_rounded, color: AppColors.primary),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

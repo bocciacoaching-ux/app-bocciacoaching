@@ -43,7 +43,7 @@ Color rpeColor(int? v) {
 }
 
 Color stateColor(LiveState s) => switch (s) {
-      LiveState.inProgress => AppColors.success,
+      LiveState.inProgress => AppColors.inProgress,
       LiveState.scheduled => AppColors.iconMuted,
       LiveState.finished => AppColors.primary,
     };
@@ -52,7 +52,7 @@ Color stateColor(LiveState s) => switch (s) {
 class LivePulse extends StatefulWidget {
   final Color color;
   final double size;
-  LivePulse({super.key, Color? color, this.size = 10}) : color = color ?? AppColors.success;
+  LivePulse({super.key, Color? color, this.size = 10}) : color = color ?? AppColors.inProgress;
 
   @override
   State<LivePulse> createState() => _LivePulseState();
@@ -257,7 +257,7 @@ class LiveTrainingCard extends StatelessWidget {
                 _Stat('${s.sectionsDone + s.sectionsSkipped}/${s.sectionsTotal}', 'tandas'),
                 _Stat('${s.throwsDone}', 'de ${s.throwsPlanned} bolas'),
                 if (s.effectiveness != null)
-                  _Stat('${s.effectiveness!.round()} %', 'aciertos', color: AppColors.success),
+                  _Stat('${s.effectiveness!.round()} %', 'aciertos', color: AppColors.primary),
                 if (s.startFatigueRpe != null)
                   _Stat('${s.startFatigueRpe}/10', 'fatiga al llegar', color: rpeColor(s.startFatigueRpe)),
                 if (s.lastPartRpe != null) _Stat('${s.lastPartRpe}/10', 'RPE último bloque', color: rpeColor(s.lastPartRpe)),
@@ -883,7 +883,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           Wrap(spacing: 18, runSpacing: 8, children: [
             _Stat('${s.sectionsDone + s.sectionsSkipped}/${s.sectionsTotal}', 'tandas'),
             _Stat('${s.throwsDone}/${s.throwsPlanned}', 'bolas'),
-            if (s.effectiveness != null) _Stat('${s.effectiveness!.round()} %', 'aciertos', color: AppColors.success),
+            if (s.effectiveness != null) _Stat('${s.effectiveness!.round()} %', 'aciertos', color: AppColors.primary),
             if (s.startFatigueRpe != null)
               _Stat('${s.startFatigueRpe}/10', 'fatiga al llegar', color: rpeColor(s.startFatigueRpe)),
             _Stat('${s.partsRated}/${d.parts.where((p) => !p.isTheory).length}', 'bloques calificados', color: AppColors.primary),
@@ -974,7 +974,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                   tooltip: p.coachRated ? 'Editar tu calificación' : 'Calificar bloque',
                   onPressed: () => _rate(p),
                   icon: Icon(p.coachRated ? Icons.star_rounded : Icons.star_outline_rounded,
-                      color: p.coachRated ? AppColors.warning : AppColors.primary),
+                      color: p.coachRated ? AppColors.rating : AppColors.primary),
                 ),
               Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.iconMuted),
             ]),
@@ -1140,7 +1140,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
         Text('${x.throws} bolas', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
         if (x.hits != null) ...[
           const SizedBox(width: 6),
-          _badge('Atleta ${x.hits}/${x.throws}', AppColors.success, tooltip: 'Aciertos que registró el atleta'),
+          _badge('Atleta ${x.hits}/${x.throws}', AppColors.chart3, tooltip: 'Aciertos que registró el atleta'),
         ],
         if (x.coachHits != null) ...[
           const SizedBox(width: 4),
@@ -1298,7 +1298,7 @@ class _LiveNowBannerState extends State<LiveNowBanner> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Material(
-        color: AppColors.successBg,
+        color: AppColors.inProgressBg,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -1322,8 +1322,8 @@ class _LiveNowBannerState extends State<LiveNowBanner> {
                   ),
                 ]),
               ),
-              Text('Ver en vivo', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.success)),
-              Icon(Icons.chevron_right_rounded, color: AppColors.success),
+              Text('Ver en vivo', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.inProgress)),
+              Icon(Icons.chevron_right_rounded, color: AppColors.inProgress),
             ]),
           ),
         ),

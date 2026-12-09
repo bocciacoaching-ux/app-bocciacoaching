@@ -521,7 +521,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 child: ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.table_view_outlined, color: AppColors.success),
+                  leading: Icon(Icons.table_view_outlined, color: AppColors.primary),
                   title: Text('Exportar a Excel'),
                 ),
               ),
@@ -1438,10 +1438,10 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 Wrap(spacing: 6, runSpacing: 4, children: [
                   MacroTag(label: meso.type.label, color: color),
                   if (current)
-                    MacroTag(label: 'En curso', color: AppColors.success, icon: Icons.play_arrow_rounded),
+                    MacroTag(label: 'En curso', color: AppColors.inProgress, icon: Icons.play_arrow_rounded),
                   if (_mesoDistributions.containsKey(meso.type))
                     MacroTag(
-                        label: 'Tu distribución', color: AppColors.success, icon: Icons.tune_rounded),
+                        label: 'Tu distribución', color: AppColors.primary, icon: Icons.tune_rounded),
                 ]),
                 const SizedBox(height: 10),
                 MesoWeekStrip(macrocycle: _macrocycle, meso: meso),
@@ -1693,7 +1693,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 DataCell(Text(mi.periodName ?? '—', style: const TextStyle(fontSize: 12))),
                 DataCell(Text(mi.mesocycleName ?? '—', style: const TextStyle(fontSize: 12))),
                 DataCell(mi.hasPeakPerformance
-                    ? Icon(Icons.trending_up_rounded, size: 18, color: AppColors.error)
+                    ? Icon(Icons.trending_up_rounded, size: 18, color: AppColors.chart4)
                     : Text('—', style: TextStyle(color: AppColors.textDisabled))),
                 DataCell(
                   mi.microcycleId != null

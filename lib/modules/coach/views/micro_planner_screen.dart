@@ -13,6 +13,7 @@ import '../../../data/models/bank_exercise.dart';
 import '../../../data/models/double_load.dart';
 import '../../../data/models/effectiveness.dart';
 import '../../../data/models/micro_plan.dart';
+import '../../../data/models/macrocycle_event.dart' show EventType;
 import '../../../data/models/microcycle.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../data/models/section_setup.dart';
@@ -1108,7 +1109,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           for (final e in c.events) ...[
             const SizedBox(height: 8),
             Row(children: [
-              Icon(_eventIcon(e.type), size: 16, color: AppColors.warning),
+              Icon(_eventIcon(e.type), size: 16, color: MacroStyle.event(EventType.parse(e.type))),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

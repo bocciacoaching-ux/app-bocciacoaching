@@ -11,8 +11,8 @@ import '../../shared/widgets/court_drawing.dart';
 import '../../../shared/widgets/app_modal.dart';
 
 /// Colores de las bolas de boccia.
-Color get kBallRed => AppColors.error;
-Color get kBallBlue => AppColors.chart1;
+Color get kBallRed => AppColors.teamRed;
+Color get kBallBlue => AppColors.teamBlue;
 
 Color ballColorOf(String? c) => c == 'azul' ? kBallBlue : (c == 'roja' ? kBallRed : AppColors.iconMuted);
 
@@ -1079,7 +1079,7 @@ class _ChangeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final up = change >= 0;
-    final c = change == 0 ? AppColors.iconMuted : (up ? AppColors.success : AppColors.error);
+    final c = change == 0 ? AppColors.iconMuted : (up ? AppColors.trendUp : AppColors.trendDown);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(change == 0 ? Icons.trending_flat_rounded : (up ? Icons.trending_up_rounded : Icons.trending_down_rounded),
           size: 16, color: c),

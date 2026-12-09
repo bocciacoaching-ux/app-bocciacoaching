@@ -410,7 +410,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
           actions: [
             IconButton(
               tooltip: 'Exportar a Excel',
-              icon: Icon(Icons.table_view_rounded, color: AppColors.success),
+              icon: Icon(Icons.table_view_rounded, color: AppColors.primary),
               onPressed: _loading || _saving ? null : _exportExcel,
             ),
             if (_id != null)
@@ -532,7 +532,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Icon(Icons.table_view_rounded, color: AppColors.success, size: 32),
+              Icon(Icons.table_view_rounded, color: AppColors.primary, size: 32),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

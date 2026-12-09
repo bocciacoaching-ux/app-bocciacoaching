@@ -136,7 +136,7 @@ Color _statusColor(String status) {
     case 'Lesionado':
       return AppColors.warning;
     case 'Inactivo':
-      return AppColors.error;
+      return AppColors.iconMuted;
     default:
       return AppColors.success;
   }
@@ -1332,7 +1332,7 @@ class _ScoreChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.warningContainer,
+        color: AppColors.chart5Bg,
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(

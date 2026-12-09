@@ -318,7 +318,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               label: Text(last ? 'Enviar respuestas' : 'Siguiente', style: const TextStyle(fontWeight: FontWeight.w800)),
               style: FilledButton.styleFrom(
                 minimumSize: const Size(0, 52),
-                backgroundColor: last ? AppColors.success : AppColors.primary,
+                backgroundColor: AppColors.primaryFill,
               ),
             ),
           ),
@@ -382,7 +382,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
 
   Widget _tfButton(QuizItem item, QuestionOption o, bool selected) {
     final isTrue = o.id == 'v';
-    final c = isTrue ? AppColors.success : AppColors.error;
+    final c = AppColors.primaryFill;
     return InkWell(
       borderRadius: BorderRadius.circular(18),
       onTap: () => _toggle(item, o.id),
@@ -395,7 +395,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           border: Border.all(color: selected ? c : AppColors.border, width: 2),
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(isTrue ? Icons.check_rounded : Icons.close_rounded, size: 40, color: selected ? AppColors.white : c),
+          Icon(isTrue ? Icons.check_rounded : Icons.close_rounded, size: 40, color: selected ? AppColors.white : AppColors.primary),
           const SizedBox(height: 6),
           Text(o.text,
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: selected ? AppColors.white : AppColors.textPrimary)),

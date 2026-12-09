@@ -9,9 +9,9 @@ import '../../../shared/widgets/app_modal.dart';
 
 /// Color de la zona de intensidad (baja, media, alta).
 Color zoneColor(num v) => switch (rpeZone(v)) {
-      'baja' => AppColors.success,
-      'media' => AppColors.warning,
-      _ => AppColors.error,
+      'baja' => AppColors.scaleLow,
+      'media' => AppColors.scaleMid,
+      _ => AppColors.scaleHigh,
     };
 
 /// Texto de ayuda con lo que suele reportar el atleta para [planned].
@@ -324,7 +324,7 @@ class _ScatterPainter extends CustomPainter {
     Offset at(double x, double y) => Offset(left + w * x / 10, top + h * (1 - y / 10));
 
     // Zonas de fondo (bajo, medio, alto) en el eje del entrenador.
-    final zones = [(0.0, 3.5, AppColors.success), (3.5, 6.5, AppColors.warning), (6.5, 10.0, AppColors.error)];
+    final zones = [(0.0, 3.5, AppColors.scaleLow), (3.5, 6.5, AppColors.scaleMid), (6.5, 10.0, AppColors.scaleHigh)];
     for (final z in zones) {
       canvas.drawRect(Rect.fromPoints(at(z.$1, 10), at(z.$2, 0)), Paint()..color = z.$3.withValues(alpha: 0.05));
     }
@@ -396,7 +396,7 @@ class ZoneComparison extends StatelessWidget {
   }
 
   Widget _zone(IntensityZone z) {
-    final color = switch (z.zone) { 'baja' => AppColors.success, 'media' => AppColors.warning, _ => AppColors.error };
+    final color = switch (z.zone) { 'baja' => AppColors.scaleLow, 'media' => AppColors.scaleMid, _ => AppColors.scaleHigh };
     Widget bar(String label, double? v, Color c) => Row(children: [
           SizedBox(width: 72, child: Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary))),
           Expanded(

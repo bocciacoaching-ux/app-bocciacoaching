@@ -880,17 +880,17 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
   Color _zoneColor(int score) {
     switch (score) {
       case 0:
-        return AppColors.error;
+        return AppColors.scaleLow;
       case 1:
-        return AppColors.warning;
+        return AppColors.scaleLow;
       case 2:
-        return AppColors.chart5;
+        return AppColors.scaleMid;
       case 3:
-        return AppColors.chart2;
+        return AppColors.scaleMid;
       case 4:
-        return AppColors.chart2;
+        return AppColors.scaleHigh;
       case 5:
-        return AppColors.success;
+        return AppColors.scaleHigh;
       default:
         return AppColors.iconMuted;
     }

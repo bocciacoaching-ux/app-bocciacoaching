@@ -87,12 +87,12 @@ class MacroOverview extends StatelessWidget {
           value: '${m.mesocycles.length}',
           label: 'Mesociclos de 4 sem.',
           color: AppColors.chart3),
-      _Kpi(icon: Icons.emoji_events_outlined, value: '$comps', label: 'Competencias', color: AppColors.error),
+      _Kpi(icon: Icons.emoji_events_outlined, value: '$comps', label: 'Competencias', color: AppColors.planCompetition),
       _Kpi(
           icon: Icons.donut_large_rounded,
           value: '${(progress * 100).round()}%',
           label: 'Avance',
-          color: AppColors.success),
+          color: AppColors.primary),
     ];
 
     return Column(
@@ -580,7 +580,7 @@ class MacroSeasonMap extends StatelessWidget {
         Wrap(spacing: 12, runSpacing: 6, children: [
           _legendDot(AppColors.primary, 'Semana actual', ring: true),
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.emoji_events_rounded, size: 13, color: AppColors.error),
+            Icon(Icons.emoji_events_rounded, size: 13, color: AppColors.planCompetition),
             SizedBox(width: 4),
             Text('Competencia', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
           ]),

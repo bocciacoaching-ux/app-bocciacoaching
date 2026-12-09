@@ -95,11 +95,11 @@ class WellnessQuestionCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Icon(Icons.sentiment_dissatisfied_outlined,
-                  size: 20, color: AppColors.error),
+                  size: 20, color: AppColors.readinessRed),
               Icon(Icons.sentiment_satisfied_outlined,
-                  size: 20, color: AppColors.warning),
+                  size: 20, color: AppColors.readinessAmber),
               Icon(Icons.sentiment_very_satisfied_outlined,
-                  size: 20, color: AppColors.success),
+                  size: 20, color: AppColors.readinessGreen),
             ],
           ),
           const SizedBox(height: 4),
@@ -295,12 +295,12 @@ class _HeatSlider extends StatelessWidget {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              AppColors.error,
-                              AppColors.error,
-                              AppColors.warning,
-                              AppColors.warning,
-                              AppColors.success,
-                              AppColors.success,
+                              AppColors.readinessRed,
+                              AppColors.readinessRed,
+                              AppColors.readinessAmber,
+                              AppColors.readinessAmber,
+                              AppColors.readinessGreen,
+                              AppColors.readinessGreen,
                             ],
                             stops: [0, 0.2, 0.4, 0.6, 0.8, 1],
                           ),

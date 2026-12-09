@@ -665,12 +665,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         _KpiGrid(children: [
           _Kpi('Efectividad', pct(avg!.effectiveness),
               Icons.check_circle_outline,
-              color: AppColors.success),
+              color: AppColors.chart3),
           _Kpi('Precisión', pct(avg.accuracy), Icons.gps_fixed),
           _Kpi('Desv. izquierda', '${d.deviatedLeft}', Icons.west,
-              color: AppColors.warning),
+              color: AppColors.chart1),
           _Kpi('Desv. derecha', '${d.deviatedRight}', Icons.east,
-              color: AppColors.warning),
+              color: AppColors.distanceLong),
           _Kpi('Atletas', '${d.athletes.length}', Icons.groups_outlined),
         ]),
         _SectionCard(
@@ -745,7 +745,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       _KpiGrid(children: [
         _Kpi('Evaluaciones', '${t.totalEvaluations}', Icons.assignment_outlined),
         _Kpi('Completadas', '${t.completedEvaluations}', Icons.task_alt,
-            color: AppColors.success),
+            color: AppColors.chart3),
         _Kpi('Promedio equipo', num1(t.averageTeamScore), Icons.insights,
             color: AppColors.distanceMedium),
         _Kpi('Atletas', '${t.athletes.length}', Icons.groups_outlined),
@@ -807,7 +807,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     '${num1(s.maxPossibleScore, decimals: 0)}',
                 Icons.emoji_events_outlined),
             _Kpi('Logro', pct(s.scorePct), Icons.percent,
-                color: AppColors.success),
+                color: AppColors.chart3),
             _Kpi('Prom. por lanzamiento', num1(s.averageScore, decimals: 2),
                 Icons.analytics_outlined),
             _Kpi('Lanzamientos', '${s.throwsCompleted}',
@@ -856,7 +856,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 for (final f in s.failureTags.take(10))
                   _BarItem(prettyStatsKey(f.key), f.value.toDouble(),
                       s.failureTags.first.value.toDouble(), '${f.value}',
-                      AppColors.warning),
+                      AppColors.chart4),
               ]),
             ),
         ],
@@ -981,7 +981,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             color: AppColors.distanceShort),
         _Kpi('Efectividad media', pct(d.strengthAverageEffectiveness),
             Icons.check_circle_outline,
-            color: AppColors.success),
+            color: AppColors.chart3),
         _Kpi('Eval. dirección', '${d.directionEvaluations}',
             Icons.explore_outlined),
         _Kpi('Última dirección', pct(d.directionLastScore), Icons.near_me,
@@ -1580,7 +1580,7 @@ class _DeviationBar extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.west, size: 16, color: AppColors.warning),
+            Icon(Icons.west, size: 16, color: AppColors.chart1),
             const SizedBox(width: 4),
             Text('Izquierda $left',
                 style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -1602,7 +1602,7 @@ class _DeviationBar extends StatelessWidget {
                     children: [
                       Expanded(
                         flex: (lf * 1000).round().clamp(1, 999),
-                        child: Container(color: AppColors.warningFill),
+                        child: Container(color: AppColors.chart1),
                       ),
                       const SizedBox(width: 2),
                       Expanded(

@@ -585,7 +585,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       },
       itemBuilder: (_) => [
         item('view', Icons.visibility_outlined, 'Ver detalle'),
-        item('export', Icons.table_view_outlined, 'Exportar a Excel', color: AppColors.success),
+        item('export', Icons.table_view_outlined, 'Exportar a Excel', color: AppColors.primary),
         item('share', Icons.share_outlined, 'Compartir Excel'),
         if (!provider.isOffline && !_editedByOther(macro)) ...[
           const PopupMenuDivider(),

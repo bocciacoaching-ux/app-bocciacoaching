@@ -293,7 +293,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
         );
     return Column(children: [
       Row(children: [
-        tile('$live', 'entrenando', AppColors.success),
+        tile('$live', 'entrenando', AppColors.inProgress),
         const SizedBox(width: 8),
         tile('$scheduled', 'sin iniciar', AppColors.iconMuted),
         const SizedBox(width: 8),

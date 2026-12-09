@@ -525,7 +525,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                       if (mounted) _load();
                     },
                     style: FilledButton.styleFrom(
-                        backgroundColor: s.statusKey == 'en_proceso' ? AppColors.warning : AppColors.success),
+                        backgroundColor: AppColors.primaryFill),
                     icon: Icon(s.statusKey == 'en_proceso' ? Icons.play_circle_fill_rounded : Icons.bolt_rounded,
                         size: 18),
                     label: Text(s.statusKey == 'en_proceso' ? 'Continuar' : 'Entrenar'),
@@ -567,7 +567,7 @@ String _hhmm(int minutes) {
 
 (String, Color) _statusOf(AthleteSessionSummary s) => switch (s.statusKey) {
       'terminada' || 'finalizada' => ('Completada', AppColors.success),
-      'en_proceso' => ('En curso', AppColors.warning),
+      'en_proceso' => ('En curso', AppColors.inProgress),
       'cancelada' => ('Cancelada', AppColors.error),
       _ => ('Programada', AppColors.primary),
     };
@@ -781,8 +781,8 @@ class _TimeGridState extends State<_TimeGrid> {
       left: -5,
       right: 0,
       child: Row(children: [
-        Container(width: 10, height: 10, decoration: BoxDecoration(color: AppColors.errorFill, shape: BoxShape.circle)),
-        Expanded(child: Container(height: 2, color: AppColors.errorFill)),
+        Container(width: 10, height: 10, decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
+        Expanded(child: Container(height: 2, color: AppColors.primary)),
       ]),
     );
   }
@@ -846,7 +846,7 @@ class _EventBlock extends StatelessWidget {
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            border: Border(left: BorderSide(color: inProgress ? AppColors.warning : color, width: 4)),
+            border: Border(left: BorderSide(color: inProgress ? AppColors.inProgress : color, width: 4)),
           ),
           padding: const EdgeInsets.fromLTRB(6, 3, 4, 3),
           child: LayoutBuilder(builder: (context, c) {

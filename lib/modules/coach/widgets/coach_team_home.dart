@@ -642,7 +642,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                       style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ]),
               ),
-              MacroTag(label: 'En curso', color: AppColors.warning, icon: Icons.timelapse_rounded),
+              MacroTag(label: 'En curso', color: AppColors.inProgress, icon: Icons.timelapse_rounded),
             ]),
             const SizedBox(height: 10),
             Row(children: [
