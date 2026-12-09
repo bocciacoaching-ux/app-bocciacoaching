@@ -272,10 +272,10 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.neutral8),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(children: [
-            Icon(Icons.playlist_add_rounded, size: 40, color: AppColors.neutral6),
+            Icon(Icons.playlist_add_rounded, size: 40, color: AppColors.iconMuted),
             SizedBox(height: 8),
             Text('Agrega preguntas del banco del reglamento o crea las tuyas.',
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
@@ -314,7 +314,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -326,7 +326,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
               index: index,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(4, 4, 6, 4),
-                child: Icon(Icons.drag_indicator_rounded, color: AppColors.neutral6),
+                child: Icon(Icons.drag_indicator_rounded, color: AppColors.iconMuted),
               ),
             ),
             Expanded(
@@ -336,7 +336,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                   QuestionTypeTag(it.type),
                   RuleRefTag(it.ruleRef),
                   if (!it.official)
-                    MacroTag(label: 'Propia', color: AppColors.accent4, icon: Icons.person_outline_rounded),
+                    MacroTag(label: 'Propia', color: AppColors.chart4, icon: Icons.person_outline_rounded),
                 ]),
                 const SizedBox(height: 6),
                 Text(it.text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.3)),
@@ -347,13 +347,13 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
                       padding: const EdgeInsets.only(top: 2),
                       child: Row(children: [
                         Icon(o.correct ? Icons.check_circle_rounded : Icons.circle_outlined,
-                            size: 14, color: o.correct ? AppColors.success : AppColors.neutral6),
+                            size: 14, color: o.correct ? AppColors.success : AppColors.iconMuted),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(o.text,
                               style: TextStyle(
                                 fontSize: 12.5,
-                                color: o.correct ? AppColors.success : AppColors.neutral3,
+                                color: o.correct ? AppColors.success : AppColors.textSecondary,
                                 fontWeight: o.correct ? FontWeight.w700 : FontWeight.w400,
                               )),
                         ),
@@ -621,7 +621,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
           decoration: BoxDecoration(
             color: picked ? AppColors.primary10 : AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: picked ? AppColors.primary : AppColors.neutral8),
+            border: Border.all(color: picked ? AppColors.primary : AppColors.border),
           ),
           child: Theme(
             data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -642,7 +642,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                   RuleRefTag(q.ruleRef),
                   Text(q.topic, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                   if (added) MacroTag(label: 'Ya agregada', color: AppColors.success),
-                  if (!q.official) MacroTag(label: 'Propia', color: AppColors.accent4),
+                  if (!q.official) MacroTag(label: 'Propia', color: AppColors.chart4),
                 ]),
               ),
               children: [
@@ -651,7 +651,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                     padding: const EdgeInsets.only(bottom: 3),
                     child: Row(children: [
                       Icon(o.correct ? Icons.check_circle_rounded : Icons.circle_outlined,
-                          size: 15, color: o.correct ? AppColors.success : AppColors.neutral6),
+                          size: 15, color: o.correct ? AppColors.success : AppColors.iconMuted),
                       const SizedBox(width: 6),
                       Expanded(child: Text(o.text, style: const TextStyle(fontSize: 12.5))),
                     ]),
@@ -910,7 +910,7 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
                     ),
                     if (_options.length > 2)
                       IconButton(
-                        icon: Icon(Icons.remove_circle_outline_rounded, color: AppColors.neutral5),
+                        icon: Icon(Icons.remove_circle_outline_rounded, color: AppColors.iconMuted),
                         onPressed: () => setState(() {
                           _options.removeAt(i).dispose();
                           _correct.removeAt(i);

@@ -160,7 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
         leading: Navigator.of(context).canPop()
             ? IconButton(
-                icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
+                icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
                 onPressed: () => Navigator.of(context).pop(),
               )
             : null,
@@ -353,7 +353,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 16),
               Center(
                 child: Text('Boccia Coaching · v${AppConstants.appVersion}',
-                    style: TextStyle(fontSize: 11.5, color: AppColors.neutral5)),
+                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
               ),
             ];
             // Celular: una columna, como siempre.
@@ -436,7 +436,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Text(email,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: AppColors.accent1, fontSize: 13)),
+                          style: TextStyle(color: AppColors.onColorMuted, fontSize: 13)),
                     ],
                     const SizedBox(height: 10),
                     _HeaderChip(icon: _roleIcon(rolId), label: _roleLabel(rolId), highlight: true),
@@ -500,7 +500,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 tooltip: 'Cambiar foto',
                 onPressed: _uploadingPhoto ? null : _onQuickPhotoTap,
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.white.withValues(alpha: 0.16),
+                  backgroundColor: AppColors.onColorOverlay,
                   foregroundColor: AppColors.white,
                   padding: const EdgeInsets.all(12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -595,7 +595,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: LinearProgressIndicator(
                 value: ratio,
                 minHeight: 6,
-                backgroundColor: AppColors.neutral8,
+                backgroundColor: AppColors.surfaceVariant,
                 valueColor: AlwaysStoppedAnimation(AppColors.primary),
               ),
             ),
@@ -618,10 +618,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: isActive ? AppColors.primary : AppColors.neutral9,
+              color: isActive ? AppColors.primary : AppColors.background,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(_roleIcon(rolId), color: isActive ? AppColors.white : AppColors.neutral4),
+            child: Icon(_roleIcon(rolId), color: isActive ? AppColors.white : AppColors.iconMuted),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -823,7 +823,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ? AppColors.error
             : success
                 ? AppColors.success
-                : AppColors.neutral1)));
+                : AppColors.textPrimary)));
   }
 
   void _showLogoutDialog(BuildContext context) async {
@@ -927,7 +927,7 @@ class _Card extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor ?? AppColors.neutral8, width: borderColor == null ? 1 : 1.5),
+            border: Border.all(color: borderColor ?? AppColors.border, width: borderColor == null ? 1 : 1.5),
           ),
           child: child,
         ),
@@ -947,13 +947,13 @@ class _Group extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) Divider(height: 1, indent: 64, color: AppColors.neutral8),
+            if (i > 0) Divider(height: 1, indent: 64, color: AppColors.border),
             children[i],
           ],
         ],
@@ -1013,7 +1013,7 @@ class _Tile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              trailing ?? Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
+              trailing ?? Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
             ],
           ),
         ),

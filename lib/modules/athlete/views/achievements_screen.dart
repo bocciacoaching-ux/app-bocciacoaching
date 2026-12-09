@@ -121,7 +121,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         padding: const EdgeInsets.all(24),
         children: [
           const SizedBox(height: 60),
-          Icon(Icons.info_outline_rounded, size: 48, color: AppColors.neutral5),
+          Icon(Icons.info_outline_rounded, size: 48, color: AppColors.iconMuted),
           const SizedBox(height: 12),
           Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
           const SizedBox(height: 16),
@@ -227,19 +227,19 @@ class _LevelSummary extends StatelessWidget {
           onSelected: (_) => onSelect(null),
           selectedColor: AppColors.primary10,
           labelStyle: TextStyle(
-            color: selected == null ? AppColors.primary : AppColors.neutral3,
+            color: selected == null ? AppColors.primary : AppColors.textSecondary,
             fontWeight: FontWeight.w600,
           ),
         ),
         for (final l in AchievementLevel.values)
           ChoiceChip(
-            avatar: Icon(l.icon, size: 16, color: selected == l ? l.color : AppColors.neutral4),
+            avatar: Icon(l.icon, size: 16, color: selected == l ? l.color : AppColors.iconMuted),
             label: Text('${l.label} · ${byLevel[l.key] ?? 0}'),
             selected: selected == l,
             onSelected: (v) => onSelect(v ? l : null),
             selectedColor: l.color.withValues(alpha: 0.14),
             labelStyle: TextStyle(
-              color: selected == l ? l.color : AppColors.neutral3,
+              color: selected == l ? l.color : AppColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -261,7 +261,7 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.all(28),
       child: Column(
         children: [
-          Icon(Icons.emoji_events_outlined, size: 48, color: AppColors.neutral5),
+          Icon(Icons.emoji_events_outlined, size: 48, color: AppColors.iconMuted),
           const SizedBox(height: 10),
           Text(
             filtered
@@ -270,7 +270,7 @@ class _Empty extends StatelessWidget {
                     ? 'Aún no registras logros. Agrega tus torneos y medallas.'
                     : 'Este atleta aún no registra logros.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.neutral3),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
           if (isOwn && !filtered) ...[
             const SizedBox(height: 14),
@@ -352,31 +352,31 @@ class _AchievementCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(a.tournament,
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.neutral1)),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.textPrimary)),
                 const SizedBox(height: 2),
                 Text(a.resultLabel, style: TextStyle(color: a.medal.isMedal ? a.medal.color : AppColors.primary, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text(meta, style: TextStyle(color: AppColors.neutral4, fontSize: 12.5)),
+                Text(meta, style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
                     MacroTag(label: a.level.label, color: a.level.color, icon: a.level.icon),
-                    if ((a.category ?? '').isNotEmpty) MacroTag(label: a.category!, color: AppColors.neutral3),
+                    if ((a.category ?? '').isNotEmpty) MacroTag(label: a.category!, color: AppColors.textSecondary),
                     if ((a.modality ?? '').isNotEmpty)
-                      MacroTag(label: kAchievementModalities[a.modality] ?? a.modality!, color: AppColors.neutral3),
+                      MacroTag(label: kAchievementModalities[a.modality] ?? a.modality!, color: AppColors.textSecondary),
                   ],
                 ),
                 if ((a.teamName ?? '').isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(Icons.shield_outlined, size: 16, color: AppColors.neutral4),
+                      Icon(Icons.shield_outlined, size: 16, color: AppColors.iconMuted),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text('Con: ${a.teamName}',
-                            style: TextStyle(color: AppColors.neutral3, fontSize: 12.5)),
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
                       ),
                     ],
                   ),
@@ -385,11 +385,11 @@ class _AchievementCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(Icons.sports_outlined, size: 16, color: AppColors.neutral4),
+                      Icon(Icons.sports_outlined, size: 16, color: AppColors.iconMuted),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text('Entrenador: ${a.coachName}',
-                            style: TextStyle(color: AppColors.neutral3, fontSize: 12.5)),
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
                       ),
                     ],
                   ),
@@ -397,7 +397,7 @@ class _AchievementCard extends StatelessWidget {
               ],
             ),
           ),
-          if (onTap != null) Icon(Icons.edit_outlined, size: 18, color: AppColors.neutral5),
+          if (onTap != null) Icon(Icons.edit_outlined, size: 18, color: AppColors.iconMuted),
         ],
       ),
     );
@@ -599,7 +599,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
 
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 8),
-        child: Text(t, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral2)),
+        child: Text(t, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
       );
 
   @override
@@ -684,13 +684,13 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                     children: [
                       for (final l in AchievementLevel.values)
                         ChoiceChip(
-                          avatar: Icon(l.icon, size: 16, color: _level == l ? l.color : AppColors.neutral4),
+                          avatar: Icon(l.icon, size: 16, color: _level == l ? l.color : AppColors.iconMuted),
                           label: Text(l.label),
                           selected: _level == l,
                           onSelected: (_) => setState(() => _level = l),
                           selectedColor: l.color.withValues(alpha: 0.14),
                           labelStyle: TextStyle(
-                              color: _level == l ? l.color : AppColors.neutral3, fontWeight: FontWeight.w600),
+                              color: _level == l ? l.color : AppColors.textSecondary, fontWeight: FontWeight.w600),
                         ),
                     ],
                   ),
@@ -708,7 +708,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                           onSelected: (_) => setState(() => _medal = m),
                           selectedColor: m.color.withValues(alpha: 0.16),
                           labelStyle: TextStyle(
-                              color: _medal == m ? AppColors.neutral1 : AppColors.neutral3,
+                              color: _medal == m ? AppColors.textPrimary : AppColors.textSecondary,
                               fontWeight: FontWeight.w600),
                         ),
                     ],
@@ -780,7 +780,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Text('El logro es tuyo: se sigue viendo aunque cambies de equipo.',
-                        style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
+                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   ),
                   _label('Entrenador a cargo'),
                   DropdownButtonFormField<String>(
@@ -820,7 +820,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                     Padding(
                       padding: EdgeInsets.only(top: 6),
                       child: Text('Cuando pertenezcas a un equipo, podrás elegir a tu entrenador de la lista.',
-                          style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
+                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                     ),
                   const SizedBox(height: 12),
                   TextFormField(
@@ -884,7 +884,7 @@ class _TeamTallyList extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < teams.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: AppColors.neutral8),
+            if (i > 0) Divider(height: 1, color: AppColors.border),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(children: [
@@ -892,11 +892,11 @@ class _TeamTallyList extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: teams[i].isUnassigned ? AppColors.neutral8 : AppColors.primary10,
+                    color: teams[i].isUnassigned ? AppColors.surfaceVariant : AppColors.primary10,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(teams[i].isUnassigned ? Icons.help_outline_rounded : Icons.shield_outlined,
-                      size: 20, color: teams[i].isUnassigned ? AppColors.neutral4 : AppColors.primary),
+                      size: 20, color: teams[i].isUnassigned ? AppColors.iconMuted : AppColors.primary),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -906,7 +906,7 @@ class _TeamTallyList extends StatelessWidget {
                         child: Text(teams[i].name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral1)),
+                            style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                       ),
                       if (teams[i].current) ...[
                         const SizedBox(width: 6),
@@ -914,7 +914,7 @@ class _TeamTallyList extends StatelessWidget {
                       ],
                     ]),
                     Text('${teams[i].tournaments} ${teams[i].tournaments == 1 ? 'torneo' : 'torneos'}',
-                        style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
+                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   ]),
                 ),
                 const SizedBox(width: 8),

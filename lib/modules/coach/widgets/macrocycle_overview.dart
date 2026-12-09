@@ -86,7 +86,7 @@ class MacroOverview extends StatelessWidget {
           icon: Icons.view_week_outlined,
           value: '${m.mesocycles.length}',
           label: 'Mesociclos de 4 sem.',
-          color: AppColors.accent6),
+          color: AppColors.chart3),
       _Kpi(icon: Icons.emoji_events_outlined, value: '$comps', label: 'Competencias', color: AppColors.error),
       _Kpi(
           icon: Icons.donut_large_rounded,
@@ -131,7 +131,7 @@ class _Kpi extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
           boxShadow: MacroStyle.cardShadow,
         ),
         child: Row(children: [
@@ -189,14 +189,14 @@ class _NowCard extends StatelessWidget {
             _NowItem(
               title: 'Etapa',
               value: period?.name ?? '—',
-              color: period == null ? AppColors.neutral5 : MacroStyle.period(period.type),
+              color: period == null ? AppColors.iconMuted : MacroStyle.period(period.type),
               icon: Icons.layers_outlined,
             ),
             _NowItem(
               title: 'Mesociclo',
               value: meso == null ? '—' : meso.name,
               detail: meso == null || now.weekInMeso == null ? null : 'Semana ${now.weekInMeso} de ${meso.weeks}',
-              color: meso == null ? AppColors.neutral5 : MacroStyle.meso(meso.type),
+              color: meso == null ? AppColors.iconMuted : MacroStyle.meso(meso.type),
               icon: Icons.view_week_outlined,
               progress: meso == null || now.weekInMeso == null ? null : now.weekInMeso! / meso.weeks,
             ),
@@ -225,12 +225,12 @@ class _NowCard extends StatelessWidget {
         if (week != null) ...[
           const SizedBox(height: 14),
           Text('Distribución de esta semana',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.neutral2)),
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           const SizedBox(height: 6),
           MacroDistributionStrip(values: MacroStyle.distributionValues(week.trainingDistribution)),
         ],
         if (now.nextEvent != null) ...[
-          Divider(height: 26, color: AppColors.neutral8),
+          Divider(height: 26, color: AppColors.border),
           _NextEvent(event: now.nextEvent!, label: 'Próximo evento'),
           if (now.nextCompetition != null && now.nextCompetition != now.nextEvent) ...[
             const SizedBox(height: 8),
@@ -364,7 +364,7 @@ class _StatusCard extends StatelessWidget {
               style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
         ],
         if (upcoming && now.nextCompetition != null) ...[
-          Divider(height: 24, color: AppColors.neutral8),
+          Divider(height: 24, color: AppColors.border),
           _NextEvent(event: now.nextCompetition!, label: 'Primera competencia'),
         ],
       ]),
@@ -415,7 +415,7 @@ class MacroDistributionStrip extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text('${_short[i]} ${(values[i] / total * 100).round()}%',
-                  style: TextStyle(fontSize: 11.5, color: AppColors.neutral3)),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
             ]),
       ]),
     ]);
@@ -490,7 +490,7 @@ class MacroSeasonMap extends StatelessWidget {
           MacroStyle.date(weeks[i].startDate).split(' ').last.toUpperCase(),
           overflow: TextOverflow.clip,
           maxLines: 1,
-          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.neutral4, letterSpacing: 0.6),
+          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.textSecondary, letterSpacing: 0.6),
         ),
       ));
       i = j + 1;
@@ -524,11 +524,11 @@ class MacroSeasonMap extends StatelessWidget {
     Widget label(String t, IconData icon) => SizedBox(
           width: _labelWidth,
           child: Row(children: [
-            Icon(icon, size: 14, color: AppColors.neutral4),
+            Icon(icon, size: 14, color: AppColors.iconMuted),
             const SizedBox(width: 5),
             Flexible(
               child: Text(t,
-                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.neutral3)),
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
             ),
           ]),
         );
@@ -582,7 +582,7 @@ class MacroSeasonMap extends StatelessWidget {
           Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.emoji_events_rounded, size: 13, color: AppColors.error),
             SizedBox(width: 4),
-            Text('Competencia', style: TextStyle(fontSize: 11.5, color: AppColors.neutral3)),
+            Text('Competencia', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
           ]),
           for (final t in {for (final w in weeks) w.type}) _legendDot(MacroStyle.micro(t), t.label),
         ]),
@@ -604,7 +604,7 @@ class MacroSeasonMap extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 4),
-        Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.neutral3)),
+        Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
       ]);
 }
 
@@ -683,7 +683,7 @@ class _WeekCell extends StatelessWidget {
         Text(MacroStyle.date(week.startDate).split(' ').first,
             style: TextStyle(
                 fontSize: 9.5,
-                color: current ? AppColors.primaryStrong : AppColors.neutral5,
+                color: current ? AppColors.primaryStrong : AppColors.textSecondary,
                 fontWeight: current ? FontWeight.w800 : FontWeight.w500)),
       ]),
     );

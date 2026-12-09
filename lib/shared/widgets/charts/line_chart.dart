@@ -19,7 +19,7 @@ class FatigueLineChart extends StatelessWidget {
             drawVerticalLine: false,
             horizontalInterval: 1,
             getDrawingHorizontalLine: (value) => FlLine(
-              color: AppColors.neutral8,
+              color: AppColors.surfaceVariant,
               strokeWidth: 1,
             ),
           ),
@@ -64,8 +64,8 @@ class FatigueLineChart extends StatelessWidget {
           borderData: FlBorderData(
             show: true,
             border: Border(
-              bottom: BorderSide(color: AppColors.neutral7, width: 1),
-              left: BorderSide(color: AppColors.neutral7, width: 1),
+              bottom: BorderSide(color: AppColors.border, width: 1),
+              left: BorderSide(color: AppColors.border, width: 1),
             ),
           ),
           minX: 0,

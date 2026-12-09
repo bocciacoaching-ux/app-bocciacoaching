@@ -173,7 +173,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.neutral7),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Image.memory(_current!, fit: BoxFit.contain),
               ),
@@ -296,12 +296,12 @@ class _SignaturePadState extends State<_SignaturePad> {
                 left: 24,
                 right: 24,
                 bottom: 40,
-                child: Container(height: 1, color: AppColors.neutral7),
+                child: Container(height: 1, color: AppColors.surfaceVariant),
               ),
               if (isEmpty)
                 Center(
                   child: Text('Firma aquí',
-                      style: TextStyle(color: AppColors.neutral6, fontSize: 16)),
+                      style: TextStyle(color: AppColors.textDisabled, fontSize: 16)),
                 ),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,

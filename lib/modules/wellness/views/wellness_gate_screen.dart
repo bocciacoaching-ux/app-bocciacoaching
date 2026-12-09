@@ -141,7 +141,7 @@ class _ErrorView extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.cloud_off_rounded, size: 56, color: AppColors.neutral5),
+        Icon(Icons.cloud_off_rounded, size: 56, color: AppColors.iconMuted),
         const SizedBox(height: 16),
         Text(
           message,

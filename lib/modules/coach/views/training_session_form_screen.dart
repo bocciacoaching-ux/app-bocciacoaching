@@ -110,7 +110,7 @@ class _TrainingSessionFormScreenState
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
+          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -214,7 +214,7 @@ class _TrainingSessionFormScreenState
                   border: Border.all(
                     color: isSelected
                         ? AppColors.primary
-                        : AppColors.neutral7,
+                        : AppColors.border,
                   ),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -395,14 +395,14 @@ class _TrainingSessionFormScreenState
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.inputBorder),
+          border: Border.all(color: AppColors.borderStrong),
         ),
         child: Row(
           children: [
             Icon(
               value != null ? Icons.access_time_filled : Icons.access_time,
               size: 20,
-              color: value != null ? AppColors.primary : AppColors.neutral5,
+              color: value != null ? AppColors.primary : AppColors.iconMuted,
             ),
             const SizedBox(width: 8),
             Text(
@@ -429,7 +429,7 @@ class _TrainingSessionFormScreenState
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -494,14 +494,14 @@ class _TrainingSessionFormScreenState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.accent5.withValues(alpha: 0.08),
+        color: AppColors.chart2.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.accent5.withValues(alpha: 0.3)),
+        border: Border.all(color: AppColors.chart2.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
           Icon(Icons.calculate_outlined,
-              color: AppColors.accent5, size: 22),
+              color: AppColors.chart2, size: 22),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -510,14 +510,14 @@ class _TrainingSessionFormScreenState
                 Text(
                   'Máximo de lanzamientos calculado',
                   style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.accent5,
+                    color: AppColors.chart2,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   '$calculated lanzamientos',
                   style: AppTextStyles.headlineMedium.copyWith(
-                    color: AppColors.accent5,
+                    color: AppColors.chart2,
                     fontSize: 22,
                   ),
                 ),
@@ -548,7 +548,7 @@ class _TrainingSessionFormScreenState
             : Icon(_isEditing ? Icons.save_outlined : Icons.add),
         label: Text(_isEditing ? 'Guardar Cambios' : 'Crear Sesión'),
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.actionPrimaryDefault,
+          backgroundColor: AppColors.primaryFill,
           foregroundColor: AppColors.white,
           disabledBackgroundColor: AppColors.actionPrimaryDisabled,
           minimumSize: const Size(0, 52),
@@ -679,11 +679,11 @@ class _TrainingSessionFormScreenState
           : null,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),

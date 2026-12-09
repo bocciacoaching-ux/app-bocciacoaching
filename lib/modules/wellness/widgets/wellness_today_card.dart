@@ -127,17 +127,17 @@ class _Completed extends StatelessWidget {
                               style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.black)),
+                                  color: AppColors.textStrong)),
                           if (st.blocked)
                             Text(st.message,
                                 style: TextStyle(
                                     fontSize: 14,
-                                    color: AppColors.neutral1)),
+                                    color: AppColors.textPrimary)),
                         ],
                       ),
                     ),
                     Icon(Icons.chevron_right_rounded,
-                        color: AppColors.neutral5),
+                        color: AppColors.iconMuted),
                   ],
                 ),
               ),
@@ -173,7 +173,7 @@ class _CardFrame extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: IntrinsicHeight(
         child: Row(

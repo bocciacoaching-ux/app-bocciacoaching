@@ -45,7 +45,7 @@ class TeamSelectorChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            border: Border.all(color: AppColors.neutral7),
+            border: Border.all(color: AppColors.border),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(

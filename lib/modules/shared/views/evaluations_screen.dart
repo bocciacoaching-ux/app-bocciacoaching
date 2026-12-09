@@ -412,7 +412,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppColors.white.withValues(alpha: 0.16),
+                        color: AppColors.onColorOverlay,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(Icons.pending_actions_rounded,
@@ -431,7 +431,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                           const SizedBox(height: 2),
                           Text(info.title,
                               style: TextStyle(
-                                  color: AppColors.accent1, fontSize: 13)),
+                                  color: AppColors.onColorMuted, fontSize: 13)),
                         ],
                       ),
                     ),
@@ -473,7 +473,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                         label: const Text('Cancelarla'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.error,
-                          side: BorderSide(color: AppColors.neutral7),
+                          side: BorderSide(color: AppColors.border),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12)),
@@ -557,7 +557,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.black,
+                    color: AppColors.textStrong,
                   ),
                 ),
               ),
@@ -708,7 +708,7 @@ class _Header extends StatelessWidget {
                       ? 'Selecciona un equipo para empezar'
                       : 'Mide el rendimiento de $teamName',
                   style: TextStyle(
-                      color: AppColors.accent1, fontSize: 13.5, height: 1.3),
+                      color: AppColors.onColorMuted, fontSize: 13.5, height: 1.3),
                 ),
                 const SizedBox(height: 14),
                 Wrap(
@@ -746,7 +746,7 @@ class _Header extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.14),
+              color: AppColors.onColorOverlay,
               borderRadius: BorderRadius.circular(18),
             ),
             child: const Icon(Icons.analytics_outlined,
@@ -882,7 +882,7 @@ class _EvaluationCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: p != null ? info.color.withValues(alpha: 0.45) : AppColors.neutral8,
+              color: p != null ? info.color.withValues(alpha: 0.45) : AppColors.surfaceVariant,
               width: p != null ? 1.5 : 1,
             ),
             boxShadow: [
@@ -938,7 +938,7 @@ class _EvaluationCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.black,
+                                  color: AppColors.textStrong,
                                 ),
                               ),
                             ],
@@ -952,7 +952,7 @@ class _EvaluationCard extends StatelessWidget {
                               ? CircularProgressIndicator(
                                   strokeWidth: 2, color: info.color)
                               : Icon(Icons.chevron_right_rounded,
-                                  color: AppColors.neutral5),
+                                  color: AppColors.iconMuted),
                         ),
                       ],
                     ),
@@ -977,7 +977,7 @@ class _EvaluationCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
-                              color: AppColors.neutral9,
+                              color: AppColors.background,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -985,7 +985,7 @@ class _EvaluationCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
-                                color: AppColors.neutral3,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ),
@@ -1003,7 +1003,7 @@ class _EvaluationCard extends StatelessWidget {
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.error,
                                 side:
-                                    BorderSide(color: AppColors.neutral7),
+                                    BorderSide(color: AppColors.border),
                                 padding:
                                     const EdgeInsets.symmetric(vertical: 12),
                                 shape: RoundedRectangleBorder(
@@ -1103,7 +1103,7 @@ class _PendingSummary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.neutral9,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -1138,7 +1138,7 @@ class _PendingSummary extends StatelessWidget {
             child: LinearProgressIndicator(
               value: p.progress,
               minHeight: 7,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
@@ -1185,7 +1185,7 @@ class _EvaluationsScreenState extends State<EvaluationsScreen> {
       appBar: AppBar(
         title: const Text('Evaluaciones'),
         backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.black,
+        foregroundColor: AppColors.textStrong,
         elevation: 0,
       ),
       body: const EvaluationsBody(),

@@ -147,7 +147,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                     fontSize: 13,
                   ),
                   side: BorderSide(
-                      color: selected ? AppColors.primary : AppColors.neutral7),
+                      color: selected ? AppColors.primary : AppColors.border),
                   onSelected: _sending ? null : (_) => setState(() => _category = e.key),
                 );
               }).toList(),
@@ -294,11 +294,11 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
         contentPadding: const EdgeInsets.all(14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: AppColors.inputBorder),
+          borderSide: BorderSide(color: AppColors.borderStrong),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: AppColors.inputBorder),
+          borderSide: BorderSide(color: AppColors.borderStrong),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),

@@ -288,7 +288,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                 'Toca los músculos donde sientes molestia. '
                 'Pellizca para hacer zoom.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.neutral4, fontSize: 13),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
             ),
 
@@ -446,7 +446,7 @@ class _ViewToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.neutral8,
+        color: AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(12),
       ),
       padding: const EdgeInsets.all(4),
@@ -479,7 +479,7 @@ class _ViewToggle extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    color: active ? Colors.white : AppColors.neutral3,
+                    color: active ? Colors.white : AppColors.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -524,14 +524,14 @@ class _SideTag extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.neutral7),
+          border: Border.all(color: AppColors.border),
         ),
         child: Text(
           text,
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: AppColors.neutral4,
+            color: AppColors.textSecondary,
           ),
         ),
       ),
@@ -546,7 +546,7 @@ class _FeedbackPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = feedback.added ? kMuscleSelectedColor : AppColors.neutral3;
+    final color = feedback.added ? kMuscleSelectedColor : AppColors.textSecondary;
     return Container(
       constraints: const BoxConstraints(maxWidth: 300),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -689,7 +689,7 @@ class _SelectedPanel extends StatelessWidget {
                       children: [
                         Text(
                           'Aún no marcaste zonas.',
-                          style: TextStyle(color: AppColors.neutral5),
+                          style: TextStyle(color: AppColors.textSecondary),
                         ),
                         const SizedBox(width: 8),
                         TextButton.icon(
@@ -819,7 +819,7 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
                   ? Center(
                       child: Text(
                         'Sin resultados',
-                        style: TextStyle(color: AppColors.neutral5),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     )
                   : ListView(

@@ -88,7 +88,7 @@ class FollowUpAlertLine extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       height: 18 / 13,
-                      color: AppColors.neutral1,
+                      color: AppColors.textPrimary,
                       fontWeight: alert.flag == FollowUpFlag.red
                           ? FontWeight.w600
                           : FontWeight.w400,
@@ -103,7 +103,7 @@ class FollowUpAlertLine extends StatelessWidget {
                           fontSize: 13,
                           height: 18 / 13,
                           fontStyle: FontStyle.italic,
-                          color: AppColors.neutral2,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -158,7 +158,7 @@ class FollowUpSummaryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,7 +241,7 @@ class _FlagBanner extends StatelessWidget {
                   fontSize: 14,
                   height: 20 / 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.neutral1,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),

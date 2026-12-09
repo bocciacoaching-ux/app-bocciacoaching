@@ -105,7 +105,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
         children: [
           const SizedBox(height: 60),
           Icon(Icons.info_outline_rounded,
-              size: 48, color: AppColors.neutral5),
+              size: 48, color: AppColors.iconMuted),
           const SizedBox(height: 12),
           Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
           const SizedBox(height: 16),
@@ -133,7 +133,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.neutral8),
+            border: Border.all(color: AppColors.border),
           ),
           child: WellnessHistoryChart(records: history.records),
         ),
@@ -195,7 +195,7 @@ class _Summary extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,7 +243,7 @@ class _RecordTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.neutral8),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,7 +251,7 @@ class _RecordTile extends StatelessWidget {
               Row(
                 children: [
                   Icon(Icons.calendar_today_outlined,
-                      size: 18, color: AppColors.neutral5),
+                      size: 18, color: AppColors.iconMuted),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(date,
@@ -261,7 +261,7 @@ class _RecordTile extends StatelessWidget {
                   Flexible(child: ReadinessChip(assessment: record)),
                   const SizedBox(width: 6),
                   Icon(Icons.chevron_right_rounded,
-                      color: AppColors.neutral5),
+                      color: AppColors.iconMuted),
                 ],
               ),
               for (final alert in followUpAlerts(record.followUp))

@@ -61,7 +61,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
+          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text('Atleta vs. entrenador', style: AppTextStyles.titleLarge.copyWith(fontSize: 18)),
@@ -185,7 +185,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
                 child: LinearProgressIndicator(
                   value: v == null ? 0 : (v / max).clamp(0.0, 1.0),
                   minHeight: 10,
-                  backgroundColor: AppColors.neutral8,
+                  backgroundColor: AppColors.surfaceVariant,
                   valueColor: AlwaysStoppedAnimation(color),
                 ),
               ),
@@ -200,7 +200,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -212,7 +212,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
         if (pairs == 0)
           Text('Sin calificaciones de los dos todavía.', style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5))
         else ...[
-          bar('Atleta', athlete, AppColors.accent6),
+          bar('Atleta', athlete, AppColors.chart3),
           bar('Tú', coach, AppColors.primary),
           const SizedBox(height: 6),
           Wrap(spacing: 16, runSpacing: 6, children: [
@@ -272,7 +272,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -303,7 +303,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
   Widget _empty(IconData icon, String title, String text) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
         child: Column(children: [
-          Icon(icon, size: 44, color: AppColors.neutral5),
+          Icon(icon, size: 44, color: AppColors.iconMuted),
           const SizedBox(height: 10),
           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           const SizedBox(height: 4),

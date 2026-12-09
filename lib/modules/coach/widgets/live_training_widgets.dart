@@ -26,17 +26,17 @@ Future<void> openCoachConducted(BuildContext context, {required String sessionId
 /// Color de un bloque según su nombre (igual en tablero, panel y comparación).
 Color livePartColor(String name, [int index = 0]) {
   final n = name.toLowerCase();
-  if (n.contains('propul') || n.contains('físic') || n.contains('fisic')) return AppColors.accent6;
+  if (n.contains('propul') || n.contains('físic') || n.contains('fisic')) return AppColors.chart3;
   if (n.contains('sarem')) return AppColors.primary;
-  if (n.contains('2x1') || n.contains('2 x 1')) return AppColors.accent5;
-  if (n.contains('escen') || n.contains('tác') || n.contains('tac')) return AppColors.accent4;
+  if (n.contains('2x1') || n.contains('2 x 1')) return AppColors.chart2;
+  if (n.contains('escen') || n.contains('tác') || n.contains('tac')) return AppColors.chart4;
   if (n.contains('teór') || n.contains('teor') || n.contains('cuestion')) return AppColors.secondary;
-  final palette = [AppColors.primary, AppColors.accent6, AppColors.accent5, AppColors.accent4, AppColors.secondary];
+  final palette = [AppColors.primary, AppColors.chart3, AppColors.chart2, AppColors.chart4, AppColors.secondary];
   return palette[index % palette.length];
 }
 
 Color rpeColor(int? v) {
-  if (v == null) return AppColors.neutral5;
+  if (v == null) return AppColors.iconMuted;
   if (v >= 8) return AppColors.error;
   if (v >= 6) return AppColors.warning;
   return AppColors.success;
@@ -44,7 +44,7 @@ Color rpeColor(int? v) {
 
 Color stateColor(LiveState s) => switch (s) {
       LiveState.inProgress => AppColors.success,
-      LiveState.scheduled => AppColors.neutral5,
+      LiveState.scheduled => AppColors.iconMuted,
       LiveState.finished => AppColors.primary,
     };
 
@@ -183,7 +183,7 @@ class LiveTrainingCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? AppColors.primary : (s.live ? color.withValues(alpha: 0.45) : AppColors.neutral8),
+              color: selected ? AppColors.primary : (s.live ? color.withValues(alpha: 0.45) : AppColors.surfaceVariant),
               width: selected ? 2 : 1,
             ),
           ),
@@ -231,7 +231,7 @@ class LiveTrainingCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: s.progress,
                   minHeight: 8,
-                  backgroundColor: AppColors.neutral8,
+                  backgroundColor: AppColors.surfaceVariant,
                   valueColor: AlwaysStoppedAnimation(s.state == LiveState.finished ? AppColors.primary : color),
                 ),
               ),
@@ -267,7 +267,7 @@ class LiveTrainingCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(children: [
                 Icon(Icons.rate_review_outlined,
-                    size: 15, color: s.partsRated > 0 ? AppColors.primary : AppColors.neutral5),
+                    size: 15, color: s.partsRated > 0 ? AppColors.primary : AppColors.iconMuted),
                 const SizedBox(width: 4),
                 Text('Calificaste ${s.partsRated} de ${s.partsTotal} bloques',
                     style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
@@ -455,9 +455,9 @@ class _RatingSheetState extends State<_RatingSheet> {
                       duration: const Duration(milliseconds: 150),
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: _score == i ? color.withValues(alpha: 0.14) : AppColors.neutral9,
+                        color: _score == i ? color.withValues(alpha: 0.14) : AppColors.background,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: _score == i ? color : AppColors.neutral8, width: _score == i ? 1.6 : 1),
+                        border: Border.all(color: _score == i ? color : AppColors.border, width: _score == i ? 1.6 : 1),
                       ),
                       child: Column(children: [
                         Text(scoreFaces[i - 1], style: const TextStyle(fontSize: 22)),
@@ -522,7 +522,7 @@ class _RatingSheetState extends State<_RatingSheet> {
         if (athlete != null)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(20)),
             child: Text('Atleta: $athlete', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
           ),
       ]);
@@ -536,9 +536,9 @@ class _RatingSheetState extends State<_RatingSheet> {
           height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? color : AppColors.neutral9,
+            color: selected ? color : AppColors.background,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: selected ? color : AppColors.neutral8),
+            border: Border.all(color: selected ? color : AppColors.border),
           ),
           child: Text(text,
               style: TextStyle(fontWeight: FontWeight.w800, color: selected ? Colors.white : AppColors.textPrimary)),
@@ -575,7 +575,7 @@ class RatingCompare extends StatelessWidget {
             child: LinearProgressIndicator(
               value: v == null ? 0 : (v / max).clamp(0.0, 1.0),
               minHeight: 6,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               valueColor: AlwaysStoppedAnimation(color),
             ),
           ),
@@ -587,7 +587,7 @@ class RatingCompare extends StatelessWidget {
           width: 74,
           child: Text('Atleta ${a == null ? '—' : text(a)}',
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700))),
-      bar(a, AppColors.accent6),
+      bar(a, AppColors.chart3),
       const SizedBox(width: 8),
       SizedBox(
           width: 64,
@@ -747,7 +747,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           child: _error == null
               ? CircularProgressIndicator(color: AppColors.primary)
               : Column(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.neutral5),
+                  Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.iconMuted),
                   const SizedBox(height: 10),
                   Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   const SizedBox(height: 10),
@@ -804,7 +804,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -844,13 +844,13 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
             IconButton(
               tooltip: 'Abrir detalle de la sesión',
               onPressed: widget.onOpenDetail,
-              icon: Icon(Icons.open_in_new_rounded, size: 20, color: AppColors.neutral5),
+              icon: Icon(Icons.open_in_new_rounded, size: 20, color: AppColors.iconMuted),
             ),
           if (widget.onClose != null)
             IconButton(
               tooltip: 'Dejar de seguir',
               onPressed: widget.onClose,
-              icon: Icon(Icons.close_rounded, size: 20, color: AppColors.neutral5),
+              icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
             ),
         ]),
         const SizedBox(height: 10),
@@ -920,7 +920,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: p.running ? color.withValues(alpha: 0.6) : AppColors.neutral8, width: p.running ? 1.5 : 1),
+        border: Border.all(color: p.running ? color.withValues(alpha: 0.6) : AppColors.border, width: p.running ? 1.5 : 1),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         InkWell(
@@ -976,12 +976,12 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                   icon: Icon(p.coachRated ? Icons.star_rounded : Icons.star_outline_rounded,
                       color: p.coachRated ? AppColors.warning : AppColors.primary),
                 ),
-              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.neutral5),
+              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.iconMuted),
             ]),
           ),
         ),
         if (open) ...[
-          Divider(height: 1, color: AppColors.neutral8),
+          Divider(height: 1, color: AppColors.border),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1117,7 +1117,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
             ? AppColors.error
             : x.current
                 ? color
-                : AppColors.neutral6;
+                : AppColors.iconMuted;
     final row = Container(
       margin: const EdgeInsets.only(bottom: 6),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -1230,10 +1230,10 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(children: [
-          Icon(icon, size: 36, color: AppColors.neutral5),
+          Icon(icon, size: 36, color: AppColors.iconMuted),
           const SizedBox(height: 8),
           Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),

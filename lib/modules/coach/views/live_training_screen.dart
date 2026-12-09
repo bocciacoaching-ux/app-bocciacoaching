@@ -23,7 +23,7 @@ class LiveTrainingScreen extends StatelessWidget {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
+          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -39,7 +39,7 @@ class LiveTrainingScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Todos los entrenamientos en vivo',
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings),
-            icon: Icon(Icons.dashboard_outlined, color: AppColors.neutral5),
+            icon: Icon(Icons.dashboard_outlined, color: AppColors.iconMuted),
           ),
           const SizedBox(width: 4),
         ],

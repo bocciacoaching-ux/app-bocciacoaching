@@ -241,7 +241,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
             ),
             const SizedBox(height: 24),
@@ -255,7 +255,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
               child: ElevatedButton(
                 onPressed: _saveResult,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.actionPrimaryDefault,
+                  backgroundColor: AppColors.primaryFill,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -289,7 +289,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
             ),
             const SizedBox(height: 8),
@@ -298,16 +298,16 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
               keyboardType: TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 hintText: 'Ingresa el valor en metros',
-                hintStyle: TextStyle(color: AppColors.neutral7),
+                hintStyle: TextStyle(color: AppColors.border),
                 filled: true,
-                fillColor: AppColors.neutral9,
+                fillColor: AppColors.background,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: AppColors.inputBorder),
+                  borderSide: BorderSide(color: AppColors.borderStrong),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: AppColors.inputBorder),
+                  borderSide: BorderSide(color: AppColors.borderStrong),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),

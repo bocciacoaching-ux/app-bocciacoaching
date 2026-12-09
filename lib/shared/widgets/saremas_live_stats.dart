@@ -94,7 +94,7 @@ class SaremasLiveStats extends StatelessWidget {
               label: 'Precisión',
               value: '${(prec * 100).toStringAsFixed(0)}%',
               caption: 'Lanzamientos de 3 o más',
-              color: AppColors.accent5,
+              color: AppColors.chart2,
               icon: Icons.gps_fixed_rounded,
               ring: prec,
             ),
@@ -182,7 +182,7 @@ class SaremasLiveStats extends StatelessWidget {
           label: c,
           fraction: 0,
           value: '—',
-          color: AppColors.neutral6,
+          color: AppColors.iconMuted,
           caption: '0 de $planned lanzamientos',
         ));
         continue;

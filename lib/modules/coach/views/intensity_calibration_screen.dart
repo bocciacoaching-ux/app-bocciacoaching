@@ -70,7 +70,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
+          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text('Calibración de la intensidad', style: AppTextStyles.titleLarge.copyWith(fontSize: 18)),
@@ -126,7 +126,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
     final (title, text) = calibrationPattern(d.pattern, team: _team);
     final patternColor = switch (d.pattern) {
       'calibrado' => AppColors.success,
-      'insuficiente' => AppColors.neutral5,
+      'insuficiente' => AppColors.iconMuted,
       _ => AppColors.warning,
     };
 
@@ -231,7 +231,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
                 decoration: BoxDecoration(color: zoneColor(p).withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
                 child: Column(children: [
                   Text('$p', style: TextStyle(fontWeight: FontWeight.w900, color: zoneColor(p))),
-                  Icon(Icons.arrow_downward_rounded, size: 14, color: AppColors.neutral5),
+                  Icon(Icons.arrow_downward_rounded, size: 14, color: AppColors.iconMuted),
                   Text(d.expectedFor(p)!.toStringAsFixed(1),
                       style: TextStyle(fontWeight: FontWeight.w900, color: zoneColor(d.expectedFor(p)!))),
                 ]),
@@ -248,7 +248,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
     final (title, _) = calibrationPattern(a.pattern);
     final color = switch (a.pattern) {
       'calibrado' => AppColors.success,
-      'insuficiente' => AppColors.neutral5,
+      'insuficiente' => AppColors.iconMuted,
       _ => AppColors.warning,
     };
     return InkWell(
@@ -276,7 +276,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
             decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
             child: Text(title, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color)),
           ),
-          Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
+          Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
         ]),
       ),
     );
@@ -338,7 +338,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
@@ -361,7 +361,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
   Widget _empty(IconData icon, String title, String text) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 16),
         child: Column(children: [
-          Icon(icon, size: 44, color: AppColors.neutral5),
+          Icon(icon, size: 44, color: AppColors.iconMuted),
           const SizedBox(height: 10),
           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           const SizedBox(height: 4),

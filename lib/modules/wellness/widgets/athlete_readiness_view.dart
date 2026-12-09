@@ -153,8 +153,8 @@ class _Hero extends StatelessWidget {
     final date = a.assessmentDate;
     // Bloqueado: fondo rojo sólido con texto blanco (4,98:1), para que no
     // haya dudas. Si no, fondo suave con texto oscuro.
-    final fg = st.blocked ? Colors.white : AppColors.black;
-    final fgSoft = st.blocked ? Colors.white : AppColors.neutral1;
+    final fg = st.blocked ? Colors.white : AppColors.textStrong;
+    final fgSoft = st.blocked ? Colors.white : AppColors.textPrimary;
 
     return Semantics(
       container: true,
@@ -195,7 +195,7 @@ class _Hero extends StatelessWidget {
                       _dayLabel(date),
                       style: TextStyle(
                           fontSize: 12,
-                          color: st.blocked ? Colors.white : AppColors.neutral3),
+                          color: st.blocked ? Colors.white : AppColors.textSecondary),
                     ),
                   Text(
                     st.headline,
@@ -345,7 +345,7 @@ class _AnswerTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.neutral1,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
@@ -424,7 +424,7 @@ class _RecommendationsState extends State<_Recommendations> {
                         style: TextStyle(
                           fontSize: 14,
                           height: 1.35,
-                          color: AppColors.neutral1,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -469,7 +469,7 @@ class _Details extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Theme(
@@ -482,7 +482,7 @@ class _Details extends StatelessWidget {
             style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AppColors.black),
+                color: AppColors.textStrong),
           ),
           subtitle: flag == FollowUpFlag.none
               ? null
@@ -498,7 +498,7 @@ class _Details extends StatelessWidget {
                           style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.neutral1),
+                              color: AppColors.textPrimary),
                         ),
                       ),
                     ],
@@ -514,7 +514,7 @@ class _Details extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text('Tus observaciones: $notes',
                     style: TextStyle(
-                        fontSize: 14, color: AppColors.neutral1)),
+                        fontSize: 14, color: AppColors.textPrimary)),
               ),
             ],
           ],
@@ -536,7 +536,7 @@ class _Card extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -548,7 +548,7 @@ class _Card extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
             ),
           ),

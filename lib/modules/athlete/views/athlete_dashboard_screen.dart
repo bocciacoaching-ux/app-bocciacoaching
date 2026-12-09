@@ -241,7 +241,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             '¡Hola, $firstName! 👋',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: AppColors.black,
+                  color: AppColors.textStrong,
                 ),
           );
         }),
@@ -377,7 +377,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: AppColors.black,
+              color: AppColors.textStrong,
             ),
           ),
           const SizedBox(height: 2),
@@ -452,7 +452,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
               color: AppColors.shadow.withValues(alpha: 0.03),
@@ -519,7 +519,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.neutral8),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
@@ -546,7 +546,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.neutral4,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                       SizedBox(height: 2),
@@ -554,7 +554,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                         'Tu entrenador te asignará sesiones pronto',
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.neutral5,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -581,7 +581,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 for (int i = 0; i < upcoming.length; i++) ...[
                   _upcomingSessionItem(upcoming[i]),
                   if (i < upcoming.length - 1)
-                    Divider(color: AppColors.neutral8, height: 1, indent: 68),
+                    Divider(color: AppColors.border, height: 1, indent: 68),
                 ],
               ],
             ),
@@ -664,7 +664,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: diff == 0 ? AppColors.primary10 : AppColors.neutral9,
+                color: diff == 0 ? AppColors.primary10 : AppColors.background,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -672,7 +672,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: diff == 0 ? AppColors.primary : AppColors.neutral5,
+                  color: diff == 0 ? AppColors.primary : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -714,14 +714,14 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 progress: 0.723,
                 color: AppColors.primary,
               ),
-              Divider(color: AppColors.neutral8, height: 20),
+              Divider(color: AppColors.border, height: 20),
               _performanceRow(
                 label: 'Precisión de dirección',
                 value: '68.1%',
                 progress: 0.681,
                 color: AppColors.primary70,
               ),
-              Divider(color: AppColors.neutral8, height: 20),
+              Divider(color: AppColors.border, height: 20),
               _performanceRow(
                 label: 'Control de fuerza',
                 value: '76.5%',
@@ -771,7 +771,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
-            backgroundColor: AppColors.neutral8,
+            backgroundColor: AppColors.surfaceVariant,
             valueColor: AlwaysStoppedAnimation<Color>(color),
           ),
         ),
@@ -804,7 +804,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               for (int i = 0; i < _recentActivity.length; i++) ...[
                 _activityItem(_recentActivity[i]),
                 if (i < _recentActivity.length - 1)
-                  Divider(color: AppColors.neutral8, height: 1, indent: 68),
+                  Divider(color: AppColors.border, height: 1, indent: 68),
               ],
             ],
           ),
@@ -860,7 +860,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             item['time'] as String,
             style: TextStyle(
               fontSize: 11,
-              color: AppColors.neutral5,
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -881,7 +881,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           '¡Bienvenido a Boccia Coaching! 🎉',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
         ),
         const SizedBox(height: 4),
@@ -971,7 +971,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.black,
+                        color: AppColors.textStrong,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -989,7 +989,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: AppColors.accent2x10,
+                  color: AppColors.chart5Bg,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -997,7 +997,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.accent2,
+                    color: AppColors.chart5,
                   ),
                 ),
               ),
@@ -1009,7 +1009,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             child: LinearProgressIndicator(
               value: total == 0 ? 0 : completed / total,
               minHeight: 8,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               valueColor:
                   AlwaysStoppedAnimation<Color>(AppColors.primary),
             ),
@@ -1077,7 +1077,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   visual: visualByStepId[steps[i].id] ?? const {},
                 ),
                 if (i < steps.length - 1)
-                  Divider(color: AppColors.neutral8, height: 1, indent: 68),
+                  Divider(color: AppColors.border, height: 1, indent: 68),
               ],
             ],
           ),
@@ -1211,7 +1211,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.black,
+                    color: AppColors.textStrong,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1258,22 +1258,22 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               icon: Icons.trending_up_rounded,
               label: 'Efectividad',
               value: '—',
-              color: AppColors.neutral5,
-              bgColor: AppColors.neutral9,
+              color: AppColors.iconMuted,
+              bgColor: AppColors.background,
             ),
             _emptyStatCard(
               icon: Icons.fitness_center_rounded,
               label: 'Sesiones',
               value: '0',
-              color: AppColors.neutral5,
-              bgColor: AppColors.neutral9,
+              color: AppColors.iconMuted,
+              bgColor: AppColors.background,
             ),
             _emptyStatCard(
               icon: Icons.pending_actions_outlined,
               label: 'Pendientes',
               value: '0',
-              color: AppColors.neutral5,
-              bgColor: AppColors.neutral9,
+              color: AppColors.iconMuted,
+              bgColor: AppColors.background,
             ),
           ],
         ),
@@ -1293,7 +1293,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8, width: 1),
+        border: Border.all(color: AppColors.border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1315,7 +1315,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: AppColors.neutral5,
+              color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 2),
@@ -1367,7 +1367,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.black,
+                    color: AppColors.textStrong,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1402,7 +1402,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.black,
+            color: AppColors.textStrong,
           ),
         ),
         const Spacer(),

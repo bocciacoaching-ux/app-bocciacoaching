@@ -159,7 +159,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : IconButton(
-                icon: Icon(Icons.menu, color: AppColors.neutral3),
+                icon: Icon(Icons.menu, color: AppColors.textSecondary),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
         title: const Text('Entrenamiento', style: AppTextStyles.titleLarge),
@@ -326,7 +326,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             height: 12,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(3),
-              border: Border.all(color: AppColors.neutral6, style: BorderStyle.solid),
+              border: Border.all(color: AppColors.borderStrong, style: BorderStyle.solid),
             ),
           ),
           const SizedBox(width: 4),
@@ -351,7 +351,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
 
     return MacroCard(
       margin: const EdgeInsets.only(bottom: 12),
-      accent: type == null ? AppColors.neutral6 : MacroStyle.micro(type),
+      accent: type == null ? AppColors.iconMuted : MacroStyle.micro(type),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -467,7 +467,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             color: color ?? (inMicro ? (unavailable ? AppColors.neutral9 : AppColors.surface) : AppColors.neutral9),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: today ? AppColors.headerGradientTop : (color ?? (inMicro ? AppColors.neutral7 : AppColors.neutral8)),
+              color: today ? AppColors.headerGradientTop : (color ?? (inMicro ? AppColors.border : AppColors.surfaceVariant)),
               width: today ? 2 : 1,
             ),
           ),
@@ -476,13 +476,13 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: color != null ? AppColors.white : (inMicro ? AppColors.textSecondary : AppColors.neutral6),
+                  color: color != null ? AppColors.white : (inMicro ? AppColors.textSecondary : AppColors.iconMuted),
                 )),
             Text('${day.day}',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
-                  color: color != null ? AppColors.white : (inMicro ? AppColors.textPrimary : AppColors.neutral6),
+                  color: color != null ? AppColors.white : (inMicro ? AppColors.textPrimary : AppColors.iconMuted),
                 )),
             if (many)
               Text('×${daySessions.length}',
@@ -496,7 +496,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             else if (unavailable)
               const Icon(Icons.block_rounded, size: 13, color: AppColors.warning)
             else if (inMicro)
-              Icon(Icons.add_rounded, size: 13, color: AppColors.neutral5)
+              Icon(Icons.add_rounded, size: 13, color: AppColors.iconMuted)
             else
               const SizedBox(height: 13),
           ]),
@@ -522,7 +522,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   Widget _emptyAthletes() => Padding(
         padding: const EdgeInsets.symmetric(vertical: 40),
         child: Column(children: [
-          Icon(Icons.fitness_center_outlined, size: 56, color: AppColors.neutral6),
+          Icon(Icons.fitness_center_outlined, size: 56, color: AppColors.iconMuted),
           const SizedBox(height: 10),
           const Text('Sin macrociclos activos', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
           const SizedBox(height: 4),
@@ -724,12 +724,12 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(children: [
         Container(
-          color: AppColors.neutral9,
+          color: AppColors.background,
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(children: [
             for (final d in _dayShort)
@@ -766,10 +766,10 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         height: 84,
         padding: const EdgeInsets.fromLTRB(2, 3, 2, 2),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary10 : (inMonth ? AppColors.surface : AppColors.neutral9),
+          color: selected ? AppColors.primary10 : (inMonth ? AppColors.surface : AppColors.background),
           border: Border(
-            top: BorderSide(color: AppColors.neutral8),
-            right: BorderSide(color: AppColors.neutral8, width: 0.5),
+            top: BorderSide(color: AppColors.border),
+            right: BorderSide(color: AppColors.border, width: 0.5),
           ),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -784,7 +784,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: today || selected ? FontWeight.w900 : FontWeight.w600,
-                    color: today ? AppColors.white : (inMonth ? AppColors.textPrimary : AppColors.neutral6),
+                    color: today ? AppColors.white : (inMonth ? AppColors.textPrimary : AppColors.iconMuted),
                   )),
             ),
           ),
@@ -848,7 +848,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.neutral8),
+            border: Border.all(color: AppColors.border),
           ),
           child: Text('Nada programado este día. Mantén presionado un día del calendario para crear una actividad.',
               textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
@@ -896,7 +896,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(color: AppColors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(10)),
                 child: Icon(a.type.icon, color: AppColors.white, size: 20),
               ),
               const SizedBox(width: 12),
@@ -950,7 +950,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                       if (s.duration > 0) '${s.duration} min',
                       if (s.hasTheory) 'con teoría',
                     ].join(' · '),
-                    style: TextStyle(fontSize: 12, color: AppColors.neutral2),
+                    style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
                   ),
                 ]),
               ),

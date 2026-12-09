@@ -541,7 +541,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     Widget? suffixIcon,
   }) {
     return InputDecoration(
-      prefixIcon: Icon(prefixIcon, color: AppColors.neutral5, size: 20),
+      prefixIcon: Icon(prefixIcon, color: AppColors.iconMuted, size: 20),
       hintText: hint,
       hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),
       filled: true,
@@ -549,11 +549,11 @@ class _RegisterScreenState extends State<RegisterScreen>
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -606,7 +606,7 @@ class _RegisterScreenState extends State<RegisterScreen>
             child: Container(
               height: 2,
               margin: const EdgeInsets.symmetric(horizontal: 2),
-              color: isCompleted ? AppColors.primary : AppColors.neutral7,
+              color: isCompleted ? AppColors.primary : AppColors.border,
             ),
           );
         }
@@ -623,7 +623,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 ? AppColors.primary
                 : isActive
                     ? AppColors.primary
-                    : AppColors.neutral7,
+                    : AppColors.border,
             border: isActive
                 ? Border.all(color: AppColors.primary30, width: 3)
                 : null,
@@ -668,7 +668,7 @@ class _RegisterScreenState extends State<RegisterScreen>
             child: ElevatedButton(
               onPressed: loading ? null : onNext,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.actionPrimaryDefault,
+                backgroundColor: AppColors.primaryFill,
                 foregroundColor: AppColors.white,
                 disabledBackgroundColor: AppColors.actionPrimaryDisabled,
                 elevation: 0,
@@ -855,14 +855,14 @@ class _RegisterScreenState extends State<RegisterScreen>
         // ── Social divider ────────────────────────────────────────
         const Row(
           children: [
-            Expanded(child: Divider(color: AppColors.neutral7)),
+            Expanded(child: Divider(color: AppColors.border)),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 12),
               child: Text('O regístrate con',
                   style:
                       TextStyle(fontSize: 14, color: AppColors.textSecondary)),
             ),
-            Expanded(child: Divider(color: AppColors.neutral7)),
+            Expanded(child: Divider(color: AppColors.border)),
           ],
         ),
         const SizedBox(height: 18),
@@ -1219,12 +1219,12 @@ class _RegisterScreenState extends State<RegisterScreen>
           height: 20,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: met ? AppColors.success : AppColors.neutral8,
+            color: met ? AppColors.success : AppColors.surfaceVariant,
           ),
           child: Icon(
             met ? Icons.check : Icons.close,
             size: 12,
-            color: met ? AppColors.white : AppColors.neutral5,
+            color: met ? AppColors.white : AppColors.iconMuted,
           ),
         ),
         const SizedBox(width: 10),

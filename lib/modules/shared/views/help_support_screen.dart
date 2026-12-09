@@ -145,7 +145,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
         backgroundColor: AppColors.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
-        shadowColor: AppColors.neutral8,
+        shadowColor: AppColors.border,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
@@ -187,7 +187,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               const SizedBox(height: 12),
               _contactCard(
                 icon: Icons.email_outlined,
-                iconColor: AppColors.accent3,
+                iconColor: AppColors.chart6,
                 title: 'Correo electrónico',
                 subtitle: 'soporte@bocciacoaching.com',
                 onTap: () => _showComingSoon(context),
@@ -379,7 +379,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             ),
           ),
           Icon(Icons.arrow_forward_ios_rounded,
-              size: 14, color: AppColors.neutral5),
+              size: 14, color: AppColors.iconMuted),
         ],
       ),
     );
@@ -522,7 +522,7 @@ class _FaqTileState extends State<_FaqTile>
                   RotationTransition(
                     turns: _rotation,
                     child: Icon(Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.neutral5, size: 20),
+                        color: AppColors.iconMuted, size: 20),
                   ),
                 ],
               ),

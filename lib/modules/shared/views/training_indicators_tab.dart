@@ -351,7 +351,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
         padding: const EdgeInsets.all(28),
         child: Column(
           children: [
-            Icon(icon, size: 44, color: AppColors.neutral5),
+            Icon(icon, size: 44, color: AppColors.iconMuted),
             const SizedBox(height: 10),
             Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             if (action != null) ...[const SizedBox(height: 8), action],
@@ -469,7 +469,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
     final keys = d.components.map((c) => c.key).toList();
     final weeks = d.weeks;
     LineChartBarData line(String? key) {
-      final color = key == null ? AppColors.neutral2 : TrainingComponentStyle.color(key);
+      final color = key == null ? AppColors.textPrimary : TrainingComponentStyle.color(key);
       final spots = <FlSpot>[
         for (var i = 0; i < weeks.length; i++)
           if ((key == null ? weeks[i].v.effectiveness : weeks[i].effectivenessByComponent[key]) case final v?)
@@ -504,7 +504,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                 gridData: FlGridData(
                   drawVerticalLine: false,
                   horizontalInterval: 25,
-                  getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                  getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
                 ),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
@@ -516,7 +516,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                       interval: 25,
                       reservedSize: 34,
                       getTitlesWidget: (v, _) =>
-                          Text('${v.toInt()}%', style: TextStyle(fontSize: 10, color: AppColors.neutral4)),
+                          Text('${v.toInt()}%', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
                     ),
                   ),
                   bottomTitles: AxisTitles(
@@ -530,7 +530,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                         final w = weeks[i].weekStart;
                         return Padding(
                           padding: const EdgeInsets.only(top: 6),
-                          child: Text('${w.day}/${w.month}', style: TextStyle(fontSize: 10, color: AppColors.neutral4)),
+                          child: Text('${w.day}/${w.month}', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
                         );
                       },
                     ),
@@ -600,7 +600,7 @@ class _ComponentCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? color.withValues(alpha: 0.08) : AppColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: selected ? color : AppColors.neutral8, width: selected ? 1.8 : 1),
+          border: Border.all(color: selected ? color : AppColors.border, width: selected ? 1.8 : 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -628,7 +628,7 @@ class _ComponentCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: ((comp.v.compliance ?? 0) / 100).clamp(0, 1).toDouble(),
                 minHeight: 6,
-                backgroundColor: AppColors.neutral8,
+                backgroundColor: AppColors.surfaceVariant,
                 color: color,
               ),
             ),
@@ -663,7 +663,7 @@ class _AthleteRow extends StatelessWidget {
           children: [
             SizedBox(
               width: 24,
-              child: Text('$rank', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral4)),
+              child: Text('$rank', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
             ),
             UserAvatar(image: row.image, name: row.name, radius: 18, fontSize: 12),
             const SizedBox(width: 10),
@@ -698,7 +698,7 @@ class _AthleteRow extends StatelessWidget {
                     style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
               ],
             ),
-            Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+            Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
           ],
         ),
       ),

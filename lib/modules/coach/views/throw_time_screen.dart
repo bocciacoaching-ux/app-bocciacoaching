@@ -404,9 +404,9 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: (_running ? color : AppColors.neutral6).withValues(alpha: 0.08),
+            color: (_running ? color : AppColors.iconMuted).withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: (_running ? color : AppColors.neutral7).withValues(alpha: 0.5)),
+            border: Border.all(color: (_running ? color : AppColors.border).withValues(alpha: 0.5)),
           ),
           child: Column(children: [
             Text(
@@ -420,7 +420,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
                 fontSize: 56,
                 fontWeight: FontWeight.w900,
                 fontFeatures: const [FontFeature.tabularFigures()],
-                color: _running ? color : AppColors.neutral5,
+                color: _running ? color : AppColors.textSecondary,
                 height: 1.1,
               ),
             ),
@@ -430,7 +430,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Icon(_phaseIcons[p],
-                      size: 20, color: p == _phase && _running ? _phaseColors[p] : AppColors.neutral7),
+                      size: 20, color: p == _phase && _running ? _phaseColors[p] : AppColors.border),
                 ),
             ]),
             const SizedBox(height: 14),
@@ -527,7 +527,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: _throws[b].isComplete ? AppColors.textPrimary : AppColors.neutral5,
+                  color: _throws[b].isComplete ? AppColors.textPrimary : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -549,7 +549,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
-          Icon(icon, size: 18, color: AppColors.neutral4),
+          Icon(icon, size: 18, color: AppColors.iconMuted),
           const SizedBox(width: 10),
           Expanded(child: Text(label, style: const TextStyle(fontSize: 13.5))),
           IconButton(

@@ -339,7 +339,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     required IconData prefixIcon,
   }) {
     return InputDecoration(
-      prefixIcon: Icon(prefixIcon, color: AppColors.neutral5, size: 20),
+      prefixIcon: Icon(prefixIcon, color: AppColors.iconMuted, size: 20),
       hintText: hint,
       hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),
       filled: true,
@@ -347,11 +347,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -433,7 +433,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: InputDecorator(
         decoration: _decoration(hint: hint, prefixIcon: icon).copyWith(
           suffixIcon: value == null
-              ? Icon(Icons.calendar_month_outlined, size: 20, color: AppColors.neutral5)
+              ? Icon(Icons.calendar_month_outlined, size: 20, color: AppColors.iconMuted)
               : IconButton(
                   tooltip: 'Quitar',
                   icon: const Icon(Icons.close_rounded, size: 18),
@@ -475,7 +475,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             showCheckmark: false,
             selectedColor: AppColors.primary,
             backgroundColor: AppColors.surface,
-            side: BorderSide(color: value == e.key ? AppColors.primary : AppColors.inputBorder),
+            side: BorderSide(color: value == e.key ? AppColors.primary : AppColors.borderStrong),
             labelStyle: TextStyle(
               color: value == e.key ? AppColors.white : AppColors.textPrimary,
               fontWeight: FontWeight.w600,
@@ -658,7 +658,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -714,7 +714,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             onPressed: _loading ? null : _onPickImage,
             style: TextButton.styleFrom(
               foregroundColor: AppColors.white,
-              backgroundColor: AppColors.white.withValues(alpha: 0.14),
+              backgroundColor: AppColors.onColorOverlay,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
@@ -725,7 +725,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           if (_pickedImage != null) ...[
             const SizedBox(height: 6),
             Text('La nueva foto se guarda al tocar "Guardar cambios".',
-                style: TextStyle(color: AppColors.accent1, fontSize: 12)),
+                style: TextStyle(color: AppColors.onColorMuted, fontSize: 12)),
           ],
         ],
       ),
@@ -769,7 +769,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             const SizedBox(height: 4),
             Text('Mantén tus datos al día: tus entrenadores los usan para planificar y para la dotación.',
-                style: TextStyle(color: AppColors.accent1, fontSize: 13)),
+                style: TextStyle(color: AppColors.onColorMuted, fontSize: 13)),
             if (chips.isNotEmpty) ...[
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: [
@@ -777,7 +777,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppColors.white.withValues(alpha: 0.14),
+                      color: AppColors.onColorOverlay,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -797,7 +797,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             onPressed: _loading ? null : _onPickImage,
             style: TextButton.styleFrom(
               foregroundColor: AppColors.white,
-              backgroundColor: AppColors.white.withValues(alpha: 0.14),
+              backgroundColor: AppColors.onColorOverlay,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
@@ -808,7 +808,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           if (_pickedImage != null) ...[
             const SizedBox(height: 6),
             Text('Se guarda al tocar "Guardar cambios".',
-                style: TextStyle(color: AppColors.accent1, fontSize: 12)),
+                style: TextStyle(color: AppColors.onColorMuted, fontSize: 12)),
           ],
         ]),
       ]),
@@ -849,7 +849,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: FilledButton.icon(
                   onPressed: _loading ? null : _submit,
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.actionPrimaryDefault,
+                    backgroundColor: AppColors.primaryFill,
                     disabledBackgroundColor: AppColors.actionPrimaryDisabled,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
@@ -888,7 +888,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.neutral3, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textSecondary, size: 18),
           onPressed: _loading ? null : () => Navigator.of(context).pop(),
         ),
       ),
@@ -1004,7 +1004,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                             // ── Tallas y medidas (implementación deportiva) ──
                             const SizedBox(height: 20),
-                            Divider(height: 1, color: AppColors.neutral8),
+                            Divider(height: 1, color: AppColors.border),
                             const SizedBox(height: 16),
                             Row(children: [
                               Icon(Icons.checkroom_outlined, size: 18, color: AppColors.primary),
@@ -1130,7 +1130,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Text(
                                   'Tenías "${_countryCtrl.text.trim()}". Elige el país de la lista para completarlo.',
-                                  style: TextStyle(fontSize: 12, color: AppColors.neutral4),
+                                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                 ),
                               ),
                             const SizedBox(height: 16),
@@ -1223,7 +1223,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       selectedColor: AppColors.primary,
                                       backgroundColor: AppColors.surface,
                                       side: BorderSide(
-                                          color: _coachCategories.contains(c) ? AppColors.primary : AppColors.inputBorder),
+                                          color: _coachCategories.contains(c) ? AppColors.primary : AppColors.borderStrong),
                                       labelStyle: TextStyle(
                                         color: _coachCategories.contains(c) ? AppColors.white : AppColors.textPrimary,
                                         fontWeight: FontWeight.w600,
@@ -1286,12 +1286,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.shield_outlined, size: 14, color: AppColors.neutral5),
+                            Icon(Icons.shield_outlined, size: 14, color: AppColors.iconMuted),
                             SizedBox(width: 6),
                             Flexible(
                               child: Text(
                                 'Tu información viaja cifrada de forma segura.',
-                                style: TextStyle(fontSize: 11.5, color: AppColors.neutral5),
+                                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                               ),
                             ),
                           ],

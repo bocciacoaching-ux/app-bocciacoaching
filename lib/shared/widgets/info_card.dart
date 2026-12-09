@@ -174,8 +174,8 @@ class InfoCard extends StatelessWidget {
             icon: Icons.error_outline_rounded,
           ),
         InfoCardType.neutral => _InfoCardStyle(
-            foreground: AppColors.neutral4,
-            background: AppColors.neutral9,
+            foreground: AppColors.iconMuted,
+            background: AppColors.background,
             icon: Icons.info_outline_rounded,
           ),
       };

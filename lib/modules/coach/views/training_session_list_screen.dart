@@ -121,7 +121,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
             ),
           IconButton(
             tooltip: 'Actualizar',
-            icon: Icon(Icons.refresh_rounded, color: AppColors.neutral4),
+            icon: Icon(Icons.refresh_rounded, color: AppColors.iconMuted),
             onPressed: _reload,
           ),
         ],
@@ -308,11 +308,11 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.neutral8),
-            color: AppColors.neutral9,
+            border: Border.all(color: AppColors.border),
+            color: AppColors.background,
           ),
           child: Row(children: [
-            Icon(Icons.self_improvement_rounded, size: 18, color: AppColors.neutral5),
+            Icon(Icons.self_improvement_rounded, size: 18, color: AppColors.iconMuted),
             SizedBox(width: 8),
             Expanded(child: Text('Descanso', style: TextStyle(color: AppColors.textSecondary))),
             Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
@@ -369,7 +369,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         ),
         PopupMenuButton<String>(
           tooltip: 'Opciones',
-          icon: Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
+          icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
           onSelected: (v) {
             switch (v) {
               case 'open':
@@ -402,11 +402,11 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
 
   Widget _stat(IconData icon, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(20)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 13, color: AppColors.neutral4),
+          Icon(icon, size: 13, color: AppColors.iconMuted),
           const SizedBox(width: 4),
-          Text(text, style: TextStyle(fontSize: 12, color: AppColors.neutral3, fontWeight: FontWeight.w600)),
+          Text(text, style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
         ]),
       );
 

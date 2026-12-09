@@ -8,9 +8,9 @@ import '../../../data/models/theory.dart';
 /// Color e ícono de cada tipo de pregunta.
 Color questionTypeColor(QuestionType t) => switch (t) {
       QuestionType.single => AppColors.primary,
-      QuestionType.trueFalse => AppColors.accent5,
-      QuestionType.multiple => AppColors.accent6,
-      QuestionType.open => AppColors.accent4,
+      QuestionType.trueFalse => AppColors.chart2,
+      QuestionType.multiple => AppColors.chart3,
+      QuestionType.open => AppColors.chart4,
     };
 
 IconData questionTypeIcon(QuestionType t) => switch (t) {
@@ -52,12 +52,12 @@ class RuleRefTag extends StatelessWidget {
     final isRule = RegExp(r'^\d').hasMatch(r);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(20)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.menu_book_rounded, size: 13, color: AppColors.neutral4),
+        Icon(Icons.menu_book_rounded, size: 13, color: AppColors.iconMuted),
         const SizedBox(width: 4),
         Text(isRule ? 'Regla $r' : r,
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.neutral3)),
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
       ]),
     );
   }
@@ -112,7 +112,7 @@ class _RingPainter extends CustomPainter {
     final rect = Offset(stroke / 2, stroke / 2) & Size(size.width - stroke, size.height - stroke);
     canvas.drawArc(rect, 0, math.pi * 2, false,
         Paint()
-          ..color = AppColors.neutral8
+          ..color = AppColors.surfaceVariant
           ..style = PaintingStyle.stroke
           ..strokeWidth = stroke);
     canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * value, false,
@@ -184,7 +184,7 @@ class AnswerReviewCard extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
                     child: Text(
                       (a.textAnswer ?? '').isEmpty ? '(Sin respuesta)' : a.textAnswer!,
                       style: TextStyle(
@@ -218,11 +218,11 @@ class AnswerReviewCard extends StatelessWidget {
                 if ((a.feedback ?? '').isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(Icons.chat_bubble_outline_rounded, size: 15, color: AppColors.accent4),
+                    Icon(Icons.chat_bubble_outline_rounded, size: 15, color: AppColors.chart4),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text('Entrenador: ${a.feedback}',
-                          style: TextStyle(fontSize: 13, fontStyle: FontStyle.italic, color: AppColors.neutral3)),
+                          style: TextStyle(fontSize: 13, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
                     ),
                   ]),
                 ],
@@ -241,7 +241,7 @@ class AnswerReviewCard extends StatelessWidget {
         ? AppColors.success
         : selected
             ? AppColors.error
-            : AppColors.neutral6;
+            : AppColors.iconMuted;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(children: [

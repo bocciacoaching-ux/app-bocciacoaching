@@ -307,7 +307,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.neutral7),
+                            border: Border.all(color: AppColors.border),
                           ),
                           child: Image.memory(sig!, fit: BoxFit.contain),
                         ),
@@ -472,7 +472,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         title: isAthlete
             ? Text('Mis estadísticas',
                 style: TextStyle(
-                    color: AppColors.black, fontWeight: FontWeight.bold))
+                    color: AppColors.textStrong, fontWeight: FontWeight.bold))
             : TeamSelectorChip(
                 teamName: selected?.nameTeam ?? 'Sin equipo',
                 teamFlag: '',
@@ -1269,11 +1269,11 @@ InputDecoration _fieldDecoration(String label) => InputDecoration(
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.neutral7),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.neutral7),
+        borderSide: BorderSide(color: AppColors.border),
       ),
     );
 
@@ -1297,7 +1297,7 @@ class _Kpi extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -1321,7 +1321,7 @@ class _Kpi extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.black)),
+                        color: AppColors.textStrong)),
                 Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1376,7 +1376,7 @@ class _SectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1385,7 +1385,7 @@ class _SectionCard extends StatelessWidget {
               style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.black)),
+                  color: AppColors.textStrong)),
           if (subtitle != null) ...[
             const SizedBox(height: 2),
             Text(subtitle!,
@@ -1443,7 +1443,7 @@ class _HBarList extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                         child: Stack(
                           children: [
-                            Container(height: 12, color: AppColors.neutral9),
+                            Container(height: 12, color: AppColors.background),
                             FractionallySizedBox(
                               alignment: Alignment.centerLeft,
                               widthFactor: it.max <= 0
@@ -1529,7 +1529,7 @@ class _DistanceChart extends StatelessWidget {
                 drawVerticalLine: false,
                 horizontalInterval: 25,
                 getDrawingHorizontalLine: (_) =>
-                    FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                    FlLine(color: AppColors.border, strokeWidth: 1),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
@@ -1649,7 +1649,7 @@ class _LineChartCard extends StatelessWidget {
                 drawVerticalLine: false,
                 horizontalInterval: top / 4,
                 getDrawingHorizontalLine: (_) =>
-                    FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                    FlLine(color: AppColors.border, strokeWidth: 1),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
@@ -1768,7 +1768,7 @@ class _DeviationBar extends StatelessWidget {
           child: SizedBox(
             height: 16,
             child: total == 0
-                ? Container(color: AppColors.neutral8)
+                ? Container(color: AppColors.surfaceVariant)
                 : Row(
                     children: [
                       Expanded(
@@ -1850,8 +1850,8 @@ class _RankTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final medal = switch (position) {
-      1 => AppColors.accent2,
-      2 => AppColors.neutral6,
+      1 => AppColors.chart5,
+      2 => AppColors.iconMuted,
       3 => AppColors.warning,
       _ => AppColors.primary30,
     };
@@ -1981,7 +1981,7 @@ class _AthleteHeader extends StatelessWidget {
                       ? 'Sin macrociclo activo'
                       : '${dashboard.activeMacrocycleName}'
                           '${dashboard.currentPeriod != null ? ' · ${dashboard.currentPeriod}' : ''}',
-                  style: TextStyle(color: AppColors.accent1, fontSize: 12.5),
+                  style: TextStyle(color: AppColors.onColorMuted, fontSize: 12.5),
                 ),
                 if (dashboard.macrocycleProgress != null) ...[
                   const SizedBox(height: 8),
@@ -1999,7 +1999,7 @@ class _AthleteHeader extends StatelessWidget {
                       'Avance del macrociclo: '
                       '${pct(dashboard.macrocycleProgress, decimals: 0)}',
                       style: TextStyle(
-                          color: AppColors.accent1, fontSize: 11.5)),
+                          color: AppColors.onColorMuted, fontSize: 11.5)),
                 ],
               ],
             ),
@@ -2019,7 +2019,7 @@ class _InlineEmpty extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.neutral9,
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(message,

@@ -320,7 +320,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       ),
       _Kpi(
         icon: Icons.insights_rounded,
-        color: AppColors.accent5,
+        color: AppColors.chart2,
         label: 'Rendimiento medio',
         value: overall == null ? '—' : '${overall.toStringAsFixed(1)}%',
         caption: [
@@ -331,7 +331,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       ),
       _Kpi(
         icon: Icons.event_available_rounded,
-        color: AppColors.accent6,
+        color: AppColors.chart3,
         label: 'Sesiones de la semana',
         value: '${h.weekSessionsCompleted}/${h.weekSessionsPlanned}',
         caption: h.weekSessionsPlanned == 0 ? 'Sin sesiones programadas' : 'completadas',
@@ -376,12 +376,12 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                 child: SizedBox(
                   height: 12,
                   child: w.total == 0
-                      ? Container(color: AppColors.neutral8)
+                      ? Container(color: AppColors.surfaceVariant)
                       : Row(children: [
                           seg(w.green, AppColors.success),
                           seg(w.yellow, AppColors.warning),
                           seg(w.red, AppColors.error),
-                          seg(total - w.green - w.yellow - w.red, AppColors.neutral8),
+                          seg(total - w.green - w.yellow - w.red, AppColors.surfaceVariant),
                         ]),
                 ),
               ),
@@ -390,7 +390,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                 _legend(AppColors.success, 'Óptimo ${w.green}'),
                 _legend(AppColors.warning, 'Precaución ${w.yellow}'),
                 _legend(AppColors.error, 'Riesgo ${w.red}'),
-                _legend(AppColors.neutral6, 'Sin responder ${w.pending}'),
+                _legend(AppColors.iconMuted, 'Sin responder ${w.pending}'),
               ]),
               if (w.alerts.isNotEmpty) ...[
                 const Divider(height: 24),
@@ -434,7 +434,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                       visualDensity: VisualDensity.compact,
                       avatar: UserAvatar(image: byId[p.$1]?.image, name: p.$2, radius: 11, fontSize: 9),
                       label: Text(p.$2.split(' ').first, style: const TextStyle(fontSize: 12)),
-                      backgroundColor: AppColors.neutral9,
+                      backgroundColor: AppColors.background,
                       side: BorderSide.none,
                     ),
                 ]),
@@ -505,14 +505,14 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
             child: LinearProgressIndicator(
               value: m.progress,
               minHeight: 6,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               valueColor: AlwaysStoppedAnimation(type == null ? AppColors.primary : MacroStyle.micro(type)),
             ),
           ),
           const SizedBox(height: 8),
           Wrap(spacing: 6, runSpacing: 6, children: [
             if ((m.periodName ?? '').isNotEmpty) MacroTag(label: m.periodName!, color: AppColors.primary),
-            if ((m.mesocycleName ?? '').isNotEmpty) MacroTag(label: m.mesocycleName!, color: AppColors.accent5),
+            if ((m.mesocycleName ?? '').isNotEmpty) MacroTag(label: m.mesocycleName!, color: AppColors.chart2),
             if (type != null) MacroTag(label: type.label, color: MacroStyle.micro(type)),
           ]),
         ],
@@ -550,7 +550,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
   Widget _eventRow(TeamHomeEvent e) {
     final start = e.startDate?.toLocal();
     final isComp = e.type.toLowerCase().contains('compet');
-    final color = isComp ? AppColors.accent2 : AppColors.primary;
+    final color = isComp ? AppColors.chart5 : AppColors.primary;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -660,7 +660,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                   child: LinearProgressIndicator(
                     value: a.progress,
                     minHeight: 6,
-                    backgroundColor: AppColors.neutral8,
+                    backgroundColor: AppColors.surfaceVariant,
                     valueColor: AlwaysStoppedAnimation(color),
                   ),
                 ),
@@ -782,8 +782,8 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
 
   Widget _athleteRow(TeamHomeAthletePerformance a, Map<String, TeamMember> byId, {required int rank}) {
     final medal = switch (rank) {
-      1 => AppColors.accent2,
-      2 => AppColors.neutral6,
+      1 => AppColors.chart5,
+      2 => AppColors.iconMuted,
       3 => AppColors.warning,
       _ => AppColors.primary30,
     };
@@ -855,7 +855,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
               Text(reason, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
             ]),
           ),
-          Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
+          Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
         ]),
       ),
     );

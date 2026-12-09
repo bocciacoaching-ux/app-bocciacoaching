@@ -121,7 +121,7 @@ class UserAvatar extends StatelessWidget {
     this.borderWidth = 0,
     Color? borderColor,
     this.maxInitials = 2,
-  }) : backgroundColor = backgroundColor ?? AppColors.secondary, foregroundColor = foregroundColor ?? AppColors.actionSecondaryInverted, borderColor = borderColor ?? AppColors.white;
+  }) : backgroundColor = backgroundColor ?? AppColors.secondary, foregroundColor = foregroundColor ?? AppColors.onSecondary, borderColor = borderColor ?? AppColors.white;
 
   @override
   Widget build(BuildContext context) {

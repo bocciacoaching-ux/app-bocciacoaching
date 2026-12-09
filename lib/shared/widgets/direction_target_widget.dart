@@ -396,7 +396,7 @@ class DirectionCourtPainter extends CustomPainter {
   void _drawDecorativeBall(
       Canvas canvas, Offset center, double radius, Color baseColor) {
     final lighter = Color.lerp(baseColor, AppColors.white, 0.3)!;
-    final darker = Color.lerp(baseColor, AppColors.black, 0.2)!;
+    final darker = Color.lerp(baseColor, AppColors.textStrong, 0.2)!;
     canvas.drawCircle(
       Offset(center.dx + 1, center.dy + 1),
       radius,

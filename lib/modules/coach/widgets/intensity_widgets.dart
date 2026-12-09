@@ -238,7 +238,7 @@ class IntensityVs extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.symmetric(vertical: dense ? 6 : 10, horizontal: 10),
             decoration: BoxDecoration(
-              color: v == null ? AppColors.neutral9 : zoneColor(v).withValues(alpha: 0.1),
+              color: v == null ? AppColors.background : zoneColor(v).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -247,7 +247,7 @@ class IntensityVs extends StatelessWidget {
                   style: TextStyle(
                       fontSize: dense ? 16 : 20,
                       fontWeight: FontWeight.w900,
-                      color: v == null ? AppColors.neutral5 : zoneColor(v))),
+                      color: v == null ? AppColors.textSecondary : zoneColor(v))),
               if (!dense && v != null) Text(rpeName(v), style: const TextStyle(fontSize: 11)),
             ]),
           ),
@@ -257,7 +257,7 @@ class IntensityVs extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Column(children: [
-          Icon(Icons.compare_arrows_rounded, color: gap == null ? AppColors.neutral6 : AppColors.primary),
+          Icon(Icons.compare_arrows_rounded, color: gap == null ? AppColors.iconMuted : AppColors.primary),
           if (gap != null)
             Text(gap == 0 ? '=' : (gap > 0 ? '+$gap' : '$gap'),
                 style: TextStyle(
@@ -294,9 +294,9 @@ class CalibrationScatter extends StatelessWidget {
           style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
       const SizedBox(height: 4),
       Wrap(spacing: 14, runSpacing: 4, children: [
-        _legend(AppColors.neutral5, 'Acuerdo perfecto', dashed: true),
+        _legend(AppColors.iconMuted, 'Acuerdo perfecto', dashed: true),
         if (slope != null) _legend(AppColors.primary, 'Tendencia real'),
-        _legend(AppColors.accent6, 'Sesión (más grande = varias iguales)', dot: true),
+        _legend(AppColors.chart3, 'Sesión (más grande = varias iguales)', dot: true),
       ]),
     ]);
   }
@@ -330,7 +330,7 @@ class _ScatterPainter extends CustomPainter {
     }
 
     final grid = Paint()
-      ..color = AppColors.neutral8
+      ..color = AppColors.surfaceVariant
       ..strokeWidth = 1;
     final tp = TextPainter(textDirection: TextDirection.ltr);
     for (var i = 0; i <= 10; i += 2) {
@@ -343,7 +343,7 @@ class _ScatterPainter extends CustomPainter {
     }
     // Diagonal de acuerdo perfecto (punteada).
     final diag = Paint()
-      ..color = AppColors.neutral5
+      ..color = AppColors.iconMuted
       ..strokeWidth = 1.5;
     const dashes = 20;
     for (var i = 0; i < dashes; i += 2) {
@@ -371,7 +371,7 @@ class _ScatterPainter extends CustomPainter {
       final r = 4.0 + math.min(8.0, (n - 1) * 1.6);
       final o = at(k.$1.toDouble(), k.$2.toDouble());
       canvas.drawCircle(o, r + 1.5, Paint()..color = Colors.white);
-      canvas.drawCircle(o, r, Paint()..color = AppColors.accent6.withValues(alpha: 0.85));
+      canvas.drawCircle(o, r, Paint()..color = AppColors.chart3.withValues(alpha: 0.85));
     });
   }
 
@@ -405,7 +405,7 @@ class ZoneComparison extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: v == null ? 0 : (v / 10).clamp(0.0, 1.0),
                 minHeight: 12,
-                backgroundColor: AppColors.neutral8,
+                backgroundColor: AppColors.surfaceVariant,
                 valueColor: AlwaysStoppedAnimation(c),
               ),
             ),
@@ -436,7 +436,7 @@ class ZoneComparison extends StatelessWidget {
         else ...[
           bar('Esperabas', z.coachAvg, AppColors.primary),
           const SizedBox(height: 5),
-          bar('Atleta', z.athleteAvg, AppColors.accent6),
+          bar('Atleta', z.athleteAvg, AppColors.chart3),
           const SizedBox(height: 6),
           Text(
             gap == null

@@ -322,7 +322,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                   ),
                 ),
               ),
-              Divider(height: 1, color: AppColors.neutral8),
+              Divider(height: 1, color: AppColors.border),
               Flexible(
                 child: ListView.builder(
                   shrinkWrap: true,
@@ -384,7 +384,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppColors.neutral8,
+          color: AppColors.surfaceVariant,
           width: 1.5,
           style: BorderStyle.solid,
         ),
@@ -454,7 +454,7 @@ class _TeamCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           border: isSelected
               ? Border.all(color: AppColors.primary, width: 2)
-              : Border.all(color: AppColors.neutral8, width: 1),
+              : Border.all(color: AppColors.border, width: 1),
           boxShadow: [
             BoxShadow(
               color: isSelected
@@ -545,7 +545,7 @@ class _TeamCard extends StatelessWidget {
           Row(
             children: [
               Icon(Icons.location_on_outlined,
-                  size: 12, color: AppColors.neutral5),
+                  size: 12, color: AppColors.iconMuted),
               const SizedBox(width: 3),
               Flexible(
                 child: Text(
@@ -585,14 +585,14 @@ class _TeamCard extends StatelessWidget {
             padding:
                 const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.neutral9,
+              color: AppColors.background,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.group_rounded,
-                    size: 14, color: AppColors.neutral5),
+                    size: 14, color: AppColors.iconMuted),
                 const SizedBox(width: 4),
                 Text(
                   '${team.memberCount}',
@@ -662,7 +662,7 @@ class _AdminCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.neutral8, width: 1),
+          border: Border.all(color: AppColors.border, width: 1),
           boxShadow: const [
             BoxShadow(
               color: Color.fromRGBO(0, 0, 0, 0.03),
@@ -711,7 +711,7 @@ class _AdminCard extends StatelessWidget {
             Icon(
               Icons.arrow_forward_ios_rounded,
               size: 14,
-              color: AppColors.neutral5,
+              color: AppColors.iconMuted,
             ),
           ],
         ),

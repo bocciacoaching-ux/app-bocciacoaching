@@ -86,7 +86,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
                           Padding(
                             padding: EdgeInsets.symmetric(vertical: 40),
                             child: Column(children: [
-                              Icon(Icons.inbox_outlined, size: 52, color: AppColors.neutral6),
+                              Icon(Icons.inbox_outlined, size: 52, color: AppColors.iconMuted),
                               SizedBox(height: 8),
                               Text('Aún nadie ha respondido este cuestionario.',
                                   style: TextStyle(color: AppColors.textSecondary)),
@@ -272,13 +272,13 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
     final value = _points[x.itemId] ?? 0;
     return Container(
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: AppColors.accent4.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: AppColors.chart4.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.grading_rounded, size: 18, color: AppColors.accent4),
+          Icon(Icons.grading_rounded, size: 18, color: AppColors.chart4),
           const SizedBox(width: 6),
           Text('Calificación: ${formatPoints(value)} de ${formatPoints(x.maxPoints)}',
-              style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.accent4)),
+              style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.chart4)),
         ]),
         Slider(
           value: value.clamp(0, x.maxPoints).toDouble(),
@@ -286,7 +286,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
           max: x.maxPoints,
           divisions: (x.maxPoints * 2).round().clamp(1, 40),
           label: formatPoints(value),
-          activeColor: AppColors.accent4,
+          activeColor: AppColors.chart4,
           onChanged: (v) => setState(() => _points[x.itemId] = (v * 2).round() / 2),
         ),
         TextField(

@@ -220,7 +220,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
   Widget _pill(IconData icon, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-            color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.neutral8)),
+            color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 16, color: AppColors.primary),
           const SizedBox(width: 6),
@@ -238,14 +238,14 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
         child: Row(children: [
-          IconButton(icon: Icon(Icons.close_rounded, color: AppColors.neutral4), onPressed: () => Navigator.maybePop(context)),
+          IconButton(icon: Icon(Icons.close_rounded, color: AppColors.iconMuted), onPressed: () => Navigator.maybePop(context)),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
                 value: total == 0 ? 0 : answered / total,
                 minHeight: 10,
-                backgroundColor: AppColors.neutral8,
+                backgroundColor: AppColors.surfaceVariant,
                 valueColor: AlwaysStoppedAnimation(AppColors.primary),
               ),
             ),
@@ -274,7 +274,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: current ? AppColors.primary : (done ? AppColors.primary10 : AppColors.surface),
-                  border: Border.all(color: current || done ? AppColors.primary : AppColors.neutral7),
+                  border: Border.all(color: current || done ? AppColors.primary : AppColors.border),
                 ),
                 child: Text('${i + 1}',
                     style: TextStyle(
@@ -392,7 +392,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         decoration: BoxDecoration(
           color: selected ? c : AppColors.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: selected ? c : AppColors.neutral7, width: 2),
+          border: Border.all(color: selected ? c : AppColors.border, width: 2),
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(isTrue ? Icons.check_rounded : Icons.close_rounded, size: 40, color: selected ? AppColors.white : c),
@@ -417,7 +417,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           decoration: BoxDecoration(
             color: selected ? AppColors.primary10 : AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.neutral7, width: selected ? 2 : 1),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
           ),
           child: Row(children: [
             AnimatedContainer(
@@ -426,14 +426,14 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               height: 30,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? AppColors.primary : AppColors.neutral9,
+                color: selected ? AppColors.primary : AppColors.background,
                 shape: multi ? BoxShape.rectangle : BoxShape.circle,
                 borderRadius: multi ? BorderRadius.circular(8) : null,
               ),
               child: selected
                   ? const Icon(Icons.check_rounded, size: 18, color: AppColors.white)
                   : Text(String.fromCharCode(65 + i),
-                      style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.neutral3)),
+                      style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
             ),
             const SizedBox(width: 12),
             Expanded(

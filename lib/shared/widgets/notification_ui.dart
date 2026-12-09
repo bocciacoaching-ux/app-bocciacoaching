@@ -45,15 +45,15 @@ abstract final class NotificationStyle {
       };
 
   static Color color(NotificationKind k) => switch (k) {
-        NotificationKind.invitation => AppColors.accent6,
+        NotificationKind.invitation => AppColors.chart3,
         NotificationKind.training => AppColors.primary,
-        NotificationKind.feedback => AppColors.accent5,
-        NotificationKind.planning => AppColors.accent3,
-        NotificationKind.team => AppColors.accent6,
-        NotificationKind.evaluation => AppColors.accent4,
+        NotificationKind.feedback => AppColors.chart2,
+        NotificationKind.planning => AppColors.chart6,
+        NotificationKind.team => AppColors.chart3,
+        NotificationKind.evaluation => AppColors.chart4,
         NotificationKind.performance => AppColors.success,
         NotificationKind.alert => AppColors.warning,
-        NotificationKind.support => AppColors.accent5,
+        NotificationKind.support => AppColors.chart2,
         NotificationKind.general => AppColors.primaryStrong,
       };
 }
@@ -210,7 +210,7 @@ class _NotificationCardState extends State<NotificationCard> {
       decoration: BoxDecoration(
         color: unread ? Color.alphaBlend(color.withValues(alpha: 0.06), AppColors.surface) : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: unread ? color.withValues(alpha: 0.35) : AppColors.neutral8),
+        border: Border.all(color: unread ? color.withValues(alpha: 0.35) : AppColors.border),
         boxShadow: [
           BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: unread ? 0.08 : 0.04), blurRadius: 12, offset: const Offset(0, 4)),
         ],
@@ -284,7 +284,7 @@ class _NotificationCardState extends State<NotificationCard> {
                                   ? FontWeight.w400
                                   : (unread ? FontWeight.w700 : FontWeight.w500),
                               fontSize: 13.5,
-                              color: (n.title ?? '').isNotEmpty ? AppColors.neutral3 : AppColors.textPrimary,
+                              color: (n.title ?? '').isNotEmpty ? AppColors.textSecondary : AppColors.textPrimary,
                               height: 1.35,
                             ),
                           ),
@@ -381,7 +381,7 @@ class _NotificationCardState extends State<NotificationCard> {
   Widget _invitationActions(Color color) {
     if (_invitation != null) {
       final ok = _invitation!;
-      final c = ok ? AppColors.success : AppColors.neutral4;
+      final c = ok ? AppColors.success : AppColors.iconMuted;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
@@ -409,8 +409,8 @@ class _NotificationCardState extends State<NotificationCard> {
           icon: const Icon(Icons.close_rounded, size: 16),
           label: const Text('Rechazar'),
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.neutral3,
-            side: BorderSide(color: AppColors.neutral7),
+            foregroundColor: AppColors.textSecondary,
+            side: BorderSide(color: AppColors.border),
             minimumSize: const Size(0, 40),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -614,7 +614,7 @@ class NotificationGroupHeader extends StatelessWidget {
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary)),
           ),
           const SizedBox(width: 8),
-          Expanded(child: Divider(color: AppColors.neutral8, height: 1)),
+          Expanded(child: Divider(color: AppColors.border, height: 1)),
         ]),
       );
 }
@@ -687,7 +687,7 @@ class NotificationFilters extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected ? c : AppColors.surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: selected ? c : AppColors.neutral7),
+              border: Border.all(color: selected ? c : AppColors.border),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon != null) ...[

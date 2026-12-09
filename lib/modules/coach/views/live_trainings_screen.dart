@@ -153,11 +153,11 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
             ? null
             : (Navigator.of(context).canPop()
                 ? IconButton(
-                    icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
+                    icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
                     onPressed: () => Navigator.of(context).pop(),
                   )
                 : IconButton(
-                    icon: Icon(Icons.menu, color: AppColors.neutral3),
+                    icon: Icon(Icons.menu, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
         title: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -180,12 +180,12 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
                 builder: (_) => IntensityCalibrationScreen.team(teamId: id, title: team?.nameTeam),
               ));
             },
-            icon: Icon(Icons.speed_rounded, color: AppColors.neutral5),
+            icon: Icon(Icons.speed_rounded, color: AppColors.iconMuted),
           ),
           IconButton(
             tooltip: 'Actualizar',
             onPressed: _loading ? null : _load,
-            icon: Icon(Icons.refresh_rounded, color: AppColors.neutral5),
+            icon: Icon(Icons.refresh_rounded, color: AppColors.iconMuted),
           ),
           const ProfileMenuButton(),
           const SizedBox(width: 8),
@@ -203,7 +203,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
         final boardWidth = (c.maxWidth * 0.3).clamp(330.0, 400.0);
         return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(width: boardWidth, child: _board(boardWidth, split: true)),
-          VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
+          VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
           Expanded(child: _followArea(maxPinned)),
         ]);
       }),
@@ -266,8 +266,8 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
                           },
                     trailing: split
                         ? Icon(_pinned.contains(s.id) ? Icons.push_pin_rounded : Icons.push_pin_outlined,
-                            size: 18, color: _pinned.contains(s.id) ? AppColors.primary : AppColors.neutral6)
-                        : Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
+                            size: 18, color: _pinned.contains(s.id) ? AppColors.primary : AppColors.iconMuted)
+                        : Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
                   ),
                 ),
             ]),
@@ -295,7 +295,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
       Row(children: [
         tile('$live', 'entrenando', AppColors.success),
         const SizedBox(width: 8),
-        tile('$scheduled', 'sin iniciar', AppColors.neutral4),
+        tile('$scheduled', 'sin iniciar', AppColors.iconMuted),
         const SizedBox(width: 8),
         tile('$finished', 'terminaron', AppColors.primary),
       ]),
@@ -342,7 +342,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
                 fontWeight: _filter == o.$1 ? FontWeight.w800 : FontWeight.w500,
                 color: _filter == o.$1 ? AppColors.primary : AppColors.textSecondary,
               ),
-              side: BorderSide(color: _filter == o.$1 ? AppColors.primary : AppColors.neutral8),
+              side: BorderSide(color: _filter == o.$1 ? AppColors.primary : AppColors.border),
               showCheckmark: false,
             ),
           ),
@@ -368,7 +368,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
     }
     return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final (i, id) in _pinned.indexed) ...[
-        if (i > 0) VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
+        if (i > 0) VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
         Expanded(
           child: ColoredBox(
             color: AppColors.background,
@@ -387,7 +387,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
   Widget _empty(IconData icon, String title, String text, {Widget? action}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 44, color: AppColors.neutral5),
+          Icon(icon, size: 44, color: AppColors.iconMuted),
           const SizedBox(height: 10),
           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           const SizedBox(height: 4),

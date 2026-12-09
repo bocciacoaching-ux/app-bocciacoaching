@@ -253,7 +253,7 @@ class _Header extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: legacy ? AppColors.neutral8 : style.color,
+          color: legacy ? AppColors.surfaceVariant : style.color,
           borderRadius: BorderRadius.circular(18),
         ),
         child: ExcludeSemantics(
@@ -406,7 +406,7 @@ class _Section extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -539,7 +539,7 @@ class _AnswersDetail extends StatelessWidget {
                           : item.labelFor(assessment.scoreFor(item.field)!),
                       max: legacy ? null : q.maxScore,
                       color: legacy
-                          ? AppColors.neutral5
+                          ? AppColors.iconMuted
                           : ReadinessStyle.forScore(
                               assessment.scoreFor(item.field)!,
                               min: q.minScore,

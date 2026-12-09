@@ -94,7 +94,7 @@ class EvaluationWorkspace extends StatelessWidget {
         if (progress != null)
           LinearProgressIndicator(
             value: progress!.clamp(0.0, 1.0),
-            backgroundColor: AppColors.neutral8,
+            backgroundColor: AppColors.surfaceVariant,
             valueColor: AlwaysStoppedAnimation<Color>(progressColor),
             minHeight: 5,
           ),
@@ -117,7 +117,7 @@ class EvaluationWorkspace extends StatelessWidget {
       if (!showStats) return main;
       return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(child: main),
-        VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
+        VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
         SizedBox(width: statsWidth, child: stats),
       ]);
     });

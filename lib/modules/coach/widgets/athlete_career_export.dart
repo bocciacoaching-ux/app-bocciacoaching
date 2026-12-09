@@ -214,7 +214,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
           TextButton(
             onPressed: _exporting ? null : () => Navigator.of(context).pop(),
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.neutral3,
+              foregroundColor: AppColors.textSecondary,
               minimumSize: const Size(0, 46),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -224,8 +224,8 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
           FilledButton.icon(
             onPressed: s == null || _exporting ? null : _export,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.actionPrimaryDefault,
-              foregroundColor: AppColors.actionPrimaryInverted,
+              backgroundColor: AppColors.primaryFill,
+              foregroundColor: AppColors.onColor,
               minimumSize: const Size(0, 46),
               padding: const EdgeInsets.symmetric(horizontal: 20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -260,7 +260,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
           const SizedBox(height: 12),
           Center(child: MedalTallyRow(tally: tally, size: 30, alignment: WrapAlignment.center)),
         ],
-        Divider(height: 24, color: AppColors.neutral8),
+        Divider(height: 24, color: AppColors.border),
         if (s.items.isEmpty)
           Text('Aún no tiene participaciones registradas. La hoja de vida incluirá su perfil.',
               style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary))
@@ -335,7 +335,7 @@ class _FormatOption extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: selected ? AppColors.primary : AppColors.neutral8, width: selected ? 1.6 : 1),
+              border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
             ),
             child: Row(children: [
               Container(
@@ -354,7 +354,7 @@ class _FormatOption extends StatelessWidget {
                 ]),
               ),
               Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                  color: selected ? AppColors.primary : AppColors.neutral6),
+                  color: selected ? AppColors.primary : AppColors.iconMuted),
             ]),
           ),
         ),

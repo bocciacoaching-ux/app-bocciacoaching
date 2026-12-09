@@ -14,11 +14,11 @@ import '../../../shared/widgets/app_modal.dart';
 Color get kBallRed => AppColors.error;
 Color get kBallBlue => AppColors.chart1;
 
-Color ballColorOf(String? c) => c == 'azul' ? kBallBlue : (c == 'roja' ? kBallRed : AppColors.neutral6);
+Color ballColorOf(String? c) => c == 'azul' ? kBallBlue : (c == 'roja' ? kBallRed : AppColors.iconMuted);
 
 /// Color según la efectividad: rojo < 40 %, naranja < 70 %, verde ≥ 70 %.
 Color effectivenessColor(double? p) {
-  if (p == null) return AppColors.neutral5;
+  if (p == null) return AppColors.iconMuted;
   if (p < 40) return AppColors.error;
   if (p < 70) return AppColors.warning;
   return AppColors.success;
@@ -457,7 +457,7 @@ class MetersField extends StatelessWidget {
             padding: EdgeInsets.zero,
             iconSize: 18,
             onPressed: onTap,
-            icon: Icon(i, color: onTap == null ? AppColors.neutral7 : AppColors.primary),
+            icon: Icon(i, color: onTap == null ? AppColors.border : AppColors.primary),
           ),
         );
     return Row(children: [
@@ -472,7 +472,7 @@ class MetersField extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: v == null ? AppColors.neutral9 : AppColors.primary10,
+            color: v == null ? AppColors.background : AppColors.primary10,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(v == null ? 'Sin definir' : SectionSetup.metersLabel(v),
@@ -562,9 +562,9 @@ class _BoxStrip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: AppColors.neutral9,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(children: [
         for (var b = 1; b <= 6; b++)
@@ -575,7 +575,7 @@ class _BoxStrip extends StatelessWidget {
                 final enabled = valid.contains(b);
                 final isSel = selected == b;
                 return Material(
-                  color: isSel ? color : (enabled ? AppColors.white : AppColors.neutral8),
+                  color: isSel ? color : (enabled ? AppColors.white : AppColors.surfaceVariant),
                   borderRadius: BorderRadius.circular(8),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(8),
@@ -585,13 +585,13 @@ class _BoxStrip extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: isSel ? color : (enabled ? AppColors.neutral7 : Colors.transparent)),
+                        border: Border.all(color: isSel ? color : (enabled ? AppColors.border : Colors.transparent)),
                       ),
                       child: Text('$b',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: isSel ? AppColors.white : (enabled ? AppColors.textPrimary : AppColors.neutral6),
+                            color: isSel ? AppColors.white : (enabled ? AppColors.textPrimary : AppColors.iconMuted),
                           )),
                     ),
                   ),
@@ -774,9 +774,9 @@ class SectionSetupChips extends StatelessWidget {
     Widget chip(Widget leading, String text) => Container(
           padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 9, vertical: dense ? 2 : 4),
           decoration: BoxDecoration(
-            color: onDark != null ? Colors.white.withValues(alpha: 0.18) : AppColors.neutral9,
+            color: onDark != null ? Colors.white.withValues(alpha: 0.18) : AppColors.background,
             borderRadius: BorderRadius.circular(20),
-            border: onDark != null ? null : Border.all(color: AppColors.neutral8),
+            border: onDark != null ? null : Border.all(color: AppColors.border),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             leading,
@@ -785,7 +785,7 @@ class SectionSetupChips extends StatelessWidget {
                 style: TextStyle(fontSize: fs, fontWeight: FontWeight.w600, color: onDark ?? AppColors.textPrimary)),
           ]),
         );
-    Icon icon(IconData i) => Icon(i, size: fs + 2, color: onDark ?? AppColors.neutral4);
+    Icon icon(IconData i) => Icon(i, size: fs + 2, color: onDark ?? AppColors.iconMuted);
 
     String? hands;
     if (s.rightHandPercent != null) {
@@ -943,7 +943,7 @@ class _EffectivenessContent extends StatelessWidget {
                 child: CircularProgressIndicator(
                   value: (main! / 100).clamp(0.0, 1.0),
                   strokeWidth: 9,
-                  backgroundColor: AppColors.neutral8,
+                  backgroundColor: AppColors.surfaceVariant,
                   color: color,
                   strokeCap: StrokeCap.round,
                 ),
@@ -1046,9 +1046,9 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.neutral4),
+          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.iconMuted),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
         ]),
@@ -1079,7 +1079,7 @@ class _ChangeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final up = change >= 0;
-    final c = change == 0 ? AppColors.neutral4 : (up ? AppColors.success : AppColors.error);
+    final c = change == 0 ? AppColors.iconMuted : (up ? AppColors.success : AppColors.error);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(change == 0 ? Icons.trending_flat_rounded : (up ? Icons.trending_up_rounded : Icons.trending_down_rounded),
           size: 16, color: c),
@@ -1115,7 +1115,7 @@ class _Bar extends StatelessWidget {
             child: LinearProgressIndicator(
               value: (percent / 100).clamp(0.0, 1.0),
               minHeight: highlight ? 10 : 7,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               color: color,
             ),
           ),

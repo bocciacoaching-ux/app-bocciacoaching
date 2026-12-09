@@ -213,9 +213,9 @@ class _SourceOption extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.neutral9,
+          color: AppColors.background,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
@@ -259,7 +259,7 @@ class _SourceOption extends StatelessWidget {
             Icon(
               Icons.arrow_forward_ios_rounded,
               size: 14,
-              color: AppColors.neutral5,
+              color: AppColors.iconMuted,
             ),
           ],
         ),

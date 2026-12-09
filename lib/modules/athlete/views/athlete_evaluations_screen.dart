@@ -182,7 +182,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text('Mis evaluaciones',
-            style: TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: 18)),
         actions: [
           IconButton(
             tooltip: 'Exportar PDF',
@@ -302,7 +302,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           onPressed: _exporting || data.isEmpty ? null : _exportPdf,
           style: TextButton.styleFrom(
             foregroundColor: AppColors.white,
-            backgroundColor: AppColors.white.withValues(alpha: 0.14),
+            backgroundColor: AppColors.onColorOverlay,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           ),
@@ -370,7 +370,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         ),
         selectedColor: color,
         backgroundColor: AppColors.surface,
-        side: BorderSide(color: selected ? color : AppColors.neutral7),
+        side: BorderSide(color: selected ? color : AppColors.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       );
     }
@@ -417,7 +417,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
               'puntaje promedio / 140', colorOf(k), iconOf(k), MyEvaluations.trendOf(l)));
           if (_filter == k && l.isNotEmpty) {
             items.add(_KpiData('Último puntaje', '${l.last.totalScore}',
-                '${l.last.averageScore.toStringAsFixed(2)} por lanzamiento', AppColors.accent4,
+                '${l.last.averageScore.toStringAsFixed(2)} por lanzamiento', AppColors.chart4,
                 Icons.emoji_events_outlined, null));
           }
       }
@@ -427,7 +427,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       for (final k in MyEvalKind.values) {
         addKind(k);
       }
-      items.add(_KpiData('Evaluaciones', '${data.total}', 'terminadas', AppColors.accent2,
+      items.add(_KpiData('Evaluaciones', '${data.total}', 'terminadas', AppColors.chart5,
           Icons.assignment_turned_in_outlined, null));
     } else {
       addKind(_filter!);
@@ -810,7 +810,7 @@ class _ResultCard extends StatelessWidget {
             ],
           ),
           const SizedBox(width: 4),
-          Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
+          Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
         ],
       ),
     );
@@ -911,7 +911,7 @@ class _TimeLineChart extends StatelessWidget {
               gridData: FlGridData(
                 drawVerticalLine: false,
                 horizontalInterval: top / 4,
-                getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
@@ -1029,7 +1029,7 @@ class _DistanceBars extends StatelessWidget {
               gridData: FlGridData(
                 drawVerticalLine: false,
                 horizontalInterval: 25,
-                getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
@@ -1114,7 +1114,7 @@ class _DeviationRow extends StatelessWidget {
                 child: SizedBox(
                   height: 12,
                   child: Stack(children: [
-                    Container(color: AppColors.neutral8),
+                    Container(color: AppColors.surfaceVariant),
                     FractionallySizedBox(
                       alignment: isLeft ? Alignment.centerRight : Alignment.centerLeft,
                       widthFactor: (v / 100).clamp(0.0, 1.0),
@@ -1136,7 +1136,7 @@ class _DeviationRow extends StatelessWidget {
           width: 2,
           height: 52,
           margin: const EdgeInsets.symmetric(horizontal: 10),
-          color: AppColors.neutral7,
+          color: AppColors.surfaceVariant,
         ),
         side('Derecha', right, false),
       ],
@@ -1170,7 +1170,7 @@ class _PercentRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: max <= 0 ? 0 : (value / max).clamp(0.0, 1.0),
               minHeight: 10,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               valueColor: AlwaysStoppedAnimation(color),
             ),
           ),

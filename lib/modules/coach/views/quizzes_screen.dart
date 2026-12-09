@@ -185,14 +185,14 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
         ),
         const SizedBox(height: 14),
         MacroCard(
-          accent: AppColors.accent4,
+          accent: AppColors.chart4,
           onTap: _generate,
           child: Row(children: [
             Container(
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [AppColors.accent4, AppColors.accent6]),
+                gradient: LinearGradient(colors: [AppColors.chart4, AppColors.chart3]),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(Icons.auto_awesome_rounded, color: AppColors.white),
@@ -207,7 +207,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                     style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
               ]),
             ),
-            Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+            Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
           ]),
         ),
         const SizedBox(height: 18),
@@ -215,7 +215,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
           Padding(
             padding: EdgeInsets.symmetric(vertical: 40),
             child: Column(children: [
-              Icon(Icons.quiz_outlined, size: 56, color: AppColors.neutral6),
+              Icon(Icons.quiz_outlined, size: 56, color: AppColors.iconMuted),
               SizedBox(height: 10),
               Text('Aún no tienes cuestionarios', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               SizedBox(height: 4),
@@ -253,9 +253,9 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             const SizedBox(height: 8),
             Wrap(spacing: 6, runSpacing: 6, children: [
               MacroTag(label: '${q.questions} preguntas', color: AppColors.primary, icon: Icons.help_outline_rounded),
-              MacroTag(label: '${formatPoints(q.maxScore)} pts · aprueba ${q.passPercent} %', color: AppColors.neutral4),
+              MacroTag(label: '${formatPoints(q.maxScore)} pts · aprueba ${q.passPercent} %', color: AppColors.iconMuted),
               if (q.usedInSessions > 0)
-                MacroTag(label: 'En ${q.usedInSessions} sesiones', color: AppColors.accent5, icon: Icons.event_note_rounded),
+                MacroTag(label: 'En ${q.usedInSessions} sesiones', color: AppColors.chart2, icon: Icons.event_note_rounded),
               if (q.attempts > 0)
                 MacroTag(
                   label: '${q.attempts} respuestas${avg == null ? '' : ' · prom. ${avg.round()} %'}',
@@ -263,13 +263,13 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                   icon: Icons.bar_chart_rounded,
                 ),
               if (q.pendingReview > 0)
-                MacroTag(label: '${q.pendingReview} por calificar', color: AppColors.accent4, icon: Icons.hourglass_top_rounded),
+                MacroTag(label: '${q.pendingReview} por calificar', color: AppColors.chart4, icon: Icons.hourglass_top_rounded),
             ]),
           ]),
         ),
         if (!widget.pickMode)
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
+            icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
             onSelected: (v) {
               switch (v) {
                 case 'edit':
@@ -372,7 +372,7 @@ class _GenerateSheetState extends State<_GenerateSheet> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             children: [
               Row(children: [
-                Icon(Icons.auto_awesome_rounded, color: AppColors.accent4),
+                Icon(Icons.auto_awesome_rounded, color: AppColors.chart4),
                 SizedBox(width: 8),
                 Text('Generar cuestionario', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
               ]),

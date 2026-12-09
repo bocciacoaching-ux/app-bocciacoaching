@@ -297,7 +297,7 @@ class _WellnessQuestionnaireScreenState
                 fontSize: 20,
                 height: 24 / 20,
                 fontWeight: FontWeight.w600,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
             ),
           ),
@@ -307,7 +307,7 @@ class _WellnessQuestionnaireScreenState
             'actividad diariamente.',
             textAlign: TextAlign.center,
             style: TextStyle(
-                fontSize: 14, height: 20 / 14, color: AppColors.black),
+                fontSize: 14, height: 20 / 14, color: AppColors.textStrong),
           ),
           const SizedBox(height: 16),
         ],
@@ -416,7 +416,7 @@ class _WellnessQuestionnaireScreenState
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: TextField(
         controller: _observationsCtrl,
@@ -458,7 +458,7 @@ class _ProgressHeader extends StatelessWidget {
             child: LinearProgressIndicator(
               value: total == 0 ? 0 : answered / total,
               minHeight: 8,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               color: AppColors.primary,
             ),
           ),
@@ -515,7 +515,7 @@ class _LoadError extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.cloud_off_rounded,
-                size: 48, color: AppColors.neutral5),
+                size: 48, color: AppColors.iconMuted),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),

@@ -173,7 +173,7 @@ class _NoticeCard extends StatelessWidget {
                 IconButton(
                   tooltip: 'Cerrar',
                   visualDensity: VisualDensity.compact,
-                  icon: Icon(Icons.close_rounded, size: 18, color: AppColors.neutral5),
+                  icon: Icon(Icons.close_rounded, size: 18, color: AppColors.iconMuted),
                   onPressed: () => ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar(),
                 ),
               ]),

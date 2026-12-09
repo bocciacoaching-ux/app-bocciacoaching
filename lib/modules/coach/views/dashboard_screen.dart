@@ -310,7 +310,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               context.watch<SessionProvider>().session?.firstName ?? 'Usuario';
           return Text('¡Hola, $firstName! 👋',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold, color: AppColors.black));
+                  fontWeight: FontWeight.bold, color: AppColors.textStrong));
         }),
         const SizedBox(height: 4),
         Text('Resumen general de tus atletas y actividades',
@@ -452,7 +452,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: AppColors.black,
+              color: AppColors.textStrong,
             ),
           ),
           const SizedBox(height: 2),
@@ -667,8 +667,8 @@ class _DashboardScreenState extends State<DashboardScreen>
               child: _quickActionButton(
                 icon: Icons.fitness_center_outlined,
                 label: 'Entrenamiento',
-                color: AppColors.accent5,
-                bgColor: AppColors.accent5.withValues(alpha: 0.1),
+                color: AppColors.chart2,
+                bgColor: AppColors.chart2.withValues(alpha: 0.1),
                 onTap: () => Navigator.of(context)
                     .pushNamed('/microcycle-overview'),
               ),
@@ -686,17 +686,17 @@ class _DashboardScreenState extends State<DashboardScreen>
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.neutral8),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(children: [
               Container(
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: AppColors.accent4.withValues(alpha: 0.12),
+                  color: AppColors.chart4.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(Icons.menu_book_rounded, color: AppColors.accent4),
+                child: Icon(Icons.menu_book_rounded, color: AppColors.chart4),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -706,7 +706,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                       style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ]),
               ),
-              Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
             ]),
           ),
         ),
@@ -728,7 +728,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
               color: AppColors.shadow.withValues(alpha: 0.03),
@@ -799,7 +799,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               for (int i = 0; i < _topAthletes.length; i++) ...[
                 _athleteRow(_topAthletes[i], rank: i + 1),
                 if (i < _topAthletes.length - 1)
-                  Divider(color: AppColors.neutral8, height: 20),
+                  Divider(color: AppColors.border, height: 20),
               ],
             ],
           ),
@@ -824,7 +824,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           width: 24,
           height: 24,
           decoration: BoxDecoration(
-            color: rank == 1 ? AppColors.accent2x10 : AppColors.neutral9,
+            color: rank == 1 ? AppColors.chart5Bg : AppColors.background,
             borderRadius: BorderRadius.circular(6),
           ),
           child: Center(
@@ -833,7 +833,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: rank == 1 ? AppColors.accent2 : AppColors.textSecondary,
+                color: rank == 1 ? AppColors.chart5 : AppColors.textSecondary,
               ),
             ),
           ),
@@ -846,7 +846,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           child: Text(
             athlete['initials'],
             style: TextStyle(
-              color: AppColors.actionSecondaryInverted,
+              color: AppColors.onSecondary,
               fontWeight: FontWeight.bold,
               fontSize: 11,
             ),
@@ -909,7 +909,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 child: LinearProgressIndicator(
                   value: effectiveness / 100,
                   minHeight: 4,
-                  backgroundColor: AppColors.neutral8,
+                  backgroundColor: AppColors.surfaceVariant,
                   valueColor: AlwaysStoppedAnimation<Color>(progressColor),
                 ),
               ),
@@ -944,7 +944,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 _activityTile(_recentActivity[i]),
                 if (i < _recentActivity.length - 1)
                   Divider(
-                    color: AppColors.neutral8,
+                    color: AppColors.border,
                     height: 1,
                     indent: 68,
                   ),
@@ -1002,7 +1002,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             activity['time'],
             style: TextStyle(
               fontSize: 11,
-              color: AppColors.neutral5,
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -1027,7 +1027,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.2),
+              color: AppColors.onColorOverlay,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(Icons.calendar_today_rounded,
@@ -1090,7 +1090,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         // ── Saludo ─────────────────────────────────────────────────
         Text('¡Bienvenido a Boccia Coaching! 🎉',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold, color: AppColors.black)),
+                fontWeight: FontWeight.bold, color: AppColors.textStrong)),
         const SizedBox(height: 4),
         Text('Comienza a configurar tu equipo y tus evaluaciones',
             style: Theme.of(context)
@@ -1174,7 +1174,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.black,
+                        color: AppColors.textStrong,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1192,7 +1192,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: AppColors.accent2x10,
+                  color: AppColors.chart5Bg,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -1200,7 +1200,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.accent2,
+                    color: AppColors.chart5,
                   ),
                 ),
               ),
@@ -1212,7 +1212,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             child: LinearProgressIndicator(
               value: total == 0 ? 0 : completed / total,
               minHeight: 8,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               valueColor:
                   AlwaysStoppedAnimation<Color>(AppColors.primary),
             ),
@@ -1289,7 +1289,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                   stepNumber: i + 1,
                 ),
                 if (i < steps.length - 1)
-                  Divider(color: AppColors.neutral8, height: 1, indent: 68),
+                  Divider(color: AppColors.border, height: 1, indent: 68),
               ],
             ],
           ),
@@ -1417,15 +1417,15 @@ class _DashboardScreenState extends State<DashboardScreen>
               icon: Icons.trending_up_rounded,
               label: 'Efectividad',
               value: '—',
-              color: AppColors.neutral5,
-              bgColor: AppColors.neutral9,
+              color: AppColors.iconMuted,
+              bgColor: AppColors.background,
             ),
             _emptyStatCard(
               icon: Icons.pending_actions_outlined,
               label: 'Pendientes',
               value: '0',
-              color: AppColors.neutral5,
-              bgColor: AppColors.neutral9,
+              color: AppColors.iconMuted,
+              bgColor: AppColors.background,
             ),
           ],
         ),
@@ -1445,7 +1445,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8, width: 1),
+        border: Border.all(color: AppColors.border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1476,7 +1476,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.neutral5,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1514,7 +1514,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: hasNoTeam
-                ? [AppColors.accent2, AppColors.accent2.withValues(alpha: 0.8)]
+                ? [AppColors.chart5, AppColors.chart5.withValues(alpha: 0.8)]
                 : [AppColors.primary, AppColors.primary80],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -1523,7 +1523,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           boxShadow: [
             BoxShadow(
               color: hasNoTeam
-                  ? AppColors.accent2.withValues(alpha: 0.4)
+                  ? AppColors.chart5.withValues(alpha: 0.4)
                   : AppColors.primary40,
               blurRadius: 16,
               offset: const Offset(0, 6),
@@ -1536,7 +1536,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: AppColors.white.withValues(alpha: 0.2),
+                color: AppColors.onColorOverlay,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
@@ -1613,7 +1613,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.black,
+                    color: AppColors.textStrong,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1648,7 +1648,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppColors.black,
+            color: AppColors.textStrong,
           ),
         ),
         const Spacer(),

@@ -108,7 +108,7 @@ class _LevelCard extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: selected ? color : AppColors.neutral7, width: selected ? 2.5 : 1),
+              border: Border.all(color: selected ? color : AppColors.border, width: selected ? 2.5 : 1),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Stack(children: [
@@ -205,7 +205,7 @@ class _Legend extends StatelessWidget {
             decoration: BoxDecoration(
               color: c,
               shape: BoxShape.circle,
-              border: border ? Border.all(color: AppColors.neutral5) : null,
+              border: border ? Border.all(color: AppColors.borderStrong) : null,
             ),
           ),
           const SizedBox(width: 4),

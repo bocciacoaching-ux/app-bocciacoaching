@@ -35,8 +35,8 @@ class ReadinessStyle {
             'Amarillo'),
         ReadinessLevel.red => ReadinessStyle._(red, AppColors.readinessRed.withAlpha(0x1A),
             Colors.white, Icons.error_rounded, 'Rojo'),
-        ReadinessLevel.unknown => ReadinessStyle._(AppColors.neutral5,
-            AppColors.neutral9, Colors.white, Icons.history_rounded,
+        ReadinessLevel.unknown => ReadinessStyle._(AppColors.iconMuted,
+            AppColors.background, Colors.white, Icons.history_rounded,
             'Sin semáforo'),
       };
 
@@ -90,7 +90,7 @@ class ReadinessChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: hasLevel ? style.color : AppColors.neutral8,
+          color: hasLevel ? style.color : AppColors.surfaceVariant,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -98,7 +98,7 @@ class ReadinessChip extends StatelessWidget {
           children: [
             Icon(style.icon,
                 size: 15,
-                color: hasLevel ? style.onColor : AppColors.neutral4),
+                color: hasLevel ? style.onColor : AppColors.iconMuted),
             const SizedBox(width: 5),
             Flexible(
               child: Text(
@@ -107,7 +107,7 @@ class ReadinessChip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: hasLevel ? style.onColor : AppColors.neutral4,
+                  color: hasLevel ? style.onColor : AppColors.textSecondary,
                 ),
               ),
             ),

@@ -57,7 +57,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text('Entrenar',
-            style: TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: 18)),
         actions: const [ProfileMenuButton(), SizedBox(width: 8)],
       ),
       drawer: AppDrawer(activeRoute: AppDrawerRoute.entrenar, teamName: '', teamFlag: ''),
@@ -194,7 +194,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
                 Text('${s.currentStreak}',
                     style: const TextStyle(color: AppColors.white, fontSize: 40, fontWeight: FontWeight.w900, height: 1)),
                 Text(s.currentStreak == 1 ? 'sesión seguida' : 'sesiones seguidas',
-                    style: TextStyle(color: AppColors.accent1, fontSize: 14, fontWeight: FontWeight.w600)),
+                    style: TextStyle(color: AppColors.onColorMuted, fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Text(s.message, style: const TextStyle(color: AppColors.white, fontSize: 13, height: 1.3)),
               ]),
@@ -210,7 +210,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           ),
           const SizedBox(height: 14),
           Row(children: [
-            Icon(Icons.emoji_events_outlined, size: 16, color: AppColors.accent1),
+            Icon(Icons.emoji_events_outlined, size: 16, color: AppColors.onColorMuted),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -237,7 +237,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
     return Column(children: [
       Text(label,
           style: TextStyle(
-              color: d.isToday ? AppColors.white : AppColors.accent1.withValues(alpha: 0.8),
+              color: d.isToday ? AppColors.white : AppColors.onColorMuted.withValues(alpha: 0.8),
               fontSize: 12,
               fontWeight: d.isToday ? FontWeight.w900 : FontWeight.w600)),
       const SizedBox(height: 6),
@@ -266,7 +266,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [AppColors.accent2, AppColors.warning]),
+            gradient: LinearGradient(colors: [AppColors.chart5, AppColors.warning]),
             shape: BoxShape.circle,
           ),
           child: Text('${s.level}',
@@ -291,8 +291,8 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
                 builder: (_, v, __) => LinearProgressIndicator(
                   value: v,
                   minHeight: 10,
-                  backgroundColor: AppColors.neutral8,
-                  valueColor: AlwaysStoppedAnimation(AppColors.accent2),
+                  backgroundColor: AppColors.surfaceVariant,
+                  valueColor: AlwaysStoppedAnimation(AppColors.chart5),
                 ),
               ),
             ),
@@ -337,7 +337,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               valueColor: AlwaysStoppedAnimation(AppColors.success),
             ),
           ),
@@ -418,7 +418,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           ]),
         ),
         Icon(s.isDone ? Icons.check_circle_rounded : Icons.chevron_right_rounded,
-            color: s.isDone ? AppColors.success : AppColors.neutral6),
+            color: s.isDone ? AppColors.success : AppColors.iconMuted),
       ]),
     );
   }
@@ -441,17 +441,17 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
       const SizedBox(width: 10),
       tile(Icons.timer_outlined, '${s.totalMinutes}', 'minutos', AppColors.primary),
       const SizedBox(width: 10),
-      tile(Icons.sports_baseball_outlined, '${s.totalThrows}', 'lanzamientos', AppColors.accent6),
+      tile(Icons.sports_baseball_outlined, '${s.totalThrows}', 'lanzamientos', AppColors.chart3),
     ]);
   }
 
   Widget _pill(IconData icon, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(20)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 14, color: AppColors.neutral4),
+          Icon(icon, size: 14, color: AppColors.iconMuted),
           const SizedBox(width: 5),
-          Text(text, style: TextStyle(fontSize: 12, color: AppColors.neutral3)),
+          Text(text, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ]),
       );
 

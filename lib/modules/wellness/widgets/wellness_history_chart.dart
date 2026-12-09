@@ -89,8 +89,8 @@ class WellnessHistoryChart extends StatelessWidget {
             borderData: FlBorderData(
               show: true,
               border: Border(
-                bottom: BorderSide(color: AppColors.neutral7),
-                left: BorderSide(color: AppColors.neutral7),
+                bottom: BorderSide(color: AppColors.border),
+                left: BorderSide(color: AppColors.border),
               ),
             ),
             titlesData: FlTitlesData(

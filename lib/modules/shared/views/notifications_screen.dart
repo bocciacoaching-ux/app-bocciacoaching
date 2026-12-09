@@ -111,7 +111,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: AppColors.white.withValues(alpha: 0.18),
+                color: AppColors.onColorOverlay,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(unread > 0 ? Icons.notifications_active_rounded : Icons.notifications_rounded,

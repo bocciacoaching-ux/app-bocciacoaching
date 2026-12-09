@@ -104,7 +104,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : IconButton(
-                icon: Icon(Icons.menu, color: AppColors.neutral3),
+                icon: Icon(Icons.menu, color: AppColors.textSecondary),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
         title: const Text('Macrociclos', style: AppTextStyles.titleLarge),
@@ -338,7 +338,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                   color: _filter == value ? AppColors.white : AppColors.textPrimary,
                 ),
                 side: BorderSide(
-                    color: _filter == value ? AppColors.primary : AppColors.neutral7),
+                    color: _filter == value ? AppColors.primary : AppColors.border),
                 onSelected: (_) => setState(() => _filter = value),
               ),
             ),
@@ -371,7 +371,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           Expanded(
             child: Text(name,
                 style: TextStyle(
-                    fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.black)),
+                    fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
           ),
           MacroTag(label: '$count', color: AppColors.primary),
         ],
@@ -452,7 +452,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.black),
+                          fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textStrong),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -539,17 +539,17 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.neutral9,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: AppColors.neutral4),
+          Icon(icon, size: 13, color: AppColors.iconMuted),
           const SizedBox(width: 5),
           Text(label,
               style: TextStyle(
-                  fontSize: 11.5, fontWeight: FontWeight.w500, color: AppColors.neutral3)),
+                  fontSize: 11.5, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -561,7 +561,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           value: value,
           child: Row(
             children: [
-              Icon(icon, size: 18, color: color ?? AppColors.neutral3),
+              Icon(icon, size: 18, color: color ?? AppColors.textSecondary),
               const SizedBox(width: 10),
               Text(label, style: TextStyle(color: color)),
             ],
@@ -569,7 +569,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
         );
     return PopupMenuButton<String>(
       tooltip: 'Opciones',
-      icon: Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
+      icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       onSelected: (value) {
         switch (value) {
@@ -617,7 +617,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           Text(title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.black)),
+                  fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
           const SizedBox(height: 8),
           Text(message,
               textAlign: TextAlign.center,

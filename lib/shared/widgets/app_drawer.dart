@@ -100,7 +100,7 @@ class AppDrawer extends StatelessWidget {
                     IconButton(
                       onPressed: () => _close(context),
                       icon: Icon(Icons.close,
-                          color: AppColors.neutral4, size: 22),
+                          color: AppColors.iconMuted, size: 22),
                       tooltip: 'Cerrar menú',
                     ),
                 ],
@@ -476,7 +476,7 @@ class AppDrawer extends StatelessWidget {
                 return Container(
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    border: Border(top: BorderSide(color: AppColors.neutral8)),
+                    border: Border(top: BorderSide(color: AppColors.border)),
                   ),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -531,7 +531,7 @@ class AppDrawer extends StatelessWidget {
                           ),
                         ),
                         Icon(Icons.arrow_forward_ios,
-                            size: 13, color: AppColors.neutral5),
+                            size: 13, color: AppColors.iconMuted),
                       ],
                     ),
                   ),
@@ -557,7 +557,7 @@ class AppDrawer extends StatelessWidget {
         style: TextStyle(
           fontWeight: FontWeight.bold,
           fontSize: 11,
-          color: AppColors.neutral5,
+          color: AppColors.textSecondary,
           letterSpacing: 1.2,
         ),
       ),
@@ -584,8 +584,8 @@ class AppDrawer extends StatelessWidget {
         showUpgradeSheet(context, featureKey!);
       };
     }
-    final Color iconColor = active ? AppColors.primary : AppColors.neutral4;
-    final Color textColor = active ? AppColors.primary : AppColors.neutral2;
+    final Color iconColor = active ? AppColors.primary : AppColors.iconMuted;
+    final Color textColor = active ? AppColors.primary : AppColors.textPrimary;
     final IconData displayIcon =
         active && activeIcon != null ? activeIcon : icon;
 
@@ -645,7 +645,7 @@ class AppDrawer extends StatelessWidget {
                 margin: const EdgeInsets.only(right: 10),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.accent2x10,
+                  color: AppColors.chart5Bg,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -653,7 +653,7 @@ class AppDrawer extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.accent2,
+                    color: AppColors.chart5,
                   ),
                 ),
               ),
@@ -661,7 +661,7 @@ class AppDrawer extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.only(right: 14),
                 child: Icon(Icons.arrow_forward_ios,
-                    size: 12, color: AppColors.neutral6),
+                    size: 12, color: AppColors.iconMuted),
               ),
             ] else ...[
               Padding(
