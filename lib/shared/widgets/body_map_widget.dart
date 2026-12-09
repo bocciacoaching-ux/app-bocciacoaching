@@ -6,7 +6,7 @@ export 'body_muscle_shapes.dart'
     show BodyView, BodyGroup, MuscleRegion, MuscleDef;
 
 /// Color usado para marcar las zonas seleccionadas.
-final Color kMuscleSelectedColor = AppColors.error;
+Color get kMuscleSelectedColor => AppColors.error;
 
 /// Mapa corporal interactivo: muestra la imagen anatomica real (frente o
 /// espalda) y permite seleccionar grupos musculares tocandolos.

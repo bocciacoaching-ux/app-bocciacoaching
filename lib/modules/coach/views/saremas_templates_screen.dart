@@ -10,8 +10,8 @@ import '../widgets/macrocycle_style.dart';
 import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/app_modal.dart';
 
-final _red = AppColors.error;
-final _blue = AppColors.chart1;
+Color get _red => AppColors.error;
+Color get _blue => AppColors.chart1;
 Color _diagColor(String d) => d == 'Azul' ? _blue : _red;
 
 /// Pruebas SAREMAS+ del entrenador: la estándar (28) y las que diseña él

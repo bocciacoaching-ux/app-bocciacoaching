@@ -4,8 +4,8 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/evaluation_hands.dart';
 import '../../data/models/statistics.dart';
 
-final _rightColor = AppColors.primary;
-final _leftColor = AppColors.chart4;
+Color get _rightColor => AppColors.primary;
+Color get _leftColor => AppColors.chart4;
 
 Color handColor(String? hand) => hand == EvaluationHandSetup.left ? _leftColor : _rightColor;
 

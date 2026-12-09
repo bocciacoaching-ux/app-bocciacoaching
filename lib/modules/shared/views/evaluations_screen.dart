@@ -53,7 +53,7 @@ class _EvalInfo {
   });
 }
 
-final _evaluations = <_EvalInfo>[
+List<_EvalInfo> get _evaluations => <_EvalInfo>[
   _EvalInfo(
     kind: _EvalKind.fuerza,
     tag: 'FUERZA',

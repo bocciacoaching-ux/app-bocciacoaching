@@ -17,7 +17,7 @@ class TrainingStreakCard extends StatefulWidget {
 
 class _TrainingStreakCardState extends State<TrainingStreakCard> {
   TrainingStreak? _streak;
-  static final _flame = AppColors.warning;
+  static Color get _flame => AppColors.warning;
 
   @override
   void initState() {

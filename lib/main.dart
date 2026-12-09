@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'app.dart';
+import 'core/theme/theme_controller.dart';
 import 'firebase_options.dart';
 import 'core/network/api_client.dart';
 import 'core/services/auth_service.dart';
@@ -52,6 +53,9 @@ void main() async {
   unawaited(AuthService.ready.then((_) => featureProvider.load()));
 
   // ── MultiProvider para compatibilidad con pantallas existentes ─
+  // Tema guardado (automático, claro u oscuro) antes de la primera pantalla.
+  await ThemeController.instance.init();
+
   runApp(
     MultiProvider(
       providers: [

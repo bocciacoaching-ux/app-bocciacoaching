@@ -29,7 +29,7 @@ class ThrowTimeScreen extends StatefulWidget {
 const _phaseNames = ['Acomodarse en el box', 'Gesto', 'Recoger la bola'];
 const _phaseShort = ['Acomodarse', 'Gesto', 'Recoger'];
 const _phaseIcons = [Icons.accessible_forward_rounded, Icons.sports_baseball_rounded, Icons.back_hand_outlined];
-final _phaseColors = [AppColors.chart1, AppColors.warning, AppColors.success];
+List<Color> get _phaseColors => [AppColors.chart1, AppColors.warning, AppColors.success];
 
 class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
   static const _balls = 10;
