@@ -20,6 +20,7 @@ import '../core/services/auth_service.dart';
 import '../core/services/google_auth_service.dart';
 import '../core/services/storage_service.dart';
 import '../core/services/time_zone_service.dart';
+import '../core/theme/theme_controller.dart';
 import '../core/theme/app_theme.dart';
 import '../data/providers/athlete_session_provider.dart';
 import '../data/providers/direction_test_provider.dart';
@@ -83,6 +84,8 @@ void main() async {
     );
   }).toList();
 
+  await ThemeController.instance.init();
+
   runApp(
     MultiProvider(
       providers: [
@@ -101,7 +104,9 @@ void main() async {
         ChangeNotifierProvider(create: (_) => MicrocycleTypeProvider()),
         ChangeNotifierProvider(create: (_) => WellnessProvider()),
       ],
-      child: GetMaterialApp(
+      child: ListenableBuilder(
+        listenable: ThemeController.instance,
+        builder: (context, _) => GetMaterialApp(
         title: '${AppConstants.appName} (demo)',
         debugShowCheckedModeBanner: false,
         scaffoldMessengerKey: AppMessenger.key,
@@ -123,6 +128,7 @@ void main() async {
           location: BannerLocation.topEnd,
           child: WellnessLifecycleWatcher(child: child ?? const SizedBox()),
         ),
+      ),
       ),
     ),
   );
