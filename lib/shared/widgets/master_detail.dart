@@ -167,7 +167,7 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
               id: _Slot.pane,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  border: showPane ? const Border(left: BorderSide(color: AppColors.neutral8)) : null,
+                  border: showPane ? Border(left: BorderSide(color: AppColors.border)) : null,
                 ),
                 child: ClipRect(
                   child: MediaQuery(
@@ -178,7 +178,7 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
                         observers: [_observer],
                         onGenerateInitialRoutes: (_, __) => [
                           PageRouteBuilder<void>(
-                            pageBuilder: (_, __, ___) => const ColoredBox(color: AppColors.background),
+                            pageBuilder: (_, __, ___) => ColoredBox(color: AppColors.background),
                             transitionDuration: Duration.zero,
                           ),
                         ],

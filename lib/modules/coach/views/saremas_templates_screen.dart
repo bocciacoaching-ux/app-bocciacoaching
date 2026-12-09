@@ -106,7 +106,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
             ? const SizedBox.shrink()
             : FloatingActionButton.extended(
                 onPressed: () => _openEditor(null),
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.primaryFill,
                 foregroundColor: AppColors.white,
                 icon: const Icon(Icons.add),
                 label: const Text('Nueva prueba'),

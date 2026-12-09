@@ -130,7 +130,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             ? const SizedBox.shrink()
             : FloatingActionButton.extended(
                 onPressed: () => _openEditor(),
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.primaryFill,
                 foregroundColor: AppColors.white,
                 icon: const Icon(Icons.add),
                 label: const Text('Nuevo cuestionario'),

@@ -33,6 +33,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../shared/widgets/master_detail.dart';
+import '../../../shared/widgets/theme_mode_selector.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
 import '../../../shared/widgets/app_notice.dart';
@@ -265,7 +266,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _Tile(
                   icon: Icons.lock_outline_rounded,
                   title: 'Cambiar contraseña',
-                  onTap: () => _push(const ChangePasswordScreen()),
+                  onTap: () => _push(ChangePasswordScreen()),
                 ),
                 if (!isAthlete)
                   _Tile(
@@ -278,10 +279,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     },
                   ),
               ]),
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
 
               // ── Preferencias y seguridad ──
-              const _SectionTitle(title: 'Preferencias y seguridad', icon: Icons.tune_rounded),
+              _SectionTitle(title: 'Preferencias y seguridad', icon: Icons.tune_rounded),
               _Group(children: [
                 // Tema de la app: automático (como el dispositivo), claro u oscuro.
                 Column(children: [
@@ -289,9 +290,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     icon: Icons.contrast_rounded,
                     title: 'Apariencia',
                     subtitle: 'Automático usa el modo claro u oscuro del dispositivo',
-                    trailing: const SizedBox.shrink(),
+                    trailing: SizedBox.shrink(),
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.fromLTRB(14, 0, 14, 14),
                     child: ThemeModeSelector(),
                   ),

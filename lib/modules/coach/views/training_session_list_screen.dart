@@ -134,7 +134,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                   ? const SizedBox.shrink()
                   : FloatingActionButton.extended(
                       onPressed: () => _create(),
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.primaryFill,
                       foregroundColor: AppColors.white,
                       icon: const Icon(Icons.add),
                       label: const Text('Nueva sesión'),
@@ -147,7 +147,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
           builder: (context, provider, _) {
             final sessions = provider.sessionSummaries;
             if (sessions.isEmpty && provider.isLoading) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             return Align(
               alignment: Alignment.topCenter,

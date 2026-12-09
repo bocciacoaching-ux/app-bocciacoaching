@@ -174,10 +174,10 @@ class _RegisterScreenState extends State<RegisterScreen>
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (invite != null)
-              const Text('Invitación a un equipo',
+              Text('Invitación a un equipo',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
             if (invite != null) const SizedBox(height: 3),
-            Text(text, style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.textPrimary)),
+            Text(text, style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.textPrimary)),
           ]),
         ),
       ]),

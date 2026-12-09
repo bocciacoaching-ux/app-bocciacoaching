@@ -137,7 +137,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                   ? const SizedBox.shrink()
                   : FloatingActionButton.extended(
                       onPressed: _openBuilder,
-                      backgroundColor: AppColors.actionPrimaryDefault,
+                      backgroundColor: AppColors.primaryFill,
                       foregroundColor: AppColors.white,
                       icon: const Icon(Icons.add_rounded),
                       label: const Text('Nuevo macrociclo'),
