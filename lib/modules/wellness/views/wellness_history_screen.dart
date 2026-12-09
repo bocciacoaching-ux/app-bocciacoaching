@@ -127,7 +127,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(
+      return Center(
           child: CircularProgressIndicator(color: AppColors.primary));
     }
     final history = _history;
@@ -136,7 +136,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
         padding: const EdgeInsets.all(24),
         children: [
           const SizedBox(height: 60),
-          const Icon(Icons.info_outline_rounded,
+          Icon(Icons.info_outline_rounded,
               size: 48, color: AppColors.neutral5),
           const SizedBox(height: 12),
           Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
@@ -148,7 +148,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
               label: const Text('Reintentar'),
               style: FilledButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primary),
+                  backgroundColor: AppColors.primaryFill),
             ),
           ),
         ],
@@ -162,7 +162,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
         WellnessPanel(entries: _entries(history), today: _today()),
         const SizedBox(height: 16),
         if (history.records.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(24),
             child: Text('Aún no hay registros.',
                 textAlign: TextAlign.center,
@@ -210,7 +210,7 @@ class _RecordTile extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.calendar_today_outlined,
+                  Icon(Icons.calendar_today_outlined,
                       size: 18, color: AppColors.neutral5),
                   const SizedBox(width: 10),
                   Expanded(
@@ -220,7 +220,7 @@ class _RecordTile extends StatelessWidget {
                   ),
                   Flexible(child: ReadinessChip(assessment: record)),
                   const SizedBox(width: 6),
-                  const Icon(Icons.chevron_right_rounded,
+                  Icon(Icons.chevron_right_rounded,
                       color: AppColors.neutral5),
                 ],
               ),

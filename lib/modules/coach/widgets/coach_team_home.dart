@@ -161,7 +161,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       body = _message(Icons.groups_outlined, 'Selecciona un equipo',
           'Elige un equipo en la parte superior para ver su resumen.');
     } else if (home == null && _error == null) {
-      body = const Padding(
+      body = Padding(
         padding: EdgeInsets.symmetric(vertical: 80),
         child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
       );
@@ -169,7 +169,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       body = _message(Icons.cloud_off_rounded, 'No pudimos cargar el resumen', _error!,
           action: FilledButton.icon(
             onPressed: () => _load(teamId),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
             icon: const Icon(Icons.refresh_rounded, size: 18),
             label: const Text('Reintentar'),
           ));
@@ -186,7 +186,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_loading && home != null) const LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
+            if (_loading && home != null) LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
             body,
           ],
         ),
@@ -486,11 +486,11 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             ),
             Text('Semana ${m.currentWeek}/${m.totalWeeks}',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
           ]),
           const SizedBox(height: 2),
           Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
@@ -572,7 +572,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                 ].join(' · ').ifEmpty(_typeLabel(e.type)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ]),
           ),
@@ -639,10 +639,10 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                       maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                   Text('${_kindLabel(a.kind)} · ${a.athletes} ${a.athletes == 1 ? 'deportista' : 'deportistas'}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ]),
               ),
-              const MacroTag(label: 'En curso', color: AppColors.warning, icon: Icons.timelapse_rounded),
+              MacroTag(label: 'En curso', color: AppColors.warning, icon: Icons.timelapse_rounded),
             ]),
             const SizedBox(height: 10),
             Row(children: [
@@ -681,7 +681,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
             Text(
               '${_kindLabel(r.kind)} · ${r.date == null ? '' : MacroStyle.date(r.date!.toLocal())} · '
               '${r.athletes} ${r.athletes == 1 ? 'deportista' : 'deportistas'}',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ]),
         ),
@@ -689,7 +689,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${r.average!.toStringAsFixed(1)}%',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _kindColor(r.kind))),
-            const Text('promedio', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+            Text('promedio', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
           ]),
       ]),
     );
@@ -722,7 +722,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
             child: Icon(icon, color: AppColors.primary, size: 20),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
         ]),
       );
 
@@ -735,7 +735,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
             const SizedBox(height: 10),
             Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+            Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             if (action != null) ...[const SizedBox(height: 14), action],
           ]),
         ),

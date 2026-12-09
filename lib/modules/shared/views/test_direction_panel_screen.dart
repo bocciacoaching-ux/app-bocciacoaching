@@ -53,7 +53,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Test de Dirección - Inicio',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -62,7 +62,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
         ),
         backgroundColor: AppColors.surface,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
       body: SafeArea(
         top: false,
@@ -77,7 +77,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Configurar Nueva Evaluación',
                 style: TextStyle(
                   fontSize: 22,
@@ -100,7 +100,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'Seleccionar Atletas',
                 style: TextStyle(
                   fontSize: 16,
@@ -132,7 +132,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                         label: Text(athlete.name),
                         onDeleted: () => provider.removeAthlete(athlete.id),
                         backgroundColor: AppColors.infoBg,
-                        labelStyle: const TextStyle(color: AppColors.primary),
+                        labelStyle: TextStyle(color: AppColors.primary),
                         deleteIconColor: AppColors.primary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -155,7 +155,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                     ? null
                     : () => _startNewEvaluation(context, provider),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.primaryFill,
                   foregroundColor: AppColors.white,
                   padding: const EdgeInsets.all(20),
                   shape: RoundedRectangleBorder(
@@ -256,7 +256,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.warning.withAlpha(80)),
         ),
-        child: const Row(
+        child: Row(
           children: [
             Icon(Icons.info_outline, color: AppColors.warning, size: 20),
             SizedBox(width: 10),
@@ -343,7 +343,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                         style: const TextStyle(fontSize: 14)),
                     subtitle: member.category != null
                         ? Text(member.category!,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 12, color: AppColors.textSecondary))
                         : null,
                     onTap: () => onSelected(member),
@@ -381,7 +381,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           children: [
             Text(
               'Evaluación de Dirección',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
@@ -390,7 +390,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
             ),
             Text(
               'Tiro ${provider.currentShotNumber} de ${provider.totalShots}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
               ),
@@ -404,7 +404,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
             child: Center(
               child: Text(
                 '${(progressPct * 100).toStringAsFixed(0)}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: AppColors.primary,
                   fontSize: 15,
@@ -419,7 +419,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               icon: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: AppColors.primaryFill,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
@@ -510,7 +510,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                       fontSize: 16,
                                     ),
                                   ),
-                                  const Text(
+                                  Text(
                                     '*',
                                     style: TextStyle(
                                       fontSize: 16,
@@ -563,7 +563,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                   alignment: Alignment.centerRight,
                                   child: Text(
                                     'Cajón n° ${config.boxNumber}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       color: AppColors.textSecondary,
                                     ),
@@ -609,7 +609,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
         border: Border.all(color: AppColors.neutral7),
         boxShadow: [
           BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.05),
+            color: AppColors.shadow.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -628,7 +628,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               ),
               child: Text(
                 'Zona ${config.boxNumber}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: AppColors.neutral1,
@@ -649,13 +649,13 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.straighten,
+                  Icon(Icons.straighten,
                       size: 15, color: AppColors.neutral3),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
                       '${config.targetDistance.toStringAsFixed(1)} m.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: AppColors.neutral1,
@@ -672,7 +672,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Puntuación:',
                 style: TextStyle(
                   fontSize: 13,
@@ -796,7 +796,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               if (config.prevBox != null)
                 Text(
                   'Cajón n° ${config.prevBox}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -811,7 +811,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  side: const BorderSide(color: AppColors.neutral7),
+                  side: BorderSide(color: AppColors.neutral7),
                   foregroundColor: AppColors.neutral4,
                 ),
                 child: const Text('Anterior'),
@@ -827,7 +827,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               if (config.nextBox != null)
                 Text(
                   'Cajón n° ${config.nextBox}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -842,7 +842,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                       }
                     : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.primaryFill,
                   foregroundColor: AppColors.white,
                   minimumSize: const Size(double.infinity, 50),
                   shape: RoundedRectangleBorder(
@@ -880,17 +880,17 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
   Color _zoneColor(int score) {
     switch (score) {
       case 0:
-        return const Color(0xFFEF4444);
+        return AppColors.error;
       case 1:
-        return const Color(0xFFF97316);
+        return AppColors.warning;
       case 2:
-        return const Color(0xFFFBBF24);
+        return AppColors.chart5;
       case 3:
-        return const Color(0xFF38BDF8);
+        return AppColors.chart2;
       case 4:
-        return const Color(0xFF34D399);
+        return AppColors.chart2;
       case 5:
-        return const Color(0xFF22C55E);
+        return AppColors.success;
       default:
         return AppColors.neutral5;
     }
@@ -972,7 +972,7 @@ class _DeviationIndicator extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.swap_horiz_rounded,
+            Icon(Icons.swap_horiz_rounded,
                 size: 18, color: AppColors.primary),
             const SizedBox(width: 6),
             const Text(
@@ -988,7 +988,7 @@ class _DeviationIndicator extends StatelessWidget {
                   color: AppColors.primary10,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Text(
+                child: Text(
                   'automática',
                   style: TextStyle(fontSize: 10.5, color: AppColors.primary),
                 ),
@@ -1008,7 +1008,7 @@ class _DeviationIndicator extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           message,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
       ],
     );

@@ -135,7 +135,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text('Reglas de entrenamiento',
+        title: Text('Reglas de entrenamiento',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
       ),
       body: SafeArea(
@@ -143,7 +143,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
         child: ResponsiveUtils.constrainedContainer(
           maxWidth: 720,
           child: _loading
-              ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+              ? Center(child: CircularProgressIndicator(color: AppColors.primary))
               : _error != null
                   ? _errorView()
                   : _content(),
@@ -156,7 +156,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
+            Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
             const SizedBox(height: 10),
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: 14),
@@ -246,7 +246,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 label: '$_radius m',
                 onChanged: (v) => setState(() => _radius = v.round()),
               ),
-              const Text(
+              Text(
                 'Se tolera además la imprecisión del GPS del celular (hasta 100 m).',
                 style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
               ),
@@ -384,7 +384,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
             const SizedBox(height: 2),
-            Text(subtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+            Text(subtitle, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
           ]),
         ),
         Switch(value: value, onChanged: onChanged),

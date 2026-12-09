@@ -56,12 +56,12 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text('Resultados', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+        title: Text('Resultados', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
       ),
       body: ResponsiveUtils.constrainedContainer(
         maxWidth: 900,
         child: _loading
-            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+            ? Center(child: CircularProgressIndicator(color: AppColors.primary))
             : _error != null
                 ? Center(child: Text(_error!, textAlign: TextAlign.center))
                 : RefreshIndicator(
@@ -83,7 +83,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
                         ),
                         const SizedBox(height: 14),
                         if (_attempts.isEmpty)
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(vertical: 40),
                             child: Column(children: [
                               Icon(Icons.inbox_outlined, size: 52, color: AppColors.neutral6),
@@ -124,7 +124,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
             Text(
               '${formatPoints(a.score)} de ${formatPoints(a.maxScore)} pts'
               '${d == null ? '' : ' · ${d.day}/${d.month} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}'}',
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
           ]),
         ),
@@ -209,7 +209,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text(a?.athleteName ?? 'Respuestas',
-            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
       ),
       bottomNavigationBar: !hasOpen
           ? null
@@ -229,7 +229,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
               ),
             ),
       body: a == null
-          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+          ? Center(child: CircularProgressIndicator(color: AppColors.primary))
           : ResponsiveUtils.constrainedContainer(
               maxWidth: 860,
               child: ListView(
@@ -244,9 +244,9 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
                           Text(a.quizTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                           const SizedBox(height: 4),
                           Text('${formatPoints(a.score)} de ${formatPoints(a.maxScore)} puntos · aprueba con ${a.passPercent} %',
-                              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                           if (a.pendingReview)
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.only(top: 6),
                               child: Text('Califica las preguntas abiertas para cerrar la nota.',
                                   style: TextStyle(fontSize: 12.5, color: AppColors.warning, fontWeight: FontWeight.w700)),
@@ -275,10 +275,10 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
       decoration: BoxDecoration(color: AppColors.accent4.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.grading_rounded, size: 18, color: AppColors.accent4),
+          Icon(Icons.grading_rounded, size: 18, color: AppColors.accent4),
           const SizedBox(width: 6),
           Text('Calificación: ${formatPoints(value)} de ${formatPoints(x.maxPoints)}',
-              style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.accent4)),
+              style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.accent4)),
         ]),
         Slider(
           value: value.clamp(0, x.maxPoints).toDouble(),

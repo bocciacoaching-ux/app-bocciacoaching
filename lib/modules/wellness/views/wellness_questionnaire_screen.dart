@@ -269,7 +269,7 @@ class _WellnessQuestionnaireScreenState
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(
+      return Center(
           child: CircularProgressIndicator(color: AppColors.primary));
     }
     final q = _questionnaire;
@@ -290,7 +290,7 @@ class _WellnessQuestionnaireScreenState
           // Encabezado del diseño (Figma «Inicio-Atleta-escala»).
           Semantics(
             header: true,
-            child: const Text(
+            child: Text(
               '¿Cómo te sientes hoy?',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -302,7 +302,7 @@ class _WellnessQuestionnaireScreenState
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Es importante que puedas responder esta escala antes de tu '
             'actividad diariamente.',
             textAlign: TextAlign.center,
@@ -344,10 +344,10 @@ class _WellnessQuestionnaireScreenState
                 ? _continue
                 : null,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               // Deshabilitado como en el diseño (gris #E6E6E6).
-              disabledBackgroundColor: const Color(0xFFE6E6E6),
-              disabledForegroundColor: const Color(0xB39098A1),
+              disabledBackgroundColor: AppColors.border,
+              disabledForegroundColor: AppColors.borderStrong.withAlpha(0xB3),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(6)),
             ),
@@ -371,7 +371,7 @@ class _WellnessQuestionnaireScreenState
             child: Text(
               'Responde las ${q.items.length} preguntas para continuar.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 13, color: AppColors.textSecondary),
             ),
           ),
@@ -450,7 +450,7 @@ class _ProgressHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('$answered de $total respondidas',
-              style: const TextStyle(
+              style: TextStyle(
                   fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
           const SizedBox(height: 6),
           ClipRRect(
@@ -493,7 +493,7 @@ class _InfoBanner extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
               child: Text(text,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 14, color: AppColors.textPrimary))),
         ],
       ),
@@ -514,7 +514,7 @@ class _LoadError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off_rounded,
+            Icon(Icons.cloud_off_rounded,
                 size: 48, color: AppColors.neutral5),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
@@ -525,7 +525,7 @@ class _LoadError extends StatelessWidget {
               label: const Text('Reintentar'),
               style: FilledButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primary),
+                  backgroundColor: AppColors.primaryFill),
             ),
           ],
         ),

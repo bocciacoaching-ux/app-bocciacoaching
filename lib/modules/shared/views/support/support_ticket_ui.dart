@@ -147,16 +147,16 @@ abstract final class TicketImagePicker {
               const SizedBox(height: 4),
               Text(
                 'Capturas de pantalla o fotos de la falla (máx. $remaining)',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+                leading: Icon(Icons.photo_library_outlined, color: AppColors.primary),
                 title: const Text('Elegir de la galería'),
                 onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
               ),
               ListTile(
-                leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+                leading: Icon(Icons.photo_camera_outlined, color: AppColors.primary),
                 title: const Text('Tomar foto'),
                 onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
               ),
@@ -282,7 +282,7 @@ class PendingImagesStrip extends StatelessWidget {
               top: -6,
               right: -6,
               child: Material(
-                color: AppColors.error,
+                color: AppColors.errorFill,
                 shape: const CircleBorder(
                     side: BorderSide(color: AppColors.white, width: 2)),
                 child: InkWell(
@@ -355,7 +355,7 @@ class _TicketAttachmentThumbState extends State<TicketAttachmentThumb> {
             ),
           );
         } else if (snap.data == null) {
-          child = const Center(
+          child = Center(
             child: Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
           );
           onTap = () => setState(_load);

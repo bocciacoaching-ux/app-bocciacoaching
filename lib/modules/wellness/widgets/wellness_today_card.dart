@@ -67,7 +67,7 @@ class _WellnessTodayCardState extends State<WellnessTodayCard> {
               },
               style: FilledButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primary),
+                  backgroundColor: AppColors.primaryFill),
               child: Text(action),
             ),
         ],
@@ -119,24 +119,24 @@ class _Completed extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Tu disponibilidad hoy',
+                          Text('Tu disponibilidad hoy',
                               style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textSecondary)),
                           Text(st.headline,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.black)),
                           if (st.blocked)
                             Text(st.message,
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontSize: 14,
                                     color: AppColors.neutral1)),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded,
+                    Icon(Icons.chevron_right_rounded,
                         color: AppColors.neutral5),
                   ],
                 ),

@@ -6,7 +6,7 @@ export 'body_muscle_shapes.dart'
     show BodyView, BodyGroup, MuscleRegion, MuscleDef;
 
 /// Color usado para marcar las zonas seleccionadas.
-const Color kMuscleSelectedColor = Color(0xFFE53935);
+final Color kMuscleSelectedColor = AppColors.error;
 
 /// Mapa corporal interactivo: muestra la imagen anatomica real (frente o
 /// espalda) y permite seleccionar grupos musculares tocandolos.
@@ -133,7 +133,7 @@ class MissingBodyAsset extends StatelessWidget {
       color: AppColors.neutral9,
       alignment: Alignment.center,
       padding: const EdgeInsets.all(24),
-      child: const Column(
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.image_not_supported_outlined,
@@ -192,7 +192,7 @@ class MuscleOverlayPainter extends CustomPainter {
       ..strokeWidth = 1.5
       ..strokeJoin = StrokeJoin.round
       ..isAntiAlias = true
-      ..color = const Color(0xFFFFCDD2).withValues(alpha: 0.95);
+      ..color = AppColors.errorContainer.withValues(alpha: 0.95);
 
     // Zona enfocada (ultima tocada): borde mas marcado.
     final focusStroke = Paint()

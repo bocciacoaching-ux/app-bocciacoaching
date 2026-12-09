@@ -62,7 +62,7 @@ class TeamSelectorChip extends StatelessWidget {
                       teamName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
@@ -73,7 +73,7 @@ class TeamSelectorChip extends StatelessWidget {
                         teamSubtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 9,
                           color: AppColors.textSecondary,
                         ),
@@ -82,7 +82,7 @@ class TeamSelectorChip extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 2),
-              const Icon(
+              Icon(
                 Icons.arrow_drop_down,
                 color: AppColors.textSecondary,
                 size: 18,
@@ -103,7 +103,7 @@ class TeamSelectorChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         fallback: _fallbackAvatar(),
         loading: _placeholder(
-          child: const SizedBox(
+          child: SizedBox(
             width: 14,
             height: 14,
             child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
@@ -120,7 +120,7 @@ class TeamSelectorChip extends StatelessWidget {
       return _placeholder(
         child: Text(
           initial,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.primary,
             fontWeight: FontWeight.bold,
             fontSize: 14,
@@ -134,7 +134,7 @@ class TeamSelectorChip extends StatelessWidget {
       );
     }
     return _placeholder(
-      child: const Icon(
+      child: Icon(
         Icons.group_outlined,
         color: AppColors.primary,
         size: 16,

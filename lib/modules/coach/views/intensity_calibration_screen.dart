@@ -67,10 +67,10 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       maxContentWidth: AppContentWidth.wide,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.neutral3),
+          icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text('Calibración de la intensidad', style: AppTextStyles.titleLarge.copyWith(fontSize: 18)),
@@ -85,7 +85,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
           children: [
             Text(_data?.name ?? widget.title ?? '', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
             const SizedBox(height: 2),
-            const Text(
+            Text(
               'Antes de cada sesión indicas qué intensidad esperas (RPE 0-10); al terminar, el atleta reporta la que '
               'sintió. Comparar las dos te ayuda a ajustar la carga a cómo la vive realmente.',
               style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
@@ -108,7 +108,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
             ]),
             const SizedBox(height: 14),
             if (_loading && _data == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 60),
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
@@ -165,7 +165,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
           Text(
             '${d.missingPlanned} ${d.missingPlanned == 1 ? 'sesión terminada no tenía' : 'sesiones terminadas no tenían'} '
             'intensidad esperada. Indícala al planificar para que cuenten.',
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontStyle: FontStyle.italic),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontStyle: FontStyle.italic),
           ),
         ],
       ]),
@@ -219,7 +219,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
           _team ? 'Si esperas… el equipo suele reportar:' : 'Si esperas… el atleta suele reportar:',
-          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 8),
         Wrap(spacing: 6, runSpacing: 6, children: [
@@ -231,7 +231,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
                 decoration: BoxDecoration(color: zoneColor(p).withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
                 child: Column(children: [
                   Text('$p', style: TextStyle(fontWeight: FontWeight.w900, color: zoneColor(p))),
-                  const Icon(Icons.arrow_downward_rounded, size: 14, color: AppColors.neutral5),
+                  Icon(Icons.arrow_downward_rounded, size: 14, color: AppColors.neutral5),
                   Text(d.expectedFor(p)!.toStringAsFixed(1),
                       style: TextStyle(fontWeight: FontWeight.w900, color: zoneColor(d.expectedFor(p)!))),
                 ]),
@@ -267,7 +267,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
               Text(
                 '${a.pairs} sesiones · diferencia ${a.bias == null ? '—' : '${a.bias! > 0 ? '+' : ''}${a.bias!.toStringAsFixed(1)}'}'
                 ' · acuerdo ${a.agreement == null ? '—' : '${a.agreement!.round()} %'}',
-                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
               ),
             ]),
           ),
@@ -276,7 +276,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
             decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
             child: Text(title, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color)),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
+          Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
         ]),
       ),
     );
@@ -292,7 +292,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(children: [
-          SizedBox(width: 46, child: Text(date, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary))),
+          SizedBox(width: 46, child: Text(date, style: TextStyle(fontSize: 12, color: AppColors.textSecondary))),
           if (_team)
             Expanded(
               flex: 3,
@@ -310,7 +310,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
                   child: Text('bloques ${p.blocksAvg!.toStringAsFixed(1)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                 ),
               ],
             ]),
@@ -353,7 +353,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
 
   Widget _kpi(String v, String l) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(v, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-        Text(l, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        Text(l, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
       ]);
 
   String _f(double? v) => v == null ? '—' : v.toStringAsFixed(1);
@@ -365,7 +365,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
           const SizedBox(height: 10),
           Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           const SizedBox(height: 4),
-          Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+          Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
         ]),
       );
 }

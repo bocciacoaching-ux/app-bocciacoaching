@@ -418,7 +418,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             child: const Text('Eliminar'),
           ),
         ],
@@ -952,19 +952,19 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       backgroundColor: AppColors.background,
       drawer: _readOnly ? null : const AppDrawer(activeRoute: AppDrawerRoute.boccias),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         // Opción del menú: sin salto de "atrás". Si se llegó empujando la
         // pantalla (perfil o modo entrenador), sí se puede volver.
         leading: _readOnly || Navigator.of(context).canPop() && !AppScaffold.usesPersistentDrawer(context)
             ? IconButton(
-                icon: const Icon(Icons.arrow_back, color: AppColors.neutral3),
+                icon: Icon(Icons.arrow_back, color: AppColors.neutral3),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : (AppScaffold.usesPersistentDrawer(context)
                 ? null
                 : IconButton(
-                    icon: const Icon(Icons.menu, color: AppColors.neutral3),
+                    icon: Icon(Icons.menu, color: AppColors.neutral3),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
         title: Text(
@@ -991,13 +991,13 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       body: balls == null
           ? Center(
               child: _error == null
-                  ? const CircularProgressIndicator(color: AppColors.primary)
+                  ? CircularProgressIndicator(color: AppColors.primary)
                   : Padding(
                       padding: const EdgeInsets.all(24),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        const Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.neutral5),
+                        Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.neutral5),
                         const SizedBox(height: 10),
-                        Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+                        Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         const SizedBox(height: 10),
                         OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
                       ]),
@@ -1339,7 +1339,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               _readOnly
                   ? 'El atleta aún no registra bolas ${red ? 'rojas' : 'azules'}.'
                   : 'Aún no registras bolas ${red ? 'rojas' : 'azules'}.',
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
         )
       else
         for (final b in balls) _ballCard(b),
@@ -1464,7 +1464,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             if (_readOnly)
               (b.selected
-                  ? const Tooltip(
+                  ? Tooltip(
                       message: 'Elegida para jugar',
                       child: Icon(Icons.star_rounded, color: AppColors.warning))
                   : const SizedBox.shrink())
@@ -1475,7 +1475,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 icon: Icon(b.selected ? Icons.star_rounded : Icons.star_outline_rounded,
                     color: b.selected ? AppColors.warning : AppColors.neutral6),
               ),
-            const Icon(Icons.expand_more_rounded, color: AppColors.neutral5),
+            Icon(Icons.expand_more_rounded, color: AppColors.neutral5),
           ]),
           children: !_isBc3 ? _plainChildren(b) : [
             if ((b.notes ?? '').isNotEmpty)
@@ -1549,7 +1549,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                           if (!mounted) return;
                           r.ok ? _apply(r.data!) : _snack(r.error!, error: true);
                         },
-                        icon: const Icon(Icons.close_rounded, color: AppColors.neutral5),
+                        icon: Icon(Icons.close_rounded, color: AppColors.neutral5),
                       ),
                   ]),
                 ),
@@ -1574,7 +1574,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                     ),
                 ]),
                 const SizedBox(height: 4),
-                const Align(
+                Align(
                   alignment: Alignment.centerLeft,
                   child: Text('* Fuera del rango medido en este piso: verifícala en pista.',
                       style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
@@ -1595,7 +1595,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 IconButton(
                   tooltip: 'Eliminar bola',
                   onPressed: () => _deleteBall(b),
-                  icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
+                  icon: Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
                 ),
               ]),
             ],

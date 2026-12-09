@@ -74,14 +74,14 @@ class TeamEndDrawer extends StatelessWidget {
                       color: AppColors.primary10,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.group_outlined,
                       color: AppColors.primary,
                       size: 20,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -102,18 +102,18 @@ class TeamEndDrawer extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close, color: AppColors.neutral2, size: 20),
+                    icon: Icon(Icons.close, color: AppColors.neutral2, size: 20),
                   ),
                 ],
               ),
             ),
             // ── Línea de acento ───────────────────────────────────────
-            Container(height: 3, color: AppColors.primary),
+            Container(height: 3, color: AppColors.primaryFill),
 
             // ── Lista ─────────────────────────────────────────────────
             Expanded(
               child: teamProvider.isLoading
-                  ? const Center(
+                  ? Center(
                       child: CircularProgressIndicator(color: AppColors.primary),
                     )
                   : teams.isEmpty
@@ -253,7 +253,7 @@ class TeamEndDrawer extends StatelessWidget {
         content: Text(
           '¿Estás seguro de que deseas abandonar el equipo '
           '"${team.nameTeam}"? Esta acción no se puede deshacer.',
-          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -262,7 +262,7 @@ class TeamEndDrawer extends StatelessWidget {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.error,
+              backgroundColor: AppColors.errorFill,
             ),
             onPressed: () {
               Navigator.of(ctx).pop();
@@ -288,18 +288,18 @@ class TeamEndDrawer extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.primary10,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.group_off_rounded,
                 size: 34,
                 color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Sin equipos',
               style: TextStyle(
                 color: AppColors.textPrimary,
@@ -308,7 +308,7 @@ class TeamEndDrawer extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Aún no tienes equipos asignados.\nCrea uno para empezar.',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -339,7 +339,7 @@ class TeamEndDrawer extends StatelessWidget {
                   icon: const Icon(Icons.add, size: 18),
                   label: const Text('Crear nuevo equipo'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.primaryFill,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -389,7 +389,7 @@ class _TeamItem extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 boxShadow: isSelected
                     ? [
-                        const BoxShadow(
+                        BoxShadow(
                           color: AppColors.primary10,
                           blurRadius: 8,
                           offset: Offset(0, 2),
@@ -423,7 +423,7 @@ class _TeamItem extends StatelessWidget {
                               .join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppColors.neutral5),
+                          style: TextStyle(fontSize: 12, color: AppColors.neutral5),
                         ),
                       ],
                     ),
@@ -457,8 +457,8 @@ class _TeamItem extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   isSelected
-                      ? const Icon(Icons.check_circle, color: AppColors.primary, size: 20)
-                      : const Icon(Icons.radio_button_unchecked, color: AppColors.neutral5, size: 20),
+                      ? Icon(Icons.check_circle, color: AppColors.primary, size: 20)
+                      : Icon(Icons.radio_button_unchecked, color: AppColors.neutral5, size: 20),
                   if (onEdit != null) ...[
                     const SizedBox(width: 6),
                     GestureDetector(
@@ -470,7 +470,7 @@ class _TeamItem extends StatelessWidget {
                           color: AppColors.primary10,
                           borderRadius: BorderRadius.circular(7),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.edit_outlined,
                           color: AppColors.primary,
                           size: 16,
@@ -551,7 +551,7 @@ class _AdminItem extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(10),
           boxShadow: const [
             BoxShadow(

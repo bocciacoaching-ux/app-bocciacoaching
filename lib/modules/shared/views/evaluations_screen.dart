@@ -53,7 +53,7 @@ class _EvalInfo {
   });
 }
 
-const _evaluations = <_EvalInfo>[
+final _evaluations = <_EvalInfo>[
   _EvalInfo(
     kind: _EvalKind.fuerza,
     tag: 'FUERZA',
@@ -396,7 +396,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
             children: [
               Container(
                 padding: const EdgeInsets.fromLTRB(20, 20, 12, 16),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
                       AppColors.headerGradientTop,
@@ -430,7 +430,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                                   fontWeight: FontWeight.bold)),
                           const SizedBox(height: 2),
                           Text(info.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   color: AppColors.accent1, fontSize: 13)),
                         ],
                       ),
@@ -448,7 +448,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Este equipo ya tiene una evaluación sin terminar. '
                       '¿Quieres continuarla o cancelarla para empezar una nueva?',
                       style: TextStyle(
@@ -473,7 +473,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                         label: const Text('Cancelarla'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.error,
-                          side: const BorderSide(color: AppColors.neutral7),
+                          side: BorderSide(color: AppColors.neutral7),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12)),
@@ -490,7 +490,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                         label: const Text('Continuar',
                             style: TextStyle(fontWeight: FontWeight.bold)),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: AppColors.primaryFill,
                           foregroundColor: AppColors.white,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -550,7 +550,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                 checking: !_initialCheckDone,
               ),
               const SizedBox(height: 20),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(left: 4, bottom: 10),
                 child: Text(
                   'Elige una evaluación',
@@ -674,7 +674,7 @@ class _Header extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -707,7 +707,7 @@ class _Header extends StatelessWidget {
                   teamName == null
                       ? 'Selecciona un equipo para empezar'
                       : 'Mide el rendimiento de $teamName',
-                  style: const TextStyle(
+                  style: TextStyle(
                       color: AppColors.accent1, fontSize: 13.5, height: 1.3),
                 ),
                 const SizedBox(height: 14),
@@ -887,7 +887,7 @@ class _EvaluationCard extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.04),
+                color: AppColors.shadow.withValues(alpha: 0.04),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -924,7 +924,7 @@ class _EvaluationCard extends StatelessWidget {
                                   _Tag(label: info.tag, color: info.color),
                                   if (p != null) ...[
                                     const SizedBox(width: 6),
-                                    const _Tag(
+                                    _Tag(
                                       label: 'PENDIENTE',
                                       color: AppColors.warning,
                                       icon: Icons.schedule_rounded,
@@ -935,7 +935,7 @@ class _EvaluationCard extends StatelessWidget {
                               const SizedBox(height: 8),
                               Text(
                                 info.title,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.black,
@@ -951,7 +951,7 @@ class _EvaluationCard extends StatelessWidget {
                           child: checking
                               ? CircularProgressIndicator(
                                   strokeWidth: 2, color: info.color)
-                              : const Icon(Icons.chevron_right_rounded,
+                              : Icon(Icons.chevron_right_rounded,
                                   color: AppColors.neutral5),
                         ),
                       ],
@@ -982,7 +982,7 @@ class _EvaluationCard extends StatelessWidget {
                             ),
                             child: Text(
                               h,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
                                 color: AppColors.neutral3,
@@ -1003,7 +1003,7 @@ class _EvaluationCard extends StatelessWidget {
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.error,
                                 side:
-                                    const BorderSide(color: AppColors.neutral7),
+                                    BorderSide(color: AppColors.neutral7),
                                 padding:
                                     const EdgeInsets.symmetric(vertical: 12),
                                 shape: RoundedRectangleBorder(
@@ -1023,7 +1023,7 @@ class _EvaluationCard extends StatelessWidget {
                                   style:
                                       TextStyle(fontWeight: FontWeight.bold)),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
+                                backgroundColor: AppColors.primaryFill,
                                 foregroundColor: AppColors.white,
                                 elevation: 0,
                                 padding:
@@ -1119,7 +1119,7 @@ class _PendingSummary extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Text('Progreso',
+              Text('Progreso',
                   style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -1156,7 +1156,7 @@ class _PendingSummary extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(text,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 13, color: AppColors.textPrimary)),
             ),
           ],

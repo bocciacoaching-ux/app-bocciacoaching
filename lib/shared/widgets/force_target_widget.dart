@@ -352,7 +352,7 @@ class ForceTargetPainter extends CustomPainter {
       Offset(ballX + 1.5, ballY + 1.5),
       ballRadius,
       Paint()
-        ..color = AppColors.black.withValues(alpha: 0.25)
+        ..color = AppColors.shadow.withValues(alpha: 0.25)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
     );
 

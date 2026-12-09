@@ -54,7 +54,7 @@ class IntensityPicker extends StatelessWidget {
     final hint = calibrationHint(calibration, value, athleteName: athleteName);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        const Icon(Icons.speed_rounded, size: 18, color: AppColors.primary),
+        Icon(Icons.speed_rounded, size: 18, color: AppColors.primary),
         const SizedBox(width: 6),
         const Expanded(
           child: Text('¿Qué intensidad esperas de esta sesión?',
@@ -92,7 +92,7 @@ class IntensityPicker extends StatelessWidget {
             ),
         ]);
       }),
-      const Padding(
+      Padding(
         padding: EdgeInsets.only(top: 4),
         child: Text('Baja 0-3 · Media 4-6 · Alta 7-10 (misma escala que el RPE del atleta)',
             style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
@@ -103,9 +103,9 @@ class IntensityPicker extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.tune_rounded, size: 16, color: AppColors.info),
+            Icon(Icons.tune_rounded, size: 16, color: AppColors.info),
             const SizedBox(width: 6),
-            Expanded(child: Text(hint, style: const TextStyle(fontSize: 12, color: AppColors.info))),
+            Expanded(child: Text(hint, style: TextStyle(fontSize: 12, color: AppColors.info))),
           ]),
         ),
       ],
@@ -185,7 +185,7 @@ class _PlannedRpeSheetState extends State<_PlannedRpeSheet> {
         padding: EdgeInsets.fromLTRB(20, 18, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const Text('Intensidad esperada', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-          const Text(
+          Text(
             'Antes de que el atleta entrene, indica qué tan dura crees que será la sesión. '
             'Al terminar la compararemos con su RPE para calibrar tu percepción.',
             style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
@@ -200,7 +200,7 @@ class _PlannedRpeSheetState extends State<_PlannedRpeSheet> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
+              child: Text(_error!, style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
             ),
           const SizedBox(height: 16),
           Row(children: [
@@ -209,7 +209,7 @@ class _PlannedRpeSheetState extends State<_PlannedRpeSheet> {
             const SizedBox(width: 8),
             FilledButton(
               onPressed: _saving ? null : _save,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
               child: _saving
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Text('Guardar'),
@@ -242,7 +242,7 @@ class IntensityVs extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              Text(label, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
               Text(v == null ? '—' : '$v/10',
                   style: TextStyle(
                       fontSize: dense ? 16 : 20,
@@ -290,7 +290,7 @@ class CalibrationScatter extends StatelessWidget {
         child: CustomPaint(painter: _ScatterPainter(points, slope, intercept)),
       ),
       const SizedBox(height: 6),
-      const Text('Horizontal: lo que esperabas · Vertical: lo que percibió el atleta',
+      Text('Horizontal: lo que esperabas · Vertical: lo que percibió el atleta',
           style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
       const SizedBox(height: 4),
       Wrap(spacing: 14, runSpacing: 4, children: [
@@ -306,7 +306,7 @@ class CalibrationScatter extends StatelessWidget {
             ? Container(width: 10, height: 10, decoration: BoxDecoration(color: c, shape: BoxShape.circle))
             : Container(width: 18, height: dashed ? 1.5 : 3, color: c),
         const SizedBox(width: 5),
-        Text(t, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        Text(t, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
       ]);
 }
 
@@ -336,7 +336,7 @@ class _ScatterPainter extends CustomPainter {
     for (var i = 0; i <= 10; i += 2) {
       canvas.drawLine(at(0, i.toDouble()), at(10, i.toDouble()), grid);
       canvas.drawLine(at(i.toDouble(), 0), at(i.toDouble(), 10), grid);
-      tp.text = TextSpan(text: '$i', style: const TextStyle(fontSize: 10, color: AppColors.textSecondary));
+      tp.text = TextSpan(text: '$i', style: TextStyle(fontSize: 10, color: AppColors.textSecondary));
       tp.layout();
       tp.paint(canvas, at(0, i.toDouble()) - Offset(tp.width + 6, tp.height / 2));
       tp.paint(canvas, at(i.toDouble(), 0) + Offset(-tp.width / 2, 4));
@@ -398,7 +398,7 @@ class ZoneComparison extends StatelessWidget {
   Widget _zone(IntensityZone z) {
     final color = switch (z.zone) { 'baja' => AppColors.success, 'media' => AppColors.warning, _ => AppColors.error };
     Widget bar(String label, double? v, Color c) => Row(children: [
-          SizedBox(width: 72, child: Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary))),
+          SizedBox(width: 72, child: Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary))),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(5),
@@ -428,11 +428,11 @@ class ZoneComparison extends StatelessWidget {
           Text('Sesiones que esperabas ${z.label.toLowerCase()}',
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
           const Spacer(),
-          Text('${z.sessions}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text('${z.sessions}', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ]),
         const SizedBox(height: 8),
         if (z.sessions == 0)
-          const Text('Sin sesiones en esta zona.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+          Text('Sin sesiones en esta zona.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
         else ...[
           bar('Esperabas', z.coachAvg, AppColors.primary),
           const SizedBox(height: 5),

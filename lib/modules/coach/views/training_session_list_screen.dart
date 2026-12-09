@@ -112,17 +112,17 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text('Sesiones · Semana ${micro.number}',
-            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
         actions: [
           if (_microId != null)
             IconButton(
               tooltip: 'Planificar la semana',
-              icon: const Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
+              icon: Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
               onPressed: _openPlanner,
             ),
           IconButton(
             tooltip: 'Actualizar',
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.neutral4),
+            icon: Icon(Icons.refresh_rounded, color: AppColors.neutral4),
             onPressed: _reload,
           ),
         ],
@@ -232,7 +232,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         child: MacroCard(
           accent: AppColors.primary,
           child: Row(children: [
-            const Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
+            Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
             const SizedBox(width: 12),
             const Expanded(
               child: Text(
@@ -312,7 +312,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
             border: Border.all(color: AppColors.neutral8),
             color: AppColors.neutral9,
           ),
-          child: const Row(children: [
+          child: Row(children: [
             Icon(Icons.self_improvement_rounded, size: 18, color: AppColors.neutral5),
             SizedBox(width: 8),
             Expanded(child: Text('Descanso', style: TextStyle(color: AppColors.textSecondary))),
@@ -370,7 +370,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         ),
         PopupMenuButton<String>(
           tooltip: 'Opciones',
-          icon: const Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
+          icon: Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
           onSelected: (v) {
             switch (v) {
               case 'open':
@@ -419,7 +419,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 13, color: AppColors.neutral4),
           const SizedBox(width: 4),
-          Text(text, style: const TextStyle(fontSize: 12, color: AppColors.neutral3, fontWeight: FontWeight.w600)),
+          Text(text, style: TextStyle(fontSize: 12, color: AppColors.neutral3, fontWeight: FontWeight.w600)),
         ]),
       );
 
@@ -468,7 +468,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 4),
                 child: Text('¿Qué día es la sesión?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text('Se planifica con las cargas del macrociclo y las alertas del atleta.',
                     style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
@@ -526,7 +526,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             child: const Text('Eliminar'),
           ),
         ],

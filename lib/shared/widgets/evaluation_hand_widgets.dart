@@ -4,8 +4,8 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/evaluation_hands.dart';
 import '../../data/models/statistics.dart';
 
-const _rightColor = AppColors.primary;
-const _leftColor = Color(0xFF8E44AD);
+final _rightColor = AppColors.primary;
+final _leftColor = AppColors.chart4;
 
 Color handColor(String? hand) => hand == EvaluationHandSetup.left ? _leftColor : _rightColor;
 
@@ -55,7 +55,7 @@ class EvaluationHandSelector extends StatelessWidget {
               const SizedBox(height: 2),
               Text(subtitle,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 11, color: AppColors.neutral4)),
+                  style: TextStyle(fontSize: 11, color: AppColors.neutral4)),
             ]),
           ),
         ),
@@ -63,7 +63,7 @@ class EvaluationHandSelector extends StatelessWidget {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Mano de la evaluación',
+      Text('Mano de la evaluación',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.neutral2)),
       const SizedBox(height: 10),
       Row(children: [
@@ -79,14 +79,14 @@ class EvaluationHandSelector extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.info_outline, size: 18, color: AppColors.primary),
+            Icon(Icons.info_outline, size: 18, color: AppColors.primary),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 'Evaluación simultánea: en cada zona el atleta lanza dos veces, primero con la mano derecha '
                 'y luego con la izquierda. Son ${zones * 2} lanzamientos ($zones por mano) y al final verás '
                 'la comparación entre ambas manos.',
-                style: const TextStyle(fontSize: 12.5, color: AppColors.primary, height: 1.35),
+                style: TextStyle(fontSize: 12.5, color: AppColors.primary, height: 1.35),
               ),
             ),
           ]),
@@ -136,7 +136,7 @@ class CurrentHandBanner extends StatelessWidget {
               setup.isBoth
                   ? 'Zona $zone de $zones · ${isLeft ? '2.º lanzamiento (izquierda)' : '1.º lanzamiento (derecha)'}'
                   : 'Toda la evaluación con esta mano',
-              style: const TextStyle(fontSize: 12, color: AppColors.neutral4),
+              style: TextStyle(fontSize: 12, color: AppColors.neutral4),
             ),
           ]),
         ),
@@ -222,13 +222,13 @@ class HandComparisonCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.neutral8),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.sign_language_outlined, color: AppColors.primary),
+          Icon(Icons.sign_language_outlined, color: AppColors.primary),
           const SizedBox(width: 8),
           Expanded(child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
         ]),
@@ -243,7 +243,7 @@ class HandComparisonCard extends StatelessWidget {
         for (final r in rows) _row(r),
         if (verdict != null) ...[
           const SizedBox(height: 10),
-          Text(verdict, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.neutral3)),
+          Text(verdict, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.neutral3)),
         ],
       ]),
     );
@@ -252,7 +252,7 @@ class HandComparisonCard extends StatelessWidget {
   Widget _legend(String text, Color color, int throws) => Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 4),
-        Text(throws > 0 ? '$text ($throws)' : text, style: const TextStyle(fontSize: 12, color: AppColors.neutral4)),
+        Text(throws > 0 ? '$text ($throws)' : text, style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
       ]);
 
   Widget _row(HandComparisonRow r) {

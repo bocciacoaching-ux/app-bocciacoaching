@@ -101,7 +101,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             child: const Text('Eliminar'),
           ),
         ],
@@ -122,7 +122,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text(widget.pickMode ? 'Elige un cuestionario' : 'Entrenamiento teórico',
-            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
       ),
       floatingActionButton: ValueListenableBuilder<int>(
         valueListenable: MasterDetail.openDetails,
@@ -156,11 +156,11 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
   }
 
   Widget _body() {
-    if (_loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+    if (_loading) return Center(child: CircularProgressIndicator(color: AppColors.primary));
     if (_error != null) {
       return ListView(children: [
         const SizedBox(height: 80),
-        const Icon(Icons.cloud_off_rounded, size: 44, color: AppColors.primary),
+        Icon(Icons.cloud_off_rounded, size: 44, color: AppColors.primary),
         const SizedBox(height: 10),
         Text(_error!, textAlign: TextAlign.center),
         const SizedBox(height: 12),
@@ -192,13 +192,13 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [AppColors.accent4, AppColors.accent6]),
+                gradient: LinearGradient(colors: [AppColors.accent4, AppColors.accent6]),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(Icons.auto_awesome_rounded, color: AppColors.white),
             ),
             const SizedBox(width: 14),
-            const Expanded(
+            Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Generar desde el reglamento',
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
@@ -207,12 +207,12 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                     style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
               ]),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+            Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
           ]),
         ),
         const SizedBox(height: 18),
         if (_quizzes.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 40),
             child: Column(children: [
               Icon(Icons.quiz_outlined, size: 56, color: AppColors.neutral6),
@@ -248,7 +248,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
               const SizedBox(height: 2),
               Text(q.description!,
                   maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
             ],
             const SizedBox(height: 8),
             Wrap(spacing: 6, runSpacing: 6, children: [
@@ -269,7 +269,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
         ),
         if (!widget.pickMode)
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
+            icon: Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
             onSelected: (v) {
               switch (v) {
                 case 'edit':
@@ -280,7 +280,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                   _delete(q);
               }
             },
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text('Editar'))),
               PopupMenuItem(
                   value: 'results', child: ListTile(dense: true, leading: Icon(Icons.bar_chart_rounded), title: Text('Resultados'))),
@@ -293,7 +293,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             ],
           )
         else
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(right: 10),
             child: Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),
           ),
@@ -371,13 +371,13 @@ class _GenerateSheetState extends State<_GenerateSheet> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             children: [
-              const Row(children: [
+              Row(children: [
                 Icon(Icons.auto_awesome_rounded, color: AppColors.accent4),
                 SizedBox(width: 8),
                 Text('Generar cuestionario', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
               ]),
               const SizedBox(height: 4),
-              const Text('Se eligen preguntas al azar del banco del reglamento, repartidas entre los temas.',
+              Text('Se eligen preguntas al azar del banco del reglamento, repartidas entre los temas.',
                   style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
               const SizedBox(height: 16),
               TextField(
@@ -428,7 +428,7 @@ class _GenerateSheetState extends State<_GenerateSheet> {
               Row(children: [
                 const Expanded(child: Text('Temas', style: TextStyle(fontWeight: FontWeight.w700))),
                 Text(_selectedTopics.isEmpty ? 'Todos' : '${_selectedTopics.length} elegidos',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ]),
               const SizedBox(height: 8),
               if (_topics.isEmpty)

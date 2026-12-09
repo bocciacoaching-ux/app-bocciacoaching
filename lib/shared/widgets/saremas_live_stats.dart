@@ -29,8 +29,8 @@ class SaremasLiveStats extends StatelessWidget {
     this.handComparison,
   });
 
-  static const _red = Color(0xFFE53935);
-  static const _blue = Color(0xFF1E88E5);
+  static final _red = AppColors.error;
+  static final _blue = AppColors.chart1;
 
   @override
   Widget build(BuildContext context) {

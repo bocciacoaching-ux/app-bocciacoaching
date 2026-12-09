@@ -4,16 +4,22 @@ import '../../core/theme/app_colors.dart';
 
 /// Nivel del torneo.
 enum AchievementLevel {
-  local('local', 'Local', Icons.location_city_rounded, Color(0xFF14B8A6)),
-  regional('regional', 'Regional', Icons.map_outlined, Color(0xFF0EA5E9)),
-  nacional('nacional', 'Nacional', Icons.flag_outlined, AppColors.primary),
-  internacional('internacional', 'Internacional', Icons.public_rounded, Color(0xFFA855F7));
+  local('local', 'Local', Icons.location_city_rounded),
+  regional('regional', 'Regional', Icons.map_outlined),
+  nacional('nacional', 'Nacional', Icons.flag_outlined),
+  internacional('internacional', 'Internacional', Icons.public_rounded);
 
   final String key;
   final String label;
   final IconData icon;
-  final Color color;
-  const AchievementLevel(this.key, this.label, this.icon, this.color);
+  const AchievementLevel(this.key, this.label, this.icon);
+
+  Color get color => switch (this) {
+        AchievementLevel.local => AppColors.chart2,
+        AchievementLevel.regional => AppColors.chart2,
+        AchievementLevel.nacional => AppColors.primary,
+        AchievementLevel.internacional => AppColors.chart4,
+      };
 
   static AchievementLevel parse(String? v) =>
       AchievementLevel.values.firstWhere((e) => e.key == (v ?? '').toLowerCase(), orElse: () => AchievementLevel.local);
@@ -21,15 +27,21 @@ enum AchievementLevel {
 
 /// Resultado del torneo.
 enum Medal {
-  oro('oro', 'Oro', Color(0xFFD4A017)),
-  plata('plata', 'Plata', Color(0xFF9AA5B1)),
-  bronce('bronce', 'Bronce', Color(0xFFCD7F32)),
-  participacion('participacion', 'Participación', AppColors.primary);
+  oro('oro', 'Oro'),
+  plata('plata', 'Plata'),
+  bronce('bronce', 'Bronce'),
+  participacion('participacion', 'Participación');
 
   final String key;
   final String label;
-  final Color color;
-  const Medal(this.key, this.label, this.color);
+  const Medal(this.key, this.label);
+
+  Color get color => switch (this) {
+        Medal.oro => AppColors.medalGold,
+        Medal.plata => AppColors.medalSilver,
+        Medal.bronce => AppColors.medalBronze,
+        Medal.participacion => AppColors.primary,
+      };
 
   bool get isMedal => this != Medal.participacion;
 

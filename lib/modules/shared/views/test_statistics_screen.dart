@@ -45,7 +45,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
       maxContentWidth: AppContentWidth.medium,
       appBar: AppBar(
         title: Text(_getEvaluationTitle()),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryFill,
         foregroundColor: AppColors.white,
       ),
       body: SafeArea(
@@ -56,7 +56,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Resultados y Análisis',
               style: TextStyle(
                 fontSize: 24,
@@ -99,7 +99,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.primaryFill,
                     ),
                     child: const Text(
                       'Guardar',
@@ -128,7 +128,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.08),
+            color: AppColors.shadow.withValues(alpha: 0.08),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -139,7 +139,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
         children: [
           Text(
             athlete,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
                 color: AppColors.black,
@@ -147,7 +147,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
           ),
           const SizedBox(height: 12),
           if (results.isEmpty)
-            const Text(
+            Text(
               'Sin resultados registrados',
               style: TextStyle(
                 color: AppColors.neutral6,
@@ -172,7 +172,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
                   ),
                   child: Text(
                     'Total de pruebas: ${results.length}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w500,
@@ -192,7 +192,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             color: AppColors.textSecondary,
           ),
@@ -219,7 +219,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Resumen',
             style: TextStyle(
               fontSize: 14,
@@ -230,7 +230,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
           const SizedBox(height: 12),
           Text(
             'Atletas evaluados: ${widget.athletes.length}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,
             ),
@@ -238,7 +238,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
           const SizedBox(height: 8),
           Text(
             'Total de pruebas: ${widget.results.values.fold(0, (sum, list) => sum + list.length)}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,
             ),
@@ -246,7 +246,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
           const SizedBox(height: 8),
           Text(
             'Tipo de evaluación: ${widget.evaluationType == 'strength' ? 'Prueba de Fuerza' : 'Prueba de Dirección'}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               color: AppColors.textSecondary,
             ),

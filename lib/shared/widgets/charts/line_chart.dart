@@ -63,7 +63,7 @@ class FatigueLineChart extends StatelessWidget {
           ),
           borderData: FlBorderData(
             show: true,
-            border: const Border(
+            border: Border(
               bottom: BorderSide(color: AppColors.neutral7, width: 1),
               left: BorderSide(color: AppColors.neutral7, width: 1),
             ),

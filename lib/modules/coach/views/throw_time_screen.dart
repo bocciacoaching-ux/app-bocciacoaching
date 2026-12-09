@@ -29,7 +29,7 @@ class ThrowTimeScreen extends StatefulWidget {
 const _phaseNames = ['Acomodarse en el box', 'Gesto', 'Recoger la bola'];
 const _phaseShort = ['Acomodarse', 'Gesto', 'Recoger'];
 const _phaseIcons = [Icons.accessible_forward_rounded, Icons.sports_baseball_rounded, Icons.back_hand_outlined];
-const _phaseColors = [Color(0xFF0EA5E9), Color(0xFFF59E0B), Color(0xFF16A34A)];
+final _phaseColors = [AppColors.chart1, AppColors.warning, AppColors.success];
 
 class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
   static const _balls = 10;
@@ -290,7 +290,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
                       ),
                       if (_error != null) ...[
                         const SizedBox(height: 12),
-                        Text(_error!, style: const TextStyle(color: AppColors.error)),
+                        Text(_error!, style: TextStyle(color: AppColors.error)),
                       ],
                       const SizedBox(height: 16),
                       _resultCard(),
@@ -327,29 +327,29 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
       accent: AppColors.primary,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.av_timer_rounded, color: AppColors.primary),
+          Icon(Icons.av_timer_rounded, color: AppColors.primary),
           const SizedBox(width: 8),
           Expanded(
             child: Text(live ? 'Tiempo por bola (prueba en curso)' : 'Tiempo por bola',
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
           ),
           if (!live && last?.date != null)
-            Text(MacroStyle.dateYear(last!.date!), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(MacroStyle.dateYear(last!.date!), style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ]),
         const SizedBox(height: 12),
         if (total == 0)
-          const Text('Aún no hay prueba. Cronometra 10 bolas abajo para calcular el VPM del atleta.',
+          Text('Aún no hay prueba. Cronometra 10 bolas abajo para calcular el VPM del atleta.',
               style: TextStyle(color: AppColors.textSecondary))
         else ...[
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(total.toStringAsFixed(1),
-                style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: AppColors.primary, height: 1)),
-            const Padding(
+                style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: AppColors.primary, height: 1)),
+            Padding(
               padding: EdgeInsets.only(left: 6, bottom: 4),
               child: Text('segundos por bola', style: TextStyle(color: AppColors.textSecondary)),
             ),
             const Spacer(),
-            if (live) Text('${done.length} de $_balls bolas', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            if (live) Text('${done.length} de $_balls bolas', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ]),
           const SizedBox(height: 12),
           ClipRRect(
@@ -394,7 +394,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
     return MacroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const MacroSectionTitle(title: 'Prueba de 10 bolas', icon: Icons.timer_outlined),
-        const Text(
+        Text(
           'Toca el botón al empezar a acomodarse, al terminar de acomodarse (empieza el gesto), al soltar la bola '
           '(empieza la recogida) y cuando la bola está de vuelta. Puedes corregir cualquier tiempo tocándolo.',
           style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
@@ -492,7 +492,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
         );
     return Column(children: [
       Row(children: [
-        const SizedBox(width: 44, child: Text('Bola', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary))),
+        SizedBox(width: 44, child: Text('Bola', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary))),
         for (var p = 0; p < 3; p++) head(_phaseShort[p], color: _phaseColors[p]),
         head('Total'),
       ]),
@@ -578,7 +578,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
     return MacroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const MacroSectionTitle(title: 'Sesión de referencia del atleta', icon: Icons.schedule_rounded),
-        const Text(
+        Text(
           'Física general, teórica y psicológica se planifican en minutos; el resto de la sesión es para lanzar.',
           style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
         ),
@@ -602,15 +602,15 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
               spb == null
                   ? 'Haz la prueba de 10 bolas para calcular el VPM.'
                   : '$throwMinutes min × 60 ÷ ${spb.toStringAsFixed(1)} s por bola',
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
             if (vpm != null) ...[
               const SizedBox(height: 6),
               Text('VPM = $vpm lanzamientos',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.primary)),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.primary)),
             ],
             if (throwMinutes <= 0)
-              const Text('Los minutos de física, teórica y psicológica no pueden ocupar toda la sesión.',
+              Text('Los minutos de física, teórica y psicológica no pueden ocupar toda la sesión.',
                   style: TextStyle(fontSize: 12.5, color: AppColors.error)),
           ]),
         ),
@@ -623,7 +623,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
         if (_data != null) ...[
           const SizedBox(height: 8),
           Text('VPM base actual: ${_data!.baseVpm} · ${_data!.baseSource}',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ],
       ]),
     );
@@ -640,7 +640,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
-            leading: const Icon(Icons.timer_outlined, color: AppColors.primary),
+            leading: Icon(Icons.timer_outlined, color: AppColors.primary),
             title: Text('${t.secondsPerBall.toStringAsFixed(1)} s por bola · ${t.throws.length} bolas'),
             subtitle: Text(
               '${t.date == null ? '' : MacroStyle.dateYear(t.date!)} · '

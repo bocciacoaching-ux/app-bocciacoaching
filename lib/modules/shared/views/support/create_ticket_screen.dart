@@ -88,7 +88,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
           color: AppColors.textSecondary,
           onPressed: _sending ? null : () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'Reportar una falla',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -109,7 +109,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                 color: AppColors.primary10,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Row(
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(Icons.support_agent_rounded, color: AppColors.primary),
@@ -205,7 +205,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                 Expanded(child: _label('Imágenes (opcional)')),
                 Text(
                   '${_images.length}/${SupportTicketService.maxImagesPerSend}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -228,7 +228,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               onRemove: (i) => setState(() => _images.removeAt(i)),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'PNG, JPG o WebP · máx. 3 MB por imagen',
               style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
             ),
@@ -242,11 +242,11 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline, color: AppColors.error, size: 20),
+                    Icon(Icons.error_outline, color: AppColors.error, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(_error!,
-                          style: const TextStyle(color: AppColors.error, fontSize: 13)),
+                          style: TextStyle(color: AppColors.error, fontSize: 13)),
                     ),
                   ],
                 ),
@@ -265,7 +265,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                   : const Icon(Icons.send_rounded),
               label: Text(_sending ? 'Enviando…' : 'Enviar ticket'),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.primaryFill,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
@@ -278,7 +278,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
 
   Widget _label(String text) => Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: 14,
           color: AppColors.textPrimary,
@@ -288,21 +288,21 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
   InputDecoration _decoration(String hint) => InputDecoration(
         hintText: hint,
         hintMaxLines: 3,
-        hintStyle: const TextStyle(fontSize: 13, color: AppColors.textDisabled),
+        hintStyle: TextStyle(fontSize: 13, color: AppColors.textDisabled),
         filled: true,
         fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.all(14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.inputBorder),
+          borderSide: BorderSide(color: AppColors.inputBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.inputBorder),
+          borderSide: BorderSide(color: AppColors.inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: AppColors.primary, width: 1.5),
         ),
       );
 }

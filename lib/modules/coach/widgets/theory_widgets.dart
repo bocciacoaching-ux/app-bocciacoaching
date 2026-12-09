@@ -54,10 +54,10 @@ class RuleRefTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(20)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.menu_book_rounded, size: 13, color: AppColors.neutral4),
+        Icon(Icons.menu_book_rounded, size: 13, color: AppColors.neutral4),
         const SizedBox(width: 4),
         Text(isRule ? 'Regla $r' : r,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.neutral3)),
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.neutral3)),
       ]),
     );
   }
@@ -166,7 +166,7 @@ class AnswerReviewCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Text('Pregunta ${a.order}',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
                   const SizedBox(width: 8),
                   Icon(status.$2, size: 16, color: status.$1),
                   const SizedBox(width: 4),
@@ -203,10 +203,10 @@ class AnswerReviewCard extends StatelessWidget {
                     decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
-                        const Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.primary),
+                        Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.primary),
                         const SizedBox(width: 6),
                         Text(a.type == QuestionType.open ? 'Respuesta esperada' : 'Explicación',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary)),
                         const Spacer(),
                         RuleRefTag(a.ruleRef),
                       ]),
@@ -218,11 +218,11 @@ class AnswerReviewCard extends StatelessWidget {
                 if ((a.feedback ?? '').isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Icon(Icons.chat_bubble_outline_rounded, size: 15, color: AppColors.accent4),
+                    Icon(Icons.chat_bubble_outline_rounded, size: 15, color: AppColors.accent4),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text('Entrenador: ${a.feedback}',
-                          style: const TextStyle(fontSize: 13, fontStyle: FontStyle.italic, color: AppColors.neutral3)),
+                          style: TextStyle(fontSize: 13, fontStyle: FontStyle.italic, color: AppColors.neutral3)),
                     ),
                   ]),
                 ],

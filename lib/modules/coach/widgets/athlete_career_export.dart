@@ -39,7 +39,7 @@ Future<void> showAthleteCareerExport(BuildContext context, AthleteCareerProfile 
           children: [
             const Text('Hoja de vida generada', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text(saved.name, style: const TextStyle(color: AppColors.textSecondary)),
+            Text(saved.name, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 12),
             Row(children: [
               Expanded(
@@ -172,16 +172,16 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(12)),
                 child: Row(children: [
-                  const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20),
+                  Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(_error!, style: const TextStyle(color: AppColors.error, fontSize: 13))),
+                  Expanded(child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: 13))),
                   if (s == null) TextButton(onPressed: _load, child: const Text('Reintentar')),
                 ]),
               ),
               const SizedBox(height: 14),
             ],
             if (_loading && s == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 36),
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
@@ -192,7 +192,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
               _FormatOption(
                 selected: _format == _Format.pdf,
                 icon: Icons.picture_as_pdf_outlined,
-                color: const Color(0xFFD64545),
+                color: AppColors.error,
                 title: 'PDF para compartir',
                 subtitle: 'Perfil, palmarés, trayectoria por temporada, logros destacados e historial completo.',
                 onTap: () => setState(() => _format = _Format.pdf),
@@ -260,13 +260,13 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
           const SizedBox(height: 12),
           Center(child: MedalTallyRow(tally: tally, size: 30, alignment: WrapAlignment.center)),
         ],
-        const Divider(height: 24, color: AppColors.neutral8),
+        Divider(height: 24, color: AppColors.neutral8),
         if (s.items.isEmpty)
-          const Text('Aún no tiene participaciones registradas. La hoja de vida incluirá su perfil.',
+          Text('Aún no tiene participaciones registradas. La hoja de vida incluirá su perfil.',
               style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary))
         else ...[
-          const Text('Últimas participaciones',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.headerGradientTop)),
+          Text('Últimas participaciones',
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
           const SizedBox(height: 8),
           for (final a in s.items.take(3))
             Padding(
@@ -282,27 +282,27 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
                   child: Text(a.tournament,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                 ),
                 const SizedBox(width: 8),
                 Text('${careerResult(a)} · ${a.eventDate.year}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ]),
             ),
           if (s.items.length > 3)
             Text('y ${s.items.length - 3} más en el informe',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ],
       ]),
     );
   }
 
   Widget _stat(String value, String label) => Column(children: [
-        Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.headerGradientTop)),
+        Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
         const SizedBox(height: 2),
         Text(label,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
       ]);
 }
 
@@ -348,9 +348,9 @@ class _FormatOption extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ]),
               ),
               Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,

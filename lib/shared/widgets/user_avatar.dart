@@ -110,18 +110,18 @@ class UserAvatar extends StatelessWidget {
   final Color borderColor;
   final int maxInitials;
 
-  const UserAvatar({
+  UserAvatar({
     super.key,
     required this.image,
     required this.name,
     this.radius = 20,
-    this.backgroundColor = AppColors.secondary,
-    this.foregroundColor = AppColors.actionSecondaryInverted,
+    Color? backgroundColor,
+    Color? foregroundColor,
     this.fontSize,
     this.borderWidth = 0,
-    this.borderColor = AppColors.white,
+    Color? borderColor,
     this.maxInitials = 2,
-  });
+  }) : backgroundColor = backgroundColor ?? AppColors.secondary, foregroundColor = foregroundColor ?? AppColors.actionSecondaryInverted, borderColor = borderColor ?? AppColors.white;
 
   @override
   Widget build(BuildContext context) {

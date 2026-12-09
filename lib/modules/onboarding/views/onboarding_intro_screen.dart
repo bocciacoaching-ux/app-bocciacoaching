@@ -293,7 +293,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
     final topInset = MediaQuery.of(context).padding.top;
 
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: _backgroundGradient),
+      decoration: BoxDecoration(gradient: _backgroundGradient),
       child: Column(
         children: [
           // Fotos / ilustraciones: lo único que se desliza. Se extienden
@@ -351,7 +351,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
             },
             child: Container(
               width: double.infinity,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
               ),
@@ -429,7 +429,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
         Expanded(
           flex: 11,
           child: DecoratedBox(
-            decoration: const BoxDecoration(gradient: _backgroundGradient),
+            decoration: BoxDecoration(gradient: _backgroundGradient),
             child: Stack(
               children: [
                 Positioned.fill(
@@ -549,7 +549,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                   foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
+                  side: BorderSide(color: AppColors.primary),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -566,7 +566,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                 onPressed: isLast ? () => _finish(route: actionRoute) : _next,
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.primaryFill,
                   foregroundColor: AppColors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -585,7 +585,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
   }
 }
 
-const _backgroundGradient = LinearGradient(
+final _backgroundGradient = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
   colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
@@ -740,12 +740,12 @@ class _SlideText extends StatelessWidget {
         children: [
           Text(
             eyebrow.toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.2,
               // primary (#477D9E) da 4,47:1 sobre blanco; este tono ~8:1.
-              color: AppColors.headerGradientTop,
+              color: AppColors.primaryStrong,
             ),
           ),
           const SizedBox(height: 10),
@@ -876,7 +876,7 @@ class _ChecklistRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     step.subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.neutral4,
                       height: 1.35,
@@ -915,7 +915,7 @@ class _BulletRow extends StatelessWidget {
           Expanded(
             child: Text(
               bullet.text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -953,8 +953,8 @@ class _StepRow extends StatelessWidget {
                   width: 36,
                   height: 36,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryFill,
                     shape: BoxShape.circle,
                   ),
                   child: Text(
@@ -988,7 +988,7 @@ class _StepRow extends StatelessWidget {
                     children: [
                       Text(
                         step.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.black,
@@ -1001,7 +1001,7 @@ class _StepRow extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     step.description,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: AppColors.neutral3,
                       height: 1.45,
@@ -1213,7 +1213,7 @@ class _SlideVisual extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.25),
+                color: AppColors.shadow.withValues(alpha: 0.25),
                 blurRadius: size * 0.25,
                 offset: Offset(0, size * 0.10),
               ),
@@ -1233,11 +1233,11 @@ class _SlideVisual extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.surface,
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: AppColors.black.withValues(alpha: 0.18),
+              color: AppColors.shadow.withValues(alpha: 0.18),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -1256,7 +1256,7 @@ class _SlideVisual extends StatelessWidget {
         padding:
             EdgeInsets.symmetric(horizontal: s * 0.035, vertical: s * 0.022),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(100),
         ),
         child: Row(
@@ -1286,11 +1286,11 @@ class _SlideVisual extends StatelessWidget {
         width: s * 0.42,
         padding: EdgeInsets.all(s * 0.03),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(s * 0.03),
           boxShadow: [
             BoxShadow(
-              color: AppColors.black.withValues(alpha: 0.15),
+              color: AppColors.shadow.withValues(alpha: 0.15),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),

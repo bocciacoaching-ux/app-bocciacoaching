@@ -30,7 +30,7 @@ class WellnessHistoryChart extends StatelessWidget {
         .toList();
 
     if (points.length < 2) {
-      return const SizedBox(
+      return SizedBox(
         height: 120,
         child: Center(
           child: Text(
@@ -88,7 +88,7 @@ class WellnessHistoryChart extends StatelessWidget {
             gridData: const FlGridData(show: false),
             borderData: FlBorderData(
               show: true,
-              border: const Border(
+              border: Border(
                 bottom: BorderSide(color: AppColors.neutral7),
                 left: BorderSide(color: AppColors.neutral7),
               ),

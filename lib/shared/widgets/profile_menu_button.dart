@@ -60,10 +60,10 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
       onOpened: () => features.load(maxAge: const Duration(minutes: 1)),
       color: AppColors.surface,
       elevation: 4,
-      shadowColor: AppColors.black.withValues(alpha: 0.10),
+      shadowColor: AppColors.shadow.withValues(alpha: 0.10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.neutral8),
+        side: BorderSide(color: AppColors.neutral8),
       ),
       itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
         // ── Encabezado: info del usuario ─────────────────────────────
@@ -91,7 +91,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                           fullName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
                             color: AppColors.textPrimary,
@@ -102,7 +102,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                           email,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -125,14 +125,14 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.card_membership_outlined, size: 16, color: AppColors.primary),
+                Icon(Icons.card_membership_outlined, size: 16, color: AppColors.primary),
                 const SizedBox(width: 8),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       features.plan != null ? 'Plan ${features.plan!.name}' : 'Plan',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 11,
                         color: AppColors.primary,
@@ -140,7 +140,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                     ),
                     Text(
                       features.loaded ? features.planValidityLabel : 'Cargando…',
-                      style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -162,10 +162,10 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                   color: AppColors.neutral8,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.person_outline, size: 18, color: AppColors.textPrimary),
+                child: Icon(Icons.person_outline, size: 18, color: AppColors.textPrimary),
               ),
               const SizedBox(width: 12),
-              const Text(
+              Text(
                 'Mi Perfil',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
@@ -190,10 +190,10 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                   color: AppColors.errorBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.logout, size: 18, color: AppColors.error),
+                child: Icon(Icons.logout, size: 18, color: AppColors.error),
               ),
               const SizedBox(width: 12),
-              const Text(
+              Text(
                 'Cerrar sesión',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,

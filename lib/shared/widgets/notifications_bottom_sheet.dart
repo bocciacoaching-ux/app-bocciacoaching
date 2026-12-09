@@ -71,7 +71,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
 
     return Container(
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.82),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -80,7 +80,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
         // ── Encabezado de la marca ───────────────────────────────────
         Container(
           padding: const EdgeInsets.fromLTRB(20, 10, 12, 16),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
               begin: Alignment.topLeft,
@@ -150,7 +150,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
               child: FilledButton.icon(
                 onPressed: _openAll,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.primaryFill,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   textStyle: const TextStyle(fontWeight: FontWeight.w800),
                 ),
@@ -166,7 +166,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
 
   Widget _content(NotificationProvider provider, List<NotificationMessage> list) {
     if (provider.isLoading && provider.notifications.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(36),
         child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
       );
@@ -175,10 +175,10 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
       return Padding(
         padding: const EdgeInsets.all(28),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
+          Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
           const SizedBox(height: 8),
           Text(provider.errorMessage ?? 'No se pudieron cargar las notificaciones.',
-              textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
         ]),
       );
     }

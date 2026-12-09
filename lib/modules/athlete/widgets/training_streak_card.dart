@@ -17,7 +17,7 @@ class TrainingStreakCard extends StatefulWidget {
 
 class _TrainingStreakCardState extends State<TrainingStreakCard> {
   TrainingStreak? _streak;
-  static const _flame = Color(0xFFFF8A00);
+  static final _flame = AppColors.warning;
 
   @override
   void initState() {
@@ -55,8 +55,8 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: s.currentStreak > 0
-                  ? const [Color(0xFFFFB347), _flame]
-                  : const [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+                  ? [AppColors.warning, _flame]
+                  : [AppColors.primaryStrong, AppColors.headerGradientBottom],
             ),
             borderRadius: BorderRadius.circular(18),
           ),
@@ -77,11 +77,11 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
               child: Text(
                 hasCurrent ? (s.current!.inProgress ? 'Continuar' : 'Entrenar') : 'Ver',
                 style: TextStyle(
-                    color: s.currentStreak > 0 ? _flame : AppColors.headerGradientTop, fontWeight: FontWeight.w900),
+                    color: s.currentStreak > 0 ? _flame : AppColors.primaryStrong, fontWeight: FontWeight.w900),
               ),
             ),
           ]),

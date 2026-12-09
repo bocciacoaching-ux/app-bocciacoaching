@@ -110,11 +110,11 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       maxContentWidth: AppContentWidth.medium,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.neutral3),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
@@ -147,7 +147,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                     value: (_currentStep + 1) / 4,
                     minHeight: 6,
                     backgroundColor: AppColors.white.withValues(alpha: 0.2),
-                    valueColor: const AlwaysStoppedAnimation(AppColors.secondary),
+                    valueColor: AlwaysStoppedAnimation(AppColors.secondary),
                   ),
                 ),
               ),
@@ -319,7 +319,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         ),
         const SizedBox(height: 8),
         if (members.isEmpty && teamProvider.isMembersLoading)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
             child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
           )
@@ -333,7 +333,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline,
+                Icon(Icons.info_outline,
                     color: AppColors.warning, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
@@ -545,7 +545,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 ],
               ),
             ),
-            const Icon(Icons.calendar_today,
+            Icon(Icons.calendar_today,
                 color: AppColors.neutral5, size: 20),
           ],
         ),
@@ -565,7 +565,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline,
+          Icon(Icons.info_outline,
               color: AppColors.primary, size: 20),
           const SizedBox(width: 10),
           Expanded(
@@ -626,7 +626,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           label: const Text('Agregar evento'),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.primary,
-            side: const BorderSide(color: AppColors.primary),
+            side: BorderSide(color: AppColors.primary),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -646,7 +646,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             child: Center(
               child: Column(
                 children: [
-                  const Icon(Icons.event_outlined,
+                  Icon(Icons.event_outlined,
                       color: AppColors.neutral5, size: 40),
                   const SizedBox(height: 8),
                   Text(
@@ -720,7 +720,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                     if (event.location != null &&
                         event.location!.isNotEmpty) ...[
                       const SizedBox(width: 8),
-                      const Icon(Icons.location_on_outlined,
+                      Icon(Icons.location_on_outlined,
                           size: 12, color: AppColors.neutral5),
                       const SizedBox(width: 2),
                       Text(
@@ -755,7 +755,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               _invalidatePreview();
               setState(() => _events.removeAt(index));
             },
-            icon: const Icon(Icons.close,
+            icon: Icon(Icons.close,
                 color: AppColors.neutral5, size: 18),
             tooltip: 'Eliminar',
           ),
@@ -1019,7 +1019,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
   Widget _buildStep4Preview() {
     if (_isCalculating) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Column(
@@ -1102,7 +1102,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(children: [
-              const Icon(Icons.tune_rounded, color: AppColors.success, size: 18),
+              Icon(Icons.tune_rounded, color: AppColors.success, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1177,7 +1177,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 : const Icon(Icons.save_outlined),
             label: Text(_saving ? 'Guardando…' : 'Guardar macrociclo'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               foregroundColor: AppColors.white,
               minimumSize: const Size(double.infinity, 52),
               shape: RoundedRectangleBorder(

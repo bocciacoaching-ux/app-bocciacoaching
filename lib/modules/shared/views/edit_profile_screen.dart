@@ -341,29 +341,29 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return InputDecoration(
       prefixIcon: Icon(prefixIcon, color: AppColors.neutral5, size: 20),
       hintText: hint,
-      hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+      hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),
       filled: true,
-      fillColor: AppColors.white,
+      fillColor: AppColors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.inputBorder),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderSide: BorderSide(color: AppColors.inputBorder),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error),
+        borderSide: BorderSide(color: AppColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+        borderSide: BorderSide(color: AppColors.error, width: 1.5),
       ),
     );
   }
@@ -375,14 +375,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         TextSpan(children: [
           TextSpan(
             text: text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),
           if (required)
-            const TextSpan(
+            TextSpan(
               text: ' *',
               style: TextStyle(
                 color: AppColors.error,
@@ -433,7 +433,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: InputDecorator(
         decoration: _decoration(hint: hint, prefixIcon: icon).copyWith(
           suffixIcon: value == null
-              ? const Icon(Icons.calendar_month_outlined, size: 20, color: AppColors.neutral5)
+              ? Icon(Icons.calendar_month_outlined, size: 20, color: AppColors.neutral5)
               : IconButton(
                   tooltip: 'Quitar',
                   icon: const Icon(Icons.close_rounded, size: 18),
@@ -444,13 +444,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         child: value == null
             ? null
             : Row(children: [
-                Text(fmt(value), style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+                Text(fmt(value), style: TextStyle(fontSize: 14, color: AppColors.textPrimary)),
                 if (suffix != null) ...[
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text('· $suffix',
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                        style: TextStyle(fontSize: 12.5, color: AppColors.primary, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ]),
@@ -474,7 +474,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             selected: value == e.key,
             showCheckmark: false,
             selectedColor: AppColors.primary,
-            backgroundColor: AppColors.white,
+            backgroundColor: AppColors.surface,
             side: BorderSide(color: value == e.key ? AppColors.primary : AppColors.inputBorder),
             labelStyle: TextStyle(
               color: value == e.key ? AppColors.white : AppColors.textPrimary,
@@ -518,13 +518,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline_rounded,
+          Icon(Icons.error_outline_rounded,
               color: AppColors.error, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
                 color: AppColors.error,
@@ -596,7 +596,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     width: 30,
                     height: 30,
                     decoration: BoxDecoration(
-                      color: AppColors.error,
+                      color: AppColors.errorFill,
                       shape: BoxShape.circle,
                       border: Border.all(color: AppColors.white, width: 2),
                     ),
@@ -613,7 +613,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               bottom: 0,
               right: 0,
               child: Material(
-                color: AppColors.primary,
+                color: AppColors.primaryFill,
                 shape: const CircleBorder(
                   side: BorderSide(color: AppColors.white, width: 3),
                 ),
@@ -672,7 +672,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             const SizedBox(width: 10),
             Text(title,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
           ]),
           const SizedBox(height: 16),
           ...children,
@@ -686,7 +686,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -724,7 +724,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
           if (_pickedImage != null) ...[
             const SizedBox(height: 6),
-            const Text('La nueva foto se guarda al tocar "Guardar cambios".',
+            Text('La nueva foto se guarda al tocar "Guardar cambios".',
                 style: TextStyle(color: AppColors.accent1, fontSize: 12)),
           ],
         ],
@@ -744,7 +744,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -768,7 +768,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               style: const TextStyle(color: AppColors.white, fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            const Text('Mantén tus datos al día: tus entrenadores los usan para planificar y para la dotación.',
+            Text('Mantén tus datos al día: tus entrenadores los usan para planificar y para la dotación.',
                 style: TextStyle(color: AppColors.accent1, fontSize: 13)),
             if (chips.isNotEmpty) ...[
               const SizedBox(height: 12),
@@ -807,7 +807,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
           if (_pickedImage != null) ...[
             const SizedBox(height: 6),
-            const Text('Se guarda al tocar "Guardar cambios".',
+            Text('Se guarda al tocar "Guardar cambios".',
                 style: TextStyle(color: AppColors.accent1, fontSize: 12)),
           ],
         ]),
@@ -818,7 +818,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _saveBar() {
     return Container(
       padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
       ),
@@ -833,7 +833,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   onPressed: _loading ? null : () => Navigator.of(context).pop(),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary30, width: 1.2),
+                    side: BorderSide(color: AppColors.primary30, width: 1.2),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                   ),
@@ -883,18 +883,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         elevation: 0,
         scrolledUnderElevation: 1,
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Editar perfil',
           style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.neutral3, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.neutral3, size: 18),
           onPressed: _loading ? null : () => Navigator.of(context).pop(),
         ),
       ),
       body: Column(
         children: [
-          if (_loading) const LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
+          if (_loading) LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
           Expanded(
             child: SafeArea(
               top: false,
@@ -1004,9 +1004,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                             // ── Tallas y medidas (implementación deportiva) ──
                             const SizedBox(height: 20),
-                            const Divider(height: 1, color: AppColors.neutral8),
+                            Divider(height: 1, color: AppColors.neutral8),
                             const SizedBox(height: 16),
-                            const Row(children: [
+                            Row(children: [
                               Icon(Icons.checkroom_outlined, size: 18, color: AppColors.primary),
                               SizedBox(width: 8),
                               Text('Tallas y medidas',
@@ -1087,7 +1087,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 prefixIcon: Icons.notes_rounded,
                               ),
                             ),
-                            const Text(
+                            Text(
                               'Se usan para la dotación de uniformes e implementación deportiva del equipo.',
                               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                             ),
@@ -1130,7 +1130,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Text(
                                   'Tenías "${_countryCtrl.text.trim()}". Elige el país de la lista para completarlo.',
-                                  style: const TextStyle(fontSize: 12, color: AppColors.neutral4),
+                                  style: TextStyle(fontSize: 12, color: AppColors.neutral4),
                                 ),
                               ),
                             const SizedBox(height: 16),
@@ -1173,7 +1173,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                             ]),
                             const SizedBox(height: 8),
-                            const Text(
+                            Text(
                               'Solo lo ven tus entrenadores, para avisar en caso de emergencia en entrenamientos o competencias.',
                               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                             ),
@@ -1221,7 +1221,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       showCheckmark: true,
                                       checkmarkColor: AppColors.white,
                                       selectedColor: AppColors.primary,
-                                      backgroundColor: AppColors.white,
+                                      backgroundColor: AppColors.surface,
                                       side: BorderSide(
                                           color: _coachCategories.contains(c) ? AppColors.primary : AppColors.inputBorder),
                                       labelStyle: TextStyle(
@@ -1233,7 +1233,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 ],
                               ),
                               const SizedBox(height: 8),
-                              const Text(
+                              Text(
                                 'Elige una o varias. Se muestran en tu perfil y ayudan a organizar tus equipos.',
                                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                               ),
@@ -1269,7 +1269,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              const Text(
+                              Text(
                                 'Tu entrenador usa estos datos para organizar evaluaciones, entrenamientos y estadísticas.',
                                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                               ),
@@ -1283,7 +1283,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           _errorBanner(_errorMessage!),
                         ],
                         const SizedBox(height: 16),
-                        const Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.shield_outlined, size: 14, color: AppColors.neutral5),

@@ -138,11 +138,11 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                 onPressed: _create,
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: const Text('Nuevo ticket'),
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
               ),
             ),
         ],
-        title: const Text(
+        title: Text(
           'Mis tickets de soporte',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -155,7 +155,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           ? null
           : FloatingActionButton.extended(
         onPressed: _create,
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryFill,
         foregroundColor: AppColors.white,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Nuevo ticket'),
@@ -165,7 +165,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(width: 400, child: _listPane()),
-                const VerticalDivider(width: 1, color: AppColors.neutral8),
+                VerticalDivider(width: 1, color: AppColors.neutral8),
                 Expanded(child: _detailPane()),
               ],
             )
@@ -177,7 +177,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
   Widget _detailPane() {
     final id = _selectedId;
     if (id == null) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Column(
@@ -301,7 +301,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
               child: Text(
                 '$_total ticket${_total == 1 ? '' : 's'}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             );
           }
@@ -333,7 +333,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           const SizedBox(height: 6),
           Text(text,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4)),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4)),
           if (action != null) ...[
             const SizedBox(height: 18),
             Center(child: action),
@@ -403,7 +403,7 @@ class TicketSummaryCard extends StatelessWidget {
                       ticket.subject,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                         color: AppColors.textPrimary,
@@ -413,14 +413,14 @@ class TicketSummaryCard extends StatelessWidget {
                     Text(
                       '${ticket.ticketNumber} · ${TicketLabels.category(ticket.category)} · '
                       '${relativeTicketDate(ticket.updatedAt ?? ticket.createdAt)}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 8),
                     TicketStatusChip(status: ticket.status, dense: true),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded,
+              Icon(Icons.arrow_forward_ios_rounded,
                   size: 14, color: AppColors.neutral5),
             ],
           ),

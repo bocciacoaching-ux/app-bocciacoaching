@@ -26,9 +26,9 @@ class BoxRadarChart extends StatelessWidget {
                   .toList(),
             ),
           ],
-          radarBorderData: const BorderSide(color: AppColors.neutral7, width: 1),
-          tickBorderData: const BorderSide(color: AppColors.neutral8, width: 0.5),
-          gridBorderData: const BorderSide(color: AppColors.neutral7, width: 0.5),
+          radarBorderData: BorderSide(color: AppColors.neutral7, width: 1),
+          tickBorderData: BorderSide(color: AppColors.neutral8, width: 0.5),
+          gridBorderData: BorderSide(color: AppColors.neutral7, width: 0.5),
           getTitle: (index, angle) {
             return RadarChartTitle(
               text: 'C${index + 1}',

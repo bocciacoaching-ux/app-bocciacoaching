@@ -81,13 +81,13 @@ class FeatureLocked extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x22000000), blurRadius: 8),
+                boxShadow: [
+                  BoxShadow(color: AppColors.shadow.withAlpha(0x22), blurRadius: 8),
                 ],
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.lock_rounded, size: 16, color: AppColors.accent2),
@@ -120,8 +120,8 @@ class _UpgradeSheet extends StatelessWidget {
     final bottom = MediaQuery.of(context).padding.bottom;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(24, 12, 24, 24 + bottom),
@@ -137,11 +137,11 @@ class _UpgradeSheet extends StatelessWidget {
                 child: Container(
                   width: 64,
                   height: 64,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.accent2x10,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.lock_rounded, size: 32, color: AppColors.accent2),
+                  child: Icon(Icons.lock_rounded, size: 32, color: AppColors.accent2),
                 ),
               ),
               const SizedBox(height: 16),
@@ -155,14 +155,14 @@ class _UpgradeSheet extends StatelessWidget {
                 '"$name" no está incluida en tu plan'
                 '${provider.plan != null ? ' ${provider.plan!.name}' : ''}.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.4),
+                style: TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.4),
               ),
               if (feature != null && feature.description.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
                   feature.description,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 13, color: AppColors.neutral5, height: 1.4),
+                  style: TextStyle(fontSize: 13, color: AppColors.neutral5, height: 1.4),
                 ),
               ],
               const SizedBox(height: 24),
@@ -210,8 +210,8 @@ class _PlanFeaturesSheet extends StatelessWidget {
     return Container(
       constraints:
           BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
-      decoration: const BoxDecoration(
-        color: AppColors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottom),
@@ -226,7 +226,7 @@ class _PlanFeaturesSheet extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(provider.planValidityLabel,
-              style: const TextStyle(color: AppColors.textSecondary)),
+              style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 16),
           if (!provider.loaded)
             const Padding(
@@ -239,13 +239,13 @@ class _PlanFeaturesSheet extends StatelessWidget {
                 shrinkWrap: true,
                 itemCount: features.length,
                 separatorBuilder: (_, __) =>
-                    const Divider(height: 1, color: AppColors.neutral8),
+                    Divider(height: 1, color: AppColors.neutral8),
                 itemBuilder: (context, i) {
                   final f = features[i];
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: f.enabled
-                        ? const Icon(Icons.check_circle_rounded,
+                        ? Icon(Icons.check_circle_rounded,
                             color: AppColors.success)
                         : const FeatureLockIcon(size: 18),
                     title: Text(f.name,
@@ -258,7 +258,7 @@ class _PlanFeaturesSheet extends StatelessWidget {
                         style: const TextStyle(fontSize: 12)),
                     trailing: f.enabled
                         ? null
-                        : const Text('Bloqueado',
+                        : Text('Bloqueado',
                             style: TextStyle(
                                 color: AppColors.neutral5,
                                 fontWeight: FontWeight.w600)),

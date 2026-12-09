@@ -52,7 +52,7 @@ class PendingEvaluationsCard extends StatelessWidget {
               children: [
                 TextButton(
                   onPressed: onNew,
-                  child: const Text('NUEVA EVALUACIÓN', style: TextStyle(color: AppColors.error)),
+                  child: Text('NUEVA EVALUACIÓN', style: TextStyle(color: AppColors.error)),
                 ),
                 const SizedBox(width: 8),
                 ElevatedButton(

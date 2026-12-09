@@ -73,10 +73,10 @@ abstract final class MacroStyle {
 
   /// Color del alcance del evento.
   static Color level(EventLevel level) => switch (level) {
-        EventLevel.local => const Color(0xFF16A34A),
-        EventLevel.regional => const Color(0xFF0EA5E9),
-        EventLevel.nacional => const Color(0xFFF59E0B),
-        EventLevel.internacional => const Color(0xFF9333EA),
+        EventLevel.local => AppColors.success,
+        EventLevel.regional => AppColors.chart2,
+        EventLevel.nacional => AppColors.chart5,
+        EventLevel.internacional => AppColors.chart4,
       };
 
   static IconData levelIcon(EventLevel level) => switch (level) {
@@ -98,7 +98,7 @@ abstract final class MacroStyle {
       };
 
   /// Colores de las categorías de entrenamiento (tabla de distribución).
-  static const distribution = <(String, Color)>[
+  static final distribution = <(String, Color)>[
     ('Física general', AppColors.accent3),
     ('Física específica', AppColors.accent6),
     ('Técnica', AppColors.success),
@@ -109,7 +109,7 @@ abstract final class MacroStyle {
 
   /// Componentes que se planifican en minutos: física general, teórica y
   /// psicológica (índices de [distribution]). Los demás van en lanzamientos.
-  static const minuteComponents = {0, 4, 5};
+  static final minuteComponents = {0, 4, 5};
 
   static bool isMinuteComponent(int i) => minuteComponents.contains(i);
 
@@ -135,11 +135,11 @@ abstract final class MacroStyle {
 
   // ── Fechas ─────────────────────────────────────────────────────────
 
-  static const _months = [
+  static final _months = [
     'ene', 'feb', 'mar', 'abr', 'may', 'jun',
     'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
   ];
-  static const _monthsLong = [
+  static final _monthsLong = [
     'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
     'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
   ];
@@ -189,7 +189,7 @@ abstract final class MacroStyle {
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  static const cardShadow = [
+  static final cardShadow = [
     BoxShadow(
       color: Color.fromRGBO(0, 0, 0, 0.04),
       blurRadius: 8,
@@ -199,14 +199,19 @@ abstract final class MacroStyle {
 }
 
 enum MacroStatus {
-  upcoming('Próximo', AppColors.accent3, Icons.schedule_rounded),
-  active('En curso', AppColors.success, Icons.play_circle_outline_rounded),
-  finished('Finalizado', AppColors.neutral4, Icons.check_circle_outline_rounded);
+  upcoming('Próximo', Icons.schedule_rounded),
+  active('En curso', Icons.play_circle_outline_rounded),
+  finished('Finalizado', Icons.check_circle_outline_rounded);
 
   final String label;
-  final Color color;
   final IconData icon;
-  const MacroStatus(this.label, this.color, this.icon);
+  const MacroStatus(this.label, this.icon);
+
+  Color get color => switch (this) {
+        MacroStatus.upcoming => AppColors.accent3,
+        MacroStatus.active => AppColors.success,
+        MacroStatus.finished => AppColors.neutral4,
+      };
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -235,7 +240,7 @@ class MacroHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -272,7 +277,7 @@ class MacroHeader extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         subtitle!,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: AppColors.accent1, fontSize: 13.5, height: 1.3),
                       ),
                     ],
@@ -379,7 +384,7 @@ class MacroSectionTitle extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppColors.black,
@@ -387,7 +392,7 @@ class MacroSectionTitle extends StatelessWidget {
                 ),
                 if (subtitle != null)
                   Text(subtitle!,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
@@ -613,7 +618,7 @@ class MacroPeriodLegend extends StatelessWidget {
               ),
               const SizedBox(width: 5),
               Text(t.label,
-                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
             ],
           ),
       ],
@@ -656,7 +661,7 @@ class EventLevelPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Alcance', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+      Text('Alcance', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
       const SizedBox(height: 6),
       Wrap(spacing: 6, runSpacing: 6, children: [
         for (final l in EventLevel.values)

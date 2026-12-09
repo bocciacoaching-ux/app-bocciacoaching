@@ -240,7 +240,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.04),
+            color: AppColors.shadow.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -274,7 +274,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: AppColors.textSecondary,
             ),
@@ -301,7 +301,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           border: Border.all(color: AppColors.neutral8),
           boxShadow: [
             BoxShadow(
-              color: AppColors.black.withValues(alpha: 0.03),
+              color: AppColors.shadow.withValues(alpha: 0.03),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -322,7 +322,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -350,7 +350,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         }),
         const SizedBox(height: 12),
         if (sessionProvider.isLoading)
-          const Center(
+          Center(
             child: Padding(
               padding: EdgeInsets.all(20),
               child: CircularProgressIndicator(
@@ -376,7 +376,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                     color: AppColors.primary10,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.event_available_outlined,
                     color: AppColors.primary,
                     size: 22,
@@ -386,7 +386,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
+                    children: [
                       Text(
                         'Sin sesiones próximas',
                         style: TextStyle(
@@ -416,7 +416,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.black.withValues(alpha: 0.04),
+                  color: AppColors.shadow.withValues(alpha: 0.04),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -475,7 +475,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 color: AppColors.primary10,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.fitness_center_rounded,
                 color: AppColors.primary,
                 size: 20,
@@ -488,7 +488,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 children: [
                   Text(
                     '${session.dayOfWeek ?? "Sesión"} · ${session.duration} min',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -497,7 +497,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   const SizedBox(height: 2),
                   Text(
                     '${session.macrocycleName ?? 'Macrociclo'} · Micro ${session.microcycleNumber}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
@@ -544,7 +544,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           children: [
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
@@ -602,7 +602,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               children: [
                 Text(
                   item['title'] as String,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -611,7 +611,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 const SizedBox(height: 2),
                 Text(
                   item['subtitle'] as String,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -621,7 +621,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           ),
           Text(
             item['time'] as String,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: AppColors.neutral5,
             ),
@@ -721,7 +721,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   color: AppColors.primary10,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.rocket_launch_rounded,
+                child: Icon(Icons.rocket_launch_rounded,
                     color: AppColors.primary, size: 20),
               ),
               const SizedBox(width: 12),
@@ -729,7 +729,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Tu progreso de configuración',
                       style: TextStyle(
                         fontSize: 15,
@@ -740,7 +740,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                     const SizedBox(height: 2),
                     Text(
                       '$completed de $total pasos completados',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
                       ),
@@ -757,7 +757,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 ),
                 child: Text(
                   '$pct%',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: AppColors.accent2,
@@ -774,7 +774,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               minHeight: 8,
               backgroundColor: AppColors.neutral8,
               valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                  AlwaysStoppedAnimation<Color>(AppColors.primary),
             ),
           ),
         ],
@@ -826,7 +826,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.04),
+                color: AppColors.shadow.withValues(alpha: 0.04),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -900,7 +900,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   const SizedBox(height: 2),
                   Text(
                     step.subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
@@ -909,7 +909,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               ),
             ),
             if (completed)
-              const Icon(Icons.check_circle_rounded,
+              Icon(Icons.check_circle_rounded,
                   color: AppColors.success, size: 22)
             else
               Container(
@@ -958,7 +958,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               color: AppColors.primary10,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.sports_rounded,
               color: AppColors.primary,
               size: 28,
@@ -969,7 +969,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Listo para entrenar',
                   style: TextStyle(
                     fontSize: 16,
@@ -1086,7 +1086,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: AppColors.textSecondary,
             ),
@@ -1114,7 +1114,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               color: AppColors.primary10,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.lightbulb_outline_rounded,
               color: AppColors.primary,
               size: 20,
@@ -1125,7 +1125,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   '💡 ¿Sabías que…?',
                   style: TextStyle(
                     fontSize: 14,
@@ -1138,7 +1138,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   'Puedes consultar tus estadísticas detalladas desde '
                   'el menú lateral o las acciones rápidas. Allí verás tu '
                   'progreso en cada tipo de evaluación.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                     height: 1.5,
@@ -1162,7 +1162,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: AppColors.black,
@@ -1174,7 +1174,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             onTap: onAction,
             child: Text(
               actionLabel,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primary,

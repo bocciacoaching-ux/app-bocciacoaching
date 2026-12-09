@@ -47,9 +47,9 @@ class AthleteSizesCard extends StatelessWidget {
             ),
       child: s.isEmpty
           ? Row(children: [
-              const Icon(Icons.checkroom_outlined, color: AppColors.neutral5),
+              Icon(Icons.checkroom_outlined, color: AppColors.neutral5),
               const SizedBox(width: 10),
-              Expanded(child: Text(emptyText, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13))),
+              Expanded(child: Text(emptyText, style: TextStyle(color: AppColors.textSecondary, fontSize: 13))),
               if (onEdit != null) TextButton(onPressed: onEdit, child: const Text('Completar')),
             ])
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -64,7 +64,7 @@ class AthleteSizesCard extends StatelessWidget {
               if (s.bmi != null) ...[
                 const SizedBox(height: 10),
                 Text('IMC ${s.bmi!.toStringAsFixed(1)}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ],
               if ((s.notes ?? '').isNotEmpty) ...[
                 const SizedBox(height: 10),
@@ -72,10 +72,10 @@ class AthleteSizesCard extends StatelessWidget {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Icon(Icons.notes_rounded, size: 16, color: AppColors.primary),
+                    Icon(Icons.notes_rounded, size: 16, color: AppColors.primary),
                     const SizedBox(width: 8),
                     Expanded(
-                        child: Text(s.notes!, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
+                        child: Text(s.notes!, style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
                   ]),
                 ),
               ],
@@ -105,14 +105,14 @@ class AthleteSizesCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+              Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
               Text(value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: value == '—' ? AppColors.neutral5 : AppColors.headerGradientTop)),
+                      color: value == '—' ? AppColors.neutral5 : AppColors.primaryStrong)),
             ]),
           ),
         ]),

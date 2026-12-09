@@ -63,19 +63,19 @@ InputDecoration _dec(String label, IconData icon, {String? hint, Widget? suffix,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.neutral7),
+        borderSide: BorderSide(color: AppColors.neutral7),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.6),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error),
+        borderSide: BorderSide(color: AppColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error, width: 1.6),
+        borderSide: BorderSide(color: AppColors.error, width: 1.6),
       ),
     );
 
@@ -116,7 +116,7 @@ class BrandDialog extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(20, 18, 8, 18),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -159,7 +159,7 @@ class BrandDialog extends StatelessWidget {
                 ],
               ),
             ),
-            if (busy) const LinearProgressIndicator(minHeight: 2, color: AppColors.secondary),
+            if (busy) LinearProgressIndicator(minHeight: 2, color: AppColors.secondary),
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
@@ -168,7 +168,7 @@ class BrandDialog extends StatelessWidget {
             ),
             Container(
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.neutral8)),
               ),
@@ -208,7 +208,7 @@ class _TeamBanner extends StatelessWidget {
                     TextSpan(text: teamName!.trim(), style: const TextStyle(fontWeight: FontWeight.w800)),
                   ])
                 : const TextSpan(text: 'No hay un equipo seleccionado. Elige uno antes de continuar.'),
-            style: TextStyle(fontSize: 13, color: has ? AppColors.headerGradientTop : AppColors.warning),
+            style: TextStyle(fontSize: 13, color: has ? AppColors.primaryStrong : AppColors.warning),
           ),
         ),
       ]),
@@ -230,9 +230,9 @@ class _ErrorBanner extends StatelessWidget {
           border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.error_outline_rounded, size: 20, color: AppColors.error),
+          Icon(Icons.error_outline_rounded, size: 20, color: AppColors.error),
           const SizedBox(width: 10),
-          Expanded(child: Text(message, style: const TextStyle(fontSize: 13, color: AppColors.error))),
+          Expanded(child: Text(message, style: TextStyle(fontSize: 13, color: AppColors.error))),
         ]),
       );
 }
@@ -479,7 +479,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                       suffix: Row(mainAxisSize: MainAxisSize.min, children: [
                         IconButton(
                           tooltip: 'Generar contraseña',
-                          icon: const Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.primary),
+                          icon: Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.primary),
                           onPressed: _generatePassword,
                         ),
                         IconButton(
@@ -509,10 +509,10 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                     subtitle: _seniority == null ? 'Sin fecha' : _fmtDate(_seniority!),
                     onTap: _pickSeniority,
                     trailing: _seniority == null
-                        ? const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5)
+                        ? Icon(Icons.chevron_right_rounded, color: AppColors.neutral5)
                         : IconButton(
                             tooltip: 'Quitar fecha',
-                            icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.neutral5),
+                            icon: Icon(Icons.close_rounded, size: 18, color: AppColors.neutral5),
                             onPressed: () => setState(() => _seniority = null),
                           ),
                   ),
@@ -565,25 +565,25 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
           child: Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(color: AppColors.successBg, shape: BoxShape.circle),
-            child: const Icon(Icons.check_rounded, color: AppColors.success, size: 36),
+            decoration: BoxDecoration(color: AppColors.successBg, shape: BoxShape.circle),
+            child: Icon(Icons.check_rounded, color: AppColors.success, size: 36),
           ),
         ),
         const SizedBox(height: 12),
         Text(name,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
         const SizedBox(height: 16),
         MacroCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Datos de acceso',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.headerGradientTop)),
+            Text('Datos de acceso',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
             const SizedBox(height: 10),
             _AccessRow(icon: Icons.alternate_email_rounded, label: 'Usuario', value: _email.text.trim()),
             const SizedBox(height: 8),
             _AccessRow(icon: Icons.key_outlined, label: 'Contraseña', value: _password.text),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Compártelos con el deportista para que inicie sesión. Podrá cambiar la contraseña desde su perfil.',
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
@@ -595,7 +595,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.primary,
-            side: const BorderSide(color: AppColors.primary40),
+            side: BorderSide(color: AppColors.primary40),
             minimumSize: const Size(0, 46),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
@@ -651,8 +651,8 @@ class _OptionTile extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                  Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ]),
               ),
               trailing,
@@ -677,11 +677,11 @@ class _AccessRow extends StatelessWidget {
           const SizedBox(width: 10),
           SizedBox(
             width: 84,
-            child: Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+            child: Text(label, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
           ),
           Expanded(
             child: SelectableText(value,
-                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           ),
         ]),
       );
@@ -997,8 +997,8 @@ class _HowItWorks extends StatelessWidget {
         border: Border.all(color: AppColors.secondary40),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('¿Cómo funciona?',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.headerGradientTop)),
+        Text('¿Cómo funciona?',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
         const SizedBox(height: 10),
         for (var i = 0; i < steps.length; i++) ...[
           Row(children: [
@@ -1006,14 +1006,14 @@ class _HowItWorks extends StatelessWidget {
               width: 26,
               height: 26,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: AppColors.primaryFill, shape: BoxShape.circle),
               child: Text('${i + 1}',
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white)),
             ),
             const SizedBox(width: 10),
             Icon(steps[i].$1, size: 18, color: AppColors.primary),
             const SizedBox(width: 8),
-            Expanded(child: Text(steps[i].$2, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary))),
+            Expanded(child: Text(steps[i].$2, style: TextStyle(fontSize: 13, color: AppColors.textPrimary))),
           ]),
           if (i < steps.length - 1) const SizedBox(height: 8),
         ],
