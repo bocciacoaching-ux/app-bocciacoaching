@@ -7,6 +7,7 @@ import 'core/routes/app_routes.dart';
 import 'core/constants/app_constants.dart';
 import 'core/network/app_messenger.dart';
 import 'modules/wellness/wellness_gate.dart';
+import 'shared/widgets/session_bootstrap_gate.dart';
 
 /// Widget raíz de la aplicación — usa GetMaterialApp.
 /// Las pantallas existentes siguen usando Navigator estándar,
@@ -23,8 +24,11 @@ class App extends StatelessWidget {
       scaffoldMessengerKey: AppMessenger.key,
       // Al volver a primer plano en otro dia, vuelve a aplicar el gate de
       // bienestar del atleta.
-      builder: (context, child) =>
-          WellnessLifecycleWatcher(child: child ?? const SizedBox.shrink()),
+      // Al recargar en cualquier página, espera la sesión y los equipos antes de
+      // construir las pantallas (si no, abrían sin equipo ni datos).
+      builder: (context, child) => SessionBootstrapGate(
+        child: WellnessLifecycleWatcher(child: child ?? const SizedBox.shrink()),
+      ),
       theme: AppTheme.light,
       initialRoute: AppRoutes.splash,
       getPages: AppPages.pages,
