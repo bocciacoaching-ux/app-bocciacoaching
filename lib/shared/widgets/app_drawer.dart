@@ -21,6 +21,7 @@ enum AppDrawerRoute {
   entrenamiento,
   enVivo,
   boccias,
+  disponibilidad,
   miCalendario,
   misEvaluaciones,
   entrenar,
@@ -303,6 +304,22 @@ class AppDrawer extends StatelessWidget {
                               if (activeRoute != AppDrawerRoute.logros) {
                                 MenuNavigation.go(
                                     context, AppRoutes.achievements);
+                              }
+                            },
+                          ),
+
+                        // Atleta: días y franjas en que puede entrenar (guía para el entrenador).
+                        if (isAthlete)
+                          _item(
+                            context,
+                            icon: Icons.event_available_outlined,
+                            activeIcon: Icons.event_available,
+                            label: 'Mis días de entrenamiento',
+                            active: activeRoute == AppDrawerRoute.disponibilidad,
+                            onTap: () {
+                              _close(context);
+                              if (activeRoute != AppDrawerRoute.disponibilidad) {
+                                MenuNavigation.go(context, AppRoutes.availability);
                               }
                             },
                           ),

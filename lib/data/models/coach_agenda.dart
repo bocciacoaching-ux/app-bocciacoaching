@@ -171,6 +171,18 @@ class AgendaMicro {
   final DateTime startDate;
   final DateTime endDate;
 
+  /// Días (1 = lunes … 7 = domingo) en que el atleta dijo que no puede entrenar.
+  final List<int> unavailableDays;
+
+  /// Máximo de sesiones por día que indicó el atleta (índice 0 = lunes). Vacío si no la definió.
+  final List<int> maxSessionsPerDay;
+
+  bool isUnavailable(int dayOfWeek) => unavailableDays.contains(dayOfWeek);
+
+  /// Máximo de sesiones ese día (null si el atleta no definió su disponibilidad).
+  int? maxSessionsOn(int dayOfWeek) =>
+      maxSessionsPerDay.length == 7 && dayOfWeek >= 1 && dayOfWeek <= 7 ? maxSessionsPerDay[dayOfWeek - 1] : null;
+
   const AgendaMicro({
     required this.microcycleId,
     required this.macrocycleId,
@@ -181,6 +193,8 @@ class AgendaMicro {
     required this.type,
     required this.startDate,
     required this.endDate,
+    this.unavailableDays = const [],
+    this.maxSessionsPerDay = const [],
   });
 
   bool contains(DateTime day) {
@@ -198,6 +212,8 @@ class AgendaMicro {
         type: _s(j['type']),
         startDate: dayOnly(_date(j['startDate']) ?? DateTime.now()),
         endDate: dayOnly(_date(j['endDate']) ?? DateTime.now()),
+        unavailableDays: (j['unavailableDays'] as List? ?? const []).map((e) => (e as num).toInt()).toList(),
+        maxSessionsPerDay: (j['maxSessionsPerDay'] as List? ?? const []).map((e) => (e as num).toInt()).toList(),
       );
 }
 

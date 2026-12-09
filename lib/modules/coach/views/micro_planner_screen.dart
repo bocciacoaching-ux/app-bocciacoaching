@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/services/availability_service.dart';
 import '../../../core/services/effectiveness_service.dart';
 import '../../../core/services/micro_plan_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -108,10 +109,55 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         _ => Icons.circle_outlined,
       };
 
+  /// Días de entrenamiento del atleta y sesiones que ya tiene esta semana.
+  MicrocycleAvailability? _availability;
+
   @override
   void initState() {
     super.initState();
     _load();
+    AvailabilityService.instance.forMicrocycle(widget.microcycleId).then((r) {
+      if (mounted && r.ok) setState(() => _availability = r.data);
+    });
+  }
+
+  static int _dayNumber(String key) =>
+      const ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'].indexOf(MicroPlannerScreen.dayKey(key) ?? '') + 1;
+
+  /// Advertencias de disponibilidad del atleta para un día del plan.
+  /// [append] = la sesión se suma a las que ya tiene ese día (si no, las reemplaza).
+  List<String> _availabilityWarnings(MicroPlanDay day, {required bool append}) {
+    final a = _availability;
+    if (a == null) return const [];
+    final n = _dayNumber(day.day);
+    return availabilityWarnings(a.athleteName, a.availability, n, append ? a.sessionsOn(n) : 0);
+  }
+
+  /// Confirma programar en días fuera de la disponibilidad. true = seguir.
+  Future<bool> _confirmAvailability(List<String> warnings) async {
+    if (warnings.isEmpty) return true;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 32),
+        title: const Text('Fuera de la disponibilidad del atleta'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final w in warnings) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $w')),
+          const SizedBox(height: 4),
+          const Text('¿Quieres programar de todas formas?', style: TextStyle(fontWeight: FontWeight.w600)),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Revisar')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.warning),
+            child: const Text('Programar igual'),
+          ),
+        ],
+      ),
+    );
+    return go == true;
   }
 
   Future<void> _load({int? vpm, String? type}) async {
@@ -465,6 +511,12 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     }
     if (!await _confirmIntensity(plan.days)) return;
     if (!mounted) return;
+    final warnings = [
+      for (final d in plan.days.where((d) => !d.blocked && d.throws > 0))
+        ..._availabilityWarnings(d, append: !_replaceExisting),
+    ];
+    if (!await _confirmAvailability(warnings)) return;
+    if (!mounted) return;
     setState(() => _saving = true);
     final result = await _service.save(plan, replaceExisting: _replaceExisting);
     if (!mounted) return;
@@ -516,6 +568,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       return;
     }
     if (!await _confirmIntensity([day])) return;
+    if (!mounted) return;
+    if (!await _confirmAvailability(_availabilityWarnings(day, append: !_replaceExisting))) return;
     if (!mounted) return;
     setState(() => _saving = true);
     final result = await _service.save(
@@ -693,6 +747,22 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             ? 'Ya hay $sameDay ${sameDay == 1 ? 'sesión' : 'sesiones'} este día: la nueva se agrega'
             : 'Ajusta el volumen y los ejercicios de la sesión',
       ),
+      // Días de entrenamiento del atleta: aviso si este día no puede o ya está lleno.
+      for (final w in _availabilityWarnings(day, append: !_replaceExisting))
+        Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.warning.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
+          ),
+          child: Row(children: [
+            const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+            const SizedBox(width: 8),
+            Expanded(child: Text(w, style: const TextStyle(fontSize: 12.5))),
+          ]),
+        ),
       _dayEditor(plan, day),
     ];
   }
@@ -933,6 +1003,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           final d = plan.days[i];
           final selected = i == _dayIndex;
           final rest = d.blocked || d.throws == 0;
+          final a = _availability;
+          // El atleta indicó que no puede entrenar este día.
+          final unavailable = a != null && a.availability.isSet && !a.availability.day(_dayNumber(d.day)).available;
           return InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: () => setState(() => _dayIndex = i),
@@ -952,10 +1025,16 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(d.label.substring(0, 3),
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: selected ? AppColors.white : AppColors.textPrimary)),
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (unavailable) ...[
+                      Icon(Icons.block_rounded, size: 12, color: selected ? AppColors.white : AppColors.warning),
+                      const SizedBox(width: 3),
+                    ],
+                    Text(d.label.substring(0, 3),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: selected ? AppColors.white : AppColors.textPrimary)),
+                  ]),
                   const SizedBox(height: 2),
                   Text(
                     d.blocked ? 'Evento' : (rest ? 'Libre' : '${d.throws}'),

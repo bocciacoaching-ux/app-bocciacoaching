@@ -20,6 +20,8 @@ import '../../athlete/views/boccia_calibration_screen.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../../shared/widgets/athlete_sizes_card.dart';
 import '../../../data/models/athlete_sizes.dart';
+import '../../../core/services/availability_service.dart';
+import '../../athlete/views/availability_screen.dart' show AvailabilityWeekStrip;
 
 // ---------------------------------------------------------------------------
 // Perfil de un atleta: encabezado con la marca, información, rendimiento
@@ -235,6 +237,9 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           )),
                         ),
                       ),
+                      const SizedBox(height: 12),
+                      // Días en que el atleta puede entrenar (guía para programar sus sesiones).
+                      _Card(child: _AvailabilityCard(athleteId: athlete.id, athleteName: athlete.name)),
                       const SizedBox(height: 24),
                       _sectionTitle('Rendimiento',
                           trailing: _loadingStats
@@ -715,6 +720,71 @@ class _InfoItem {
   final String label;
   final String value;
   const _InfoItem(this.icon, this.label, this.value);
+}
+
+/// Disponibilidad del atleta (solo lectura): días, franjas y sesiones por día.
+class _AvailabilityCard extends StatefulWidget {
+  final String athleteId;
+  final String athleteName;
+  const _AvailabilityCard({required this.athleteId, required this.athleteName});
+
+  @override
+  State<_AvailabilityCard> createState() => _AvailabilityCardState();
+}
+
+class _AvailabilityCardState extends State<_AvailabilityCard> {
+  late final Future<AvailabilityResult<AthleteAvailability>> _future =
+      AvailabilityService.instance.forAthlete(widget.athleteId);
+
+  @override
+  Widget build(BuildContext context) {
+    final first = widget.athleteName.split(' ').first;
+    return FutureBuilder<AvailabilityResult<AthleteAvailability>>(
+      future: _future,
+      builder: (context, snap) {
+        final a = snap.data?.data;
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const CircleAvatar(
+              backgroundColor: AppColors.primary10,
+              child: Icon(Icons.event_available_outlined, color: AppColors.primary),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('Días de entrenamiento', style: TextStyle(fontWeight: FontWeight.w700)),
+                Text(
+                  snap.connectionState != ConnectionState.done
+                      ? 'Cargando…'
+                      : a == null
+                          ? (snap.data?.error ?? 'No se pudo cargar')
+                          : a.isSet
+                              ? 'Cuándo puede entrenar $first: tenlo en cuenta al programar'
+                              : '$first aún no ha indicado sus días',
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                ),
+              ]),
+            ),
+          ]),
+          if (a != null && a.isSet) ...[
+            const SizedBox(height: 12),
+            AvailabilityWeekStrip(days: a.days),
+            const SizedBox(height: 8),
+            for (final d in a.days.where((d) => d.available))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text('${d.name}: ${d.summary}', style: const TextStyle(fontSize: 12.5)),
+              ),
+            if ((a.notes ?? '').isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text('“${a.notes}”',
+                  style: const TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
+            ],
+          ],
+        ]);
+      },
+    );
+  }
 }
 
 class _Card extends StatelessWidget {

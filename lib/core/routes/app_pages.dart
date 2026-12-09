@@ -68,6 +68,7 @@ import '../../modules/wellness/wellness_navigation.dart';
 import '../../modules/athlete/views/training_hub_screen.dart';
 import '../../modules/coach/views/live_trainings_screen.dart';
 import '../../modules/athlete/views/boccia_calibration_screen.dart';
+import '../../modules/athlete/views/availability_screen.dart';
 /// Páginas de la aplicación registradas con GetX.
 /// Usa las pantallas originales (*_screen.dart) para mantener la funcionalidad.
 abstract final class AppPages {
@@ -370,6 +371,15 @@ abstract final class AppPages {
       transitionDuration: Duration.zero,
       middlewares: _gated,
       page: () => const BocciaCalibrationScreen(),
+    ),
+
+    // ── Días de entrenamiento del atleta (guía para el entrenador) ──
+    GetPage(
+      name: AppRoutes.availability,
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
+      middlewares: _gated,
+      page: () => const AvailabilityScreen(),
     ),
 
     // ── Entrenamientos en vivo (entrenador) ──────────────────────
