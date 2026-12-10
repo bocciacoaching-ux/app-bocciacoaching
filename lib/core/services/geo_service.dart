@@ -116,13 +116,13 @@ class GeoService {
 
   /// Ubicación a partir de un único código de lugar: municipio (DIVIPOLA de 5
   /// dígitos, IBGE de 7, localidad INDEC de 8, comuna de Chile "CL" + CUT o
-  /// distrito de Perú "PE" + ubigeo),
+  /// distrito de Perú "PE" + ubigeo o municipio de Venezuela "VE" + INE),
   /// departamento/estado (ISO 3166-2) o país.
   Future<GeoLocation?> resolvePlace(String? code) async {
     if (code == null || code.trim().isEmpty) return null;
     final c = code.trim().toUpperCase();
     try {
-      if (RegExp(r'^(\d{5}(\d{2,3})?|[A-Z]{2}\d{5,6})$').hasMatch(c)) return await resolve(municipalityCode: c);
+      if (RegExp(r'^(\d{5}(\d{2,3})?|[A-Z]{2}\d{4,6})$').hasMatch(c)) return await resolve(municipalityCode: c);
       if (c.contains('-')) return await resolve(subdivisionCode: c);
       return await resolve(countryCode: c);
     } catch (_) {
