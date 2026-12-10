@@ -13,6 +13,7 @@ import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/feed_widgets.dart';
+import '../widgets/youtube_embed.dart';
 
 class _Picked {
   final Uint8List bytes;
@@ -204,13 +205,17 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               textCapitalization: TextCapitalization.sentences,
               style: const TextStyle(fontSize: 15, height: 1.45),
               decoration: const InputDecoration(
-                hintText: '¿Qué quieres compartir? Un logro, un ejercicio, una convocatoria…',
+                hintText: '¿Qué quieres compartir? Un logro, un ejercicio, una convocatoria o un enlace de YouTube…',
                 border: InputBorder.none,
                 counterText: '',
               ),
             ),
           ),
         ]),
+        if (youTubeIdsIn(_text.text) case final videos when videos.isNotEmpty) ...[
+          YouTubeComposePreview(videos.first, extra: videos.length > 3 ? 2 : videos.length - 1),
+          const SizedBox(height: 10),
+        ],
         if (_editing && widget.editing!.images.isNotEmpty) ...[
           FeedGallery(widget.editing!.images, maxHeight: 260),
           const Padding(

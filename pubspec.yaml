@@ -40,6 +40,10 @@ dependencies:
   web: ^1.1.1
   # Zona horaria IANA del dispositivo para la cabecera X-Time-Zone (bienestar).
   flutter_timezone: '>=3.0.1 <6.0.0'
+  # Videos de YouTube de la Comunidad: se reproducen dentro de la app (Android, iOS, macOS y web).
+  youtube_player_iframe: ^6.0.2
+  # Abre el video en YouTube donde no se puede reproducir dentro (Windows y Linux).
+  url_launcher: ^6.3.3
 
 dependency_overrides:
   # La versión resuelta de google_sign_in_web (>=1.0.0) elimina el flujo

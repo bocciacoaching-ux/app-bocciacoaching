@@ -11,6 +11,7 @@ import '../../coach/widgets/macro_collab_widgets.dart' show TeamLevelChip;
 import '../views/post_compose_screen.dart';
 import '../views/post_detail_screen.dart';
 import '../views/public_profile_screen.dart';
+import 'youtube_embed.dart';
 
 void feedSnack(BuildContext context, String msg, {bool error = false}) => ScaffoldMessenger.of(context)
     .showSnackBar(SnackBar(content: Text(msg), backgroundColor: error ? AppColors.error : null));
@@ -461,7 +462,10 @@ class _FeedPostCardState extends State<FeedPostCard> {
 
   @override
   Widget build(BuildContext context) {
-    final long = p.text.length > 320 && !_showAll && !widget.expanded;
+    // Los enlaces de YouTube se muestran como video (se reproduce aquí mismo).
+    final videos = youTubeIdsIn(p.text).take(3).toList();
+    final shown = videos.isEmpty ? p.text : withoutYouTubeLinks(p.text);
+    final long = shown.length > 320 && !_showAll && !widget.expanded;
     final top = p.topReactions;
     final content = Padding(
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 4),
@@ -516,15 +520,15 @@ class _FeedPostCardState extends State<FeedPostCard> {
               style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
             ),
           ),
-        if (p.text.isNotEmpty)
+        if (shown.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 10, 8, 0),
             child: GestureDetector(
               onTap: widget.expanded ? null : _openDetail,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 widget.expanded
-                    ? SelectableText(p.text, style: const TextStyle(fontSize: 14.5, height: 1.45))
-                    : Text(long ? '${p.text.substring(0, 300).trimRight()}…' : p.text,
+                    ? SelectableText(shown, style: const TextStyle(fontSize: 14.5, height: 1.45))
+                    : Text(long ? '${shown.substring(0, 300).trimRight()}…' : shown,
                         style: const TextStyle(fontSize: 14.5, height: 1.45)),
                 if (long)
                   TextButton(
@@ -534,6 +538,11 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   ),
               ]),
             ),
+          ),
+        for (final id in videos)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 10, 8, 0),
+            child: YouTubeEmbed(id, key: ValueKey('yt-${p.id}-$id')),
           ),
         if (p.images.isNotEmpty)
           Padding(
