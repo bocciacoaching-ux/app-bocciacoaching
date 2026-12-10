@@ -11,6 +11,7 @@ import '../../coach/widgets/macro_collab_widgets.dart' show TeamLevelChip;
 import '../views/post_compose_screen.dart';
 import '../views/post_detail_screen.dart';
 import '../views/public_profile_screen.dart';
+import 'feed_rich_text.dart';
 import 'youtube_embed.dart';
 
 void feedSnack(BuildContext context, String msg, {bool error = false}) => ScaffoldMessenger.of(context)
@@ -317,48 +318,262 @@ class ReactionStack extends StatelessWidget {
   }
 }
 
-const _reportReasons = [
-  ('spam', 'Spam o publicidad'),
+const _postReportReasons = [
   ('offensive', 'Ofensivo o acoso'),
+  ('offtopic', 'No tiene que ver con el boccia'),
+  ('spam', 'Spam o publicidad'),
   ('false', 'Información falsa'),
   ('privacy', 'Expone datos o imágenes de alguien sin permiso'),
   ('other', 'Otro motivo'),
 ];
 
+const _commentReportReasons = [
+  ('offensive', 'Irrespetuoso u ofensivo'),
+  ('offtopic', 'No tiene que ver con el boccia'),
+  ('spam', 'Publicidad o spam'),
+  ('other', 'Otro motivo'),
+];
+
+/// Lo que eligió la persona al reportar.
+class _ReportChoice {
+  final String reason;
+  final String? details;
+  final bool alsoBlock;
+  const _ReportChoice(this.reason, this.details, this.alsoBlock);
+}
+
+/// Formulario de reporte: motivo, detalles y, si aplica, bloquear al autor.
+class _ReportForm extends StatefulWidget {
+  final String title;
+  final String intro;
+  final List<(String, String)> reasons;
+
+  /// Texto reportado (para confirmar que es ese).
+  final String? quote;
+
+  /// Nombre del autor: muestra la casilla "Bloquear también a…".
+  final String? blockName;
+
+  const _ReportForm({
+    required this.title,
+    required this.intro,
+    required this.reasons,
+    this.quote,
+    this.blockName,
+  });
+
+  @override
+  State<_ReportForm> createState() => _ReportFormState();
+}
+
+class _ReportFormState extends State<_ReportForm> {
+  late String _reason = widget.reasons.first.$1;
+  final _details = TextEditingController();
+  bool _block = false;
+
+  @override
+  void dispose() {
+    _details.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    final details = _details.text.trim();
+    Navigator.of(context).pop(_ReportChoice(_reason, details.isEmpty ? null : details, _block));
+  }
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(widget.intro, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.35)),
+          if (widget.quote != null && widget.quote!.trim().isNotEmpty)
+            Container(
+              margin: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
+              child: Text(widget.quote!.trim(),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.neutral2)),
+            ),
+          const SizedBox(height: 4),
+          for (final r in widget.reasons)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => setState(() => _reason = r.$1),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                  decoration: BoxDecoration(
+                    color: _reason == r.$1 ? const Color(0xFFF2F7FA) : AppColors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: _reason == r.$1 ? AppColors.primary : AppColors.neutral8,
+                      width: _reason == r.$1 ? 2 : 1.5,
+                    ),
+                  ),
+                  child: Row(children: [
+                    Expanded(child: Text(r.$2, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+                    Icon(_reason == r.$1 ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                        size: 20, color: _reason == r.$1 ? AppColors.primary : AppColors.neutral6),
+                  ]),
+                ),
+              ),
+            ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _details,
+            maxLines: 2,
+            maxLength: 500,
+            decoration: InputDecoration(
+              hintText: 'Detalles (opcional)',
+              counterText: '',
+              isDense: true,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+          if (widget.blockName != null)
+            CheckboxListTile(
+              value: _block,
+              onChanged: (v) => setState(() => _block = v ?? false),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              activeColor: AppColors.primary,
+              title: Text('Bloquear también a ${widget.blockName}', style: const TextStyle(fontSize: 13)),
+            ),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton(
+                onPressed: _send,
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                child: const Text('Enviar reporte'),
+              ),
+            ),
+          ]),
+        ]),
+      );
+}
+
+/// En el teléfono sube desde abajo; en pantallas anchas es una ventana centrada.
+Future<_ReportChoice?> _askReport(BuildContext context, _ReportForm form) {
+  if (MediaQuery.sizeOf(context).width < 600) {
+    return showModalBottomSheet<_ReportChoice>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom), child: form),
+      ),
+    );
+  }
+  return showDialog<_ReportChoice>(
+    context: context,
+    builder: (_) => Dialog(
+      backgroundColor: AppColors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: form),
+    ),
+  );
+}
+
 Future<void> reportFeedPost(BuildContext context, FeedPost post) async {
-  var reason = 'spam';
-  final details = TextEditingController();
+  final choice = await _askReport(
+    context,
+    const _ReportForm(
+      title: 'Reportar publicación',
+      intro: 'Cuéntanos qué pasa. Un moderador la revisará; quien publicó no sabrá que fuiste tú.',
+      reasons: _postReportReasons,
+    ),
+  );
+  if (choice == null || !context.mounted) return;
+  final r = await FeedService.instance.report(post.id, choice.reason, choice.details);
+  if (!context.mounted) return;
+  feedSnack(context, r.ok ? (r.message ?? 'Gracias por avisarnos.') : r.error!, error: !r.ok);
+}
+
+/// Reporta un comentario. Devuelve true si además se bloqueó a su autor.
+Future<bool> reportFeedComment(BuildContext context, FeedComment comment) async {
+  final choice = await _askReport(
+    context,
+    _ReportForm(
+      title: 'Reportar comentario',
+      intro: 'Cuéntanos qué pasa. Un moderador lo revisará; el autor no sabrá quién lo reportó.',
+      reasons: _commentReportReasons,
+      quote: '${comment.author.name}: ${comment.text}',
+      blockName: comment.author.name,
+    ),
+  );
+  if (choice == null || !context.mounted) return false;
+  final r = await FeedService.instance.reportComment(comment.id, choice.reason, choice.details);
+  if (!context.mounted) return false;
+  feedSnack(context, r.ok ? (r.message ?? 'Gracias por avisarnos.') : r.error!, error: !r.ok);
+  if (!r.ok || !choice.alsoBlock) return false;
+  final b = await FeedService.instance.block(comment.author.userId, true);
+  if (!context.mounted) return b.ok;
+  if (!b.ok) feedSnack(context, b.error!, error: true);
+  return b.ok;
+}
+
+/// Confirma y bloquea a [who]. Devuelve true si quedó bloqueado.
+/// Con [reportLabel] ofrece reportar también ([onReport] se llama después de bloquear).
+Future<bool> blockFeedUser(
+  BuildContext context,
+  FeedAuthor who, {
+  String? reportLabel,
+  Future<void> Function()? onReport,
+}) async {
+  var alsoReport = false;
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, set) => AlertDialog(
-        title: const Text('Reportar publicación'),
+        title: Row(children: [
+          FeedAvatar(who, radius: 20),
+          const SizedBox(width: 12),
+          Expanded(child: Text('¿Bloquear a ${who.name}?', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+        ]),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('El equipo de Boccia Coaching la revisará. Quien publicó no sabrá que fuiste tú.',
-                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-              const SizedBox(height: 8),
-              RadioGroup<String>(
-                groupValue: reason,
-                onChanged: (v) => set(() => reason = v ?? reason),
-                child: Column(children: [
-                  for (final r in _reportReasons)
-                    RadioListTile<String>(
-                      value: r.$1,
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(r.$2),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final line in const [
+                'No verás sus publicaciones ni sus comentarios.',
+                'No podrá seguirte, mencionarte ni comentar lo que publiques.',
+                'Dejan de seguirse mutuamente.',
+                'No se le avisa. Puedes desbloquear en Perfil › Privacidad y seguridad › Usuarios bloqueados.',
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 7),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 7, right: 8),
+                      child: Icon(Icons.circle, size: 5, color: AppColors.neutral5),
                     ),
-                ]),
-              ),
-              TextField(
-                controller: details,
-                maxLines: 2,
-                maxLength: 500,
-                decoration: const InputDecoration(labelText: 'Detalles (opcional)'),
-              ),
+                    Expanded(child: Text(line, style: const TextStyle(fontSize: 13, height: 1.4))),
+                  ]),
+                ),
+              if (reportLabel != null && onReport != null)
+                CheckboxListTile(
+                  value: alsoReport,
+                  onChanged: (v) => set(() => alsoReport = v ?? false),
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  activeColor: AppColors.primary,
+                  title: Text(reportLabel, style: const TextStyle(fontSize: 13)),
+                ),
             ]),
           ),
         ),
@@ -367,16 +582,18 @@ Future<void> reportFeedPost(BuildContext context, FeedPost post) async {
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Reportar'),
+            child: const Text('Bloquear'),
           ),
         ],
       ),
     ),
   );
-  if (ok != true || !context.mounted) return;
-  final r = await FeedService.instance.report(post.id, reason, details.text.trim().isEmpty ? null : details.text.trim());
-  if (!context.mounted) return;
-  feedSnack(context, r.ok ? (r.message ?? 'Gracias por avisarnos.') : r.error!, error: !r.ok);
+  if (ok != true || !context.mounted) return false;
+  final r = await FeedService.instance.block(who.userId, true);
+  if (!context.mounted) return r.ok;
+  feedSnack(context, r.ok ? (r.message ?? 'Usuario bloqueado.') : r.error!, error: !r.ok);
+  if (r.ok && alsoReport && onReport != null) await onReport();
+  return r.ok;
 }
 
 /// Tarjeta de una publicación con reacciones, comentarios y menú.
@@ -384,6 +601,10 @@ class FeedPostCard extends StatefulWidget {
   final FeedPost post;
   final ValueChanged<FeedPost> onChanged;
   final VoidCallback onDeleted;
+
+  /// Se bloqueó al autor (recibe su id): la lista quita todo lo suyo.
+  /// Si no se indica, solo se quita esta publicación.
+  final ValueChanged<String>? onBlocked;
 
   /// En el detalle: sin "ver más" ni ir al detalle al tocar.
   final bool expanded;
@@ -395,6 +616,7 @@ class FeedPostCard extends StatefulWidget {
     required this.post,
     required this.onChanged,
     required this.onDeleted,
+    this.onBlocked,
     this.expanded = false,
     this.card = true,
     this.onComment,
@@ -407,6 +629,7 @@ class FeedPostCard extends StatefulWidget {
 class _FeedPostCardState extends State<FeedPostCard> {
   bool _showAll = false;
   bool _reacting = false;
+  bool _saving = false;
 
   /// Fila de reacciones abierta (en lugar de los botones).
   bool _picking = false;
@@ -420,8 +643,36 @@ class _FeedPostCardState extends State<FeedPostCard> {
     );
     if (result == 'deleted') {
       widget.onDeleted();
+    } else if (result == 'blocked') {
+      _authorBlocked();
     } else if (result is FeedPost) {
       widget.onChanged(result);
+    }
+  }
+
+  void _authorBlocked() {
+    final onBlocked = widget.onBlocked;
+    if (onBlocked != null) {
+      onBlocked(p.author.userId);
+    } else {
+      widget.onDeleted();
+    }
+  }
+
+  Future<void> _toggleSave() async {
+    if (_saving) return;
+    final prev = p;
+    final want = !prev.saved;
+    widget.onChanged(prev.copyWith(saved: want));
+    setState(() => _saving = true);
+    final r = await FeedService.instance.save(prev.id, want);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (!r.ok) {
+      widget.onChanged(widget.post.copyWith(saved: prev.saved));
+      feedSnack(context, r.error!, error: true);
+    } else if (want) {
+      feedSnack(context, 'Guardada. La encuentras en Comunidad › Guardados.');
     }
   }
 
@@ -509,6 +760,21 @@ class _FeedPostCardState extends State<FeedPostCard> {
         }
       case 'report':
         await reportFeedPost(context, p);
+      case 'save':
+        await _toggleSave();
+      case 'share':
+        await _share();
+      case 'block':
+        final post = p;
+        final blocked = await blockFeedUser(
+          context,
+          post.author,
+          reportLabel: 'Reportar también esta publicación',
+          onReport: () async {
+            if (mounted) await reportFeedPost(context, post);
+          },
+        );
+        if (blocked && mounted) _authorBlocked();
       case 'copy':
         await Clipboard.setData(ClipboardData(text: p.text));
         if (mounted) feedSnack(context, 'Texto copiado.');
@@ -557,11 +823,31 @@ class _FeedPostCardState extends State<FeedPostCard> {
             onSelected: _menu,
             itemBuilder: (_) => [
               if (p.mine) ...[
-                const PopupMenuItem(value: 'edit', child: Text('Editar')),
-                const PopupMenuItem(value: 'delete', child: Text('Borrar', style: TextStyle(color: AppColors.error))),
+                const PopupMenuItem(value: 'edit', child: _MenuRow(Icons.edit_outlined, 'Editar')),
+                const PopupMenuItem(
+                  value: 'delete',
+                  child: _MenuRow(Icons.delete_outline_rounded, 'Borrar', color: AppColors.error),
+                ),
               ],
-              if (p.text.isNotEmpty) const PopupMenuItem(value: 'copy', child: Text('Copiar texto')),
-              if (!p.mine) const PopupMenuItem(value: 'report', child: Text('Reportar')),
+              if (!p.hidden)
+                PopupMenuItem(
+                  value: 'save',
+                  child: _MenuRow(
+                    p.saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                    p.saved ? 'Quitar de guardados' : 'Guardar publicación',
+                  ),
+                ),
+              if (p.text.isNotEmpty)
+                const PopupMenuItem(value: 'copy', child: _MenuRow(Icons.copy_rounded, 'Copiar texto')),
+              const PopupMenuItem(value: 'share', child: _MenuRow(Icons.ios_share_rounded, 'Compartir')),
+              if (!p.mine) ...[
+                const PopupMenuDivider(),
+                const PopupMenuItem(value: 'report', child: _MenuRow(Icons.flag_outlined, 'Reportar publicación')),
+                PopupMenuItem(
+                  value: 'block',
+                  child: _MenuRow(Icons.block_rounded, 'Bloquear a ${p.author.name}', color: AppColors.error),
+                ),
+              ],
             ],
           ),
         ]),
@@ -581,10 +867,13 @@ class _FeedPostCardState extends State<FeedPostCard> {
             child: GestureDetector(
               onTap: widget.expanded ? null : _openDetail,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                widget.expanded
-                    ? SelectableText(shown, style: const TextStyle(fontSize: 14.5, height: 1.45))
-                    : Text(long ? '${shown.substring(0, 300).trimRight()}…' : shown,
-                        style: const TextStyle(fontSize: 14.5, height: 1.45)),
+                // Las menciones (@) abren el perfil y las etiquetas (#), sus publicaciones.
+                FeedRichText(
+                  long ? '${shown.substring(0, 300).trimRight()}…' : shown,
+                  mentions: p.mentions,
+                  selectable: widget.expanded,
+                  style: const TextStyle(fontSize: 14.5, height: 1.45, color: AppColors.textPrimary),
+                ),
                 if (long)
                   TextButton(
                     onPressed: () => setState(() => _showAll = true),
@@ -675,6 +964,17 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 label: const Text('Compartir', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
               ),
             ),
+            if (!p.hidden)
+              IconButton(
+                tooltip: p.saved ? 'Quitar de guardados' : 'Guardar',
+                visualDensity: VisualDensity.compact,
+                onPressed: _toggleSave,
+                icon: Icon(
+                  p.saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                  size: 21,
+                  color: p.saved ? AppColors.primary : AppColors.textSecondary,
+                ),
+              ),
           ]),
       ]),
     );
@@ -689,6 +989,23 @@ class _FeedPostCardState extends State<FeedPostCard> {
       child: content,
     );
   }
+}
+
+/// Opción de menú con ícono.
+class _MenuRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color? color;
+  const _MenuRow(this.icon, this.label, {this.color});
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 19, color: color ?? AppColors.neutral2),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: color)),
+        ),
+      ]);
 }
 
 /// Fila de una persona con botón Seguir.

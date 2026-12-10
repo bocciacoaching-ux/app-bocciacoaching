@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/services/feed_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -6,6 +7,7 @@ import '../../../data/models/feed.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import '../../coach/widgets/macro_collab_widgets.dart' show TeamLevelChip;
+import '../widgets/feed_rich_text.dart';
 import '../widgets/feed_widgets.dart';
 
 /// Publicación con sus reacciones y comentarios. Devuelve la publicación
@@ -21,8 +23,9 @@ class PostDetailScreen extends StatefulWidget {
 
 class _PostDetailScreenState extends State<PostDetailScreen> {
   final _svc = FeedService.instance;
-  final _input = TextEditingController();
+  final _input = FeedTextController();
   final _focus = FocusNode();
+  late final MentionAutocomplete _mentions = MentionAutocomplete(_input, focusNode: _focus);
   final _scroll = ScrollController();
 
   FeedPost? _post;
@@ -50,6 +53,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
 
   @override
   void dispose() {
+    _mentions.dispose();
     _input.dispose();
     _focus.dispose();
     _scroll.dispose();
@@ -73,13 +77,14 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     final text = _input.text.trim();
     if (text.isEmpty || _sending || _post == null) return;
     setState(() => _sending = true);
-    final r = await _svc.comment(_post!.id, text, parentId: _replyTo?.id);
+    final r = await _svc.comment(_post!.id, text, parentId: _replyTo?.id, mentions: _input.mentionIds());
     if (!mounted) return;
     setState(() => _sending = false);
     if (!r.ok) return feedSnack(context, r.error!, error: true);
     final created = r.data!;
     setState(() {
       _input.clear();
+      _input.mentions.clear();
       _comments = [...?_comments, created];
       _post = _post!.copyWith(commentCount: _post!.commentCount + 1);
       if (created.parentId != null) _expanded.add(created.parentId!);
@@ -147,6 +152,74 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       _replaceComment(c);
       feedSnack(context, r.error!, error: true);
     }
+  }
+
+  /// Quita de la lista todo lo de una persona bloqueada (y las respuestas a sus comentarios).
+  void _removeAuthor(String userId) {
+    setState(() {
+      final all = _comments ?? const <FeedComment>[];
+      final gone = all.where((x) => x.author.userId == userId).map((x) => x.id).toSet();
+      final left = all.where((x) => !gone.contains(x.id) && !gone.contains(x.parentId)).toList();
+      final removed = all.length - left.length;
+      _comments = left;
+      final count = (_post?.commentCount ?? 0) - removed;
+      _post = _post?.copyWith(commentCount: count > 0 ? count : 0);
+      if (_replyTo != null && !left.any((x) => x.id == _replyTo!.id)) _replyTo = null;
+    });
+  }
+
+  Future<void> _commentAction(String action, FeedComment c) async {
+    switch (action) {
+      case 'reply':
+        _reply(c);
+      case 'copy':
+        await Clipboard.setData(ClipboardData(text: c.text));
+        if (mounted) feedSnack(context, 'Texto copiado.');
+      case 'report':
+        final alsoBlocked = await reportFeedComment(context, c);
+        if (alsoBlocked && mounted) _removeAuthor(c.author.userId);
+      case 'block':
+        final blocked = await blockFeedUser(context, c.author);
+        if (blocked && mounted) _removeAuthor(c.author.userId);
+      case 'delete':
+        await _deleteComment(c);
+    }
+  }
+
+  /// Opciones de un comentario: (acción, ícono, texto, en rojo).
+  List<(String, IconData, String, bool)> _commentOptions(FeedComment c) {
+    final hidden = _post?.hidden ?? false;
+    return [
+      if (!hidden) ('reply', Icons.reply_rounded, 'Responder', false),
+      ('copy', Icons.copy_rounded, 'Copiar texto', false),
+      if (!c.mine) ('report', Icons.flag_outlined, 'Reportar comentario', false),
+      if (!c.mine) ('block', Icons.block_rounded, 'Bloquear a ${c.author.name}', true),
+      if (c.canDelete) ('delete', Icons.delete_outline_rounded, 'Borrar comentario', true),
+    ];
+  }
+
+  /// Al mantener pulsado un comentario: las mismas opciones del menú ⋯.
+  Future<void> _commentSheet(FeedComment c) async {
+    HapticFeedback.selectionClick();
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (final o in _commentOptions(c))
+            ListTile(
+              leading: Icon(o.$2, color: o.$4 ? AppColors.error : AppColors.neutral2),
+              title: Text(o.$3,
+                  style: TextStyle(fontWeight: FontWeight.w600, color: o.$4 ? AppColors.error : null)),
+              onTap: () => Navigator.pop(ctx, o.$1),
+            ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (action != null && mounted) await _commentAction(action, c);
   }
 
   void _reply(FeedComment c) {
@@ -241,6 +314,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                           _deleted = true;
                           Navigator.of(context).pop('deleted');
                         },
+                        onBlocked: (_) {
+                          _deleted = true;
+                          Navigator.of(context).pop('blocked');
+                        },
                       ),
                       const SizedBox(height: 8),
                       if (_comments == null)
@@ -274,7 +351,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             GestureDetector(
-              onLongPress: c.canDelete ? () => _deleteComment(c) : null,
+              onLongPress: () => _commentSheet(c),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 9),
                 decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(14)),
@@ -288,15 +365,15 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                     Text(feedTimeAgo(c.createdAt), style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                   ]),
                   const SizedBox(height: 3),
-                  SelectableText.rich(
-                    TextSpan(children: [
-                      if (c.replyToName != null && c.replyToUserId != c.author.userId)
-                        TextSpan(
-                          text: '@${c.replyToName} ',
-                          style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
-                        ),
-                      TextSpan(text: c.text),
-                    ]),
+                  FeedRichText(
+                    c.text,
+                    mentions: c.mentions,
+                    leading: c.replyToName != null && c.replyToUserId != c.author.userId
+                        ? TextSpan(
+                            text: '@${c.replyToName} ',
+                            style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
+                          )
+                        : null,
                     style: const TextStyle(fontSize: 13.5, height: 1.4, color: AppColors.textPrimary),
                   ),
                 ]),
@@ -351,13 +428,29 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               ),
           ]),
         ),
-          if (c.canDelete)
-            IconButton(
-              tooltip: 'Borrar comentario',
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.neutral5),
-              onPressed: () => _deleteComment(c),
-            ),
+          PopupMenuButton<String>(
+            tooltip: 'Opciones del comentario',
+            padding: EdgeInsets.zero,
+            iconSize: 18,
+            icon: const Icon(Icons.more_horiz_rounded, color: AppColors.neutral5),
+            onSelected: (action) => _commentAction(action, c),
+            itemBuilder: (_) => [
+              for (final o in _commentOptions(c))
+                PopupMenuItem(
+                  value: o.$1,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(o.$2, size: 19, color: o.$4 ? AppColors.error : AppColors.neutral2),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(o.$3,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: o.$4 ? AppColors.error : null)),
+                    ),
+                  ]),
+                ),
+            ],
+          ),
         ]),
       );
 
@@ -370,6 +463,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             border: Border(top: BorderSide(color: AppColors.neutral8)),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // Personas para mencionar mientras se escribe "@".
+          MentionSuggestions(_mentions, margin: const EdgeInsets.only(right: 4, bottom: 8)),
           if (_replyTo != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
