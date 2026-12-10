@@ -15,6 +15,7 @@ import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
+import '../widgets/ball_performance_view.dart';
 
 /// Colores reales de juego.
 const _red = Color(0xFFC0392B);
@@ -57,10 +58,38 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
   /// Bola abierta por última vez (tabla por piso en escritorio).
   String? _focusId;
 
+  /// Pestaña: 0 = mis bolas, 1 = rendimiento y cambios.
+  int _tab = 0;
+  BallPerformance? _perf;
+  String? _perfError;
+
+  /// El atleta de la sesión es BC3 (rampa): calibración por piso.
+  bool _sessionBc3 = false;
+
+  /// BC3: calibración en la rampa. Las demás categorías ven la ficha de cada bola.
+  bool get _isBc3 => _sessionBc3 || (_balls ?? const <BocciaBall>[]).any((b) => b.points.isNotEmpty);
+
   @override
   void initState() {
     super.initState();
+    if (!_readOnly) {
+      _sessionBc3 = (context.read<SessionProvider>().session?.categories ?? const <String>[])
+          .any((c) => c.toUpperCase().contains('BC3'));
+    }
     _load();
+  }
+
+  Future<void> _loadPerf() async {
+    final r = await _service.performance(athleteId: widget.athleteId);
+    if (!mounted) return;
+    setState(() {
+      if (r.ok) {
+        _perf = r.data;
+        _perfError = null;
+      } else {
+        _perfError = r.error;
+      }
+    });
   }
 
   Future<void> _load() async {
@@ -74,6 +103,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         _error = r.error;
       }
     });
+    if (r.ok) _loadPerf();
     if (r.ok && !_floorRestored) await _restoreFloor();
   }
 
@@ -124,79 +154,221 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
   Future<void> _editBall({BocciaBall? ball, bool red = true}) async {
     final name = TextEditingController(text: ball?.name ?? '');
     final notes = TextEditingController(text: ball?.notes ?? '');
+    final brand = TextEditingController(text: ball?.brand ?? '');
+    final model = TextEditingController(text: ball?.model ?? '');
+    final weight = TextEditingController(
+        text: ball?.weightG == null
+            ? ''
+            : (ball!.weightG! == ball.weightG!.roundToDouble()
+                ? '${ball.weightG!.round()}'
+                : ball.weightG!.toStringAsFixed(1)));
     var color = ball?.isRed ?? red;
+    BallHardness? hardness = ball?.hardness;
+    String? cover = ball?.cover;
     var saving = false;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
-        Future<void> save() async {
-          if (name.text.trim().isEmpty || saving) return;
-          set(() => saving = true);
-          final r = await _service.save(
-            ballId: ball?.id,
-            color: color ? 'roja' : 'azul',
-            name: name.text.trim(),
-            notes: notes.text.trim().isEmpty ? null : notes.text.trim(),
-          );
-          if (!ctx.mounted) return;
-          if (!r.ok) {
-            set(() => saving = false);
-            _snack(r.error!, error: true);
-            return;
-          }
-          _apply(r.data!);
-          Navigator.of(ctx).pop();
-        }
+    final narrow = MediaQuery.sizeOf(context).width < 600;
 
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: Text(ball == null ? 'Nueva bola' : 'Editar bola'),
-          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: true, icon: Icon(Icons.circle, color: _red, size: 16), label: Text('Roja')),
-                ButtonSegment(value: false, icon: Icon(Icons.circle, color: _blue, size: 16), label: Text('Azul')),
-              ],
-              selected: {color},
-              showSelectedIcon: false,
-              onSelectionChanged: (v) => set(() => color = v.first),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: name,
-              maxLength: 60,
-              autofocus: ball == null,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: 'Nombre o apodo',
-                hintText: 'La dura, R1, La lenta…',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+    Future<void> save(BuildContext ctx, StateSetter set) async {
+      if (name.text.trim().isEmpty || saving) return;
+      final w = weight.text.trim().isEmpty ? null : double.tryParse(weight.text.trim().replaceAll(',', '.'));
+      if (weight.text.trim().isNotEmpty && w == null) {
+        _snack('Escribe el peso en gramos (ej.: 275).', error: true);
+        return;
+      }
+      set(() => saving = true);
+      final r = await _service.save(
+        ballId: ball?.id,
+        color: color ? 'roja' : 'azul',
+        name: name.text.trim(),
+        notes: notes.text.trim().isEmpty ? null : notes.text.trim(),
+        brand: brand.text.trim().isEmpty ? null : brand.text.trim(),
+        model: model.text.trim().isEmpty ? null : model.text.trim(),
+        hardness: hardness,
+        weightG: w,
+        cover: cover,
+      );
+      if (!ctx.mounted) return;
+      if (!r.ok) {
+        set(() => saving = false);
+        _snack(r.error!, error: true);
+        return;
+      }
+      _apply(r.data!);
+      _loadPerf();
+      Navigator.of(ctx).pop();
+    }
+
+    InputDecoration deco(String label, {String? hint, String? suffix}) => InputDecoration(
+          labelText: label,
+          hintText: hint,
+          suffixText: suffix,
+          isDense: true,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        );
+
+    Widget sectionLabel(String t) => Padding(
+          padding: const EdgeInsets.only(top: 12, bottom: 6),
+          child: Text(t, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+        );
+
+    List<Widget> fields(BuildContext ctx, StateSetter set) => [
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: true, icon: Icon(Icons.circle, color: _red, size: 16), label: Text('Roja')),
+              ButtonSegment(value: false, icon: Icon(Icons.circle, color: _blue, size: 16), label: Text('Azul')),
+            ],
+            selected: {color},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => set(() => color = v.first),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: name,
+            maxLength: 60,
+            autofocus: ball == null && !narrow,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: deco('Nombre o apodo', hint: 'Ej.: R1 · La firme'),
+          ),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: TextField(
+                controller: brand,
+                maxLength: 60,
+                textCapitalization: TextCapitalization.words,
+                decoration: deco('Marca'),
+                onChanged: (_) => set(() {}),
               ),
             ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: notes,
-              maxLength: 200,
-              decoration: InputDecoration(
-                labelText: 'Notas (opcional)',
-                hintText: 'Dureza, textura, cuándo usarla…',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: model,
+                maxLength: 60,
+                textCapitalization: TextCapitalization.words,
+                decoration: deco('Modelo (opcional)'),
               ),
             ),
           ]),
-          actions: [
-            TextButton(onPressed: saving ? null : () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: saving ? null : save,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-              child: saving
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Guardar'),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final b in ballBrandSuggestions)
+              ChoiceChip(
+                label: Text(b, style: const TextStyle(fontSize: 11.5)),
+                selected: brand.text.trim().toLowerCase() == b.toLowerCase(),
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => set(() => brand.text = b),
+              ),
+          ]),
+          sectionLabel('Dureza'),
+          Row(children: [
+            for (final (i, h) in BallHardness.values.indexed) ...[
+              if (i > 0) const SizedBox(width: 5),
+              Expanded(
+                child: _HardnessOption(
+                  hardness: h,
+                  selected: h == hardness,
+                  onTap: () => set(() => hardness = h == hardness ? null : h),
+                ),
+              ),
+            ],
+          ]),
+          const SizedBox(height: 14),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: TextField(
+                controller: weight,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: deco('Peso', hint: 'Ej.: 275', suffix: 'g'),
+              ),
             ),
-          ],
-        );
-      }),
-    );
+            const SizedBox(width: 10),
+            Expanded(
+              child: SegmentedButton<String>(
+                segments: [
+                  for (final e in ballCovers.entries) ButtonSegment(value: e.key, label: Text(e.value)),
+                ],
+                selected: {if (cover != null) cover!},
+                emptySelectionAllowed: true,
+                showSelectedIcon: false,
+                onSelectionChanged: (v) => set(() => cover = v.isEmpty ? null : v.first),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 14),
+          TextField(
+            controller: notes,
+            maxLength: 200,
+            maxLines: 2,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: deco('Notas (opcional)', hint: 'Cómo se comporta, para qué tiro la usas…'),
+          ),
+        ];
+
+    List<Widget> actions(BuildContext ctx, StateSetter set) => [
+          TextButton(onPressed: saving ? null : () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: saving ? null : () => save(ctx, set),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            child: saving
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                : const Text('Guardar'),
+          ),
+        ];
+
+    final title = ball == null ? 'Nueva bola' : 'Editar bola';
+    if (narrow) {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: AppColors.white,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, set) => Padding(
+            padding: EdgeInsets.fromLTRB(18, 10, 18, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(color: AppColors.neutral7, borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 12),
+                ...fields(ctx, set),
+                const SizedBox(height: 6),
+                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  ...actions(ctx, set).expand((w) => [w, const SizedBox(width: 8)]).take(3),
+                ]),
+              ]),
+            ),
+          ),
+        ),
+      );
+    } else {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, set) => AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            title: Text(title),
+            content: SizedBox(
+              width: 480,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: fields(ctx, set),
+                ),
+              ),
+            ),
+            actions: actions(ctx, set),
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _deleteBall(BocciaBall ball) async {
@@ -205,7 +377,11 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         title: Text('¿Eliminar "${ball.name}"?'),
-        content: const Text('Se pierden también sus mediciones de calibración.'),
+        content: Text(ball.points.isEmpty
+            ? (ball.selected
+                ? 'Saldrá de tu juego de bolas y el cambio quedará registrado.'
+                : 'Se eliminará su ficha.')
+            : 'Se pierden también sus mediciones de calibración.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(
@@ -224,6 +400,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       return;
     }
     setState(() => _balls = (_balls ?? []).where((b) => b.id != ball.id).toList());
+    _loadPerf();
   }
 
   Future<void> _toggleSelected(BocciaBall ball) async {
@@ -235,6 +412,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     }
     HapticFeedback.selectionClick();
     _apply(r.data!);
+    _loadPerf();
   }
 
   Future<void> _addPoint(BocciaBall ball) async {
@@ -743,19 +921,20 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         title: Text(
             _readOnly
                 ? 'Boccias · ${(widget.athleteName ?? 'Atleta').split(' ').first}'
-                : 'Calibrar boccias',
+                : 'Mis boccias',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.titleLarge.copyWith(fontSize: 18)),
         centerTitle: true,
         actions: [
-          IconButton(
-            tooltip: 'Descargar PDF de ${_floor.label} (una hoja por color)',
-            onPressed: _exporting ? null : _export,
-            icon: _exporting
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
-                : const Icon(Icons.picture_as_pdf_outlined, color: AppColors.primary),
-          ),
+          if (_isBc3)
+            IconButton(
+              tooltip: 'Descargar PDF de ${_floor.label} (una hoja por color)',
+              onPressed: _exporting ? null : _export,
+              icon: _exporting
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
+                  : const Icon(Icons.picture_as_pdf_outlined, color: AppColors.primary),
+            ),
           const ProfileMenuButton(),
           const SizedBox(width: 8),
         ],
@@ -804,7 +983,32 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                         _colorSection(false),
                       ]);
                 final List<Widget> children;
-                if (desktop) {
+                if (!_isBc3 && desktop) {
+                  // Escritorio (BC1, BC2, BC4): bolas a la izquierda y rendimiento al lado.
+                  children = [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          _specsBand(),
+                          const SizedBox(height: 4),
+                          ballCols,
+                        ]),
+                      ),
+                      const SizedBox(width: 20),
+                      SizedBox(
+                        width: 430,
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          label('Rendimiento y cambios de bolas'),
+                          _performance(twoColumns: false),
+                        ]),
+                      ),
+                    ]),
+                  ];
+                } else if (_tab == 1) {
+                  children = [_tabs(), const SizedBox(height: 12), _performance(twoColumns: wide)];
+                } else if (!_isBc3) {
+                  children = [_tabs(), const SizedBox(height: 12), _specsBand(), const SizedBox(height: 4), ballCols];
+                } else if (desktop) {
                   final focus = _focusBall;
                   children = [
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -865,6 +1069,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                     ballCols,
                   ];
                 }
+                // BC3: las pestañas van encima de la calibración por piso.
+                if (_isBc3 && _tab == 0) children.insertAll(0, [_tabs(), const SizedBox(height: 12)]);
                 return ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(wide ? 20 : 16, 14, wide ? 20 : 16, 32),
@@ -874,6 +1080,162 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             ),
     );
   }
+
+  // ── Ficha y rendimiento (todas las categorías) ─────────────────────
+
+  Widget _tabs() {
+    const items = [
+      (Icons.sports_baseball_outlined, 'Mis bolas'),
+      (Icons.insights_rounded, 'Rendimiento y cambios'),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: const Color(0xFFE4EAF0), borderRadius: BorderRadius.circular(12)),
+      child: Row(children: [
+        for (final (i, (icon, text)) in items.indexed)
+          Expanded(
+            child: Semantics(
+              selected: _tab == i,
+              button: true,
+              child: Material(
+                color: _tab == i ? AppColors.white : Colors.transparent,
+                elevation: _tab == i ? 1 : 0,
+                borderRadius: BorderRadius.circular(9),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(9),
+                  onTap: () {
+                    if (_tab == i) return;
+                    HapticFeedback.selectionClick();
+                    setState(() => _tab = i);
+                    if (i == 1 && _perf == null) _loadPerf();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Icon(icon, size: 17, color: _tab == i ? AppColors.primary : AppColors.textSecondary),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(text,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: _tab == i ? AppColors.textPrimary : AppColors.textSecondary,
+                            )),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _specsBand() => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              _readOnly
+                  ? 'Bolas del atleta con su marca, dureza y peso. La ★ marca las 6 por color con las que juega; '
+                      'cada cambio queda registrado para compararlo con su rendimiento.'
+                  : 'Registra la marca, modelo, dureza y peso de cada bola y marca con ★ las 6 por color con las '
+                      'que juegas. Cada cambio queda guardado para compararlo con tu rendimiento.',
+              style: const TextStyle(fontSize: 12.5, height: 1.35),
+            ),
+          ),
+        ]),
+      );
+
+  Widget _performance({required bool twoColumns}) {
+    final p = _perf;
+    if (p == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 32),
+        child: Center(
+          child: _perfError == null
+              ? const CircularProgressIndicator(color: AppColors.primary)
+              : Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(_perfError!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+                  const SizedBox(height: 8),
+                  OutlinedButton(onPressed: _loadPerf, child: const Text('Reintentar')),
+                ]),
+        ),
+      );
+    }
+    return BallPerformanceView(data: p, twoColumns: twoColumns, readOnly: _readOnly);
+  }
+
+  Widget _specChip(String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(6)),
+        child: Text(text,
+            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+      );
+
+  /// Marca · modelo, dureza, peso y cubierta.
+  Widget _specChips(BocciaBall b) => Wrap(spacing: 5, runSpacing: 4, children: [
+        if (b.brandModel != null) _specChip(b.brandModel!),
+        if (b.hardness != null) HardnessChip(b.hardness!),
+        if (b.weightG != null)
+          _specChip('${b.weightG! == b.weightG!.roundToDouble() ? b.weightG!.round() : b.weightG!.toStringAsFixed(1)} g'),
+        if (b.cover != null) _specChip(ballCovers[b.cover] ?? b.cover!),
+      ]);
+
+  /// Entró al juego hace poco: etiqueta "Entró 18 nov".
+  bool _recentlyIn(BocciaBall b) =>
+      b.selected && b.inGameSince != null && DateTime.now().difference(b.inGameSince!).inDays <= 45;
+
+  /// Contenido desplegado de una bola sin calibración en rampa (BC1, BC2, BC4).
+  List<Widget> _plainChildren(BocciaBall b) => [
+        if ((b.notes ?? '').isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(b.notes!, style: const TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic)),
+            ),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Row(children: [
+            const Icon(Icons.event_outlined, size: 15, color: AppColors.neutral5),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                b.selected
+                    ? (b.inGameSince == null
+                        ? 'En el juego'
+                        : 'En el juego desde el ${ballDay(b.inGameSince!)}')
+                    : 'Fuera del juego${_readOnly ? '' : ': toca la ★ para elegirla'}',
+                style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              ),
+            ),
+          ]),
+        ),
+        if (!_readOnly) ...[
+          const SizedBox(height: 6),
+          Row(children: [
+            TextButton.icon(
+              onPressed: () => _editBall(ball: b),
+              icon: const Icon(Icons.edit_outlined, size: 17),
+              label: const Text('Editar ficha'),
+            ),
+            const Spacer(),
+            IconButton(
+              tooltip: 'Eliminar bola',
+              onPressed: () => _deleteBall(b),
+              icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 20),
+            ),
+          ]),
+        ],
+      ];
 
   Widget _colorSection(bool red) {
     final balls = _ofColor(red);
@@ -1000,16 +1362,35 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 4, offset: const Offset(0, 2)),
             ]),
           ),
-          title: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+          title: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 2, children: [
+            Text(b.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+            if (_recentlyIn(b))
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                decoration: BoxDecoration(color: const Color(0xFFFCEBDD), borderRadius: BorderRadius.circular(6)),
+                child: Text('Entró ${ballDay(b.inGameSince!)}',
+                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFFB4561A))),
+              ),
+          ]),
           subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(
-              info,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 4),
-            _floorPips(b),
+            if (_isBc3)
+              Text(
+                info,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              ),
+            if (b.hasSpecs)
+              Padding(padding: EdgeInsets.only(top: _isBc3 ? 4 : 3), child: _specChips(b))
+            else if (!_isBc3)
+              Text(
+                _readOnly ? 'Sin ficha' : 'Sin ficha: agrega marca, dureza y peso en Editar ficha',
+                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              ),
+            if (_isBc3) ...[
+              const SizedBox(height: 4),
+              _floorPips(b),
+            ],
           ]),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             if (_readOnly)
@@ -1027,7 +1408,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               ),
             const Icon(Icons.expand_more_rounded, color: AppColors.neutral5),
           ]),
-          children: [
+          children: !_isBc3 ? _plainChildren(b) : [
             if ((b.notes ?? '').isNotEmpty)
               Align(
                 alignment: Alignment.centerLeft,
@@ -1212,4 +1593,86 @@ class _FloorPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FloorPainter old) => old.floor != floor;
+}
+
+
+/// Escala de dureza: un solo tono, de claro (blanda) a oscuro (dura).
+const List<Color> _hardnessFill = [
+  Color(0xFFEDE9F6),
+  Color(0xFFD9D0EE),
+  Color(0xFFB9A9DF),
+  Color(0xFF8D74C9),
+  Color(0xFF5E44A0),
+];
+
+Color hardnessColor(BallHardness h) => _hardnessFill[h.index];
+Color hardnessInk(BallHardness h) => h.index >= 3 ? Colors.white : const Color(0xFF2E2152);
+
+/// "Dureza media" con el tono de su nivel.
+class HardnessChip extends StatelessWidget {
+  final BallHardness hardness;
+  const HardnessChip(this.hardness, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(color: hardnessColor(hardness), borderRadius: BorderRadius.circular(6)),
+        child: Text('Dureza ${hardness.label.toLowerCase()}',
+            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: hardnessInk(hardness))),
+      );
+}
+
+/// Opción de dureza en la ficha de la bola.
+class _HardnessOption extends StatelessWidget {
+  final BallHardness hardness;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _HardnessOption({required this.hardness, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        selected: selected,
+        button: true,
+        label: 'Dureza ${hardness.label}',
+        child: Material(
+          color: selected ? const Color(0xFFF3EFFB) : AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+            side: BorderSide(
+              color: selected ? const Color(0xFF5E44A0) : AppColors.neutral8,
+              width: selected ? 2 : 1.2,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(2, 8, 2, 7),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                FractionallySizedBox(
+                  widthFactor: 0.7,
+                  child: Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: hardnessColor(hardness),
+                      borderRadius: BorderRadius.circular(3),
+                      border: hardness.index == 0 ? Border.all(color: const Color(0xFFD9D0EE)) : null,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(hardness.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: selected ? const Color(0xFF2E2152) : AppColors.textSecondary,
+                    )),
+              ]),
+            ),
+          ),
+        ),
+      );
 }

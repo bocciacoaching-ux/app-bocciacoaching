@@ -218,7 +218,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      // Bocias del atleta BC3: su calibración en la rampa (solo lectura).
+                      // Bocias del atleta: ficha, rendimiento con cada cambio y, en BC3, la calibración (solo lectura).
                       _Card(
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
@@ -226,10 +226,10 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                             backgroundColor: AppColors.accent5x25,
                             child: Icon(Icons.sports_baseball_outlined, color: AppColors.accent5),
                           ),
-                          title: const Text('Boccias (BC3)',
+                          title: const Text('Boccias',
                               style: TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: const Text(
-                              'Sus bolas y la calibración en la rampa: altura y distancia en cm'),
+                              'Sus bolas (marca, dureza, peso), su rendimiento con cada cambio y la calibración BC3'),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
                             builder: (_) => BocciaCalibrationScreen(

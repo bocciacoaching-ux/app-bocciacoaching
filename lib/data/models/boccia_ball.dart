@@ -17,6 +17,33 @@ DateTime? _dt(Object? v) {
 /// Distancias objetivo del documento: 150 a 1000 cm cada 50 cm.
 final List<double> ballTargetDistances = [for (var i = 3; i <= 20; i++) i * 50.0];
 
+/// Dureza de la bola (de la más blanda a la más dura).
+enum BallHardness {
+  muyBlanda('muy_blanda', 'Muy blanda'),
+  blanda('blanda', 'Blanda'),
+  media('media', 'Media'),
+  dura('dura', 'Dura'),
+  muyDura('muy_dura', 'Muy dura');
+
+  final String key;
+  final String label;
+  const BallHardness(this.key, this.label);
+
+  static BallHardness? parse(Object? v) {
+    final s = (v ?? '').toString().trim().toLowerCase();
+    for (final h in values) {
+      if (h.key == s) return h;
+    }
+    return null;
+  }
+}
+
+/// Cubiertas posibles: clave de la API → nombre.
+const Map<String, String> ballCovers = {'cuero': 'Cuero', 'sintetico': 'Sintético'};
+
+/// Marcas frecuentes (sugerencias al registrar la bola; se puede escribir otra).
+const List<String> ballBrandSuggestions = ['Handi Life Sport', 'Ultimate Boccia', 'Mega Boccia', 'Rehab Boccia'];
+
 /// Tipo de piso donde se mide la bola: corre distinto en cada uno.
 enum BallFloor {
   baldosa('baldosa', 'Baldosa', 'Cerámica o porcelanato · rueda rápido', 'B'),
@@ -115,6 +142,24 @@ class BocciaBall {
   /// Piso al que corresponde esta vista (null: todas las mediciones).
   final BallFloor? viewFloor;
 
+  // Ficha de la bola.
+  final String? brand;
+  final String? model;
+  final BallHardness? hardness;
+  final double? weightG;
+  final String? cover; // cuero | sintetico
+
+  /// Desde cuándo está en el juego (última vez que se eligió para jugar).
+  final DateTime? inGameSince;
+
+  /// "Handi Life Sport · Pro".
+  String? get brandModel {
+    final parts = [brand, model].whereType<String>().where((s) => s.trim().isNotEmpty).toList();
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  bool get hasSpecs => brandModel != null || hardness != null || weightG != null || cover != null;
+
   BocciaBall._view(BocciaBall b, BallFloor floor, BallFloorFit? fit)
       : id = b.id,
         color = b.color,
@@ -129,7 +174,13 @@ class BocciaBall {
         maxDistanceCm = fit?.maxDistanceCm,
         estimates = fit?.estimates ?? const [],
         floors = b.floors,
-        viewFloor = floor;
+        viewFloor = floor,
+        brand = b.brand,
+        model = b.model,
+        hardness = b.hardness,
+        weightG = b.weightG,
+        cover = b.cover,
+        inGameSince = b.inGameSince;
 
   /// La misma bola vista solo con sus mediciones de [floor] (recta y estimaciones de ese piso).
   BocciaBall onFloor(BallFloor floor) => BocciaBall._view(this, floor, floors[floor]);
@@ -162,7 +213,13 @@ class BocciaBall {
               .map(BallFloorFit.fromJson))
             f.floor: f,
         },
-        viewFloor = null;
+        viewFloor = null,
+        brand = _s(j['brand']).trim().isEmpty ? null : _s(j['brand']).trim(),
+        model = _s(j['model']).trim().isEmpty ? null : _s(j['model']).trim(),
+        hardness = BallHardness.parse(j['hardness']),
+        weightG = _dN(j['weightG']),
+        cover = _s(j['cover']).trim().isEmpty ? null : _s(j['cover']).trim(),
+        inGameSince = _dt(j['inGameSince']);
 
   bool get isRed => color == 'roja';
   bool get calibrated => estimates.isNotEmpty;
@@ -178,3 +235,124 @@ class BocciaBall {
 
 /// "72.5 cm" / "450 cm" sin decimales de sobra.
 String fmtCm(double v) => v == v.roundToDouble() ? '${v.round()} cm' : '${v.toStringAsFixed(1)} cm';
+
+// ── Rendimiento con cada juego de bolas ─────────────────────────────
+
+List<Map<String, dynamic>> _maps(Object? v) =>
+    (v is List ? v : const []).whereType<Map<String, dynamic>>().toList();
+
+/// Áreas de evaluación que se comparan: clave de la API → nombre.
+const Map<String, String> ballPerformanceAreas = {
+  'fuerza': 'Control de fuerza',
+  'direccion': 'Control de dirección',
+  'saremas': 'SAREMAS+',
+};
+
+class BallChangeItem {
+  final String ballId;
+  final String kind; // entra | sale
+  final String ballName;
+  final String color;
+  final String? detail;
+
+  BallChangeItem.fromJson(Map<String, dynamic> j)
+      : ballId = _s(j['bocciaBallId']),
+        kind = _s(j['kind']),
+        ballName = _s(j['ballName']),
+        color = _s(j['color']),
+        detail = _s(j['detail']).trim().isEmpty ? null : _s(j['detail']).trim();
+
+  bool get entered => kind == 'entra';
+  bool get isRed => color == 'roja';
+}
+
+class BallChangeDay {
+  final DateTime date;
+  final List<BallChangeItem> items;
+
+  BallChangeDay.fromJson(Map<String, dynamic> j)
+      : date = _dt(j['date']) ?? DateTime.now(),
+        items = _maps(j['items']).map(BallChangeItem.fromJson).toList();
+}
+
+class BallEvalPoint {
+  final DateTime date;
+  final String area;
+  final double percent;
+
+  BallEvalPoint.fromJson(Map<String, dynamic> j)
+      : date = _dt(j['date']) ?? DateTime.now(),
+        area = _s(j['area']),
+        percent = _dN(j['percent']) ?? 0;
+}
+
+class BallInSet {
+  final String ballId;
+  final String name;
+  final String color;
+  final String? detail;
+
+  BallInSet.fromJson(Map<String, dynamic> j)
+      : ballId = _s(j['bocciaBallId']),
+        name = _s(j['name']),
+        color = _s(j['color']),
+        detail = _s(j['detail']).trim().isEmpty ? null : _s(j['detail']).trim();
+
+  bool get isRed => color == 'roja';
+}
+
+class BallPeriodArea {
+  final String area;
+  final double? average;
+  final int count;
+  final double? change;
+
+  BallPeriodArea.fromJson(Map<String, dynamic> j)
+      : area = _s(j['area']),
+        average = _dN(j['average']),
+        count = _i(j['count']),
+        change = _dN(j['change']);
+}
+
+class BallPeriod {
+  final DateTime? from;
+  final DateTime? to;
+  final bool current;
+  final List<BallInSet> balls;
+  final List<BallChangeItem> changes;
+  final List<BallPeriodArea> areas;
+  final int evaluations;
+
+  BallPeriod.fromJson(Map<String, dynamic> j)
+      : from = _dt(j['from']),
+        to = _dt(j['to']),
+        current = j['current'] == true,
+        balls = _maps(j['balls']).map(BallInSet.fromJson).toList(),
+        changes = _maps(j['changes']).map(BallChangeItem.fromJson).toList(),
+        areas = _maps(j['areas']).map(BallPeriodArea.fromJson).toList(),
+        evaluations = _i(j['evaluations']);
+}
+
+class BallInsight {
+  final String kind; // baja | sube | sin_datos
+  final DateTime date;
+  final String text;
+
+  BallInsight.fromJson(Map<String, dynamic> j)
+      : kind = _s(j['kind']),
+        date = _dt(j['date']) ?? DateTime.now(),
+        text = _s(j['text']);
+}
+
+class BallPerformance {
+  final List<BallChangeDay> changes;
+  final List<BallEvalPoint> evaluations;
+  final List<BallPeriod> periods;
+  final List<BallInsight> insights;
+
+  BallPerformance.fromJson(Map<String, dynamic> j)
+      : changes = _maps(j['changes']).map(BallChangeDay.fromJson).toList(),
+        evaluations = _maps(j['evaluations']).map(BallEvalPoint.fromJson).toList(),
+        periods = _maps(j['periods']).map(BallPeriod.fromJson).toList(),
+        insights = _maps(j['insights']).map(BallInsight.fromJson).toList();
+}

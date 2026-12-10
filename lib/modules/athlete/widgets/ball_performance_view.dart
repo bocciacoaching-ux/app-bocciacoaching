@@ -1,0 +1,508 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/boccia_ball.dart';
+
+/// Color de cada área en la gráfica (paleta validada para daltonismo).
+const Map<String, Color> ballAreaColors = {
+  'fuerza': Color(0xFF2F6FB0),
+  'direccion': Color(0xFFD9822B),
+  'saremas': Color(0xFF7A5BB5),
+};
+
+const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+/// "18 nov".
+String ballDay(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+
+const _red = Color(0xFFC0392B);
+const _blue = Color(0xFF2E6DA4);
+
+/// Rendimiento en evaluaciones con cada juego de bolas: avisos, gráfica con
+/// los cambios marcados y los periodos entre cambios.
+class BallPerformanceView extends StatelessWidget {
+  final BallPerformance data;
+
+  /// Gráfica y periodos lado a lado (tablet o escritorio con espacio).
+  final bool twoColumns;
+  final bool readOnly;
+
+  const BallPerformanceView({super.key, required this.data, this.twoColumns = false, this.readOnly = false});
+
+  @override
+  Widget build(BuildContext context) {
+    if (data.evaluations.isEmpty && data.changes.isEmpty) {
+      return _Box(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.insights_rounded, color: AppColors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              readOnly
+                  ? 'Aún no hay datos para comparar. Cuando el atleta cambie las bolas con las que juega (★) '
+                      'y tenga evaluaciones, aquí verás si su rendimiento sube o baja con cada cambio.'
+                  : 'Aún no hay datos para comparar. Marca con ★ las bolas con las que juegas: cada vez que '
+                      'cambies alguna quedará registrado y se comparará con tus evaluaciones de control de '
+                      'fuerza, control de dirección y SAREMAS+.',
+              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+            ),
+          ),
+        ]),
+      );
+    }
+
+    final insights = [for (final i in data.insights) _InsightCard(i)];
+    final chart = _Box(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('Rendimiento con cada juego de bolas',
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+        const Text('Efectividad en evaluaciones · las líneas punteadas marcan cada cambio',
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        const SizedBox(height: 10),
+        if (data.evaluations.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 18),
+            child: Text('Sin evaluaciones todavía: haz una de control de fuerza, dirección o SAREMAS+.',
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+          )
+        else
+          _PerformanceChart(data: data),
+        const SizedBox(height: 8),
+        Wrap(spacing: 14, runSpacing: 6, children: [
+          for (final e in ballPerformanceAreas.entries)
+            if (data.evaluations.any((p) => p.area == e.key))
+              _Legend(color: ballAreaColors[e.key]!, label: e.value),
+          if (data.changes.isNotEmpty) const _Legend(color: AppColors.neutral5, label: 'Cambio de bolas', dashed: true),
+        ]),
+      ]),
+    );
+    final periods = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Text('Juegos de bolas', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 2),
+      for (final p in data.periods) _PeriodCard(p),
+    ]);
+
+    if (twoColumns) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final i in insights) Padding(padding: const EdgeInsets.only(bottom: 8), child: i),
+        const SizedBox(height: 4),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(flex: 5, child: chart),
+          const SizedBox(width: 16),
+          Expanded(flex: 4, child: periods),
+        ]),
+      ]);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final i in insights) Padding(padding: const EdgeInsets.only(bottom: 8), child: i),
+      const SizedBox(height: 4),
+      chart,
+      const SizedBox(height: 16),
+      periods,
+    ]);
+  }
+}
+
+class _Box extends StatelessWidget {
+  final Widget child;
+  const _Box({required this.child});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.neutral8),
+        ),
+        child: child,
+      );
+}
+
+class _Legend extends StatelessWidget {
+  final Color color;
+  final String label;
+  final bool dashed;
+  const _Legend({required this.color, required this.label, this.dashed = false});
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        if (dashed)
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            for (var i = 0; i < 3; i++)
+              Container(width: 4, height: 3, margin: const EdgeInsets.only(right: 2), color: color),
+          ])
+        else
+          Container(width: 14, height: 3, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+        const SizedBox(width: 5),
+        Text(label, style: const TextStyle(fontSize: 11.5)),
+      ]);
+}
+
+class _InsightCard extends StatelessWidget {
+  final BallInsight insight;
+  const _InsightCard(this.insight);
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, border, fg, icon) = switch (insight.kind) {
+      'baja' => (const Color(0xFFFDF1E7), const Color(0xFFF3CFAE), const Color(0xFF5A3414), Icons.warning_amber_rounded),
+      'sube' => (const Color(0xFFEAF5EE), const Color(0xFFBFE0CB), const Color(0xFF1E4D2E), Icons.trending_up_rounded),
+      _ => (AppColors.neutral9, AppColors.neutral8, AppColors.textSecondary, Icons.event_note_outlined),
+    };
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14), border: Border.all(color: border)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 19, color: fg),
+        const SizedBox(width: 10),
+        Expanded(child: Text(insight.text, style: TextStyle(fontSize: 12.5, height: 1.4, color: fg))),
+      ]),
+    );
+  }
+}
+
+class _PeriodCard extends StatelessWidget {
+  final BallPeriod p;
+  const _PeriodCard(this.p);
+
+  String get _title {
+    if (p.current) return 'Juego actual';
+    if (p.from == null) return 'Antes del ${ballDay(p.to!)}';
+    final end = p.to!.subtract(const Duration(days: 1));
+    return '${ballDay(p.from!)} – ${ballDay(end)}';
+  }
+
+  String get _subtitle {
+    final evals = '${p.evaluations} ${p.evaluations == 1 ? 'evaluación' : 'evaluaciones'}';
+    if (p.current && p.from != null) return 'desde ${ballDay(p.from!)} · $evals';
+    return evals;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ins = p.changes.where((c) => c.entered).toList();
+    final outs = p.changes.where((c) => !c.entered).toList();
+    String names(List<BallChangeItem> l) => l.map((c) => c.ballName.split(' · ').first).join(', ');
+    String details(List<BallChangeItem> l) =>
+        l.length == 1 && l.first.detail != null ? ' (${l.first.detail})' : '';
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: p.current ? AppColors.primary : AppColors.neutral8, width: p.current ? 1.5 : 1),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(_title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800))),
+          Text(_subtitle, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        ]),
+        if (p.changes.isNotEmpty) ...[
+          const SizedBox(height: 5),
+          Text.rich(
+            TextSpan(style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.45), children: [
+              if (ins.isNotEmpty) ...[
+                TextSpan(
+                    text: '${ins.length == 1 ? 'Entró' : 'Entraron'} ${names(ins)}',
+                    style: const TextStyle(color: Color(0xFF1B7A3A), fontWeight: FontWeight.w700)),
+                TextSpan(text: details(ins)),
+              ],
+              if (ins.isNotEmpty && outs.isNotEmpty) const TextSpan(text: ' · '),
+              if (outs.isNotEmpty) ...[
+                TextSpan(
+                    text: '${outs.length == 1 ? 'Salió' : 'Salieron'} ${names(outs)}',
+                    style: const TextStyle(color: Color(0xFFB23A2E), fontWeight: FontWeight.w700)),
+                TextSpan(text: details(outs)),
+              ],
+            ]),
+          ),
+        ],
+        if (p.balls.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Wrap(spacing: 4, runSpacing: 4, children: [
+            for (final b in p.balls)
+              Tooltip(
+                message: b.detail == null ? b.name : '${b.name} · ${b.detail}',
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: (b.isRed ? _red : _blue).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(color: b.isRed ? _red : _blue, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(b.name.split(' · ').first,
+                        style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+              ),
+          ]),
+        ],
+        const SizedBox(height: 8),
+        Row(children: [
+          for (final (i, a) in p.areas.indexed) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(child: _AreaCell(a)),
+          ],
+        ]),
+      ]),
+    );
+  }
+}
+
+class _AreaCell extends StatelessWidget {
+  final BallPeriodArea a;
+  const _AreaCell(this.a);
+
+  @override
+  Widget build(BuildContext context) {
+    final label = switch (a.area) {
+      'fuerza' => 'Fuerza',
+      'direccion' => 'Dirección',
+      _ => 'SAREMAS+',
+    };
+    final c = a.change;
+    final changeColor = c == null || c.abs() < 1
+        ? AppColors.neutral5
+        : (c < 0 ? const Color(0xFFB23A2E) : const Color(0xFF1B7A3A));
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(9)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+        Text.rich(TextSpan(children: [
+          TextSpan(
+            text: a.average == null ? '—' : '${a.average!.round()} %',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: a.average == null ? AppColors.neutral5 : AppColors.textPrimary,
+            ),
+          ),
+          if (c != null)
+            TextSpan(
+              text: '  ${c > 0 ? '+' : c < 0 ? '−' : ''}${c.abs().round()}',
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: changeColor),
+            ),
+        ])),
+      ]),
+    );
+  }
+}
+
+/// Gráfica de líneas: efectividad por área en el tiempo, con los cambios de
+/// bolas como líneas punteadas. Al tocar un punto se ve su valor.
+class _PerformanceChart extends StatefulWidget {
+  final BallPerformance data;
+  const _PerformanceChart({required this.data});
+
+  @override
+  State<_PerformanceChart> createState() => _PerformanceChartState();
+}
+
+class _PerformanceChartState extends State<_PerformanceChart> {
+  BallEvalPoint? _selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final size = Size(c.maxWidth, 220);
+      final geo = _ChartGeometry(widget.data, size);
+      return MouseRegion(
+        onHover: (e) => _pick(geo, e.localPosition, hover: true),
+        onExit: (_) => setState(() => _selected = null),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (e) => _pick(geo, e.localPosition),
+          child: Semantics(
+            label: 'Gráfica de efectividad en evaluaciones con los cambios de bolas',
+            child: CustomPaint(size: size, painter: _ChartPainter(widget.data, geo, _selected)),
+          ),
+        ),
+      );
+    });
+  }
+
+  void _pick(_ChartGeometry geo, Offset pos, {bool hover = false}) {
+    BallEvalPoint? best;
+    var bestD = double.infinity;
+    for (final p in widget.data.evaluations) {
+      final d = (geo.point(p) - pos).distance;
+      if (d < bestD) {
+        bestD = d;
+        best = p;
+      }
+    }
+    final pick = bestD <= 24 ? best : null;
+    if (pick != _selected && (pick != null || hover)) setState(() => _selected = pick);
+  }
+}
+
+class _ChartGeometry {
+  final Rect plot;
+  final DateTime start;
+  final DateTime end;
+  final double minY;
+  final double maxY;
+
+  factory _ChartGeometry(BallPerformance d, Size s) {
+    final dates = [
+      ...d.evaluations.map((e) => e.date),
+      ...d.changes.map((c) => c.date),
+    ]..sort();
+    var start = dates.isEmpty ? DateTime.now().subtract(const Duration(days: 30)) : dates.first;
+    var end = dates.isEmpty ? DateTime.now() : dates.last;
+    if (end.difference(start).inDays < 14) {
+      start = start.subtract(const Duration(days: 7));
+      end = end.add(const Duration(days: 7));
+    }
+    final values = d.evaluations.map((e) => e.percent);
+    var minY = values.isEmpty ? 40.0 : ((values.reduce(math.min) - 5) / 10).floorToDouble() * 10;
+    var maxY = values.isEmpty ? 90.0 : ((values.reduce(math.max) + 5) / 10).ceilToDouble() * 10;
+    minY = minY.clamp(0, 90).toDouble();
+    maxY = maxY.clamp(minY + 10, 100).toDouble();
+    return _ChartGeometry._(Rect.fromLTRB(36, 22, s.width - 10, s.height - 22), start, end, minY, maxY);
+  }
+
+  _ChartGeometry._(this.plot, this.start, this.end, this.minY, this.maxY);
+
+  double x(DateTime d) {
+    final total = end.difference(start).inMinutes.toDouble();
+    final t = total <= 0 ? 0.5 : d.difference(start).inMinutes / total;
+    return plot.left + plot.width * t.clamp(0.0, 1.0);
+  }
+
+  double y(double v) => plot.bottom - plot.height * ((v - minY) / (maxY - minY)).clamp(0.0, 1.0);
+
+  Offset point(BallEvalPoint p) => Offset(x(p.date), y(p.percent));
+}
+
+class _ChartPainter extends CustomPainter {
+  final BallPerformance data;
+  final _ChartGeometry g;
+  final BallEvalPoint? selected;
+
+  _ChartPainter(this.data, this.g, this.selected);
+
+  void _text(Canvas canvas, String t, Offset at, {double size = 10, Color color = AppColors.neutral5,
+      FontWeight weight = FontWeight.w400, TextAlign align = TextAlign.left}) {
+    final tp = TextPainter(
+      text: TextSpan(text: t, style: TextStyle(fontSize: size, color: color, fontWeight: weight)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final dx = switch (align) {
+      TextAlign.right => at.dx - tp.width,
+      TextAlign.center => at.dx - tp.width / 2,
+      _ => at.dx,
+    };
+    tp.paint(canvas, Offset(dx, at.dy - tp.height / 2));
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = g.plot;
+    // Cuadrícula recesiva y eje Y.
+    final grid = Paint()
+      ..color = const Color(0xFFEEF1F4)
+      ..strokeWidth = 1;
+    for (var v = g.minY; v <= g.maxY + 0.1; v += 10) {
+      canvas.drawLine(Offset(p.left, g.y(v)), Offset(p.right, g.y(v)), grid);
+      _text(canvas, '${v.round()}%', Offset(p.left - 6, g.y(v)), align: TextAlign.right);
+    }
+    // Meses en el eje X.
+    var m = DateTime(g.start.year, g.start.month + 1);
+    while (!m.isAfter(g.end)) {
+      _text(canvas, _months[m.month - 1], Offset(g.x(m), p.bottom + 12), align: TextAlign.center);
+      m = DateTime(m.year, m.month + 1);
+    }
+    // Cambios de bolas: línea punteada y etiqueta.
+    final dash = Paint()
+      ..color = AppColors.neutral5
+      ..strokeWidth = 1.2;
+    for (final c in data.changes) {
+      final x = g.x(c.date);
+      for (var y = p.top; y < p.bottom; y += 7) {
+        canvas.drawLine(Offset(x, y), Offset(x, math.min(y + 4, p.bottom)), dash);
+      }
+      final label = '⇄ ${ballDay(c.date)}';
+      final tp = TextPainter(
+        text: TextSpan(text: label, style: const TextStyle(fontSize: 9.5, color: Colors.white, fontWeight: FontWeight.w700)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final w = tp.width + 12;
+      final left = (x - w / 2).clamp(0.0, size.width - w);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(left, p.top - 20, w, 16), const Radius.circular(8)),
+        Paint()..color = const Color(0xFF1F2A33),
+      );
+      tp.paint(canvas, Offset(left + 6, p.top - 20 + (16 - tp.height) / 2));
+    }
+    // Una línea por área (2 px) con marcadores de 8 px y anillo de superficie.
+    for (final e in ballAreaColors.entries) {
+      final pts = data.evaluations.where((v) => v.area == e.key).map(g.point).toList();
+      if (pts.isEmpty) continue;
+      final line = Paint()
+        ..color = e.value
+        ..strokeWidth = 2
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round;
+      final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+      for (final o in pts.skip(1)) {
+        path.lineTo(o.dx, o.dy);
+      }
+      canvas.drawPath(path, line);
+      for (final o in pts) {
+        canvas.drawCircle(o, 5, Paint()..color = Colors.white);
+        canvas.drawCircle(o, 4, Paint()..color = e.value);
+      }
+    }
+    // Punto elegido: valor y juego de bolas.
+    final s = selected;
+    if (s != null) {
+      final o = g.point(s);
+      canvas.drawCircle(o, 7, Paint()
+        ..color = ballAreaColors[s.area] ?? AppColors.primary
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2);
+      final since = data.changes.where((c) => !c.date.isAfter(s.date)).firstOrNull;
+      final line1 = '${ballPerformanceAreas[s.area] ?? s.area} · ${ballDay(s.date)}';
+      final line2 = '${s.percent.round()} %${since == null ? '' : ' · juego del ${ballDay(since.date)}'}';
+      final t1 = TextPainter(
+        text: TextSpan(text: line1, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final t2 = TextPainter(
+        text: TextSpan(text: line2, style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final w = math.max(t1.width, t2.width) + 16;
+      const h = 40.0;
+      var left = o.dx + 10;
+      if (left + w > size.width) left = o.dx - 10 - w;
+      var top = o.dy + 10;
+      if (top + h > size.height) top = o.dy - 10 - h;
+      final r = RRect.fromRectAndRadius(Rect.fromLTWH(left, top, w, h), const Radius.circular(8));
+      canvas.drawRRect(r, Paint()..color = Colors.white);
+      canvas.drawRRect(r, Paint()
+        ..color = const Color(0xFFD5DCE2)
+        ..style = PaintingStyle.stroke);
+      t1.paint(canvas, Offset(left + 8, top + 5));
+      t2.paint(canvas, Offset(left + 8, top + 21));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ChartPainter old) => old.data != data || old.selected != selected || old.g.plot != g.plot;
+}

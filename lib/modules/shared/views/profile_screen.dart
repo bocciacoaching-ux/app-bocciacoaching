@@ -224,12 +224,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     subtitle: 'Cuándo puedes entrenar: tu entrenador lo verá al programar tus sesiones',
                     onTap: () => Get.toNamed(AppRoutes.availability),
                   ),
-                if (isAthlete &&
-                    (session?.categories ?? const []).any((c) => c.toUpperCase().contains('BC3')))
+                if (isAthlete)
                   _Tile(
                     icon: Icons.sports_baseball_outlined,
-                    title: 'Calibrar boccias',
-                    subtitle: 'Tus bolas, su calibración en la rampa y el PDF para competir',
+                    title: 'Mis boccias',
+                    subtitle: (session?.categories ?? const []).any((c) => c.toUpperCase().contains('BC3'))
+                        ? 'Tus bolas, su calibración en la rampa y el PDF para competir'
+                        : 'Marca, dureza y peso de tus bolas y tu rendimiento con cada cambio',
                     onTap: () => Get.toNamed(AppRoutes.bocciaBalls),
                   ),
                 _Tile(

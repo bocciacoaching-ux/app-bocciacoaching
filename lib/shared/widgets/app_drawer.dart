@@ -324,10 +324,9 @@ class AppDrawer extends StatelessWidget {
                             },
                           ),
 
-                        // Atleta BC3: calibración de sus bolas (rampa).
-                        if (isAthlete &&
-                            (session?.categories ?? const [])
-                                .any((c) => c.toUpperCase().contains('BC3')))
+                        // Atleta (todas las categorías): ficha de sus bolas y
+                        // rendimiento con cada cambio; en BC3, además, la calibración.
+                        if (isAthlete)
                           _item(
                             context,
                             icon: Icons.sports_baseball_outlined,

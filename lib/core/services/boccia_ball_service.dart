@@ -14,8 +14,9 @@ class BallResult<T> {
   bool get ok => error == null && data != null;
 }
 
-/// Bocias del atleta BC3 (`/api/v1/me/boccia-balls`): registrar bolas,
-/// mediciones de calibración y la selección de las 6 por color.
+/// Bocias del atleta (`/api/v1/me/boccia-balls`): ficha de cada bola, la
+/// selección de las 6 por color, el rendimiento con cada cambio de bolas y,
+/// en BC3, las mediciones de calibración.
 class BocciaBallService {
   BocciaBallService._();
   static final BocciaBallService instance = BocciaBallService._();
@@ -33,15 +34,46 @@ class BocciaBallService {
         'No se pudieron cargar las bocias.',
       );
 
-  Future<BallResult<BocciaBall>> save({String? ballId, required String color, required String name, String? notes}) =>
-      _call(
+  Future<BallResult<BocciaBall>> save({
+    String? ballId,
+    required String color,
+    required String name,
+    String? notes,
+    String? brand,
+    String? model,
+    BallHardness? hardness,
+    double? weightG,
+    String? cover,
+  }) {
+    final body = jsonEncode({
+      'color': color,
+      'name': name,
+      'notes': notes,
+      'brand': brand,
+      'model': model,
+      'hardness': hardness?.key,
+      'weightG': weightG,
+      'cover': cover,
+    });
+    return _call(
         () => ballId == null
-            ? HttpLogger.post(Uri.parse(_base),
-                headers: _json, showErrorNotices: false, body: jsonEncode({'color': color, 'name': name, 'notes': notes}))
-            : HttpLogger.put(Uri.parse('$_base/$ballId'),
-                headers: _json, showErrorNotices: false, body: jsonEncode({'color': color, 'name': name, 'notes': notes})),
+            ? HttpLogger.post(Uri.parse(_base), headers: _json, showErrorNotices: false, body: body)
+            : HttpLogger.put(Uri.parse('$_base/$ballId'), headers: _json, showErrorNotices: false, body: body),
         (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
         'No se pudo guardar la bola.',
+      );
+  }
+
+  /// Rendimiento en evaluaciones con cada juego de bolas (propio o, con
+  /// [athleteId], de un atleta del entrenador).
+  Future<BallResult<BallPerformance>> performance({String? athleteId}) => _call(
+        () => HttpLogger.get(
+            Uri.parse(athleteId == null
+                ? '$_base/performance'
+                : '${AppConfig.baseUrl}/v1/coach/athletes/$athleteId/boccia-balls/performance'),
+            showErrorNotices: false),
+        (d) => BallPerformance.fromJson(d as Map<String, dynamic>),
+        'No se pudo cargar el rendimiento.',
       );
 
   Future<BallResult<bool>> delete(String ballId) => _call(
