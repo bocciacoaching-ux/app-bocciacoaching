@@ -465,7 +465,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       backgroundColor: AppColors.surface,
       elevation: 0,
       scrolledUnderElevation: 1,
-      leading: IconButton(
+      leading: IconButton(tooltip: 'Volver',
         icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
         onPressed: () async {
           if (await _confirmLeave() && mounted) Navigator.of(context).pop();
@@ -1694,7 +1694,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 DataCell(Text(mi.mesocycleName ?? '—', style: const TextStyle(fontSize: 12))),
                 DataCell(mi.hasPeakPerformance
                     ? Icon(Icons.trending_up_rounded, size: 18, color: AppColors.chart4)
-                    : Text('—', style: TextStyle(color: AppColors.textDisabled))),
+                    : Text('—', style: TextStyle(color: AppColors.textSecondary))),
                 DataCell(
                   mi.microcycleId != null
                       ? Row(mainAxisSize: MainAxisSize.min, children: [

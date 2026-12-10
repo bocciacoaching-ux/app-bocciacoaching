@@ -658,7 +658,7 @@ class _BiasText extends StatelessWidget {
           child: Text(
             'Tendencia · ${parts.join(' · ')}'
             '${vertical ? '' : ' · Fallos: $left izq. / $right der.'}',
-            style: TextStyle(fontSize: 11.5, color: AppColors.headerGradientTop, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 11.5, color: AppColors.primaryStrong, fontWeight: FontWeight.w600),
           ),
         ),
       ]),

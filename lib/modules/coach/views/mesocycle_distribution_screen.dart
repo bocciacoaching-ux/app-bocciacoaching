@@ -221,7 +221,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
           backgroundColor: AppColors.surface,
           elevation: 0,
           scrolledUnderElevation: 1,
-          leading: IconButton(
+          leading: IconButton(tooltip: 'Volver',
             icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
             onPressed: () async {
               if (await _confirmLeave() && context.mounted) Navigator.of(context).pop();

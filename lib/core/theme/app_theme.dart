@@ -98,10 +98,15 @@ abstract final class AppTheme {
           ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(shape: _buttonShape),
+          style: OutlinedButton.styleFrom(
+            shape: _buttonShape,
+            // En oscuro el azul de relleno no contrasta sobre la superficie;
+            // primary es el azul de texto de cada modo.
+            foregroundColor: AppColors.primary,
+          ),
         ),
         textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(shape: _buttonShape),
+          style: TextButton.styleFrom(shape: _buttonShape, foregroundColor: AppColors.primary),
         ),
         textTheme: const TextTheme(
           headlineLarge: AppTextStyles.headlineLarge,

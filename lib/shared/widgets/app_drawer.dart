@@ -653,7 +653,7 @@ class AppDrawer extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.chart5,
+                    color: AppColors.chart5Text,
                   ),
                 ),
               ),

@@ -294,7 +294,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                     label: 'Invitar atleta',
                     icon: Icons.email_outlined,
                     backgroundColor: AppColors.secondary,
-                    foregroundColor: AppColors.primaryFill,
+                    foregroundColor: AppColors.onSecondary,
                     onTap: () {
                       setState(() => _fabOpen = false);
                       _showInviteAthleteSheet();
@@ -322,6 +322,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
         FloatingActionButton(
           heroTag: 'main_fab',
           onPressed: () => setState(() => _fabOpen = !_fabOpen),
+          tooltip: _fabOpen ? 'Cerrar acciones' : 'Agregar',
           backgroundColor: AppColors.primaryFill,
           foregroundColor: AppColors.onColor,
           child: AnimatedRotation(
@@ -448,7 +449,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
       automaticallyImplyLeading: false,
       leading: AppScaffold.usesPersistentDrawer(context)
           ? null
-          : IconButton(
+          : IconButton(tooltip: 'Abrir menú',
               icon: Icon(Icons.menu, color: AppColors.textSecondary),
               onPressed: () => _scaffoldKey.currentState?.openDrawer(),
             ),
@@ -486,7 +487,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   onChanged: (v) => setState(() => _search = v),
                   decoration: InputDecoration(
                     hintText: 'Busca atleta o clasificación',
-                    hintStyle: TextStyle(fontSize: 13, color: AppColors.textDisabled),
+                    hintStyle: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                     prefixIcon: Icon(Icons.search, size: 20, color: AppColors.iconMuted),
                     filled: true,
                     fillColor: AppColors.background,
@@ -710,7 +711,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: active ? AppColors.primary : Colors.transparent,
+          color: active ? AppColors.primaryFill : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
         ),
         child: Icon(icon, size: 20, color: active ? AppColors.onColor : AppColors.iconMuted),
@@ -726,7 +727,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(
-          color: active ? AppColors.primary : AppColors.surface,
+          color: active ? AppColors.primaryFill : AppColors.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: active ? AppColors.primary : AppColors.border,
@@ -817,7 +818,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
           Text('Sin resultados', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary, fontSize: 16)),
           SizedBox(height: 4),
           Text('Intenta con otro nombre o ajusta los filtros',
-              style: TextStyle(fontSize: 12, color: AppColors.textDisabled)),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -841,7 +842,7 @@ class _AthleteCard extends StatelessWidget {
         opacity: inactive ? 0.5 : 1.0,
         child: Container(
           decoration: BoxDecoration(
-            color: selected ? AppColors.primary10 : AppColors.white,
+            color: selected ? AppColors.primary10 : AppColors.surface,
             borderRadius: BorderRadius.circular(16),
             boxShadow: const [
               BoxShadow(
@@ -968,7 +969,7 @@ class _AthleteListRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? AppColors.primary10 : AppColors.white,
+            color: selected ? AppColors.primary10 : AppColors.surface,
             borderRadius: BorderRadius.circular(14),
             boxShadow: const [
               BoxShadow(

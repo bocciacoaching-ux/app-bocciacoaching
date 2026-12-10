@@ -85,7 +85,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          IconButton(
+          IconButton(tooltip: 'Volver',
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.white),
             onPressed: () => Navigator.of(context).maybePop(),
           ),

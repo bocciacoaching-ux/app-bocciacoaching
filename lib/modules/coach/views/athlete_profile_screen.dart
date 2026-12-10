@@ -984,7 +984,7 @@ class _Avatar extends StatelessWidget {
       radius: 42,
       fontSize: 28,
       backgroundColor: AppColors.secondary,
-      foregroundColor: AppColors.headerGradientTop,
+      foregroundColor: AppColors.primaryStrong,
       borderWidth: 3,
       borderColor: AppColors.white.withValues(alpha: 0.25),
     );

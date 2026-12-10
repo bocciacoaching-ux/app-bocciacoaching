@@ -103,7 +103,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
         scrolledUnderElevation: 1,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
-            : IconButton(
+            : IconButton(tooltip: 'Abrir menú',
                 icon: Icon(Icons.menu, color: AppColors.textSecondary),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
@@ -365,7 +365,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                 style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.headerGradientTop)),
+                    color: AppColors.primaryStrong)),
           ),
           const SizedBox(width: 10),
           Expanded(

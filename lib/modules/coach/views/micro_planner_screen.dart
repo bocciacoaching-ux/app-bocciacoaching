@@ -1272,7 +1272,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               width: 86,
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
               decoration: BoxDecoration(
-                color: selected ? AppColors.primary : AppColors.surface,
+                color: selected ? AppColors.primaryFill : AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: selected ? AppColors.primary : AppColors.border),
               ),
@@ -2156,6 +2156,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             padding: EdgeInsets.zero,
             iconSize: 18,
             onPressed: onTap,
+            tooltip: icon == Icons.add_rounded ? 'Sumar' : 'Restar',
             icon: Icon(icon, color: onTap == null ? AppColors.border : AppColors.primary),
           ),
         );

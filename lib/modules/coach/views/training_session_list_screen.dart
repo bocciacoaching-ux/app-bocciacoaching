@@ -267,7 +267,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
               height: 38,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: today ? AppColors.primary : Colors.transparent,
+                color: today ? AppColors.primaryFill : Colors.transparent,
                 shape: BoxShape.circle,
               ),
               child: Text('${date.day}',

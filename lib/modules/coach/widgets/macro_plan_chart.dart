@@ -299,7 +299,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
                       style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w800,
-                          color: selected ? AppColors.white : AppColors.headerGradientTop)),
+                          color: selected ? AppColors.white : AppColors.primaryStrong)),
                   Positioned(
                     top: 3,
                     right: 4,

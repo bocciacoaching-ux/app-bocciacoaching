@@ -307,7 +307,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
           ),
           child: Row(
             children: [
-              IconButton(
+              IconButton(tooltip: 'Volver',
                 onPressed: () {
                   context.read<StatisticsProvider>().clearSelectedEvaluation();
                 },
@@ -668,7 +668,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [AppColors.primary, AppColors.actionPrimaryActive],
+                colors: [AppColors.primaryFill, AppColors.actionPrimaryActive],
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
               ),

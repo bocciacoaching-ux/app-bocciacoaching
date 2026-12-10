@@ -957,13 +957,13 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         // Opción del menú: sin salto de "atrás". Si se llegó empujando la
         // pantalla (perfil o modo entrenador), sí se puede volver.
         leading: _readOnly || Navigator.of(context).canPop() && !AppScaffold.usesPersistentDrawer(context)
-            ? IconButton(
+            ? IconButton(tooltip: 'Volver',
                 icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : (AppScaffold.usesPersistentDrawer(context)
                 ? null
-                : IconButton(
+                : IconButton(tooltip: 'Abrir menú',
                     icon: Icon(Icons.menu, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
@@ -1139,7 +1139,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     ];
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: const Color(0xFFE4EAF0), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(12)),
       child: Row(children: [
         for (final (i, (icon, text)) in items.indexed)
           Expanded(
@@ -1147,7 +1147,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               selected: _tab == i,
               button: true,
               child: Material(
-                color: _tab == i ? AppColors.white : Colors.transparent,
+                color: _tab == i ? AppColors.surface : Colors.transparent,
                 elevation: _tab == i ? 1 : 0,
                 borderRadius: BorderRadius.circular(9),
                 child: InkWell(
@@ -1358,7 +1358,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                 decoration: BoxDecoration(
-                  color: n > 0 ? c.withValues(alpha: 0.13) : AppColors.white,
+                  color: n > 0 ? c.withValues(alpha: 0.13) : AppColors.surface,
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
                     color: cur ? c : (n > 0 ? Colors.transparent : AppColors.border),
@@ -1436,9 +1436,9 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             if (_recentlyIn(b))
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                decoration: BoxDecoration(color: const Color(0xFFFCEBDD), borderRadius: BorderRadius.circular(6)),
+                decoration: BoxDecoration(color: AppColors.warningContainer, borderRadius: BorderRadius.circular(6)),
                 child: Text('Entró ${ballDay(b.inGameSince!)}',
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFFB4561A))),
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.warning)),
               ),
           ]),
           subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

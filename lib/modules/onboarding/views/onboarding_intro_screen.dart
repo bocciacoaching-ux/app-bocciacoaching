@@ -840,7 +840,7 @@ class _ChecklistRow extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: done
-                    ? AppColors.success
+                    ? AppColors.successFill
                     : (isNext ? AppColors.primary : AppColors.white),
                 border: done || isNext
                     ? null

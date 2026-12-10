@@ -192,7 +192,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [AppColors.chart4, AppColors.chart3]),
+                gradient: LinearGradient(colors: [AppColors.chart4Fill, AppColors.chart3Fill]),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(Icons.auto_awesome_rounded, color: AppColors.white),

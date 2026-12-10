@@ -185,7 +185,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           automaticallyImplyLeading: false,
           leading: widget.embedded
               ? null
-              : IconButton(
+              : IconButton(tooltip: 'Volver',
                   icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
                   color: AppColors.textSecondary,
                   onPressed: () => Navigator.of(context).pop(),
@@ -550,7 +550,7 @@ class _MessageBubble extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
                 decoration: BoxDecoration(
-                  color: mine ? AppColors.primary : AppColors.surface,
+                  color: mine ? AppColors.primaryFill : AppColors.surface,
                   borderRadius: BorderRadius.only(
                     topLeft: const Radius.circular(14),
                     topRight: const Radius.circular(14),

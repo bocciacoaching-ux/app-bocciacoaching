@@ -1219,7 +1219,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           height: 20,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: met ? AppColors.success : AppColors.surfaceVariant,
+            color: met ? AppColors.successFill : AppColors.surfaceVariant,
           ),
           child: Icon(
             met ? Icons.check : Icons.close,

@@ -154,7 +154,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F9FE),
+        color: AppColors.primaryContainer,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFF9CC3EC), width: 1.4),
       ),

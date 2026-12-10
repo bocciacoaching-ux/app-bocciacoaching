@@ -833,7 +833,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: rank == 1 ? AppColors.chart5 : AppColors.textSecondary,
+                color: rank == 1 ? AppColors.chart5Text : AppColors.textSecondary,
               ),
             ),
           ),
@@ -1015,7 +1015,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.primary, AppColors.primary80],
+          colors: [AppColors.primaryFill, AppColors.primary80],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -1200,7 +1200,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.chart5,
+                    color: AppColors.chart5Text,
                   ),
                 ),
               ),
@@ -1514,7 +1514,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: hasNoTeam
-                ? [AppColors.chart5, AppColors.chart5.withValues(alpha: 0.8)]
+                ? [AppColors.chart5Fill, AppColors.chart5.withValues(alpha: 0.8)]
                 : [AppColors.primary, AppColors.primary80],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,

@@ -169,7 +169,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         scrolledUnderElevation: 1,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
-            : IconButton(
+            : IconButton(tooltip: 'Abrir menú',
                 icon: Icon(Icons.menu, color: AppColors.textSecondary),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),

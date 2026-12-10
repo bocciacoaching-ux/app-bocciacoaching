@@ -158,7 +158,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         elevation: 0,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
-            : IconButton(
+            : IconButton(tooltip: 'Abrir menú',
                 icon: Icon(Icons.menu, color: AppColors.textSecondary),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
@@ -779,7 +779,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               width: 22,
               height: 22,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: today ? AppColors.primary : null, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: today ? AppColors.primaryFill : null, shape: BoxShape.circle),
               child: Text('${day.day}',
                   style: TextStyle(
                     fontSize: 12,

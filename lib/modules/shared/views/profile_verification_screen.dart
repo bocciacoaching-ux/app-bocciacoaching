@@ -277,8 +277,8 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
   Widget _statusCard(MyVerification v) {
     if (v.isVerified && !_editing) {
       return _box(
-        color: const Color(0xFFEAF3FD),
-        border: const Color(0xFFC9DEF5),
+        color: AppColors.primaryContainer,
+        border: AppColors.border,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Row(children: [
             VerifiedSeal(size: 26),
@@ -307,8 +307,8 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
     if (v.inReview && !_editing) {
       final waitingCoach = v.endorsementStatus == 'pending';
       return _box(
-        color: const Color(0xFFFDF5EC),
-        border: const Color(0xFFF3CFAE),
+        color: AppColors.warningContainer,
+        border: AppColors.border,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(Icons.hourglass_top_rounded, color: AppColors.warning),
@@ -352,8 +352,8 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
     final rejected = v.status == 'rejected';
     final more = v.status == 'more_info';
     return _box(
-      color: rejected || more ? const Color(0xFFFDF1E7) : const Color(0xFFEAF3FD),
-      border: rejected || more ? const Color(0xFFF3CFAE) : const Color(0xFFC9DEF5),
+      color: rejected || more ? AppColors.warningContainer : AppColors.primaryContainer,
+      border: AppColors.border,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           rejected || more
@@ -555,7 +555,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         color: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: picked != null ? AppColors.success : const Color(0xFFAFC3D6), width: 1.4),
+          side: BorderSide(color: picked != null ? AppColors.success : AppColors.borderStrong, width: 1.4),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -568,7 +568,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                 child: Container(
                   width: 64,
                   height: 46,
-                  color: const Color(0xFFE6EEF5),
+                  color: AppColors.primaryContainer,
                   child: picked == null
                       ? Icon(icon, color: AppColors.primary)
                       : Image.memory(picked.bytes, fit: BoxFit.cover),
@@ -597,7 +597,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: on ? const Color(0xFFF2F8FE) : AppColors.white,
+        color: on ? AppColors.primaryContainer : AppColors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: on ? kVerifiedBlue : AppColors.border, width: on ? 2 : 1.2),

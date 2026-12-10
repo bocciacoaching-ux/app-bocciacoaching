@@ -1195,7 +1195,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: IconButton(
+            child: IconButton(tooltip: 'Cerrar',
               icon: Icon(Icons.close_rounded, color: AppColors.iconMuted),
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -1410,7 +1410,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         children: [
           // Barra superior: salir, avance y cronómetro.
           Row(children: [
-            IconButton(
+            IconButton(tooltip: 'Cerrar',
               icon: Icon(Icons.close_rounded, color: AppColors.iconMuted),
               onPressed: () => Navigator.maybePop(context),
             ),
@@ -1959,7 +1959,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               height: 104,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [AppColors.chart4, AppColors.chart3]),
+                gradient: LinearGradient(colors: [AppColors.chart4Fill, AppColors.chart3Fill]),
               ),
               child: Icon(answered ? Icons.task_alt_rounded : Icons.menu_book_rounded, size: 52, color: AppColors.white),
             ),
@@ -2144,7 +2144,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       Padding(
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
         child: Row(children: [
-          IconButton(
+          IconButton(tooltip: 'Cerrar',
             icon: Icon(Icons.close_rounded, color: AppColors.iconMuted),
             onPressed: () => Navigator.maybePop(context),
           ),
@@ -2582,7 +2582,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [AppColors.rating, _flame]),
+                gradient: LinearGradient(colors: [AppColors.ratingFill, _flame]),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(children: [

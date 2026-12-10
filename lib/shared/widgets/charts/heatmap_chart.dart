@@ -34,7 +34,7 @@ class HeatmapChart extends StatelessWidget {
             Center(
               child: Text(
                 "Mapa de Calor",
-                style: TextStyle(color: AppColors.textDisabled, fontWeight: FontWeight.bold),
+                style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
               ),
             ),
           ],

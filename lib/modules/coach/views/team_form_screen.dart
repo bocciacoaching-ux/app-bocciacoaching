@@ -695,7 +695,7 @@ class _ToggleTile extends StatelessWidget {
                 height: 38,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: selected ? AppColors.primary : AppColors.background,
+                  color: selected ? AppColors.primaryFill : AppColors.background,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: icon != null

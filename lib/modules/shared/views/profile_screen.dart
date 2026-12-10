@@ -160,7 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: Text('Mi perfil',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
         leading: Navigator.of(context).canPop()
-            ? IconButton(
+            ? IconButton(tooltip: 'Volver',
                 icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
                 onPressed: () => Navigator.of(context).pop(),
               )
@@ -619,7 +619,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: isActive ? AppColors.primary : AppColors.background,
+              color: isActive ? AppColors.primaryFill : AppColors.background,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(_roleIcon(rolId), color: isActive ? AppColors.white : AppColors.iconMuted),
@@ -717,7 +717,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: imageProvider == null
                       ? Text(initials,
                           style: TextStyle(
-                              color: AppColors.headerGradientTop, fontWeight: FontWeight.bold, fontSize: 26))
+                              color: AppColors.primaryStrong, fontWeight: FontWeight.bold, fontSize: 26))
                       : null,
                 ),
               ),
@@ -740,7 +740,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           padding: EdgeInsets.all(7),
                           child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.headerGradientTop),
                         )
-                      : Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.headerGradientTop),
+                      : Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.primaryStrong),
                 ),
               ),
             ),

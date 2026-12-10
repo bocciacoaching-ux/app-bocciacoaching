@@ -109,7 +109,7 @@ class _TrainingSessionFormScreenState
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        leading: IconButton(
+        leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -208,7 +208,7 @@ class _TrainingSessionFormScreenState
                     horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.primary
+                      ? AppColors.primaryFill
                       : AppColors.surface,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
@@ -239,7 +239,7 @@ class _TrainingSessionFormScreenState
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                       decoration: BoxDecoration(
-                        color: isSelected ? AppColors.white : AppColors.primary10,
+                        color: isSelected ? AppColors.surface : AppColors.primary10,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text('$existing',

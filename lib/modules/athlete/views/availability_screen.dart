@@ -107,13 +107,13 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: Navigator.of(context).canPop() && !AppScaffold.usesPersistentDrawer(context)
-            ? IconButton(
+            ? IconButton(tooltip: 'Volver',
                 icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
                 onPressed: () => Navigator.of(context).maybePop(),
               )
             : (AppScaffold.usesPersistentDrawer(context)
                 ? null
-                : IconButton(
+                : IconButton(tooltip: 'Abrir menú',
                     icon: Icon(Icons.menu, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
@@ -223,7 +223,7 @@ class _DayCard extends StatelessWidget {
       duration: const Duration(milliseconds: 180),
       padding: const EdgeInsets.fromLTRB(14, 8, 10, 12),
       decoration: BoxDecoration(
-        color: d.available ? AppColors.white : AppColors.background,
+        color: d.available ? AppColors.surface : AppColors.background,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: d.available ? AppColors.primary.withValues(alpha: 0.35) : AppColors.border),
       ),
@@ -234,7 +234,7 @@ class _DayCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: d.available ? AppColors.headerGradientTop : AppColors.textSecondary,
+                  color: d.available ? AppColors.primaryStrong : AppColors.textSecondary,
                 )),
           ),
           Text(d.available ? 'Puedo' : 'No puedo',
@@ -279,14 +279,14 @@ class _DayCard extends StatelessWidget {
               child: Text('Sesiones que puedo hacer ese día',
                   style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
             ),
-            IconButton(
+            IconButton(tooltip: 'Restar',
               visualDensity: VisualDensity.compact,
               onPressed: d.maxSessions > 1 ? () => onChanged(d.copyWith(maxSessions: d.maxSessions - 1)) : null,
               icon: const Icon(Icons.remove_circle_outline),
               color: AppColors.primary,
             ),
             Text('${d.maxSessions}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            IconButton(
+            IconButton(tooltip: 'Sumar',
               visualDensity: VisualDensity.compact,
               onPressed: d.maxSessions < 4 ? () => onChanged(d.copyWith(maxSessions: d.maxSessions + 1)) : null,
               icon: const Icon(Icons.add_circle_outline),
@@ -317,7 +317,7 @@ class AvailabilityWeekStrip extends StatelessWidget {
               child: Container(
                 height: 58,
                 decoration: BoxDecoration(
-                  color: d.available ? AppColors.primary : AppColors.background,
+                  color: d.available ? AppColors.primaryFill : AppColors.background,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: d.available ? AppColors.primary : AppColors.border),
                 ),

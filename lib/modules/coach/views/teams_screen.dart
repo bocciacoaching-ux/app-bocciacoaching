@@ -49,7 +49,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         centerTitle: false,
-        leading: IconButton(
+        leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
         ),

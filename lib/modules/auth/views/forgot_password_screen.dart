@@ -213,7 +213,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       ),
       mobileHeaderExtra: Padding(
         padding: EdgeInsets.only(top: topPadding + 12, left: 16),
-        child: IconButton(
+        child: IconButton(tooltip: 'Volver',
           icon: const Icon(Icons.arrow_back, color: AppColors.white),
           onPressed: () => Navigator.pop(context),
         ),
@@ -379,7 +379,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           decoration: _inputDecoration(
             hint: '••••••••',
             prefixIcon: Icons.lock_outline,
-            suffixIcon: IconButton(
+            suffixIcon: IconButton(tooltip: 'Mostrar u ocultar contraseña',
               icon: Icon(_showPassword ? Icons.visibility : Icons.visibility_off),
               onPressed: () => setState(() => _showPassword = !_showPassword),
             ),

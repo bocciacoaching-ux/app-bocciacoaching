@@ -552,7 +552,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
           Icon(icon, size: 18, color: AppColors.iconMuted),
           const SizedBox(width: 10),
           Expanded(child: Text(label, style: const TextStyle(fontSize: 13.5))),
-          IconButton(
+          IconButton(tooltip: 'Restar',
             visualDensity: VisualDensity.compact,
             onPressed: value - step < 0 ? null : () => onChanged(value - step),
             icon: const Icon(Icons.remove_circle_outline),
@@ -561,7 +561,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
             width: 64,
             child: Text('$value $unit', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
-          IconButton(
+          IconButton(tooltip: 'Sumar',
             visualDensity: VisualDensity.compact,
             onPressed: () => onChanged(value + step),
             icon: const Icon(Icons.add_circle_outline),

@@ -1961,7 +1961,7 @@ class _AthleteHeader extends StatelessWidget {
           CircleAvatar(
             radius: 26,
             backgroundColor: AppColors.secondary,
-            foregroundColor: AppColors.headerGradientTop,
+            foregroundColor: AppColors.onSecondary,
             child: Text(initials.isEmpty ? '?' : initials,
                 style: const TextStyle(fontWeight: FontWeight.bold)),
           ),

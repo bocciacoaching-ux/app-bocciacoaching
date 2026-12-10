@@ -377,7 +377,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFFF2F7FA) : AppColors.white,
+              color: selected ? AppColors.primaryContainer : AppColors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1.5),
             ),

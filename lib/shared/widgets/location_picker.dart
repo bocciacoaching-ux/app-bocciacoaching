@@ -556,7 +556,7 @@ class _SheetFrame extends StatelessWidget {
                     Expanded(
                       child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                     ),
-                    IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
+                    IconButton(tooltip: 'Cerrar', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
                   ],
                 ),
               ),
