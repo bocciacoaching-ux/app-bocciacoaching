@@ -153,16 +153,19 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
 
   Widget _streakHero(TrainingStreak s) {
     const labels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    // Con racha, la tarjeta toma el mismo color que la tarjeta de racha del inicio.
+    final onFire = s.currentStreak > 0;
+    final top = onFire ? AppColors.streakFlameFill : AppColors.headerGradientTop;
     return Container(
       padding: const EdgeInsets.all(AppSpace.s20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+          colors: onFire ? [AppColors.streakFlameFill, AppColors.streakFlameFill] : [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: AppShadow.glow(AppColors.headerGradientTop),
+        boxShadow: AppShadow.glow(top),
       ),
       child: Column(
         children: [
@@ -176,11 +179,11 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
                 width: 74,
                 height: 74,
                 decoration: BoxDecoration(
-                  color: s.currentStreak > 0 ? flame.withValues(alpha: 0.18) : AppColors.white.withValues(alpha: 0.12),
+                  color: onFire ? AppColors.white.withValues(alpha: 0.22) : AppColors.white.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.local_fire_department_rounded,
-                    size: 48, color: s.currentStreak > 0 ? flame : AppColors.white.withValues(alpha: 0.5)),
+                    size: 48, color: onFire ? AppColors.white : AppColors.white.withValues(alpha: 0.5)),
               ),
             ),
             const SizedBox(width: AppSpace.s16),
@@ -200,7 +203,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               for (var i = 0; i < 7; i++)
-                _dayDot(labels[i], i < s.week.length ? s.week[i] : const StreakDay(null, 'rest', false)),
+                _dayDot(labels[i], i < s.week.length ? s.week[i] : const StreakDay(null, 'rest', false), onFire: onFire),
             ],
           ),
           const SizedBox(height: AppSpace.s12),
@@ -221,9 +224,12 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
     );
   }
 
-  Widget _dayDot(String label, StreakDay d) {
+  Widget _dayDot(String label, StreakDay d, {bool onFire = false}) {
     final (Color bg, Widget icon) = switch (d.state) {
-      'done' => (flame, const Icon(Icons.local_fire_department_rounded, size: 18, color: AppColors.white)),
+      // Sobre el fondo naranja, el día hecho se invierte: círculo blanco y llama naranja.
+      'done' => onFire
+          ? (AppColors.white, Icon(Icons.local_fire_department_rounded, size: 18, color: AppColors.streakFlameFill))
+          : (AppColors.streakFlameFill, const Icon(Icons.local_fire_department_rounded, size: 18, color: AppColors.white)),
       'in_progress' => (AppColors.secondary, Icon(Icons.timelapse_rounded, size: 18, color: AppColors.primaryStrong)),
       'missed' => (AppColors.white.withValues(alpha: 0.12), Icon(Icons.close_rounded, size: 16, color: AppColors.white.withValues(alpha: 0.6))),
       'pending' => (AppColors.white.withValues(alpha: 0.18), const Icon(Icons.sports_handball_rounded, size: 16, color: AppColors.white)),
