@@ -139,7 +139,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                   label: Text(e.value),
                   selected: selected,
                   showCheckmark: false,
-                  selectedColor: AppColors.primary,
+                  selectedColor: AppColors.primaryFill,
                   backgroundColor: AppColors.surface,
                   labelStyle: TextStyle(
                     color: selected ? AppColors.white : AppColors.textPrimary,

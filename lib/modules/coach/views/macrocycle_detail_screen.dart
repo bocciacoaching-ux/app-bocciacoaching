@@ -164,7 +164,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
               label: Text(_sectionsNav[i].$1),
               selected: _activeSection == i,
               showCheckmark: false,
-              selectedColor: AppColors.primary,
+              selectedColor: AppColors.primaryFill,
               backgroundColor: AppColors.primary10,
               side: BorderSide.none,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

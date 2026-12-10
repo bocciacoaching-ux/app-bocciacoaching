@@ -344,7 +344,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               label: Text(_chipLabel(f)),
               selected: _filter == f,
               showCheckmark: false,
-              selectedColor: AppColors.primary,
+              selectedColor: AppColors.primaryFill,
               backgroundColor: AppColors.surface,
               side: BorderSide(color: _filter == f ? AppColors.primary : AppColors.border),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

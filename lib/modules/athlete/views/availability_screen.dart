@@ -258,7 +258,7 @@ class _DayCard extends StatelessWidget {
                 tooltip: s.hours,
                 selected: d.hasSlot(s),
                 showCheckmark: false,
-                selectedColor: AppColors.primary,
+                selectedColor: AppColors.primaryFill,
                 backgroundColor: AppColors.primary10,
                 side: BorderSide.none,
                 labelStyle: TextStyle(
