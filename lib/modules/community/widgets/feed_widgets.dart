@@ -216,54 +216,105 @@ class FeedGallery extends StatelessWidget {
   }
 }
 
-/// Muestra las 5 reacciones encima del botón. Devuelve la elegida, '' para quitar, o null si se cerró.
-Future<String?> showReactionPicker(BuildContext context, {FeedReaction? current}) async {
-  final box = context.findRenderObject() as RenderBox?;
-  final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
-  if (box == null || overlay == null) return null;
-  final topLeft = box.localToGlobal(Offset.zero, ancestor: overlay);
-  final rect = RelativeRect.fromLTRB(
-    topLeft.dx,
-    topLeft.dy - 70,
-    overlay.size.width - topLeft.dx - box.size.width,
-    overlay.size.height - topLeft.dy,
-  );
-  return showMenu<String>(
-    context: context,
-    position: rect,
-    color: Colors.white,
-    elevation: 8,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-    items: [
-      PopupMenuItem<String>(
-        enabled: false,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Builder(
-          builder: (ctx) => Row(mainAxisSize: MainAxisSize.min, children: [
-            for (final r in FeedReaction.values)
-              Tooltip(
-                message: r.label,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () => Navigator.of(ctx).pop(r == current ? '' : r.key),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
-                    decoration: r == current
-                        ? BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(20))
-                        : null,
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text(r.emoji, style: const TextStyle(fontSize: 24)),
-                      Text(r.label,
-                          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
-                    ]),
-                  ),
-                ),
-              ),
-          ]),
+/// Fila con las 5 reacciones, dentro de la misma tarjeta (sin ventanas
+/// flotantes: así también funciona encima o al lado de un video de YouTube).
+/// Tocar la reacción actual la quita.
+class InlineReactionPicker extends StatelessWidget {
+  final FeedReaction? current;
+  final ValueChanged<FeedReaction?> onPick;
+  final VoidCallback onClose;
+  final bool dense;
+
+  const InlineReactionPicker({
+    super.key,
+    required this.current,
+    required this.onPick,
+    required this.onClose,
+    this.dense = false,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: EdgeInsets.symmetric(vertical: dense ? 2 : 6),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: AppColors.neutral8),
+          boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
         ),
-      ),
-    ],
-  );
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Flexible(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                for (final r in FeedReaction.values)
+                  Tooltip(
+                    message: r == current ? 'Quitar ${r.label}' : r.label,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () => onPick(r == current ? null : r),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: dense ? 5 : 7, vertical: dense ? 2 : 4),
+                        decoration: r == current
+                            ? BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(20))
+                            : null,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Text(r.emoji, style: TextStyle(fontSize: dense ? 19 : 24)),
+                          if (!dense)
+                            Text(r.label,
+                                style: const TextStyle(
+                                    fontSize: 9.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                        ]),
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Cerrar',
+            visualDensity: VisualDensity.compact,
+            iconSize: dense ? 16 : 18,
+            onPressed: onClose,
+            icon: const Icon(Icons.close_rounded, color: AppColors.neutral5),
+          ),
+        ]),
+      );
+}
+
+/// Íconos superpuestos de las reacciones más usadas.
+class ReactionStack extends StatelessWidget {
+  final List<FeedReaction> top;
+  final double size;
+  const ReactionStack(this.top, {super.key, this.size = 22});
+
+  @override
+  Widget build(BuildContext context) {
+    if (top.isEmpty) return const SizedBox.shrink();
+    final step = size * 0.73;
+    return SizedBox(
+      width: step * (top.length - 1) + size,
+      height: size,
+      child: Stack(children: [
+        for (var i = 0; i < top.length; i++)
+          Positioned(
+            left: i * step,
+            child: Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.neutral8),
+              ),
+              child: Text(top[i].emoji, style: TextStyle(fontSize: size * 0.55)),
+            ),
+          ),
+      ]),
+    );
+  }
 }
 
 const _reportReasons = [
@@ -357,6 +408,9 @@ class _FeedPostCardState extends State<FeedPostCard> {
   bool _showAll = false;
   bool _reacting = false;
 
+  /// Fila de reacciones abierta (en lugar de los botones).
+  bool _picking = false;
+
   FeedPost get p => widget.post;
 
   Future<void> _openDetail() async {
@@ -371,25 +425,26 @@ class _FeedPostCardState extends State<FeedPostCard> {
     }
   }
 
-  Future<void> _react(BuildContext buttonContext) async {
+  /// Elige desde la fila de reacciones.
+  Future<void> _pick(FeedReaction? next) async {
+    setState(() => _picking = false);
     if (_reacting) return;
-    final choice = await showReactionPicker(buttonContext, current: p.myReaction);
-    if (choice == null || !mounted) return;
-    final next = choice.isEmpty ? null : FeedReaction.parse(choice);
     await _apply(next);
+  }
+
+  /// Toque largo: "Me gusta" directo (o la quita si ya había reaccionado).
+  Future<void> _quickToggle() async {
+    if (_reacting) return;
+    await _apply(p.myReaction == null ? FeedReaction.like : null);
   }
 
   Future<void> _apply(FeedReaction? next) async {
     final prev = p;
     // Optimista.
-    final counts = Map<String, int>.from(p.reactions);
-    if (p.myReaction != null) counts[p.myReaction!.key] = (counts[p.myReaction!.key] ?? 1) - 1;
-    if (next != null) counts[next.key] = (counts[next.key] ?? 0) + 1;
-    counts.removeWhere((_, v) => v <= 0);
-    final delta = (next != null ? 1 : 0) - (p.myReaction != null ? 1 : 0);
+    final (counts, total) = applyReaction(p.reactions, p.reactionCount, p.myReaction, next);
     widget.onChanged(p.copyWith(
       reactions: counts,
-      reactionCount: p.reactionCount + delta,
+      reactionCount: total,
       myReaction: next,
       clearMyReaction: next == null,
     ));
@@ -554,28 +609,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 10, 8, 0),
             child: Row(children: [
-              if (top.isNotEmpty)
-                SizedBox(
-                  width: 18.0 * top.length + 4,
-                  height: 22,
-                  child: Stack(children: [
-                    for (var i = 0; i < top.length; i++)
-                      Positioned(
-                        left: i * 16.0,
-                        child: Container(
-                          width: 22,
-                          height: 22,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.neutral8),
-                          ),
-                          child: Text(top[i].emoji, style: const TextStyle(fontSize: 12)),
-                        ),
-                      ),
-                  ]),
-                ),
+              if (top.isNotEmpty) ReactionStack(top),
               if (p.reactionCount > 0)
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
@@ -596,13 +630,25 @@ class _FeedPostCardState extends State<FeedPostCard> {
             ]),
           ),
         const Padding(padding: EdgeInsets.only(top: 8, right: 8), child: Divider(height: 1)),
-        // Acciones
-        Row(children: [
-          Expanded(
-            child: Builder(
-              builder: (bctx) => TextButton.icon(
-                onPressed: p.hidden ? null : () => _react(bctx),
-                onLongPress: p.hidden ? null : () => _react(bctx),
+        // Acciones (o la fila de reacciones)
+        if (_picking)
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: InlineReactionPicker(
+                current: p.myReaction,
+                onPick: _pick,
+                onClose: () => setState(() => _picking = false),
+              ),
+            ),
+          )
+        else
+          Row(children: [
+            Expanded(
+              child: TextButton.icon(
+                onPressed: p.hidden ? null : () => setState(() => _picking = true),
+                onLongPress: p.hidden ? null : _quickToggle,
                 style: TextButton.styleFrom(
                   foregroundColor: p.myReaction != null ? const Color(0xFFC0392B) : AppColors.textSecondary,
                 ),
@@ -613,24 +659,23 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
               ),
             ),
-          ),
-          Expanded(
-            child: TextButton.icon(
-              onPressed: p.hidden ? null : (widget.onComment ?? _openDetail),
-              style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
-              label: const Text('Comentar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            Expanded(
+              child: TextButton.icon(
+                onPressed: p.hidden ? null : (widget.onComment ?? _openDetail),
+                style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+                icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
+                label: const Text('Comentar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+              ),
             ),
-          ),
-          Expanded(
-            child: TextButton.icon(
-              onPressed: _share,
-              style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-              icon: const Icon(Icons.ios_share_rounded, size: 17),
-              label: const Text('Compartir', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            Expanded(
+              child: TextButton.icon(
+                onPressed: _share,
+                style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+                icon: const Icon(Icons.ios_share_rounded, size: 17),
+                label: const Text('Compartir', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+              ),
             ),
-          ),
-        ]),
+          ]),
       ]),
     );
     if (!widget.card) return Container(color: AppColors.white, child: content);

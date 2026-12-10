@@ -31,6 +31,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   bool _sending = false;
   bool _deleted = false;
 
+  /// Comentario con la fila de reacciones abierta.
+  String? _pickingComment;
+  final Set<String> _reactingComments = {};
+
   @override
   void initState() {
     super.initState();
@@ -104,6 +108,30 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       _comments = _comments?.where((x) => x.id != c.id).toList();
       _post = _post?.copyWith(commentCount: _post!.commentCount > 0 ? _post!.commentCount - 1 : 0);
     });
+  }
+
+  void _replaceComment(FeedComment c) {
+    final list = _comments;
+    if (list == null) return;
+    final i = list.indexWhere((x) => x.id == c.id);
+    if (i >= 0) setState(() => list[i] = c);
+  }
+
+  Future<void> _reactComment(FeedComment c, FeedReaction? next) async {
+    setState(() => _pickingComment = null);
+    if (_reactingComments.contains(c.id)) return;
+    final (counts, total) = applyReaction(c.reactions, c.reactionCount, c.myReaction, next);
+    _replaceComment(c.withReactions(counts, total, next));
+    _reactingComments.add(c.id);
+    final r = await _svc.reactComment(c.id, next);
+    _reactingComments.remove(c.id);
+    if (!mounted) return;
+    if (r.ok) {
+      _replaceComment(c.withReactions(r.data!.reactions, r.data!.reactionCount, r.data!.myReaction));
+    } else {
+      _replaceComment(c);
+      feedSnack(context, r.error!, error: true);
+    }
   }
 
   void _close() => Navigator.of(context).pop(_deleted ? 'deleted' : _post);
@@ -182,7 +210,8 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: GestureDetector(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            GestureDetector(
               onLongPress: c.canDelete ? () => _deleteComment(c) : null,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 9),
@@ -201,7 +230,45 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 ]),
               ),
             ),
-          ),
+            if (_pickingComment == c.id)
+              InlineReactionPicker(
+                dense: true,
+                current: c.myReaction,
+                onPick: (r) => _reactComment(c, r),
+                onClose: () => setState(() => _pickingComment = null),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.only(left: 4, top: 2),
+                child: Row(children: [
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: (_post?.hidden ?? false) ? null : () => setState(() => _pickingComment = c.id),
+                    onLongPress: (_post?.hidden ?? false)
+                        ? null
+                        : () => _reactComment(c, c.myReaction == null ? FeedReaction.like : null),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      child: Text(
+                        c.myReaction != null ? '${c.myReaction!.emoji} ${c.myReaction!.label}' : 'Reaccionar',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: c.myReaction != null ? const Color(0xFFC0392B) : AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (c.reactionCount > 0) ...[
+                    const SizedBox(width: 6),
+                    ReactionStack(c.topReactions, size: 18),
+                    const SizedBox(width: 4),
+                    Text('${c.reactionCount}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  ],
+                ]),
+              ),
+          ]),
+        ),
           if (c.canDelete)
             IconButton(
               tooltip: 'Borrar comentario',
