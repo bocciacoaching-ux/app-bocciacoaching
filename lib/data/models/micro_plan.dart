@@ -17,6 +17,18 @@ List<Map<String, dynamic>> _list(Object? v) =>
     v is List ? v.whereType<Map<String, dynamic>>().toList() : const [];
 Map<String, dynamic> _map(Object? v) => v is Map<String, dynamic> ? v : const {};
 
+/// Resultado de cambiar una parte sin cambiar el total que la contiene.
+enum RebalanceResult {
+  /// La diferencia se compensó con las demás partes.
+  ok,
+
+  /// Se pidió más de lo que cabe: quedó en el máximo (el total no cambia).
+  clamped,
+
+  /// No hay otras partes con qué compensar: cambiarla cambia el total.
+  noPeers,
+}
+
 /// Reparte [total] según [weights] con el método del mayor resto (la suma es exacta).
 List<int> distributeThrows(int total, List<double> weights) {
   final result = List<int>.filled(weights.length, 0);
@@ -108,12 +120,53 @@ class MicroPlanComponent {
     _distribute(total);
   }
 
-  void _distribute(int total, {int factor = 1}) {
+  /// Lleva el bloque a [total] manteniendo la proporción que el entrenador
+  /// ya les dio a sus ejercicios (si no tienen, la de la plantilla).
+  void scaleThrows(int total) {
+    if (isTwoByOne) {
+      _distribute(total ~/ 2, factor: 2, preferCurrent: true);
+      return;
+    }
+    _distribute(total, preferCurrent: true);
+  }
+
+  /// Cambia el ejercicio [s] a [value] sin cambiar el total del bloque: la
+  /// diferencia sale de (o va a) los demás ejercicios, en proporción a lo que
+  /// tienen. En el 2x1 se mueven pares.
+  RebalanceResult rebalanceSection(MicroPlanSection s, int value) {
+    final others = sections.where((o) => !identical(o, s)).toList();
+    if (others.isEmpty) return RebalanceResult.noPeers;
+    final total = throws;
+    final step = isTwoByOne ? 2 : 1;
+    var result = RebalanceResult.ok;
+    var v = value < 0 ? 0 : value;
+    if (v > total) {
+      v = total;
+      result = RebalanceResult.clamped;
+    }
+    if (step == 2 && v.isOdd) v -= 1;
+    final rest = total - v;
+    final current = [for (final o in others) o.throws.toDouble()];
+    final template = [for (final o in others) o.weight];
+    final weights = current.any((w) => w > 0)
+        ? current
+        : (template.any((w) => w > 0) ? template : List<double>.filled(others.length, 1));
+    final parts = distributeThrows(rest ~/ step, weights);
+    for (var i = 0; i < others.length; i++) {
+      others[i].throws = parts[i] * step;
+    }
+    s.throws = v + (total - v - parts.fold<int>(0, (a, b) => a + b) * step);
+    return result;
+  }
+
+  void _distribute(int total, {int factor = 1, bool preferCurrent = false}) {
     final templateWeights = [for (final s in sections) s.weight];
     final current = [for (final s in sections) s.throws.toDouble()];
-    final weights = templateWeights.any((w) => w > 0)
-        ? templateWeights
-        : (current.any((w) => w > 0) ? current : List<double>.filled(sections.length, 1));
+    final weights = preferCurrent && current.any((w) => w > 0)
+        ? current
+        : templateWeights.any((w) => w > 0)
+            ? templateWeights
+            : (current.any((w) => w > 0) ? current : List<double>.filled(sections.length, 1));
     final parts = distributeThrows(total, weights);
     for (var i = 0; i < sections.length; i++) {
       sections[i].throws = parts[i] * factor;
@@ -168,18 +221,59 @@ class MicroPlanDay {
 
   int get throws => components.fold(0, (a, c) => a + c.throws);
 
+  /// Cambia el bloque [c] a [value] lanzamientos sin cambiar el total del día
+  /// (que viene del macrociclo): la diferencia sale de (o va a) los demás
+  /// bloques, en proporción a lo que tienen.
+  ///
+  /// [keepTotal]: total que debe conservar el día (por omisión, el actual).
+  RebalanceResult rebalanceComponent(MicroPlanComponent c, int value, {int? keepTotal}) {
+    final others = components.where((o) => !identical(o, c) && o.sections.isNotEmpty).toList();
+    if (others.isEmpty || c.sections.isEmpty) return RebalanceResult.noPeers;
+    final total = keepTotal ?? throws;
+    var result = RebalanceResult.ok;
+    var v = value < 0 ? 0 : value;
+    if (v > total) {
+      v = total;
+      result = RebalanceResult.clamped;
+    }
+    c.scaleThrows(v);
+    final rest = total - c.throws;
+    final current = [for (final o in others) o.throws.toDouble()];
+    final template = [for (final o in others) o.percent];
+    final weights = current.any((w) => w > 0)
+        ? current
+        : (template.any((w) => w > 0) ? template : List<double>.filled(others.length, 1));
+    final parts = distributeThrows(rest < 0 ? 0 : rest, weights);
+    for (var i = 0; i < others.length; i++) {
+      others[i].scaleThrows(parts[i]);
+    }
+    // El 2x1 va en pares: si sobra o falta un lanzamiento, lo absorbe otro bloque.
+    final diff = total - throws;
+    if (diff != 0) {
+      final absorb = [...others, c].where((o) => !o.isTwoByOne && o.throws + diff >= 0).toList()
+        ..sort((a, b) => b.throws.compareTo(a.throws));
+      if (absorb.isNotEmpty) absorb.first.scaleThrows(absorb.first.throws + diff);
+    }
+    return result;
+  }
+
   /// Ajusta el volumen del día a [vpm] × [newPercent] respetando el reparto
   /// actual entre componentes.
   void setVolume(int vpm, double newPercent) {
     percent = newPercent;
-    final target = (vpm * newPercent).round();
+    scaleTo((vpm * newPercent).round());
+  }
+
+  /// Lleva el día a [target] lanzamientos respetando el reparto actual entre bloques.
+  void scaleTo(int target) {
     final current = throws;
     final weights = current > 0
         ? [for (final c in components) c.throws.toDouble()]
         : [for (final c in components) c.percent];
     final parts = distributeThrows(target, weights);
     for (var i = 0; i < components.length; i++) {
-      components[i].setThrows(parts[i]);
+      // Conserva el reparto que el entrenador ya hizo entre los ejercicios.
+      components[i].scaleThrows(parts[i]);
     }
   }
 

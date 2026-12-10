@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -75,6 +77,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   bool _loading = true;
   bool _saving = false;
   bool _dirty = false;
+
+  /// % del VPM que el macrociclo le asigna a cada día (referencia para avisar
+  /// cuando el volumen del día deja de coincidir con el macro).
+  final Map<String, double> _macroPct = {};
   bool _replaceExisting = true;
   int _dayIndex = 0;
 
@@ -171,6 +177,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       _loading = false;
       if (result.data != null) {
         _plan = result.data;
+        _macroPct
+          ..clear()
+          ..addAll({for (final d in _plan!.days) d.day: d.percent});
         _dirty = false;
         _loadApplied = false;
         _focusApplied = false;
@@ -289,6 +298,144 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   }
 
   void _changed() => setState(() => _dirty = true);
+
+  // ── Porcentajes globales (ligados al macro) ───────────────────────
+
+  /// Lanzamientos que el macro le da al día (null si no hay referencia).
+  int? _macroThrows(MicroPlan plan, MicroPlanDay day) {
+    final ref = _macroPct[day.day];
+    return ref == null ? null : (plan.weekVpm * ref).round();
+  }
+
+  /// El volumen del día se salió de lo que define el macro (margen del 2 %).
+  bool _offMacro(MicroPlan plan, MicroPlanDay day) {
+    final expected = _macroThrows(plan, day);
+    if (expected == null || day.blocked) return false;
+    return (day.throws - expected).abs() > math.max(1, (expected * 0.02).round());
+  }
+
+  int _pctOfVpm(MicroPlan plan, int throws) => plan.weekVpm == 0 ? 0 : (throws * 100 / plan.weekVpm).round();
+
+  void _backToMacro(MicroPlan plan, MicroPlanDay day) {
+    final ref = _macroPct[day.day];
+    if (ref == null) return;
+    setState(() {
+      day.setVolume(plan.weekVpm, ref);
+      _dirty = true;
+    });
+    showMacroSnack(context, '${day.label}: volumen igual al macro (${day.throws} lanzamientos)', success: true);
+  }
+
+  /// Al soltar el control de volumen del día: si se sale del macro, lo confirma.
+  Future<void> _confirmDayVolume(MicroPlan plan, MicroPlanDay day) async {
+    if (!_offMacro(plan, day)) return;
+    final expected = _macroThrows(plan, day)!;
+    final keep = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: const Icon(Icons.warning_amber_rounded, color: AppColors.warning),
+        title: const Text('El volumen del día viene del macrociclo'),
+        content: Text(
+          'El macro le asigna al ${day.label.toLowerCase()} $expected lanzamientos '
+          '(${_pctOfVpm(plan, expected)} % del VPM). Con el cambio quedan ${day.throws} '
+          '(${_pctOfVpm(plan, day.throws)} %), así que la semana dejará de coincidir con los porcentajes del macro.\n\n'
+          'Para repartir distinto sin cambiar el total, ajusta los bloques: lo que le subas a uno se descuenta de los otros.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver al macro')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.warning),
+            child: const Text('Mantener el cambio'),
+          ),
+        ],
+      ),
+    );
+    if (keep != true && mounted) _backToMacro(plan, day);
+  }
+
+  /// Aviso fijo mientras el día no coincide con el macro.
+  Widget _offMacroBanner(MicroPlan plan, MicroPlanDay day) {
+    final expected = _macroThrows(plan, day)!;
+    return Container(
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
+      decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
+      child: Row(children: [
+        const Icon(Icons.warning_amber_rounded, size: 18, color: AppColors.warning),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Fuera del macro: el macro da $expected lanzamientos (${_pctOfVpm(plan, expected)} %), '
+            'el día tiene ${day.throws} (${_pctOfVpm(plan, day.throws)} %).',
+            style: const TextStyle(fontSize: 12, color: AppColors.warning, fontWeight: FontWeight.w600),
+          ),
+        ),
+        TextButton(onPressed: () => _backToMacro(plan, day), child: const Text('Ajustar al macro')),
+      ]),
+    );
+  }
+
+  /// Cambia los lanzamientos de un ejercicio sin tocar el total de su bloque
+  /// (y así tampoco el del día): la diferencia sale de los otros ejercicios.
+  Future<void> _setSectionThrows(
+      MicroPlan plan, MicroPlanDay day, MicroPlanComponent c, MicroPlanSection s, int value) async {
+    var v = value < 0 ? 0 : value;
+    if (c.isTwoByOne && v.isOdd) v++;
+    if (v == s.throws) return;
+    final r = c.rebalanceSection(s, v);
+    if (r == RebalanceResult.ok) {
+      _changed();
+      return;
+    }
+    if (r == RebalanceResult.clamped) {
+      _changed();
+      showMacroSnack(context,
+          '${c.name} tiene ${c.throws} lanzamientos. Para darle más a "${s.name}", sube el volumen del bloque: se descuenta de los otros bloques.');
+      return;
+    }
+    // Único ejercicio del bloque: cambiarlo cambia el bloque.
+    final canCompensate = day.components.any((o) => !identical(o, c) && o.throws > 0);
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: const Icon(Icons.balance_rounded, color: AppColors.warning),
+        title: Text('Cambiar "${s.name}"'),
+        content: Text(
+          '"${s.name}" es el único ejercicio de ${c.name}: pasar de ${s.throws} a $v lanzamientos cambia el bloque.'
+          '${canCompensate ? '\n\nRecomendado: compensar con los otros bloques para que el día mantenga sus ${day.throws} lanzamientos del macro.' : '\n\nEs el único bloque con lanzamientos: el cambio modifica el volumen del día que define el macro.'}',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, 'day'),
+            style: TextButton.styleFrom(foregroundColor: AppColors.warning),
+            child: const Text('Cambiar el día'),
+          ),
+          if (canCompensate)
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, 'blocks'),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              child: const Text('Compensar con otros bloques'),
+            ),
+        ],
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice == 'blocks') {
+      final res = day.rebalanceComponent(c, v);
+      _changed();
+      if (res == RebalanceResult.clamped) {
+        showMacroSnack(context, 'El día tiene ${day.throws} lanzamientos: ${c.name} quedó con el máximo posible.');
+      }
+    } else {
+      s.throws = v;
+      _changed();
+      showMacroSnack(context, '${day.label}: ${day.throws} lanzamientos, ya no coincide con el macro.', error: true);
+    }
+  }
 
   /// Días a los que se aplican las sugerencias (el día de la sesión o la semana).
   List<MicroPlanDay> _targetDays(MicroPlan plan) => _single
@@ -1160,6 +1307,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                         day.setVolume(plan.weekVpm, v / 100);
                         _dirty = true;
                       }),
+                      onChangeEnd: (_) => _confirmDayVolume(plan, day),
                     ),
                   ),
                   SizedBox(
@@ -1168,6 +1316,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                         textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ]),
+                if (_offMacro(plan, day)) _offMacroBanner(plan, day),
                 const SizedBox(height: 4),
                 SegmentedButton<bool>(
                   segments: const [
@@ -1306,28 +1455,48 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       showMacroSnack(context, 'Ya hay un bloque con ese nombre en este día.', error: true);
       return;
     }
+    final before = day.throws;
+    final c = MicroPlanComponent(
+      key: 'bloque-${DateTime.now().millisecondsSinceEpoch}',
+      name: block!,
+      percent: 0,
+      sections: [
+        MicroPlanSection(code: _abbr(exercise), name: exercise, throws: throws, weight: 0, ownDiagonal: day.ownDiagonal),
+      ],
+    );
     setState(() {
-      day.components.add(MicroPlanComponent(
-        key: 'bloque-${DateTime.now().millisecondsSinceEpoch}',
-        name: block!,
-        percent: 0,
-        sections: [
-          MicroPlanSection(code: _abbr(exercise), name: exercise, throws: throws, weight: 0, ownDiagonal: day.ownDiagonal),
-        ],
-      ));
+      day.components.add(c);
       _dirty = true;
     });
+    _keepDayTotal(day, c, before);
+  }
+
+  /// Tras agregar lanzamientos a [c], los descuenta de los otros bloques para
+  /// que el día conserve [before] (el total que da el macro).
+  void _keepDayTotal(MicroPlanDay day, MicroPlanComponent c, int before) {
+    if (before <= 0 || day.throws == before) return;
+    final added = day.throws - before;
+    final r = day.rebalanceComponent(c, c.throws, keepTotal: before);
+    setState(() => _dirty = true);
+    if (r == RebalanceResult.noPeers) {
+      showMacroSnack(context, '${day.label}: ${day.throws} lanzamientos, ya no coincide con el macro.', error: true);
+    } else {
+      showMacroSnack(context,
+          'Se descontaron $added lanzamientos de los otros bloques para mantener los $before del día.');
+    }
   }
 
   Future<void> _addCustomExercise(MicroPlanDay day, MicroPlanComponent c) async {
     final r = await _askExercise(askBlock: false);
     if (r == null || !mounted) return;
     final (_, exercise, throws) = r;
+    final before = day.throws;
     setState(() {
       c.sections.add(
           MicroPlanSection(code: _abbr(exercise), name: exercise, throws: throws, weight: 0, ownDiagonal: day.ownDiagonal));
       _dirty = true;
     });
+    _keepDayTotal(day, c, before);
   }
 
   Widget _componentCard(MicroPlan plan, MicroPlanDay day, MicroPlanComponent c) {
@@ -1364,19 +1533,35 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               const Text('Volumen', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               Expanded(
                 child: Slider(
-                  value: c.throws.clamp(0, plan.weekVpm < 1 ? 1 : plan.weekVpm).toDouble(),
+                  // El máximo es el total del día: lo que se le sube al bloque se
+                  // descuenta de los otros y el día conserva lo que da el macro.
+                  value: c.throws.clamp(0, day.throws < 1 ? 1 : day.throws).toDouble(),
                   min: 0,
-                  max: (plan.weekVpm < 1 ? 1 : plan.weekVpm).toDouble(),
+                  max: (day.throws < 1 ? 1 : day.throws).toDouble(),
                   activeColor: color,
                   label: '${c.throws}',
-                  onChanged: (v) => setState(() {
-                    c.setThrows(v.round());
-                    _dirty = true;
-                  }),
+                  onChanged: day.components.where((o) => !identical(o, c) && o.sections.isNotEmpty).isEmpty
+                      ? null
+                      : (v) => setState(() {
+                            day.rebalanceComponent(c, v.round());
+                            _dirty = true;
+                          }),
                 ),
               ),
             ]),
-            for (final s in c.sections) _sectionRow(c, s, color),
+            if (day.components.where((o) => !identical(o, c) && o.sections.isNotEmpty).isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 4),
+                child: Text('Único bloque del día: su volumen es el del día (ajústalo arriba).',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+              )
+            else
+              const Padding(
+                padding: EdgeInsets.only(bottom: 4),
+                child: Text('Lo que le subas o bajes se compensa con los otros bloques: el total del día no cambia.',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+              ),
+            for (final s in c.sections) _sectionRow(plan, day, c, s, color),
             if (_isCustom(c))
               Row(children: [
                 TextButton.icon(
@@ -1386,10 +1571,19 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 ),
                 const Spacer(),
                 TextButton.icon(
-                  onPressed: () => setState(() {
-                    day.components.remove(c);
-                    _dirty = true;
-                  }),
+                  onPressed: () {
+                    final before = day.throws;
+                    final freed = c.throws;
+                    setState(() {
+                      day.components.remove(c);
+                      // Sus lanzamientos pasan a los otros bloques: el día conserva su total.
+                      if (freed > 0 && day.throws > 0) day.scaleTo(before);
+                      _dirty = true;
+                    });
+                    if (freed > 0 && day.throws == before) {
+                      showMacroSnack(context, 'Sus $freed lanzamientos se repartieron entre los otros bloques.');
+                    }
+                  },
                   style: TextButton.styleFrom(foregroundColor: AppColors.error),
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
                   label: const Text('Quitar bloque'),
@@ -1402,7 +1596,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     );
   }
 
-  Widget _sectionRow(MicroPlanComponent c, MicroPlanSection s, Color color) {
+  Widget _sectionRow(MicroPlan plan, MicroPlanDay day, MicroPlanComponent c, MicroPlanSection s, Color color) {
     final isPropulsion = c.key == 'propulsion';
     final step = c.isTwoByOne ? 2 : 1;
     final eff = _eff?.find(componentKey: c.key, code: s.code, name: s.name);
@@ -1461,23 +1655,16 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         _stepper(
           value: s.throws,
           step: step,
-          onChanged: (v) => setState(() {
-            s.throws = v;
-            _dirty = true;
-          }),
+          onChanged: (v) => _setSectionThrows(plan, day, c, s, v),
           onTapValue: () async {
             final v = await _askNumber(
               title: s.name,
               label: 'Lanzamientos',
               initial: s.throws,
-              help: c.isTwoByOne ? 'En el 2x1 el volumen va en pares: si escribes un impar se sube al par siguiente.' : null,
+              help: '${c.isTwoByOne ? 'En el 2x1 el volumen va en pares: si escribes un impar se sube al par siguiente. ' : ''}'
+                  'La diferencia se compensa con los otros ejercicios del bloque.',
             );
-            if (v != null && v >= 0) {
-              setState(() {
-                s.throws = c.isTwoByOne && v.isOdd ? v + 1 : v;
-                _dirty = true;
-              });
-            }
+            if (v != null && v >= 0) await _setSectionThrows(plan, day, c, s, v);
           },
         ),
       ]),
