@@ -1698,13 +1698,13 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
               Expanded(
                 child: Text(
                   tt == null
-                      ? 'Física general, teórica y psicológica se miden en minutos; física especial, técnica y '
+                      ? 'Física general, teórica y psicológica se miden en minutos; física específica, técnica y '
                           'táctica en lanzamientos.'
                       : tt.secondsPerBall == null
                           ? 'Sesión de ${tt.sessionMinutes} min. Física general, teórica y psicológica en minutos. '
-                              'Haz la prueba de tiempo de 10 bolas para ver física especial, técnica y táctica en lanzamientos.'
+                              'Haz la prueba de tiempo de 10 bolas para ver física específica, técnica y táctica en lanzamientos.'
                           : 'Por sesión de ${tt.sessionMinutes} min · ${tt.secondsPerBall!.toStringAsFixed(1)} s por bola: '
-                              'física general, teórica y psicológica en minutos; física especial, técnica y táctica en lanzamientos.',
+                              'física general, teórica y psicológica en minutos; física específica, técnica y táctica en lanzamientos.',
                   style: const TextStyle(fontSize: 12, color: AppColors.primary, height: 1.35),
                 ),
               ),

@@ -42,7 +42,7 @@ class TrainingDistribution {
 
   Map<String, double> toMap() => {
         'FISICA GENERAL': fisicaGeneral,
-        'FISICA ESPECIAL': fisicaEspecial,
+        'FISICA ESPECIFICA': fisicaEspecial,
         'TÉCNICA': tecnica,
         'TÁTICA': tactica,
         'TEÓRICA': teorica,
