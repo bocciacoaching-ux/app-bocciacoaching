@@ -18,6 +18,7 @@ import 'rating_comparison_screen.dart';
 import 'intensity_calibration_screen.dart';
 import '../../athlete/views/boccia_calibration_screen.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../../../shared/widgets/verified_badge.dart';
 import '../../../shared/widgets/athlete_sizes_card.dart';
 import '../../../data/models/athlete_sizes.dart';
 import '../../../core/services/availability_service.dart';
@@ -351,11 +352,12 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                       children: [
                         _Avatar(name: athlete.name, image: athlete.image),
                         const SizedBox(height: 12),
-                        Text(
+                        VerifiedName(
                           athlete.name,
+                          verified: athlete.member?.isVerified == true,
                           textAlign: TextAlign.center,
                           maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          sealSize: 20,
                           style: const TextStyle(
                             color: AppColors.white,
                             fontSize: 22,
@@ -363,6 +365,14 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                             height: 1.2,
                           ),
                         ),
+                        if (athlete.member?.isVerified == true) ...[
+                          const SizedBox(height: 6),
+                          VerifiedBadge(
+                            name: athlete.name,
+                            summary: athlete.member?.verifiedSummary,
+                            verifiedAt: athlete.member?.verifiedDate,
+                          ),
+                        ],
                         if (hasMedals) const SizedBox(height: 8),
                         AthleteMedals(
                             athleteId: athlete.id,

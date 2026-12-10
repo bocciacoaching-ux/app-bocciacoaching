@@ -16,6 +16,9 @@ import '../../data/providers/notification_provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../../data/providers/team_provider.dart';
 import 'app_notice.dart';
+import 'verified_badge.dart';
+import '../../modules/shared/views/profile_verification_screen.dart';
+import '../../modules/coach/views/verification_endorsements_screen.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // ESTILO POR TIPO
@@ -286,12 +289,25 @@ class _NotificationCardState extends State<NotificationCard> {
                               const Icon(Icons.person_outline_rounded, size: 13, color: AppColors.textSecondary),
                               const SizedBox(width: 4),
                               Flexible(
-                                child: Text(n.senderName!,
+                                child: VerifiedName(n.senderName!,
+                                    verified: n.senderVerified,
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    sealSize: 13,
                                     style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
                               ),
                             ]),
+                            // Invitación de alguien sin verificar: se avisa antes de aceptar.
+                            if (_isInvitation && !n.senderVerified) ...[
+                              const SizedBox(height: 6),
+                              const Row(children: [
+                                Icon(Icons.info_outline_rounded, size: 13, color: AppColors.warning),
+                                SizedBox(width: 4),
+                                Flexible(
+                                  child: Text('Perfil sin verificar: acepta solo si conoces a esta persona.',
+                                      style: TextStyle(fontSize: 11, color: AppColors.warning, fontWeight: FontWeight.w600)),
+                                ),
+                              ]),
+                            ],
                           ],
                         ]),
                       ),
@@ -522,6 +538,10 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
       }
     case 'team':
       if (id.isNotEmpty && coach) return (c) => unawaited(_openTeam(c, id));
+    case 'verification':
+      return (c) => _pushPage(c, const ProfileVerificationScreen());
+    case 'verification-endorsements':
+      if (coach) return (c) => _pushPage(c, const VerificationEndorsementsScreen());
   }
 
   // Sin destino explícito (notificaciones anteriores): por categoría.

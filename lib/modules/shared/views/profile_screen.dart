@@ -36,6 +36,9 @@ import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../shared/widgets/verified_badge.dart';
+import '../../coach/views/verification_endorsements_screen.dart';
+import 'profile_verification_screen.dart';
 /// "Mi perfil": la misma pantalla para entrenador y deportista, con el
 /// encabezado de marca, el plan, el rol activo y la configuración de la
 /// cuenta agrupada por secciones.
@@ -216,6 +219,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Get.toNamed(AppRoutes.achievements);
                       }
                     },
+                  ),
+                _Tile(
+                  icon: Icons.verified_outlined,
+                  title: 'Verificar mi perfil',
+                  subtitle: 'Demuestra que eres quien dices ser y muestra la insignia de verificado',
+                  trailing: const VerifiedSeal(size: 20),
+                  onTap: () => Navigator.of(context)
+                      .push(MaterialPageRoute(builder: (_) => const ProfileVerificationScreen())),
+                ),
+                if (!isAthlete)
+                  _Tile(
+                    icon: Icons.how_to_reg_outlined,
+                    title: 'Avales de tus atletas',
+                    subtitle: 'Confirma a los atletas de tus equipos que se están verificando',
+                    onTap: () => Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => const VerificationEndorsementsScreen())),
                   ),
                 if (isAthlete)
                   _Tile(
