@@ -35,6 +35,14 @@ class Macrocycle {
   final int? summaryWeekCount;
   final int? summaryMesocycleCount;
 
+  /// Archivado (historial por temporada). Un atleta tiene un solo macro activo.
+  final DateTime? archivedAt;
+
+  /// Entrenador que edita el macro (los demás entrenadores del atleta lo ven).
+  final String? editorName;
+
+  bool get isArchived => archivedAt != null;
+
   const Macrocycle({
     required this.id,
     this.macrocycleId,
@@ -55,6 +63,8 @@ class Macrocycle {
     this.planningModel,
     this.summaryWeekCount,
     this.summaryMesocycleCount,
+    this.archivedAt,
+    this.editorName,
   });
 
   static const blockModel = 'bloques';
@@ -126,6 +136,8 @@ class Macrocycle {
       planningModel: planningModel ?? this.planningModel,
       summaryWeekCount: summaryWeekCount,
       summaryMesocycleCount: summaryMesocycleCount,
+      archivedAt: archivedAt,
+      editorName: editorName,
     );
   }
 
@@ -149,6 +161,8 @@ class Macrocycle {
         if (planningModel != null) 'planningModel': planningModel,
         if (summaryWeekCount != null) 'weekCount': summaryWeekCount,
         if (summaryMesocycleCount != null) 'mesocycleCount': summaryMesocycleCount,
+        if (archivedAt != null) 'archivedAt': archivedAt!.toIso8601String(),
+        if (editorName != null) 'editorName': editorName,
       };
 
   factory Macrocycle.fromJson(Map<String, dynamic> json) {
@@ -190,6 +204,8 @@ class Macrocycle {
       planningModel: json['planningModel']?.toString(),
       summaryWeekCount: (json['weekCount'] as num?)?.toInt(),
       summaryMesocycleCount: (json['mesocycleCount'] as num?)?.toInt(),
+      archivedAt: DateTime.tryParse(json['archivedAt']?.toString() ?? ''),
+      editorName: json['editorName']?.toString(),
     );
   }
 }

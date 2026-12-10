@@ -189,9 +189,11 @@ class TeamService {
     String? country,
     String? region,
     GeoLocation? location,
+    String? level,
   }) async {
     final body = <String, dynamic>{
       'nameTeam': nameTeam,
+      if (level != null) 'level': level,
       // Al editar, vacío quita la descripción; al crear se omite.
       if (description != null || teamId != null) 'description': description ?? '',
       if (image != null) 'image': image,
