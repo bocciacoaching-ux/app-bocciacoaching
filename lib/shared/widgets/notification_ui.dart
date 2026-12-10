@@ -20,6 +20,8 @@ import 'verified_badge.dart';
 import '../../modules/shared/views/profile_verification_screen.dart';
 import '../../modules/coach/views/verification_endorsements_screen.dart';
 import '../../modules/coach/views/macro_collab_screen.dart';
+import '../../modules/community/views/post_detail_screen.dart';
+import '../../modules/community/views/public_profile_screen.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // ESTILO POR TIPO
@@ -541,6 +543,10 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
       if (id.isNotEmpty && coach) return (c) => unawaited(_openTeam(c, id));
     case 'verification':
       return (c) => _pushPage(c, const ProfileVerificationScreen());
+    case 'feed-post':
+      if (id.isNotEmpty) return (c) => _pushPage(c, PostDetailScreen(postId: id));
+    case 'feed-profile':
+      if (id.isNotEmpty) return (c) => _pushPage(c, PublicProfileScreen(userId: id));
     case 'macro-collab':
       if (id.isNotEmpty && coach) {
         final title = (n.title ?? '').toLowerCase();

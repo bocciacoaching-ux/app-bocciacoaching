@@ -14,6 +14,7 @@ import 'user_avatar.dart';
 /// Rutas que tienen entrada en el menú lateral.
 enum AppDrawerRoute {
   inicio,
+  comunidad,
   evaluaciones,
   atletas,
   estadisticas,
@@ -130,6 +131,20 @@ class AppDrawer extends StatelessWidget {
                             } else {
                               MenuNavigation.go(context,
                                   NavigationHelper.dashboardRoute(context));
+                            }
+                          },
+                        ),
+                        // Comunidad: feed para atletas y entrenadores.
+                        _item(
+                          context,
+                          icon: Icons.forum_outlined,
+                          activeIcon: Icons.forum,
+                          label: 'Comunidad',
+                          active: activeRoute == AppDrawerRoute.comunidad,
+                          onTap: () {
+                            _close(context);
+                            if (activeRoute != AppDrawerRoute.comunidad) {
+                              MenuNavigation.go(context, AppRoutes.community);
                             }
                           },
                         ),

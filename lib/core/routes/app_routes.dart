@@ -39,6 +39,8 @@ abstract final class AppRoutes {
   static const String microcycleOverview = '/microcycle-overview';
   static const String liveTrainings = '/live-trainings';
   static const String bocciaBalls = '/boccia-balls';
+  /// Comunidad: feed de publicaciones.
+  static const String community = '/comunidad';
   /// Días y franjas en que el atleta puede entrenar.
   static const String availability = '/disponibilidad';
   static const String athleteCalendar = '/athlete-calendar';
