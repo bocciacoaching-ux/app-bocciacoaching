@@ -221,7 +221,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                     label: Text(e.value),
                     selected: selected,
                     showCheckmark: false,
-                    selectedColor: AppColors.primary,
+                    selectedColor: AppColors.primaryFill,
                     backgroundColor: AppColors.surface,
                     labelStyle: TextStyle(
                       color: selected ? AppColors.white : AppColors.textPrimary,

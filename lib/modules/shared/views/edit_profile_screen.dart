@@ -473,7 +473,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             label: Text(e.value),
             selected: value == e.key,
             showCheckmark: false,
-            selectedColor: AppColors.primary,
+            selectedColor: AppColors.primaryFill,
             backgroundColor: AppColors.surface,
             side: BorderSide(color: value == e.key ? AppColors.primary : AppColors.borderStrong),
             labelStyle: TextStyle(
@@ -1220,7 +1220,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       selected: _coachCategories.contains(c),
                                       showCheckmark: true,
                                       checkmarkColor: AppColors.white,
-                                      selectedColor: AppColors.primary,
+                                      selectedColor: AppColors.primaryFill,
                                       backgroundColor: AppColors.surface,
                                       side: BorderSide(
                                           color: _coachCategories.contains(c) ? AppColors.primary : AppColors.borderStrong),

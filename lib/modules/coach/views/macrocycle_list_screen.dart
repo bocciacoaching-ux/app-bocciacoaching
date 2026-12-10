@@ -330,7 +330,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                 label: Text(label),
                 selected: _filter == value,
                 showCheckmark: false,
-                selectedColor: AppColors.primary,
+                selectedColor: AppColors.primaryFill,
                 backgroundColor: AppColors.surface,
                 labelStyle: TextStyle(
                   fontSize: 12.5,

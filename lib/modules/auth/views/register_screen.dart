@@ -1460,7 +1460,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 label: Text(c),
                 selected: selected,
                 showCheckmark: false,
-                selectedColor: AppColors.primary,
+                selectedColor: AppColors.primaryFill,
                 labelStyle: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: selected ? AppColors.white : AppColors.textPrimary,

@@ -285,7 +285,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 ),
                 label: Text('${t.name} · ${t.plan.length}'),
                 selected: t.id == selected.id,
-                selectedColor: AppColors.primary,
+                selectedColor: AppColors.primaryFill,
                 labelStyle: TextStyle(
                   color: t.id == selected.id ? AppColors.white : AppColors.textPrimary,
                   fontWeight: FontWeight.w600,

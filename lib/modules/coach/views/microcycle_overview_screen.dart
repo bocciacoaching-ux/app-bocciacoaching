@@ -429,7 +429,8 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         ? null
         : (daySessions.firstWhere((x) => !x.cancelled, orElse: () => daySessions.first));
     final info = s?.statusInfo;
-    final color = info?.$2;
+    // Relleno con texto blanco: en oscuro el color de estado se aclara, por eso se usa su versión de relleno.
+    final color = info == null ? null : AppColors.fillOf(info.$2);
     // El atleta indicó que no puede entrenar este día (sus días de entrenamiento).
     final unavailable = inMicro && (micro?.isUnavailable(i + 1) ?? false);
 

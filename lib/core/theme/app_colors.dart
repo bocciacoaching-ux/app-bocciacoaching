@@ -221,7 +221,9 @@ abstract final class AppColors {
   static const Color onColorMuted = Color(0xFFF2F7ED);
 
   /// Velo blanco para chips y botones sobre encabezados de color.
-  static const Color onColorOverlay = Color(0x29FFFFFF);
+  // Velo oscuro (no blanco) para chips e íconos sobre el encabezado: con velo
+  // blanco el texto blanco bajaba a 3,7:1 en la parte clara del degradado.
+  static const Color onColorOverlay = Color(0x24000000);
 
   // ───────────────────────────────────────────────
   // Acciones (botones)
@@ -273,4 +275,21 @@ abstract final class AppColors {
   static Color get chart4Text => _t(0xFF8B1DF4, 0xFFC38BFA);
   static Color get chart5Text => _t(0xFF826305, 0xFFF5CC4A);
   static Color get chart6Text => _t(0xFF096E9B, 0xFF38BDF8);
+
+  /// Versión de relleno (para poner texto blanco encima) de un color de estado
+  /// o de acento que llega como valor, p. ej. desde un modelo.
+  static Color fillOf(Color c) {
+    if (c == primary || c == info) return primaryFill;
+    if (c == success) return successFill;
+    if (c == warning) return warningFill;
+    if (c == error) return errorFill;
+    if (c == inProgress) return inProgressFill;
+    if (c == readinessGreen) return readinessGreenFill;
+    if (c == readinessAmber) return readinessAmberFill;
+    if (c == readinessRed) return readinessRedFill;
+    if (c == streakFlame) return streakFlameFill;
+    if (c == planCompetition) return planCompetitionFill;
+    if (c == planRecovery) return planRecoveryFill;
+    return c;
+  }
 }

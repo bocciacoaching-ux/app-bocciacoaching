@@ -861,7 +861,7 @@ class _HeaderChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: highlight ? AppColors.secondary : AppColors.white.withValues(alpha: 0.14),
+        color: highlight ? AppColors.secondary : AppColors.onColorOverlay,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [

@@ -828,7 +828,7 @@ class _HeaderChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: highlight
             ? AppColors.secondary
-            : AppColors.white.withValues(alpha: 0.14),
+            : AppColors.onColorOverlay,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(

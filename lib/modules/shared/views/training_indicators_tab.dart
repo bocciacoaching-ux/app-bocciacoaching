@@ -283,7 +283,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             avatar: p == _Period.custom ? const Icon(Icons.date_range_rounded, size: 16) : null,
             selected: _period == p,
             showCheckmark: false,
-            selectedColor: AppColors.primary,
+            selectedColor: AppColors.primaryFill,
             labelStyle: TextStyle(
               color: _period == p ? Colors.white : AppColors.textPrimary,
               fontWeight: FontWeight.w600,
