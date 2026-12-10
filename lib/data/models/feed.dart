@@ -226,14 +226,66 @@ class FeedComment {
   final DateTime createdAt;
   final bool mine;
   final bool canDelete;
+  final Map<String, int> reactions;
+  final int reactionCount;
+  final FeedReaction? myReaction;
 
-  FeedComment.fromJson(Map<String, dynamic> j)
-      : id = _s(j['commentId']),
-        author = FeedAuthor.fromJson((j['author'] as Map?)?.cast<String, dynamic>() ?? const {}),
-        text = _s(j['text']),
-        createdAt = _dt(j['createdAt']) ?? DateTime.now(),
-        mine = j['mine'] == true,
-        canDelete = j['canDelete'] == true;
+  const FeedComment._({
+    required this.id,
+    required this.author,
+    required this.text,
+    required this.createdAt,
+    required this.mine,
+    required this.canDelete,
+    required this.reactions,
+    required this.reactionCount,
+    required this.myReaction,
+  });
+
+  factory FeedComment.fromJson(Map<String, dynamic> j) {
+    final r = j['reactions'];
+    return FeedComment._(
+      id: _s(j['commentId']),
+      author: FeedAuthor.fromJson((j['author'] as Map?)?.cast<String, dynamic>() ?? const {}),
+      text: _s(j['text']),
+      createdAt: _dt(j['createdAt']) ?? DateTime.now(),
+      mine: j['mine'] == true,
+      canDelete: j['canDelete'] == true,
+      reactions: r is Map ? r.map((k, v) => MapEntry(k.toString(), _i(v))) : const {},
+      reactionCount: _i(j['reactionCount']),
+      myReaction: FeedReaction.parse(_sn(j['myReaction'])),
+    );
+  }
+
+  FeedComment withReactions(Map<String, int> reactions, int count, FeedReaction? mine) => FeedComment._(
+        id: id,
+        author: author,
+        text: text,
+        createdAt: createdAt,
+        mine: this.mine,
+        canDelete: canDelete,
+        reactions: reactions,
+        reactionCount: count,
+        myReaction: mine,
+      );
+
+  /// Las 3 reacciones más usadas.
+  List<FeedReaction> get topReactions => topReactionsOf(reactions);
+}
+
+/// Las 3 reacciones más usadas de un conteo.
+List<FeedReaction> topReactionsOf(Map<String, int> reactions) {
+  final entries = reactions.entries.where((e) => e.value > 0).toList()..sort((a, b) => b.value.compareTo(a.value));
+  return entries.map((e) => FeedReaction.parse(e.key)).whereType<FeedReaction>().take(3).toList();
+}
+
+/// Conteo optimista al cambiar la reacción propia de [from] a [to].
+(Map<String, int>, int) applyReaction(Map<String, int> counts, int total, FeedReaction? from, FeedReaction? to) {
+  final next = Map<String, int>.from(counts);
+  if (from != null) next[from.key] = (next[from.key] ?? 1) - 1;
+  if (to != null) next[to.key] = (next[to.key] ?? 0) + 1;
+  next.removeWhere((_, v) => v <= 0);
+  return (next, total + (to != null ? 1 : 0) - (from != null ? 1 : 0));
 }
 
 class FeedReactResult {

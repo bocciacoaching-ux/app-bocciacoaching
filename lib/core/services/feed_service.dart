@@ -111,6 +111,13 @@ class FeedService {
         'No se pudo borrar el comentario.',
       );
 
+  Future<FeedResult<FeedReactResult>> reactComment(String commentId, FeedReaction? reaction) => _call(
+        () => HttpLogger.post(Uri.parse('$_base/comments/$commentId/reaction'),
+            headers: _json, showErrorNotices: false, body: jsonEncode({'kind': reaction?.key})),
+        (d) => FeedReactResult.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar tu reacción.',
+      );
+
   Future<FeedResult<bool>> report(String id, String reason, String? details) => _call(
         () => HttpLogger.post(Uri.parse('$_base/posts/$id/report'),
             headers: _json, showErrorNotices: false, body: jsonEncode({'reason': reason, 'details': details})),
