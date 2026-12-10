@@ -41,8 +41,51 @@ enum BallHardness {
 /// Cubiertas posibles: clave de la API → nombre.
 const Map<String, String> ballCovers = {'cuero': 'Cuero', 'sintetico': 'Sintético'};
 
-/// Marcas frecuentes (sugerencias al registrar la bola; se puede escribir otra).
-const List<String> ballBrandSuggestions = ['Handi Life Sport', 'Ultimate Boccia', 'Mega Boccia', 'Rehab Boccia'];
+/// Fabricante de bolas con licencia de World Boccia.
+class LicensedBallMaker {
+  /// Nombre como lo publica World Boccia.
+  final String name;
+  final String website;
+
+  /// Otras formas de escribirlo ("Handi Life Sport", "Boccas"…), en minúsculas y sin espacios.
+  final List<String> aliases;
+  const LicensedBallMaker(this.name, this.website, [this.aliases = const []]);
+}
+
+/// Período de las licencias vigentes (World Boccia las renueva cada ciclo paralímpico).
+const String ballLicensePeriod = '2025–2028';
+const String ballLicenseUrl = 'https://www.worldboccia.com/about-boccia/sport-equipment/';
+
+/// Fabricantes con licencia de World Boccia 2025–2028: solo sus bolas se pueden usar en
+/// torneos avalados por World Boccia. Fuente: worldboccia.com › Sport Equipment › Ball Licensing.
+/// Gravity (Therafin) perdió la licencia al terminar 2025.
+const List<LicensedBallMaker> licensedBallMakers = [
+  LicensedBallMaker('Apowatec', 'apowatec.com'),
+  LicensedBallMaker('Bocha Brasil', 'bochabrasil.com.br'),
+  LicensedBallMaker('Bom de Bocha', 'bomdebocha.com.br', ['bomdebochaesportes']),
+  LicensedBallMaker('BOCCASBALLS', 'boccas.biz', ['boccas', 'boccasballsunipessoallda']),
+  LicensedBallMaker('Handi Life Sport', 'handilifesport.com', ['handilife', 'hls']),
+  LicensedBallMaker('PolySports', 'poly-sports.com', ['polysport']),
+  LicensedBallMaker('Ree Sports', 'reesportsboccia.com', ['reesport', 'reesportsboccia']),
+  LicensedBallMaker('Tutti per Tutti / Prodigy Frontier', 'boccia.pt',
+      ['tuttipertutti', 'prodigyfrontier', 'prodigy', 'tutti']),
+  LicensedBallMaker('Victory Sports', '', ['victorysport', 'victory']),
+];
+
+String _brandKey(String v) => v.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
+/// El fabricante con licencia que corresponde a [brand], o null si no está en la lista.
+LicensedBallMaker? licensedMakerFor(String? brand) {
+  final key = _brandKey(brand ?? '');
+  if (key.length < 3) return null;
+  for (final m in licensedBallMakers) {
+    if (_brandKey(m.name) == key || m.aliases.contains(key)) return m;
+  }
+  return null;
+}
+
+/// Marcas para elegir al registrar la bola (se puede escribir otra).
+final List<String> ballBrandSuggestions = [for (final m in licensedBallMakers) m.name];
 
 /// Tipo de piso donde se mide la bola: corre distinto en cada uno.
 enum BallFloor {
@@ -157,6 +200,9 @@ class BocciaBall {
     final parts = [brand, model].whereType<String>().where((s) => s.trim().isNotEmpty).toList();
     return parts.isEmpty ? null : parts.join(' · ');
   }
+
+  /// La marca está en la lista de fabricantes con licencia de World Boccia (null: sin marca).
+  bool? get licensed => (brand ?? '').trim().isEmpty ? null : licensedMakerFor(brand) != null;
 
   bool get hasSpecs => brandModel != null || hardness != null || weightG != null || cover != null;
 
