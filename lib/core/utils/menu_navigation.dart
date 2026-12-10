@@ -47,6 +47,7 @@ abstract final class MenuNavigation {
     AppRoutes.liveTrainings,
     AppRoutes.bocciaBalls,
     AppRoutes.availability,
+    AppRoutes.community,
   };
 
   /// Dashboards (Inicio): desde ellos "atrás" sale de la app.
