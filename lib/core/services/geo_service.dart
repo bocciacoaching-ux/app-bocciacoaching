@@ -10,6 +10,13 @@ class GeoService {
   GeoService._();
   static final GeoService instance = GeoService._();
 
+  /// Código de municipio del catálogo: DIVIPOLA (5 dígitos), IBGE (7), INDEC (8)
+  /// o prefijo ISO del país + código oficial de 3 a 6 dígitos (CL13101,
+  /// PE150122, VE0101, MX19039 y los países que se agreguen).
+  /// Debe coincidir con tools/geo/geo_catalog.py de la API.
+  static final RegExp municipalityCodePattern =
+      RegExp(r'^(\d{5}(\d{2,3})?|[A-Z]{2}\d{3,6})$');
+
   String get _base => '${AppConfig.baseUrl}/v1/geo';
 
   List<GeoCountry>? _countries;
@@ -114,16 +121,13 @@ class GeoService {
     return _resolved[key] = GeoLocation.fromJson(d as Map<String, dynamic>);
   }
 
-  /// Ubicación a partir de un único código de lugar: municipio (DIVIPOLA de 5
-  /// dígitos, IBGE de 7, localidad INDEC de 8, comuna de Chile "CL" + CUT o
-  /// distrito de Perú "PE" + ubigeo, municipio de Venezuela "VE" + INE o de
-  /// México "MX" + INEGI),
-  /// departamento/estado (ISO 3166-2) o país.
+  /// Ubicación a partir de un único código de lugar: municipio (ver
+  /// [municipalityCodePattern]), departamento/estado (ISO 3166-2) o país.
   Future<GeoLocation?> resolvePlace(String? code) async {
     if (code == null || code.trim().isEmpty) return null;
     final c = code.trim().toUpperCase();
     try {
-      if (RegExp(r'^(\d{5}(\d{2,3})?|[A-Z]{2}\d{4,6})$').hasMatch(c)) return await resolve(municipalityCode: c);
+      if (municipalityCodePattern.hasMatch(c)) return await resolve(municipalityCode: c);
       if (c.contains('-')) return await resolve(subdivisionCode: c);
       return await resolve(countryCode: c);
     } catch (_) {
