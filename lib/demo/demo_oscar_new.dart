@@ -140,6 +140,18 @@ extension _DemoOscarNew on _DemoStore {
         'GET /v1/coach/live-trainings': (req, body, m) => <Object>[],
         'GET /v1/me/boccia-balls': (req, body, m) => <Object>[],
         'GET /v1/coach/athletes/([^/]+)/boccia-balls': (req, body, m) => <Object>[],
+        'GET /v1/me/boccia-balls/performance': (req, body, m) => <String, Object>{},
+        'GET /v1/coach/athletes/([^/]+)/boccia-balls/performance': (req, body, m) => <String, Object>{},
+        // Comunidad, macro compartido, perfil verificado y disponibilidad:
+        // respuestas vacías pero válidas (sin datos de ejemplo todavía).
+        'GET /v1/feed': (req, body, m) => {'items': <Object>[]},
+        'GET /v1/feed/compose-options': (req, body, m) => {'teams': <Object>[]},
+        'GET /v1/macrocycles/([^/]+)/collab': (req, body, m) => {'macrocycleId': m.group(1), 'canEdit': true},
+        'GET /v1/macrocycles/([^/]+)/comments': (req, body, m) => {'items': <Object>[]},
+        'GET /v1/me/verification': (req, body, m) => {'status': 'none'},
+        'GET /v1/me/availability': (req, body, m) => {'days': <Object>[]},
+        'GET /v1/coach/athletes/([^/]+)/availability': (req, body, m) => {'athleteId': m.group(1), 'days': <Object>[]},
+        'GET /v1/coach/microcycles/([^/]+)/availability': (req, body, m) => <String, Object>{},
 
         // ── Entrenamiento teórico ─────────────────────────────────────
         'GET /v1/rule-questions': (req, body, m) => {
