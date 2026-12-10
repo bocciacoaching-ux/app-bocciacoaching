@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/reports/report_file_saver.dart';
 import '../../../core/reports/stats_pdf_builder.dart';
@@ -22,6 +25,9 @@ Color ballColor(BocciaBall b) => b.isRed ? _red : _blue;
 /// Calibración de boccias del atleta BC3: registra cada bola (color y apodo),
 /// sus mediciones (a qué altura de la rampa se suelta y hasta dónde llega) y
 /// descarga el PDF con las alturas estimadas para 1,5 a 10 m, una hoja por color.
+///
+/// Cada medición guarda el piso (baldosa, Taraflex o madera): la bola corre
+/// distinto en cada uno, así que la calibración se ve y se calcula por piso.
 class BocciaCalibrationScreen extends StatefulWidget {
   /// Modo entrenador (solo lectura): calibración de [athleteId].
   final String? athleteId;
@@ -43,6 +49,14 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
   String? _error;
   bool _exporting = false;
 
+  /// Piso que se está viendo: mediciones y estimaciones son solo de este piso.
+  BallFloor _floor = BallFloor.baldosa;
+  bool _floorRestored = false;
+  static const _floorKey = 'boccia_calibration_floor';
+
+  /// Bola abierta por última vez (tabla por piso en escritorio).
+  String? _focusId;
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +74,24 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         _error = r.error;
       }
     });
+    if (r.ok && !_floorRestored) await _restoreFloor();
+  }
+
+  /// Primera carga: el último piso elegido; si no hay, el piso con más mediciones.
+  Future<void> _restoreFloor() async {
+    _floorRestored = true;
+    String? saved;
+    try {
+      saved = (await SharedPreferences.getInstance()).getString(_floorKey);
+    } catch (_) {}
+    if (!mounted) return;
+    final BallFloor floor;
+    if (saved != null) {
+      floor = BallFloor.parse(saved);
+    } else {
+      floor = BallFloor.values.reduce((a, b) => _countOn(b) > _countOn(a) ? b : a);
+    }
+    if (floor != _floor) setState(() => _floor = floor);
   }
 
   void _apply(BocciaBall ball) {
@@ -81,7 +113,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
 
   /// Bolas que van al PDF: las elegidas; si no hay, las calibradas (máximo 6).
   List<BocciaBall> _forExport(bool red) {
-    final all = _ofColor(red);
+    final all = _ofColor(red).map((b) => b.onFloor(_floor)).toList();
     final selected = all.where((b) => b.selected).toList();
     if (selected.isNotEmpty) return selected;
     return all.where((b) => b.calibrated).take(6).toList();
@@ -208,71 +240,155 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
   Future<void> _addPoint(BocciaBall ball) async {
     final height = TextEditingController();
     final distance = TextEditingController();
+    var floor = _floor;
     var saving = false;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
-        Future<void> save() async {
-          final h = double.tryParse(height.text.replaceAll(',', '.'));
-          final d = double.tryParse(distance.text.replaceAll(',', '.'));
-          if (h == null || d == null || saving) return;
-          set(() => saving = true);
-          final r = await _service.addPoint(ball.id, heightCm: h, distanceCm: d);
-          if (!ctx.mounted) return;
-          if (!r.ok) {
-            set(() => saving = false);
-            _snack(r.error!, error: true);
-            return;
-          }
-          HapticFeedback.lightImpact();
-          _apply(r.data!);
-          Navigator.of(ctx).pop();
-        }
+    final narrow = MediaQuery.sizeOf(context).width < 600;
 
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: Text('Medición de "${ball.name}"'),
-          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text(
-              'Suelta la bola en caída libre (sin empujarla), mide a qué altura de la rampa la pusiste y hasta dónde llegó.',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: height,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: 'Altura en la rampa (cm)',
-                hintText: 'Ej.: 45',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+    Future<void> save(BuildContext ctx, StateSetter set) async {
+      final h = double.tryParse(height.text.replaceAll(',', '.'));
+      final d = double.tryParse(distance.text.replaceAll(',', '.'));
+      if (h == null || d == null || saving) return;
+      set(() => saving = true);
+      final r = await _service.addPoint(ball.id, heightCm: h, distanceCm: d, floor: floor);
+      if (!ctx.mounted) return;
+      if (!r.ok) {
+        set(() => saving = false);
+        _snack(r.error!, error: true);
+        return;
+      }
+      HapticFeedback.lightImpact();
+      _apply(r.data!);
+      Navigator.of(ctx).pop();
+      if (floor != _floor) {
+        _setFloor(floor);
+        _snack('Medición guardada en ${floor.label}');
+      }
+    }
+
+    List<Widget> fields(BuildContext ctx, StateSetter set) => [
+          const Text(
+            'Suelta la bola en caída libre (sin empujarla), mide a qué altura de la rampa la pusiste y hasta dónde llegó.',
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 14),
+          const Text('¿En qué piso la mediste?', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          for (final f in BallFloor.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _floorTile(
+                f,
+                selected: f == floor,
+                compact: false,
+                subtitle: f.description,
+                onTap: () => set(() => floor = f),
+                trailing: Icon(
+                  f == floor ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                  color: f == floor ? floorColor(f) : AppColors.neutral5,
+                ),
               ),
             ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: distance,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: 'Distancia que recorrió (cm)',
-                hintText: 'Ej.: 450',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          const SizedBox(height: 6),
+          Row(children: [
+            Expanded(
+              child: TextField(
+                controller: height,
+                autofocus: !narrow,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: 'Altura en la rampa',
+                  hintText: 'Ej.: 45',
+                  suffixText: 'cm',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
               ),
-              onSubmitted: (_) => save(),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: distance,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: 'Hasta dónde llegó',
+                  hintText: 'Ej.: 450',
+                  suffixText: 'cm',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onSubmitted: (_) => save(ctx, set),
+              ),
             ),
           ]),
-          actions: [
-            TextButton(onPressed: saving ? null : () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: saving ? null : save,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-              child: saving
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Guardar'),
+        ];
+
+    List<Widget> actions(BuildContext ctx, StateSetter set) => [
+          TextButton(onPressed: saving ? null : () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: saving ? null : () => save(ctx, set),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            child: saving
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                : const Text('Guardar'),
+          ),
+        ];
+
+    if (narrow) {
+      // Móvil: hoja inferior, más cómoda con el teclado abierto.
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: AppColors.white,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, set) => Padding(
+            padding: EdgeInsets.fromLTRB(18, 10, 18, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(color: AppColors.neutral7, borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text('Nueva medición · ${ball.name}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                ...fields(ctx, set),
+                const SizedBox(height: 14),
+                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  ...actions(ctx, set).expand((w) => [w, const SizedBox(width: 8)]).take(3),
+                ]),
+              ]),
             ),
-          ],
-        );
-      }),
-    );
+          ),
+        ),
+      );
+    } else {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, set) => AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            title: Text('Medición de "${ball.name}"'),
+            content: SizedBox(
+              width: 440,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: fields(ctx, set),
+                ),
+              ),
+            ),
+            actions: actions(ctx, set),
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _export() async {
@@ -280,7 +396,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     final red = _forExport(true);
     final blue = _forExport(false);
     if (red.isEmpty && blue.isEmpty) {
-      _snack('Calibra al menos una bola (agrega mediciones) para generar el documento.', error: true);
+      _snack('Calibra al menos una bola en ${_floor.label} (agrega mediciones) para generar el documento.', error: true);
       return;
     }
     setState(() => _exporting = true);
@@ -288,8 +404,9 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       final name = widget.athleteName?.trim().isNotEmpty == true
           ? widget.athleteName!.trim()
           : (context.read<SessionProvider>().session?.fullName.trim() ?? 'Atleta');
-      final bytes = await StatsPdfBuilder().buildBallCalibration(athleteName: name, red: red, blue: blue);
-      final file = 'Calibracion boccias ${name.split(' ').first}.pdf';
+      final bytes = await StatsPdfBuilder()
+          .buildBallCalibration(athleteName: name, red: red, blue: blue, floorLabel: _floor.label);
+      final file = 'Calibracion boccias ${name.split(' ').first} ${_floor.label}.pdf';
       final path = await saveReportFile(bytes, file);
       if (!mounted) return;
       if (reportDownloadsDirectly || path == null) {
@@ -306,6 +423,295 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
+  }
+
+  // ── Piso ───────────────────────────────────────────────────────────
+
+  Future<void> _setFloor(BallFloor f) async {
+    if (f == _floor) return;
+    HapticFeedback.selectionClick();
+    setState(() => _floor = f);
+    try {
+      await (await SharedPreferences.getInstance()).setString(_floorKey, f.key);
+    } catch (_) {}
+  }
+
+  int _countOn(BallFloor f) => (_balls ?? const <BocciaBall>[]).fold(0, (s, b) => s + b.countOn(f));
+  int _ballsOn(BallFloor f) => (_balls ?? const <BocciaBall>[]).where((b) => b.countOn(f) > 0).length;
+
+  Widget _floorTile(
+    BallFloor f, {
+    required bool selected,
+    required bool compact,
+    required VoidCallback onTap,
+    String? subtitle,
+    Widget? trailing,
+  }) {
+    final c = floorColor(f);
+    final n = _countOn(f);
+    final balls = _ballsOn(f);
+    final sub = subtitle ??
+        (compact
+            ? '$n med.'
+            : '$n ${n == 1 ? 'medición' : 'mediciones'} · $balls ${balls == 1 ? 'bola' : 'bolas'}');
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: 'Piso ${f.label}',
+      child: Material(
+        color: selected ? c.withValues(alpha: 0.12) : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: selected ? c : AppColors.neutral8, width: selected ? 2 : 1.2),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: compact ? 8 : 10),
+            child: Row(children: [
+              FloorSwatch(f, size: compact ? 24 : 30),
+              SizedBox(width: compact ? 7 : 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(f.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: compact ? 13 : 13.5, fontWeight: FontWeight.w800)),
+                  Text(sub,
+                      maxLines: compact ? 1 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                ]),
+              ),
+              if (trailing != null)
+                trailing
+              else if (selected && !compact)
+                Icon(Icons.check_rounded, color: c, size: 18),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _floorSelector({required bool vertical, required bool compact}) {
+    final tiles = [
+      for (final f in BallFloor.values)
+        _floorTile(f, selected: f == _floor, compact: compact, onTap: () => _setFloor(f)),
+    ];
+    if (vertical) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final t in tiles) Padding(padding: const EdgeInsets.only(bottom: 8), child: t),
+      ]);
+    }
+    return Row(children: [
+      for (var i = 0; i < tiles.length; i++) ...[
+        if (i > 0) const SizedBox(width: 8),
+        Expanded(child: tiles[i]),
+      ],
+    ]);
+  }
+
+  Widget _floorBand() {
+    final c = floorColor(_floor);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.info_outline_rounded, size: 18, color: c),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text.rich(
+            TextSpan(style: const TextStyle(fontSize: 12.5, height: 1.35), children: [
+              TextSpan(text: _readOnly ? 'Calibración del atleta en ' : 'Estás viendo la calibración en '),
+              TextSpan(text: _floor.label, style: const TextStyle(fontWeight: FontWeight.w800)),
+              const TextSpan(
+                text: '. Las mediciones (altura en la rampa → hasta dónde llega) y las alturas estimadas '
+                    'de cada bola se calculan solo con este piso; con 3 o más mediciones la estimación es confiable.',
+              ),
+            ]),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  /// Altura de referencia para comparar pisos.
+  static const _refHeight = 40.0;
+
+  Widget _comparisonCard() {
+    final all = _balls ?? const <BocciaBall>[];
+    final onlySelected = all.any((b) => b.selected);
+    final pool = onlySelected ? all.where((b) => b.selected).toList() : all;
+    final values = <BallFloor, double>{};
+    final counts = <BallFloor, int>{};
+    for (final f in BallFloor.values) {
+      final ds = <double>[
+        for (final b in pool)
+          if ((b.floors[f]?.count ?? 0) >= 2)
+            if (b.floors[f]!.distanceAt(_refHeight) case final d? when d > 0) d,
+      ];
+      if (ds.isNotEmpty) values[f] = ds.reduce((a, b) => a + b) / ds.length;
+      counts[f] = pool.fold(0, (s, b) => s + b.countOn(f));
+    }
+    final maxV = values.values.fold<double>(0, math.max);
+
+    String note;
+    if (values.isEmpty) {
+      note = 'Registra al menos 2 mediciones por bola en un piso para ver cuánto corren.';
+    } else if (values.length < 2) {
+      note = 'Mide tus bolas en otro piso para comparar cuánto corren en cada uno.';
+    } else if (values[_floor] == null) {
+      note = 'Aún no hay datos suficientes en ${_floor.label} para compararlo.';
+    } else {
+      final cur = values[_floor]!;
+      final ref = _floor != BallFloor.baldosa && values.containsKey(BallFloor.baldosa)
+          ? BallFloor.baldosa
+          : values.keys.firstWhere((f) => f != _floor);
+      final pct = ((cur - values[ref]!) / values[ref]! * 100).round();
+      note = pct.abs() < 3
+          ? 'En ${_floor.label} tus bolas corren casi igual que en ${ref.label.toLowerCase()}.'
+          : pct < 0
+              ? 'En ${_floor.label} tus bolas corren ${pct.abs()} % menos que en ${ref.label.toLowerCase()}: súbelas más en la rampa.'
+              : 'En ${_floor.label} tus bolas corren $pct % más que en ${ref.label.toLowerCase()}: bájalas en la rampa.';
+    }
+    final weak = [
+      for (final f in values.keys)
+        if ((counts[f] ?? 0) < 6) f.label,
+    ];
+    if (weak.isNotEmpty && values.length >= 2) {
+      note += ' ${weak.join(' y ')} ${weak.length == 1 ? 'tiene' : 'tienen'} pocas mediciones (estimación débil).';
+    }
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('Cómo corren según el piso', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+        Text('soltadas a ${_refHeight.round()} cm · ${onlySelected ? 'bolas elegidas' : 'todas las bolas'}',
+            style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        const SizedBox(height: 10),
+        for (final f in BallFloor.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 7),
+            child: Row(children: [
+              SizedBox(
+                width: 70,
+                child: Text(f.label,
+                    style: TextStyle(fontSize: 12, fontWeight: f == _floor ? FontWeight.w800 : FontWeight.w400)),
+              ),
+              Expanded(
+                child: Container(
+                  height: 10,
+                  decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(5)),
+                  alignment: Alignment.centerLeft,
+                  child: values[f] == null || maxV <= 0
+                      ? null
+                      : FractionallySizedBox(
+                          widthFactor: (values[f]! / (maxV * 1.1)).clamp(0.02, 1.0),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: floorColor(f),
+                              borderRadius: const BorderRadius.horizontal(right: Radius.circular(5)),
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+              SizedBox(
+                width: 54,
+                child: Text(
+                  values[f] == null ? '—' : '${(values[f]! / 100).toStringAsFixed(2)} m',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: values[f] == null ? AppColors.neutral5 : AppColors.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        const SizedBox(height: 2),
+        Text(note, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.35)),
+      ]),
+    );
+  }
+
+  /// Bola que se muestra en la tabla por piso (escritorio): la última abierta.
+  BocciaBall? get _focusBall {
+    final all = _balls ?? const <BocciaBall>[];
+    return all.where((b) => b.id == _focusId).firstOrNull ??
+        all.where((b) => b.selected && b.floors.isNotEmpty).firstOrNull ??
+        all.where((b) => b.floors.isNotEmpty).firstOrNull;
+  }
+
+  Widget _floorTable(BocciaBall b) {
+    const distances = [200.0, 300.0, 400.0, 500.0, 600.0, 700.0, 800.0, 900.0];
+    final cur = floorColor(_floor).withValues(alpha: 0.1);
+    Widget cell(String t, {bool head = false, bool right = true, bool hl = false, bool muted = false}) => Container(
+          color: hl ? cur : null,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          alignment: right ? Alignment.centerRight : Alignment.centerLeft,
+          child: Text(t,
+              style: TextStyle(
+                fontSize: head ? 11 : 12.5,
+                fontWeight: head || hl ? FontWeight.w700 : FontWeight.w400,
+                color: head || muted ? AppColors.textSecondary : AppColors.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              )),
+        );
+    String value(BallFloor f, double d) {
+      for (final e in b.floors[f]?.estimates ?? const <BallEstimate>[]) {
+        if ((e.distanceCm - d).abs() < 0.5) return '${fmtCm(e.heightCm)}${e.extrapolated ? ' *' : ''}';
+      }
+      return '–';
+    }
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Dónde ponerla · ${b.name}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+        const Text('altura en la rampa por piso', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        const SizedBox(height: 8),
+        Table(
+          columnWidths: const {0: FlexColumnWidth(0.9)},
+          border: const TableBorder(horizontalInside: BorderSide(color: AppColors.neutral9)),
+          children: [
+            TableRow(
+              decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.neutral8))),
+              children: [
+                cell('Distancia', head: true, right: false),
+                for (final f in BallFloor.values) cell(f.label, head: true, hl: f == _floor),
+              ],
+            ),
+            for (final d in distances)
+              TableRow(children: [
+                cell('${(d / 100).round()} m', right: false),
+                for (final f in BallFloor.values)
+                  cell(value(f, d), hl: f == _floor, muted: value(f, d) == '–'),
+              ]),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Text('* Extrapolada · – sin datos suficientes en ese piso',
+            style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+      ]),
+    );
   }
 
   // ── UI ─────────────────────────────────────────────────────────────
@@ -344,7 +750,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: 'Descargar PDF (una hoja por color)',
+            tooltip: 'Descargar PDF de ${_floor.label} (una hoja por color)',
             onPressed: _exporting ? null : _export,
             icon: _exporting
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
@@ -372,45 +778,97 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           : RefreshIndicator(
               color: AppColors.primary,
               onRefresh: _load,
-              // Tablet y escritorio: las bolas rojas y las azules lado a lado.
+              // Móvil: una columna. Tablet: selector y comparación arriba, bolas en dos columnas.
+              // Escritorio: además, panel lateral con la comparación y la tabla por piso.
               child: LayoutBuilder(builder: (context, c) {
+                final desktop = c.maxWidth >= 1120;
                 final wide = c.maxWidth >= 820;
-                return ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(wide ? 20 : 16, 14, wide ? 20 : 16, 32),
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
-                      child: Row(children: [
-                        const Icon(Icons.sports_baseball_rounded, color: AppColors.primary),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            _readOnly
-                                ? 'Calibración registrada por el atleta: cada medición es a qué altura de la rampa '
-                                    'soltó la bola (cm) y hasta dónde llegó en la cancha (cm).'
-                                : 'Registra cada bola y mide varias veces: a qué altura de la rampa la sueltas (cm) y '
-                                    'hasta dónde llega (cm). Con 3 o más mediciones por bola, el PDF estima dónde '
-                                    'ponerla para cada distancia (150 a 1000 cm).',
-                            style: const TextStyle(fontSize: 12.5),
-                          ),
-                        ),
-                      ]),
-                    ),
-                    const SizedBox(height: 16),
-                    if (wide)
-                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Widget label(String t) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(t.toUpperCase(),
+                          style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                              color: AppColors.textSecondary)),
+                    );
+                final ballCols = wide
+                    ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Expanded(child: _colorSection(true)),
                         const SizedBox(width: 20),
                         Expanded(child: _colorSection(false)),
                       ])
-                    else ...[
-                      _colorSection(true),
-                      const SizedBox(height: 20),
-                      _colorSection(false),
-                    ],
-                  ],
+                    : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        _colorSection(true),
+                        const SizedBox(height: 20),
+                        _colorSection(false),
+                      ]);
+                final List<Widget> children;
+                if (desktop) {
+                  final focus = _focusBall;
+                  children = [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          label('Piso de la medición'),
+                          _floorSelector(vertical: false, compact: false),
+                          const SizedBox(height: 12),
+                          _floorBand(),
+                          const SizedBox(height: 8),
+                          ballCols,
+                        ]),
+                      ),
+                      const SizedBox(width: 20),
+                      SizedBox(
+                        width: 340,
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          label('Comparación general'),
+                          _comparisonCard(),
+                          if (focus != null) ...[const SizedBox(height: 14), _floorTable(focus)],
+                        ]),
+                      ),
+                    ]),
+                  ];
+                } else if (wide) {
+                  children = [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(
+                        flex: 21,
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          label('Piso de la medición'),
+                          _floorSelector(vertical: true, compact: false),
+                        ]),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        flex: 20,
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          label('Comparación general'),
+                          _comparisonCard(),
+                        ]),
+                      ),
+                    ]),
+                    const SizedBox(height: 8),
+                    _floorBand(),
+                    const SizedBox(height: 8),
+                    ballCols,
+                  ];
+                } else {
+                  children = [
+                    label('Piso de la medición'),
+                    _floorSelector(vertical: false, compact: true),
+                    const SizedBox(height: 10),
+                    _floorBand(),
+                    const SizedBox(height: 12),
+                    _comparisonCard(),
+                    const SizedBox(height: 4),
+                    ballCols,
+                  ];
+                }
+                return ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(wide ? 20 : 16, 14, wide ? 20 : 16, 32),
+                  children: children,
                 );
               }),
             ),
@@ -422,12 +880,18 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     final selected = balls.where((b) => b.selected).length;
     final color = red ? _red : _blue;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 10),
       Row(children: [
         Container(width: 14, height: 14, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 8),
         Text(red ? 'Bolas rojas' : 'Bolas azules', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
         const SizedBox(width: 8),
-        Text('$selected de 6 para jugar', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        Flexible(
+          child: Text('$selected de 6 para jugar',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        ),
         const Spacer(),
         if (!_readOnly)
           TextButton.icon(
@@ -455,8 +919,64 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     ]);
   }
 
+  /// B 6 · T 4 · M – : en qué pisos está calibrada la bola.
+  Widget _floorPips(BocciaBall b) => Wrap(spacing: 4, runSpacing: 4, children: [
+        for (final f in BallFloor.values)
+          Builder(builder: (_) {
+            final n = b.countOn(f);
+            final c = floorColor(f);
+            final cur = f == _floor && n > 0;
+            return Tooltip(
+              message: '${f.label}: ${n == 0 ? 'sin mediciones' : '$n ${n == 1 ? 'medición' : 'mediciones'}'}',
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                decoration: BoxDecoration(
+                  color: n > 0 ? c.withValues(alpha: 0.13) : AppColors.white,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: cur ? c : (n > 0 ? Colors.transparent : AppColors.neutral7),
+                    width: cur ? 1.4 : 1,
+                  ),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: n > 0 ? c : AppColors.neutral7,
+                      borderRadius: BorderRadius.circular(2.5),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text('${f.short} ${n > 0 ? n : '–'}',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: n > 0 ? AppColors.textPrimary : AppColors.neutral5,
+                      )),
+                ]),
+              ),
+            );
+          }),
+      ]);
+
   Widget _ballCard(BocciaBall b) {
     final color = ballColor(b);
+    final v = b.onFloor(_floor);
+    final floorName = _floor.label;
+    final missingHere = v.points.isEmpty && b.points.isNotEmpty;
+    final others = [
+      for (final f in BallFloor.values)
+        if (f != _floor && b.countOn(f) > 0) '${b.countOn(f)} en ${f.label.toLowerCase()}',
+    ];
+    final info = v.points.isEmpty
+        ? (b.points.isEmpty ? 'Sin mediciones todavía' : 'Sin mediciones en $floorName')
+        : [
+            '${v.points.length} ${v.points.length == 1 ? 'medición' : 'mediciones'} en $floorName',
+            if (v.minDistanceCm != null) 'de ${fmtCm(v.minDistanceCm!)} a ${fmtCm(v.maxDistanceCm!)}',
+            if (v.r2 != null) 'ajuste ${(v.r2! * 100).round()} %',
+            if (v.points.length < 3) 'necesita 3 o más',
+          ].join(' · ');
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -467,6 +987,10 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
+          key: PageStorageKey('ball-${b.id}'),
+          onExpansionChanged: (open) {
+            if (open && _focusId != b.id) setState(() => _focusId = b.id);
+          },
           tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
           leading: Container(
@@ -477,16 +1001,16 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             ]),
           ),
           title: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-          subtitle: Text(
-            [
-              '${b.points.length} ${b.points.length == 1 ? 'medición' : 'mediciones'}',
-              if (b.minDistanceCm != null) 'calibrada de ${fmtCm(b.minDistanceCm!)} a ${fmtCm(b.maxDistanceCm!)}',
-              if (b.r2 != null) 'ajuste ${(b.r2! * 100).round()} %',
-            ].join(' · '),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
-          ),
+          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(
+              info,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 4),
+            _floorPips(b),
+          ]),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             if (_readOnly)
               (b.selected
@@ -512,14 +1036,30 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                   child: Text(b.notes!, style: const TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic)),
                 ),
               ),
-            if (b.points.isEmpty)
+            if (missingHere)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
+                child: Row(children: [
+                  const Icon(Icons.warning_amber_rounded, size: 17, color: AppColors.warning),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Sin mediciones en $floorName. Tiene ${others.join(' y ')}; '
+                      '${_readOnly ? 'aún no está calibrada' : 'mídela en este piso para estimar alturas'}.',
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    ),
+                  ),
+                ]),
+              )
+            else if (v.points.isEmpty)
               const Align(
                 alignment: Alignment.centerLeft,
                 child: Text('Sin mediciones todavía.',
                     style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
               )
             else ...[
-              for (final p in b.points)
+              for (final p in v.points)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
                   child: Row(children: [
@@ -543,15 +1083,16 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                       ),
                   ]),
                 ),
-              if (b.calibrated) ...[
+              if (v.calibrated) ...[
                 const SizedBox(height: 6),
-                const Align(
+                Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Dónde ponerla (estimado):', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+                  child: Text('Dónde ponerla en $floorName (estimado):',
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
                 ),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final e in b.estimates.where((e) => e.distanceCm % 100 == 0 || e.distanceCm == 150))
+                  for (final e in v.estimates.where((e) => e.distanceCm % 100 == 0 || e.distanceCm == 150))
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
@@ -565,7 +1106,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 const SizedBox(height: 4),
                 const Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('* Fuera del rango medido: verifícala en pista.',
+                  child: Text('* Fuera del rango medido en este piso: verifícala en pista.',
                       style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
                 ),
               ],
@@ -576,7 +1117,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 OutlinedButton.icon(
                   onPressed: () => _addPoint(b),
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Medición'),
+                  label: Text(missingHere ? 'Medición en $floorName' : 'Medición'),
                 ),
                 const SizedBox(width: 8),
                 TextButton(onPressed: () => _editBall(ball: b), child: const Text('Editar')),
@@ -593,4 +1134,82 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       ),
     );
   }
+}
+
+/// Color de cada piso (selector, barras, marcas).
+Color floorColor(BallFloor f) => switch (f) {
+      BallFloor.baldosa => const Color(0xFF7C8794),
+      BallFloor.taraflex => const Color(0xFF2E8C7F),
+      BallFloor.madera => const Color(0xFFA86E2E),
+    };
+
+/// Muestra de textura del piso: baldosas, piso deportivo o tablas de madera.
+class FloorSwatch extends StatelessWidget {
+  final BallFloor floor;
+  final double size;
+
+  const FloorSwatch(this.floor, {super.key, this.size = 28});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * 0.27),
+          border: Border.all(color: switch (floor) {
+            BallFloor.baldosa => const Color(0xFFAEB5BD),
+            BallFloor.taraflex => const Color(0xFF23756A),
+            BallFloor.madera => const Color(0xFF93602A),
+          }),
+        ),
+        child: CustomPaint(painter: _FloorPainter(floor)),
+      );
+}
+
+class _FloorPainter extends CustomPainter {
+  final BallFloor floor;
+
+  _FloorPainter(this.floor);
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final rect = Offset.zero & s;
+    switch (floor) {
+      case BallFloor.baldosa:
+        canvas.drawRect(rect, Paint()..color = const Color(0xFFC9CED4));
+        final line = Paint()
+          ..color = Colors.white
+          ..strokeWidth = math.max(1.2, s.width / 22);
+        for (var i = 1; i < 3; i++) {
+          final x = s.width * i / 3;
+          canvas.drawLine(Offset(x, 0), Offset(x, s.height), line);
+          final y = s.height * i / 3;
+          canvas.drawLine(Offset(0, y), Offset(s.width, y), line);
+        }
+      case BallFloor.taraflex:
+        canvas.drawRect(rect, Paint()..color = const Color(0xFF2E8C7F));
+        final stripe = Paint()..color = const Color(0xFF3A9C8F);
+        final step = s.height / 5;
+        for (var y = step / 2; y < s.height; y += step) {
+          canvas.drawRect(Rect.fromLTWH(0, y, s.width, step / 2), stripe);
+        }
+      case BallFloor.madera:
+        canvas.drawRect(rect, Paint()..color = const Color(0xFFC48A4A));
+        final plank = s.width / 3;
+        final light = Paint()..color = const Color(0xFFCF9858);
+        final seam = Paint()
+          ..color = const Color(0xFF93602A)
+          ..strokeWidth = 1;
+        for (var i = 0; i < 3; i++) {
+          if (i.isOdd) canvas.drawRect(Rect.fromLTWH(plank * i, 0, plank, s.height), light);
+          if (i > 0) canvas.drawLine(Offset(plank * i, 0), Offset(plank * i, s.height), seam);
+        }
+        canvas.drawLine(Offset(0, s.height * 0.6), Offset(plank, s.height * 0.6), seam);
+        canvas.drawLine(Offset(plank * 2, s.height * 0.35), Offset(s.width, s.height * 0.35), seam);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FloorPainter old) => old.floor != floor;
 }

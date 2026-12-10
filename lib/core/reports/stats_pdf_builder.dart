@@ -681,12 +681,14 @@ class StatsPdfBuilder {
     required String athleteName,
     required List<BocciaBall> red,
     required List<BocciaBall> blue,
+    String? floorLabel,
   }) async {
     await _loadAssets();
     final now = DateTime.now();
-    final doc = _newDocument('Calibración de boccias - $athleteName');
-    _addBallPage(doc, now, athleteName, 'rojas', red, PdfColor.fromHex('#C0392B'));
-    _addBallPage(doc, now, athleteName, 'azules', blue, PdfColor.fromHex('#2E6DA4'));
+    final subtitle = floorLabel == null ? athleteName : '$athleteName · Piso: $floorLabel';
+    final doc = _newDocument('Calibración de boccias - $subtitle');
+    _addBallPage(doc, now, subtitle, 'rojas', red, PdfColor.fromHex('#C0392B'));
+    _addBallPage(doc, now, subtitle, 'azules', blue, PdfColor.fromHex('#2E6DA4'));
     return doc.save();
   }
 
