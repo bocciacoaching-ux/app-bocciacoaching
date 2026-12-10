@@ -116,7 +116,8 @@ class GeoService {
 
   /// Ubicación a partir de un único código de lugar: municipio (DIVIPOLA de 5
   /// dígitos, IBGE de 7, localidad INDEC de 8, comuna de Chile "CL" + CUT o
-  /// distrito de Perú "PE" + ubigeo o municipio de Venezuela "VE" + INE),
+  /// distrito de Perú "PE" + ubigeo, municipio de Venezuela "VE" + INE o de
+  /// México "MX" + INEGI),
   /// departamento/estado (ISO 3166-2) o país.
   Future<GeoLocation?> resolvePlace(String? code) async {
     if (code == null || code.trim().isEmpty) return null;
