@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Aplica los cambios de color del tema claro/oscuro a los archivos nuevos de main
+# (p. ej. después de traer cambios de Oscar). Uso, desde la raíz del repo:
+#   demo-tools/tema/aplicar_tema.sh <commit-base>
+# donde <commit-base> es el demo-local anterior al rebase (los archivos que
+# cambiaron entre ese punto y origin/main son los que se tokenizan).
+set -euo pipefail
+D="$(cd "$(dirname "$0")" && pwd)"
+BASE="${1:?falta el commit base (demo-local antes del rebase)}"
+export PATH=/opt/flutter/bin:$PATH
+LIST=$(mktemp)
+git diff --name-only "$BASE"...origin/main -- lib | grep '\.dart$' > "$LIST" || true
+echo "archivos de main: $(wc -l < "$LIST")"
+python3 "$D/codemod_osc.py" "$LIST"      # blancos/primarios/estados de fondo y colores sueltos
+python3 "$D/rename.py" "$D"              # nombres viejos (neutral*, accent*, ...) -> tokens con significado
+python3 "$D/btnr.py"                     # botones con radio 12
+ERR=$(mktemp)
+for i in 1 2 3 4 5 6 7 8; do             # quita 'const' donde ahora hay getters del tema
+  dart analyze --format=machine lib 2>&1 | grep '^ERROR' > "$ERR" || true
+  n=$(wc -l < "$ERR"); echo "errores: $n"; [ "$n" -eq 0 ] && break
+  python3 "$D/deconst2.py" "$ERR" >/dev/null
+done
+git checkout -q -- analysis_options.yaml macos windows linux pubspec.lock 2>/dev/null || true
+[ -s "$ERR" ] && { echo "Quedan errores por resolver a mano:"; cut -d'|' -f3,4,5,8 "$ERR"; exit 1; } || echo "listo"
