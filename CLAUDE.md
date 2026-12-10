@@ -36,7 +36,16 @@
 4. **Cada día (8:00 hora Colombia) revisar `main`:** `git fetch --depth=50
    origin main` y `git log --oneline demo-local..origin/main`. Si Oscar subió
    cambios: rebase de `demo-local` sobre `origin/main`, recompilar y
-   republicar el demo, y avisar a Jesica qué cambió. Si alguno de esos cambios
+   republicar el demo, y avisar a Jesica qué cambió.
+   - **Siempre** que entren cambios de Oscar, pasarles los cambios de color
+     del tema claro/oscuro antes de compilar: guardar el demo-local previo
+     (`git tag -f pre-rebase demo-local`), hacer el rebase (en conflictos,
+     quedarse con el lado de main: `python3 demo-tools/tema/takehead.py <archivo>`),
+     y después `demo-tools/tema/aplicar_tema.sh pre-rebase` (tokens, nombres
+     nuevos, botones con radio 12 y limpieza de `const`). Revisar a mano los
+     colores sueltos que queden en pantallas nuevas y probar en claro y oscuro.
+     Commitear como «Cambio tema: tokens en …» y contarle a Jesica qué pantallas
+     se tokenizaron. Si alguno de esos cambios
    toca pantallas en las que estamos trabajando, decirle cuál es el cambio y
    conservar nuestros cambios al resolver conflictos.
 5. **Solo cuando Jesica diga que un cambio está aprobado:** revisar `main`,

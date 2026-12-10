@@ -1,0 +1,1402 @@
+[
+ {
+  "hex": "#EF4444",
+  "file": "modules/athlete/views/training_player_screen.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "",
+  "n": 2
+ },
+ {
+  "hex": "#EF4444",
+  "file": "modules/shared/views/saremas_panel_screen.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "",
+  "n": 3
+ },
+ {
+  "hex": "#EF4444",
+  "file": "modules/shared/views/test_direction_panel_screen.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#EF4444",
+  "file": "modules/shared/views/test_force_panel_screen.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#EF4444",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#EF4444",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#D32F2F",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#D32F2F",
+  "file": "modules/coach/widgets/section_setup_widgets.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#D32F2F",
+  "file": "modules/wellness/widgets/readiness_style.dart",
+  "group": "Semáforo",
+  "token": "readinessRed",
+  "note": "Color del semáforo de disponibilidad",
+  "n": 2
+ },
+ {
+  "hex": "#D32F2F",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#D32F2F",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 3
+ },
+ {
+  "hex": "#22C55E",
+  "file": "modules/athlete/views/athlete_session_calendar_screen.dart",
+  "group": "Estados",
+  "token": "success",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#22C55E",
+  "file": "modules/athlete/views/training_player_screen.dart",
+  "group": "Estados",
+  "token": "success",
+  "note": "",
+  "n": 2
+ },
+ {
+  "hex": "#22C55E",
+  "file": "modules/shared/views/test_direction_panel_screen.dart",
+  "group": "Estados",
+  "token": "success",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#22C55E",
+  "file": "modules/shared/views/test_force_panel_screen.dart",
+  "group": "Estados",
+  "token": "success",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#C2D6A8",
+  "file": "modules/shared/widgets/boccia_court_painter.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#C2D6A8",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#C2D6A8",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#C2D6A8",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 2
+ },
+ {
+  "hex": "#4E9A3D",
+  "file": "modules/shared/widgets/boccia_court_painter.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#4E9A3D",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#4E9A3D",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#4E9A3D",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 2
+ },
+ {
+  "hex": "#477D9E",
+  "file": "data/models/training_indicators.dart",
+  "group": "Ya es un token",
+  "token": "brandGradientEnd",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#477D9E",
+  "file": "modules/auth/views/widgets/responsive_auth_layout.dart",
+  "group": "Ya es un token",
+  "token": "brandGradientEnd",
+  "note": "Mismo valor que el token",
+  "n": 3
+ },
+ {
+  "hex": "#477D9E",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#2E7D32",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#2E7D32",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#2E7D32",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 3
+ },
+ {
+  "hex": "#E53935",
+  "file": "modules/coach/views/saremas_templates_screen.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#E53935",
+  "file": "shared/widgets/body_map_widget.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#E53935",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#E53935",
+  "file": "shared/widgets/saremas_live_stats.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#FF8A00",
+  "file": "modules/athlete/views/training_hub_screen.dart",
+  "group": "Estados",
+  "token": "warning",
+  "note": "",
+  "n": 2
+ },
+ {
+  "hex": "#FF8A00",
+  "file": "modules/athlete/views/training_player_screen.dart",
+  "group": "Estados",
+  "token": "warning",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#FF8A00",
+  "file": "modules/athlete/widgets/training_streak_card.dart",
+  "group": "Estados",
+  "token": "warning",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#EF6C00",
+  "file": "modules/wellness/views/team_wellness_summary_screen.dart",
+  "group": "Semáforo",
+  "token": "readinessAmber",
+  "note": "Color del semáforo de disponibilidad",
+  "n": 1
+ },
+ {
+  "hex": "#EF6C00",
+  "file": "modules/wellness/views/wellness_result_screen.dart",
+  "group": "Semáforo",
+  "token": "readinessAmber",
+  "note": "Color del semáforo de disponibilidad",
+  "n": 2
+ },
+ {
+  "hex": "#EF6C00",
+  "file": "modules/wellness/widgets/readiness_style.dart",
+  "group": "Semáforo",
+  "token": "readinessAmber",
+  "note": "Color del semáforo de disponibilidad",
+  "n": 1
+ },
+ {
+  "hex": "#2E5B8B",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 4
+ },
+ {
+  "hex": "#B03A2E",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 4
+ },
+ {
+  "hex": "#3B82F6",
+  "file": "modules/shared/views/saremas_panel_screen.dart",
+  "group": "Gráficos",
+  "token": "chart1",
+  "note": "Serie de gráfico o nivel",
+  "n": 3
+ },
+ {
+  "hex": "#F97316",
+  "file": "modules/athlete/views/training_player_screen.dart",
+  "group": "Estados",
+  "token": "warning",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#F97316",
+  "file": "modules/shared/views/test_direction_panel_screen.dart",
+  "group": "Estados",
+  "token": "warning",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#F97316",
+  "file": "modules/shared/views/test_force_panel_screen.dart",
+  "group": "Estados",
+  "token": "warning",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#B71C1C",
+  "file": "modules/shared/views/body_map_screen.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "",
+  "n": 3
+ },
+ {
+  "hex": "#14B8A6",
+  "file": "data/models/achievement.dart",
+  "group": "Ya es un token",
+  "token": "chart2",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#14B8A6",
+  "file": "data/models/training_indicators.dart",
+  "group": "Ya es un token",
+  "token": "chart2",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#14B8A6",
+  "file": "modules/shared/views/training_indicators_tab.dart",
+  "group": "Ya es un token",
+  "token": "chart2",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#0EA5E9",
+  "file": "data/models/achievement.dart",
+  "group": "Gráficos",
+  "token": "chart2",
+  "note": "Serie de gráfico o nivel",
+  "n": 1
+ },
+ {
+  "hex": "#0EA5E9",
+  "file": "modules/coach/views/throw_time_screen.dart",
+  "group": "Gráficos",
+  "token": "chart1",
+  "note": "Serie azul de gráfico",
+  "n": 1
+ },
+ {
+  "hex": "#0EA5E9",
+  "file": "modules/coach/widgets/macrocycle_style.dart",
+  "group": "Gráficos",
+  "token": "chart2",
+  "note": "Serie de gráfico o nivel",
+  "n": 1
+ },
+ {
+  "hex": "#F59E0B",
+  "file": "modules/athlete/views/training_player_screen.dart",
+  "group": "Estados",
+  "token": "warning",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#F59E0B",
+  "file": "modules/coach/views/throw_time_screen.dart",
+  "group": "Estados",
+  "token": "warning",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#F59E0B",
+  "file": "modules/coach/widgets/macrocycle_style.dart",
+  "group": "Gráficos",
+  "token": "chart5",
+  "note": "Serie de gráfico o nivel",
+  "n": 1
+ },
+ {
+  "hex": "#1E88E5",
+  "file": "modules/coach/views/saremas_templates_screen.dart",
+  "group": "Gráficos",
+  "token": "chart1",
+  "note": "Serie de gráfico o nivel",
+  "n": 1
+ },
+ {
+  "hex": "#1E88E5",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#1E88E5",
+  "file": "shared/widgets/saremas_live_stats.dart",
+  "group": "Gráficos",
+  "token": "chart1",
+  "note": "Serie azul de gráfico",
+  "n": 1
+ },
+ {
+  "hex": "#7CB342",
+  "file": "modules/wellness/widgets/readiness_style.dart",
+  "group": "Semáforo",
+  "token": "readinessGreen",
+  "note": "Color del semáforo de disponibilidad",
+  "n": 1
+ },
+ {
+  "hex": "#7CB342",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#7CB342",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#F5E6C8",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#F5E6C8",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#F5E6C8",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#FBBF24",
+  "file": "modules/shared/views/test_direction_panel_screen.dart",
+  "group": "Gráficos",
+  "token": "chart5",
+  "note": "Serie de gráfico o nivel",
+  "n": 1
+ },
+ {
+  "hex": "#FBBF24",
+  "file": "modules/shared/views/test_force_panel_screen.dart",
+  "group": "Estados",
+  "token": "warning",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#38BDF8",
+  "file": "modules/shared/views/test_direction_panel_screen.dart",
+  "group": "Gráficos",
+  "token": "chart2",
+  "note": "Serie de gráfico o nivel",
+  "n": 1
+ },
+ {
+  "hex": "#38BDF8",
+  "file": "modules/shared/views/test_force_panel_screen.dart",
+  "group": "Gráficos",
+  "token": "chart1",
+  "note": "Serie azul de gráfico",
+  "n": 1
+ },
+ {
+  "hex": "#34D399",
+  "file": "modules/shared/views/test_direction_panel_screen.dart",
+  "group": "Gráficos",
+  "token": "chart2",
+  "note": "Serie de gráfico o nivel",
+  "n": 1
+ },
+ {
+  "hex": "#34D399",
+  "file": "modules/shared/views/test_force_panel_screen.dart",
+  "group": "Estados",
+  "token": "success",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#000000/14",
+  "file": "modules/shared/views/body_map_screen.dart",
+  "group": "Sombras",
+  "token": "shadow",
+  "note": "Sombra / velo: nuevo token shadow",
+  "n": 1
+ },
+ {
+  "hex": "#000000/14",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#6366F1",
+  "file": "data/models/training_indicators.dart",
+  "group": "Ya es un token",
+  "token": "chart3",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#6366F1",
+  "file": "modules/shared/views/training_indicators_tab.dart",
+  "group": "Ya es un token",
+  "token": "chart3",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#2F536A",
+  "file": "modules/auth/views/widgets/responsive_auth_layout.dart",
+  "group": "Ya es un token",
+  "token": "primaryPressed",
+  "note": "Mismo valor que el token",
+  "n": 2
+ },
+ {
+  "hex": "#000000/33",
+  "file": "modules/coach/views/team_form_screen.dart",
+  "group": "Sombras",
+  "token": "shadow",
+  "note": "Sombra / velo: nuevo token shadow",
+  "n": 1
+ },
+ {
+  "hex": "#000000/33",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#D4A017",
+  "file": "data/models/achievement.dart",
+  "group": "Medallas",
+  "token": "medalGold",
+  "note": "Nuevo token de medalla",
+  "n": 1
+ },
+ {
+  "hex": "#D4A017",
+  "file": "modules/coach/views/athlete_profile_screen.dart",
+  "group": "Medallas",
+  "token": "medalGold",
+  "note": "Nuevo token de medalla",
+  "n": 1
+ },
+ {
+  "hex": "#16A34A",
+  "file": "modules/coach/views/throw_time_screen.dart",
+  "group": "Estados",
+  "token": "success",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#16A34A",
+  "file": "modules/coach/widgets/macrocycle_style.dart",
+  "group": "Estados",
+  "token": "success",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#1565C0",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#1565C0",
+  "file": "modules/coach/widgets/section_setup_widgets.dart",
+  "group": "Gráficos",
+  "token": "chart1",
+  "note": "Serie azul de gráfico",
+  "n": 1
+ },
+ {
+  "hex": "#FFB347",
+  "file": "modules/athlete/views/training_player_screen.dart",
+  "group": "Estados",
+  "token": "warning",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#FFB347",
+  "file": "modules/athlete/widgets/training_streak_card.dart",
+  "group": "Estados",
+  "token": "warning",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#9E9E9E",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#9E9E9E",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#D32F2F/1A",
+  "file": "modules/wellness/widgets/follow_up_widgets.dart",
+  "group": "Estados",
+  "token": "errorContainer",
+  "note": "Color del semáforo de disponibilidad",
+  "n": 1
+ },
+ {
+  "hex": "#D32F2F/1A",
+  "file": "modules/wellness/widgets/readiness_style.dart",
+  "group": "Semáforo",
+  "token": "readinessRed",
+  "note": "Color del semáforo de disponibilidad · con la misma transparencia",
+  "n": 1
+ },
+ {
+  "hex": "#1B9337",
+  "file": "modules/wellness/widgets/readiness_style.dart",
+  "group": "Ya es un token",
+  "token": "readinessGreen",
+  "note": "Mismo valor que el token",
+  "n": 2
+ },
+ {
+  "hex": "#D89A00",
+  "file": "modules/wellness/widgets/readiness_style.dart",
+  "group": "Semáforo",
+  "token": "readinessAmber",
+  "note": "Color del semáforo de disponibilidad",
+  "n": 2
+ },
+ {
+  "hex": "#C68B3F",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#C68B3F",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#DAE5C5",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#DAE5C5",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#BDB89A",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#BDB89A",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#FFFFFF",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 2
+ },
+ {
+  "hex": "#F4511E",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#F4511E",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#FB8C00",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#FB8C00",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#F9A825",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#F9A825",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#555555",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 2
+ },
+ {
+  "hex": "#1A4A1A",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 2
+ },
+ {
+  "hex": "#FF6B35",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 2
+ },
+ {
+  "hex": "#000000/22",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#000000/22",
+  "file": "shared/widgets/feature_lock.dart",
+  "group": "Sombras",
+  "token": "shadow",
+  "note": "Sombra / velo: nuevo token shadow",
+  "n": 1
+ },
+ {
+  "hex": "#2C2C2C/55",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 2
+ },
+ {
+  "hex": "#D1D5DB",
+  "file": "modules/shared/views/strength_test_screen.dart",
+  "group": "Grises",
+  "token": "border",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#3F6F8D",
+  "file": "modules/shared/views/privacy_security_screen.dart",
+  "group": "Ya es un token",
+  "token": "primary",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#FEE2E2",
+  "file": "modules/shared/views/saremas_panel_screen.dart",
+  "group": "Estados",
+  "token": "errorContainer",
+  "note": "Fondo suave",
+  "n": 1
+ },
+ {
+  "hex": "#DBEAFE",
+  "file": "modules/shared/views/saremas_panel_screen.dart",
+  "group": "Gráficos",
+  "token": "chart1",
+  "note": "Serie de gráfico o nivel",
+  "n": 1
+ },
+ {
+  "hex": "#000000/1F",
+  "file": "modules/shared/views/body_map_screen.dart",
+  "group": "Sombras",
+  "token": "shadow",
+  "note": "Sombra / velo: nuevo token shadow",
+  "n": 1
+ },
+ {
+  "hex": "#E53935/1A",
+  "file": "modules/shared/views/body_map_screen.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "con la misma transparencia",
+  "n": 1
+ },
+ {
+  "hex": "#E53935/33",
+  "file": "modules/shared/views/body_map_screen.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "con la misma transparencia",
+  "n": 1
+ },
+ {
+  "hex": "#DA821E",
+  "file": "modules/shared/views/training_indicators_tab.dart",
+  "group": "Ya es un token",
+  "token": "readinessAmber",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#F7F9FB",
+  "file": "modules/shared/widgets/boccia_court_painter.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#8FB37A",
+  "file": "modules/shared/widgets/boccia_court_painter.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#3E6B2E",
+  "file": "modules/shared/widgets/boccia_court_painter.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#12682A",
+  "file": "modules/shared/widgets/boccia_court_painter.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#D4A017/1F",
+  "file": "modules/coach/views/athlete_profile_screen.dart",
+  "group": "Medallas",
+  "token": "medalGold",
+  "note": "Nuevo token de medalla",
+  "n": 1
+ },
+ {
+  "hex": "#FFF8E1",
+  "file": "modules/coach/views/athletes_screen.dart",
+  "group": "Estados",
+  "token": "warningContainer",
+  "note": "Fondo suave",
+  "n": 1
+ },
+ {
+  "hex": "#D64545",
+  "file": "modules/coach/widgets/athlete_career_export.dart",
+  "group": "Estados",
+  "token": "error",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#9333EA",
+  "file": "modules/coach/widgets/macrocycle_style.dart",
+  "group": "Gráficos",
+  "token": "chart4",
+  "note": "Serie de gráfico o nivel",
+  "n": 1
+ },
+ {
+  "hex": "#84CC16",
+  "file": "modules/athlete/views/training_player_screen.dart",
+  "group": "Estados",
+  "token": "success",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#FDFDFD",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#F1E4CC",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#9C8466",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#455A64",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#263238",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#E0AC86",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#37474F",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#4E342E",
+  "file": "modules/athlete/widgets/boccia_shot_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#FFF4E5",
+  "file": "modules/wellness/views/wellness_result_screen.dart",
+  "group": "Estados",
+  "token": "warningContainer",
+  "note": "Color del semáforo de disponibilidad",
+  "n": 1
+ },
+ {
+  "hex": "#E6E6E6",
+  "file": "modules/wellness/views/wellness_questionnaire_screen.dart",
+  "group": "Grises",
+  "token": "border",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#9098A1/B3",
+  "file": "modules/wellness/views/wellness_questionnaire_screen.dart",
+  "group": "Grises",
+  "token": "borderStrong",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#1B9337/1A",
+  "file": "modules/wellness/widgets/readiness_style.dart",
+  "group": "Ya es un token",
+  "token": "readinessGreen",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#D89A00/1F",
+  "file": "modules/wellness/widgets/readiness_style.dart",
+  "group": "Semáforo",
+  "token": "readinessAmber",
+  "note": "Color del semáforo de disponibilidad · con la misma transparencia",
+  "n": 1
+ },
+ {
+  "hex": "#D9483B",
+  "file": "modules/onboarding/views/onboarding_intro_screen.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Ícono ilustrado del onboarding",
+  "n": 1
+ },
+ {
+  "hex": "#2E6DB4",
+  "file": "modules/onboarding/views/onboarding_intro_screen.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Ícono ilustrado del onboarding",
+  "n": 1
+ },
+ {
+  "hex": "#F7F7F2",
+  "file": "modules/onboarding/views/onboarding_intro_screen.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Ícono ilustrado del onboarding",
+  "n": 1
+ },
+ {
+  "hex": "#2C2C2C",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#424242",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#DC2626",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#B91C1C",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#7F1D1D",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#991B1B",
+  "file": "shared/widgets/force_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#394452",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#545D69",
+  "file": "shared/widgets/saremas_level_animation.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#1D2B3A",
+  "file": "shared/widgets/signature_editor.dart",
+  "group": "Grises",
+  "token": "textStrong",
+  "note": "Tinta de la firma",
+  "n": 1
+ },
+ {
+  "hex": "#FFCDD2",
+  "file": "shared/widgets/body_map_widget.dart",
+  "group": "Estados",
+  "token": "errorContainer",
+  "note": "Fondo suave",
+  "n": 1
+ },
+ {
+  "hex": "#C9944A",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#E8D5A8",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#E0D49E",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#D4CC8E",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#C5D6A0",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#8FBF6F",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#8B7355",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#2E7A2E",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#7EC87E",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#4A8B4A",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#2E6B2E",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#CC2222",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#AA1111",
+  "file": "shared/widgets/direction_target_widget.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#6B7785",
+  "file": "shared/widgets/athlete_medals.dart",
+  "group": "Grises",
+  "token": "borderStrong",
+  "note": "",
+  "n": 1
+ },
+ {
+  "hex": "#8E44AD",
+  "file": "shared/widgets/evaluation_hand_widgets.dart",
+  "group": "Gráficos",
+  "token": "chart4",
+  "note": "Serie de gráfico o nivel",
+  "n": 1
+ },
+ {
+  "hex": "#7CFFB2",
+  "file": "shared/widgets/charts/live_stats_widgets.dart",
+  "group": "Ilustración",
+  "token": "illustration",
+  "note": "Dibujo de cancha, bochas o blancos: queda como color propio del dibujo",
+  "n": 1
+ },
+ {
+  "hex": "#A855F7",
+  "file": "data/models/achievement.dart",
+  "group": "Ya es un token",
+  "token": "chart4",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#9AA5B1",
+  "file": "data/models/achievement.dart",
+  "group": "Medallas",
+  "token": "medalSilver",
+  "note": "Nuevo token de medalla",
+  "n": 1
+ },
+ {
+  "hex": "#CD7F32",
+  "file": "data/models/achievement.dart",
+  "group": "Medallas",
+  "token": "medalBronze",
+  "note": "Nuevo token de medalla",
+  "n": 1
+ },
+ {
+  "hex": "#EAB308",
+  "file": "data/models/training_indicators.dart",
+  "group": "Ya es un token",
+  "token": "chart5",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#858C94",
+  "file": "data/models/training_indicators.dart",
+  "group": "Ya es un token",
+  "token": "borderStrong",
+  "note": "Mismo valor que el token",
+  "n": 1
+ },
+ {
+  "hex": "#FFFFFF/E6",
+  "file": "core/services/app_update_web.dart",
+  "group": "Ya es un token",
+  "token": "surface",
+  "note": "Mismo valor que el token",
+  "n": 1
+ }
+]
