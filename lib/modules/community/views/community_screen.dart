@@ -11,8 +11,10 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/feed_widgets.dart';
+import '../widgets/trending_tags.dart';
 import 'people_screen.dart';
 import 'post_compose_screen.dart';
+import 'search_screen.dart';
 
 /// Comunidad: feed con publicaciones de quienes sigues, tu equipo, tu región,
 /// tu país y lo global.
@@ -36,6 +38,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
   String? _error;
   FeedComposeOptions? _options;
   List<FeedPerson>? _suggestions;
+  List<FeedTag> _trending = const [];
   int _requestId = 0;
 
   @override
@@ -57,11 +60,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   Future<void> _loadSide() async {
-    final (o, s) = await (_svc.composeOptions(), _svc.people()).wait;
+    final (o, s, t) = await (_svc.composeOptions(), _svc.people(), _svc.tags()).wait;
     if (!mounted) return;
     setState(() {
       if (o.ok) _options = o.data;
       if (s.ok) _suggestions = s.data;
+      if (t.ok) _trending = t.data!;
     });
   }
 
@@ -128,11 +132,27 @@ class _CommunityScreenState extends State<CommunityScreen> {
         post: post,
         onChanged: _replace,
         onDeleted: () => setState(() => _posts.removeWhere((x) => x.id == post.id)),
+        // Al bloquear a alguien desaparece todo lo suyo.
+        onBlocked: (userId) => setState(() {
+          _posts.removeWhere((x) => x.author.userId == userId);
+          _suggestions?.removeWhere((x) => x.person.userId == userId);
+        }),
       );
 
   void _replace(FeedPost p) {
     final i = _posts.indexWhere((x) => x.id == p.id);
-    if (i >= 0) setState(() => _posts[i] = p);
+    if (i < 0) return;
+    // En Guardados, lo que se deja de guardar sale de la lista.
+    if (_filter == FeedFilter.saved && !p.saved) {
+      setState(() => _posts.removeAt(i));
+      return;
+    }
+    setState(() => _posts[i] = p);
+  }
+
+  Future<void> _openSearch() async {
+    await openFeedSearch(context);
+    if (mounted && _filter == FeedFilter.following) _load();
   }
 
   @override
@@ -156,14 +176,18 @@ class _CommunityScreenState extends State<CommunityScreen> {
         title: const Text('Comunidad', style: AppTextStyles.titleLarge),
         centerTitle: true,
         actions: [
-          IconButton(
-            tooltip: 'Buscar personas',
-            icon: const Icon(Icons.person_search_outlined, color: AppColors.primary),
-            onPressed: () async {
-              await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PeopleScreen()));
-              if (mounted && _filter == FeedFilter.following) _load();
-            },
-          ),
+          // Pantallas anchas: buscador con sugerencias; en las demás, la lupa abre la búsqueda.
+          if (AppScaffold.availableWidth(context) >= 900)
+            const Padding(
+              padding: EdgeInsets.only(right: 6),
+              child: Center(child: CommunitySearchBox(width: 300)),
+            )
+          else
+            IconButton(
+              tooltip: 'Buscar personas, etiquetas o publicaciones',
+              icon: const Icon(Icons.search_rounded, color: AppColors.primary),
+              onPressed: _openSearch,
+            ),
           if (session != null)
             IconButton(
               tooltip: 'Mis publicaciones',
@@ -190,6 +214,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           SizedBox(
             width: 320,
             child: ListView(padding: const EdgeInsets.fromLTRB(0, 16, 16, 24), children: [
+              TrendingTagsCard(_trending),
               _suggestionsCard(),
               const SizedBox(height: 12),
               _infoCard(),
@@ -213,6 +238,18 @@ class _CommunityScreenState extends State<CommunityScreen> {
             const SizedBox(height: 10),
             _filters(),
             const SizedBox(height: 10),
+            if (_filter == FeedFilter.saved && !_loading && _error == null && _posts.isNotEmpty)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(6, 0, 6, 10),
+                child: Row(children: [
+                  Icon(Icons.lock_outline_rounded, size: 14, color: AppColors.textSecondary),
+                  SizedBox(width: 6),
+                  Expanded(
+                    child: Text('Solo tú ves lo que guardas.',
+                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  ),
+                ]),
+              ),
             if (_loading)
               const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
             else if (_error != null)
@@ -222,6 +259,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 Icons.forum_outlined,
                 switch (_filter) {
                   FeedFilter.following => 'Aún no sigues a nadie o no han publicado. Busca entrenadores, atletas y clubes para seguir.',
+                  FeedFilter.saved =>
+                    'Aún no has guardado publicaciones. Toca el marcador de una publicación para verla aquí después.',
                   FeedFilter.team => 'Nadie ha publicado en tus equipos todavía.',
                   FeedFilter.regional when _options?.subdivisionCode == null =>
                     'Agrega tu departamento o estado en tu perfil para ver lo de tu región.',
@@ -229,11 +268,16 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     'Agrega tu país en tu perfil para ver lo de tu país.',
                   _ => 'Todavía no hay publicaciones aquí. ¡Sé el primero en compartir algo!',
                 },
-                action: _filter == FeedFilter.following
-                    ? ('Buscar personas', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PeopleScreen())))
-                    : ('Publicar', _compose),
+                action: switch (_filter) {
+                  FeedFilter.following => (
+                      'Buscar personas',
+                      () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PeopleScreen()))
+                    ),
+                  FeedFilter.saved => ('Ver todo', () => _setFilter(FeedFilter.all)),
+                  _ => ('Publicar', _compose),
+                },
               ),
-              if (!wide) _suggestionsCard(),
+              if (!wide && _filter != FeedFilter.saved) _suggestionsCard(),
             ] else ...[
               for (var i = 0; i < _posts.length; i++) ...[
                 _card(_posts[i]),
@@ -293,6 +337,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
         child: Row(children: [
           for (final f in FeedFilter.values) ...[
             ChoiceChip(
+              avatar: f == FeedFilter.saved
+                  ? Icon(Icons.bookmark_rounded,
+                      size: 15, color: _filter == f ? AppColors.white : AppColors.primary)
+                  : null,
               label: Text(_chipLabel(f)),
               selected: _filter == f,
               showCheckmark: false,

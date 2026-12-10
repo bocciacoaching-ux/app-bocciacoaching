@@ -7,6 +7,7 @@ import '../../../core/services/auth_service.dart';
 import '../../../data/providers/team_provider.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../community/views/blocked_users_screen.dart';
 class PrivacySecurityScreen extends StatefulWidget {
   const PrivacySecurityScreen({super.key});
 
@@ -159,6 +160,18 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                 subtitle: 'Novedades, promociones y actualizaciones del plan',
                 value: _marketingEmails,
                 onChanged: (v) => setState(() => _marketingEmails = v),
+              ),
+              const SizedBox(height: 24),
+
+              // ── Comunidad ───────────────────────────────────────────
+              _sectionTitle('Comunidad'),
+              const SizedBox(height: 12),
+              _legalItem(
+                icon: Icons.block_rounded,
+                title: 'Usuarios bloqueados',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const BlockedUsersScreen()),
+                ),
               ),
               const SizedBox(height: 24),
 

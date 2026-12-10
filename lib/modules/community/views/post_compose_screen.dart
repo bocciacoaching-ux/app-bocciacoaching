@@ -12,6 +12,7 @@ import '../../../data/models/feed.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../widgets/feed_rich_text.dart';
 import '../widgets/feed_widgets.dart';
 import '../widgets/youtube_embed.dart';
 
@@ -28,7 +29,10 @@ class PostComposeScreen extends StatefulWidget {
 
   /// Publicación a editar (texto y alcance; las imágenes no cambian).
   final FeedPost? editing;
-  const PostComposeScreen({super.key, this.options, this.editing});
+
+  /// Texto con el que empieza una publicación nueva (por ejemplo "#BC3 ").
+  final String? initialText;
+  const PostComposeScreen({super.key, this.options, this.editing, this.initialText});
 
   @override
   State<PostComposeScreen> createState() => _PostComposeScreenState();
@@ -40,7 +44,10 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
 
   final _svc = FeedService.instance;
   final _picker = ImagePicker();
-  late final TextEditingController _text = TextEditingController(text: widget.editing?.text ?? '');
+  late final FeedTextController _text =
+      FeedTextController(text: widget.editing?.text ?? widget.initialText ?? '');
+  final _textFocus = FocusNode();
+  late final MentionAutocomplete _mentions = MentionAutocomplete(_text, focusNode: _textFocus);
   final List<_Picked> _images = [];
   FeedComposeOptions? _options;
   FeedAudience? _audience;
@@ -55,6 +62,13 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
     _options = widget.options;
     _audience = widget.editing?.audience;
     _teamId = widget.editing?.teamId;
+    // Al editar, las menciones que ya tenía siguen enlazadas.
+    for (final m in widget.editing?.mentions ?? const <FeedMention>[]) {
+      if (m.name.isNotEmpty) _text.mentions[m.name] = m.userId;
+    }
+    if (widget.editing == null && (widget.initialText ?? '').isNotEmpty) {
+      _text.selection = TextSelection.collapsed(offset: _text.text.length);
+    }
     _text.addListener(() => setState(() {}));
     if (_options == null) {
       _svc.composeOptions().then((r) {
@@ -81,7 +95,9 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
 
   @override
   void dispose() {
+    _mentions.dispose();
     _text.dispose();
+    _textFocus.dispose();
     super.dispose();
   }
 
@@ -153,9 +169,16 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
       }
     }
     setState(() => _sending = true);
+    final mentioned = _text.mentionIds();
     final r = _editing
-        ? await _svc.update(widget.editing!.id, text: text, audience: audience, teamId: _teamId)
-        : await _svc.create(text: text, audience: audience, teamId: _teamId, images: _images.map((i) => i.dataUrl).toList());
+        ? await _svc.update(widget.editing!.id, text: text, audience: audience, teamId: _teamId, mentions: mentioned)
+        : await _svc.create(
+            text: text,
+            audience: audience,
+            teamId: _teamId,
+            images: _images.map((i) => i.dataUrl).toList(),
+            mentions: mentioned,
+          );
     if (!mounted) return;
     setState(() => _sending = false);
     if (!r.ok) return feedSnack(context, r.error!, error: true);
@@ -198,6 +221,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
           Expanded(
             child: TextField(
               controller: _text,
+              focusNode: _textFocus,
               autofocus: !_editing,
               minLines: 4,
               maxLines: 14,
@@ -212,6 +236,31 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             ),
           ),
         ]),
+        // Personas para mencionar mientras se escribe "@".
+        MentionSuggestions(_mentions, margin: const EdgeInsets.only(left: 50, bottom: 8)),
+        TextFieldTapRegion(
+          child: Wrap(spacing: 4, children: [
+            TextButton.icon(
+              onPressed: () => _mentions.insertSymbol('@'),
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+              icon: const Icon(Icons.alternate_email_rounded, size: 17),
+              label: const Text('Mencionar'),
+            ),
+            TextButton.icon(
+              onPressed: () => _mentions.insertSymbol('#'),
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+              icon: const Icon(Icons.tag_rounded, size: 17),
+              label: const Text('Etiqueta'),
+            ),
+          ]),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(bottom: 8),
+          child: Text(
+            'Escribe @ para mencionar a alguien (recibe una notificación) y # para añadir una etiqueta.',
+            style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.4),
+          ),
+        ),
         if (youTubeIdsIn(_text.text) case final videos when videos.isNotEmpty) ...[
           YouTubeComposePreview(videos.first, extra: videos.length > 3 ? 2 : videos.length - 1),
           const SizedBox(height: 10),

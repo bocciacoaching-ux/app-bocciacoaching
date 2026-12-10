@@ -114,6 +114,31 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
     if (want) _reloadPosts();
   }
 
+  Future<void> _block() async {
+    final p = _profile;
+    if (p == null) return;
+    final blocked = await blockFeedUser(context, p.author);
+    if (blocked && mounted) {
+      setState(() {
+        _posts.clear();
+        _next = null;
+        _followers = null;
+        _followingList = null;
+      });
+      await _load();
+    }
+  }
+
+  Future<void> _unblock() async {
+    setState(() => _busy = true);
+    final r = await _svc.block(widget.userId, false);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!r.ok) return feedSnack(context, r.error!, error: true);
+    feedSnack(context, r.message ?? 'Usuario desbloqueado.');
+    await _load();
+  }
+
   /// Al seguir aparecen publicaciones que antes no se veían.
   Future<void> _reloadPosts() async {
     final r = await _svc.feed(authorId: widget.userId);
@@ -143,6 +168,23 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
         title: Text(p?.isMe == true ? 'Mis publicaciones' : 'Perfil',
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
         centerTitle: true,
+        actions: [
+          if (p != null && !p.isMe && (p.blocked || p.canBlock))
+            PopupMenuButton<String>(
+              tooltip: 'Opciones',
+              icon: const Icon(Icons.more_horiz_rounded, color: AppColors.neutral3),
+              onSelected: (v) => v == 'unblock' ? _unblock() : _block(),
+              itemBuilder: (_) => [
+                if (p.blocked)
+                  const PopupMenuItem(value: 'unblock', child: Text('Desbloquear'))
+                else
+                  PopupMenuItem(
+                    value: 'block',
+                    child: Text('Bloquear a ${p.author.name}', style: const TextStyle(color: AppColors.error)),
+                  ),
+              ],
+            ),
+        ],
       ),
       floatingActionButton: p?.isMe == true
           ? FloatingActionButton.extended(
@@ -196,7 +238,13 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
     final a = p.author;
     final follow = p.isMe
         ? null
-        : _busy
+        : p.blocked
+            ? OutlinedButton.icon(
+                onPressed: _busy ? null : _unblock,
+                icon: const Icon(Icons.block_rounded, size: 18),
+                label: const Text('Desbloquear'),
+              )
+            : _busy
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
             : _following
                 ? OutlinedButton.icon(
@@ -286,7 +334,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
                 child: Text(
                   _profile?.isMe == true
                       ? 'Aún no has publicado. Comparte un logro, un ejercicio o una convocatoria.'
-                      : _following
+                      : _profile?.blocked == true
+                          ? 'Bloqueaste a esta persona: no ves sus publicaciones ni ella las tuyas. Puedes desbloquearla cuando quieras.'
+                          : _following
                           ? 'No hay publicaciones que puedas ver.'
                           : 'No hay publicaciones que puedas ver. Síguele para ver lo que comparte con sus seguidores.',
                   textAlign: TextAlign.center,
@@ -302,6 +352,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
                   if (i >= 0) _posts[i] = u;
                 }),
                 onDeleted: () => setState(() => _posts.removeWhere((x) => x.id == post.id)),
+                onBlocked: (_) => _load(),
               ),
             if (_loadingMore) const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
           ],
