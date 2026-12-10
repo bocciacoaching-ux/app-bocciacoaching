@@ -24,6 +24,8 @@ import '../../modules/coach/views/macrocycle_builder_screen.dart';
 import '../../modules/coach/views/macrocycle_detail_screen.dart';
 import '../../modules/coach/views/training_session_list_screen.dart';
 import '../../modules/coach/views/training_session_detail_screen.dart';
+import '../../modules/athlete/views/training_player_screen.dart';
+import '../../data/providers/session_provider.dart';
 import '../../modules/coach/views/micro_planner_screen.dart';
 import '../../modules/coach/views/training_session_form_screen.dart';
 import '../../modules/coach/views/section_form_screen.dart';
@@ -308,7 +310,7 @@ abstract final class AppPages {
       middlewares: [..._gated, FeatureGuard((a) => a ? FeatureKeys.athleteCalendar : FeatureKeys.coachTraining)],
       page: () {
         final sessionId = Get.arguments as String;
-        return TrainingSessionDetailScreen(sessionId: sessionId);
+        return _SessionByRole(sessionId: sessionId);
       },
     ),
     GetPage(
@@ -490,4 +492,20 @@ abstract final class AppPages {
       page: () => const TeamWellnessSummaryScreen(),
     ),
   ];
+}
+
+/// El atleta abre su sesión en el reproductor (solo la ve o la ejecuta); el
+/// entrenador, en el detalle con sus opciones de edición. Las notificaciones de
+/// sesión y de feedback llegan a esta misma ruta para los dos roles.
+class _SessionByRole extends StatelessWidget {
+  final String sessionId;
+  const _SessionByRole({required this.sessionId});
+
+  @override
+  Widget build(BuildContext context) {
+    final athlete = context.watch<SessionProvider>().session?.isAthlete ?? false;
+    return athlete
+        ? TrainingPlayerScreen(sessionId: sessionId)
+        : TrainingSessionDetailScreen(sessionId: sessionId);
+  }
 }
