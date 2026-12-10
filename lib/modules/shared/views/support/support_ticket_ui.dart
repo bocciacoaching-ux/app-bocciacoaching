@@ -275,7 +275,8 @@ class PendingImagesStrip extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: Image.memory(images[i].bytes,
-                    width: size, height: size, fit: BoxFit.cover),
+                    width: size, height: size, fit: BoxFit.cover,
+                    semanticLabel: 'Ver imagen ${images[i].fileName}'),
               ),
             ),
             Positioned(
@@ -290,7 +291,7 @@ class PendingImagesStrip extends StatelessWidget {
                   onTap: () => onRemove(i),
                   child: const Padding(
                     padding: EdgeInsets.all(3),
-                    child: Icon(Icons.close_rounded, size: 14, color: AppColors.white),
+                    child: Icon(Icons.close_rounded, size: 14, color: AppColors.white, semanticLabel: 'Quitar imagen'),
                   ),
                 ),
               ),
@@ -361,7 +362,8 @@ class _TicketAttachmentThumbState extends State<TicketAttachmentThumb> {
           onTap = () => setState(_load);
         } else {
           final bytes = snap.data!;
-          child = Image.memory(bytes, width: size, height: size, fit: BoxFit.cover);
+          child = Image.memory(bytes, width: size, height: size, fit: BoxFit.cover,
+              semanticLabel: 'Ver imagen ${widget.attachment.fileName}');
           onTap = () => showTicketImageViewer(context, bytes, widget.attachment.fileName);
         }
         return Tooltip(
@@ -427,7 +429,7 @@ Future<void> showTicketImageViewer(BuildContext context, Uint8List bytes, String
             child: InteractiveViewer(
               minScale: 1,
               maxScale: 5,
-              child: Center(child: Image.memory(bytes, fit: BoxFit.contain)),
+              child: Center(child: Image.memory(bytes, fit: BoxFit.contain, semanticLabel: title)),
             ),
           ),
           SafeArea(

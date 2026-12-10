@@ -659,6 +659,7 @@ class _Logo extends StatelessWidget {
     // Mismo logo que la pantalla de inicio de sesión (versión crema).
     return SvgPicture.asset(
       'assets/images/isologo-h-crema.svg',
+      semanticsLabel: 'Boccia Coaching',
       height: height,
       fit: BoxFit.contain,
     );

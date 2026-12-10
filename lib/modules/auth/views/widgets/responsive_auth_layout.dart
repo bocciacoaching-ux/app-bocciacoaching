@@ -69,6 +69,7 @@ class ResponsiveAuthLayout extends StatelessWidget {
                   // Logo isologo-h-crema.svg, 30% más grande (80 → 104)
                   child: SvgPicture.asset(
                     'assets/images/isologo-h-crema.svg',
+                    semanticsLabel: 'Boccia Coaching',
                     height: 104,
                     fit: BoxFit.contain,
                   ),

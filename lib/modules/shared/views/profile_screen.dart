@@ -740,7 +740,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           padding: EdgeInsets.all(7),
                           child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.headerGradientTop),
                         )
-                      : Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.primaryStrong),
+                      : Icon(Icons.photo_camera_rounded, size: 16, color: AppColors.primaryStrong, semanticLabel: 'Cambiar foto de perfil'),
                 ),
               ),
             ),

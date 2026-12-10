@@ -383,12 +383,12 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
         child: Column(children: [
           InkWell(
             onTap: it.points >= 10 ? null : () => _touch(() => it.points += 0.5),
-            child: Padding(padding: EdgeInsets.all(2), child: Icon(Icons.keyboard_arrow_up_rounded, size: 18, color: AppColors.primary)),
+            child: Padding(padding: EdgeInsets.all(2), child: Icon(Icons.keyboard_arrow_up_rounded, size: 18, color: AppColors.primary, semanticLabel: 'Sumar medio punto')),
           ),
           Text('${formatPoints(it.points)} pt', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
           InkWell(
             onTap: it.points <= 0.5 ? null : () => _touch(() => it.points -= 0.5),
-            child: Padding(padding: EdgeInsets.all(2), child: Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.primary)),
+            child: Padding(padding: EdgeInsets.all(2), child: Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.primary, semanticLabel: 'Restar medio punto')),
           ),
         ]),
       );

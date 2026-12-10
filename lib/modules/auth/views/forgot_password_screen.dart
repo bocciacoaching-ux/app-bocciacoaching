@@ -208,6 +208,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     return ResponsiveAuthLayout(
       logo: SvgPicture.asset(
         'assets/images/isologo-h-crema.svg',
+        semanticsLabel: 'Boccia Coaching',
         height: 80,
         fit: BoxFit.contain,
       ),

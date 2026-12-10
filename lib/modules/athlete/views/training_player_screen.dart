@@ -2229,7 +2229,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                         onTap: _uploading ? null : () => _removePhoto(photo),
                         child: const Padding(
                           padding: EdgeInsets.all(4),
-                          child: Icon(Icons.close_rounded, size: 16, color: Colors.white),
+                          child: Icon(Icons.close_rounded, size: 16, color: Colors.white, semanticLabel: 'Quitar foto'),
                         ),
                       ),
                     ),

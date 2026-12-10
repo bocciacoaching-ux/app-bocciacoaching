@@ -107,6 +107,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 40),
                 child: Image.asset(
                   'assets/images/isologo-horizontal.png',
+                  semanticLabel: 'Boccia Coaching',
                   height: 80,
                   fit: BoxFit.contain,
                   color: AppColors.white,

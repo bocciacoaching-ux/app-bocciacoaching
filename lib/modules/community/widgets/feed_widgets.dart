@@ -125,6 +125,7 @@ class _ImageViewerState extends State<_ImageViewer> {
             child: Center(
               child: Image.network(
                 widget.images[i].fullUrl,
+                semanticLabel: 'Imagen ${i + 1} de ${widget.images.length}',
                 fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48),
               ),
@@ -144,6 +145,7 @@ class FeedGallery extends StatelessWidget {
         onTap: () => openFeedImages(context, images, i),
         child: Image.network(
           images[i].fullUrl,
+          semanticLabel: 'Ver imagen ${i + 1} de ${images.length}',
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,
@@ -794,10 +796,15 @@ class _FeedPostCardState extends State<FeedPostCard> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // Encabezado
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          InkWell(
-            onTap: () => openFeedProfile(context, p.author.userId),
-            borderRadius: BorderRadius.circular(24),
-            child: FeedAvatar(p.author),
+          Semantics(
+            button: true,
+            label: 'Ver perfil de ${p.author.name}',
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: () => openFeedProfile(context, p.author.userId),
+              borderRadius: BorderRadius.circular(24),
+              child: FeedAvatar(p.author),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(

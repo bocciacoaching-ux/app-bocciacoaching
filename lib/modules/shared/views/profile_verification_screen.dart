@@ -571,7 +571,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                   color: AppColors.primaryContainer,
                   child: picked == null
                       ? Icon(icon, color: AppColors.primary)
-                      : Image.memory(picked.bytes, fit: BoxFit.cover),
+                      : Image.memory(picked.bytes, fit: BoxFit.cover, semanticLabel: 'Archivo elegido'),
                 ),
               ),
               const SizedBox(width: 12),

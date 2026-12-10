@@ -474,6 +474,7 @@ class _TeamItem extends StatelessWidget {
                           Icons.edit_outlined,
                           color: AppColors.primary,
                           size: 16,
+                          semanticLabel: 'Editar equipo',
                         ),
                       ),
                     ),

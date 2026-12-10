@@ -88,6 +88,7 @@ class AppDrawer extends StatelessWidget {
                   Expanded(
                     child: Image.asset(
                       'assets/images/isologo-horizontal.png',
+                      semanticLabel: 'Boccia Coaching',
                       height: 40,
                       // En modo oscuro el logo va en claro para que se lea sobre el fondo.
                       color: AppColors.isDark ? AppColors.textStrong : null,

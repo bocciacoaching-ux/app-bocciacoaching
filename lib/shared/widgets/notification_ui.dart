@@ -89,8 +89,11 @@ class _NotificationBellState extends State<NotificationBell> {
   @override
   Widget build(BuildContext context) {
     final count = context.watch<NotificationProvider>().unreadCount;
+    final tip = count > 0 ? '$count notificaciones sin leer' : 'Notificaciones';
     return Tooltip(
-      message: count > 0 ? '$count notificaciones sin leer' : 'Notificaciones',
+      message: tip,
+      // El nombre lo lleva el botón; el globo solo se ve, no se lee dos veces.
+      excludeFromSemantics: true,
       child: Stack(clipBehavior: Clip.none, children: [
         IconButton(
           onPressed: widget.onPressed,
@@ -104,6 +107,7 @@ class _NotificationBellState extends State<NotificationBell> {
               count > 0 ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
               key: ValueKey(count > 0),
               color: count > 0 ? AppColors.primary : widget.color,
+              semanticLabel: tip,
             ),
           ),
         ),
@@ -111,7 +115,7 @@ class _NotificationBellState extends State<NotificationBell> {
           Positioned(
             right: 6,
             top: 6,
-            child: TweenAnimationBuilder<double>(
+            child: ExcludeSemantics(child: TweenAnimationBuilder<double>(
               key: ValueKey(count),
               tween: Tween(begin: 0.4, end: 1),
               duration: const Duration(milliseconds: 380),
@@ -131,7 +135,7 @@ class _NotificationBellState extends State<NotificationBell> {
                   style: const TextStyle(color: AppColors.white, fontSize: 10, fontWeight: FontWeight.w800, height: 1.1),
                 ),
               ),
-            ),
+            )),
           ),
       ]),
     );

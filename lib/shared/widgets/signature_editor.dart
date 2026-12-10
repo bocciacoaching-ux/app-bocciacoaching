@@ -175,7 +175,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: Image.memory(_current!, fit: BoxFit.contain),
+                child: Image.memory(_current!, fit: BoxFit.contain, semanticLabel: 'Firma guardada'),
               ),
             if (_error != null) ...[
               const SizedBox(height: 8),

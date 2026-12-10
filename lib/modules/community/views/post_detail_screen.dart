@@ -343,10 +343,15 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   Widget _commentTile(FeedComment c, {bool reply = false}) => Padding(
         padding: EdgeInsets.fromLTRB(reply ? 56 : 14, reply ? 3 : 6, 14, reply ? 3 : 6),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          InkWell(
-            onTap: () => openFeedProfile(context, c.author.userId),
-            borderRadius: BorderRadius.circular(20),
-            child: FeedAvatar(c.author, radius: reply ? 13 : 16),
+          Semantics(
+            button: true,
+            label: 'Ver perfil de ${c.author.name}',
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: () => openFeedProfile(context, c.author.userId),
+              borderRadius: BorderRadius.circular(20),
+              child: FeedAvatar(c.author, radius: reply ? 13 : 16),
+            ),
           ),
           const SizedBox(width: 8),
           Expanded(

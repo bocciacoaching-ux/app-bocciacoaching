@@ -260,6 +260,7 @@ class InfoCard extends StatelessWidget {
                 Icons.close_rounded,
                 size: 18,
                 color: style.foreground.withAlpha(150),
+                semanticLabel: 'Cerrar',
               ),
             ),
           ],

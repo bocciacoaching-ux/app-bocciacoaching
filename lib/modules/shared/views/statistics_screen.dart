@@ -309,7 +309,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: AppColors.border),
                           ),
-                          child: Image.memory(sig!, fit: BoxFit.contain),
+                          child: Image.memory(sig!, fit: BoxFit.contain, semanticLabel: 'Firma'),
                         ),
                       const Spacer(),
                       TextButton.icon(

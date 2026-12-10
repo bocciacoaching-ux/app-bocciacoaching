@@ -894,6 +894,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                     children: [
                       SvgPicture.asset(
                         'assets/images/google-logo.svg',
+                        excludeFromSemantics: true,
                         width: 20,
                         height: 20,
                       ),
@@ -1526,6 +1527,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     return ResponsiveAuthLayout(
       logo: SvgPicture.asset(
         'assets/images/isologo-h-crema.svg',
+        semanticsLabel: 'Boccia Coaching',
         height: 80,
         fit: BoxFit.contain,
       ),
@@ -1546,7 +1548,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.arrow_back,
-                        color: AppColors.white, size: 18),
+                        color: AppColors.white, size: 18, semanticLabel: 'Volver'),
                   ),
                 ),
               ],
