@@ -57,12 +57,13 @@ class BocciaBallService {
         'No se pudo cambiar la selección.',
       );
 
-  Future<BallResult<BocciaBall>> addPoint(String ballId, {required double heightCm, required double distanceCm}) =>
+  Future<BallResult<BocciaBall>> addPoint(String ballId,
+          {required double heightCm, required double distanceCm, BallFloor floor = BallFloor.baldosa}) =>
       _call(
         () => HttpLogger.post(Uri.parse('$_base/$ballId/points'),
             headers: _json,
             showErrorNotices: false,
-            body: jsonEncode({'rampHeightCm': heightCm, 'distanceCm': distanceCm})),
+            body: jsonEncode({'rampHeightCm': heightCm, 'distanceCm': distanceCm, 'floor': floor.key})),
         (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
         'No se pudo guardar la medición.',
       );
