@@ -47,7 +47,7 @@ class MacroCoachTile extends StatelessWidget {
           backgroundColor: AppColors.primary10,
           child: Text(
             coach.name.trim().isEmpty ? '?' : coach.name.trim()[0].toUpperCase(),
-            style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
+            style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
           ),
         ),
         const SizedBox(width: 10),
@@ -62,7 +62,7 @@ class MacroCoachTile extends StatelessWidget {
             Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               TeamLevelChip(coach.teamLevel),
               if (coach.teamName != null)
-                Text(coach.teamName!, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                Text(coach.teamName!, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
             ]),
           ]),
         ),
@@ -96,15 +96,15 @@ class MacroCollabCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: collab.canEdit ? const Color(0xFFF2F7FA) : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: collab.canEdit ? const Color(0xFFC9DCE8) : AppColors.neutral8),
+        border: Border.all(color: collab.canEdit ? const Color(0xFFC9DCE8) : AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (collab.archived)
           Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(8)),
-            child: const Text('Macro archivado: forma parte del historial del atleta.',
+            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(8)),
+            child: Text('Macro archivado: forma parte del historial del atleta.',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
           ),
         if (editor != null)
@@ -112,7 +112,7 @@ class MacroCollabCard extends StatelessWidget {
             editor,
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(color: AppColors.primaryFill, borderRadius: BorderRadius.circular(8)),
               child: Text(collab.canEdit ? 'Tú editas' : 'Lo edita',
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
             ),
@@ -126,14 +126,14 @@ class MacroCollabCard extends StatelessWidget {
                       'Ellos no pueden editarlo: te envían solicitudes de cambio y comentan en el chat.')
               : 'Puedes verlo porque entrenas a ${collab.athleteName}. No puedes editarlo: propón cambios o comenta '
                   'y ${editor?.name.split(' ').first ?? 'quien lo edita'} decide. Toca una semana del mapa para proponer cómo debería quedar.',
-          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4),
+          style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4),
         ),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
           if (!collab.canEdit && !collab.archived && onPropose != null)
             FilledButton.icon(
               onPressed: onPropose,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
               icon: const Icon(Icons.edit_note_rounded, size: 18),
               label: const Text('Proponer cambio'),
             ),
@@ -189,7 +189,7 @@ Future<bool> _askReasonAndSend(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.white,
+    backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, set) => Padding(
@@ -198,7 +198,7 @@ Future<bool> _askReasonAndSend(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('Proponer cambio', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             Text('Se envía a ${editorName ?? 'quien edita el macro'}',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             const SizedBox(height: 12),
             Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
@@ -230,7 +230,7 @@ Future<bool> _askReasonAndSend(
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
-            const Text(
+            Text(
               'Los entrenadores del atleta verán la solicitud y podrán comentarla. Si la aceptan, el cambio se aplica solo.',
               style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
@@ -250,12 +250,12 @@ Future<bool> _askReasonAndSend(
                         set(() => sending = false);
                         if (!r.ok) {
                           ScaffoldMessenger.of(ctx)
-                              .showSnackBar(SnackBar(content: Text(r.error!), backgroundColor: AppColors.error));
+                              .showSnackBar(SnackBar(content: Text(r.error!), backgroundColor: AppColors.errorFill));
                           return;
                         }
                         Navigator.pop(ctx, true);
                       },
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
                 child: sending
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                     : const Text('Enviar solicitud'),

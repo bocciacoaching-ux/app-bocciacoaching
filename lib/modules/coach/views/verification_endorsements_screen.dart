@@ -52,7 +52,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
               child: const Text('No la conozco'),
             ),
           ],
@@ -65,7 +65,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
     if (!mounted) return;
     setState(() => _busy.remove(r.verificationId));
     if (!res.ok) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res.error!), backgroundColor: AppColors.error));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res.error!), backgroundColor: AppColors.errorFill));
       return;
     }
     setState(() => _items = (_items ?? []).where((i) => i.verificationId != r.verificationId).toList());
@@ -81,7 +81,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         title: const Text('Avales de tus atletas', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
         centerTitle: true,
@@ -97,7 +97,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(12)),
                 child: Row(children: [
-                  const Icon(Icons.info_outline_rounded, color: AppColors.warning),
+                  Icon(Icons.info_outline_rounded, color: AppColors.warning),
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Text('Para avalar a tus atletas primero verifica tu perfil de entrenador.',
@@ -111,21 +111,21 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
                 ]),
               ),
             if (items == null && _error == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(32),
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
             else if (_error != null && items == null)
-              Text(_error!, style: const TextStyle(color: AppColors.textSecondary))
+              Text(_error!, style: TextStyle(color: AppColors.textSecondary))
             else if (items!.isEmpty)
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.neutral8),
+                  border: Border.all(color: AppColors.border),
                 ),
-                child: const Row(children: [
+                child: Row(children: [
                   VerifiedSeal(size: 22),
                   SizedBox(width: 10),
                   Expanded(
@@ -137,7 +137,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
             else
               for (final r in items) _card(r),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Tu aval queda registrado con tu nombre. Avala solo a atletas que entrenas: avalar a alguien que no conoces '
               'puede hacerte perder la verificación. El equipo de Boccia Coaching revisa además su documento y su selfie.',
               style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.4),
@@ -162,7 +162,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
         Text('${r.athleteName} te pidió un aval', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
         if (r.submittedAt != null)
           Text('Desde el ${_date(r.submittedAt!)} · verificación de perfil',
-              style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
         const SizedBox(height: 8),
         Text(
           'Dice ser atleta${r.category == null ? '' : ' ${r.category}'}'
@@ -181,7 +181,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
           Expanded(
             child: FilledButton(
               onPressed: busy || _coachVerified == false ? null : () => _answer(r, true),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.success),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.successFill),
               child: busy
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Text('Sí, es mi atleta'),
@@ -192,7 +192,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
             child: OutlinedButton(
               onPressed: busy || _coachVerified == false ? null : () => _answer(r, false),
               style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.error, side: const BorderSide(color: AppColors.error)),
+                  foregroundColor: AppColors.error, side: BorderSide(color: AppColors.error)),
               child: const Text('No lo conozco'),
             ),
           ),
@@ -202,7 +202,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
   }
 
   Widget _fact(String k, String v) => Text.rich(TextSpan(children: [
-        TextSpan(text: '$k: ', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        TextSpan(text: '$k: ', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         TextSpan(text: v, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
       ]));
 }

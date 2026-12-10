@@ -36,7 +36,7 @@ class BallPerformanceView extends StatelessWidget {
     if (data.evaluations.isEmpty && data.changes.isEmpty) {
       return _Box(
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.insights_rounded, color: AppColors.primary),
+          Icon(Icons.insights_rounded, color: AppColors.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -46,7 +46,7 @@ class BallPerformanceView extends StatelessWidget {
                   : 'Aún no hay datos para comparar. Marca con ★ las bolas con las que juegas: cada vez que '
                       'cambies alguna quedará registrado y se comparará con tus evaluaciones de control de '
                       'fuerza, control de dirección y SAREMAS+.',
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+              style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
             ),
           ),
         ]),
@@ -58,11 +58,11 @@ class BallPerformanceView extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('Rendimiento con cada juego de bolas',
             style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-        const Text('Efectividad en evaluaciones · las líneas punteadas marcan cada cambio',
+        Text('Efectividad en evaluaciones · las líneas punteadas marcan cada cambio',
             style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
         const SizedBox(height: 10),
         if (data.evaluations.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 18),
             child: Text('Sin evaluaciones todavía: haz una de control de fuerza, dirección o SAREMAS+.',
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
@@ -74,7 +74,7 @@ class BallPerformanceView extends StatelessWidget {
           for (final e in ballPerformanceAreas.entries)
             if (data.evaluations.any((p) => p.area == e.key))
               _Legend(color: ballAreaColors[e.key]!, label: e.value),
-          if (data.changes.isNotEmpty) const _Legend(color: AppColors.neutral5, label: 'Cambio de bolas', dashed: true),
+          if (data.changes.isNotEmpty) _Legend(color: AppColors.iconMuted, label: 'Cambio de bolas', dashed: true),
         ]),
       ]),
     );
@@ -115,7 +115,7 @@ class _Box extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
         ),
         child: child,
       );
@@ -150,7 +150,7 @@ class _InsightCard extends StatelessWidget {
     final (bg, border, fg, icon) = switch (insight.kind) {
       'baja' => (const Color(0xFFFDF1E7), const Color(0xFFF3CFAE), const Color(0xFF5A3414), Icons.warning_amber_rounded),
       'sube' => (const Color(0xFFEAF5EE), const Color(0xFFBFE0CB), const Color(0xFF1E4D2E), Icons.trending_up_rounded),
-      _ => (AppColors.neutral9, AppColors.neutral8, AppColors.textSecondary, Icons.event_note_outlined),
+      _ => (AppColors.background, AppColors.surfaceVariant, AppColors.textSecondary, Icons.event_note_outlined),
     };
     return Container(
       padding: const EdgeInsets.all(12),
@@ -194,17 +194,17 @@ class _PeriodCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: p.current ? AppColors.primary : AppColors.neutral8, width: p.current ? 1.5 : 1),
+        border: Border.all(color: p.current ? AppColors.primary : AppColors.border, width: p.current ? 1.5 : 1),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(child: Text(_title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800))),
-          Text(_subtitle, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          Text(_subtitle, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
         ]),
         if (p.changes.isNotEmpty) ...[
           const SizedBox(height: 5),
           Text.rich(
-            TextSpan(style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.45), children: [
+            TextSpan(style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.45), children: [
               if (ins.isNotEmpty) ...[
                 TextSpan(
                     text: '${ins.length == 1 ? 'Entró' : 'Entraron'} ${names(ins)}',
@@ -272,23 +272,23 @@ class _AreaCell extends StatelessWidget {
     };
     final c = a.change;
     final changeColor = c == null || c.abs() < 1
-        ? AppColors.neutral5
+        ? AppColors.iconMuted
         : (c < 0 ? const Color(0xFFB23A2E) : const Color(0xFF1B7A3A));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(9)),
+      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(9)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+            style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
         Text.rich(TextSpan(children: [
           TextSpan(
             text: a.average == null ? '—' : '${a.average!.round()} %',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: a.average == null ? AppColors.neutral5 : AppColors.textPrimary,
+              color: a.average == null ? AppColors.textSecondary : AppColors.textPrimary,
             ),
           ),
           if (c != null)
@@ -396,10 +396,10 @@ class _ChartPainter extends CustomPainter {
 
   _ChartPainter(this.data, this.g, this.selected);
 
-  void _text(Canvas canvas, String t, Offset at, {double size = 10, Color color = AppColors.neutral5,
+  void _text(Canvas canvas, String t, Offset at, {double size = 10, Color? color,
       FontWeight weight = FontWeight.w400, TextAlign align = TextAlign.left}) {
     final tp = TextPainter(
-      text: TextSpan(text: t, style: TextStyle(fontSize: size, color: color, fontWeight: weight)),
+      text: TextSpan(text: t, style: TextStyle(fontSize: size, color: color ?? AppColors.iconMuted, fontWeight: weight)),
       textDirection: TextDirection.ltr,
     )..layout();
     final dx = switch (align) {
@@ -429,7 +429,7 @@ class _ChartPainter extends CustomPainter {
     }
     // Cambios de bolas: línea punteada y etiqueta.
     final dash = Paint()
-      ..color = AppColors.neutral5
+      ..color = AppColors.iconMuted
       ..strokeWidth = 1.2;
     for (final c in data.changes) {
       final x = g.x(c.date);
@@ -480,11 +480,11 @@ class _ChartPainter extends CustomPainter {
       final line1 = '${ballPerformanceAreas[s.area] ?? s.area} · ${ballDay(s.date)}';
       final line2 = '${s.percent.round()} %${since == null ? '' : ' · juego del ${ballDay(since.date)}'}';
       final t1 = TextPainter(
-        text: TextSpan(text: line1, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        text: TextSpan(text: line1, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
         textDirection: TextDirection.ltr,
       )..layout();
       final t2 = TextPainter(
-        text: TextSpan(text: line2, style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+        text: TextSpan(text: line2, style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
         textDirection: TextDirection.ltr,
       )..layout();
       final w = math.max(t1.width, t2.width) + 16;

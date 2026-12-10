@@ -193,7 +193,7 @@ class YouTubeComposePreview extends StatelessWidget {
             extra > 0
                 ? 'Se verá así en la publicación (y $extra ${extra == 1 ? 'video más' : 'videos más'}).'
                 : 'El enlace se verá así en la publicación y se podrá reproducir sin salir de la app.',
-            style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
           ),
         ),
       ]);

@@ -438,11 +438,11 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                     Wrap(spacing: 6, runSpacing: 4, children: [
                       MacroTag(label: status.label.toUpperCase(), color: status.color, icon: status.icon),
                       if (macro.isArchived)
-                        const MacroTag(label: 'ARCHIVADO', color: AppColors.neutral4, icon: Icons.inventory_2_outlined),
+                        MacroTag(label: 'ARCHIVADO', color: AppColors.iconMuted, icon: Icons.inventory_2_outlined),
                       if (byOther)
                         MacroTag(
                           label: 'Lo edita ${(macro.editorName ?? 'otro entrenador').split(' ').first}',
-                          color: AppColors.accent6,
+                          color: AppColors.chart3,
                           icon: Icons.visibility_outlined,
                         ),
                     ]),

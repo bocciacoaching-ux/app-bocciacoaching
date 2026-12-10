@@ -93,7 +93,7 @@ Future<void> showVerifiedInfo(BuildContext context, {String? name, String? summa
   return showAppModal<void>(
     context: context,
     useSafeArea: true,
-    backgroundColor: AppColors.white,
+    backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
     builder: (ctx) => Padding(
       padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
@@ -108,7 +108,7 @@ Future<void> showVerifiedInfo(BuildContext context, {String? name, String? summa
                   style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
               Text(
                 verifiedAt == null ? 'Verificado por Boccia Coaching' : 'Verificado el ${_date(verifiedAt)} por Boccia Coaching',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ]),
           ),
@@ -119,8 +119,8 @@ Future<void> showVerifiedInfo(BuildContext context, {String? name, String? summa
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
-          child: const Text(
+          decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+          child: Text(
             'La verificación confirma quién es, no su nivel deportivo. Si algo no cuadra, repórtalo desde Ayuda.',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.35),
           ),
@@ -130,7 +130,7 @@ Future<void> showVerifiedInfo(BuildContext context, {String? name, String? summa
           alignment: Alignment.centerRight,
           child: FilledButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
             child: const Text('Entendido'),
           ),
         ),
@@ -147,7 +147,7 @@ class _Check extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.check_rounded, size: 18, color: AppColors.success),
+          Icon(Icons.check_rounded, size: 18, color: AppColors.success),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: const TextStyle(fontSize: 13, height: 1.35))),
         ]),

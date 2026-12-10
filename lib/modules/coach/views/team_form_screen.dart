@@ -568,7 +568,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
             ),
           ],
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'Los entrenadores de un atleta pueden ser de equipos de distintos niveles; todos ven su mismo macro.',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),

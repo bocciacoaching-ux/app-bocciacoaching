@@ -1172,7 +1172,7 @@ class _AthleteTableRow extends StatelessWidget {
                     child: VerifiedName(athlete.name,
                         verified: athlete.member?.isVerified == true,
                         maxLines: 1,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.black)),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.textStrong)),
                   ),
                   const SizedBox(width: 12),
                 ]),

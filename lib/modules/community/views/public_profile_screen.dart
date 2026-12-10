@@ -215,7 +215,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
       maxContentWidth: AppContentWidth.medium,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text(p?.isMe == true ? 'Mis publicaciones' : 'Perfil',
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
@@ -250,7 +250,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
       floatingActionButton: p?.isMe == true
           ? FloatingActionButton.extended(
               onPressed: _compose,
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.edit_outlined),
               label: const Text('Publicar'),
@@ -303,7 +303,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           child: Column(children: [
             Text('$n', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(label, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ]),
         ),
       );
@@ -334,12 +334,12 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                   )
                 : FilledButton.icon(
                     onPressed: _toggleFollow,
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
                     icon: const Icon(Icons.add_rounded, size: 18),
                     label: const Text('Seguir'),
                   );
     return Container(
-      color: AppColors.white,
+      color: AppColors.surface,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
       child: LayoutBuilder(builder: (context, box) {
         final wide = box.maxWidth >= 560;
@@ -363,7 +363,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(a.subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              Text(a.subtitle, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
               if (a.teamLevel != null) TeamLevelChip(a.teamLevel),
             ],
           ),
@@ -371,9 +371,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.place_outlined, size: 14, color: AppColors.textSecondary),
+                Icon(Icons.place_outlined, size: 14, color: AppColors.textSecondary),
                 const SizedBox(width: 3),
-                Flexible(child: Text(p.location!, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
+                Flexible(child: Text(p.location!, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
               ]),
             ),
           const SizedBox(height: 10),
@@ -427,7 +427,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                           ? 'No hay publicaciones que puedas ver.'
                           : 'No hay publicaciones que puedas ver. Síguele para ver lo que comparte con sus seguidores.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
+                  style: TextStyle(color: AppColors.textSecondary, height: 1.4),
                 ),
               ),
             for (final post in _posts)
@@ -451,7 +451,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
   Widget _peopleTab(List<FeedPerson>? list, String empty) {
     if (list == null) return const Center(child: CircularProgressIndicator());
     if (list.isEmpty) {
-      return Center(child: Text(empty, style: const TextStyle(color: AppColors.textSecondary)));
+      return Center(child: Text(empty, style: TextStyle(color: AppColors.textSecondary)));
     }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -476,9 +476,9 @@ class _TabsHeader extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => Container(
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          border: Border(bottom: BorderSide(color: AppColors.neutral8)),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border(bottom: BorderSide(color: AppColors.border)),
         ),
         child: bar,
       );
