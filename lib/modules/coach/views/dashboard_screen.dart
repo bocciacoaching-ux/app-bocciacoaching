@@ -40,6 +40,7 @@ class BocciaLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Image.asset(
       'assets/images/isologo-horizontal.png',
+      semanticLabel: 'Boccia Coaching',
       height: size,
       // En modo oscuro el logo va en claro para que se lea sobre el fondo.
       color: AppColors.isDark ? AppColors.textStrong : null,

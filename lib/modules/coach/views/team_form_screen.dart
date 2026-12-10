@@ -378,7 +378,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
           : Text(initials, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
     );
     final Widget image = _newPhoto != null
-        ? ClipRRect(borderRadius: radius, child: Image.memory(_newPhoto!, width: size, height: size, fit: BoxFit.cover))
+        ? ClipRRect(borderRadius: radius, child: Image.memory(_newPhoto!, width: size, height: size, fit: BoxFit.cover, semanticLabel: 'Foto del equipo'))
         : (!_removePhoto && (_currentImage ?? '').isNotEmpty)
             ? AppImage(source: _currentImage, width: size, height: size, borderRadius: radius, fallback: fallback)
             : fallback;

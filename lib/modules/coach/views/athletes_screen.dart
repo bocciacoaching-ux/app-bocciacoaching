@@ -714,7 +714,8 @@ class _AthletesScreenState extends State<AthletesScreen> {
           color: active ? AppColors.primaryFill : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
         ),
-        child: Icon(icon, size: 20, color: active ? AppColors.onColor : AppColors.iconMuted),
+        child: Icon(icon, size: 20, color: active ? AppColors.onColor : AppColors.iconMuted,
+            semanticLabel: mode == _ViewMode.cards ? 'Ver como tarjetas' : 'Ver como tabla'),
       ),
     );
   }

@@ -1182,6 +1182,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
         ),
         child: AppImage(
           source: url,
+          semanticLabel: 'Ver foto de evidencia',
           width: 44,
           height: 44,
           borderRadius: BorderRadius.circular(8),

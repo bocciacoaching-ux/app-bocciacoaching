@@ -341,6 +341,7 @@ class _LoginScreenState extends State<LoginScreen>
     return ResponsiveAuthLayout(
       logo: SvgPicture.asset(
         'assets/images/isologo-h-crema.svg',
+        semanticsLabel: 'Boccia Coaching',
         height: 80,
         fit: BoxFit.contain,
       ),
@@ -588,6 +589,7 @@ class _LoginScreenState extends State<LoginScreen>
                       children: [
                         SvgPicture.asset(
                           'assets/images/google-logo.svg',
+                          excludeFromSemantics: true,
                           width: 20,
                           height: 20,
                         ),

@@ -56,6 +56,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
     final features = context.watch<FeatureProvider>();
 
     return PopupMenuButton<String>(
+      tooltip: 'Menú de perfil',
       onSelected: _onSelected,
       onOpened: () => features.load(maxAge: const Duration(minutes: 1)),
       color: AppColors.surface,

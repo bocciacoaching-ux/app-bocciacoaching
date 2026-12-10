@@ -175,7 +175,10 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                       horizontal: 16,
                       vertical: 12,
                     ),
-                    leading: GestureDetector(
+                    leading: Semantics(
+                      checked: isSelected,
+                      label: 'Seleccionar ${athlete['name']}',
+                      child: GestureDetector(
                       onTap: () {
                         setState(() {
                           if (isSelected) {
@@ -204,6 +207,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                               )
                             : null,
                       ),
+                    ),
                     ),
                     title: Text(
                       athlete['name']!,

@@ -1105,6 +1105,7 @@ class _TrainingSessionDetailScreenState
                         borderRadius: BorderRadius.circular(10),
                         child: AppImage(
                           source: part.photoEvidence!,
+                          semanticLabel: 'Ver foto de evidencia',
                           width: 56,
                           height: 56,
                           fallback: Container(

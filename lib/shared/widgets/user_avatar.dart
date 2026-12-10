@@ -178,6 +178,7 @@ class AppImage extends StatelessWidget {
   final BorderRadius borderRadius;
   final Widget fallback;
   final Widget? loading;
+  final String? semanticLabel;
 
   const AppImage({
     super.key,
@@ -188,6 +189,7 @@ class AppImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.borderRadius = BorderRadius.zero,
     this.loading,
+    this.semanticLabel,
   });
 
   @override
@@ -202,6 +204,8 @@ class AppImage extends StatelessWidget {
         height: height,
         fit: fit,
         gaplessPlayback: true,
+        semanticLabel: semanticLabel,
+        excludeFromSemantics: semanticLabel == null,
         frameBuilder: (context, child, frame, sync) =>
             sync || frame != null ? child : (loading ?? fallback),
         errorBuilder: (_, __, ___) => fallback,

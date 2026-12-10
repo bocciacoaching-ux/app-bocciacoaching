@@ -285,7 +285,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               children: [
                 for (var i = 0; i < _images.length; i++)
                   Stack(fit: StackFit.expand, children: [
-                    ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(_images[i].bytes, fit: BoxFit.cover)),
+                    ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(_images[i].bytes, fit: BoxFit.cover, semanticLabel: 'Imagen ${i + 1} adjunta')),
                     Positioned(
                       top: 6,
                       right: 6,
@@ -297,7 +297,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
                           onTap: () => setState(() => _images.removeAt(i)),
                           child: const Padding(
                             padding: EdgeInsets.all(4),
-                            child: Icon(Icons.close_rounded, size: 18, color: Colors.white),
+                            child: Icon(Icons.close_rounded, size: 18, color: Colors.white, semanticLabel: 'Quitar imagen'),
                           ),
                         ),
                       ),
