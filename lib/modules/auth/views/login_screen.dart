@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/google_auth_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/navigation_helper.dart';
+import '../../../core/utils/validators.dart';
 import 'widgets/responsive_auth_layout.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -22,10 +27,18 @@ class _LoginScreenState extends State<LoginScreen>
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _passwordFocus = FocusNode();
   bool _obscure = true;
   bool _loading = false;
   bool _googleLoading = false;
+  bool _slowServer = false;
+  bool _capsLock = false;
+  bool _submitted = false;
   String? _errorMessage;
+  Timer? _slowTimer;
+
+  static const _lastEmailKey = 'auth.lastEmail';
+  static const _slowServerDelay = Duration(seconds: 6);
 
   late AnimationController _animController;
   late Animation<double> _fadeIn;
@@ -48,11 +61,69 @@ class _LoginScreenState extends State<LoginScreen>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
     _animController.forward();
+    _passwordFocus.addListener(_updateCapsLock);
+    HardwareKeyboard.instance.addHandler(_onKey);
+    _restoreEmail();
+  }
+
+  /// Correo recibido por argumento (p. ej. tras registrarse) o el último usado.
+  Future<void> _restoreEmail() async {
+    String? email;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is Map && args['email'] is String && mounted) {
+        _emailController.text = args['email'] as String;
+      }
+    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      email = prefs.getString(_lastEmailKey);
+    } catch (_) {}
+    if (!mounted || email == null || _emailController.text.isNotEmpty) return;
+    _emailController.text = email;
+  }
+
+  Future<void> _rememberEmail(String email) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_lastEmailKey, email);
+    } catch (_) {}
+  }
+
+  // Bloq Mayús: solo se puede detectar con teclado físico (web y escritorio).
+  bool _onKey(KeyEvent event) {
+    _updateCapsLock();
+    return false;
+  }
+
+  void _updateCapsLock() {
+    final on = _passwordFocus.hasFocus &&
+        HardwareKeyboard.instance.lockModesEnabled
+            .contains(KeyboardLockMode.capsLock);
+    if (on != _capsLock && mounted) setState(() => _capsLock = on);
+  }
+
+  void _startSlowTimer() {
+    _slowTimer?.cancel();
+    _slowTimer = Timer(_slowServerDelay, () {
+      if (mounted && (_loading || _googleLoading)) {
+        setState(() => _slowServer = true);
+      }
+    });
+  }
+
+  void _stopSlowTimer() {
+    _slowTimer?.cancel();
+    _slowTimer = null;
+    _slowServer = false;
   }
 
   @override
   void dispose() {
     _animController.dispose();
+    _slowTimer?.cancel();
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    _passwordFocus.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -71,16 +142,29 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   Future<void> _submit() async {
+    if (_loading || _googleLoading) return;
     // Limpiar error previo al intentar de nuevo
-    setState(() => _errorMessage = null);
+    setState(() {
+      _errorMessage = null;
+      _submitted = true;
+    });
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _loading = true);
+    FocusScope.of(context).unfocus();
     final email = _emailController.text.trim();
+    _emailController.text = email;
     final password = _passwordController.text;
+    setState(() => _loading = true);
+    _startSlowTimer();
     final result = await _auth.signIn(email, password);
     if (!mounted) return;
-    setState(() => _loading = false);
+    setState(() {
+      _loading = false;
+      _stopSlowTimer();
+    });
     if (result != null && result['success'] == true) {
+      TextInput.finishAutofillContext();
+      await _rememberEmail(email);
+      if (!mounted) return;
       // Guardar sesión con los datos del usuario devueltos por la API
       final sessionProvider = context.read<SessionProvider>();
       await sessionProvider
@@ -90,22 +174,34 @@ class _LoginScreenState extends State<LoginScreen>
       if (!mounted) return;
       _goToNextScreen();
     } else {
-      final message = (result != null && result['message'] != null)
-          ? result['message'] as String
-          : 'Correo o contraseña incorrectos. Inténtalo de nuevo.';
+      final status = result?['statusCode'];
+      final message = (status == 401 || status == 400 || result == null)
+          ? 'El correo o la contraseña no son correctos.'
+          : (result['message'] as String?) ??
+              'No se pudo iniciar sesión. Inténtalo de nuevo.';
       setState(() => _errorMessage = message);
+      // La contraseña se borra para reescribirla; el correo se conserva.
+      if (status == 401 || status == 400 || result == null) {
+        _passwordController.clear();
+        _passwordFocus.requestFocus();
+      }
     }
   }
 
   Future<void> _submitGoogle() async {
+    if (_loading || _googleLoading) return;
     setState(() {
       _errorMessage = null;
       _googleLoading = true;
     });
+    _startSlowTimer();
 
     final result = await _googleAuth.signInWithGoogle();
     if (!mounted) return;
-    setState(() => _googleLoading = false);
+    setState(() {
+      _googleLoading = false;
+      _stopSlowTimer();
+    });
 
     if (result['cancelled'] == true) return;
 
@@ -145,6 +241,34 @@ class _LoginScreenState extends State<LoginScreen>
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
                 color: AppColors.error,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _noticeBanner(IconData icon, String message) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.primary.withOpacity(0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: AppColors.primary, size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.textPrimary,
                 height: 1.4,
               ),
             ),
@@ -272,8 +396,12 @@ class _LoginScreenState extends State<LoginScreen>
           const SizedBox(height: 24),
 
           // ── Form ────────────────────────────────
-          Form(
+          AutofillGroup(
+           child: Form(
             key: _formKey,
+            autovalidateMode: _submitted
+                ? AutovalidateMode.onUserInteraction
+                : AutovalidateMode.disabled,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -281,24 +409,31 @@ class _LoginScreenState extends State<LoginScreen>
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.email, AutofillHints.username],
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  enabled: !_loading,
+                  onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                   decoration: _inputDecoration(
                     hint: 'anagonzalez@email.com',
                     prefixIcon: Icons.email_outlined,
                   ),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) {
-                      return 'Introduce tu correo';
-                    }
-                    if (!v.contains('@')) return 'Correo no válido';
-                    return null;
-                  },
+                  validator: Validators.email,
                 ),
                 const SizedBox(height: 18),
 
                 _label('Tu contraseña'),
                 TextFormField(
                   controller: _passwordController,
+                  focusNode: _passwordFocus,
                   obscureText: _obscure,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  enabled: !_loading,
+                  onFieldSubmitted: (_) => _submit(),
                   decoration: _inputDecoration(
                     hint: '••••••••',
                     prefixIcon: Icons.lock_outline,
@@ -310,19 +445,30 @@ class _LoginScreenState extends State<LoginScreen>
                         color: AppColors.neutral5,
                         size: 20,
                       ),
+                      tooltip: _obscure
+                          ? 'Mostrar contraseña'
+                          : 'Ocultar contraseña',
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                   ),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) {
-                      return 'Introduce la contraseña';
-                    }
-                    if (v.length < 6) {
-                      return 'La contraseña es muy corta';
-                    }
-                    return null;
-                  },
+                  validator: Validators.loginPassword,
                 ),
+                if (_capsLock)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Row(
+                      children: [
+                        Icon(Icons.keyboard_capslock,
+                            size: 16, color: AppColors.warning),
+                        SizedBox(width: 6),
+                        Text(
+                          'Bloq Mayús está activado',
+                          style: TextStyle(
+                              fontSize: 13, color: AppColors.warning),
+                        ),
+                      ],
+                    ),
+                  ),
                 const SizedBox(height: 4),
 
                 Align(
@@ -347,7 +493,15 @@ class _LoginScreenState extends State<LoginScreen>
                 const SizedBox(height: 16),
 
                 if (_errorMessage != null) ...[
-                  _errorBanner(_errorMessage!),
+                  Semantics(
+                    liveRegion: true,
+                    child: _errorBanner(_errorMessage!),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                if (_slowServer) ...[
+                  _noticeBanner(Icons.hourglass_top_rounded,
+                      'El servidor está despertando, puede tardar hasta un minuto. No cierres la app.'),
                   const SizedBox(height: 14),
                 ],
 
@@ -382,6 +536,7 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
               ],
             ),
+           ),
           ),
 
           const SizedBox(height: 22),
@@ -406,34 +561,40 @@ class _LoginScreenState extends State<LoginScreen>
           const SizedBox(height: 18),
 
           // ── Botón Google ─────────────────────────
-          Center(
-            child: SizedBox(
-              height: 48,
-              width: 48,
-              child: OutlinedButton(
-                onPressed: _googleLoading ? null : _submitGoogle,
-                style: OutlinedButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  side: const BorderSide(color: AppColors.neutral7),
+          SizedBox(
+            height: 48,
+            child: OutlinedButton(
+              onPressed: (_googleLoading || _loading) ? null : _submitGoogle,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.textPrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: _googleLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          color: AppColors.primary,
-                        ),
-                      )
-                    : SvgPicture.asset(
-                        'assets/images/google-logo.svg',
-                        width: 24,
-                        height: 24,
-                      ),
+                side: const BorderSide(color: AppColors.neutral7),
+                textStyle: const TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.w600),
               ),
+              child: _googleLoading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: AppColors.primary,
+                      ),
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset(
+                          'assets/images/google-logo.svg',
+                          width: 20,
+                          height: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        const Text('Continuar con Google'),
+                      ],
+                    ),
             ),
           ),
         ],
