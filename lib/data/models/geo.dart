@@ -56,7 +56,7 @@ class GeoSubdivision {
 }
 
 class GeoMunicipality {
-  final String code; // DIVIPOLA (23001), IBGE (3550308), INDEC (82084270) o comuna de Chile (CL13101)
+  final String code; // DIVIPOLA (23001), IBGE (3550308), INDEC (82084270) comuna de Chile (CL13101) o distrito de Perú (PE150122)
   final String subdivision;
   final String name;
   final String type;
