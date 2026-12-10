@@ -28,11 +28,14 @@ class MicroPlanService {
   /// Plan sugerido de la semana. [vpm] reemplaza el calculado y [type] usa
   /// la plantilla de otro tipo de microciclo.
   /// Plan sugerido. Con [day] = "domingo" se incluye también ese día (nueva sesión).
-  Future<MicroPlanResult<MicroPlan>> preview(String microcycleId, {int? vpm, String? type, String? day}) {
+  /// Con [sessionId] el día de esa sesión viene con lo que tiene hoy (para editarla).
+  Future<MicroPlanResult<MicroPlan>> preview(String microcycleId,
+      {int? vpm, String? type, String? day, String? sessionId}) {
     final query = {
       if (vpm != null) 'vpm': '$vpm',
       if (type != null && type.isNotEmpty) 'type': type,
       if (day != null && day.isNotEmpty) 'day': day,
+      if (sessionId != null && sessionId.isNotEmpty) 'sessionId': sessionId,
     };
     final uri = Uri.parse('$_base/microcycles/$microcycleId/plan').replace(queryParameters: query.isEmpty ? null : query);
     return _call(() => HttpLogger.get(uri, showErrorNotices: false),

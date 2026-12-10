@@ -47,6 +47,15 @@ class SessionSection {
   /// Aciertos registrados por el atleta en la tanda.
   final int? hits;
 
+  /// Tandas: las del mismo ejercicio comparten [setGroupId] (null en sesiones
+  /// anteriores a las tandas, donde cada ejercicio es una sola tanda).
+  final String? setGroupId;
+  final int? setIndex;
+  final int? setCount;
+
+  /// Lanzamientos por tanda que eligió el entrenador (0 = sin dividir).
+  final int? setSize;
+
   /// Tiempo de ejecución registrado (segundos).
   int? get durationSeconds =>
       startTime != null && endTime != null ? endTime!.difference(startTime!).inSeconds.clamp(0, 86400) : null;
@@ -65,6 +74,10 @@ class SessionSection {
     this.createdAt,
     this.updatedAt,
     this.hits,
+    this.setGroupId,
+    this.setIndex,
+    this.setCount,
+    this.setSize,
   });
 
   SessionSection copyWith({
@@ -95,6 +108,10 @@ class SessionSection {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       hits: hits,
+      setGroupId: setGroupId,
+      setIndex: setIndex,
+      setCount: setCount,
+      setSize: setSize,
     );
   }
 
@@ -164,7 +181,88 @@ class SessionSection {
           ? DateTime.parse(json['updatedAt'] as String)
           : null,
       hits: (json['hits'] as num?)?.toInt(),
+      setGroupId: json['setGroupId'] as String?,
+      setIndex: (json['setIndex'] as num?)?.toInt(),
+      setCount: (json['setCount'] as num?)?.toInt(),
+      setSize: (json['setSize'] as num?)?.toInt(),
     );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// SessionExercise — un ejercicio con sus tandas
+// ─────────────────────────────────────────────────────────────────────
+
+/// Un ejercicio de la sesión con sus tandas (p. ej. "S2 · Arrime al jack",
+/// 50 lanzamientos en 5 tandas de 10). Las sesiones anteriores a las tandas
+/// tienen una sola tanda por ejercicio.
+class SessionExercise {
+  final String code;
+  final String name;
+  final List<SessionSection> sets;
+
+  const SessionExercise({required this.code, required this.name, required this.sets});
+
+  SessionSection get first => sets.first;
+  SectionSetup get setup => first.setup;
+  bool get ownDiagonal => first.isOwnDiagonal;
+  int get throws => sets.fold(0, (a, s) => a + s.numberOfThrows);
+  int get setCount => sets.length;
+
+  static bool _isDone(SessionSection s) {
+    final st = (s.status ?? '').toLowerCase();
+    return st == 'terminada' || st == 'completada';
+  }
+
+  static bool _isSkipped(SessionSection s) {
+    final st = (s.status ?? '').toLowerCase();
+    return st == 'no_realizada' || st == 'omitida' || st == 'cancelada';
+  }
+
+  bool isDone(SessionSection s) => _isDone(s);
+  bool isSkipped(SessionSection s) => _isSkipped(s);
+
+  int get doneSets => sets.where(_isDone).length;
+  int get skippedSets => sets.where(_isSkipped).length;
+
+  /// Aciertos de las tandas con dato y lanzamientos de esas tandas.
+  int get hits => sets.fold(0, (a, s) => a + (s.hits ?? 0));
+  int get hitThrows => sets.where((s) => s.hits != null).fold(0, (a, s) => a + s.numberOfThrows);
+
+  /// "5 tandas de 10", "4 tandas de 12–13" o "1 tanda".
+  String get splitLabel {
+    if (sets.length <= 1) return '1 tanda';
+    final sizes = sets.map((s) => s.numberOfThrows).toList()..sort();
+    final lo = sizes.first, hi = sizes.last;
+    return '${sets.length} tandas de ${lo == hi ? '$lo' : '$lo–$hi'}';
+  }
+
+  /// "S2 · Arrime al jack" → ("S2", "Arrime al jack").
+  static (String, String) splitName(String? text) {
+    final value = (text ?? '').trim();
+    final i = value.indexOf(' · ');
+    if (i > 0 && i <= 8 && !value.substring(0, i).contains(' ')) {
+      return (value.substring(0, i), value.substring(i + 3).trim());
+    }
+    return ('', value);
+  }
+
+  /// Ejercicios de una parte, en orden, juntando las tandas del mismo ejercicio.
+  static List<SessionExercise> of(List<SessionSection> sections) {
+    final groups = <String, List<SessionSection>>{};
+    for (var i = 0; i < sections.length; i++) {
+      final s = sections[i];
+      final key = s.setGroupId ?? s.sessionSectionId ?? 'i$i';
+      groups.putIfAbsent(key, () => []).add(s);
+    }
+    return [
+      for (final g in groups.values)
+        () {
+          g.sort((a, b) => (a.setIndex ?? 0).compareTo(b.setIndex ?? 0));
+          final (code, name) = splitName(g.first.name);
+          return SessionExercise(code: code, name: name, sets: g);
+        }(),
+    ];
   }
 }
 

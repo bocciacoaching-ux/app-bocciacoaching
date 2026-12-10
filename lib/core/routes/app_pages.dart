@@ -27,8 +27,6 @@ import '../../modules/coach/views/training_session_detail_screen.dart';
 import '../../modules/athlete/views/training_player_screen.dart';
 import '../../data/providers/session_provider.dart';
 import '../../modules/coach/views/micro_planner_screen.dart';
-import '../../modules/coach/views/training_session_form_screen.dart';
-import '../../modules/coach/views/section_form_screen.dart';
 import '../../modules/coach/views/microcycle_overview_screen.dart';
 import '../../data/models/macrocycle.dart';
 import '../../data/models/microcycle.dart';
@@ -320,7 +318,6 @@ abstract final class AppPages {
         final args = Get.arguments as Map<String, dynamic>;
         final session = args['session'] as TrainingSession?;
         final microcycleId = args['microcycleId'] as String;
-        final microcycleLabel = args['microcycleLabel'] as String?;
         // Nueva sesión: el mismo planificador de la semana, solo para ese día.
         if (session == null) {
           return MicroPlannerScreen(
@@ -330,28 +327,14 @@ abstract final class AppPages {
             title: 'Nueva sesión',
           );
         }
-        return TrainingSessionFormScreen(
+        // Editar: el planificador con lo que la sesión tiene hoy (solo si no ha empezado).
+        return MicroPlannerScreen(
           microcycleId: microcycleId,
-          microcycleLabel: microcycleLabel,
-          session: session,
-          initialDay: args['dayOfWeek'] as String?,
-        );
-      },
-    ),
-
-    // ── Sección de Sesión ────────────────────────────────────────
-    GetPage(
-      name: AppRoutes.sectionForm,
-      middlewares: [..._gated, FeatureGuard.fixed(FeatureKeys.coachTraining)],
-      page: () {
-        final args = Get.arguments as Map<String, dynamic>;
-        final sessionPartId = args['sessionPartId'] as String;
-        final partName = args['partName'] as String?;
-        final section = args['section'] as SessionSection?;
-        return SectionFormScreen(
-          sessionPartId: sessionPartId,
-          partName: partName,
-          section: section,
+          initialDay: MicroPlannerScreen.dayKey(session.dayOfWeek) ??
+              MicroPlannerScreen.dayKey(args['dayOfWeek'] as String?) ??
+              MicroPlannerScreen.defaultDay(null),
+          sessionId: session.trainingSessionId,
+          title: 'Editar sesión',
         );
       },
     ),
