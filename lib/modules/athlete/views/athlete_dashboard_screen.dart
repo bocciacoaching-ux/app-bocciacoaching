@@ -555,7 +555,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: color,
+                color: AppColors.textStrong,
               ),
             ),
           ],
@@ -760,7 +760,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.chart5,
+                    color: AppColors.chart5Text,
                   ),
                 ),
               ),

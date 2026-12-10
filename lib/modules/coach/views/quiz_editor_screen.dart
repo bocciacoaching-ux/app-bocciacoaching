@@ -533,7 +533,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _search.text.isEmpty
                     ? null
-                    : IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => setState(_search.clear)),
+                    : IconButton(tooltip: 'Cerrar', icon: const Icon(Icons.close_rounded), onPressed: () => setState(_search.clear)),
               ),
             ),
           ),
@@ -909,7 +909,7 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
                       ),
                     ),
                     if (_options.length > 2)
-                      IconButton(
+                      IconButton(tooltip: 'Restar',
                         icon: Icon(Icons.remove_circle_outline_rounded, color: AppColors.iconMuted),
                         onPressed: () => setState(() {
                           _options.removeAt(i).dispose();

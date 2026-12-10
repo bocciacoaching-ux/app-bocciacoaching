@@ -672,7 +672,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
           Expanded(
             child: Text(
               text,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.headerGradientTop),
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.primaryStrong),
             ),
           ),
         ],
@@ -804,7 +804,7 @@ class _BocciaCourtPainter extends CustomPainter {
           style: TextStyle(
             color: isHighlighted
                 ? teamBallColor
-                : AppColors.headerGradientTop,
+                : AppColors.primaryStrong,
             fontSize: _mToY(0.45).clamp(12, 24).toDouble() / zoom,
             fontWeight: FontWeight.bold,
           ),

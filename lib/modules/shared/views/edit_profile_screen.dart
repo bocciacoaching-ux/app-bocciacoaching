@@ -887,7 +887,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           'Editar perfil',
           style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
         ),
-        leading: IconButton(
+        leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textSecondary, size: 18),
           onPressed: _loading ? null : () => Navigator.of(context).pop(),
         ),

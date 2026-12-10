@@ -836,14 +836,14 @@ class _HeaderChip extends StatelessWidget {
         children: [
           Icon(icon,
               size: 15,
-              color: highlight ? AppColors.headerGradientTop : AppColors.white),
+              color: highlight ? AppColors.primaryStrong : AppColors.white),
           const SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: highlight ? AppColors.headerGradientTop : AppColors.white,
+              color: highlight ? AppColors.primaryStrong : AppColors.white,
             ),
           ),
         ],

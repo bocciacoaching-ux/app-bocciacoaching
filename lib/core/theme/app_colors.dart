@@ -43,7 +43,7 @@ abstract final class AppColors {
   static Color get border => _t(0xFFDADEE3, 0xFF2E3D4B);
 
   /// Bordes de campos y controles (3:1 sobre la superficie).
-  static Color get borderStrong => _t(0xFF858C94, 0xFF6E7D8B);
+  static Color get borderStrong => _t(0xFF818890, 0xFF6E7D8B);
 
   // ──────────────────────────────────────────────────────────────────
   // Texto
@@ -105,14 +105,14 @@ abstract final class AppColors {
   static Color get headerGradientTop => _t(0xFF2F536A, 0xFF132634);
 
   /// Parte inferior del degradado.
-  static Color get headerGradientBottom => _t(0xFF477D9E, 0xFF24465C);
+  static Color get headerGradientBottom => _t(0xFF427493, 0xFF24465C);
 
   // ───────────────────────────────────────────────
   // Íconos
   // ───────────────────────────────────────────────
 
   /// Íconos y marcas secundarias (chevrons, leyendas, «inactivo»): 3:1.
-  static Color get iconMuted => _t(0xFF858C94, 0xFF6E7D8B);
+  static Color get iconMuted => _t(0xFF818890, 0xFF6E7D8B);
 
   /// Blanco en ambos modos (texto sobre color). Para fondos usar [surface].
   static const Color white = Color(0xFFFFFFFF);
@@ -125,13 +125,13 @@ abstract final class AppColors {
   // ──────────────────────────────────────────────────────────────────
 
   /// Éxito (texto e íconos).
-  static Color get success => _t(0xFF1A7F33, 0xFF5CCB78);
+  static Color get success => _t(0xFF197B31, 0xFF5CCB78);
   static Color get successFill => _t(0xFF1A7F33, 0xFF1A7F33);
   static Color get successContainer => _t(0xFFE8F4EB, 0xFF123321);
   static Color get successBg => _a(success, 0x1A);
 
   /// Precaución (texto e íconos).
-  static Color get warning => _t(0xFFA65F0E, 0xFFF2A957);
+  static Color get warning => _t(0xFF9F5B0D, 0xFFF2A957);
   static Color get warningFill => _t(0xFFA65F0E, 0xFFA65F0E);
   static Color get warningContainer => _t(0xFFFBF3E8, 0xFF3A2810);
   static Color get warningBg => _a(warning, 0x1A);
@@ -152,27 +152,27 @@ abstract final class AppColors {
   // Semáforo de disponibilidad y bienestar
   // ───────────────────────────────────────────────
   static Color get readinessGreen => _t(0xFF1B9337, 0xFF4CC46A);
-  static Color get readinessAmber => _t(0xFFDA821E, 0xFFF2A957);
+  static Color get readinessAmber => _t(0xFFC4751B, 0xFFF2A957);
   static Color get readinessRed => _t(0xFFC8191C, 0xFFCC4A43);
 
   // ───────────────────────────────────────────────
   // Tendencias de rendimiento del atleta.
   // La baja no es un error: va en ámbar, nunca en rojo.
   // ───────────────────────────────────────────────
-  static Color get trendUp => _t(0xFF1A7F33, 0xFF5CCB78);
-  static Color get trendDown => _t(0xFFB45F0A, 0xFFF5B266);
+  static Color get trendUp => _t(0xFF197B31, 0xFF5CCB78);
+  static Color get trendDown => _t(0xFFA45709, 0xFFF5B266);
 
   // ───────────────────────────────────────────────
   // Escala de intensidad y puntaje (bajo → alto)
   // ───────────────────────────────────────────────
-  static Color get scaleLow => _t(0xFF4E95BC, 0xFF5E93B5);
+  static Color get scaleLow => _t(0xFF377191, 0xFF5E93B5);
   static Color get scaleMid => _t(0xFF2F6E96, 0xFF7DB2D3);
   static Color get scaleHigh => _t(0xFF1D3F57, 0xFFC2DEEE);
 
   // ───────────────────────────────────────────────
   // Estado de actividad: en curso / en vivo
   // ───────────────────────────────────────────────
-  static Color get inProgress => _t(0xFF0A7EA4, 0xFF4CC3EE);
+  static Color get inProgress => _t(0xFF097396, 0xFF4CC3EE);
   static Color get inProgressBg => _a(inProgress, 0x1A);
 
   // ───────────────────────────────────────────────
@@ -187,17 +187,17 @@ abstract final class AppColors {
   // Planificación: tipos de bloque y evento
   // ───────────────────────────────────────────────
   static Color get planCompetition => _t(0xFF9333EA, 0xFFC38BFA);
-  static Color get planRecovery => _t(0xFF0F8A7E, 0xFF2DD4BF);
+  static Color get planRecovery => _t(0xFF0D786E, 0xFF2DD4BF);
 
   // ───────────────────────────────────────────────
   // Gráficos (series y categorías)
   // ───────────────────────────────────────────────
   static Color get chart1 => primary;
-  static Color get chart2 => _t(0xFF14B8A6, 0xFF2DD4BF);
-  static Color get chart3 => _t(0xFF6366F1, 0xFF9497FF);
-  static Color get chart4 => _t(0xFFA855F7, 0xFFC38BFA);
-  static Color get chart5 => _t(0xFFEAB308, 0xFFF5CC4A);
-  static Color get chart6 => _t(0xFF0EA5E9, 0xFF38BDF8);
+  static Color get chart2 => _t(0xFF109788, 0xFF2DD4BF);
+  static Color get chart3 => _t(0xFF5154EF, 0xFF9497FF);
+  static Color get chart4 => _t(0xFF932DF5, 0xFFC38BFA);
+  static Color get chart5 => _t(0xFFA88006, 0xFFF5CC4A);
+  static Color get chart6 => _t(0xFF0C90CB, 0xFF38BDF8);
   static Color get chart2Bg => _a(chart2, 0x1A);
   static Color get chart3Bg => _a(chart3, 0x1A);
   static Color get chart4Bg => _a(chart4, 0x1A);
@@ -207,11 +207,11 @@ abstract final class AppColors {
   // ───────────────────────────────────────────────
   // Logros y motivación
   // ───────────────────────────────────────────────
-  static Color get medalGold => _t(0xFFD4A017, 0xFFE5B53A);
-  static Color get medalSilver => _t(0xFF9AA5B1, 0xFFB8C2CC);
-  static Color get medalBronze => _t(0xFFCD7F32, 0xFFD9955A);
-  static Color get streakFlame => _t(0xFFD9480F, 0xFFFF8A4C);
-  static Color get rating => _t(0xFFB7791F, 0xFFF5C451);
+  static Color get medalGold => _t(0xFFA98012, 0xFFE5B53A);
+  static Color get medalSilver => _t(0xFF7B8999, 0xFFB8C2CC);
+  static Color get medalBronze => _t(0xFFBE762E, 0xFFD9955A);
+  static Color get streakFlame => _t(0xFFBD3F0D, 0xFFFF8A4C);
+  static Color get rating => _t(0xFF926019, 0xFFF5C451);
 
   // ───────────────────────────────────────────────
   // Sobre encabezados de color (iguales en ambos temas)
@@ -242,4 +242,35 @@ abstract final class AppColors {
   static Color get distanceMediumBg => chart2Bg;
   static Color get distanceLong => chart3;
   static Color get distanceLongBg => chart3Bg;
+
+  // ── Rellenos con texto blanco encima ───────────────────────────────
+  // Mismo valor en claro y oscuro: en oscuro los tokens de arriba se aclaran
+  // para leerse sobre fondos oscuros, y el blanco ya no contrasta sobre ellos.
+  // Usar estos cuando el color es el FONDO de un texto o ícono blanco (≥4,5:1).
+  static const Color readinessGreenFill = Color(0xFF198632);
+  static const Color readinessAmberFill = Color(0xFFA96517);
+  static const Color readinessRedFill = Color(0xFFC8191C);
+  static const Color streakFlameFill = Color(0xFFBD3F0D);
+  static const Color inProgressFill = Color(0xFF097396);
+  static const Color teamRedFill = Color(0xFFC62D3A);
+  static const Color teamBlueFill = Color(0xFF1E5BB8);
+  static const Color planCompetitionFill = Color(0xFF9333EA);
+  static const Color planRecoveryFill = Color(0xFF0D786E);
+  static const Color chart2Fill = Color(0xFF0E8275);
+  static const Color chart3Fill = Color(0xFF5154EF);
+  static const Color chart4Fill = Color(0xFF932DF5);
+  static const Color chart5Fill = Color(0xFF927005);
+  static const Color chart6Fill = Color(0xFF0B7CAF);
+  static const Color ratingFill = Color(0xFF926019);
+  static const Color medalGoldFill = Color(0xFF946F10);
+  static const Color medalSilverFill = Color(0xFF677686);
+  static const Color medalBronzeFill = Color(0xFFA36528);
+
+  // ── Colores de gráfico como TEXTO (pastillas e indicadores) ──────────
+  // Los chart2–6 son para barras, líneas y puntos; para letras usar estos (≥4,5:1).
+  static Color get chart2Text => _t(0xFF0C7569, 0xFF2DD4BF);
+  static Color get chart3Text => _t(0xFF484BEE, 0xFF9497FF);
+  static Color get chart4Text => _t(0xFF8B1DF4, 0xFFC38BFA);
+  static Color get chart5Text => _t(0xFF826305, 0xFFF5CC4A);
+  static Color get chart6Text => _t(0xFF096E9B, 0xFF38BDF8);
 }

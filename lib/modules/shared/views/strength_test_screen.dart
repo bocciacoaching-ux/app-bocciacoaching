@@ -298,7 +298,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
               keyboardType: TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 hintText: 'Ingresa el valor en metros',
-                hintStyle: TextStyle(color: AppColors.border),
+                hintStyle: TextStyle(color: AppColors.textSecondary),
                 filled: true,
                 fillColor: AppColors.background,
                 border: OutlineInputBorder(

@@ -433,7 +433,7 @@ Future<void> showTicketImageViewer(BuildContext context, Uint8List bytes, String
           SafeArea(
             child: Row(
               children: [
-                IconButton(
+                IconButton(tooltip: 'Cerrar',
                   icon: const Icon(Icons.close_rounded, color: Colors.white),
                   onPressed: () => Navigator.of(ctx).pop(),
                 ),

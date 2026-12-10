@@ -13,7 +13,7 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Boccia Coaching'),
         actions: [
-          IconButton(
+          IconButton(tooltip: 'Cerrar sesión',
             icon: const Icon(Icons.logout),
             onPressed: () async {
               await (authService ?? AuthService.instance)

@@ -174,7 +174,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop(false)),
+            child: IconButton(tooltip: 'Cerrar', icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop(false)),
           ),
           const Spacer(),
           Container(
@@ -238,7 +238,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
       Padding(
         padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
         child: Row(children: [
-          IconButton(icon: Icon(Icons.close_rounded, color: AppColors.iconMuted), onPressed: () => Navigator.maybePop(context)),
+          IconButton(tooltip: 'Cerrar', icon: Icon(Icons.close_rounded, color: AppColors.iconMuted), onPressed: () => Navigator.maybePop(context)),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -273,7 +273,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: current ? AppColors.primary : (done ? AppColors.primary10 : AppColors.surface),
+                  color: current ? AppColors.primaryFill : (done ? AppColors.primary10 : AppColors.surface),
                   border: Border.all(color: current || done ? AppColors.primary : AppColors.border),
                 ),
                 child: Text('${i + 1}',
@@ -426,7 +426,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               height: 30,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? AppColors.primary : AppColors.background,
+                color: selected ? AppColors.primaryFill : AppColors.background,
                 shape: multi ? BoxShape.rectangle : BoxShape.circle,
                 borderRadius: multi ? BorderRadius.circular(8) : null,
               ),
@@ -461,7 +461,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop(true)),
+          child: IconButton(tooltip: 'Cerrar', icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop(true)),
         ),
         Center(child: PercentRing(percent: r.percent, passed: pending ? null : r.passed, size: 150, caption: 'tu nota')),
         const SizedBox(height: 14),

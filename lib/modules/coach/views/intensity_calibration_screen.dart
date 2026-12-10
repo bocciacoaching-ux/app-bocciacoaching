@@ -69,7 +69,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        leading: IconButton(
+        leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),

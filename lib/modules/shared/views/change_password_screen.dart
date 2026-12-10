@@ -287,7 +287,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         automaticallyImplyLeading: false,
         leading: forced
             ? null
-            : IconButton(
+            : IconButton(tooltip: 'Volver',
                 icon: Icon(Icons.arrow_back_ios_new_rounded,
                     color: AppColors.textSecondary, size: 20),
                 onPressed: () => Navigator.of(context).pop(),
@@ -394,7 +394,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               decoration: _inputDecoration(
                                 hint: '••••••••',
                                 prefixIcon: Icons.lock_outline_rounded,
-                                suffixIcon: IconButton(
+                                suffixIcon: IconButton(tooltip: 'Mostrar u ocultar contraseña',
                                   icon: Icon(
                                     _obscureCurrent
                                         ? Icons.visibility_outlined
@@ -426,7 +426,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               decoration: _inputDecoration(
                                 hint: '••••••••',
                                 prefixIcon: Icons.lock_outline_rounded,
-                                suffixIcon: IconButton(
+                                suffixIcon: IconButton(tooltip: 'Mostrar u ocultar contraseña',
                                   icon: Icon(
                                     _obscureNew
                                         ? Icons.visibility_outlined
@@ -487,7 +487,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               decoration: _inputDecoration(
                                 hint: '••••••••',
                                 prefixIcon: Icons.lock_outline_rounded,
-                                suffixIcon: IconButton(
+                                suffixIcon: IconButton(tooltip: 'Mostrar u ocultar contraseña',
                                   icon: Icon(
                                     _obscureConfirm
                                         ? Icons.visibility_outlined

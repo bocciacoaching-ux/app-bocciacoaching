@@ -152,11 +152,11 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : (Navigator.of(context).canPop()
-                ? IconButton(
+                ? IconButton(tooltip: 'Volver',
                     icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
                     onPressed: () => Navigator.of(context).pop(),
                   )
-                : IconButton(
+                : IconButton(tooltip: 'Abrir menú',
                     icon: Icon(Icons.menu, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),

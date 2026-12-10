@@ -278,7 +278,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
           Icon(Icons.grading_rounded, size: 18, color: AppColors.chart4),
           const SizedBox(width: 6),
           Text('Calificación: ${formatPoints(value)} de ${formatPoints(x.maxPoints)}',
-              style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.chart4)),
+              style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.chart4Text)),
         ]),
         Slider(
           value: value.clamp(0, x.maxPoints).toDouble(),

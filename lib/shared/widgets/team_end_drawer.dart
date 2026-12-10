@@ -100,7 +100,7 @@ class TeamEndDrawer extends StatelessWidget {
                       ],
                     ),
                   ),
-                  IconButton(
+                  IconButton(tooltip: 'Cerrar',
                     onPressed: () => Navigator.of(context).pop(),
                     icon: Icon(Icons.close, color: AppColors.textPrimary, size: 20),
                   ),

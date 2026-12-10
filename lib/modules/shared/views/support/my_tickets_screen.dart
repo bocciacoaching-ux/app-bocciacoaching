@@ -125,7 +125,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
-        leading: IconButton(
+        leading: IconButton(tooltip: 'Volver',
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),

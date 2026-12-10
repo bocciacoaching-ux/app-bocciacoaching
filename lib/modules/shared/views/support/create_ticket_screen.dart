@@ -288,7 +288,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
   InputDecoration _decoration(String hint) => InputDecoration(
         hintText: hint,
         hintMaxLines: 3,
-        hintStyle: TextStyle(fontSize: 13, color: AppColors.textDisabled),
+        hintStyle: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         filled: true,
         fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.all(14),

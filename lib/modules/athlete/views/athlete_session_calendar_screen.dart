@@ -334,7 +334,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                                   height: 24,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: isToday ? AppColors.primary : Colors.transparent,
+                                    color: isToday ? AppColors.primaryFill : Colors.transparent,
                                     shape: BoxShape.circle,
                                   ),
                                   child: Text('${day.day}',
@@ -427,7 +427,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                       height: 36,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: isToday ? AppColors.primary : Colors.transparent,
+                        color: isToday ? AppColors.primaryFill : Colors.transparent,
                         shape: BoxShape.circle,
                       ),
                       child: Text('${day.day}',
@@ -656,7 +656,7 @@ class _TimeGridState extends State<_TimeGrid> {
                       height: single ? 44 : 34,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: d == today ? AppColors.primary : Colors.transparent,
+                        color: d == today ? AppColors.primaryFill : Colors.transparent,
                         shape: BoxShape.circle,
                       ),
                       child: Text('${d.day}',

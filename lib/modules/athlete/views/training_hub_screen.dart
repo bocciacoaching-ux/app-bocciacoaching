@@ -229,7 +229,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
   Widget _dayDot(String label, StreakDay d) {
     final (Color bg, Widget icon) = switch (d.state) {
       'done' => (flame, const Icon(Icons.local_fire_department_rounded, size: 18, color: AppColors.white)),
-      'in_progress' => (AppColors.secondary, Icon(Icons.timelapse_rounded, size: 18, color: AppColors.headerGradientTop)),
+      'in_progress' => (AppColors.secondary, Icon(Icons.timelapse_rounded, size: 18, color: AppColors.primaryStrong)),
       'missed' => (AppColors.white.withValues(alpha: 0.12), Icon(Icons.close_rounded, size: 16, color: AppColors.white.withValues(alpha: 0.6))),
       'pending' => (AppColors.white.withValues(alpha: 0.18), const Icon(Icons.sports_handball_rounded, size: 16, color: AppColors.white)),
       _ => (Colors.transparent, Container(width: 5, height: 5, decoration: BoxDecoration(color: AppColors.white.withValues(alpha: 0.35), shape: BoxShape.circle))),
@@ -266,7 +266,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [AppColors.chart5, AppColors.streakFlame]),
+            gradient: LinearGradient(colors: [AppColors.chart5Fill, AppColors.streakFlameFill]),
             shape: BoxShape.circle,
           ),
           child: Text('${s.level}',

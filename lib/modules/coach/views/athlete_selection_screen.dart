@@ -127,7 +127,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                   controller: _searchController,
                   decoration: InputDecoration(
                     hintText: 'Buscar atleta...',
-                    hintStyle: TextStyle(color: AppColors.border),
+                    hintStyle: TextStyle(color: AppColors.textSecondary),
                     prefixIcon: Icon(Icons.search, color: AppColors.iconMuted),
                     filled: true,
                     fillColor: AppColors.background,
@@ -189,7 +189,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                         width: 24,
                         height: 24,
                         decoration: BoxDecoration(
-                          color: isSelected ? AppColors.primary : AppColors.surface,
+                          color: isSelected ? AppColors.primaryFill : AppColors.surface,
                           border: Border.all(
                             color: AppColors.primary,
                             width: 2,
@@ -217,7 +217,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                       athlete['team']!,
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.textDisabled,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     onTap: () {

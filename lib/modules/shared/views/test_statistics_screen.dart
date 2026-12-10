@@ -150,7 +150,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
             Text(
               'Sin resultados registrados',
               style: TextStyle(
-                color: AppColors.textDisabled,
+                color: AppColors.textSecondary,
                 fontSize: 13,
               ),
             )
@@ -202,7 +202,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: value != null ? AppColors.primary : AppColors.textDisabled,
+            color: value != null ? AppColors.primary : AppColors.textSecondary,
           ),
         ),
       ],

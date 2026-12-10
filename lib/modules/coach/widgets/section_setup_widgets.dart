@@ -457,6 +457,7 @@ class MetersField extends StatelessWidget {
             padding: EdgeInsets.zero,
             iconSize: 18,
             onPressed: onTap,
+            tooltip: i == Icons.add_rounded ? 'Sumar' : 'Restar',
             icon: Icon(i, color: onTap == null ? AppColors.border : AppColors.primary),
           ),
         );
@@ -918,7 +919,7 @@ class _EffectivenessContent extends StatelessWidget {
               Text(data!.athleteName, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
           ]),
         ),
-        IconButton(
+        IconButton(tooltip: 'Cerrar',
           visualDensity: VisualDensity.compact,
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.close_rounded),

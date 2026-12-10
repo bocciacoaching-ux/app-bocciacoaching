@@ -55,7 +55,7 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: s.currentStreak > 0
-                  ? [AppColors.streakFlame, _flame]
+                  ? [AppColors.streakFlameFill, AppColors.streakFlameFill]
                   : [AppColors.primaryStrong, AppColors.headerGradientBottom],
             ),
             borderRadius: BorderRadius.circular(18),

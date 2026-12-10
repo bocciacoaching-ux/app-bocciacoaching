@@ -94,7 +94,7 @@ class MacroCollabCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: collab.canEdit ? const Color(0xFFF2F7FA) : AppColors.surface,
+        color: collab.canEdit ? AppColors.primaryContainer : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: collab.canEdit ? const Color(0xFFC9DCE8) : AppColors.border),
       ),

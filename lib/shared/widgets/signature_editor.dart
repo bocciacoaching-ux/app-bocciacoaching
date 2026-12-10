@@ -301,7 +301,7 @@ class _SignaturePadState extends State<_SignaturePad> {
               if (isEmpty)
                 Center(
                   child: Text('Firma aquí',
-                      style: TextStyle(color: AppColors.textDisabled, fontSize: 16)),
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: 16)),
                 ),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
