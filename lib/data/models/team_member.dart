@@ -16,6 +16,10 @@ class TeamMember {
   final String? dominantHand;
   final String? club;
 
+  /// Perfil verificado (fecha ISO; null si no lo está) y qué se comprobó.
+  final String? verifiedAt;
+  final String? verifiedSummary;
+
   /// Tallas y medidas para la implementación deportiva.
   final AthleteSizes sizes;
   final bool status;
@@ -37,6 +41,8 @@ class TeamMember {
     this.gender,
     this.dominantHand,
     this.club,
+    this.verifiedAt,
+    this.verifiedSummary,
     this.sizes = AthleteSizes.empty,
     required this.status,
     this.createdAt,
@@ -44,6 +50,9 @@ class TeamMember {
   });
 
   String get fullName => '$firstName $lastName';
+
+  bool get isVerified => (verifiedAt ?? '').isNotEmpty;
+  DateTime? get verifiedDate => DateTime.tryParse(verifiedAt ?? '')?.toLocal();
 
   static int? _yearsSince(String? iso) {
     final d = iso == null ? null : DateTime.tryParse(iso);
@@ -79,6 +88,8 @@ class TeamMember {
       gender: json['gender'] as String?,
       dominantHand: json['dominantHand'] as String?,
       club: json['club'] as String?,
+      verifiedAt: json['verifiedAt'] as String?,
+      verifiedSummary: json['verifiedSummary'] as String?,
       sizes: AthleteSizes.fromJson(json),
       status: json['status'] as bool? ?? true,
       createdAt: json['createdAt'] as String?,
@@ -101,6 +112,8 @@ class TeamMember {
         'gender': gender,
         'dominantHand': dominantHand,
         'club': club,
+        'verifiedAt': verifiedAt,
+        'verifiedSummary': verifiedSummary,
         ...sizes.toJson(),
         'status': status,
         'createdAt': createdAt,

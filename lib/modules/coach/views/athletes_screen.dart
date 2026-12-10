@@ -22,6 +22,7 @@ import '../widgets/macrocycle_style.dart';
 
 import '../../../shared/widgets/notification_ui.dart';
 import '../../../shared/widgets/master_detail.dart';
+import '../../../shared/widgets/verified_badge.dart';
 import 'athlete_profile_screen.dart';
 // ---------------------------------------------------------------------------
 // Modelo UI de atleta (construido a partir de TeamMember de la API)
@@ -879,11 +880,12 @@ class _AthleteCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               // Nombre
-              Text(
+              VerifiedName(
                 athlete.name,
+                verified: athlete.member?.isVerified == true,
                 textAlign: TextAlign.center,
                 maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                sealSize: 14,
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
@@ -1004,10 +1006,10 @@ class _AthleteListRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    VerifiedName(
                       athlete.name,
+                      verified: athlete.member?.isVerified == true,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
@@ -1167,9 +1169,9 @@ class _AthleteTableRow extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(athlete.name,
+                    child: VerifiedName(athlete.name,
+                        verified: athlete.member?.isVerified == true,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.black)),
                   ),
                   const SizedBox(width: 12),

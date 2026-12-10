@@ -63,6 +63,9 @@ class NotificationMessage {
   final String? senderName;
   final String? senderImage;
 
+  /// El remitente tiene el perfil verificado (p. ej. el entrenador que invita).
+  final bool senderVerified;
+
   /// Pantalla a la que lleva la notificación (`athlete-training`,
   /// `training-session:{id}`, `team:{id}`…). Nula en las antiguas.
   final String? target;
@@ -85,6 +88,7 @@ class NotificationMessage {
     this.apiKind,
     this.senderName,
     this.senderImage,
+    this.senderVerified = false,
     this.target,
     this.canRespond = false,
   });
@@ -107,6 +111,7 @@ class NotificationMessage {
         apiKind: json['kind']?.toString(),
         senderName: json['senderName']?.toString(),
         senderImage: json['senderImage']?.toString(),
+        senderVerified: json['senderVerified'] == true,
         target: _blankToNull(json['target']),
         canRespond: json['canRespond'] == true,
       );
@@ -148,6 +153,7 @@ class NotificationMessage {
       apiKind: apiKind,
       senderName: senderName,
       senderImage: senderImage,
+      senderVerified: senderVerified,
       target: target,
       canRespond: canRespond ?? this.canRespond,
       notificationMessageId: notificationMessageId,
