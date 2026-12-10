@@ -5,6 +5,7 @@ import '../../../core/services/training_rules_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../data/models/team.dart';
+import '../../../data/models/micro_plan.dart' show splitSets, setsLabel;
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
 
@@ -35,6 +36,9 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
   bool _requirePhotos = false;
   int _minPhotos = 1;
   bool _enforcePace = true;
+
+  /// Lanzamientos por tanda por defecto (0 = sin dividir).
+  int _throwsPerSet = 0;
   DateTime? _updatedAt;
 
   @override
@@ -71,6 +75,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
       _requirePhotos = s.requirePhotos;
       _minPhotos = s.minPhotos.clamp(1, 4);
       _enforcePace = s.enforcePace;
+      _throwsPerSet = (s.throwsPerSet ?? 0).clamp(0, 100);
       _updatedAt = s.updatedAt;
     });
   }
@@ -109,6 +114,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
       requirePhotos: _requirePhotos,
       minPhotos: _minPhotos,
       enforcePace: _enforcePace,
+      throwsPerSet: _throwsPerSet > 0 ? _throwsPerSet : null,
     ));
     if (!mounted) return;
     setState(() {
@@ -292,6 +298,57 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
             value: _enforcePace,
             onChanged: (v) => setState(() => _enforcePace = v),
           ),
+        ),
+        const SizedBox(height: 12),
+
+        // ── Tandas ────────────────────────────────────────────────────
+        MacroCard(
+          accent: _throwsPerSet > 0 ? AppColors.primary : null,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
+                child: const Icon(Icons.view_week_rounded, color: AppColors.primary),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Lanzamientos por tanda', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+                  SizedBox(height: 2),
+                  Text('Valor por defecto del equipo. Lo puedes cambiar en cada ejercicio al planificar.',
+                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 10),
+            Row(children: [
+              IconButton.filledTonal(
+                onPressed: _throwsPerSet <= 0 ? null : () => setState(() => _throwsPerSet = _throwsPerSet <= 1 ? 0 : _throwsPerSet - 1),
+                icon: const Icon(Icons.remove_rounded),
+              ),
+              Expanded(
+                child: Text(
+                  _throwsPerSet == 0 ? 'Sin dividir' : '$_throwsPerSet lanzamientos',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                ),
+              ),
+              IconButton.filledTonal(
+                onPressed: _throwsPerSet >= 100 ? null : () => setState(() => _throwsPerSet = _throwsPerSet == 0 ? 10 : _throwsPerSet + 1),
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            Text(
+              _throwsPerSet == 0
+                  ? 'Cada ejercicio es una sola tanda: 100 lanzamientos se registran de una vez.'
+                  : 'Ejemplo: 100 lanzamientos = ${setsLabel(splitSets(100, _throwsPerSet))}. '
+                      'Si no da exacto se reparte parejo: 32 = ${setsLabel(splitSets(32, _throwsPerSet))}.',
+              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
+          ]),
         ),
         const SizedBox(height: 20),
         SizedBox(

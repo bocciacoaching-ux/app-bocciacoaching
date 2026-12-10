@@ -35,7 +35,6 @@ abstract final class AppRoutes {
   static const String trainingSessions = '/training-sessions';
   static const String trainingSessionDetail = '/training-session-detail';
   static const String trainingSessionForm = '/training-session-form';
-  static const String sectionForm = '/section-form';
   static const String microcycleOverview = '/microcycle-overview';
   static const String liveTrainings = '/live-trainings';
   static const String bocciaBalls = '/boccia-balls';

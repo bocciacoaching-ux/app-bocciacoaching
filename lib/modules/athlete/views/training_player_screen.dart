@@ -1342,6 +1342,9 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                           style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13)),
                     ),
                     const Spacer(),
+                    if (s.hasSets)
+                      Text(s.setLabel,
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
                   ]),
                   const SizedBox(height: 10),
                   // Cancha animada: cómo se hace el ejercicio (salida, aproximación, golpe…).
@@ -1381,6 +1384,10 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                       child: Text('lanzamientos', style: TextStyle(fontSize: 15, color: AppColors.textSecondary)),
                     ),
                   ]),
+                  if (s.hasSets) ...[
+                    const SizedBox(height: 8),
+                    _setDots(s, color),
+                  ],
                   if (_estSeconds(s) > 0) ...[
                     const SizedBox(height: 4),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -1420,6 +1427,36 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           ],
         ),
       ),
+    );
+  }
+
+  /// Avance de las tandas del ejercicio: hechas, no hechas, la actual y las que faltan.
+  Widget _setDots(TrainingSection s, Color color) {
+    final sets = _sections.where((x) => x.setGroupId != null && x.setGroupId == s.setGroupId).toList()
+      ..sort((a, b) => (a.setIndex ?? 0).compareTo(b.setIndex ?? 0));
+    if (sets.length < 2) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: Row(children: [
+        for (var i = 0; i < sets.length; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Expanded(
+            child: Container(
+              height: 7,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                color: sets[i].id == s.id
+                    ? color.withValues(alpha: 0.45)
+                    : sets[i].isDone
+                        ? color
+                        : sets[i].isPending
+                            ? AppColors.neutral8
+                            : _skip.withValues(alpha: 0.4),
+              ),
+            ),
+          ),
+        ],
+      ]),
     );
   }
 

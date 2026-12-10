@@ -56,6 +56,33 @@ List<int> distributeThrows(int total, List<double> weights) {
   return result;
 }
 
+/// Divide [throws] en tandas de hasta [size] repartiendo parejo (igual que la
+/// API): 100 de a 10 = 10×10; 32 de a 10 = 4×8; 50 de a 15 = 13, 13, 12, 12.
+/// En el 2x1 ([unit] = 2) las tandas quedan pares. [size] 0 = sin dividir.
+List<int> splitSets(int throws, int size, {int unit = 1}) {
+  if (throws <= 0) return const [];
+  if (unit < 1) unit = 1;
+  if (size <= 0 || throws <= size) return [throws];
+  final units = throws ~/ unit;
+  final leftover = throws - units * unit;
+  final perSet = size ~/ unit < 1 ? 1 : size ~/ unit;
+  final count = (units + perSet - 1) ~/ perSet;
+  if (count <= 1) return [throws];
+  final base = units ~/ count;
+  final extra = units % count;
+  final result = [for (var i = 0; i < count; i++) (base + (i < extra ? 1 : 0)) * unit];
+  result[0] += leftover;
+  return result;
+}
+
+/// "5 tandas de 10", "4 tandas de 12–13" o "1 tanda".
+String setsLabel(List<int> sets) {
+  if (sets.length <= 1) return 'Sin dividir';
+  final sorted = [...sets]..sort();
+  final lo = sorted.first, hi = sorted.last;
+  return '${sets.length} tandas de ${lo == hi ? '$lo' : '$lo–$hi'}';
+}
+
 class MicroPlanSection {
   final String code;
   final String name;
@@ -66,6 +93,10 @@ class MicroPlanSection {
   /// Montaje en la cancha: modalidad, cajón, color, distancia y manos.
   SectionSetup setup;
 
+  /// Lanzamientos por tanda de este ejercicio: null = el del equipo,
+  /// 0 = sin dividir (una sola tanda).
+  int? throwsPerSet;
+
   MicroPlanSection({
     required this.code,
     required this.name,
@@ -73,7 +104,14 @@ class MicroPlanSection {
     required this.weight,
     required this.ownDiagonal,
     this.setup = SectionSetup.empty,
+    this.throwsPerSet,
   });
+
+  /// Tamaño de tanda que se usará: el propio o el del equipo (0 = sin dividir).
+  int setSize(int? teamDefault) => throwsPerSet ?? teamDefault ?? 0;
+
+  /// Tandas en que queda el ejercicio (mismo reparto que la API).
+  List<int> sets(int? teamDefault, {int unit = 1}) => splitSets(throws, setSize(teamDefault), unit: unit);
 
   factory MicroPlanSection.fromJson(Map<String, dynamic> j) => MicroPlanSection(
         code: _s(j['code']),
@@ -82,6 +120,7 @@ class MicroPlanSection {
         weight: _d(j['weight']),
         ownDiagonal: j['ownDiagonal'] == true,
         setup: SectionSetup.fromJson(j),
+        throwsPerSet: (j['throwsPerSet'] as num?)?.toInt(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -91,6 +130,7 @@ class MicroPlanSection {
         'weight': weight,
         'ownDiagonal': ownDiagonal,
         ...setup.toJson(),
+        'throwsPerSet': throwsPerSet,
       };
 }
 
@@ -217,6 +257,7 @@ class MicroPlanDay {
     required this.note,
     required this.components,
     this.plannedRpe,
+    this.scheduledTime,
   });
 
   int get throws => components.fold(0, (a, c) => a + c.throws);
@@ -288,6 +329,7 @@ class MicroPlanDay {
         note: j['note']?.toString(),
         components: _list(j['components']).map(MicroPlanComponent.fromJson).toList(),
         plannedRpe: (j['plannedRpe'] as num?)?.toInt(),
+        scheduledTime: j['scheduledTime']?.toString(),
       );
 }
 
@@ -420,6 +462,12 @@ class MicroPlan {
   /// VPM de la semana que se usa en la app (puede editarse).
   int weekVpm;
 
+  /// Lanzamientos por tanda por defecto del equipo (null = sin dividir).
+  final int? defaultThrowsPerSet;
+
+  /// Sesión que se está editando (su día trae lo que tiene hoy).
+  final String? editingSessionId;
+
   MicroPlan({
     required this.microcycleId,
     required this.macrocycleId,
@@ -436,6 +484,8 @@ class MicroPlan {
     required this.weekVpm,
     this.macroLoad,
     this.alerts,
+    this.defaultThrowsPerSet,
+    this.editingSessionId,
   });
 
   int get weekThrows => days.fold(0, (a, d) => a + d.throws);
@@ -468,6 +518,8 @@ class MicroPlan {
       weekVpm: vpm.calculated,
       macroLoad: j['macroLoad'] is Map<String, dynamic> ? MicroPlanMacroLoad.fromJson(_map(j['macroLoad'])) : null,
       alerts: j['alerts'] is Map<String, dynamic> ? PlanningAlerts.fromJson(_map(j['alerts'])) : null,
+      defaultThrowsPerSet: (j['defaultThrowsPerSet'] as num?)?.toInt(),
+      editingSessionId: j['editingSessionId']?.toString(),
     );
   }
 
@@ -477,6 +529,7 @@ class MicroPlan {
         'vpm': weekVpm,
         'replaceExisting': replaceExisting,
         'append': append,
+        if (editingSessionId != null) 'sessionId': editingSessionId,
         'days': [
           for (final d in days)
             if (!d.blocked && d.throws > 0 && (onlyDay == null || d.day == onlyDay))

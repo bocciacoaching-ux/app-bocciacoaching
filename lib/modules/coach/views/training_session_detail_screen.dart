@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../core/routes/app_routes.dart';
 import '../../../core/services/theory_service.dart';
 import '../../../core/services/training_rules_service.dart';
 import '../../../data/models/theory.dart';
@@ -18,6 +17,8 @@ import '../widgets/live_training_widgets.dart';
 import '../widgets/intensity_widgets.dart';
 import '../../../core/services/live_training_service.dart';
 import 'live_training_screen.dart';
+import 'micro_planner_screen.dart';
+import '../widgets/macrocycle_style.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/features/feature_keys.dart';
@@ -84,7 +85,7 @@ class _TrainingSessionDetailScreenState
                     Icon(Icons.edit_outlined,
                         size: 18, color: AppColors.primary),
                     SizedBox(width: 8),
-                    Text('Editar sesión'),
+                    Text('Editar en el planificador'),
                   ],
                 ),
               ),
@@ -350,6 +351,8 @@ class _TrainingSessionDetailScreenState
         const SizedBox(height: 16),
         _buildThrowsSummary(session),
       ],
+      const SizedBox(height: 12),
+      _editActions(session),
       const SizedBox(height: 16),
       _buildIntensityCard(session),
       const SizedBox(height: 16),
@@ -370,45 +373,99 @@ class _TrainingSessionDetailScreenState
     ];
   }
 
-  /// Bloques de la sesión con su botón para agregar.
+  /// Componentes con el mismo formato del planificador (y su avance).
   List<Widget> _blocksChildren(TrainingSession session) {
     return [
-          Row(children: [
-            Expanded(child: _sectionTitle('Bloques de la sesión', Icons.view_agenda_outlined)),
-            PopupMenuButton<String>(
-              tooltip: 'Agregar bloque',
-              onSelected: (v) => v == 'theory' ? _addTheoryBlock(session) : _addBlock(session),
-              itemBuilder: (_) => const [
-                PopupMenuItem(
-                  value: 'practice',
-                  child: ListTile(dense: true, leading: Icon(Icons.sports_handball_rounded), title: Text('Bloque práctico')),
-                ),
-                PopupMenuItem(
-                  value: 'theory',
-                  child: ListTile(
-                      dense: true,
-                      leading: Icon(Icons.menu_book_rounded, color: AppColors.accent4),
-                      title: Text('Bloque teórico (cuestionario)')),
-                ),
-              ],
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
-                  SizedBox(width: 4),
-                  Text('Agregar bloque', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
-                ]),
-              ),
-            ),
-          ]),
-          const SizedBox(height: 8),
-          ...session.parts
-              .asMap()
-              .entries
-              .map((entry) => _buildPartCard(entry.value, entry.key)),
-          if (session.parts.isEmpty) _buildEmptyParts(),
-          const SizedBox(height: 24),
+      Row(children: [
+        Expanded(child: _sectionTitle('Componentes', Icons.view_agenda_outlined)),
+        if (_isScheduled(session))
+          TextButton.icon(
+            onPressed: () => _addTheoryBlock(session),
+            icon: const Icon(Icons.menu_book_rounded, size: 18, color: AppColors.accent4),
+            label: const Text('Bloque teórico', style: TextStyle(fontWeight: FontWeight.w600)),
+          ),
+      ]),
+      const Padding(
+        padding: EdgeInsets.only(bottom: 10),
+        child: Text('Igual que en el planificador. Cada ejercicio se divide en tandas.',
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      ),
+      for (final part in session.parts)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: part.quizId != null ? _theoryCard(part) : _componentCard(session, part),
+        ),
+      if (session.parts.isEmpty) _buildEmptyParts(),
+      const SizedBox(height: 24),
     ];
+  }
+
+  /// La sesión todavía no empieza: se puede editar en el planificador.
+  static bool _isScheduled(TrainingSession s) {
+    final st = (s.status ?? '').trim().toLowerCase();
+    return st.isEmpty || st == 'programada' || st == 'pendiente';
+  }
+
+  /// Editar en el planificador o, si ya empezó, el aviso de que no se puede.
+  Widget _editActions(TrainingSession session) {
+    if (_isScheduled(session)) {
+      return SizedBox(
+        width: double.infinity,
+        height: 48,
+        child: FilledButton.icon(
+          onPressed: () => _editInPlanner(session),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          icon: const Icon(Icons.edit_rounded, size: 20),
+          label: const Text('Editar en el planificador', style: TextStyle(fontWeight: FontWeight.w700)),
+        ),
+      );
+    }
+    final done = _isFinished(session);
+    final color = done ? AppColors.success : AppColors.warning;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.lock_outline_rounded, size: 18, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            done
+                ? 'Sesión cerrada: el atleta ya no puede cambiarla. Tú puedes calificar cada componente.'
+                : 'La sesión ya empezó: no se puede editar. Puedes seguirla en vivo y contar aciertos.',
+            style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Future<void> _editInPlanner(TrainingSession session) async {
+    final id = session.trainingSessionId;
+    if (id == null) return;
+    final day = MicroPlannerScreen.dayKey(session.dayOfWeek);
+    if (day == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          AppNotice.snackBar('No se reconoce el día de la sesión.', type: NoticeType.error));
+      return;
+    }
+    final provider = context.read<TrainingSessionProvider>();
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => MicroPlannerScreen(
+        microcycleId: session.microcycleId,
+        initialDay: day,
+        sessionId: id,
+        title: 'Editar sesión',
+      ),
+    ));
+    if (mounted) await provider.loadFullSession(widget.sessionId);
   }
 
   // ── Header de la sesión ──────────────────────────────────────────
@@ -731,400 +788,194 @@ class _TrainingSessionDetailScreenState
     );
   }
 
-  Widget _buildPartCard(SessionPart part, int index) {
-    final partType = _resolvePartType(part.name);
-    final color = _partColor(index);
+  // ── Componentes (formato del planificador) ────────────────────────
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
-      ),
+  /// Componente del catálogo por el nombre del bloque (null = bloque propio).
+  static String? _componentKey(String? name) {
+    final n = (name ?? '').toLowerCase().replaceAll('ó', 'o').replaceAll('+', '').trim();
+    if (n.startsWith('propulsi')) return 'propulsion';
+    if (n.startsWith('saremas')) return 'saremas';
+    if (n == '2x1' || n.startsWith('2 x 1')) return '2x1';
+    if (n.startsWith('escenario')) return 'escenarios';
+    return null;
+  }
+
+  static Color _componentColor(String? key) => switch (key) {
+        'propulsion' => AppColors.primary,
+        'saremas' => AppColors.accent6,
+        '2x1' => AppColors.accent5,
+        'escenarios' => AppColors.accent2,
+        _ => AppColors.neutral4,
+      };
+
+  static IconData _componentIcon(String? key) => switch (key) {
+        'propulsion' => Icons.sports_handball_rounded,
+        'saremas' => Icons.track_changes_rounded,
+        '2x1' => Icons.compare_arrows_rounded,
+        'escenarios' => Icons.sports_esports_outlined,
+        _ => Icons.view_agenda_outlined,
+      };
+
+  /// La sesión ya empezó: se muestra el avance de cada ejercicio.
+  bool _showProgress(TrainingSession s) => !_isScheduled(s);
+
+  Widget _componentCard(TrainingSession session, SessionPart part) {
+    final key = _componentKey(part.name);
+    final color = _componentColor(key);
+    final total = session.parts.where((p) => p.quizId == null).fold<int>(0, (a, p) => a + p.totalThrows);
+    final share = total == 0 ? 0 : (part.totalThrows * 100 / total).round();
+    final exercises = SessionExercise.of(part.sections);
+    final seconds = _partSeconds(part);
+    final hitThrows = _partHitsThrows(part);
+    return MacroCard(
+      accent: color,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          childrenPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: EdgeInsets.zero,
+          initiallyExpanded: true,
           leading: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(part.quizId != null ? Icons.menu_book_rounded : _partIcon(index), color: color, size: 20),
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            child: Icon(_componentIcon(key), color: color, size: 19),
           ),
-          title: Text(
-            partType ?? part.name ?? 'Parte ${index + 1}',
-            style: AppTextStyles.titleMedium.copyWith(fontSize: 15),
-          ),
+          title: Text(part.name ?? 'Bloque',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5)),
           subtitle: Text(
-            '${part.sections.length} secciones · ${part.totalThrows} lanzamientos'
-            '${_partSeconds(part) > 0 ? ' · ⏱ ${_fmt(_partSeconds(part))}' : ''}'
-            '${_partHitsThrows(part) > 0 ? ' · ${(_partHits(part) * 100 / _partHitsThrows(part)).round()} % aciertos' : ''}',
-            style: AppTextStyles.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (part.quizId == null)
-                IconButton(
-                  icon: Icon(Icons.add_circle_outline, color: color, size: 22),
-                  tooltip: 'Agregar sección',
-                  onPressed: () =>
-                      _showAddSectionDialog(part.sessionPartId!, part.name),
-                ),
-              PopupMenuButton<String>(
-                padding: EdgeInsets.zero,
-                tooltip: 'Opciones del bloque',
-                icon: const Icon(Icons.more_vert, size: 20, color: AppColors.neutral5),
-                onSelected: (v) {
-                  if (v == 'rename') _renameBlock(part);
-                  if (v == 'delete') _deleteBlock(part);
-                  if (v == 'results' && part.quizId != null) {
-                    Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) => QuizResultsScreen(quizId: part.quizId!, title: part.name ?? 'Cuestionario')));
-                  }
-                },
-                itemBuilder: (_) => [
-                  if (part.quizId != null)
-                    const PopupMenuItem(value: 'results', child: Text('Ver resultados del cuestionario')),
-                  const PopupMenuItem(value: 'rename', child: Text('Renombrar bloque')),
-                  PopupMenuItem(
-                      value: 'delete', child: Text('Eliminar bloque', style: TextStyle(color: AppColors.error))),
-                ],
-              ),
-            ],
+            '${part.totalThrows} lanzamientos · $share % de la sesión'
+            '${seconds > 0 ? ' · ⏱ ${_fmt(seconds)}' : ''}'
+            '${hitThrows > 0 ? ' · ${(_partHits(part) * 100 / hitThrows).round()} % aciertos' : ''}',
+            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           children: [
-            if (part.sections.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(
-                  'Sin secciones aún. Toca + para agregar.',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
+            if (exercises.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 10),
+                child: Text('Sin ejercicios.',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
               )
             else
-              ...part.sections.asMap().entries.map(
-                  (entry) => _buildSectionTile(entry.value, entry.key, color)),
+              for (var i = 0; i < exercises.length; i++) ...[
+                if (i > 0) const Divider(height: 1, color: AppColors.neutral8),
+                _exerciseRow(exercises[i], color, progress: _showProgress(session)),
+              ],
+            const SizedBox(height: 4),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSectionTile(SessionSection section, int index, Color partColor) {
-    final statusColor = _statusColor(section.status);
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: () => _quickEditSection(section),
-      child: Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.neutral9,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 6,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: partColor,
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      section.name ?? 'Sección ${index + 1}',
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        fontWeight: FontWeight.w600,
+  Widget _exerciseRow(SessionExercise e, Color color, {required bool progress}) {
+    final pct = e.hitThrows > 0 ? (e.hits * 100 / e.hitThrows).round() : null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          width: 46,
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(6)),
+          child: Text(e.code.isEmpty ? '•' : e.code,
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color)),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(e.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            Text(targetLabel(e.ownDiagonal, e.setup),
+                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            if (!e.setup.isEmpty) ...[
+              const SizedBox(height: 3),
+              SectionSetupChips(setup: e.setup, throws: e.throws),
+            ],
+            if (progress) ...[
+              const SizedBox(height: 6),
+              Row(children: [
+                for (var i = 0; i < e.sets.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 3),
+                  Expanded(
+                    child: Container(
+                      height: 6,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(3),
+                        color: e.isDone(e.sets[i])
+                            ? color
+                            : e.isSkipped(e.sets[i])
+                                ? AppColors.error.withValues(alpha: 0.30)
+                                : AppColors.neutral8,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.sports_baseball,
-                                size: 13, color: AppColors.textSecondary),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${section.numberOfThrows} lanzamientos',
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              section.isOwnDiagonal
-                                  ? Icons.person
-                                  : Icons.person_outline,
-                              size: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              targetLabel(section.isOwnDiagonal, section.setup),
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (section.hits != null)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.gps_fixed_rounded, size: 13, color: AppColors.success),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${section.hits}/${section.numberOfThrows} aciertos'
-                                '${section.numberOfThrows > 0 ? ' (${(section.hits! * 100 / section.numberOfThrows).round()} %)' : ''}',
-                                style: AppTextStyles.bodySmall.copyWith(
-                                    color: AppColors.success, fontWeight: FontWeight.w700),
-                              ),
-                            ],
-                          ),
-                        if ((section.durationSeconds ?? 0) > 0)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.timer_outlined, size: 13, color: AppColors.textSecondary),
-                              const SizedBox(width: 4),
-                              Text(_fmt(section.durationSeconds!),
-                                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              if (section.status != null)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    section.status!,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: statusColor,
-                    ),
-                  ),
-                ),
-              const SizedBox(width: 4),
-              PopupMenuButton<String>(
-                padding: EdgeInsets.zero,
-                icon: const Icon(Icons.more_vert,
-                    size: 18, color: AppColors.neutral5),
-                onSelected: (value) {
-                  if (value == 'quick') {
-                    _quickEditSection(section);
-                  } else if (value == 'edit') {
-                    _showEditSectionDialog(section);
-                  } else if (value == 'delete') {
-                    _confirmDeleteSection(section);
-                  }
-                },
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: 'quick',
-                    child: Row(
-                      children: [
-                        Icon(Icons.bolt_rounded,
-                            size: 16, color: AppColors.primary),
-                        SizedBox(width: 8),
-                        Text('Editar rápido'),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        Icon(Icons.edit_outlined,
-                            size: 16, color: AppColors.primary),
-                        SizedBox(width: 8),
-                        Text('Editar todo'),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        Icon(Icons.delete_outline,
-                            size: 16, color: AppColors.error),
-                        SizedBox(width: 8),
-                        Text('Eliminar',
-                            style: TextStyle(color: AppColors.error)),
-                      ],
                     ),
                   ),
                 ],
+              ]),
+              const SizedBox(height: 4),
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: '${e.doneSets}/${e.setCount} ${e.setCount == 1 ? 'tanda' : 'tandas'}'),
+                  if (pct != null) ...[
+                    const TextSpan(text: ' · '),
+                    TextSpan(text: '${e.hits}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                    TextSpan(text: ' aciertos ($pct %)'),
+                  ],
+                ]),
+                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
               ),
             ],
-          ),
-          if (!section.setup.isEmpty) ...[
-            const SizedBox(height: 8),
-            SectionSetupChips(setup: section.setup, throws: section.numberOfThrows),
-          ],
-          if (section.observation != null &&
-              section.observation!.isNotEmpty &&
-              !_autoObservations.contains(section.observation)) ...[
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                section.observation!,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    ),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text('${e.throws}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          Text(e.setCount > 1 ? e.splitLabel : 'Sin dividir',
+              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+        ]),
+      ]),
     );
   }
 
-  // ── Section Title helper ─────────────────────────────────────────
-
-  // ── Edición rápida de una tanda ───────────────────────────────────
-
-  static const _autoObservations = {'Diagonal propia', 'Con oponente', 'Con oponente a 3 m'};
-
-  Future<void> _quickEditSection(SessionSection section) async {
-    var throws = section.numberOfThrows;
-    var own = section.isOwnDiagonal;
-    var setup = section.setup;
-    var saving = false;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: AppColors.surface,
-      builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) {
-        Future<void> save() async {
-          setSheet(() => saving = true);
-          // La observación automática sigue a la elección oponente / diagonal propia.
-          final obs = section.observation == null || _autoObservations.contains(section.observation)
-              ? (own ? 'Diagonal propia' : 'Con oponente')
-              : section.observation;
-          final updated = await context.read<TrainingSessionProvider>().updateSection(
-                section.copyWith(numberOfThrows: throws, isOwnDiagonal: own, setup: setup, observation: obs),
-              );
-          if (!ctx.mounted) return;
-          setSheet(() => saving = false);
-          if (updated == null) {
-            ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar('No se pudo guardar la tanda.', type: NoticeType.error));
-            return;
-          }
-          Navigator.pop(ctx);
-        }
-
-        return Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-          child: SafeArea(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.88),
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                children: [
-                  Text(section.name ?? 'Tanda', style: AppTextStyles.titleMedium.copyWith(fontSize: 17)),
-                  const SizedBox(height: 4),
-                  Text(targetLabel(own, setup),
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
-                  const SizedBox(height: 16),
-                  Row(children: [
-                    const Icon(Icons.sports_baseball_outlined, size: 18, color: AppColors.primary),
-                    const SizedBox(width: 8),
-                    const Expanded(child: Text('Lanzamientos', style: TextStyle(fontWeight: FontWeight.w700))),
-                    IconButton.filledTonal(
-                      onPressed: throws > 1 ? () => setSheet(() => throws--) : null,
-                      icon: const Icon(Icons.remove_rounded),
-                    ),
-                    SizedBox(
-                      width: 52,
-                      child: Text('$throws',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-                    ),
-                    IconButton.filledTonal(
-                      onPressed: () => setSheet(() => throws++),
-                      icon: const Icon(Icons.add_rounded),
-                    ),
-                  ]),
-                  const SizedBox(height: 16),
-                  const Text('¿Contra quién se trabaja?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                  const SizedBox(height: 8),
-                  TargetModeSelector(ownDiagonal: own, onChanged: (v) => setSheet(() => own = v)),
-                  const SizedBox(height: 18),
-                  SectionSetupEditor(
-                    value: setup,
-                    throws: throws,
-                    onChanged: (v) => setSheet(() => setup = v),
-                  ),
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    height: 48,
-                    child: FilledButton.icon(
-                      onPressed: saving ? null : save,
-                      icon: saving
-                          ? const SizedBox(
-                              width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.save_outlined),
-                      label: const Text('Guardar tanda', style: TextStyle(fontWeight: FontWeight.w800)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      }),
+  /// Bloque teórico: el cuestionario del reglamento.
+  Widget _theoryCard(SessionPart part) {
+    const color = AppColors.accent4;
+    return MacroCard(
+      accent: color,
+      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+      child: Row(children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+          child: const Icon(Icons.menu_book_rounded, color: color, size: 19),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(part.name ?? 'Bloque teórico', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5)),
+            const Text('Cuestionario del reglamento', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          ]),
+        ),
+        PopupMenuButton<String>(
+          tooltip: 'Opciones del bloque',
+          icon: const Icon(Icons.more_vert, size: 20, color: AppColors.neutral5),
+          onSelected: (v) {
+            if (v == 'rename') _renameBlock(part);
+            if (v == 'delete') _deleteBlock(part);
+            if (v == 'results' && part.quizId != null) {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => QuizResultsScreen(quizId: part.quizId!, title: part.name ?? 'Cuestionario')));
+            }
+          },
+          itemBuilder: (_) => [
+            const PopupMenuItem(value: 'results', child: Text('Ver resultados del cuestionario')),
+            const PopupMenuItem(value: 'rename', child: Text('Renombrar bloque')),
+            const PopupMenuItem(
+                value: 'delete', child: Text('Eliminar bloque', style: TextStyle(color: AppColors.error))),
+          ],
+        ),
+      ]),
     );
   }
 
@@ -1326,15 +1177,6 @@ class _TrainingSessionDetailScreenState
     if (r.ok) context.read<TrainingSessionProvider>().loadFullSession(widget.sessionId);
   }
 
-  Future<void> _addBlock(TrainingSession session) async {
-    final id = session.trainingSessionId;
-    if (id == null) return;
-    final name = await _askBlockName(title: 'Nuevo bloque');
-    if (name == null || !mounted) return;
-    final r = await TrainingRulesService.instance.addBlock(id, name);
-    if (mounted) _showResult(r, 'Bloque "$name" creado. Agrégale tandas con +.');
-  }
-
   /// Agrega un bloque teórico con un cuestionario del reglamento.
   Future<void> _addTheoryBlock(TrainingSession session) async {
     final id = session.trainingSessionId;
@@ -1427,15 +1269,12 @@ class _TrainingSessionDetailScreenState
 
     switch (action) {
       case 'edit':
-        Navigator.of(context).pushNamed(
-          AppRoutes.trainingSessionForm,
-          arguments: {
-            'session': session,
-            'microcycleId': session.microcycleId,
-          },
-        ).then((_) {
-          provider.loadFullSession(widget.sessionId);
-        });
+        if (_isScheduled(session)) {
+          _editInPlanner(session);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar(
+              'La sesión ya empezó: no se puede editar.', type: NoticeType.warning));
+        }
         break;
       case 'delete':
         _confirmDeleteSession(session, provider);
@@ -1493,66 +1332,6 @@ class _TrainingSessionDetailScreenState
     );
   }
 
-  // ── Sección: navegación para agregar/editar/eliminar ──────────────
-
-  void _showAddSectionDialog(String sessionPartId, String? partName) async {
-    final result = await Navigator.of(context).pushNamed(
-      AppRoutes.sectionForm,
-      arguments: {
-        'sessionPartId': sessionPartId,
-        'partName': partName,
-      },
-    );
-    // Recargar la sesión si se guardó algo
-    if (!mounted) return;
-    if (result == true) {
-      context.read<TrainingSessionProvider>().loadFullSession(widget.sessionId);
-    }
-  }
-
-  void _showEditSectionDialog(SessionSection section) async {
-    final result = await Navigator.of(context).pushNamed(
-      AppRoutes.sectionForm,
-      arguments: {
-        'sessionPartId': section.sessionPartId,
-        'section': section,
-      },
-    );
-    if (!mounted) return;
-    if (result == true) {
-      context.read<TrainingSessionProvider>().loadFullSession(widget.sessionId);
-    }
-  }
-
-  void _confirmDeleteSection(SessionSection section) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Eliminar sección'),
-        content: Text('¿Eliminar "${section.name ?? 'esta sección'}"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.of(ctx).pop();
-              final provider = context.read<TrainingSessionProvider>();
-              await provider.deleteSection(section.sessionSectionId!);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: AppColors.white,
-            ),
-            child: const Text('Eliminar'),
-          ),
-        ],
-      ),
-    );
-  }
-
   // ── Helpers ──────────────────────────────────────────────────────
 
   Color _statusColor(String? status) {
@@ -1570,34 +1349,6 @@ class _TrainingSessionDetailScreenState
       default:
         return AppColors.neutral5;
     }
-  }
-
-  Color _partColor(int index) {
-    const colors = [
-      AppColors.primary,
-      AppColors.accent5,
-      AppColors.accent6,
-      AppColors.accent4,
-    ];
-    return colors[index % colors.length];
-  }
-
-  IconData _partIcon(int index) {
-    const icons = [
-      Icons.rocket_launch_outlined, // Propulsión
-      Icons.sports_outlined, // Saremas
-      Icons.group_outlined, // 2x1
-      Icons.stadium_outlined, // Escenarios de juego
-    ];
-    return icons[index % icons.length];
-  }
-
-  String? _resolvePartType(String? name) {
-    if (name == null) return null;
-    for (final type in SessionPartType.values) {
-      if (type.label.toLowerCase() == name.toLowerCase()) return type.label;
-    }
-    return name;
   }
 
   String _formatDateTime(DateTime dt) {

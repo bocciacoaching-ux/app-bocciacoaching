@@ -35,7 +35,11 @@ class MicroPlannerScreen extends StatefulWidget {
   /// día ("Nueva sesión") con el mismo formato que la semana.
   final String? initialDay;
 
-  const MicroPlannerScreen({super.key, required this.microcycleId, this.title, this.initialDay});
+  /// Sesión ya creada que se edita (con [initialDay] = su día): el día viene
+  /// con lo que tiene hoy y al guardar se reescribe la misma sesión.
+  final String? sessionId;
+
+  const MicroPlannerScreen({super.key, required this.microcycleId, this.title, this.initialDay, this.sessionId});
 
   /// Clave del planificador para un día como lo guarda la API ("Miercoles",
   /// "Sábado"…): "miercoles", "sabado". Null si no lo reconoce.
@@ -84,8 +88,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   bool _replaceExisting = true;
   int _dayIndex = 0;
 
-  /// Nueva sesión de un solo día.
+  /// Nueva sesión de un solo día (o edición de una ya creada).
   bool get _single => widget.initialDay != null;
+
+  /// Editando una sesión ya creada.
+  bool get _editing => widget.sessionId != null;
 
   /// Sugerencias de las alertas ya aplicadas.
   bool _loadApplied = false;
@@ -171,7 +178,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       _loading = true;
       _error = null;
     });
-    final result = await _service.preview(widget.microcycleId, vpm: vpm, type: type, day: widget.initialDay);
+    final result = await _service.preview(widget.microcycleId,
+        vpm: vpm, type: type, day: widget.initialDay, sessionId: widget.sessionId);
     if (!mounted) return;
     setState(() {
       _loading = false;
@@ -716,14 +724,14 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     }
     if (!await _confirmIntensity([day])) return;
     if (!mounted) return;
-    if (!await _confirmAvailability(_availabilityWarnings(day, append: !_replaceExisting))) return;
+    if (!_editing && !await _confirmAvailability(_availabilityWarnings(day, append: !_replaceExisting))) return;
     if (!mounted) return;
     setState(() => _saving = true);
     final result = await _service.save(
       plan,
-      replaceExisting: _replaceExisting,
+      replaceExisting: _editing ? false : _replaceExisting,
       onlyDay: day.day,
-      append: !_replaceExisting,
+      append: _editing ? false : !_replaceExisting,
     );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -732,6 +740,12 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       return;
     }
     final r = result.data!;
+    if (_editing) {
+      _dirty = false;
+      showMacroSnack(context, 'Sesión del ${day.label.toLowerCase()} actualizada · ${day.throws} lanzamientos', success: true);
+      Navigator.of(context).pop(true);
+      return;
+    }
     if (r.created == 0) {
       showMacroSnack(context, r.skipped.isEmpty ? 'No se creó la sesión.' : r.skipped.first, error: true);
       return;
@@ -765,9 +779,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           scrolledUnderElevation: 1,
           title: Text(
             plan == null
-                ? (widget.title ?? (_single ? 'Nueva sesión' : 'Planificar semana'))
+                ? (widget.title ?? (_editing ? 'Editar sesión' : _single ? 'Nueva sesión' : 'Planificar semana'))
                 : _single
-                    ? 'Nueva sesión · ${plan.days[_dayIndex].label}'
+                    ? '${_editing ? 'Editar sesión' : 'Nueva sesión'} · ${plan.days[_dayIndex].label}'
                     : 'Semana ${plan.context.weekNumber}',
             style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
           ),
@@ -793,13 +807,16 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   }
                 },
                 itemBuilder: (_) => [
-                  _menuItem('type', Icons.swap_horiz_rounded, 'Usar otra plantilla'),
-                  _menuItem('save', Icons.bookmark_add_outlined, 'Guardar como mi plantilla "${plan.templateName}"'),
-                  if (plan.templateIsCustom)
-                    _menuItem('reset', Icons.restart_alt_rounded, 'Restaurar plantilla por defecto'),
-                  const PopupMenuDivider(),
+                  // Al editar una sesión, el día trae lo que ya tiene: las plantillas no aplican.
+                  if (!_editing) ...[
+                    _menuItem('type', Icons.swap_horiz_rounded, 'Usar otra plantilla'),
+                    _menuItem('save', Icons.bookmark_add_outlined, 'Guardar como mi plantilla "${plan.templateName}"'),
+                    if (plan.templateIsCustom)
+                      _menuItem('reset', Icons.restart_alt_rounded, 'Restaurar plantilla por defecto'),
+                    const PopupMenuDivider(),
+                  ],
                   _menuItem('base', Icons.tune_rounded, 'Cambiar VPM base del atleta'),
-                  _menuItem('reload', Icons.refresh_rounded, 'Recalcular desde la plantilla'),
+                  if (!_editing) _menuItem('reload', Icons.refresh_rounded, 'Recalcular desde la plantilla'),
                 ],
               ),
           ],
@@ -890,11 +907,14 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       MacroSectionTitle(
         title: '${day.label}${day.date == null ? '' : ' · ${MacroStyle.date(day.date!)}'}',
         icon: Icons.today_rounded,
-        subtitle: sameDay > 0
-            ? 'Ya hay $sameDay ${sameDay == 1 ? 'sesión' : 'sesiones'} este día: la nueva se agrega'
-            : 'Ajusta el volumen y los ejercicios de la sesión',
+        subtitle: _editing
+            ? 'Cambia el volumen, los ejercicios y sus tandas'
+            : sameDay > 0
+                ? 'Ya hay $sameDay ${sameDay == 1 ? 'sesión' : 'sesiones'} este día: la nueva se agrega'
+                : 'Ajusta el volumen y los ejercicios de la sesión',
       ),
       // Días de entrenamiento del atleta: aviso si este día no puede o ya está lleno.
+      if (!_editing)
       for (final w in _availabilityWarnings(day, append: !_replaceExisting))
         Container(
           margin: const EdgeInsets.only(bottom: 10),
@@ -1650,6 +1670,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     )
                   : SectionSetupChips(setup: s.setup, throws: s.throws),
             ),
+            if (s.throws > 0) ...[
+              const SizedBox(height: 5),
+              _setsChip(plan, day, c, s),
+            ],
           ]),
         ),
         _stepper(
@@ -1669,6 +1693,160 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         ),
       ]),
     );
+  }
+
+  // ── Tandas ────────────────────────────────────────────────────────
+
+  /// "▦ 5 tandas de 10 ▾": cómo se divide el ejercicio para el atleta.
+  Widget _setsChip(MicroPlan plan, MicroPlanDay day, MicroPlanComponent c, MicroPlanSection s) {
+    final sets = s.sets(plan.defaultThrowsPerSet, unit: c.isTwoByOne ? 2 : 1);
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => _editSetSize(plan, day, c, s),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(8)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.view_week_rounded, size: 13, color: AppColors.primary),
+          const SizedBox(width: 4),
+          Text(setsLabel(sets),
+              style: const TextStyle(fontSize: 11.5, color: AppColors.primary, fontWeight: FontWeight.w700)),
+          const Icon(Icons.arrow_drop_down_rounded, size: 16, color: AppColors.primary),
+        ]),
+      ),
+    );
+  }
+
+  /// Hoja para elegir los lanzamientos por tanda del ejercicio (o de todo el día).
+  Future<void> _editSetSize(MicroPlan plan, MicroPlanDay day, MicroPlanComponent c, MicroPlanSection s) async {
+    final unit = c.isTwoByOne ? 2 : 1;
+    final team = plan.defaultThrowsPerSet;
+    final current = s.setSize(team);
+    final options = <int>{5, 10, 15, 20, if (team != null && team > 0) team, if (current > 0) current}.toList()..sort();
+    var selected = current;
+    var allDay = false;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          Widget option(int size, String title) {
+            final on = selected == size;
+            final sets = splitSets(s.throws, size, unit: unit);
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => setSheet(() => selected = size),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                  decoration: BoxDecoration(
+                    color: on ? AppColors.primary.withValues(alpha: 0.06) : null,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: on ? AppColors.primary : AppColors.neutral8, width: on ? 2 : 1.5),
+                  ),
+                  child: Row(children: [
+                    SizedBox(width: 92, child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold))),
+                    Expanded(
+                      child: Text(
+                        '${size == 0 ? '1 tanda de ${s.throws}' : setsLabel(sets)}${size == team ? ' · valor del equipo' : ''}',
+                        style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                      ),
+                    ),
+                    Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                        color: on ? AppColors.primary : AppColors.neutral6, size: 20),
+                  ]),
+                ),
+              ),
+            );
+          }
+
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                const Text('Lanzamientos por tanda', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 2),
+                Text('${s.code.isEmpty ? '' : '${s.code} · '}${s.name} · ${s.throws} lanzamientos',
+                    style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                for (final o in options) option(o, '$o'),
+                if (!options.contains(selected) && selected > 0) option(selected, '$selected'),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () async {
+                      final v = await _askNumber(
+                        title: 'Lanzamientos por tanda',
+                        label: 'Lanzamientos',
+                        initial: selected > 0 ? selected : 10,
+                        help: 'Entre 1 y 100. Si no da exacto, las tandas se reparten parejo.',
+                      );
+                      if (v != null && v > 0 && v <= 100) setSheet(() => selected = v);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.neutral8, width: 1.5),
+                      ),
+                      child: const Row(children: [
+                        SizedBox(width: 92, child: Text('Otro', style: TextStyle(fontWeight: FontWeight.bold))),
+                        Expanded(
+                          child: Text('Escribe el tamaño',
+                              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                        ),
+                        Icon(Icons.edit_rounded, color: AppColors.neutral6, size: 18),
+                      ]),
+                    ),
+                  ),
+                ),
+                option(0, 'Sin dividir'),
+                const SizedBox(height: 6),
+                CheckboxListTile(
+                  value: allDay,
+                  onChanged: (v) => setSheet(() => allDay = v ?? false),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  activeColor: AppColors.primary,
+                  dense: true,
+                  title: Text('Aplicar a todos los ejercicios del ${day.label.toLowerCase()}'),
+                ),
+                const SizedBox(height: 4),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(ctx, selected),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: const Text('Listo'),
+                  ),
+                ),
+              ]),
+            ),
+          );
+        },
+      ),
+    );
+    if (picked == null || !mounted) return;
+    // Igual al del equipo: se guarda como "el del equipo" (sigue sus cambios).
+    final value = picked == (team ?? 0) ? null : picked;
+    setState(() {
+      if (allDay) {
+        for (final comp in day.components) {
+          for (final sec in comp.sections) {
+            sec.throwsPerSet = value;
+          }
+        }
+      } else {
+        s.throwsPerSet = value;
+      }
+      _dirty = true;
+    });
   }
 
   Widget _stepper({
@@ -1783,7 +1961,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
 
   Widget _singleSaveBar(MicroPlan plan) {
     final day = plan.days[_dayIndex];
-    final scheduled = plan.existing.where((e) => e.isScheduled && e.day.toLowerCase() == day.day).length;
+    final scheduled = _editing ? 0 : plan.existing.where((e) => e.isScheduled && e.day.toLowerCase() == day.day).length;
     return Container(
       padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.of(context).padding.bottom),
       decoration: const BoxDecoration(
@@ -1820,8 +1998,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            icon: const Icon(Icons.add_task_rounded, size: 20),
-            label: const Text('Crear sesión'),
+            icon: Icon(_editing ? Icons.save_rounded : Icons.add_task_rounded, size: 20),
+            label: Text(_editing ? 'Guardar cambios' : 'Crear sesión'),
           ),
         ]),
       ]),

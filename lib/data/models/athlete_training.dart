@@ -251,6 +251,18 @@ class TrainingSection {
   bool get isQuiz => quizPartId != null;
   bool get quizAnswered => quizStatus != null;
 
+  /// Tanda dentro del ejercicio ("Tanda 3 de 5"); null en sesiones anteriores
+  /// a las tandas, donde el ejercicio es una sola tanda.
+  final String? setGroupId;
+  final int? setIndex;
+  final int? setCount;
+
+  /// El ejercicio está dividido en varias tandas.
+  bool get hasSets => (setCount ?? 1) > 1 && setIndex != null;
+
+  /// "Tanda 3 de 5" (vacío si el ejercicio no está dividido).
+  String get setLabel => hasSets ? 'Tanda $setIndex de $setCount' : '';
+
   TrainingSection({
     required this.id,
     required this.name,
@@ -268,6 +280,9 @@ class TrainingSection {
     this.quizTitle,
     this.quizStatus,
     this.quizPercent,
+    this.setGroupId,
+    this.setIndex,
+    this.setCount,
   });
 
   bool get isPending => status == 'pendiente';
@@ -425,6 +440,9 @@ class TrainingPlayer {
               quizTitle: s['quizTitle']?.toString(),
               quizStatus: s['quizStatus']?.toString(),
               quizPercent: _dN(s['quizPercent']),
+              setGroupId: s['setGroupId']?.toString(),
+              setIndex: _iN(s['setIndex']),
+              setCount: _iN(s['setCount']),
             ),
       ],
     );
