@@ -25,6 +25,9 @@ class Team {
   final String? updatedAt;
   final int memberCount;
 
+  /// Nivel: club | liga | regional | federacion.
+  final String level;
+
   const Team({
     required this.teamId,
     required this.nameTeam,
@@ -47,6 +50,7 @@ class Team {
     this.createdAt,
     this.updatedAt,
     required this.memberCount,
+    this.level = 'club',
   });
 
   factory Team.fromJson(Map<String, dynamic> json) {
@@ -72,6 +76,7 @@ class Team {
       createdAt: json['createdAt'] as String?,
       updatedAt: json['updatedAt'] as String?,
       memberCount: (json['memberCount'] as num?)?.toInt() ?? 0,
+      level: (json['level'] as String?)?.trim().isNotEmpty == true ? json['level'] as String : 'club',
     );
   }
 
@@ -97,6 +102,7 @@ class Team {
         'createdAt': createdAt,
         'updatedAt': updatedAt,
         'memberCount': memberCount,
+        'level': level,
       };
 
   /// Ubicación con códigos (Country = país, Region = departamento/estado).

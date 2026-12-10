@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/macro_collab_service.dart';
 import '../../../core/services/mesocycle_distribution_service.dart';
 import '../../../core/services/micro_plan_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/responsive_utils.dart';
+import '../../../data/models/macro_collab.dart';
 import '../../../data/models/macrocycle.dart';
 import '../../../data/models/macrocycle_event.dart';
 import '../../../data/models/mesocycle.dart';
@@ -14,9 +16,11 @@ import '../../../data/models/microcycle.dart';
 import '../../../data/models/throw_time.dart';
 import '../../../data/providers/macrocycle_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../widgets/macro_collab_widgets.dart';
 import '../widgets/macrocycle_export_actions.dart';
 import '../widgets/macrocycle_overview.dart';
 import '../widgets/macrocycle_style.dart';
+import 'macro_collab_screen.dart';
 import 'mesocycle_distribution_screen.dart';
 import 'micro_planner_screen.dart';
 import 'throw_time_screen.dart';
@@ -81,10 +85,61 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
   /// Toca una semana del plan: entra en edición (si no lo estaba) y abre el editor de cargas.
   /// Los cambios quedan pendientes hasta "Guardar", como el resto de la edición.
   Future<void> _editWeekFromPlan(Microcycle week, int index) async {
+    if (!_canEdit) return _proposeWeek(week);
     if (!_isEditing) setState(() => _isEditing = true);
     setState(() => _editingWeek = week.number);
     await _microDialog(week, index);
     if (mounted) setState(() => _editingWeek = null);
+  }
+
+  /// Macro compartido: quién lo edita, chat y solicitudes de cambio.
+  MacroCollab? _collab;
+
+  /// Solo quien edita el macro (o un administrador) lo cambia. Mientras carga se
+  /// asume que sí (la API igual lo valida).
+  bool get _canEdit => _collab?.canEdit ?? true;
+
+  Future<void> _loadCollab() async {
+    final id = _original.macrocycleId;
+    if (id == null || id.isEmpty) return;
+    final r = await MacroCollabService.instance.get(id);
+    if (!mounted || !r.ok) return;
+    setState(() {
+      _collab = r.data;
+      if (!r.data!.canEdit) _isEditing = false;
+    });
+  }
+
+  Future<void> _openCollab({int tab = 0}) async {
+    final id = _original.macrocycleId;
+    if (id == null || id.isEmpty) return;
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => MacroCollabScreen(macroId: id, initialTab: tab)),
+    );
+    if (!mounted) return;
+    if (changed == true) await _refresh();
+    await _loadCollab();
+  }
+
+  /// Quien no edita el macro propone cómo debería quedar la semana.
+  Future<void> _proposeWeek(Microcycle week) async {
+    setState(() => _editingWeek = week.number);
+    final sent = await proposeWeekChange(context, _macrocycle, week, editorName: _collab?.editor?.name);
+    if (!mounted) return;
+    setState(() => _editingWeek = null);
+    if (sent) {
+      showMacroSnack(context, 'Solicitud enviada a ${_collab?.editor?.name ?? 'quien edita el macro'}', success: true);
+      await _loadCollab();
+    }
+  }
+
+  Future<void> _proposeGeneral() async {
+    final sent = await proposeGeneralChange(context, _macrocycle, editorName: _collab?.editor?.name);
+    if (!mounted) return;
+    if (sent) {
+      showMacroSnack(context, 'Solicitud enviada a ${_collab?.editor?.name ?? 'quien edita el macro'}', success: true);
+      await _loadCollab();
+    }
   }
 
   /// Barra fija con las secciones del detalle.
@@ -136,6 +191,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       _refresh();
       _loadMesoDistributions();
       _loadThrowTime();
+      _loadCollab();
     });
   }
 
@@ -427,7 +483,17 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             child: const Text('Cancelar'),
           )
         else ...[
-          if (_synced && !_macrocycle.isSummary)
+          if (_synced && _collab != null)
+            IconButton(
+              icon: Badge(
+                isLabelVisible: _collab!.pendingRequests > 0 || _collab!.transferOfferedToMe,
+                label: Text('${_collab!.pendingRequests}'),
+                child: const Icon(Icons.forum_outlined, color: AppColors.primary),
+              ),
+              tooltip: 'Chat y solicitudes',
+              onPressed: () => _openCollab(tab: _collab!.canEdit && _collab!.pendingRequests > 0 ? 1 : 0),
+            ),
+          if (_synced && !_macrocycle.isSummary && _canEdit)
             IconButton(
               icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
               tooltip: 'Editar',
@@ -478,7 +544,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   title: Text('Distribución por mesociclo'),
                 ),
               ),
-              if (_synced)
+              if (_synced && _canEdit)
                 const PopupMenuItem(
                   value: 'apply',
                   child: ListTile(
@@ -488,7 +554,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                     title: Text('Aplicar mi distribución a este macrociclo'),
                   ),
                 ),
-              if (_synced && !_macrocycle.isSummary) ...[
+              if (_synced && !_macrocycle.isSummary && _canEdit) ...[
                 const PopupMenuDivider(),
                 PopupMenuItem(
                   value: 'model',
@@ -594,6 +660,13 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       ],
       _header(),
       const SizedBox(height: 20),
+      if (_synced && _collab != null)
+        MacroCollabCard(
+          collab: _collab!,
+          onOpenChat: () => _openCollab(),
+          onOpenRequests: () => _openCollab(tab: 1),
+          onPropose: _proposeGeneral,
+        ),
 
       // ── Resumen: indicadores y dónde estamos hoy ──
       MacroSectionTitle(
@@ -611,7 +684,9 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         title: 'Mapa de la temporada',
         icon: Icons.view_timeline_outlined,
         subtitle: (_synced && !_macrocycle.isSummary)
-            ? 'Plan anual por semana. Toca una semana para editar sus cargas.'
+            ? (_canEdit
+                ? 'Plan anual por semana. Toca una semana para editar sus cargas.'
+                : 'Plan anual por semana. Toca una semana para proponer un cambio a quien edita el macro.')
             : 'Plan anual por semana: eventos, mesociclos, microciclos, carga y distribución.',
       ),
       // Plan anual como el Excel: tocar una semana abre el editor de sus cargas.

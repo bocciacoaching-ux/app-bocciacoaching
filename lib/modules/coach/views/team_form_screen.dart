@@ -56,6 +56,9 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
   bool _pairs = false;
   bool _teams = false;
 
+  /// Nivel del equipo: club | liga | regional | federacion.
+  String _level = 'club';
+
   bool _isSaving = false;
   bool _dirty = false;
   bool _triedSave = false;
@@ -81,6 +84,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
     _bc4 = t?.bc4 ?? false;
     _pairs = t?.pairs ?? false;
     _teams = t?.teams ?? false;
+    _level = t?.level ?? 'club';
   }
 
   @override
@@ -172,6 +176,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
       country: _location.isEmpty ? _legacyCountry : _location.countryName,
       region: _location.isEmpty ? _legacyRegion : _location.subdivisionName,
       location: _location.isEmpty ? null : _location,
+      level: _level,
     );
 
     if (!mounted) return;
@@ -246,6 +251,8 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               final wide = c.maxWidth >= 860;
               final left = [
                 _section('Información general', Icons.info_outline_rounded, _generalCard()),
+                _section('Nivel', Icons.account_tree_outlined, _levelCard(),
+                    subtitle: 'Club local, liga, regional o federación nacional'),
                 _section('Ubicación', Icons.place_outlined, _locationCard(),
                     subtitle: 'País, departamento o estado y municipio'),
               ];
@@ -536,6 +543,37 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
           ],
         );
       }),
+    );
+  }
+
+  Widget _levelCard() {
+    const items = [
+      ('club', 'Club local', 'Club o escuela del municipio.', Icons.home_work_outlined),
+      ('liga', 'Liga', 'Liga departamental o estatal.', Icons.emoji_events_outlined),
+      ('regional', 'Regional', 'Selección o centro regional.', Icons.map_outlined),
+      ('federacion', 'Federación nacional', 'Selección o federación del país.', Icons.flag_outlined),
+    ];
+    return MacroCard(
+      child: Column(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            _ToggleTile(
+              title: items[i].$2,
+              subtitle: items[i].$3,
+              icon: items[i].$4,
+              selected: _level == items[i].$1,
+              onTap: () => _set(() => _level = items[i].$1),
+              showError: false,
+            ),
+          ],
+          const SizedBox(height: 10),
+          const Text(
+            'Los entrenadores de un atleta pueden ser de equipos de distintos niveles; todos ven su mismo macro.',
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          ),
+        ],
+      ),
     );
   }
 

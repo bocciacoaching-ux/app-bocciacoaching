@@ -19,6 +19,7 @@ import 'app_notice.dart';
 import 'verified_badge.dart';
 import '../../modules/shared/views/profile_verification_screen.dart';
 import '../../modules/coach/views/verification_endorsements_screen.dart';
+import '../../modules/coach/views/macro_collab_screen.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // ESTILO POR TIPO
@@ -540,6 +541,12 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
       if (id.isNotEmpty && coach) return (c) => unawaited(_openTeam(c, id));
     case 'verification':
       return (c) => _pushPage(c, const ProfileVerificationScreen());
+    case 'macro-collab':
+      if (id.isNotEmpty && coach) {
+        final title = (n.title ?? '').toLowerCase();
+        final tab = title.contains('solicitud') || title.contains('edit') ? 1 : 0;
+        return (c) => _pushPage(c, MacroCollabScreen(macroId: id, initialTab: tab));
+      }
     case 'verification-endorsements':
       if (coach) return (c) => _pushPage(c, const VerificationEndorsementsScreen());
   }

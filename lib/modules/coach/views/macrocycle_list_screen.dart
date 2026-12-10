@@ -8,6 +8,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../data/models/macrocycle.dart';
 import '../../../data/providers/macrocycle_provider.dart';
+import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -378,8 +379,15 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
     );
   }
 
+  /// El macro lo edita otro entrenador del atleta (este solo lo ve y propone cambios).
+  bool _editedByOther(Macrocycle macro) {
+    final me = context.read<SessionProvider>().session?.userId;
+    return me != null && macro.coachId != null && macro.coachId!.isNotEmpty && macro.coachId != me;
+  }
+
   Widget _macroCard(Macrocycle macro, MacrocycleProvider provider) {
     final status = MacroStyle.status(macro);
+    final byOther = _editedByOther(macro);
     final week = MacroStyle.currentWeek(macro);
     final totalWeeks = macro.weekCount;
     final today = DateTime.now();
@@ -427,7 +435,17 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    MacroTag(label: status.label.toUpperCase(), color: status.color, icon: status.icon),
+                    Wrap(spacing: 6, runSpacing: 4, children: [
+                      MacroTag(label: status.label.toUpperCase(), color: status.color, icon: status.icon),
+                      if (macro.isArchived)
+                        const MacroTag(label: 'ARCHIVADO', color: AppColors.neutral4, icon: Icons.inventory_2_outlined),
+                      if (byOther)
+                        MacroTag(
+                          label: 'Lo edita ${(macro.editorName ?? 'otro entrenador').split(' ').first}',
+                          color: AppColors.accent6,
+                          icon: Icons.visibility_outlined,
+                        ),
+                    ]),
                     const SizedBox(height: 6),
                     Text(
                       macro.name,
@@ -569,7 +587,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
         item('view', Icons.visibility_outlined, 'Ver detalle'),
         item('export', Icons.table_view_outlined, 'Exportar a Excel', color: AppColors.success),
         item('share', Icons.share_outlined, 'Compartir Excel'),
-        if (!provider.isOffline) ...[
+        if (!provider.isOffline && !_editedByOther(macro)) ...[
           const PopupMenuDivider(),
           item('delete', Icons.delete_outline_rounded, 'Eliminar', color: AppColors.error),
         ],
