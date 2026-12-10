@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/reports/report_file_saver.dart';
 import '../../../core/reports/stats_pdf_builder.dart';
@@ -19,6 +20,9 @@ import '../widgets/ball_performance_view.dart';
 
 /// Colores reales de juego.
 const _red = Color(0xFFC0392B);
+
+/// Marcas con licencia de World Boccia.
+const _licensedColor = Color(0xFF2E8C7F);
 const _blue = Color(0xFF2E6DA4);
 
 Color ballColor(BocciaBall b) => b.isRed ? _red : _blue;
@@ -249,15 +253,49 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               ),
             ),
           ]),
+          Row(children: [
+            const Icon(Icons.verified_outlined, size: 15, color: _licensedColor),
+            const SizedBox(width: 5),
+            const Expanded(
+              child: Text('Marcas con licencia World Boccia $ballLicensePeriod',
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+            ),
+            InkWell(
+              onTap: () => launchUrl(Uri.parse(ballLicenseUrl), mode: LaunchMode.externalApplication),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Text('Ver fuente',
+                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 6),
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final b in ballBrandSuggestions)
               ChoiceChip(
                 label: Text(b, style: const TextStyle(fontSize: 11.5)),
-                selected: brand.text.trim().toLowerCase() == b.toLowerCase(),
+                selected: licensedMakerFor(brand.text)?.name == b,
                 visualDensity: VisualDensity.compact,
                 onSelected: (_) => set(() => brand.text = b),
               ),
           ]),
+          if (brand.text.trim().length >= 3 && licensedMakerFor(brand.text) == null)
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
+              child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(Icons.info_outline_rounded, size: 16, color: AppColors.warning),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Esta marca no tiene licencia de World Boccia $ballLicensePeriod: sirve para entrenar y '
+                    'para torneos locales, pero no para competencias avaladas por World Boccia.',
+                    style: TextStyle(fontSize: 11.5, height: 1.35, color: AppColors.textPrimary),
+                  ),
+                ),
+              ]),
+            ),
           sectionLabel('Dureza'),
           Row(children: [
             for (final (i, h) in BallHardness.values.indexed) ...[
@@ -1179,9 +1217,25 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
       );
 
+  /// La marca tiene licencia de World Boccia.
+  Widget _licenseChip() => Tooltip(
+        message: 'Fabricante con licencia de World Boccia $ballLicensePeriod: válida en torneos internacionales',
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(color: const Color(0x1A2E8C7F), borderRadius: BorderRadius.circular(6)),
+          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.verified_rounded, size: 11, color: _licensedColor),
+            SizedBox(width: 3),
+            Text('Licencia WB',
+                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: _licensedColor)),
+          ]),
+        ),
+      );
+
   /// Marca · modelo, dureza, peso y cubierta.
   Widget _specChips(BocciaBall b) => Wrap(spacing: 5, runSpacing: 4, children: [
         if (b.brandModel != null) _specChip(b.brandModel!),
+        if (b.licensed == true) _licenseChip(),
         if (b.hardness != null) HardnessChip(b.hardness!),
         if (b.weightG != null)
           _specChip('${b.weightG! == b.weightG!.roundToDouble() ? b.weightG!.round() : b.weightG!.toStringAsFixed(1)} g'),
