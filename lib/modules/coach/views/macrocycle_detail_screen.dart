@@ -488,7 +488,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
               icon: Badge(
                 isLabelVisible: _collab!.pendingRequests > 0 || _collab!.transferOfferedToMe,
                 label: Text('${_collab!.pendingRequests}'),
-                child: const Icon(Icons.forum_outlined, color: AppColors.primary),
+                child: Icon(Icons.forum_outlined, color: AppColors.primary),
               ),
               tooltip: 'Chat y solicitudes',
               onPressed: () => _openCollab(tab: _collab!.canEdit && _collab!.pendingRequests > 0 ? 1 : 0),
@@ -545,7 +545,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 ),
               ),
               if (_synced && _canEdit)
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'apply',
                   child: ListTile(
                     dense: true,
@@ -1780,7 +1780,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                               'Haz la prueba de tiempo de 10 bolas para ver física específica, técnica y táctica en lanzamientos.'
                           : 'Por sesión de ${tt.sessionMinutes} min · ${tt.secondsPerBall!.toStringAsFixed(1)} s por bola: '
                               'física general, teórica y psicológica en minutos; física específica, técnica y táctica en lanzamientos.',
-                  style: const TextStyle(fontSize: 12, color: AppColors.primary, height: 1.35),
+                  style: TextStyle(fontSize: 12, color: AppColors.primary, height: 1.35),
                 ),
               ),
               TextButton(

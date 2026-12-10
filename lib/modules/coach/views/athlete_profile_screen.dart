@@ -755,7 +755,7 @@ class _AvailabilityCardState extends State<_AvailabilityCard> {
         final a = snap.data?.data;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const CircleAvatar(
+            CircleAvatar(
               backgroundColor: AppColors.primary10,
               child: Icon(Icons.event_available_outlined, color: AppColors.primary),
             ),
@@ -771,7 +771,7 @@ class _AvailabilityCardState extends State<_AvailabilityCard> {
                           : a.isSet
                               ? 'Cuándo puede entrenar $first: tenlo en cuenta al programar'
                               : '$first aún no ha indicado sus días',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                 ),
               ]),
             ),
@@ -788,7 +788,7 @@ class _AvailabilityCardState extends State<_AvailabilityCard> {
             if ((a.notes ?? '').isNotEmpty) ...[
               const SizedBox(height: 6),
               Text('“${a.notes}”',
-                  style: const TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
             ],
           ],
         ]);

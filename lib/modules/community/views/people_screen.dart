@@ -59,9 +59,9 @@ class _PeopleScreenState extends State<PeopleScreen> {
     final searching = _query.text.trim().length >= 2;
     return AppScaffold(
       maxContentWidth: AppContentWidth.compact,
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         title: const Text('Buscar personas', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
         centerTitle: true,
@@ -80,7 +80,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
               prefixIcon: const Icon(Icons.search_rounded),
               isDense: true,
               filled: true,
-              fillColor: AppColors.neutral9,
+              fillColor: AppColors.background,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
             ),
           ),
@@ -90,7 +90,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(searching ? 'RESULTADOS' : 'SUGERENCIAS PARA TI',
-                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
           ),
         ),
         Expanded(
@@ -101,7 +101,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
                   : _results!.isEmpty
                       ? Center(
                           child: Text(searching ? 'No encontramos a nadie con ese nombre.' : 'Sin sugerencias por ahora.',
-                              style: const TextStyle(color: AppColors.textSecondary)),
+                              style: TextStyle(color: AppColors.textSecondary)),
                         )
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),

@@ -192,9 +192,9 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
     final canSend = !_sending && (_text.text.trim().isNotEmpty || _images.isNotEmpty || _editing);
     return AppScaffold(
       maxContentWidth: AppContentWidth.compact,
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         leadingWidth: 96,
         leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
@@ -206,7 +206,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton(
               onPressed: canSend ? _submit : null,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
               child: _sending
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : Text(_editing ? 'Guardar' : 'Publicar'),
@@ -267,7 +267,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
         ],
         if (_editing && widget.editing!.images.isNotEmpty) ...[
           FeedGallery(widget.editing!.images, maxHeight: 260),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 6),
             child: Text('Las imágenes no se pueden cambiar al editar.',
                 style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
@@ -309,7 +309,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               '${_images.length} de $_maxImages imágenes · sin videos por ahora',
-              style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
           ),
           const SizedBox(height: 4),
@@ -348,7 +348,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             ),
           ),
         const SizedBox(height: 10),
-        const Text(
+        Text(
           'Tus seguidores ven lo que publicas en Regional, Nacional y Global aunque vivan en otro lugar. '
           'Lo de "Mi equipo" solo lo ve el equipo.',
           style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.4),
@@ -379,7 +379,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             decoration: BoxDecoration(
               color: selected ? const Color(0xFFF2F7FA) : AppColors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: selected ? AppColors.primary : AppColors.neutral8, width: selected ? 2 : 1.5),
+              border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1.5),
             ),
             child: Row(children: [
               Icon(icon, color: fg, size: 22),
@@ -389,11 +389,11 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
                   Text(team != null ? 'Mi equipo · ${team.name}' : _title(a),
                       style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
                   Text(team != null ? '${team.members} personas' : _hint(a),
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ]),
               ),
               Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                  color: selected ? AppColors.primary : AppColors.neutral6),
+                  color: selected ? AppColors.primary : AppColors.iconMuted),
             ]),
           ),
         ),

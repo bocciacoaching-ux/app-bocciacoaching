@@ -298,13 +298,13 @@ class _NotificationCardState extends State<NotificationCard> {
                                     verified: n.senderVerified,
                                     maxLines: 1,
                                     sealSize: 13,
-                                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
                               ),
                             ]),
                             // Invitación de alguien sin verificar: se avisa antes de aceptar.
                             if (_isInvitation && !n.senderVerified) ...[
                               const SizedBox(height: 6),
-                              const Row(children: [
+                              Row(children: [
                                 Icon(Icons.info_outline_rounded, size: 13, color: AppColors.warning),
                                 SizedBox(width: 4),
                                 Flexible(

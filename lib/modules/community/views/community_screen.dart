@@ -164,13 +164,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(activeRoute: AppDrawerRoute.comunidad),
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : IconButton(
-                icon: const Icon(Icons.menu, color: AppColors.neutral3),
+                icon: Icon(Icons.menu, color: AppColors.textSecondary),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
         title: const Text('Comunidad', style: AppTextStyles.titleLarge),
@@ -191,7 +191,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           if (session != null)
             IconButton(
               tooltip: 'Mis publicaciones',
-              icon: const Icon(Icons.account_circle_outlined, color: AppColors.primary),
+              icon: Icon(Icons.account_circle_outlined, color: AppColors.primary),
               onPressed: () => openFeedProfile(context, session.userId),
             ),
           const ProfileMenuButton(),
@@ -200,7 +200,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _compose,
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryFill,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.edit_outlined),
         label: const Text('Publicar'),
@@ -286,7 +286,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               if (_loadingMore)
                 const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
               else if (_next == null && _posts.length > 3)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(20),
                   child: Text('Estás al día ✨', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                 ),
@@ -301,9 +301,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(children: [
         UserAvatar(image: session?.image, name: name.isEmpty ? 'Yo' : name, radius: 19),
@@ -315,18 +315,18 @@ class _CommunityScreenState extends State<CommunityScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
-                border: Border.all(color: AppColors.neutral7),
+                border: Border.all(color: AppColors.border),
                 borderRadius: BorderRadius.circular(22),
               ),
-              child: const Text('¿Qué quieres compartir con la comunidad?',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.neutral5, fontSize: 13.5)),
+              child: Text('¿Qué quieres compartir con la comunidad?',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5)),
             ),
           ),
         ),
         IconButton(
           tooltip: 'Publicar con imagen',
           onPressed: _compose,
-          icon: const Icon(Icons.image_outlined, color: AppColors.primary),
+          icon: Icon(Icons.image_outlined, color: AppColors.primary),
         ),
       ]),
     );
@@ -345,13 +345,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
               selected: _filter == f,
               showCheckmark: false,
               selectedColor: AppColors.primary,
-              backgroundColor: AppColors.white,
-              side: BorderSide(color: _filter == f ? AppColors.primary : AppColors.neutral7),
+              backgroundColor: AppColors.surface,
+              side: BorderSide(color: _filter == f ? AppColors.primary : AppColors.border),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               labelStyle: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: _filter == f ? AppColors.white : AppColors.neutral2,
+                color: _filter == f ? AppColors.white : AppColors.textPrimary,
               ),
               onSelected: (_) => _setFilter(f),
             ),
@@ -363,9 +363,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Widget _message(IconData icon, String text, {(String, VoidCallback)? action}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
         child: Column(children: [
-          Icon(icon, size: 44, color: AppColors.neutral6),
+          Icon(icon, size: 44, color: AppColors.iconMuted),
           const SizedBox(height: 10),
-          Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary, height: 1.4)),
+          Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, height: 1.4)),
           if (action != null) ...[
             const SizedBox(height: 12),
             OutlinedButton(onPressed: action.$2, child: Text(action.$1)),
@@ -380,9 +380,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 8),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -407,15 +407,15 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Widget _infoCard() => Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
         ),
         child: Text(
           '“Para ti” junta lo de quienes sigues, tus equipos, '
           '${_options?.subdivisionName ?? 'tu región'}, ${_options?.countryName ?? 'tu país'} y lo global, '
           'del más reciente al más antiguo. Usa los filtros para ver solo un alcance.',
-          style: const TextStyle(fontSize: 12.5, color: AppColors.neutral2, height: 1.45),
+          style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary, height: 1.45),
         ),
       );
 }

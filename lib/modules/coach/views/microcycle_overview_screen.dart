@@ -464,7 +464,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                 )
               : null,
           decoration: BoxDecoration(
-            color: color ?? (inMicro ? (unavailable ? AppColors.neutral9 : AppColors.surface) : AppColors.neutral9),
+            color: color ?? (inMicro ? (unavailable ? AppColors.background : AppColors.surface) : AppColors.background),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: today ? AppColors.headerGradientTop : (color ?? (inMicro ? AppColors.border : AppColors.surfaceVariant)),
@@ -494,7 +494,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                 color: AppColors.white,
               )
             else if (unavailable)
-              const Icon(Icons.block_rounded, size: 13, color: AppColors.warning)
+              Icon(Icons.block_rounded, size: 13, color: AppColors.warning)
             else if (inMicro)
               Icon(Icons.add_rounded, size: 13, color: AppColors.iconMuted)
             else

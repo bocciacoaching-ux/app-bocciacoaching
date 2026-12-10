@@ -749,7 +749,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           child: Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.primary10,
               shape: BoxShape.circle,
             ),
@@ -760,7 +760,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary),
@@ -769,7 +769,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
               color: AppColors.textSecondary, fontSize: 14, height: 1.4),
         ),
         const SizedBox(height: 24),
@@ -807,7 +807,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Te enviaremos un código para confirmar que es tuyo.',
           style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
@@ -823,7 +823,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 InkWell(
                   onTap: () => Navigator.of(context).pushReplacementNamed('/',
                       arguments: {'email': _emailCtrl.text.trim()}),
-                  child: const Text('Iniciar sesión',
+                  child: Text('Iniciar sesión',
                       style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w700)),
@@ -831,7 +831,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 InkWell(
                   onTap: () =>
                       Navigator.of(context).pushNamed('/forgot-password'),
-                  child: const Text('Recuperar contraseña',
+                  child: Text('Recuperar contraseña',
                       style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w700)),
@@ -853,7 +853,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         const SizedBox(height: 28),
 
         // ── Social divider ────────────────────────────────────────
-        const Row(
+        Row(
           children: [
             Expanded(child: Divider(color: AppColors.border)),
             Padding(
@@ -876,12 +876,12 @@ class _RegisterScreenState extends State<RegisterScreen>
               foregroundColor: AppColors.textPrimary,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12)),
-              side: const BorderSide(color: AppColors.neutral7),
+              side: BorderSide(color: AppColors.border),
               textStyle:
                   const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             child: _googleLoading
-                ? const SizedBox(
+                ? SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
@@ -923,14 +923,14 @@ class _RegisterScreenState extends State<RegisterScreen>
           height: 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: _errorMessage != null
                   ? AppColors.error
                   : current
                       ? AppColors.primary
-                      : AppColors.inputBorder,
+                      : AppColors.borderStrong,
               width: current ? 1.5 : 1,
             ),
           ),
@@ -1022,12 +1022,12 @@ class _RegisterScreenState extends State<RegisterScreen>
           child: _resendSeconds > 0
               ? Text(
                   'Puedes pedir otro código en ${_resendSeconds}s',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 13, color: AppColors.textSecondary),
                 )
               : TextButton(
                   onPressed: _loading ? null : _resendCode,
-                  child: const Text(
+                  child: Text(
                     'Reenviar código',
                     style: TextStyle(
                       color: AppColors.primary,
@@ -1036,7 +1036,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   ),
                 ),
         ),
-        const Text(
+        Text(
           '¿No te llega? Revisa la carpeta de spam o correo no deseado.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
@@ -1062,8 +1062,8 @@ class _RegisterScreenState extends State<RegisterScreen>
   Widget _buildStrengthMeter() {
     final strength = Validators.passwordStrength(_passwordCtrl.text);
     const labels = ['', 'Débil', 'Aceptable', 'Buena', 'Fuerte'];
-    const colors = [
-      AppColors.neutral7,
+    final colors = [
+      AppColors.border,
       AppColors.error,
       AppColors.warning,
       AppColors.primary,
@@ -1080,7 +1080,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   height: 4,
                   margin: EdgeInsets.only(right: i < 3 ? 4 : 0),
                   decoration: BoxDecoration(
-                    color: i < strength ? colors[strength] : AppColors.neutral8,
+                    color: i < strength ? colors[strength] : AppColors.surfaceVariant,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1143,7 +1143,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   _showPassword
                       ? Icons.visibility_off_outlined
                       : Icons.visibility_outlined,
-                  color: AppColors.neutral5,
+                  color: AppColors.iconMuted,
                   size: 20,
                 ),
                 onPressed: () => setState(() => _showPassword = !_showPassword),
@@ -1159,7 +1159,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           const SizedBox(height: 6),
           _buildRequirement('Al menos un número', _pwHasNumber),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Puedes usar símbolos como ! @ # \$ para hacerla más segura.',
             style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
           ),
@@ -1181,7 +1181,7 @@ class _RegisterScreenState extends State<RegisterScreen>
               hint: '••••••••',
               prefixIcon: Icons.lock_reset_outlined,
               suffixIcon: _pwMatches
-                  ? const Icon(Icons.check_circle_rounded,
+                  ? Icon(Icons.check_circle_rounded,
                       color: AppColors.success, size: 20)
                   : IconButton(
                       tooltip: _showConfirm
@@ -1191,7 +1191,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                         _showConfirm
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
-                        color: AppColors.neutral5,
+                        color: AppColors.iconMuted,
                         size: 20,
                       ),
                       onPressed: () =>
@@ -1267,7 +1267,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   : AppColors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: selected ? AppColors.primary : AppColors.inputBorder,
+                color: selected ? AppColors.primary : AppColors.borderStrong,
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -1282,22 +1282,22 @@ class _RegisterScreenState extends State<RegisterScreen>
                           size: 20,
                           color: selected
                               ? AppColors.primary
-                              : AppColors.neutral5),
+                              : AppColors.iconMuted),
                       const Spacer(),
                       if (selected)
-                        const Icon(Icons.check_circle_rounded,
+                        Icon(Icons.check_circle_rounded,
                             size: 18, color: AppColors.primary),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Text(role,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary)),
                   const SizedBox(height: 2),
                   Text(subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
@@ -1358,7 +1358,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       'de 2012.';
 
   Widget _buildConsent() {
-    const linkStyle = TextStyle(
+    final linkStyle = TextStyle(
       fontSize: 13.5,
       height: 1.4,
       color: AppColors.primary,
@@ -1392,7 +1392,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 GestureDetector(
                   onTap: () =>
                       _showLegalSheet('Términos y condiciones', _termsSummary),
-                  child: const Text('términos y condiciones',
+                  child: Text('términos y condiciones',
                       style: linkStyle),
                 ),
                 GestureDetector(
@@ -1403,7 +1403,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 GestureDetector(
                   onTap: () => _showLegalSheet(
                       'Tratamiento de datos personales', _privacySummary),
-                  child: const Text('tratamiento de mis datos personales',
+                  child: Text('tratamiento de mis datos personales',
                       style: linkStyle),
                 ),
                 const Text(' (Ley 1581 de 2012).',
@@ -1467,13 +1467,13 @@ class _RegisterScreenState extends State<RegisterScreen>
                 ),
                 side: BorderSide(
                     color:
-                        selected ? AppColors.primary : AppColors.inputBorder),
+                        selected ? AppColors.primary : AppColors.borderStrong),
                 onSelected: (_) => setState(() => _selectedCategory = c),
               );
             }).toList(),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Si aún no tienes clasificación, elige la más probable; podrás cambiarla en tu perfil.',
             style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
           ),

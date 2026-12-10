@@ -266,7 +266,7 @@ class _LoginScreenState extends State<LoginScreen>
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13.5,
                 color: AppColors.textPrimary,
                 height: 1.4,
@@ -454,7 +454,7 @@ class _LoginScreenState extends State<LoginScreen>
                   validator: Validators.loginPassword,
                 ),
                 if (_capsLock)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Row(
                       children: [
@@ -570,12 +570,12 @@ class _LoginScreenState extends State<LoginScreen>
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                side: const BorderSide(color: AppColors.neutral7),
+                side: BorderSide(color: AppColors.border),
                 textStyle: const TextStyle(
                     fontSize: 15, fontWeight: FontWeight.w600),
               ),
               child: _googleLoading
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(

@@ -230,7 +230,7 @@ class _TrainingSessionFormScreenState
                           isSelected ? FontWeight.bold : FontWeight.w500,
                       color: isSelected
                           ? AppColors.white
-                          : (unavailable ? AppColors.neutral5 : AppColors.textPrimary),
+                          : (unavailable ? AppColors.iconMuted : AppColors.textPrimary),
                       decoration: unavailable && !isSelected ? TextDecoration.lineThrough : null,
                     ),
                   ),
@@ -243,7 +243,7 @@ class _TrainingSessionFormScreenState
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text('$existing',
-                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
                     ),
                   ],
                 ]),
@@ -296,14 +296,14 @@ class _TrainingSessionFormScreenState
               border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+              Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   for (final w in warnings)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 2),
-                      child: Text(w, style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary)),
+                      child: Text(w, style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary)),
                     ),
                 ]),
               ),
@@ -572,7 +572,7 @@ class _TrainingSessionFormScreenState
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          icon: const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 32),
+          icon: Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 32),
           title: const Text('Fuera de la disponibilidad del atleta'),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (final w in warnings) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $w')),
@@ -584,7 +584,7 @@ class _TrainingSessionFormScreenState
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cambiar día')),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.warning),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.warningFill),
               child: const Text('Programar igual'),
             ),
           ],

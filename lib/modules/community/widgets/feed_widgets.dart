@@ -66,7 +66,7 @@ class FeedAvatar extends StatelessWidget {
             right: -2,
             bottom: -2,
             child: Container(
-              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: AppColors.surface, shape: BoxShape.circle),
               padding: const EdgeInsets.all(1),
               child: VerifiedSeal(size: radius * 0.6),
             ),
@@ -148,11 +148,11 @@ class FeedGallery extends StatelessWidget {
           width: double.infinity,
           height: double.infinity,
           loadingBuilder: (_, child, progress) =>
-              progress == null ? child : Container(color: AppColors.neutral8),
+              progress == null ? child : Container(color: AppColors.surfaceVariant),
           errorBuilder: (_, __, ___) => Container(
-            color: AppColors.neutral8,
+            color: AppColors.surfaceVariant,
             alignment: Alignment.center,
-            child: const Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
+            child: Icon(Icons.broken_image_outlined, color: AppColors.iconMuted),
           ),
         ),
       );
@@ -240,9 +240,9 @@ class InlineReactionPicker extends StatelessWidget {
         margin: EdgeInsets.symmetric(vertical: dense ? 2 : 6),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
           boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -265,7 +265,7 @@ class InlineReactionPicker extends StatelessWidget {
                           Text(r.emoji, style: TextStyle(fontSize: dense ? 19 : 24)),
                           if (!dense)
                             Text(r.label,
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontSize: 9.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                         ]),
                       ),
@@ -279,7 +279,7 @@ class InlineReactionPicker extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             iconSize: dense ? 16 : 18,
             onPressed: onClose,
-            icon: const Icon(Icons.close_rounded, color: AppColors.neutral5),
+            icon: Icon(Icons.close_rounded, color: AppColors.iconMuted),
           ),
         ]),
       );
@@ -307,9 +307,9 @@ class ReactionStack extends StatelessWidget {
               height: size,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.neutral8),
+                border: Border.all(color: AppColors.border),
               ),
               child: Text(top[i].emoji, style: TextStyle(fontSize: size * 0.55)),
             ),
@@ -745,7 +745,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
                 child: const Text('Borrar'),
               ),
             ],
@@ -808,11 +808,11 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     verified: p.author.verified,
                     maxLines: 1,
                     sealSize: 14,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                 const SizedBox(height: 2),
                 Wrap(spacing: 5, runSpacing: 3, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Text('${p.author.subtitle} · ${feedTimeAgo(p.createdAt)}${p.updatedAt != null ? ' · editada' : ''}',
-                      style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
                   AudienceChip(p.audience, p.audienceLabel),
                 ]),
               ]),
@@ -820,7 +820,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
           ),
           PopupMenuButton<String>(
             tooltip: 'Opciones',
-            icon: const Icon(Icons.more_horiz_rounded, color: AppColors.neutral5),
+            icon: Icon(Icons.more_horiz_rounded, color: AppColors.iconMuted),
             onSelected: _menu,
             itemBuilder: (_) => [
               if (p.mine) ...[
@@ -907,7 +907,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     p.myReaction != null && p.reactionCount > 1
                         ? 'Tú y ${p.reactionCount - 1} más'
                         : '${p.reactionCount}',
-                    style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                   ),
                 ),
               const Spacer(),
@@ -915,7 +915,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 InkWell(
                   onTap: widget.onComment ?? _openDetail,
                   child: Text('${p.commentCount} ${p.commentCount == 1 ? 'comentario' : 'comentarios'}',
-                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                 ),
             ]),
           ),
@@ -979,13 +979,13 @@ class _FeedPostCardState extends State<FeedPostCard> {
           ]),
       ]),
     );
-    if (!widget.card) return Container(color: AppColors.white, child: content);
+    if (!widget.card) return Container(color: AppColors.surface, child: content);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: content,
     );
@@ -1056,11 +1056,11 @@ class _FeedPersonTileState extends State<FeedPersonTile> {
                   [a.roleLabel, if (a.teamName != null) a.teamName!].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                 ),
                 if (a.teamLevel != null) TeamLevelChip(a.teamLevel),
                 if (widget.person.followsMe)
-                  const Text('· Te sigue', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  Text('· Te sigue', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
               ]),
             ]),
           ),
@@ -1079,7 +1079,7 @@ class _FeedPersonTileState extends State<FeedPersonTile> {
                     : FilledButton(
                         onPressed: _toggle,
                         style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primary, visualDensity: VisualDensity.compact),
+                            backgroundColor: AppColors.primaryFill, visualDensity: VisualDensity.compact),
                         child: const Text('Seguir'),
                       ),
         ]),

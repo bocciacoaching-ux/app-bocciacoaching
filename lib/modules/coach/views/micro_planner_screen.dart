@@ -165,7 +165,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        icon: const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 32),
+        icon: Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 32),
         title: const Text('Fuera de la disponibilidad del atleta'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final w in warnings) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $w')),
@@ -176,7 +176,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Revisar')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.warning),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.warningFill),
             child: const Text('Programar igual'),
           ),
         ],
@@ -359,7 +359,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        icon: const Icon(Icons.warning_amber_rounded, color: AppColors.warning),
+        icon: Icon(Icons.warning_amber_rounded, color: AppColors.warning),
         title: const Text('El volumen del día viene del macrociclo'),
         content: Text(
           'El macro le asigna al ${day.label.toLowerCase()} $expected lanzamientos '
@@ -371,7 +371,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver al macro')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.warning),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.warningFill),
             child: const Text('Mantener el cambio'),
           ),
         ],
@@ -388,13 +388,13 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
       decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
       child: Row(children: [
-        const Icon(Icons.warning_amber_rounded, size: 18, color: AppColors.warning),
+        Icon(Icons.warning_amber_rounded, size: 18, color: AppColors.warning),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             'Fuera del macro: el macro da $expected lanzamientos (${_pctOfVpm(plan, expected)} %), '
             'el día tiene ${day.throws} (${_pctOfVpm(plan, day.throws)} %).',
-            style: const TextStyle(fontSize: 12, color: AppColors.warning, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 12, color: AppColors.warning, fontWeight: FontWeight.w600),
           ),
         ),
         TextButton(onPressed: () => _backToMacro(plan, day), child: const Text('Ajustar al macro')),
@@ -426,7 +426,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        icon: const Icon(Icons.balance_rounded, color: AppColors.warning),
+        icon: Icon(Icons.balance_rounded, color: AppColors.warning),
         title: Text('Cambiar "${s.name}"'),
         content: Text(
           '"${s.name}" es el único ejercicio de ${c.name}: pasar de ${s.throws} a $v lanzamientos cambia el bloque.'
@@ -442,7 +442,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           if (canCompensate)
             FilledButton(
               onPressed: () => Navigator.pop(ctx, 'blocks'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
               child: const Text('Compensar con otros bloques'),
             ),
         ],
@@ -958,7 +958,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
           ),
           child: Row(children: [
-            const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+            Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
             const SizedBox(width: 8),
             Expanded(child: Text(w, style: const TextStyle(fontSize: 12.5))),
           ]),
@@ -1715,13 +1715,13 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               ),
             ]),
             if (day.components.where((o) => !identical(o, c) && o.sections.isNotEmpty).isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 4),
                 child: Text('Único bloque del día: su volumen es el del día (ajústalo arriba).',
                     style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
               )
             else
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 4),
                 child: Text('Lo que le subas o bajes se compensa con los otros bloques: el total del día no cambia.',
                     style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),

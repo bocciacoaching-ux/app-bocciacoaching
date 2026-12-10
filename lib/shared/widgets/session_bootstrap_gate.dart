@@ -64,8 +64,8 @@ class _SessionBootstrapGateState extends State<SessionBootstrapGate> {
   @override
   Widget build(BuildContext context) {
     if (!_waiting) return widget.child;
-    return const ColoredBox(
-      color: AppColors.primary,
+    return ColoredBox(
+      color: AppColors.primaryFill,
       child: Center(
         child: SizedBox(
           width: 34,
