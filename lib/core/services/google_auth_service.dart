@@ -235,6 +235,10 @@ class GoogleAuthService {
     String? countryCode,
     // Código del enlace de invitación a un equipo: la invitación pasa a sus notificaciones.
     String? inviteToken,
+    // BC1…BC4 (deportista: una; entrenador: ninguna).
+    String? category,
+    // Aceptó términos y tratamiento de datos (Ley 1581).
+    bool acceptTerms = false,
   }) async {
     try {
       final response = await HttpLogger.post(
@@ -247,6 +251,8 @@ class GoogleAuthService {
           if (countryCode != null) 'countryCode': countryCode,
           'rol': rol,
           if (inviteToken != null) 'inviteToken': inviteToken,
+          if (category != null && category.isNotEmpty) 'category': category,
+          'acceptTerms': acceptTerms,
         }),
       );
 
