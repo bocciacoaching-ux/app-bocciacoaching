@@ -1090,7 +1090,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               factor(
                 'Lanzamientos en el macro',
                 '${(plan.macroLoad!.items.where((i) => i.isThrows).fold<double>(0, (a, i) => a + i.percent) * 100).round()} %',
-                caption: 'F. especial + técnica + táctica',
+                caption: 'F. específica + técnica + táctica',
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 6),

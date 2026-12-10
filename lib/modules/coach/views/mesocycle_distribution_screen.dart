@@ -14,7 +14,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
 
 /// El entrenador define qué porcentaje de cada componente (física general,
-/// física especial, técnica, táctica, teórica y psicológica) lleva cada tipo
+/// física específica, técnica, táctica, teórica y psicológica) lleva cada tipo
 /// de mesociclo. Las semanas de sus macrociclos toman la distribución del
 /// tipo de mesociclo al que pertenecen; se refleja en el detalle y en el Excel.
 class MesocycleDistributionScreen extends StatefulWidget {

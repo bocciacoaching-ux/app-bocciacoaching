@@ -98,7 +98,7 @@ abstract final class MacroStyle {
   /// Colores de las categorías de entrenamiento (tabla de distribución).
   static const distribution = <(String, Color)>[
     ('Física general', AppColors.accent3),
-    ('Física especial', AppColors.accent6),
+    ('Física específica', AppColors.accent6),
     ('Técnica', AppColors.success),
     ('Táctica', AppColors.accent2),
     ('Teórica', AppColors.error),

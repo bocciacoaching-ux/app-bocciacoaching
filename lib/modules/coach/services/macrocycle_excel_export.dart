@@ -379,7 +379,7 @@ class MacrocycleExcelExport {
     row++;
     final categories = <(String, String, double Function(TrainingDistribution))>[
       ('FÍSICA GENERAL', '#D6EAF8', (d) => d.fisicaGeneral),
-      ('FÍSICA ESPECIAL', '#E0E7FF', (d) => d.fisicaEspecial),
+      ('FÍSICA ESPECÍFICA', '#E0E7FF', (d) => d.fisicaEspecial),
       ('TÉCNICA', '#D5F5E3', (d) => d.tecnica),
       ('TÁCTICA', '#FEF9E7', (d) => d.tactica),
       ('TEÓRICA', '#FADBD8', (d) => d.teorica),
@@ -604,7 +604,7 @@ class MacrocycleExcelExport {
     String pct(double v) => '${(v * 100).round()}%';
     row = section(
       'Distribución por mesociclo (%)',
-      ['#', 'Mesociclo', 'Tipo', 'Sem.', 'Física general', 'Física especial', 'Técnica', 'Táctica', 'Teórica', 'Psicológica'],
+      ['#', 'Mesociclo', 'Tipo', 'Sem.', 'Física general', 'Física específica', 'Técnica', 'Táctica', 'Teórica', 'Psicológica'],
       [
         for (final ms in m.mesocycles)
           () {
@@ -625,7 +625,7 @@ class MacrocycleExcelExport {
       final defined = MesocycleType.values.where(mesoDistributions.containsKey).toList();
       row = section(
         'Distribución definida por el entrenador para cada tipo de mesociclo',
-        ['Tipo de mesociclo', 'Física general', 'Física especial', 'Técnica', 'Táctica', 'Teórica', 'Psicológica', 'Total'],
+        ['Tipo de mesociclo', 'Física general', 'Física específica', 'Técnica', 'Táctica', 'Teórica', 'Psicológica', 'Total'],
         [
           for (final t in defined)
             [

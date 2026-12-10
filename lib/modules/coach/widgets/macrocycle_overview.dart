@@ -377,7 +377,7 @@ class MacroDistributionStrip extends StatelessWidget {
   final List<double> values;
   const MacroDistributionStrip({super.key, required this.values});
 
-  static const _short = ['F. general', 'F. especial', 'Técnica', 'Táctica', 'Teórica', 'Psicológica'];
+  static const _short = ['F. general', 'F. específica', 'Técnica', 'Táctica', 'Teórica', 'Psicológica'];
 
   @override
   Widget build(BuildContext context) {
