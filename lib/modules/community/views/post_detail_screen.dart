@@ -33,6 +33,12 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
 
   /// Comentario con la fila de reacciones abierta.
   String? _pickingComment;
+
+  /// Comentario al que se está respondiendo.
+  FeedComment? _replyTo;
+
+  /// Hilos con todas sus respuestas a la vista.
+  final Set<String> _expanded = {};
   final Set<String> _reactingComments = {};
 
   @override
@@ -67,15 +73,20 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     final text = _input.text.trim();
     if (text.isEmpty || _sending || _post == null) return;
     setState(() => _sending = true);
-    final r = await _svc.comment(_post!.id, text);
+    final r = await _svc.comment(_post!.id, text, parentId: _replyTo?.id);
     if (!mounted) return;
     setState(() => _sending = false);
     if (!r.ok) return feedSnack(context, r.error!, error: true);
+    final created = r.data!;
     setState(() {
       _input.clear();
-      _comments = [...?_comments, r.data!];
+      _comments = [...?_comments, created];
       _post = _post!.copyWith(commentCount: _post!.commentCount + 1);
+      if (created.parentId != null) _expanded.add(created.parentId!);
+      _replyTo = null;
     });
+    // Una respuesta queda en su hilo; un comentario nuevo va al final.
+    if (created.isReply) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
         _scroll.animateTo(_scroll.position.maxScrollExtent,
@@ -105,8 +116,12 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     if (!mounted) return;
     if (!r.ok) return feedSnack(context, r.error!, error: true);
     setState(() {
-      _comments = _comments?.where((x) => x.id != c.id).toList();
-      _post = _post?.copyWith(commentCount: _post!.commentCount > 0 ? _post!.commentCount - 1 : 0);
+      // Un comentario principal se lleva sus respuestas.
+      final gone = {c.id, if (!c.isReply) ...?_comments?.where((x) => x.parentId == c.id).map((x) => x.id)};
+      _comments = _comments?.where((x) => !gone.contains(x.id)).toList();
+      final left = (_post?.commentCount ?? 0) - gone.length;
+      _post = _post?.copyWith(commentCount: left > 0 ? left : 0);
+      if (_replyTo != null && gone.contains(_replyTo!.id)) _replyTo = null;
     });
   }
 
@@ -133,6 +148,53 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       feedSnack(context, r.error!, error: true);
     }
   }
+
+  void _reply(FeedComment c) {
+    setState(() {
+      _replyTo = c;
+      _pickingComment = null;
+    });
+    _focus.requestFocus();
+  }
+
+  /// Comentarios principales con sus respuestas debajo (las de más de 2 se pliegan).
+  List<Widget> _thread() {
+    final all = _comments ?? const <FeedComment>[];
+    final ids = all.map((c) => c.id).toSet();
+    // Una respuesta cuyo comentario principal ya no está se muestra como principal.
+    final top = all.where((c) => c.parentId == null || !ids.contains(c.parentId)).toList();
+    final out = <Widget>[];
+    for (final c in top) {
+      out.add(_commentTile(c));
+      final replies = all.where((r) => r.parentId == c.id).toList();
+      if (replies.isEmpty) continue;
+      final open = replies.length <= 2 || _expanded.contains(c.id);
+      if (open) {
+        for (final r in replies) {
+          out.add(_commentTile(r, reply: true));
+        }
+        if (replies.length > 2) {
+          out.add(_threadToggle(c.id, 'Ocultar respuestas', false));
+        }
+      } else {
+        out.add(_threadToggle(c.id, 'Ver ${replies.length} respuestas', true));
+      }
+    }
+    return out;
+  }
+
+  Widget _threadToggle(String id, String label, bool expand) => Padding(
+        padding: const EdgeInsets.fromLTRB(60, 0, 14, 4),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => setState(() => expand ? _expanded.add(id) : _expanded.remove(id)),
+            style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 6)),
+            icon: Icon(expand ? Icons.subdirectory_arrow_right_rounded : Icons.expand_less_rounded, size: 16),
+            label: Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+          ),
+        ),
+      );
 
   void _close() => Navigator.of(context).pop(_deleted ? 'deleted' : _post);
 
@@ -190,7 +252,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                               textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         )
                       else
-                        for (final c in _comments!) _commentTile(c),
+                        ..._thread(),
                     ]),
                   ),
                 ),
@@ -200,13 +262,13 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     );
   }
 
-  Widget _commentTile(FeedComment c) => Padding(
-        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+  Widget _commentTile(FeedComment c, {bool reply = false}) => Padding(
+        padding: EdgeInsets.fromLTRB(reply ? 56 : 14, reply ? 3 : 6, 14, reply ? 3 : 6),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           InkWell(
             onTap: () => openFeedProfile(context, c.author.userId),
             borderRadius: BorderRadius.circular(20),
-            child: FeedAvatar(c.author, radius: 16),
+            child: FeedAvatar(c.author, radius: reply ? 13 : 16),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -226,7 +288,17 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                     Text(feedTimeAgo(c.createdAt), style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                   ]),
                   const SizedBox(height: 3),
-                  SelectableText(c.text, style: const TextStyle(fontSize: 13.5, height: 1.4)),
+                  SelectableText.rich(
+                    TextSpan(children: [
+                      if (c.replyToName != null && c.replyToUserId != c.author.userId)
+                        TextSpan(
+                          text: '@${c.replyToName} ',
+                          style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
+                        ),
+                      TextSpan(text: c.text),
+                    ]),
+                    style: const TextStyle(fontSize: 13.5, height: 1.4, color: AppColors.textPrimary),
+                  ),
                 ]),
               ),
             ),
@@ -259,6 +331,16 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       ),
                     ),
                   ),
+                  if (!(_post?.hidden ?? false))
+                    InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => _reply(c),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        child: Text('Responder',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                      ),
+                    ),
                   if (c.reactionCount > 0) ...[
                     const SizedBox(width: 6),
                     ReactionStack(c.topReactions, size: 18),
@@ -287,7 +369,34 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             color: AppColors.white,
             border: Border(top: BorderSide(color: AppColors.neutral8)),
           ),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (_replyTo != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(children: [
+                const Icon(Icons.reply_rounded, size: 16, color: AppColors.primary),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(children: [
+                      const TextSpan(text: 'Respondiendo a '),
+                      TextSpan(text: _replyTo!.author.name, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'No responder',
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 18,
+                  onPressed: () => setState(() => _replyTo = null),
+                  icon: const Icon(Icons.close_rounded, color: AppColors.neutral5),
+                ),
+              ]),
+            ),
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
               child: TextField(
                 controller: _input,
@@ -300,7 +409,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 onSubmitted: (_) => _send(),
                 decoration: InputDecoration(
                   counterText: '',
-                  hintText: 'Escribe un comentario…',
+                  hintText: _replyTo != null ? 'Escribe tu respuesta…' : 'Escribe un comentario…',
                   isDense: true,
                   filled: true,
                   fillColor: AppColors.neutral9,
@@ -318,6 +427,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   : const Icon(Icons.send_rounded, size: 20),
               tooltip: 'Enviar',
             ),
+          ]),
           ]),
         ),
       );

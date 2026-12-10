@@ -98,9 +98,10 @@ class FeedService {
         'No se pudieron cargar los comentarios.',
       );
 
-  Future<FeedResult<FeedComment>> comment(String id, String text) => _call(
+  /// Comenta la publicación o, con [parentId], responde a un comentario.
+  Future<FeedResult<FeedComment>> comment(String id, String text, {String? parentId}) => _call(
         () => HttpLogger.post(Uri.parse('$_base/posts/$id/comments'),
-            headers: _json, showErrorNotices: false, body: jsonEncode({'text': text})),
+            headers: _json, showErrorNotices: false, body: jsonEncode({'text': text, 'parentCommentId': parentId})),
         (d) => FeedComment.fromJson(d as Map<String, dynamic>),
         'No se pudo enviar el comentario.',
       );

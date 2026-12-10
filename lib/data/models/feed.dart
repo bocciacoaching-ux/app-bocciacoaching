@@ -230,6 +230,13 @@ class FeedComment {
   final int reactionCount;
   final FeedReaction? myReaction;
 
+  /// Comentario principal del hilo (null si este es un comentario principal).
+  final String? parentId;
+  final String? replyToUserId;
+  final String? replyToName;
+
+  bool get isReply => parentId != null;
+
   const FeedComment._({
     required this.id,
     required this.author,
@@ -240,6 +247,9 @@ class FeedComment {
     required this.reactions,
     required this.reactionCount,
     required this.myReaction,
+    this.parentId,
+    this.replyToUserId,
+    this.replyToName,
   });
 
   factory FeedComment.fromJson(Map<String, dynamic> j) {
@@ -254,6 +264,9 @@ class FeedComment {
       reactions: r is Map ? r.map((k, v) => MapEntry(k.toString(), _i(v))) : const {},
       reactionCount: _i(j['reactionCount']),
       myReaction: FeedReaction.parse(_sn(j['myReaction'])),
+      parentId: _sn(j['parentCommentId']),
+      replyToUserId: _sn(j['replyToUserId']),
+      replyToName: _sn(j['replyToName']),
     );
   }
 
@@ -267,6 +280,9 @@ class FeedComment {
         reactions: reactions,
         reactionCount: count,
         myReaction: mine,
+        parentId: parentId,
+        replyToUserId: replyToUserId,
+        replyToName: replyToName,
       );
 
   /// Las 3 reacciones más usadas.
