@@ -72,4 +72,48 @@ void main() {
     expect(p.throws[0].successZoneId, isNull);
     expect(PlayScript.tryParse(p.encode())!.elements.length, 2);
   });
+
+  test('zona prohibida, flecha, texto, carambola y bola que sale', () {
+    final p = PlayScript.tryParse('''
+{
+  "elements": [
+    {"id": "e1", "type": "zona", "x": 9, "y": 2, "label": "Zona A"},
+    {"id": "e2", "type": "prohibida", "x": 7, "y": 3, "r": 0.8},
+    {"id": "e3", "type": "flecha", "x": 4, "y": 1, "x2": 6, "y2": 1.5},
+    {"id": "e4", "type": "texto", "x": 6, "y": 5, "label": "Abrir por aquí"}
+  ],
+  "balls": [
+    {"id": "j", "color": "blanca", "x": 9, "y": 2},
+    {"id": "a1", "color": "azul", "x": 8.4, "y": 2.2},
+    {"id": "a2", "color": "azul", "x": 9.6, "y": 2.4}
+  ],
+  "throws": [
+    {"id": "t1", "color": "roja", "box": 3, "kind": "desplaza", "toX": 8.4, "toY": 2.2,
+     "successZoneId": "e1", "failZoneId": "e2",
+     "hits": [{"ballId": "a1", "toX": 9.5, "toY": 2.3}, {"ballId": "a2", "toX": 12.5, "toY": 2.5, "by": "a1", "out": true}]},
+    {"id": "t2", "color": "roja", "box": 3, "kind": "bloquea", "toX": 6, "toY": 2.5}
+  ]
+}''')!;
+    expect(p.forbiddenZones.single.contains(const Offset(7.2, 3.1)), isTrue);
+    expect(p.elements[2].end, const Offset(6, 1.5));
+    expect(p.courtLabel(p.elements[0]), 'Zona A');
+    expect(p.courtLabel(p.elements[1]), 'NO VALE');
+    expect(p.successText, 'Vale si tu roja queda en Zona A · no vale si queda en la zona prohibida');
+    expect(p.throws[0].hits[1].by, 'a1');
+    expect(p.throws[0].hits[1].out, isTrue);
+    expect(p.throws[1].kind, 'bloquea');
+    // La azul que salió ya no está para el segundo lanzamiento.
+    expect(p.idsBefore(1), isNot(contains('a2')));
+    expect(p.positionsBefore(1).containsKey('a2'), isFalse);
+    // Si se quita la bola que golpeaba, la carambola la hace la lanzada.
+    p.throws[0].hits.removeAt(0);
+    p.renumber();
+    expect(p.throws[0].hits.single.by, isNull);
+    // Al borrar la zona prohibida se quita la condición.
+    p.elements.removeAt(1);
+    p.renumber();
+    expect(p.throws[0].failZoneId, isNull);
+    expect(PlayHit.edgeOf(const Offset(12.2, 3)), const Offset(12.5, 3));
+    expect(PlayHit.edgeOf(const Offset(8, 0.3)), const Offset(8, 0));
+  });
 }

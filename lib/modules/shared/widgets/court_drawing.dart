@@ -164,12 +164,89 @@ abstract final class BocciaCourt {
   static const coneColor = Color(0xFFF57C00);
   static const obstacleColor = Color(0xFF546E7A);
   static const zoneColor = Color(0xFF2E7D32);
+  static const forbiddenColor = Color(0xFFC62828);
+  static const arrowColor = Color(0xFF2F5E7E);
+  static const textColor = Color(0xFF1F2A33);
 
-  /// Elemento de la jugada: 'cono' en [at], 'obstaculo' de [at] a [end] o 'zona' de radio [radius] (m).
+  static void _dashedCircle(Canvas canvas, Offset c, double r, Color color) {
+    final path = Path()..addOval(Rect.fromCircle(center: c, radius: r));
+    final dash = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 10) {
+        canvas.drawPath(m.extractPath(d, math.min(d + 6, m.length)), dash);
+      }
+    }
+  }
+
+  static void _text(Canvas canvas, String text, Offset center, Color color, double size, {bool boxed = false}) {
+    final tp = TextPainter(
+      text: TextSpan(text: text, style: TextStyle(color: color, fontSize: size, fontWeight: FontWeight.w800)),
+      textDirection: TextDirection.ltr,
+      maxLines: 2,
+    )..layout(maxWidth: 160);
+    final o = center - Offset(tp.width / 2, tp.height / 2);
+    if (boxed) {
+      final r = RRect.fromRectAndRadius(
+          Rect.fromLTWH(o.dx - 6, o.dy - 3, tp.width + 12, tp.height + 6), const Radius.circular(6));
+      canvas.drawRRect(r, Paint()..color = Colors.white.withValues(alpha: 0.9));
+      canvas.drawRRect(r, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = color.withValues(alpha: 0.4));
+    }
+    tp.paint(canvas, o);
+  }
+
+  /// Elemento de la jugada: 'cono' en [at], 'obstaculo' o 'flecha' de [at] a [end], 'zona' o
+  /// 'prohibida' de radio [radius] (m) o 'texto' ([label] en [at]). [label] en las demás se
+  /// escribe al lado.
   static void paintElement(Canvas canvas, double k, String type, Offset at,
-      {Offset? end, double radius = 0.6, bool selected = false}) {
+      {Offset? end, double radius = 0.6, bool selected = false, String? label}) {
     final c = at * k;
+    final fs = (k * 0.27).clamp(8.0, 11.5).toDouble();
     switch (type) {
+      case 'texto':
+        _text(canvas, (label ?? '').isEmpty ? 'Texto' : label!, c, textColor, fs + 1, boxed: true);
+      case 'flecha':
+        final e = (end ?? at + const Offset(1, 0)) * k;
+        final d = e - c;
+        if (d.distance > 2) {
+          final u = d / d.distance;
+          final n = Offset(-u.dy, u.dx);
+          final paint = Paint()
+            ..color = arrowColor
+            ..strokeWidth = 3
+            ..strokeCap = StrokeCap.round;
+          final body = e - u * 10;
+          for (var t = 0.0; t < (body - c).distance; t += 12) {
+            final a = c + u * t;
+            final b = c + u * math.min(t + 7, (body - c).distance);
+            canvas.drawLine(a, b, paint);
+          }
+          canvas.drawPath(
+              Path()
+                ..moveTo(e.dx, e.dy)
+                ..lineTo((e - u * 13 + n * 7).dx, (e - u * 13 + n * 7).dy)
+                ..lineTo((e - u * 13 - n * 7).dx, (e - u * 13 - n * 7).dy)
+                ..close(),
+              Paint()..color = arrowColor);
+          if ((label ?? '').isNotEmpty) _text(canvas, label!, (c + e) / 2 - n * 12, arrowColor, fs);
+        }
+      case 'prohibida':
+        final r = radius * k;
+        canvas.drawCircle(c, r, Paint()..color = forbiddenColor.withValues(alpha: 0.10));
+        _dashedCircle(canvas, c, r, forbiddenColor);
+        final x = math.min(r * 0.35, 9.0);
+        final xp = Paint()
+          ..color = forbiddenColor.withValues(alpha: 0.55)
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(c - Offset(x, x), c + Offset(x, x), xp);
+        canvas.drawLine(c - Offset(x, -x), c + Offset(x, -x), xp);
+        if ((label ?? '').isNotEmpty) _text(canvas, label!, c - Offset(0, r + fs), forbiddenColor, fs);
       case 'obstaculo':
         final e = (end ?? at + const Offset(0, 1)) * k;
         canvas.drawLine(c + const Offset(1.5, 2), e + const Offset(1.5, 2), Paint()
@@ -180,19 +257,12 @@ abstract final class BocciaCourt {
           ..color = obstacleColor
           ..strokeWidth = math.max(0.14 * k, 5)
           ..strokeCap = StrokeCap.round);
+        if ((label ?? '').isNotEmpty) _text(canvas, label!, (c.dy < e.dy ? c : e) - Offset(0, fs + 4), obstacleColor, fs);
       case 'zona':
         final r = radius * k;
         canvas.drawCircle(c, r, Paint()..color = zoneColor.withValues(alpha: 0.10));
-        final path = Path()..addOval(Rect.fromCircle(center: c, radius: r));
-        final dash = Paint()
-          ..color = zoneColor
-          ..strokeWidth = 2
-          ..style = PaintingStyle.stroke;
-        for (final m in path.computeMetrics()) {
-          for (var d = 0.0; d < m.length; d += 10) {
-            canvas.drawPath(m.extractPath(d, math.min(d + 6, m.length)), dash);
-          }
-        }
+        _dashedCircle(canvas, c, r, zoneColor);
+        if ((label ?? '').isNotEmpty) _text(canvas, label!, c - Offset(0, r + fs), zoneColor, fs);
       default:
         final r = math.max(0.17 * k, 6.0);
         final tri = Path()
@@ -204,9 +274,10 @@ abstract final class BocciaCourt {
         canvas.drawPath(tri, Paint()..color = coneColor);
         canvas.drawRect(Rect.fromLTWH(c.dx - r * 0.45, c.dy - r * 0.05, r * 0.9, r * 0.22),
             Paint()..color = Colors.white.withValues(alpha: 0.85));
+        if ((label ?? '').isNotEmpty) _text(canvas, label!, c + Offset(0, r + fs * 0.6), coneColor, fs);
     }
     if (selected) {
-      canvas.drawCircle(c, (type == 'zona' ? radius * k : math.max(0.25 * k, 9)) + 5, Paint()
+      canvas.drawCircle(c, (type == 'zona' || type == 'prohibida' ? radius * k : math.max(0.25 * k, 9)) + 5, Paint()
         ..color = AppColors.primary
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5);

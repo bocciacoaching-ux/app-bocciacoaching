@@ -182,11 +182,16 @@ class _Ball {
 
   /// Bola montada sobre otra: se dibuja encima con sombra.
   final bool mountedAtEnd;
-  const _Ball(this.color, this.start, {this.appearAt = 0, this.moves = const [], this.mountedAtEnd = false});
+
+  /// Desde cuándo ya no se ve (salió de la cancha).
+  final double? goneAt;
+  const _Ball(this.color, this.start,
+      {this.appearAt = 0, this.moves = const [], this.mountedAtEnd = false, this.goneAt});
 
   /// Posición y altura (0..1, para las bolas aéreas) en el instante [t].
   (Offset, double)? at(double t) {
     if (t < appearAt) return null;
+    if (goneAt != null && t >= goneAt!) return null;
     var pos = start;
     for (final m in moves) {
       if (t >= m.t1) {
@@ -212,10 +217,18 @@ class _Play {
   final Offset target;
   final double meters;
   const _Play(this.balls, this.caption, this.box, this.target, this.meters, this.ownColor,
-      {this.penaltyBox = false, this.ballScale = 1, this.showMark = true, this.elements = const [], this.success});
+      {this.penaltyBox = false,
+      this.ballScale = 1,
+      this.showMark = true,
+      this.elements = const [],
+      this.elementLabels = const [],
+      this.success});
 
-  /// Conos, obstáculos y zonas de la jugada del entrenador.
+  /// Conos, obstáculos, zonas, flechas y textos de la jugada del entrenador.
   final List<PlayElement> elements;
+
+  /// Rótulo de cada elemento (mismo orden que [elements]).
+  final List<String?> elementLabels;
 
   /// Condición de éxito de la jugada (se muestra bajo la explicación).
   final String? success;
@@ -270,6 +283,7 @@ class _Play {
     final n = sc.throws.length;
     final slot = n == 0 ? 0.0 : 0.86 / n;
     final mounted = <String>{};
+    final gone = <String, double>{};
     final pos = <String, Offset>{for (final b in sc.balls) b.id: b.at};
     for (var i = 0; i < n; i++) {
       final t = sc.throws[i];
@@ -319,18 +333,30 @@ class _Play {
       }
       starts[t.id] = (_colorOf(t.color), from, t0 - 0.02);
       moves[t.id] = ms;
+      // Bolas desplazadas: las golpea la lanzada al contacto; en una carambola, la que
+      // golpea otra bola desplazada sale cuando esa va a mitad de camino.
+      final dur = slot * 0.3;
+      final startOf = <String, double>{};
       for (final h in t.hits) {
         final list = moves[h.ballId];
         if (list == null) continue;
-        list.add(_Move(contact, math.min(contact + slot * 0.3, 0.97), h.to, curve: Curves.easeOutCubic));
+        final by = h.by == null ? null : startOf[h.by];
+        final a = math.min(by == null ? contact : by + dur * 0.45, 0.95);
+        final b = math.min(a + dur, 0.97);
+        startOf[h.ballId] = a;
+        list.add(_Move(a, b, h.to, curve: Curves.easeOutCubic));
         pos[h.ballId] = h.to;
+        if (h.out) gone[h.ballId] = math.min(b + 0.02, 0.99);
       }
       pos[t.id] = t.to;
     }
     final balls = [
       for (final e in starts.entries)
         _Ball(e.value.$1, e.value.$2,
-            appearAt: e.value.$3, moves: moves[e.key] ?? const [], mountedAtEnd: mounted.contains(e.key)),
+            appearAt: e.value.$3,
+            moves: moves[e.key] ?? const [],
+            mountedAtEnd: mounted.contains(e.key),
+            goneAt: gone[e.key]),
     ];
     final first = sc.throws.isEmpty ? null : sc.throws.first;
     final box = first?.box ?? 3;
@@ -342,16 +368,12 @@ class _Play {
       final dot = d.indexOf('.');
       caption = d.isEmpty ? 'Jugada del entrenador' : (dot > 0 ? d.substring(0, dot) : d);
     }
-    // Condición de éxito: "Vale si tu roja queda en la zona".
-    String? success;
-    for (final t in sc.throws) {
-      if (t.successZoneId != null && sc.elementById(t.successZoneId) != null) {
-        success = 'Vale si tu ${t.color} queda en ${sc.zoneLabel(t.successZoneId!)}';
-        break;
-      }
-    }
+    // Condición: "Vale si tu roja queda en la zona · no vale si queda en la zona prohibida".
     return _Play(balls, caption, box, target, target.dx - _Court.line, own,
-        showMark: false, elements: sc.elements, success: success);
+        showMark: false,
+        elements: sc.elements,
+        elementLabels: [for (final e in sc.elements) sc.courtLabel(e)],
+        success: sc.successText);
   }
 
   static _Play build(BocciaShotAnimation w) {
@@ -565,8 +587,10 @@ class _CourtPainter extends CustomPainter {
       tp.paint(canvas, Offset(c.dx - tp.width / 2, sq.bottom + 3));
     }
 
-    for (final e in play.elements) {
-      BocciaCourt.paintElement(canvas, k, e.type, e.at, end: e.end, radius: e.radius);
+    for (var i = 0; i < play.elements.length; i++) {
+      final e = play.elements[i];
+      BocciaCourt.paintElement(canvas, k, e.type, e.at,
+          end: e.end, radius: e.radius, label: i < play.elementLabels.length ? play.elementLabels[i] : e.label);
     }
 
     _paintAthlete(canvas, k);

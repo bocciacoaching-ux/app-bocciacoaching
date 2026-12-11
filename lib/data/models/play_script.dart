@@ -10,9 +10,10 @@ import 'dart:ui' show Offset;
 class PlayScript {
   static const maxBalls = 13;
   static const maxThrows = 12;
-  static const maxElements = 20;
+  static const maxElements = 24;
+  static const maxHits = 6;
   static const colors = ['blanca', 'roja', 'azul'];
-  static const kinds = ['rodando', 'aerea', 'banda', 'desplaza', 'montar', 'empuja'];
+  static const kinds = ['rodando', 'aerea', 'banda', 'desplaza', 'montar', 'empuja', 'bloquea'];
   static const kindLabels = {
     'rodando': 'Rodando',
     'aerea': 'Aérea',
@@ -20,6 +21,7 @@ class PlayScript {
     'desplaza': 'Desplaza',
     'montar': 'Montar',
     'empuja': 'Empuja la blanca',
+    'bloquea': 'Bloquea',
   };
 
   String? description;
@@ -27,7 +29,7 @@ class PlayScript {
   final List<PlayBall> balls;
   final List<PlayThrow> throws;
 
-  /// Conos, obstáculos y zonas objetivo.
+  /// Conos, obstáculos, zonas (objetivo y prohibidas), flechas y textos.
   final List<PlayElement> elements;
 
   PlayScript({
@@ -44,6 +46,9 @@ class PlayScript {
 
   List<PlayElement> get zones => elements.where((e) => e.type == 'zona').toList();
 
+  /// Zonas donde la bola no debe quedar.
+  List<PlayElement> get forbiddenZones => elements.where((e) => e.type == 'prohibida').toList();
+
   PlayElement? elementById(String? id) {
     for (final e in elements) {
       if (e.id == id) return e;
@@ -51,11 +56,52 @@ class PlayScript {
     return null;
   }
 
-  /// "Zona 1", "Zona 2"… según su orden.
+  /// "la zona", "la zona 2", "la zona prohibida"… o el nombre que le puso el entrenador.
   String zoneLabel(String id) {
-    final z = zones;
+    final e = elementById(id);
+    final name = e?.label?.trim() ?? '';
+    if (name.isNotEmpty) return name;
+    final forbidden = e?.type == 'prohibida';
+    final z = forbidden ? forbiddenZones : zones;
     final i = z.indexWhere((e) => e.id == id);
-    return z.length <= 1 ? 'la zona' : 'la zona ${i + 1}';
+    final base = forbidden ? 'la zona prohibida' : 'la zona';
+    return z.length <= 1 ? base : '$base ${i + 1}';
+  }
+
+  /// Rótulo sobre la cancha: el nombre o "ZONA OBJETIVO" / "ZONA 2" / "NO VALE".
+  String? courtLabel(PlayElement e) {
+    final name = e.label?.trim() ?? '';
+    if (name.isNotEmpty) return name;
+    switch (e.type) {
+      case 'zona':
+        final z = zones;
+        return z.length > 1 ? 'ZONA ${z.indexOf(e) + 1}' : 'ZONA OBJETIVO';
+      case 'prohibida':
+        final z = forbiddenZones;
+        return z.length > 1 ? 'NO VALE ${z.indexOf(e) + 1}' : 'NO VALE';
+      default:
+        return null;
+    }
+  }
+
+  /// Condición de la jugada para mostrar bajo la animación.
+  String? get successText {
+    final parts = <String>[];
+    for (final t in throws) {
+      if (t.successZoneId != null && elementById(t.successZoneId) != null) {
+        parts.add('Vale si tu ${t.color} queda en ${zoneLabel(t.successZoneId!)}');
+        break;
+      }
+    }
+    for (final t in throws) {
+      if (t.failZoneId != null && elementById(t.failZoneId) != null) {
+        parts.add('no vale si queda en ${zoneLabel(t.failZoneId!)}');
+        break;
+      }
+    }
+    if (parts.isEmpty) return null;
+    final s = parts.join(' · ');
+    return '${s[0].toUpperCase()}${s.substring(1)}';
   }
 
   /// Id libre para un elemento.
@@ -72,11 +118,21 @@ class PlayScript {
 
   PlayScript copy() => PlayScript.fromJson(toJson());
 
-  /// Ids de las bolas que existen antes del lanzamiento [index] (las iniciales y las ya lanzadas).
-  List<String> idsBefore(int index) => [
-        for (final b in balls) b.id,
-        for (var i = 0; i < index && i < throws.length; i++) throws[i].id,
-      ];
+  /// Ids de las bolas que están en la cancha antes del lanzamiento [index] (las iniciales y
+  /// las ya lanzadas, sin las que salieron de la cancha).
+  List<String> idsBefore(int index) {
+    final out = <String>{
+      for (var i = 0; i < index && i < throws.length; i++)
+        for (final h in throws[i].hits)
+          if (h.out) h.ballId,
+    };
+    return [
+      for (final b in balls)
+        if (!out.contains(b.id)) b.id,
+      for (var i = 0; i < index && i < throws.length; i++)
+        if (!out.contains(throws[i].id)) throws[i].id,
+    ];
+  }
 
   /// Color de una bola por su id (inicial o lanzada).
   String? colorOf(String id) {
@@ -89,14 +145,19 @@ class PlayScript {
     return null;
   }
 
-  /// Dónde está cada bola justo antes del lanzamiento [index].
+  /// Dónde está cada bola justo antes del lanzamiento [index] (las que salieron no están).
   Map<String, Offset> positionsBefore(int index) {
     final pos = <String, Offset>{for (final b in balls) b.id: b.at};
     for (var i = 0; i < index && i < throws.length; i++) {
       final t = throws[i];
       pos[t.id] = t.to;
       for (final h in t.hits) {
-        if (pos.containsKey(h.ballId)) pos[h.ballId] = h.to;
+        if (!pos.containsKey(h.ballId)) continue;
+        if (h.out) {
+          pos.remove(h.ballId);
+        } else {
+          pos[h.ballId] = h.to;
+        }
       }
     }
     return pos;
@@ -117,8 +178,10 @@ class PlayScript {
   /// Renumera los lanzamientos (t1, t2…) y quita golpes a bolas que ya no existen.
   void renumber() {
     final zoneIds = zones.map((z) => z.id).toSet();
+    final forbiddenIds = forbiddenZones.map((z) => z.id).toSet();
     for (final t in throws) {
       if (t.successZoneId != null && !zoneIds.contains(t.successZoneId)) t.successZoneId = null;
+      if (t.failZoneId != null && !forbiddenIds.contains(t.failZoneId)) t.failZoneId = null;
     }
     final rename = <String, String>{};
     for (var i = 0; i < throws.length; i++) {
@@ -131,7 +194,16 @@ class PlayScript {
       for (final h in throws[i].hits) {
         h.ballId = rename[h.ballId] ?? h.ballId;
       }
+      for (final h in throws[i].hits) {
+        if (h.by != null) h.by = rename[h.by] ?? h.by;
+      }
       throws[i].hits.removeWhere((h) => !valid.contains(h.ballId));
+      // Carambola: quien golpea tiene que ser una bola desplazada antes en el mismo lanzamiento.
+      final seen = <String>{};
+      for (final h in throws[i].hits) {
+        if (h.by != null && !seen.contains(h.by)) h.by = null;
+        seen.add(h.ballId);
+      }
       final on = throws[i].onBallId;
       if (on != null) throws[i].onBallId = rename[on] ?? on;
       if (throws[i].onBallId != null && !valid.contains(throws[i].onBallId)) throws[i].onBallId = null;
@@ -190,7 +262,8 @@ class PlayScript {
 double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}') ?? 0;
 double? _dn(Object? v) => v == null ? null : (v is num ? v.toDouble() : double.tryParse('$v'));
 
-/// Elemento de la cancha: cono, obstáculo (barra de [at] a [end]) o zona objetivo (radio [r]).
+/// Elemento de la cancha: cono, obstáculo (barra de [at] a [end]), zona objetivo o prohibida
+/// (radio [r]), flecha de indicación (de [at] a [end]) o texto ([label]).
 class PlayElement {
   String id;
   String type;
@@ -199,28 +272,49 @@ class PlayElement {
   double? x2;
   double? y2;
   double? r;
-  PlayElement({required this.id, required this.type, required this.x, required this.y, this.x2, this.y2, this.r});
 
-  static const types = ['cono', 'obstaculo', 'zona'];
-  static const labels = {'cono': 'Cono', 'obstaculo': 'Obstáculo', 'zona': 'Zona objetivo'};
+  /// Nombre o texto que se muestra en la cancha (obligatorio en 'texto').
+  String? label;
+  PlayElement(
+      {required this.id, required this.type, required this.x, required this.y, this.x2, this.y2, this.r, this.label});
+
+  static const types = ['cono', 'obstaculo', 'zona', 'prohibida', 'flecha', 'texto'];
+  static const labels = {
+    'cono': 'Cono',
+    'obstaculo': 'Obstáculo',
+    'zona': 'Zona objetivo',
+    'prohibida': 'Zona prohibida',
+    'flecha': 'Flecha',
+    'texto': 'Texto',
+  };
+
+  /// Elementos con dos puntas.
+  bool get hasEnd => type == 'obstaculo' || type == 'flecha';
+
+  /// Zonas con radio.
+  bool get isArea => type == 'zona' || type == 'prohibida';
 
   Offset get at => Offset(x, y);
-  Offset get end => Offset(x2 ?? x, y2 ?? y + 1);
+  Offset get end => Offset(x2 ?? x + (type == 'flecha' ? 1 : 0), y2 ?? y + (type == 'flecha' ? 0 : 1));
   double get radius => r ?? 0.6;
 
   /// La posición queda dentro de la zona.
-  bool contains(Offset p) => type == 'zona' && (p - at).distance <= radius;
+  bool contains(Offset p) => isArea && (p - at).distance <= radius;
 
   factory PlayElement.fromJson(Map<String, dynamic> j) {
     final type = PlayElement.types.contains(j['type']) ? j['type'] as String : 'cono';
+    final ends = type == 'obstaculo' || type == 'flecha';
+    final area = type == 'zona' || type == 'prohibida';
+    final label = j['label']?.toString().trim();
     return PlayElement(
       id: '${j['id'] ?? ''}',
       type: type,
       x: PlayScript.clampX(_d(j['x'])),
       y: PlayScript.clampY(_d(j['y'])),
-      x2: type == 'obstaculo' ? PlayScript.clampX(_dn(j['x2']) ?? _d(j['x'])) : null,
-      y2: type == 'obstaculo' ? PlayScript.clampY(_dn(j['y2']) ?? _d(j['y']) + 1) : null,
-      r: type == 'zona' ? (_dn(j['r']) ?? 0.6).clamp(0.2, 2.5).toDouble() : null,
+      x2: ends ? PlayScript.clampX(_dn(j['x2']) ?? _d(j['x']) + (type == 'flecha' ? 1 : 0)) : null,
+      y2: ends ? PlayScript.clampY(_dn(j['y2']) ?? _d(j['y']) + (type == 'flecha' ? 0 : 1)) : null,
+      r: area ? (_dn(j['r']) ?? 0.6).clamp(0.2, 2.5).toDouble() : null,
+      label: label == null || label.isEmpty ? null : label,
     );
   }
 
@@ -229,8 +323,9 @@ class PlayElement {
         'type': type,
         'x': _r(x),
         'y': _r(y),
-        if (type == 'obstaculo') ...{'x2': _r(end.dx), 'y2': _r(end.dy)},
-        if (type == 'zona') 'r': _r(radius),
+        if (hasEnd) ...{'x2': _r(end.dx), 'y2': _r(end.dy)},
+        if (isArea) 'r': _r(radius),
+        if ((label ?? '').trim().isNotEmpty) 'label': label!.trim(),
       };
 }
 
@@ -273,6 +368,9 @@ class PlayThrow {
   /// Éxito si la bola lanzada queda dentro de esta zona objetivo.
   String? successZoneId;
 
+  /// No vale si la bola lanzada queda dentro de esta zona prohibida.
+  String? failZoneId;
+
   Offset? get via => viaX == null || viaY == null ? null : Offset(viaX!, viaY!);
 
   PlayThrow({
@@ -288,6 +386,7 @@ class PlayThrow {
     this.viaY,
     this.onBallId,
     this.successZoneId,
+    this.failZoneId,
   }) : hits = hits ?? [];
 
   Offset get to => Offset(toX, toY);
@@ -314,6 +413,7 @@ class PlayThrow {
         viaY: _dn(j['viaY']) == null ? null : PlayScript.clampY(_dn(j['viaY'])!),
         onBallId: j['onBallId']?.toString(),
         successZoneId: j['successZoneId']?.toString(),
+        failZoneId: j['failZoneId']?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -328,14 +428,22 @@ class PlayThrow {
         if (via != null) ...{'viaX': _r(viaX!), 'viaY': _r(viaY!)},
         if (onBallId != null) 'onBallId': onBallId,
         if (successZoneId != null) 'successZoneId': successZoneId,
+        if (failZoneId != null) 'failZoneId': failZoneId,
       };
 }
 
+/// Bola desplazada en un lanzamiento y dónde termina.
 class PlayHit {
   String ballId;
   double toX;
   double toY;
-  PlayHit({required this.ballId, required this.toX, required this.toY});
+
+  /// Carambola: bola desplazada (en este lanzamiento) que la golpea; null = la bola lanzada.
+  String? by;
+
+  /// Sale de la cancha (termina en el borde y se retira).
+  bool out;
+  PlayHit({required this.ballId, required this.toX, required this.toY, this.by, this.out = false});
 
   Offset get to => Offset(toX, toY);
 
@@ -343,9 +451,30 @@ class PlayHit {
         ballId: '${j['ballId'] ?? ''}',
         toX: PlayScript.clampX(_d(j['toX'])),
         toY: PlayScript.clampY(_d(j['toY'])),
+        by: (j['by']?.toString().trim().isEmpty ?? true) ? null : j['by'].toString().trim(),
+        out: j['out'] == true,
       );
 
-  Map<String, dynamic> toJson() => {'ballId': ballId, 'toX': _r(toX), 'toY': _r(toY)};
+  Map<String, dynamic> toJson() => {
+        'ballId': ballId,
+        'toX': _r(toX),
+        'toY': _r(toY),
+        if (by != null) 'by': by,
+        if (out) 'out': true,
+      };
+
+  /// Punto del borde de la cancha más cercano (para una bola que sale).
+  static Offset edgeOf(Offset p) {
+    final x = p.dx.clamp(2.5, 12.5).toDouble();
+    final y = p.dy.clamp(0.0, 6.0).toDouble();
+    final dEnd = 12.5 - x;
+    final dTop = y;
+    final dBottom = 6 - y;
+    final m = [dEnd, dTop, dBottom].reduce((a, b) => a < b ? a : b);
+    if (m == dEnd) return Offset(12.5, y);
+    if (m == dTop) return Offset(x, 0);
+    return Offset(x, 6);
+  }
 }
 
 double _r(double v) => (v * 100).round() / 100;
