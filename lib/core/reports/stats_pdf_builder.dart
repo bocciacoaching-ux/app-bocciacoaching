@@ -858,7 +858,7 @@ class StatsPdfBuilder {
 
   pw.Widget _ballTable(List<BocciaBall> balls, PdfColor color) {
     // Separadores de tiro corto (≤300), medio (350-650) y largo (≥700).
-    const zoneBreaks = {350.0, 700.0};
+    const zoneBreaks = [350.0, 700.0];
 
     pw.Widget distanceCell(double d) => pw.Container(
           padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 4),
