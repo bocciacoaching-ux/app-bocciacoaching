@@ -8,6 +8,7 @@ import '../../../core/services/effectiveness_service.dart';
 import '../../../core/services/micro_plan_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
+import '../../../data/models/bank_exercise.dart';
 import '../../../data/models/double_load.dart';
 import '../../../data/models/effectiveness.dart';
 import '../../../data/models/micro_plan.dart';
@@ -20,6 +21,7 @@ import '../widgets/intensity_widgets.dart';
 import '../../../core/services/live_training_service.dart';
 import '../../../data/models/live_training.dart' show IntensityCalibration;
 import '../widgets/section_setup_widgets.dart';
+import 'exercise_bank_screen.dart';
 import 'throw_time_screen.dart';
 
 /// "Planificar semana": genera las sesiones de un microciclo con el formato
@@ -1478,11 +1480,18 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             _componentCard(plan, day, c),
           ],
           const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: () => _addCustomBlock(day),
-            icon: const Icon(Icons.add_box_outlined, size: 18),
-            label: const Text('Agregar bloque de entrenamiento'),
-          ),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            FilledButton.tonalIcon(
+              onPressed: () => _openBank(plan, day),
+              icon: const Icon(Icons.local_library_outlined, size: 18),
+              label: const Text('Agregar del banco de ejercicios'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => _addCustomBlock(day),
+              icon: const Icon(Icons.add_box_outlined, size: 18),
+              label: const Text('Agregar bloque de entrenamiento'),
+            ),
+          ]),
         ],
       ],
     );
@@ -1560,6 +1569,54 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     exercise.dispose();
     throws.dispose();
     return result;
+  }
+
+  /// Abre el banco de ejercicios para agregar ejercicios a los días de la semana.
+  Future<void> _openBank(MicroPlan plan, MicroPlanDay day) async {
+    final i = plan.days.indexOf(day);
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ExerciseBankScreen(
+        plan: plan,
+        initialDayIndex: i < 0 ? _dayIndex : i,
+        onAdd: (e, d, throws) => _addFromBank(d, e, throws),
+      ),
+    ));
+    if (mounted) setState(() {});
+  }
+
+  /// Agrega un ejercicio del banco al día con sus valores por defecto. Si el
+  /// componente ya tiene ese ejercicio, le suma los lanzamientos. El día
+  /// conserva su total (se descuenta de los otros bloques).
+  void _addFromBank(MicroPlanDay day, BankExercise e, int throws) {
+    final before = day.throws;
+    var c = day.components.where((x) => x.key == e.componentKey).firstOrNull;
+    if (c == null) {
+      c = MicroPlanComponent(key: e.componentKey, name: e.componentName, percent: 0, sections: []);
+      day.components.add(c);
+    }
+    final existing = c.sections.where((s) => s.code.toUpperCase() == e.code.toUpperCase()).firstOrNull;
+    if (existing != null) {
+      existing.throws += throws;
+    } else {
+      final base = e.setup;
+      c.sections.add(MicroPlanSection(
+        code: e.code,
+        name: e.name,
+        throws: throws,
+        weight: 0,
+        ownDiagonal: day.ownDiagonal,
+        setup: base.isEmpty ? SectionSetup.empty : base,
+        throwsPerSet: e.isOpenGoal ? null : e.throwsPerSet,
+        goalMode: e.goalMode,
+        minHitsPerSet: e.isOpenGoal ? null : e.minHitsPerSet,
+        targetHits: e.isOpenGoal ? e.targetHits : null,
+      ));
+    }
+    _dirty = true;
+    if (before > 0 && day.components.any((x) => !identical(x, c) && x.throws > 0)) {
+      day.rebalanceComponent(c, c.throws, keepTotal: before);
+    }
+    if (mounted) setState(() {});
   }
 
   Future<void> _addCustomBlock(MicroPlanDay day) async {

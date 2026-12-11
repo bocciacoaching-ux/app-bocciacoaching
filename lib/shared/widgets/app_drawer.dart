@@ -11,6 +11,7 @@ import '../../core/routes/app_routes.dart';
 import 'app_scaffold.dart' show AppDrawerScope;
 import 'user_avatar.dart';
 import '../../modules/coach/views/double_load_screen.dart';
+import '../../modules/coach/views/exercise_bank_screen.dart';
 
 /// Rutas que tienen entrada en el menú lateral.
 enum AppDrawerRoute {
@@ -409,6 +410,20 @@ class AppDrawer extends StatelessWidget {
                                 MenuNavigation.go(
                                     context, AppRoutes.liveTrainings);
                               }
+                            },
+                          ),
+                          _item(
+                            context,
+                            icon: Icons.local_library_outlined,
+                            activeIcon: Icons.local_library,
+                            label: 'Banco de ejercicios',
+                            featureKey: FeatureKeys.coachTraining,
+                            active: false,
+                            onTap: () {
+                              final nav = Navigator.of(context);
+                              _close(context);
+                              nav.push(MaterialPageRoute(
+                                  builder: (_) => const ExerciseBankScreen()));
                             },
                           ),
                           _item(
