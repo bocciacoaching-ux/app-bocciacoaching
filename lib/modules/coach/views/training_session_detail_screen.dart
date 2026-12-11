@@ -886,8 +886,8 @@ class _TrainingSessionDetailScreenState
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(e.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-            Text(targetLabel(e.ownDiagonal, e.setup),
-                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            if (targetLabel(e.setup) case final where?)
+              Text(where, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
             if (e.goalLabel != null)
               Padding(
                 padding: const EdgeInsets.only(top: 3),

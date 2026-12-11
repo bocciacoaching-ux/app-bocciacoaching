@@ -2025,9 +2025,12 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
 
   SectionSetup _setupWithoutDistance(TrainingSection s) => s.setup.copyWith(clearDistance: true, clearMeters: true);
 
-  /// Recuadro destacado: con oponente o en diagonal propia, y a qué distancia lanzar.
+  /// Recuadro destacado: a qué distancia lanzar (la que se definió en la cancha).
   Widget _targetBox(TrainingSection s, Color color) {
-    final distance = s.setup.distanceText;
+    final distance = s.setup.hasJack
+        ? 'Diagonal ${SectionSetup.metersLabel(s.setup.diagonalMeters!)}'
+        : s.setup.distanceText;
+    if (distance == null) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
@@ -2036,21 +2039,9 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(s.ownDiagonal ? Icons.person_outline_rounded : Icons.people_outline_rounded, color: color, size: 22),
-        const SizedBox(width: 8),
-        Text(s.ownDiagonal ? 'Diagonal propia' : 'Con oponente',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: color)),
-        if (distance != null) ...[
-          Container(
-            width: 1,
-            height: 22,
-            margin: const EdgeInsets.symmetric(horizontal: 12),
-            color: color.withValues(alpha: 0.3),
-          ),
-          Icon(Icons.straighten_rounded, color: color, size: 20),
-          const SizedBox(width: 6),
-          Text(distance, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: color)),
-        ],
+        Icon(Icons.straighten_rounded, color: color, size: 20),
+        const SizedBox(width: 6),
+        Text(distance, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: color)),
       ]),
     );
   }
