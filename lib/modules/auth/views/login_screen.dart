@@ -170,7 +170,7 @@ class _LoginScreenState extends State<LoginScreen>
       await sessionProvider
           .saveSession(result['data'] as Map<String, dynamic>);
       // Guardar credenciales para re-autenticación biométrica
-      await sessionProvider.saveCredentials(email, password);
+      await sessionProvider.rememberEmail(email);
       if (!mounted) return;
       _goToNextScreen();
     } else {

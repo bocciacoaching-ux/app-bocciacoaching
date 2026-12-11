@@ -61,16 +61,8 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
-    // Sin tokens válidos pero con biometría y credenciales guardadas: la
-    // pantalla biométrica puede iniciar sesión de nuevo.
-    if (hasUser && biometricEnabled) {
-      final credentials = await sessionProvider.getCredentials();
-      if (!mounted) return;
-      if (credentials != null) {
-        Navigator.of(context).pushReplacementNamed(AppRoutes.biometricLock);
-        return;
-      }
-    }
+    // Sin tokens válidos: la contraseña no se guarda, así que hay que volver a
+    // iniciar sesión (la huella solo desbloquea una sesión vigente).
 
     // Sin sesión → limpiar restos y al login. Si había un usuario, avisar
     // que la sesión expiró (y no dejarlo en una pantalla vacía).

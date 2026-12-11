@@ -381,7 +381,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       final session = context.read<SessionProvider>();
       await session
           .saveSession(Map<String, dynamic>.from(result['data'] as Map));
-      if (password != null) await session.saveCredentials(email, password);
+      await session.rememberEmail(email);
       if (!mounted) return;
       TextInput.finishAutofillContext();
       ScaffoldMessenger.of(context).showSnackBar(

@@ -54,6 +54,7 @@ RUN BUILD_ID=$(date +%Y%m%d%H%M%S) && \
 FROM nginx:alpine
 COPY --from=builder /app/build/web /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY security_headers.conf /etc/nginx/snippets/security_headers.conf
 
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
