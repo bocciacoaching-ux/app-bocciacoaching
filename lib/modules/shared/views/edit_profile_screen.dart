@@ -19,6 +19,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 /// Pantalla para editar la información personal del usuario
 /// (incluida la foto de perfil).
 ///
@@ -341,10 +342,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return InputDecoration(
       prefixIcon: Icon(prefixIcon, color: AppColors.iconMuted, size: 20),
       hintText: hint,
-      hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+      hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: AppType.body),
       filled: true,
       fillColor: AppColors.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: AppColors.borderStrong),
@@ -370,13 +371,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Widget _label(String text, {bool required = true}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppSpace.s6),
       child: Text.rich(
         TextSpan(children: [
           TextSpan(
             text: text,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppType.bodySm,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
@@ -444,13 +445,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         child: value == null
             ? null
             : Row(children: [
-                Text(fmt(value), style: TextStyle(fontSize: 14, color: AppColors.textPrimary)),
+                Text(fmt(value), style: TextStyle(fontSize: AppType.body, color: AppColors.textPrimary)),
                 if (suffix != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.s8),
                   Flexible(
                     child: Text('· $suffix',
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12.5, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.primary, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ]),
@@ -465,8 +466,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     required ValueChanged<String?> onChanged,
   }) {
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpace.s8,
+      runSpacing: AppSpace.s8,
       children: [
         for (final e in options.entries)
           ChoiceChip(
@@ -507,7 +508,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Widget _errorBanner(String message) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.errorBg,
         borderRadius: BorderRadius.circular(12),
@@ -520,12 +521,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         children: [
           Icon(Icons.error_outline_rounded,
               color: AppColors.error, size: 18),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               message,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppType.bodySm,
                 fontWeight: FontWeight.w500,
                 color: AppColors.error,
                 height: 1.4,
@@ -656,7 +657,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   /// Tarjeta de sección del formulario.
   Widget _section({required String title, required IconData icon, required List<Widget> children}) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -672,11 +673,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(9)),
               child: Icon(icon, size: 17, color: AppColors.primary),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.s8),
             Text(title,
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
           ]),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           ...children,
         ],
       ),
@@ -686,7 +687,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _header(UserSession? session) {
     final name = '${_firstNameCtrl.text} ${_lastNameCtrl.text}'.trim();
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s20, AppSpace.s16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
@@ -705,29 +706,29 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Column(
         children: [
           _buildAvatar(session),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           Text(
             name.isEmpty ? 'Tu perfil' : name,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.white, fontSize: 19, fontWeight: FontWeight.bold),
+            style: const TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           TextButton.icon(
             onPressed: _loading ? null : _onPickImage,
             style: TextButton.styleFrom(
               foregroundColor: AppColors.white,
               backgroundColor: AppColors.onColorOverlay,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
+              textStyle: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600),
             ),
             icon: const Icon(Icons.image_outlined, size: 18),
             label: Text(_pickedImage == null ? 'Cambiar foto de perfil' : 'Elegir otra imagen'),
           ),
           if (_pickedImage != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Text('La nueva foto se guarda al tocar "Guardar cambios".',
-                style: TextStyle(color: AppColors.onColorMuted, fontSize: 12)),
+                style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
           ],
         ],
       ),
@@ -744,7 +745,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (_birthDate != null) (Icons.cake_outlined, '${_years(_birthDate!)} años'),
     ];
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s20, AppSpace.s24, AppSpace.s20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
@@ -762,38 +763,38 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
       child: Row(children: [
         _buildAvatar(session),
-        const SizedBox(width: 20),
+        const SizedBox(width: AppSpace.s20),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
               name.isEmpty ? 'Tu perfil' : name,
-              style: const TextStyle(color: AppColors.white, fontSize: 22, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: AppColors.white, fontSize: AppType.title, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             Text('Mantén tus datos al día: tus entrenadores los usan para planificar y para la dotación.',
-                style: TextStyle(color: AppColors.onColorMuted, fontSize: 13)),
+                style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm)),
             if (chips.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(spacing: 8, runSpacing: 8, children: [
+              const SizedBox(height: AppSpace.s12),
+              Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
                 for (final (icon, label) in chips)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
                     decoration: BoxDecoration(
                       color: AppColors.onColorOverlay,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(icon, size: 15, color: AppColors.white),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpace.s6),
                       Text(label,
-                          style: const TextStyle(color: AppColors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                          style: const TextStyle(color: AppColors.white, fontSize: AppType.label, fontWeight: FontWeight.w600)),
                     ]),
                   ),
               ]),
             ],
           ]),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppSpace.s16),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           TextButton.icon(
             onPressed: _loading ? null : _onPickImage,
@@ -801,16 +802,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               foregroundColor: AppColors.white,
               backgroundColor: AppColors.onColorOverlay,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
+              textStyle: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600),
             ),
             icon: const Icon(Icons.image_outlined, size: 18),
             label: Text(_pickedImage == null ? 'Cambiar foto de perfil' : 'Elegir otra imagen'),
           ),
           if (_pickedImage != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Text('Se guarda al tocar "Guardar cambios".',
-                style: TextStyle(color: AppColors.onColorMuted, fontSize: 12)),
+                style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
           ],
         ]),
       ]),
@@ -819,7 +820,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Widget _saveBar() {
     return Container(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
         color: AppColors.surface,
         boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
@@ -837,13 +838,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     foregroundColor: AppColors.primary,
                     side: BorderSide(color: AppColors.primary30, width: 1.2),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    textStyle: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700),
                   ),
                   child: const Text('Cancelar'),
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               flex: 2,
               child: SizedBox(
@@ -854,7 +855,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     backgroundColor: AppColors.primaryFill,
                     disabledBackgroundColor: AppColors.actionPrimaryDisabled,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    textStyle: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700),
                   ),
                   icon: _loading
                       ? const SizedBox(
@@ -887,7 +888,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         centerTitle: true,
         title: Text(
           'Editar perfil',
-          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
+          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm),
         ),
         leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textSecondary, size: 18),
@@ -912,10 +913,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   Widget pair(List<Widget> a, List<Widget> b) => wide
                       ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: a)),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: AppSpace.s16),
                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: b)),
                         ])
-                      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...a, const SizedBox(height: 16), ...b]);
+                      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...a, const SizedBox(height: AppSpace.s16), ...b]);
                   final personal = <Widget>[
                         // ── Datos personales ──
                         _section(
@@ -943,7 +944,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               validator: (v) => v == null || v.trim().isEmpty ? 'Introduce tus apellidos' : null,
                             ),
                             ]),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpace.s16),
                             pair([
                               _label('Tipo de documento', required: false),
                               DropdownButtonFormField<String>(
@@ -971,7 +972,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 validator: (v) => v == null || v.trim().isEmpty ? 'Introduce tu documento' : null,
                               ),
                             ]),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpace.s16),
                             pair([
                               _label('Fecha de nacimiento', required: false),
                               _dateField(
@@ -992,7 +993,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 onChanged: (v) => setState(() => _gender = v),
                               ),
                             ]),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpace.s16),
                             _label('Teléfono celular', required: false),
                             TextFormField(
                               controller: _phoneCtrl,
@@ -1005,16 +1006,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               decoration: _decoration(hint: 'Ej. +57 300 123 4567', prefixIcon: Icons.phone_iphone_rounded),
                             ),
                             // ── Tallas y medidas (implementación deportiva) ──
-                            const SizedBox(height: 20),
+                            const SizedBox(height: AppSpace.s20),
                             Divider(height: 1, color: AppColors.border),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpace.s16),
                             Row(children: [
                               Icon(Icons.checkroom_outlined, size: 18, color: AppColors.primary),
-                              SizedBox(width: 8),
+                              SizedBox(width: AppSpace.s8),
                               Text('Tallas y medidas',
-                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                                  style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                             ]),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: AppSpace.s12),
                             pair([
                               _label('Estatura (cm)', required: false),
                               TextFormField(
@@ -1042,7 +1043,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 },
                               ),
                             ]),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpace.s16),
                             pair([
                               _label('Camiseta', required: false),
                               _sizePicker(
@@ -1058,7 +1059,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 onChanged: (v) => setState(() => _jacketSize = v),
                               ),
                             ]),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpace.s16),
                             pair([
                               _label('Pantalón', required: false),
                               _sizePicker(
@@ -1077,7 +1078,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     .copyWith(counterText: ''),
                               ),
                             ]),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpace.s16),
                             _label('Observaciones', required: false),
                             TextFormField(
                               controller: _sizeNotesCtrl,
@@ -1091,7 +1092,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                             Text(
                               'Se usan para la dotación de uniformes e implementación deportiva del equipo.',
-                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -1115,7 +1116,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 return ok ? null : 'Correo no válido';
                               },
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpace.s16),
                             _label('Ubicación', required: false),
                             // País (ISO 3166-1) → departamento (ISO 3166-2) → municipio (DIVIPOLA).
                             LocationPicker(
@@ -1129,13 +1130,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                             if (_location.isEmpty && _countryCtrl.text.trim().isNotEmpty)
                               Padding(
-                                padding: const EdgeInsets.only(top: 6),
+                                padding: const EdgeInsets.only(top: AppSpace.s6),
                                 child: Text(
                                   'Tenías "${_countryCtrl.text.trim()}". Elige el país de la lista para completarlo.',
-                                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                                 ),
                               ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpace.s16),
                             _label('Dirección', required: false),
                             TextFormField(
                               controller: _addressCtrl,
@@ -1148,7 +1149,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
 
                         // ── Contacto de emergencia ──
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpace.s16),
                         _section(
                           title: 'Contacto de emergencia',
                           icon: Icons.health_and_safety_outlined,
@@ -1174,16 +1175,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 decoration: _decoration(hint: 'Número de contacto', prefixIcon: Icons.call_outlined),
                               ),
                             ]),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: AppSpace.s8),
                             Text(
                               'Solo lo ven tus entrenadores, para avisar en caso de emergencia en entrenamientos o competencias.',
-                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                             ),
                           ],
                         ),
 
                         // ── Perfil deportivo ──
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpace.s16),
                         _section(
                           title: 'Perfil deportivo',
                           icon: Icons.emoji_events_outlined,
@@ -1210,11 +1211,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                             ]),
                             if (!isAthlete) ...[
-                              const SizedBox(height: 16),
+                              const SizedBox(height: AppSpace.s16),
                               _label('Categorías que entrenas', required: false),
                               Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
+                                spacing: AppSpace.s8,
+                                runSpacing: AppSpace.s8,
                                 children: [
                                   for (final c in _allCategories)
                                     FilterChip(
@@ -1234,28 +1235,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     ),
                                 ],
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpace.s8),
                               Text(
                                 'Elige una o varias. Se muestran en tu perfil y ayudan a organizar tus equipos.',
-                                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                               ),
                             ],
                             if (isAthlete) ...[
-                              const SizedBox(height: 16),
+                              const SizedBox(height: AppSpace.s16),
                               _label('Categoría', required: false),
                               _choices(
                                 options: const {'BC1': 'BC1', 'BC2': 'BC2', 'BC3': 'BC3', 'BC4': 'BC4'},
                                 value: _categoryCtrl.text.trim().toUpperCase(),
                                 onChanged: (v) => setState(() => _categoryCtrl.text = v ?? ''),
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: AppSpace.s16),
                               _label('Mano con la que lanza', required: false),
                               _choices(
                                 options: const {'derecha': 'Derecha', 'izquierda': 'Izquierda', 'ambas': 'Ambas'},
                                 value: _hand,
                                 onChanged: (v) => setState(() => _hand = v),
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: AppSpace.s16),
                               _label(
                                   _categoryCtrl.text.trim().toUpperCase() == 'BC3'
                                       ? 'Asistente de canaleta'
@@ -1270,10 +1271,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   prefixIcon: Icons.accessibility_new_rounded,
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpace.s8),
                               Text(
                                 'Tu entrenador usa estos datos para organizar evaluaciones, entrenamientos y estadísticas.',
-                                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                               ),
                             ],
                           ],
@@ -1281,19 +1282,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ];
                   final footer = <Widget>[
                         if (_errorMessage != null) ...[
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpace.s16),
                           _errorBanner(_errorMessage!),
                         ],
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpace.s16),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.shield_outlined, size: 14, color: AppColors.iconMuted),
-                            SizedBox(width: 6),
+                            SizedBox(width: AppSpace.s6),
                             Flexible(
                               child: Text(
                                 'Tu información viaja cifrada de forma segura.',
-                                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                                style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
                               ),
                             ),
                           ],
@@ -1308,10 +1309,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     // (datos personales y tallas | contacto, emergencia y perfil deportivo).
                     body = column([
                       _headerWide(session),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpace.s20),
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Expanded(child: column(personal)),
-                        const SizedBox(width: 20),
+                        const SizedBox(width: AppSpace.s20),
                         Expanded(child: column(others)),
                       ]),
                       ...footer,
@@ -1319,24 +1320,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   } else if (wide) {
                     body = column([
                       _headerWide(session),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpace.s20),
                       ...personal,
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpace.s16),
                       ...others,
                       ...footer,
                     ]);
                   } else {
                     body = column([
                       _header(session),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpace.s20),
                       ...personal,
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpace.s16),
                       ...others,
                       ...footer,
                     ]);
                   }
                   return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(pad, pad, pad, 24),
+                    padding: EdgeInsets.fromLTRB(pad, pad, pad, AppSpace.s24),
                     child: Form(key: _formKey, child: body),
                   );
                 }),

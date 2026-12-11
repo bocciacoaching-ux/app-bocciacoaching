@@ -24,6 +24,7 @@ import '../../modules/coach/views/double_load_screen.dart';
 import '../../modules/coach/views/micro_planner_screen.dart';
 import '../../modules/community/views/post_detail_screen.dart';
 import '../../modules/community/views/public_profile_screen.dart';
+import '../../core/theme/app_dimens.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // ESTILO POR TIPO
@@ -123,7 +124,7 @@ class _NotificationBellState extends State<NotificationBell> {
               builder: (_, v, child) => Transform.scale(scale: v, child: child),
               child: Container(
                 constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                padding: const EdgeInsets.symmetric(horizontal: 5),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.errorFill,
@@ -132,7 +133,7 @@ class _NotificationBellState extends State<NotificationBell> {
                 ),
                 child: Text(
                   count > 9 ? '9+' : '$count',
-                  style: const TextStyle(color: AppColors.white, fontSize: 10, fontWeight: FontWeight.w800, height: 1.1),
+                  style: const TextStyle(color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w800, height: 1.1),
                 ),
               ),
             )),
@@ -230,7 +231,7 @@ class _NotificationCardState extends State<NotificationCard> {
               AnimatedContainer(duration: const Duration(milliseconds: 250), width: unread ? 4 : 0, color: color),
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.all(widget.compact ? 12 : 14),
+                  padding: EdgeInsets.all(widget.compact ? AppSpace.s12 : AppSpace.s12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Container(
@@ -246,17 +247,17 @@ class _NotificationCardState extends State<NotificationCard> {
                         ),
                         child: Icon(NotificationStyle.icon(kind), color: color, size: widget.compact ? 19 : 22),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.s12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
                             Text(kind.label.toUpperCase(),
                                 style: TextStyle(
-                                    fontSize: 10, fontWeight: FontWeight.w800, color: color, letterSpacing: 0.6)),
+                                    fontSize: AppType.caption, fontWeight: FontWeight.w800, color: color, letterSpacing: 0.6)),
                             const Spacer(),
-                            Text(n.timeAgo, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                            Text(n.timeAgo, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                             if (unread) ...[
-                              const SizedBox(width: 6),
+                              const SizedBox(width: AppSpace.s6),
                               Container(
                                 width: 8,
                                 height: 8,
@@ -264,7 +265,7 @@ class _NotificationCardState extends State<NotificationCard> {
                               ),
                             ],
                           ]),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpace.s4),
                           if ((n.title ?? '').isNotEmpty) ...[
                             Text(
                               n.title!,
@@ -272,12 +273,12 @@ class _NotificationCardState extends State<NotificationCard> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: unread ? FontWeight.w800 : FontWeight.w700,
-                                fontSize: 14,
+                                fontSize: AppType.body,
                                 color: AppColors.textPrimary,
                                 height: 1.25,
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: AppSpace.s2),
                           ],
                           Text(
                             n.message ?? '(Sin contenido)',
@@ -287,33 +288,33 @@ class _NotificationCardState extends State<NotificationCard> {
                               fontWeight: (n.title ?? '').isNotEmpty
                                   ? FontWeight.w400
                                   : (unread ? FontWeight.w700 : FontWeight.w500),
-                              fontSize: 13.5,
+                              fontSize: AppType.bodySm,
                               color: (n.title ?? '').isNotEmpty ? AppColors.textSecondary : AppColors.textPrimary,
                               height: 1.35,
                             ),
                           ),
                           if ((n.senderName ?? '').isNotEmpty) ...[
-                            const SizedBox(height: 6),
+                            const SizedBox(height: AppSpace.s6),
                             Row(children: [
                               Icon(Icons.person_outline_rounded, size: 13, color: AppColors.textSecondary),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: AppSpace.s4),
                               Flexible(
                                 child: VerifiedName(n.senderName!,
                                     verified: n.senderVerified,
                                     maxLines: 1,
                                     sealSize: 13,
-                                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                                    style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                               ),
                             ]),
                             // Invitación de alguien sin verificar: se avisa antes de aceptar.
                             if (_isInvitation && !n.senderVerified) ...[
-                              const SizedBox(height: 6),
+                              const SizedBox(height: AppSpace.s6),
                               Row(children: [
                                 Icon(Icons.info_outline_rounded, size: 13, color: AppColors.warning),
-                                SizedBox(width: 4),
+                                SizedBox(width: AppSpace.s4),
                                 Flexible(
                                   child: Text('Perfil sin verificar: acepta solo si conoces a esta persona.',
-                                      style: TextStyle(fontSize: 11, color: AppColors.warning, fontWeight: FontWeight.w600)),
+                                      style: TextStyle(fontSize: AppType.caption, color: AppColors.warning, fontWeight: FontWeight.w600)),
                                 ),
                               ]),
                             ],
@@ -322,7 +323,7 @@ class _NotificationCardState extends State<NotificationCard> {
                       ),
                     ]),
                     if (_isInvitation) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.s12),
                       _invitationActions(color),
                     ],
                   ]),
@@ -373,11 +374,11 @@ class _NotificationCardState extends State<NotificationCard> {
 
   Widget _swipeBg(Alignment align, Color bg, Color fg, IconData icon, String text) => Container(
         alignment: align,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, color: fg),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpace.s6),
           Text(text, style: TextStyle(color: fg, fontWeight: FontWeight.w700)),
         ]),
       );
@@ -387,19 +388,19 @@ class _NotificationCardState extends State<NotificationCard> {
       final ok = _invitation!;
       final c = ok ? AppColors.success : AppColors.iconMuted;
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
         decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(ok ? Icons.check_circle_rounded : Icons.cancel_outlined, size: 16, color: c),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpace.s6),
           Text(ok ? 'Invitación aceptada' : 'Invitación rechazada',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: c)),
+              style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: c)),
         ]),
       );
     }
     if (!_pending) {
       return Text('Invitación respondida',
-          style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontStyle: FontStyle.italic));
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontStyle: FontStyle.italic));
     }
     if (_busy) {
       return Center(
@@ -420,7 +421,7 @@ class _NotificationCardState extends State<NotificationCard> {
           ),
         ),
       ),
-      const SizedBox(width: 10),
+      const SizedBox(width: AppSpace.s8),
       Expanded(
         child: FilledButton.icon(
           onPressed: _accept,
@@ -605,19 +606,19 @@ class NotificationGroupHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s12, AppSpace.s4, AppSpace.s8),
         child: Row(children: [
           Text(label.toUpperCase(),
               style: TextStyle(
-                  fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primaryStrong, letterSpacing: 0.8)),
-          const SizedBox(width: 8),
+                  fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primaryStrong, letterSpacing: 0.8)),
+          const SizedBox(width: AppSpace.s8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
             decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(8)),
             child: Text('$count',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Expanded(child: Divider(color: AppColors.border, height: 1)),
         ]),
       );
@@ -630,7 +631,7 @@ class NotificationEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 36),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s32, vertical: AppSpace.s32),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             width: 96,
@@ -645,16 +646,16 @@ class NotificationEmpty extends StatelessWidget {
             ),
             child: Icon(Icons.notifications_paused_rounded, size: 44, color: AppColors.primary),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           Text(filtered ? 'Nada por aquí' : '¡Estás al día!',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-          const SizedBox(height: 6),
+              style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          const SizedBox(height: AppSpace.s6),
           Text(
             filtered
                 ? 'No hay notificaciones con este filtro.'
                 : 'Aquí verás invitaciones, sesiones de entrenamiento, evaluaciones y avisos de tu equipo.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+            style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.4),
           ),
         ]),
       );
@@ -681,13 +682,13 @@ class NotificationFilters extends StatelessWidget {
     Widget chip(String label, bool selected, VoidCallback onTap, {IconData? icon, Color? color}) {
       final c = color ?? AppColors.primary;
       return Padding(
-        padding: const EdgeInsets.only(right: 8),
+        padding: const EdgeInsets.only(right: AppSpace.s8),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
             decoration: BoxDecoration(
               color: selected ? c : AppColors.surface,
               borderRadius: BorderRadius.circular(20),
@@ -696,11 +697,11 @@ class NotificationFilters extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon != null) ...[
                 Icon(icon, size: 15, color: selected ? AppColors.white : c),
-                const SizedBox(width: 5),
+                const SizedBox(width: AppSpace.s4),
               ],
               Text(label,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppType.label,
                     fontWeight: FontWeight.w700,
                     color: selected ? AppColors.white : AppColors.textPrimary,
                   )),
@@ -712,7 +713,7 @@ class NotificationFilters extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
       child: Row(children: [
         chip('Todas', kind == null && !unreadOnly, () => onChanged(null, false)),
         chip(unread > 0 ? 'No leídas ($unread)' : 'No leídas', unreadOnly, () => onChanged(kind, !unreadOnly),

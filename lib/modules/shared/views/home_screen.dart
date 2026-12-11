@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import 'package:boccia_coaching_app/core/theme/app_dimens.dart';
 
 class HomeScreen extends StatelessWidget {
   final AuthService? authService;
@@ -29,7 +30,7 @@ class HomeScreen extends StatelessWidget {
       body: const Center(
         child: Text(
           'Bienvenido a Boccia Coaching',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w600),
         ),
       ),
     );

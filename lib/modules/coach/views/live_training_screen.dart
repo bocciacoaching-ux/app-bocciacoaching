@@ -6,6 +6,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/live_training_widgets.dart';
 import 'training_session_detail_screen.dart' show openSessionDetail;
+import '../../../core/theme/app_dimens.dart';
 
 /// Seguimiento en vivo de una sola sesión (teléfono, o al tocar la notificación).
 class LiveTrainingScreen extends StatelessWidget {
@@ -28,10 +29,10 @@ class LiveTrainingScreen extends StatelessWidget {
         ),
         title: Row(mainAxisSize: MainAxisSize.min, children: [
           LivePulse(size: 8),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpace.s6),
           Flexible(
             child: Text(athleteName == null ? 'En vivo' : 'En vivo · $athleteName',
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.titleLarge.copyWith(fontSize: 18)),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
           ),
         ]),
         centerTitle: true,
@@ -41,7 +42,7 @@ class LiveTrainingScreen extends StatelessWidget {
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings),
             icon: Icon(Icons.dashboard_outlined, color: AppColors.iconMuted),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpace.s4),
         ],
       ),
       body: LiveTrainingPanel(

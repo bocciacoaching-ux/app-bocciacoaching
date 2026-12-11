@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
+import 'app_dimens.dart';
 
 /// Tema centralizado de la aplicación.
 ///
@@ -76,7 +77,7 @@ abstract final class AppTheme {
             borderSide: BorderSide(color: AppColors.primary, width: 2),
           ),
           contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(

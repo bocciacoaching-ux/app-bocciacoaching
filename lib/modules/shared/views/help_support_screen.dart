@@ -13,6 +13,7 @@ import 'support/my_tickets_screen.dart';
 import 'support/support_flow.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
 
@@ -88,7 +89,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
         subtitle: 'Cuéntanos qué pasó y adjunta capturas de pantalla',
         onTap: _report,
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       Row(
         children: [
           Expanded(
@@ -98,7 +99,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                   : 'Mis tickets',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                fontSize: 14,
+                fontSize: AppType.body,
                 color: waiting > 0 ? AppColors.warning : AppColors.textPrimary,
               ),
             ),
@@ -110,22 +111,22 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             ),
         ],
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: AppSpace.s6),
       if (_ticketsLoading)
         const Padding(
-          padding: EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSpace.s16),
           child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))),
         )
       else if (_recent.isEmpty)
         Padding(
-          padding: EdgeInsets.symmetric(vertical: 8),
+          padding: EdgeInsets.symmetric(vertical: AppSpace.s8),
           child: Text('Aún no tienes tickets. Si algo falla, repórtalo arriba y sigue la respuesta aquí.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4)),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.4)),
         )
       else
         for (final t in _recent) ...[
           TicketSummaryCard(ticket: t, onTap: () => _openTicket(t.ticketId)),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
         ],
     ];
   }
@@ -156,7 +157,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
-            fontSize: 17,
+            fontSize: AppType.bodyLg,
           ),
         ),
       ),
@@ -166,17 +167,17 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           position: _slideUp,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
-                16, 20, 16, 20 + MediaQuery.of(context).padding.bottom),
+                AppSpace.s16, AppSpace.s20, AppSpace.s16, AppSpace.s20 + MediaQuery.of(context).padding.bottom),
             children: [
               // ── Tickets de soporte ───────────────────────────────────
               _sectionTitle('Soporte técnico'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               ..._supportSection(),
-              const SizedBox(height: 18),
+              const SizedBox(height: AppSpace.s16),
 
               // ── Contacto rápido ──────────────────────────────────────
               _sectionTitle('Contactar soporte'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _contactCard(
                 icon: Icons.chat_bubble_outline_rounded,
                 iconColor: AppColors.primary,
@@ -184,7 +185,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                 subtitle: 'Lunes a viernes, 8:00 – 18:00',
                 onTap: () => _showComingSoon(context),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _contactCard(
                 icon: Icons.email_outlined,
                 iconColor: AppColors.chart6,
@@ -192,7 +193,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                 subtitle: 'soporte@bocciacoaching.com',
                 onTap: () => _showComingSoon(context),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _contactCard(
                 icon: Icons.phone_outlined,
                 iconColor: AppColors.primary,
@@ -200,7 +201,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                 subtitle: '+1 800 123 4567',
                 onTap: () => _showComingSoon(context),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Tutoriales ───────────────────────────────────────────
               _sectionTitle('Tutoriales y guías'),
@@ -236,21 +237,21 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                       child: Icon(Icons.sports,
                           color: AppColors.primary, size: 26),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpace.s8),
                     Text(
                       'Boccia Coaching App',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
-                        fontSize: 13,
+                        fontSize: AppType.bodySm,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Text(
                       'Versión 1.0.0',
                       style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 12,
+                        fontSize: AppType.label,
                       ),
                     ),
                   ],
@@ -328,7 +329,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
       text,
       style: TextStyle(
         fontWeight: FontWeight.bold,
-        fontSize: 15,
+        fontSize: AppType.body,
         color: AppColors.textPrimary,
       ),
     );
@@ -354,7 +355,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             ),
             child: Center(child: Icon(icon, color: iconColor, size: 22)),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -363,16 +364,16 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                   title,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                    fontSize: AppType.body,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   subtitle,
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: AppType.label,
                   ),
                 ),
               ],
@@ -405,19 +406,19 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             ),
             child: Center(child: Icon(icon, color: iconColor, size: 22)),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Text(
               title,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 14,
+                fontSize: AppType.body,
                 color: AppColors.textPrimary,
               ),
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
             decoration: BoxDecoration(
               color: AppColors.primary10,
               borderRadius: BorderRadius.circular(20),
@@ -425,7 +426,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             child: Text(
               duration,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: AppType.caption,
                 color: AppColors.primary,
                 fontWeight: FontWeight.w600,
               ),
@@ -491,14 +492,14 @@ class _FaqTileState extends State<_FaqTile>
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: _AppCard(
         onTap: _toggle,
         padding: EdgeInsets.zero,
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpace.s16),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -507,18 +508,18 @@ class _FaqTileState extends State<_FaqTile>
                     child: Icon(Icons.help_outline_rounded,
                         color: AppColors.primary, size: 18),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Text(
                       widget.item.question,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: AppType.bodySm,
                         color: AppColors.textPrimary,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.s8),
                   RotationTransition(
                     turns: _rotation,
                     child: Icon(Icons.keyboard_arrow_down_rounded,
@@ -531,12 +532,12 @@ class _FaqTileState extends State<_FaqTile>
               firstChild: const SizedBox.shrink(),
               secondChild: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(46, 0, 16, 16),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s48, 0, AppSpace.s16, AppSpace.s16),
                 child: Text(
                   widget.item.answer,
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 13,
+                    fontSize: AppType.bodySm,
                     height: 1.5,
                   ),
                 ),
@@ -571,7 +572,7 @@ class _AppCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          padding: padding ?? const EdgeInsets.all(16),
+          padding: padding ?? const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             boxShadow: const [

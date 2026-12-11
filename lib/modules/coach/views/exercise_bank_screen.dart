@@ -13,6 +13,7 @@ import '../widgets/macrocycle_style.dart';
 import '../widgets/section_setup_widgets.dart';
 import 'bank_exercise_form_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Agrega [exercise] con [throws] lanzamientos al [day] del plan.
 typedef BankAddCallback = void Function(BankExercise exercise, MicroPlanDay day, int throws);
@@ -225,18 +226,18 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         final comp = d.components.where((c) => c.key == e.componentKey).fold<int>(0, (a, c) => a + c.throws);
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s16),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('Agregar "${e.code} · ${e.name}"', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              Text('Agregar "${e.code} · ${e.name}"', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
               Text('¿A qué día y cuántos lanzamientos?',
-                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-              const SizedBox(height: 12),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+              const SizedBox(height: AppSpace.s12),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(children: [
                   for (final i in options)
                     Padding(
-                      padding: const EdgeInsets.only(right: 6),
+                      padding: const EdgeInsets.only(right: AppSpace.s6),
                       child: ChoiceChip(
                         label: Text(_dayName(plan.days[i])),
                         selected: day == i,
@@ -245,9 +246,9 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                     ),
                 ]),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               Row(children: [
-                const Expanded(child: Text('Lanzamientos', style: TextStyle(fontSize: 14))),
+                const Expanded(child: Text('Lanzamientos', style: TextStyle(fontSize: AppType.body))),
                 IconButton.filledTonal(tooltip: 'Restar',
                   onPressed: throws > step ? () => setSheet(() => throws -= step) : null,
                   icon: const Icon(Icons.remove_rounded),
@@ -255,20 +256,20 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 SizedBox(
                   width: 52,
                   child: Text('$throws',
-                      textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                      textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800)),
                 ),
                 IconButton.filledTonal(tooltip: 'Sumar',
                   onPressed: () => setSheet(() => throws += step),
                   icon: const Icon(Icons.add_rounded),
                 ),
               ]),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Text(
                 '${e.componentName} del ${_dayName(d).toLowerCase()}: $comp lanzamientos. '
                 '${d.throws > 0 ? 'Lo que agregues se descuenta de los otros bloques para mantener los ${d.throws} del día.' : ''}',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s12),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, (day, throws)),
                 style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(46)),
@@ -295,41 +296,41 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
                 _CodeBadge(code: e.code, color: color, big: true),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(e.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                    Text(e.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
                     Text('${e.componentName} · ${e.methodLabel} · ${e.author}',
-                        style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ]),
                 ),
               ]),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s12),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 260),
                 child: animationOf(e),
               ),
               if ((e.objective ?? '').isNotEmpty) ...[
-                const SizedBox(height: 14),
-                Text('Objetivo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.textSecondary)),
-                Text(e.objective!, style: const TextStyle(fontSize: 14)),
+                const SizedBox(height: AppSpace.s12),
+                Text('Objetivo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.label, color: AppColors.textSecondary)),
+                Text(e.objective!, style: const TextStyle(fontSize: AppType.body)),
               ],
               if ((e.description ?? '').isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text('Cómo se hace', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.textSecondary)),
-                Text(e.description!, style: const TextStyle(fontSize: 14)),
+                const SizedBox(height: AppSpace.s12),
+                Text('Cómo se hace', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.label, color: AppColors.textSecondary)),
+                Text(e.description!, style: const TextStyle(fontSize: AppType.body)),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _Tags(exercise: e, effectiveness: eff, full: true),
               if (!e.setup.isEmpty) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
                 SectionSetupChips(setup: e.setup, dense: false),
               ],
-              const SizedBox(height: 18),
+              const SizedBox(height: AppSpace.s16),
               if (widget.picking)
                 FilledButton.icon(
                   onPressed: () => Navigator.pop(ctx, 'add'),
@@ -337,8 +338,8 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                   icon: const Icon(Icons.playlist_add_rounded),
                   label: const Text('Agregar a un día'),
                 ),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+              const SizedBox(height: AppSpace.s8),
+              Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, alignment: WrapAlignment.center, children: [
                 if (e.isMine) ...[
                   OutlinedButton.icon(
                     onPressed: () => Navigator.pop(ctx, 'edit'),
@@ -392,12 +393,12 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
     } else if (_error != null && _all.isEmpty) {
       content = Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             FilledButton.icon(
               onPressed: () {
                 setState(() => _loading = true);
@@ -432,18 +433,18 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           elevation: 0,
           centerTitle: true,
           title: Column(children: [
-            const Text('Banco de ejercicios', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+            const Text('Banco de ejercicios', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
             Text(
               widget.picking
                   ? '${widget.plan!.athleteName} · ${_added == 0 ? 'toca o arrastra para agregar' : '$_added agregados'}'
                   : '${_all.length} ejercicios',
-              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
           ]),
           actions: [
             if (width >= 600)
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.only(right: AppSpace.s12),
                 child: FilledButton.icon(
                   onPressed: () => _openForm(),
                   style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
@@ -483,7 +484,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(
@@ -510,7 +511,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           SegmentedButton<_View>(
             segments: const [
               ButtonSegment(value: _View.board, icon: Icon(Icons.view_column_outlined), tooltip: 'Tablero'),
@@ -523,21 +524,21 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             onSelectionChanged: (v) => setState(() => _view = v.first),
           ),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
             if (view != _View.board) ...[
               dropdown('Componente', _component, components, (v) => setState(() => _component = v)),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpace.s6),
             ],
             dropdown('Método', _method, BankExercise.methodLabels, (v) => setState(() => _method = v)),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             dropdown('Nivel', _level, BankExercise.levelLabels, (v) => setState(() => _level = v)),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             dropdown('Modalidad', _modality,
                 {for (final m in SectionSetup.modalities) m: SectionSetup.modalityLabel(m)}, (v) => setState(() => _modality = v)),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             FilterChip(
               label: const Text('Solo míos'),
               selected: _onlyMine,
@@ -586,15 +587,15 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         final color = colorOf(key);
         return Container(
           width: narrow ? 270 : null,
-          margin: const EdgeInsets.only(right: 10),
-          padding: const EdgeInsets.all(10),
+          margin: const EdgeInsets.only(right: AppSpace.s8),
+          padding: const EdgeInsets.all(AppSpace.s8),
           decoration: BoxDecoration(color: AppColors.border.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(14)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-              const SizedBox(width: 8),
-              Expanded(child: Text(name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5))),
-              Text('${items.length}', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              const SizedBox(width: AppSpace.s8),
+              Expanded(child: Text(name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm))),
+              Text('${items.length}', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Nuevo en $name',
@@ -608,7 +609,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             Expanded(
               child: ListView.separated(
                 itemCount: items.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
                 itemBuilder: (_, i) => _wrapCard(items[i], draggable: draggable, compact: true, preview: true),
               ),
             ),
@@ -618,7 +619,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
 
       final cols = [for (final e in components.entries) column(e.key, e.value)];
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 6, 12),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s6, AppSpace.s6, AppSpace.s12),
         child: narrow
             ? ListView(scrollDirection: Axis.horizontal, children: cols)
             : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final c in cols) Expanded(child: c)]),
@@ -628,12 +629,12 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
 
   Widget _gallery(List<BankExercise> list, {required bool draggable}) {
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s6, AppSpace.s16, AppSpace.s24),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 360,
         mainAxisExtent: 320,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
+        crossAxisSpacing: AppSpace.s8,
+        mainAxisSpacing: AppSpace.s8,
       ),
       itemCount: list.length,
       itemBuilder: (_, i) => _wrapCard(list[i], draggable: draggable, preview: true),
@@ -642,9 +643,9 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
 
   Widget _listView(List<BankExercise> list, {required bool draggable}) {
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s6, AppSpace.s16, AppSpace.s24),
       itemCount: list.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
       itemBuilder: (_, i) => _wrapCard(list[i], draggable: draggable, compact: true),
     );
   }
@@ -662,13 +663,13 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, 0),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(children: [
               for (var i = 0; i < plan.days.length; i++)
                 Padding(
-                  padding: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsets.only(right: AppSpace.s6),
                   child: ChoiceChip(
                     label: Text(_dayName(plan.days[i])),
                     selected: i == _dayIndex,
@@ -679,13 +680,13 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${_dayName(day)} · ${day.label}${day.date == null ? '' : ' ${day.date!.day}'}',
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
             Text(canDrop ? 'Arrastra ejercicios aquí' : 'Este día no recibe ejercicios',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-            const SizedBox(height: 8),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+            const SizedBox(height: AppSpace.s8),
             ClipRRect(
               borderRadius: BorderRadius.circular(5),
               child: LinearProgressIndicator(
@@ -695,28 +696,28 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 color: AppColors.primary,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             Text('${day.throws} lanzamientos · ${(pct * 100).round()} % del VPM',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s6, AppSpace.s12, AppSpace.s6),
             children: [
               for (final c in day.components.where((c) => c.sections.any((s) => s.throws > 0)))
                 for (final s in c.sections.where((s) => s.throws > 0))
                   Container(
-                    margin: const EdgeInsets.only(top: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    margin: const EdgeInsets.only(top: AppSpace.s6),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: AppColors.border),
                     ),
                     child: Row(children: [
                       _CodeBadge(code: s.code, color: colorOf(c.key)),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(s.name, style: const TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis)),
+                      const SizedBox(width: AppSpace.s8),
+                      Expanded(child: Text(s.name, style: const TextStyle(fontSize: AppType.label), overflow: TextOverflow.ellipsis)),
                       Text('${s.throws}', style: const TextStyle(fontWeight: FontWeight.w800)),
                     ]),
                   ),
@@ -724,7 +725,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, 0, AppSpace.s12, AppSpace.s12),
           child: DragTarget<BankExercise>(
             onWillAcceptWithDetails: (_) {
               if (!canDrop) return false;
@@ -770,7 +771,7 @@ class _CodeBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         constraints: BoxConstraints(minWidth: big ? 52 : 40),
-        padding: EdgeInsets.symmetric(horizontal: 6, vertical: big ? 6 : 3),
+        padding: EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: big ? AppSpace.s6 : AppSpace.s2),
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(7)),
         child: Text(code,
             textAlign: TextAlign.center,
@@ -788,19 +789,19 @@ class _Tags extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = exercise;
     Widget tag(String text, {Color? color}) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
           decoration: BoxDecoration(
             color: (color ?? AppColors.iconMuted).withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(7),
           ),
-          child: Text(text, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: color ?? AppColors.textSecondary)),
+          child: Text(text, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: color ?? AppColors.textSecondary)),
         );
     final goal = e.isOpenGoal
         ? 'Meta ${e.targetHits} aciertos'
         : e.minHitsPerSet != null && (e.throwsPerSet ?? 0) > 0
             ? 'Meta ${e.minHitsPerSet}/${e.throwsPerSet}'
             : null;
-    return Wrap(spacing: 4, runSpacing: 4, children: [
+    return Wrap(spacing: AppSpace.s4, runSpacing: AppSpace.s4, children: [
       if (!e.isBase) tag(e.methodLabel, color: AppColors.primary),
       tag(e.levelLabel),
       for (final m in e.modalities) tag(SectionSetup.modalityLabel(m)),
@@ -850,7 +851,7 @@ class _ExerciseCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(AppSpace.s8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.border),
@@ -863,24 +864,24 @@ class _ExerciseCard extends StatelessWidget {
                 child: Stack(alignment: Alignment.center, children: [
                   IgnorePointer(child: _ExerciseBankScreenState.animationOf(e, animate: false, caption: false)),
                   Container(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(AppSpace.s4),
                     decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), shape: BoxShape.circle),
                     child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 20),
                   ),
                 ]),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
             ],
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _CodeBadge(code: e.code, color: color),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(e.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
-                  Text(e.author, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
+                  Text(e.author, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ]),
               ),
               if (onAdd != null)
@@ -892,13 +893,13 @@ class _ExerciseCard extends StatelessWidget {
                 ),
             ]),
             if ((e.objective ?? '').isNotEmpty) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Text(e.objective!,
                   maxLines: compact ? 2 : 3,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ],
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             _Tags(exercise: e, effectiveness: effectiveness),
           ]),
         ),

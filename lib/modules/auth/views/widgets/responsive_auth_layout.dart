@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_dimens.dart';
 
 class ResponsiveAuthLayout extends StatelessWidget {
   final Widget logo;
@@ -65,7 +66,7 @@ class ResponsiveAuthLayout extends StatelessWidget {
               ),
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(64.0),
+                  padding: const EdgeInsets.all(AppSpace.s64),
                   // Logo isologo-h-crema.svg, 30% más grande (80 → 104)
                   child: SvgPicture.asset(
                     'assets/images/isologo-h-crema.svg',
@@ -82,7 +83,7 @@ class ResponsiveAuthLayout extends StatelessWidget {
             flex: 1,
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 48),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s48, vertical: AppSpace.s48),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
                   child: innerContent,

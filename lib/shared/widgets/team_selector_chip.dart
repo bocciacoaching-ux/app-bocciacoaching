@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import 'user_avatar.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Chip del AppBar que muestra el equipo activo y abre el end-drawer
 /// de cambio de equipo al ser pulsado.
@@ -42,7 +43,7 @@ class TeamSelectorChip extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxChipWidth),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
           decoration: BoxDecoration(
             color: AppColors.surface,
             border: Border.all(color: AppColors.border),
@@ -52,7 +53,7 @@ class TeamSelectorChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildAvatar(),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Flexible(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,7 +64,7 @@ class TeamSelectorChip extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppType.caption,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
@@ -74,14 +75,14 @@ class TeamSelectorChip extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 9,
+                          fontSize: AppType.caption,
                           color: AppColors.textSecondary,
                         ),
                       ),
                   ],
                 ),
               ),
-              const SizedBox(width: 2),
+              const SizedBox(width: AppSpace.s2),
               Icon(
                 Icons.arrow_drop_down,
                 color: AppColors.textSecondary,
@@ -123,14 +124,14 @@ class TeamSelectorChip extends StatelessWidget {
           style: TextStyle(
             color: AppColors.primary,
             fontWeight: FontWeight.bold,
-            fontSize: 14,
+            fontSize: AppType.body,
           ),
         ),
       );
     }
     if (teamFlag.isNotEmpty) {
       return _placeholder(
-        child: Text(teamFlag, style: const TextStyle(fontSize: 14)),
+        child: Text(teamFlag, style: const TextStyle(fontSize: AppType.body)),
       );
     }
     return _placeholder(

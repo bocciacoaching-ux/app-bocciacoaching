@@ -24,6 +24,7 @@ import '../../../shared/widgets/signature_editor.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 /// Estadisticas del equipo (entrenador) o del propio atleta (rol atleta),
 /// con exportacion a PDF membreteado.
 ///
@@ -263,7 +264,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         .bodySmall
                         ?.copyWith(color: AppColors.textSecondary),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   for (final s in StatsPdfSection.values)
                     CheckboxListTile(
                       dense: true,
@@ -303,7 +304,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         Container(
                           height: 48,
                           width: 140,
-                          padding: const EdgeInsets.all(4),
+                          padding: const EdgeInsets.all(AppSpace.s4),
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(8),
@@ -385,17 +386,17 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('Informe generado',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
+                  style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+              const SizedBox(height: AppSpace.s4),
               Text(fileName,
                   style: TextStyle(color: AppColors.textSecondary)),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               ListTile(
                 leading: Icon(Icons.open_in_new, color: AppColors.primary),
                 title: const Text('Abrir PDF'),
@@ -480,7 +481,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 teamImageUrl: selected?.image,
                 onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
               ),
-        actions: [exportButton, const ProfileMenuButton(), const SizedBox(width: 8)],
+        actions: [exportButton, const ProfileMenuButton(), const SizedBox(width: AppSpace.s8)],
         bottom: isAthlete
             ? null
             : TabBar(
@@ -570,7 +571,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       onRefresh: () => _loadTeam(force: true),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottom),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24 + bottom),
         children: [
           if (_loading) LinearProgressIndicator(color: AppColors.primary),
           ...children,
@@ -596,7 +597,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         _Kpi('Evaluaciones', '${r.totalEvaluations}',
             Icons.assignment_outlined),
       ]),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.s12),
       _KpiGrid(children: [
         _Kpi('Fuerza', '${r.strengthEvaluations.length}',
             Icons.fitness_center_outlined,
@@ -690,7 +691,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   Widget _fuerzaTab(TeamReport r) {
     final toggle = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, 0),
       child: SegmentedButton<int>(
         segments: const [
           ButtonSegment(
@@ -829,7 +830,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         loading: _directionLoading,
         onChanged: _selectDirection,
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.s12),
       if (d == null || d.athletes.isEmpty)
         const _InlineEmpty('Esta evaluación no tiene resultados todavía.')
       else ...[
@@ -960,14 +961,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ),
       ],
       if (r.saremasEvaluations.isNotEmpty) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         _EvaluationPicker(
           evaluations: r.saremasEvaluations,
           selectedId: s?.evaluation.id,
           loading: _saremasLoading,
           onChanged: _selectSaremas,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         if (s == null)
           const _InlineEmpty('Esta evaluación no tiene estadísticas todavía.')
         else ...[
@@ -1068,12 +1069,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           _loadAthlete(id, name);
         },
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.s12),
       if (_athleteId == null)
         const _InlineEmpty('Elige un atleta para ver su informe individual.')
       else if (_athleteLoading && _athlete == null)
         Padding(
-          padding: EdgeInsets.all(32),
+          padding: EdgeInsets.all(AppSpace.s32),
           child: Center(
               child: CircularProgressIndicator(color: AppColors.primary)),
         )
@@ -1103,7 +1104,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           session?.userId ?? _athleteId ?? '', session?.fullName ?? ''),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottom),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24 + bottom),
         children: _athleteContent(_athlete!),
       ),
     );
@@ -1113,11 +1114,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final d = a.dashboard;
     return [
       _AthleteHeader(name: a.athleteName, dashboard: d),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.s12),
       // Indicadores de entrenamiento del propio atleta (por componente técnico).
       if (context.read<SessionProvider>().session?.isAthlete ?? false)
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: AppSpace.s12),
           child: Card(
             elevation: 0,
             color: AppColors.primary10,
@@ -1266,7 +1267,7 @@ InputDecoration _fieldDecoration(String label) => InputDecoration(
       labelText: label,
       filled: true,
       fillColor: AppColors.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: AppColors.border),
@@ -1293,7 +1294,7 @@ class _Kpi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -1310,7 +1311,7 @@ class _Kpi extends StatelessWidget {
             ),
             child: Icon(icon, color: color, size: 20),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1319,14 +1320,14 @@ class _Kpi extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 17,
+                        fontSize: AppType.bodyLg,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textStrong)),
                 Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 11.5, color: AppColors.textSecondary)),
+                        fontSize: AppType.caption, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -1371,8 +1372,8 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(top: 14),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(top: AppSpace.s12),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -1383,16 +1384,16 @@ class _SectionCard extends StatelessWidget {
         children: [
           Text(title,
               style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppType.body,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textStrong)),
           if (subtitle != null) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpace.s2),
             Text(subtitle!,
                 style: TextStyle(
-                    fontSize: 12, color: AppColors.textSecondary)),
+                    fontSize: AppType.label, color: AppColors.textSecondary)),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           child,
         ],
       ),
@@ -1427,7 +1428,7 @@ class _HBarList extends StatelessWidget {
             child: Tooltip(
               message: '${it.label}: ${it.display}',
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
                 child: Row(
                   children: [
                     SizedBox(
@@ -1436,7 +1437,7 @@ class _HBarList extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              fontSize: 12.5, color: AppColors.textPrimary)),
+                              fontSize: AppType.label, color: AppColors.textPrimary)),
                     ),
                     Expanded(
                       child: ClipRRect(
@@ -1456,13 +1457,13 @@ class _HBarList extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpace.s8),
                     SizedBox(
                       width: 56,
                       child: Text(it.display,
                           textAlign: TextAlign.right,
                           style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: AppType.label,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary)),
                     ),
@@ -1491,10 +1492,10 @@ class _LegendDot extends StatelessWidget {
             decoration: BoxDecoration(
                 color: color, borderRadius: BorderRadius.circular(3)),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpace.s6),
           Text(label,
               style:
-                  TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
       );
 }
@@ -1513,11 +1514,11 @@ class _DistanceChart extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(spacing: 16, children: [
+        Wrap(spacing: AppSpace.s16, children: [
           _LegendDot('Efectividad', AppColors.primary),
           _LegendDot('Precisión', AppColors.secondary),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         SizedBox(
           height: 200,
           child: BarChart(
@@ -1544,7 +1545,7 @@ class _DistanceChart extends StatelessWidget {
                     interval: 25,
                     getTitlesWidget: (v, meta) => Text('${v.toInt()}%',
                         style: TextStyle(
-                            fontSize: 10, color: AppColors.textSecondary)),
+                            fontSize: AppType.caption, color: AppColors.textSecondary)),
                   ),
                 ),
                 bottomTitles: AxisTitles(
@@ -1552,10 +1553,10 @@ class _DistanceChart extends StatelessWidget {
                     showTitles: true,
                     reservedSize: 26,
                     getTitlesWidget: (v, meta) => Padding(
-                      padding: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.only(top: AppSpace.s6),
                       child: Text(_names[v.toInt().clamp(0, 2)],
                           style: TextStyle(
-                              fontSize: 12, color: AppColors.textPrimary)),
+                              fontSize: AppType.label, color: AppColors.textPrimary)),
                     ),
                   ),
                 ),
@@ -1565,7 +1566,7 @@ class _DistanceChart extends StatelessWidget {
                   getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
                     '${ri == 0 ? 'Efectividad' : 'Precisión'}\n'
                     '${rod.toY.toStringAsFixed(1)}%',
-                    const TextStyle(color: Colors.white, fontSize: 12),
+                    const TextStyle(color: Colors.white, fontSize: AppType.label),
                   ),
                 ),
               ),
@@ -1632,10 +1633,10 @@ class _LineChartCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (series.length > 1) ...[
-          Wrap(spacing: 16, children: [
+          Wrap(spacing: AppSpace.s16, children: [
             for (final s in series) _LegendDot(s.name, s.color),
           ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
         ],
         SizedBox(
           height: 220,
@@ -1665,7 +1666,7 @@ class _LineChartCard extends StatelessWidget {
                     getTitlesWidget: (v, meta) => Text(
                         '${v.toStringAsFixed(0)}$suffix',
                         style: TextStyle(
-                            fontSize: 10, color: AppColors.textSecondary)),
+                            fontSize: AppType.caption, color: AppColors.textSecondary)),
                   ),
                 ),
                 bottomTitles: AxisTitles(
@@ -1682,10 +1683,10 @@ class _LineChartCard extends StatelessWidget {
                         return const SizedBox.shrink();
                       }
                       return Padding(
-                        padding: const EdgeInsets.only(top: 6),
+                        padding: const EdgeInsets.only(top: AppSpace.s6),
                         child: Text(labels[i],
                             style: TextStyle(
-                                fontSize: 10,
+                                fontSize: AppType.caption,
                                 color: AppColors.textSecondary)),
                       );
                     },
@@ -1699,7 +1700,7 @@ class _LineChartCard extends StatelessWidget {
                       LineTooltipItem(
                         '${series[s.barIndex].name}: '
                         '${s.y.toStringAsFixed(1)}$suffix',
-                        const TextStyle(color: Colors.white, fontSize: 12),
+                        const TextStyle(color: Colors.white, fontSize: AppType.label),
                       ),
                   ],
                 ),
@@ -1752,17 +1753,17 @@ class _DeviationBar extends StatelessWidget {
         Row(
           children: [
             Icon(Icons.west, size: 16, color: AppColors.chart1),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpace.s4),
             Text('Izquierda $left',
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             const Spacer(),
             Text('Derecha $right',
                 style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpace.s4),
             Icon(Icons.east, size: 16, color: AppColors.distanceLong),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
           child: SizedBox(
@@ -1775,7 +1776,7 @@ class _DeviationBar extends StatelessWidget {
                         flex: (lf * 1000).round().clamp(1, 999),
                         child: Container(color: AppColors.chart1),
                       ),
-                      const SizedBox(width: 2),
+                      const SizedBox(width: AppSpace.s2),
                       Expanded(
                         flex: ((1 - lf) * 1000).round().clamp(1, 999),
                         child: Container(color: AppColors.distanceLong),
@@ -1784,7 +1785,7 @@ class _DeviationBar extends StatelessWidget {
                   ),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s6),
         Text(
           total == 0
               ? 'Sin desviaciones registradas'
@@ -1793,7 +1794,7 @@ class _DeviationBar extends StatelessWidget {
                   : 'Tendencia a desviar hacia la '
                       '${left > right ? 'izquierda' : 'derecha'} '
                       '(${(100 * (left > right ? lf : 1 - lf)).toStringAsFixed(0)}%)',
-          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -1819,9 +1820,9 @@ class _DataTableCard extends StatelessWidget {
         headingTextStyle: TextStyle(
             fontWeight: FontWeight.bold,
             color: AppColors.primaryStrong,
-            fontSize: 12.5),
+            fontSize: AppType.label),
         dataTextStyle:
-            TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+            TextStyle(fontSize: AppType.label, color: AppColors.textPrimary),
         columns: [for (final h in headers) DataColumn(label: Text(h))],
         rows: [
           for (final r in rows)
@@ -1865,10 +1866,10 @@ class _RankTile extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.bold)),
       ),
       title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
+      subtitle: Text(subtitle, style: const TextStyle(fontSize: AppType.label)),
       trailing: Text(value,
           style: TextStyle(
-              fontSize: 16,
+              fontSize: AppType.bodyLg,
               fontWeight: FontWeight.bold,
               color: AppColors.primary)),
     );
@@ -1919,7 +1920,7 @@ class _EvaluationPicker extends StatelessWidget {
           ),
         ),
         if (loading) ...[
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           SizedBox(
             width: 20,
             height: 20,
@@ -1947,7 +1948,7 @@ class _AthleteHeader extends StatelessWidget {
         .map((p) => p[0].toUpperCase())
         .join();
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
@@ -1965,7 +1966,7 @@ class _AthleteHeader extends StatelessWidget {
             child: Text(initials.isEmpty ? '?' : initials,
                 style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1973,18 +1974,18 @@ class _AthleteHeader extends StatelessWidget {
                 Text(name,
                     style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 18,
+                        fontSize: AppType.titleSm,
                         fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text(
                   dashboard.activeMacrocycleName == null
                       ? 'Sin macrociclo activo'
                       : '${dashboard.activeMacrocycleName}'
                           '${dashboard.currentPeriod != null ? ' · ${dashboard.currentPeriod}' : ''}',
-                  style: TextStyle(color: AppColors.onColorMuted, fontSize: 12.5),
+                  style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label),
                 ),
                 if (dashboard.macrocycleProgress != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
@@ -1994,12 +1995,12 @@ class _AthleteHeader extends StatelessWidget {
                       color: AppColors.secondary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   Text(
                       'Avance del macrociclo: '
                       '${pct(dashboard.macrocycleProgress, decimals: 0)}',
                       style: TextStyle(
-                          color: AppColors.onColorMuted, fontSize: 11.5)),
+                          color: AppColors.onColorMuted, fontSize: AppType.caption)),
                 ],
               ],
             ),
@@ -2017,7 +2018,7 @@ class _InlineEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: AppColors.background,
           borderRadius: BorderRadius.circular(12),
@@ -2045,24 +2046,24 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = Padding(
-      padding: EdgeInsets.all(compact ? 24 : 32),
+      padding: EdgeInsets.all(compact ? AppSpace.s24 : AppSpace.s32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(AppSpace.s16),
             decoration: BoxDecoration(
               color: AppColors.primary10,
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 36, color: AppColors.primary),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpace.s12),
           Text(message,
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary)),
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
               onPressed: onAction,

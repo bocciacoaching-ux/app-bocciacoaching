@@ -10,6 +10,7 @@ import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import '../widgets/macro_collab_widgets.dart';
+import '../../../core/theme/app_dimens.dart';
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -246,9 +247,9 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
         title: const Text('Pasar la edición a…'),
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(24, 0, 24, 8),
+            padding: EdgeInsets.fromLTRB(AppSpace.s24, 0, AppSpace.s24, AppSpace.s8),
             child: Text('Cuando acepte, solo esa persona podrá editar el macro. Tú podrás verlo, comentar y enviar solicitudes.',
-                style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ),
           for (final o in others)
             SimpleDialogOption(
@@ -317,15 +318,15 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
           elevation: 0,
           leading: BackButton(onPressed: () => Navigator.of(context).pop(_changed)),
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(c?.name ?? 'Macro compartido', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+            Text(c?.name ?? 'Macro compartido', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
             if (c != null)
               Text('${c.athleteName} · ${c.coaches.length} ${c.coaches.length == 1 ? 'entrenador' : 'entrenadores'}',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
           actions: [
             if (!_online)
               Padding(
-                padding: EdgeInsets.only(right: 8),
+                padding: EdgeInsets.only(right: AppSpace.s8),
                 child: Tooltip(message: 'Reconectando el chat…', child: Icon(Icons.cloud_off_rounded, color: AppColors.warning)),
               ),
             if (c != null && c.canEdit)
@@ -353,10 +354,10 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
         body: _error != null
             ? Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(AppSpace.s24),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Text(_error!, textAlign: TextAlign.center),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.s12),
                     OutlinedButton(onPressed: _loadAll, child: const Text('Reintentar')),
                   ]),
                 ),
@@ -382,16 +383,16 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
   Widget _banner(MacroCollab c) {
     if (c.transferOfferedToMe) {
       return Container(
-        margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, 0),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(12)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('${c.editor?.name ?? 'Quien edita'} te ofrece editar este macro.',
               style: const TextStyle(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             TextButton(onPressed: () => _respondEdit(false), child: const Text('No, gracias')),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             FilledButton(onPressed: () => _respondEdit(true), child: const Text('Aceptar edición')),
           ]),
         ]),
@@ -399,11 +400,11 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
     }
     if (c.pendingEditor != null && c.canEdit) {
       return Container(
-        margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-        padding: const EdgeInsets.all(10),
+        margin: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, 0),
+        padding: const EdgeInsets.all(AppSpace.s8),
         decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(12)),
         child: Text('Esperando que ${c.pendingEditor!.name} acepte editar el macro.',
-            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+            style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700)),
       );
     }
     return const SizedBox.shrink();
@@ -417,14 +418,14 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
           child: _comments.isEmpty
               ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: EdgeInsets.all(AppSpace.s24),
                     child: Text('Aún no hay mensajes. Escribe para coordinar el macro con los demás entrenadores.',
                         textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   ),
                 )
               : ListView.builder(
                   controller: _scroll,
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                  padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s8),
                   itemCount: _comments.length,
                   itemBuilder: (_, i) {
                     final m = _comments[i];
@@ -453,7 +454,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
     final bg = mine ? AppColors.primary : AppColors.white;
     final fg = mine ? Colors.white : AppColors.textPrimary;
     return Padding(
-      padding: EdgeInsets.only(top: showAuthor ? 10 : 3),
+      padding: EdgeInsets.only(top: showAuthor ? AppSpace.s8 : AppSpace.s2),
       child: Row(
         mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -465,17 +466,17 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
               children: [
                 if (showAuthor && !mine)
                   Padding(
-                    padding: const EdgeInsets.only(left: 4, bottom: 3),
-                    child: Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    padding: const EdgeInsets.only(left: AppSpace.s4, bottom: AppSpace.s2),
+                    child: Wrap(spacing: AppSpace.s6, crossAxisAlignment: WrapCrossAlignment.center, children: [
                       VerifiedName(m.authorName,
                           verified: m.authorVerified,
                           sealSize: 13,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                          style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800)),
                       TeamLevelChip(m.authorLevel),
                     ]),
                   ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
                   decoration: BoxDecoration(
                     color: bg,
                     border: mine ? null : Border.all(color: AppColors.border),
@@ -489,17 +490,17 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     if (request != null)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
+                        padding: const EdgeInsets.only(bottom: AppSpace.s4),
                         child: Text('Sobre: ${request.targetLabel}',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: fg.withValues(alpha: 0.75))),
+                            style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: fg.withValues(alpha: 0.75))),
                       ),
-                    SelectableText(m.text, style: TextStyle(fontSize: 14, color: fg, height: 1.35)),
+                    SelectableText(m.text, style: TextStyle(fontSize: AppType.body, color: fg, height: 1.35)),
                   ]),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 2, left: 4, right: 4),
+                  padding: const EdgeInsets.only(top: AppSpace.s2, left: AppSpace.s4, right: AppSpace.s4),
                   child: Text(m.sending ? 'Enviando…' : _when(m.createdAt),
-                      style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ),
               ],
             ),
@@ -512,7 +513,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
   Widget _composer(MacroCollab c) => SafeArea(
         top: false,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s8, AppSpace.s8),
           decoration: BoxDecoration(
             color: AppColors.surface,
             border: Border(top: BorderSide(color: AppColors.border)),
@@ -533,12 +534,12 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                   isDense: true,
                   filled: true,
                   fillColor: AppColors.background,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
                 ),
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             IconButton.filled(
               onPressed: _send,
               style: IconButton.styleFrom(backgroundColor: AppColors.primaryFill),
@@ -556,20 +557,20 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
     final done = _requests.where((r) => !r.pending).toList();
     return RefreshIndicator(
       onRefresh: _reloadRequests,
-      child: ListView(padding: const EdgeInsets.all(12), children: [
+      child: ListView(padding: const EdgeInsets.all(AppSpace.s12), children: [
         _banner(c),
         if (!c.canEdit && !c.archived)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: AppSpace.s8),
             child: Text(
               'Para proponer un cambio, toca una semana en el mapa del macro o usa "Proponer cambio". '
               '${c.editor?.name.split(' ').first ?? 'Quien edita'} decide.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ),
         if (_requests.isEmpty)
           Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
+            padding: EdgeInsets.symmetric(vertical: AppSpace.s40),
             child: Text('No hay solicitudes de cambio.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           ),
         if (pending.isNotEmpty) _sectionTitle('Pendientes'),
@@ -581,9 +582,9 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
   }
 
   Widget _sectionTitle(String t) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s12, AppSpace.s4, AppSpace.s6),
         child: Text(t.toUpperCase(),
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
+            style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
       );
 
   Widget _requestCard(MacroCollab c, ChangeRequest r) {
@@ -597,8 +598,8 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
     final me = context.read<SessionProvider>().session?.userId;
     final mineRequest = r.pending && me != null && r.requester.userId == me;
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: AppSpace.s8),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -608,46 +609,46 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
         MacroCoachTile(
           r.requester,
           trailing: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
             decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(8)),
-            child: Text(statusText, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: statusFg)),
+            child: Text(statusText, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: statusFg)),
           ),
         ),
-        const SizedBox(height: 10),
-        Text(r.targetLabel, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s8),
+        Text(r.targetLabel, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
+        const SizedBox(height: AppSpace.s6),
         if (r.currentValue != null && r.currentValue!.isNotEmpty)
           Container(
-            margin: const EdgeInsets.only(bottom: 4),
-            padding: const EdgeInsets.all(8),
+            margin: const EdgeInsets.only(bottom: AppSpace.s4),
+            padding: const EdgeInsets.all(AppSpace.s8),
             decoration: BoxDecoration(color: const Color(0xFFFDECEA), borderRadius: BorderRadius.circular(8)),
             child: Text(r.currentValue!,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF8A2A20), decoration: TextDecoration.lineThrough)),
+                style: const TextStyle(fontSize: AppType.label, color: Color(0xFF8A2A20), decoration: TextDecoration.lineThrough)),
           ),
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(AppSpace.s8),
           decoration: BoxDecoration(color: const Color(0xFFEAF5EE), borderRadius: BorderRadius.circular(8)),
           child: Text(r.proposedValue,
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E4D2E))),
+              style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: Color(0xFF1E4D2E))),
         ),
-        const SizedBox(height: 8),
-        Text('«${r.reason}»', style: const TextStyle(fontSize: 13, fontStyle: FontStyle.italic, height: 1.35)),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s8),
+        Text('«${r.reason}»', style: const TextStyle(fontSize: AppType.bodySm, fontStyle: FontStyle.italic, height: 1.35)),
+        const SizedBox(height: AppSpace.s4),
         Text(
           [
             if (r.createdAt != null) _when(r.createdAt!),
             if (r.pending && r.autoApplies) 'Se aplica sola al aceptarla',
             if (r.decidedByName != null) '${r.status == 'accepted' ? 'Aceptó' : r.status == 'rejected' ? 'Rechazó' : 'Cerró'}: ${r.decidedByName}',
           ].join(' · '),
-          style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
         ),
         if (r.decisionNote != null && r.decisionNote!.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text('Nota: ${r.decisionNote}', style: const TextStyle(fontSize: 12.5)),
+            padding: const EdgeInsets.only(top: AppSpace.s6),
+            child: Text('Nota: ${r.decisionNote}', style: const TextStyle(fontSize: AppType.label)),
           ),
-        const SizedBox(height: 8),
-        Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 6, children: [
+        const SizedBox(height: AppSpace.s8),
+        Wrap(alignment: WrapAlignment.end, spacing: AppSpace.s8, runSpacing: AppSpace.s6, children: [
           TextButton.icon(
             onPressed: () => _commentOn(r),
             icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
@@ -655,7 +656,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
           ),
           if (busy)
             const Padding(
-              padding: EdgeInsets.all(10),
+              padding: EdgeInsets.all(AppSpace.s8),
               child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
             )
           else if (c.canEdit && r.pending) ...[
@@ -717,11 +718,11 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
 
   // ── Entrenadores ───────────────────────────────────────────────────
 
-  Widget _coachesPanel(MacroCollab c) => ListView(padding: const EdgeInsets.all(16), children: [
+  Widget _coachesPanel(MacroCollab c) => ListView(padding: const EdgeInsets.all(AppSpace.s16), children: [
         _sectionTitle('Entrenadores de ${c.athleteName.split(' ').first}'),
         for (final coach in c.coaches)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppSpace.s12),
             child: MacroCoachTile(
               coach,
               trailing: coach.isEditor
@@ -729,10 +730,10 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                   : null,
             ),
           ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Text(
           'Todos ven el mismo macro del atleta, aunque sean de equipos distintos. Solo quien edita puede cambiarlo.',
-          style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.4),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.4),
         ),
       ]);
 }

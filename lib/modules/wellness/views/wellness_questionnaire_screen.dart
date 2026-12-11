@@ -14,6 +14,7 @@ import '../wellness_followup.dart';
 import '../wellness_navigation.dart';
 import '../widgets/wellness_follow_up_sheet.dart';
 import '../widgets/wellness_question_card.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Cuestionario diario de bienestar. Las preguntas y opciones vienen de
 /// `GET /wellness/questionnaire` (nada fijo en la app).
@@ -280,12 +281,12 @@ class _WellnessQuestionnaireScreenState
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
       children: [
         if (_isAssisted) ...[
           _buildAssistedHeader(),
           _ProgressHeader(answered: _answeredCount, total: q.items.length),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
         ] else ...[
           // Encabezado del diseño (Figma «Inicio-Atleta-escala»).
           Semantics(
@@ -294,22 +295,22 @@ class _WellnessQuestionnaireScreenState
               '¿Cómo te sientes hoy?',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 20,
+                fontSize: AppType.title,
                 height: 24 / 20,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textStrong,
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           Text(
             'Es importante que puedas responder esta escala antes de tu '
             'actividad diariamente.',
             textAlign: TextAlign.center,
             style: TextStyle(
-                fontSize: 14, height: 20 / 14, color: AppColors.textStrong),
+                fontSize: AppType.body, height: 20 / 14, color: AppColors.textStrong),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
         ],
         for (var i = 0; i < q.items.length; i++) ...[
           WellnessQuestionCard(
@@ -323,10 +324,10 @@ class _WellnessQuestionnaireScreenState
             errors: _validation?.errorsFor(q.items[i].field) ?? const [],
             onChanged: (v) => setState(() => _scores[q.items[i].field] = v),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
         ],
         _buildObservations(),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         if (_submitError != null) ...[
           Semantics(
             liveRegion: true,
@@ -361,18 +362,18 @@ class _WellnessQuestionnaireScreenState
                 : Text(
                     _isEdit ? 'Guardar cambios' : 'Continuar',
                     style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600),
+                        fontSize: AppType.body, fontWeight: FontWeight.w600),
                   ),
           ),
         ),
         if (!_isComplete)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: AppSpace.s8),
             child: Text(
               'Responde las ${q.items.length} preguntas para continuar.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: 13, color: AppColors.textSecondary),
+                  fontSize: AppType.bodySm, color: AppColors.textSecondary),
             ),
           ),
       ],
@@ -384,8 +385,8 @@ class _WellnessQuestionnaireScreenState
     final dateText =
         '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: AppSpace.s16),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.primary10,
         borderRadius: BorderRadius.circular(14),
@@ -395,8 +396,8 @@ class _WellnessQuestionnaireScreenState
         children: [
           Text('Atleta: ${_args.athleteName ?? ''}',
               style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
+                  fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
+          const SizedBox(height: AppSpace.s8),
           OutlinedButton.icon(
             onPressed: _submitting ? null : _pickDate,
             icon: const Icon(Icons.event_rounded),
@@ -412,7 +413,7 @@ class _WellnessQuestionnaireScreenState
     final hasError =
         _validation?.errorsFor('observations').isNotEmpty ?? false;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -452,7 +453,7 @@ class _ProgressHeader extends StatelessWidget {
           Text('$answered de $total respondidas',
               style: TextStyle(
                   fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
@@ -479,8 +480,8 @@ class _InfoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = isError ? AppColors.error : AppColors.primary;
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: AppSpace.s16),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
@@ -490,11 +491,11 @@ class _InfoBanner extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, color: color),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
               child: Text(text,
                   style: TextStyle(
-                      fontSize: 14, color: AppColors.textPrimary))),
+                      fontSize: AppType.body, color: AppColors.textPrimary))),
         ],
       ),
     );
@@ -510,15 +511,15 @@ class _LoadError extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.cloud_off_rounded,
                 size: 48, color: AppColors.iconMuted),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),

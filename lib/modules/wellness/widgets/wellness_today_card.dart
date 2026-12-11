@@ -7,6 +7,7 @@ import '../../../data/providers/wellness_provider.dart';
 import '../wellness_gate.dart';
 import '../wellness_navigation.dart';
 import 'athlete_readiness_view.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Tarjeta "Tu disponibilidad hoy" del inicio del atleta.
 class WellnessTodayCard extends StatefulWidget {
@@ -52,8 +53,8 @@ class _WellnessTodayCardState extends State<WellnessTodayCard> {
       child: Row(
         children: [
           Icon(icon, color: AppColors.primary, size: 28),
-          const SizedBox(width: 12),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 15))),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: AppType.body))),
           if (action != null)
             FilledButton(
               onPressed: () async {
@@ -114,24 +115,24 @@ class _Completed extends StatelessWidget {
                           color: st.blocked ? Colors.white : st.onColor,
                           size: 30),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: AppSpace.s12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Tu disponibilidad hoy',
                               style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: AppType.label,
                                   color: AppColors.textSecondary)),
                           Text(st.headline,
                               style: TextStyle(
-                                  fontSize: 17,
+                                  fontSize: AppType.bodyLg,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.textStrong)),
                           if (st.blocked)
                             Text(st.message,
                                 style: TextStyle(
-                                    fontSize: 14,
+                                    fontSize: AppType.body,
                                     color: AppColors.textPrimary)),
                         ],
                       ),
@@ -168,7 +169,7 @@ class _CardFrame extends StatelessWidget {
     // Un Border con lados de distinto color no admite borderRadius: la
     // franja de color es una barra lateral dentro de un borde uniforme.
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: AppSpace.s16),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -182,7 +183,7 @@ class _CardFrame extends StatelessWidget {
             Container(width: 5, color: color),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s6),
                 child: child,
               ),
             ),

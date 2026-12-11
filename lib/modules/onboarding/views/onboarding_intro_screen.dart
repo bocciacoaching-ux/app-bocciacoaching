@@ -9,6 +9,7 @@ import '../../../data/providers/onboarding_provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/statistics_provider.dart';
 import '../../../data/providers/team_provider.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Carrusel de bienvenida que se muestra a los usuarios nuevos la primera
 /// vez que entran a la aplicación, justo antes de aterrizar en el dashboard
@@ -316,7 +317,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                       if (slide.image != null) return _SlidePhoto(slide: slide);
                       return Padding(
                         padding: EdgeInsets.fromLTRB(
-                            hPad, topInset + 72, hPad, isTablet ? 60 : 52),
+                            hPad, topInset + 72, hPad, isTablet ? AppSpace.s64 : AppSpace.s48),
                         child: Center(
                           child: ConstrainedBox(
                             constraints:
@@ -335,7 +336,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                   child: _Header(
                     showClose: _index > 0,
                     onClose: _finish,
-                    padding: EdgeInsets.fromLTRB(hPad, 16, hPad - 8, 8),
+                    padding: EdgeInsets.fromLTRB(hPad, AppSpace.s16, hPad - AppSpace.s8, AppSpace.s8),
                   ),
                 ),
               ],
@@ -357,9 +358,9 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
               ),
               padding: EdgeInsets.fromLTRB(
                 hPad,
-                isTablet ? 40 : 32,
+                isTablet ? AppSpace.s40 : AppSpace.s32,
                 hPad,
-                16 + MediaQuery.of(context).padding.bottom,
+                AppSpace.s16 + MediaQuery.of(context).padding.bottom,
               ),
               child: Center(
                 child: ConstrainedBox(
@@ -406,7 +407,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: AppSpace.s24),
                       _buildFooter(),
                     ],
                   ),
@@ -440,7 +441,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                         : Center(
                             key: ValueKey(_index),
                             child: Padding(
-                              padding: const EdgeInsets.all(64),
+                              padding: const EdgeInsets.all(AppSpace.s64),
                               child: ConstrainedBox(
                                 constraints:
                                     const BoxConstraints(maxWidth: 560),
@@ -482,7 +483,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                 Center(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 64, vertical: 88),
+                        horizontal: AppSpace.s64, vertical: 88),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 460),
                       child: Column(
@@ -507,7 +508,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                               large: true,
                             ),
                           ),
-                          const SizedBox(height: 40),
+                          const SizedBox(height: AppSpace.s40),
                           _buildFooter(),
                         ],
                       ),
@@ -539,7 +540,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _DotsIndicator(count: _slides.length, index: _index),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Row(
           children: [
             Expanded(
@@ -554,12 +555,12 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   textStyle: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w600),
+                      fontSize: AppType.body, fontWeight: FontWeight.w600),
                 ),
                 child: Text(secondaryLabel),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               flex: 3,
               child: ElevatedButton(
@@ -573,7 +574,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   textStyle: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w600),
+                      fontSize: AppType.body, fontWeight: FontWeight.w600),
                 ),
                 child: Text(primaryLabel),
               ),
@@ -694,7 +695,7 @@ class _Header extends StatelessWidget {
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.white,
                   textStyle: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w600),
+                      fontSize: AppType.body, fontWeight: FontWeight.w600),
                 ),
                 child: const Text(
                   'Saltar',
@@ -742,14 +743,14 @@ class _SlideText extends StatelessWidget {
           Text(
             eyebrow.toUpperCase(),
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppType.label,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.2,
               // primary (#477D9E) da 4,47:1 sobre blanco; este tono ~8:1.
               color: AppColors.primaryStrong,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Semantics(
             header: true,
             child: Text(
@@ -764,7 +765,7 @@ class _SlideText extends StatelessWidget {
             ),
           ),
           if (slide.body.isNotEmpty) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             Text(
               slide.body,
               style: TextStyle(
@@ -775,11 +776,11 @@ class _SlideText extends StatelessWidget {
             ),
           ],
           if (slide.bullets.isNotEmpty) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.s20),
             for (final b in slide.bullets) _BulletRow(bullet: b),
           ],
           if (slide.steps.isNotEmpty) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.s20),
             for (var i = 0; i < slide.steps.length; i++)
               _StepRow(
                 step: slide.steps[i],
@@ -788,7 +789,7 @@ class _SlideText extends StatelessWidget {
               ),
           ],
           if (slide.isChecklist && checklist.isNotEmpty) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.s20),
             for (var i = 0; i < checklist.length; i++)
               _ChecklistRow(
                 step: checklist[i],
@@ -823,8 +824,8 @@ class _ChecklistRow extends StatelessWidget {
           '${step.title}. ${done ? 'Completado' : 'Pendiente'}. ${step.subtitle}',
       excludeSemantics: true,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        margin: const EdgeInsets.only(bottom: AppSpace.s6),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
         decoration: BoxDecoration(
           color: isNext ? AppColors.primary10 : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
@@ -853,13 +854,13 @@ class _ChecklistRow extends StatelessWidget {
                   : Text(
                       '$number',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.w700,
                         color: isNext ? AppColors.white : AppColors.textSecondary,
                       ),
                     ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -867,18 +868,18 @@ class _ChecklistRow extends StatelessWidget {
                   Text(
                     step.title,
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.w700,
                       color: done ? AppColors.textSecondary : AppColors.textStrong,
                       decoration: done ? TextDecoration.lineThrough : null,
                       decorationColor: AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     step.subtitle,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       color: AppColors.textSecondary,
                       height: 1.35,
                     ),
@@ -900,7 +901,7 @@ class _BulletRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: AppSpace.s12),
       child: Row(
         children: [
           Container(
@@ -912,12 +913,12 @@ class _BulletRow extends StatelessWidget {
             ),
             child: Icon(bullet.icon, color: AppColors.primary, size: 20),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Text(
               bullet.text,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: AppType.body,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
               ),
@@ -963,7 +964,7 @@ class _StepRow extends StatelessWidget {
                     style: const TextStyle(
                       color: AppColors.white,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      fontSize: AppType.body,
                     ),
                   ),
                 ),
@@ -971,17 +972,17 @@ class _StepRow extends StatelessWidget {
                   Expanded(
                     child: Container(
                       width: 2,
-                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      margin: const EdgeInsets.symmetric(vertical: AppSpace.s4),
                       color: AppColors.primary20,
                     ),
                   ),
               ],
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(top: 6, bottom: isLast ? 0 : 18),
+              padding: EdgeInsets.only(top: AppSpace.s6, bottom: isLast ? 0 : AppSpace.s16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -990,20 +991,20 @@ class _StepRow extends StatelessWidget {
                       Text(
                         step.title,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: AppType.bodyLg,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textStrong,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpace.s8),
                       Icon(step.icon, size: 18, color: AppColors.primary60),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   Text(
                     step.description,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.body,
                       color: AppColors.textSecondary,
                       height: 1.45,
                     ),
@@ -1034,7 +1035,7 @@ class _DotsIndicator extends StatelessWidget {
       label: 'Paso ${index + 1} de $count',
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(count, (i) {
@@ -1043,7 +1044,7 @@ class _DotsIndicator extends StatelessWidget {
               duration: reduceMotion
                   ? Duration.zero
                   : const Duration(milliseconds: 220),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
+              margin: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
               width: active ? 28 : 8,
               height: 8,
               decoration: BoxDecoration(

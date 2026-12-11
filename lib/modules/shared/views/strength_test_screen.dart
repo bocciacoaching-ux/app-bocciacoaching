@@ -3,6 +3,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 class StrengthTestScreen extends StatefulWidget {
   final String evaluationType;
   final List<String> athletes;
@@ -100,22 +101,22 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
           children: [
             Text(
               'Resultados guardados para ${widget.athletes.length} atleta(s)',
-              style: const TextStyle(fontSize: 16),
+              style: const TextStyle(fontSize: AppType.bodyLg),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             const Text(
               'Resultados:',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: AppType.body,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             ...widget.athletes.map((athlete) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
               child: Text(
                 '• $athlete: ${athleteResults[athlete]?.length ?? 0} prueba(s)',
-                style: const TextStyle(fontSize: 13),
+                style: const TextStyle(fontSize: AppType.bodySm),
               ),
             )),
           ],
@@ -174,13 +175,13 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
         top: false,
         bottom: false,
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + MediaQuery.of(context).padding.bottom),
+          padding: EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s24, AppSpace.s24, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Athlete info
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpace.s16),
               decoration: BoxDecoration(
                 color: AppColors.infoBg,
                 borderRadius: BorderRadius.circular(12),
@@ -191,31 +192,31 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
                   Text(
                     'Atleta actual',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   Text(
                     currentAthlete,
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: AppType.title,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   Row(
                     children: [
                       Text(
                         '${currentAthleteIndex + 1} de ${widget.athletes.length}',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: AppType.body,
                           color: AppColors.textSecondary,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.s12),
                       Expanded(
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(4),
@@ -234,20 +235,20 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpace.s32),
             // Title
             Text(
               'Modulación de fuerza en distancias cortas, medias y largas',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: AppType.bodyLg,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textStrong,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.s24),
             // Form fields
             ..._buildDistanceFields(),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpace.s32),
             // Save button
             SizedBox(
               width: double.infinity,
@@ -263,7 +264,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
                 child: const Text(
                   'Guardar Resultado',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.w600,
                     color: AppColors.white,
                   ),
@@ -280,19 +281,19 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
   List<Widget> _buildDistanceFields() {
     return distances.map((distance) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.only(bottom: AppSpace.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               distance,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: AppType.body,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textStrong,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             TextField(
               controller: distanceControllers[distance],
               keyboardType: TextInputType.numberWithOptions(decimal: true),

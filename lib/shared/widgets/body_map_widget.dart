@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import 'body_muscle_shapes.dart';
+import '../../core/theme/app_dimens.dart';
 
 export 'body_muscle_shapes.dart'
     show BodyView, BodyGroup, MuscleRegion, MuscleDef;
@@ -135,20 +136,20 @@ class MissingBodyAsset extends StatelessWidget {
     return Container(
       color: AppColors.background,
       alignment: Alignment.center,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpace.s24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.image_not_supported_outlined,
               size: 40, color: AppColors.iconMuted),
-          SizedBox(height: 12),
+          SizedBox(height: AppSpace.s12),
           Text(
             'Falta la imagen anatomica.\n\n'
             'Agrega los archivos:\n'
             'assets/images/body_front.png\n'
             'assets/images/body_back.png',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label),
           ),
         ],
       ),

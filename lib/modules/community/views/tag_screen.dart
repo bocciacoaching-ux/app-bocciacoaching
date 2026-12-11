@@ -8,6 +8,7 @@ import '../widgets/feed_rich_text.dart' show feedLinkColor;
 import '../widgets/feed_widgets.dart';
 import '../widgets/trending_tags.dart';
 import 'post_compose_screen.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Abre las publicaciones de una etiqueta ([tag] sin "#").
 Future<void> openFeedTag(BuildContext context, String tag) =>
@@ -104,7 +105,7 @@ class _TagScreenState extends State<TagScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: Text('#$name', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+        title: Text('#$name', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
       ),
       body: LayoutBuilder(builder: (context, box) {
@@ -115,7 +116,7 @@ class _TagScreenState extends State<TagScreen> {
           Expanded(child: list),
           SizedBox(
             width: 280,
-            child: ListView(padding: const EdgeInsets.fromLTRB(0, 12, 12, 24), children: [TrendingTagsCard(_trending)]),
+            child: ListView(padding: const EdgeInsets.fromLTRB(0, AppSpace.s12, AppSpace.s12, AppSpace.s24), children: [TrendingTagsCard(_trending)]),
           ),
         ]);
       }),
@@ -127,23 +128,23 @@ class _TagScreenState extends State<TagScreen> {
         child: ListView(
           controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 48),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s48),
           children: [
             _header(name),
             if (_loading)
-              const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+              const Padding(padding: EdgeInsets.all(AppSpace.s40), child: Center(child: CircularProgressIndicator()))
             else if (_error != null)
               Padding(
-                padding: const EdgeInsets.all(32),
+                padding: const EdgeInsets.all(AppSpace.s32),
                 child: Column(children: [
                   Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
                 ]),
               )
             else if (_posts.isEmpty)
               Padding(
-                padding: EdgeInsets.all(32),
+                padding: EdgeInsets.all(AppSpace.s32),
                 child: Text(
                   'Todavía no hay publicaciones con esta etiqueta que puedas ver. ¡Publica la primera!',
                   textAlign: TextAlign.center,
@@ -163,23 +164,23 @@ class _TagScreenState extends State<TagScreen> {
                   onBlocked: (userId) => setState(() => _posts.removeWhere((x) => x.author.userId == userId)),
                 ),
               if (_loadingMore)
-                const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+                const Padding(padding: EdgeInsets.all(AppSpace.s16), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
             ],
           ],
         ),
       );
 
   Widget _header(String name) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
+        margin: const EdgeInsets.only(bottom: AppSpace.s12),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
         child: Wrap(
-          spacing: 12,
-          runSpacing: 10,
+          spacing: AppSpace.s12,
+          runSpacing: AppSpace.s8,
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
@@ -189,17 +190,17 @@ class _TagScreenState extends State<TagScreen> {
                 height: 46,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: const Color(0xFFE6F1FC), borderRadius: BorderRadius.circular(12)),
-                child: const Text('#', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: feedLinkColor)),
+                child: const Text('#', style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w900, color: feedLinkColor)),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Flexible(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   Text('#$name',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
                   Text(_info?.summary ?? (_loading ? 'Cargando…' : 'Sin publicaciones todavía'),
-                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
             ]),

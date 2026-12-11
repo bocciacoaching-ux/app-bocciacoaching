@@ -24,6 +24,7 @@ import '../../wellness/widgets/wellness_today_card.dart';
 import '../widgets/training_streak_card.dart';
 
 import '../../../shared/widgets/notification_ui.dart';
+import '../../../core/theme/app_dimens.dart';
 /// Dashboard específico para el rol de **atleta**.
 ///
 /// Tiene la misma estructura visual que [DashboardScreen] (coach) pero con:
@@ -167,7 +168,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         actions: [
           _buildNotificationButton(),
           const ProfileMenuButton(),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
         ],
       ),
       drawer: AppDrawer(
@@ -209,12 +210,12 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
   Widget _buildMobileLayout() {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, 8 + bottomPadding),
+      padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8 + bottomPadding),
       child: ResponsiveUtils.constrainedContainer(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             // Semaforo del cuestionario de bienestar de hoy.
             const WellnessTodayCard(),
             _isNewUser ? _buildEmptyStateContent() : _buildContent(),
@@ -232,7 +233,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         // ── Saludo ─────────────────────────────────────────────────
         Builder(builder: (context) {
           final firstName =
@@ -245,7 +246,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 ),
           );
         }),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         Text(
           'Tu resumen personal de rendimiento',
           style: Theme.of(context)
@@ -253,19 +254,19 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               .bodyMedium
               ?.copyWith(color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
 
         // ── Estadísticas personales ─────────────────────────────────
         _buildStatsGrid(),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
 
         // ── Acciones rápidas ────────────────────────────────────────
         // ── Racha de entrenamiento ─────────────────────────────────
         const TrainingStreakCard(),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
 
         _buildQuickActions(),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
 
         // ── Mi rendimiento + próximas sesiones ──────────────────────
         // En pantallas anchas se muestran en dos columnas.
@@ -273,11 +274,11 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           left: _buildMyPerformanceSection(),
           right: _buildUpcomingSessionsSection(),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
 
         // ── Actividad reciente ──────────────────────────────────────
         _buildRecentActivitySection(),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
       ],
     );
   }
@@ -296,8 +297,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       ),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
+      mainAxisSpacing: AppSpace.s12,
+      crossAxisSpacing: AppSpace.s12,
       childAspectRatio: ResponsiveUtils.valueByDevice<double>(
         context,
         mobile: 1.4,
@@ -345,7 +346,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     required Color bgColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -375,18 +376,18 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: AppType.title,
               fontWeight: FontWeight.bold,
               color: AppColors.textStrong,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: AppType.caption,
               color: AppColors.textSecondary,
             ),
           ),
@@ -400,7 +401,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionHeader('Acciones Rápidas'),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Row(
           children: [
             Expanded(
@@ -412,7 +413,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 onTap: () => Navigator.of(context).pushNamed('/statistics'),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: _quickActionButton(
                 icon: Icons.calendar_month_outlined,
@@ -422,7 +423,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 onTap: () => setState(() => _selectedIndex = 1),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: _quickActionButton(
                 icon: Icons.insights_outlined,
@@ -448,7 +449,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s16, horizontal: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
@@ -472,12 +473,12 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               ),
               child: Icon(icon, color: color, size: 22),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Text(
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppType.label,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
                 height: 1.3,
@@ -502,11 +503,11 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             onAction: () {
           setState(() => _selectedIndex = 1);
         }),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         if (sessionProvider.isLoading)
           Center(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: EdgeInsets.all(AppSpace.s20),
               child: CircularProgressIndicator(
                 color: AppColors.primary,
                 strokeWidth: 2,
@@ -515,7 +516,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           )
         else if (upcoming.isEmpty)
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppSpace.s20),
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
@@ -536,7 +537,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                     size: 22,
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -544,16 +545,16 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                       Text(
                         'Sin sesiones próximas',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: AppType.body,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      SizedBox(height: AppSpace.s2),
                       Text(
                         'Tu entrenador te asignará sesiones pronto',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppType.label,
                           color: AppColors.textSecondary,
                         ),
                       ),
@@ -618,7 +619,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       },
       borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -635,7 +636,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 size: 20,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -643,16 +644,16 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   Text(
                     '${session.dayOfWeek ?? "Sesión"} · ${session.duration} min',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     '${session.macrocycleName ?? 'Macrociclo'} · Micro ${session.microcycleNumber}',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       color: AppColors.textSecondary,
                     ),
                     maxLines: 1,
@@ -662,7 +663,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
               decoration: BoxDecoration(
                 color: diff == 0 ? AppColors.primary10 : AppColors.background,
                 borderRadius: BorderRadius.circular(8),
@@ -670,7 +671,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               child: Text(
                 dateLabel,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppType.caption,
                   fontWeight: FontWeight.bold,
                   color: diff == 0 ? AppColors.primary : AppColors.textSecondary,
                 ),
@@ -692,9 +693,9 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             onAction: () {
           Navigator.of(context).pushNamed('/statistics');
         }),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
@@ -750,7 +751,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppType.bodySm,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textPrimary,
               ),
@@ -758,14 +759,14 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             Text(
               value,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppType.bodySm,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textStrong,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
@@ -786,7 +787,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionHeader('Actividad Reciente'),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Container(
           decoration: BoxDecoration(
             color: AppColors.surface,
@@ -815,7 +816,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
   Widget _activityItem(Map<String, dynamic> item) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -832,7 +833,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               size: 20,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -840,16 +841,16 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 Text(
                   item['title'] as String,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppType.bodySm,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   item['subtitle'] as String,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppType.label,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -859,7 +860,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           Text(
             item['time'] as String,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: AppType.caption,
               color: AppColors.textSecondary,
             ),
           ),
@@ -876,7 +877,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Text(
           '¡Bienvenido a Boccia Coaching! 🎉',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -884,7 +885,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 color: AppColors.textStrong,
               ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         Text(
           'Comienza a configurar tu perfil y tus evaluaciones',
           style: Theme.of(context)
@@ -892,27 +893,27 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               .bodyMedium
               ?.copyWith(color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
 
         // ── Onboarding progress ─────────────────────────────────────
         _buildOnboardingProgress(),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
 
         // ── Pasos para empezar ──────────────────────────────────────
         _buildGettingStartedSteps(),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
 
         // ── Info card ───────────────────────────────────────────────
         _buildWaitingCard(),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
 
         // ── Empty stats ─────────────────────────────────────────────
         _buildEmptyStatsGrid(),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
 
         // ── Tip ─────────────────────────────────────────────────────
         _buildTipCard(),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
       ],
     );
   }
@@ -933,7 +934,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     final pct = total == 0 ? 0 : (completed / total * 100).round();
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpace.s20),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -961,7 +962,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 child: Icon(Icons.rocket_launch_rounded,
                     color: AppColors.primary, size: 20),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -969,16 +970,16 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                     Text(
                       'Tu progreso de configuración',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textStrong,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Text(
                       '$completed de $total pasos completados',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppType.label,
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -987,7 +988,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               ),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                 decoration: BoxDecoration(
                   color: AppColors.chart5Bg,
                   borderRadius: BorderRadius.circular(20),
@@ -995,7 +996,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 child: Text(
                   '$pct%',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppType.label,
                     fontWeight: FontWeight.bold,
                     color: AppColors.chart5Text,
                   ),
@@ -1003,7 +1004,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
@@ -1056,7 +1057,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionHeader('Primeros Pasos'),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Container(
           decoration: BoxDecoration(
             color: AppColors.surface,
@@ -1099,7 +1100,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       onTap: completed ? null : onTap,
       borderRadius: BorderRadius.circular(14),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
         child: Row(
           children: [
             Container(
@@ -1117,7 +1118,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 size: 20,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1125,7 +1126,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   Text(
                     step.title,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       fontWeight: FontWeight.w600,
                       color: completed
                           ? AppColors.textSecondary
@@ -1134,11 +1135,11 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                           completed ? TextDecoration.lineThrough : null,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     step.subtitle,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -1151,7 +1152,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             else
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(20),
@@ -1159,7 +1160,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 child: Text(
                   'Iniciar',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.bold,
                     color: color,
                   ),
@@ -1173,7 +1174,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
   Widget _buildWaitingCard() {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpace.s20),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -1201,7 +1202,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               size: 28,
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: AppSpace.s16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1209,17 +1210,17 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 Text(
                   'Listo para entrenar',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textStrong,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.s6),
                 Text(
                   'Tu entrenador te asignará evaluaciones pronto. '
                   'Mientras tanto, revisa tu perfil.',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppType.label,
                     color: AppColors.textSecondary,
                     height: 1.4,
                   ),
@@ -1237,14 +1238,14 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionHeader('Tu Resumen'),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         AdaptiveStatGrid(
           itemHeight: 122,
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
+          mainAxisSpacing: AppSpace.s12,
+          crossAxisSpacing: AppSpace.s12,
           childAspectRatio: 1.3,
           children: [
             _emptyStatCard(
@@ -1289,7 +1290,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     required Color bgColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -1313,18 +1314,18 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: AppType.title,
               fontWeight: FontWeight.bold,
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: AppType.caption,
               color: AppColors.textSecondary,
             ),
           ),
@@ -1335,7 +1336,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
   Widget _buildTipCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.infoBg,
         borderRadius: BorderRadius.circular(14),
@@ -1357,7 +1358,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               size: 20,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1365,18 +1366,18 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                 Text(
                   '💡 ¿Sabías que…?',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.body,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textStrong,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.s6),
                 Text(
                   'Puedes consultar tus estadísticas detalladas desde '
                   'el menú lateral o las acciones rápidas. Allí verás tu '
                   'progreso en cada tipo de evaluación.',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppType.label,
                     color: AppColors.textSecondary,
                     height: 1.5,
                   ),
@@ -1400,7 +1401,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         Text(
           title,
           style: TextStyle(
-            fontSize: 16,
+            fontSize: AppType.bodyLg,
             fontWeight: FontWeight.bold,
             color: AppColors.textStrong,
           ),
@@ -1412,7 +1413,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             child: Text(
               actionLabel,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppType.bodySm,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primary,
               ),

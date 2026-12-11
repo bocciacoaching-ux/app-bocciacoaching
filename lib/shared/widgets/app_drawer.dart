@@ -12,6 +12,7 @@ import 'app_scaffold.dart' show AppDrawerScope, AppScaffold;
 import 'user_avatar.dart';
 import '../../modules/coach/views/double_load_screen.dart';
 import '../../modules/coach/views/exercise_bank_screen.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Rutas que tienen entrada en el menú lateral.
 enum AppDrawerRoute {
@@ -81,7 +82,7 @@ class AppDrawer extends StatelessWidget {
           children: [
             // ── Header con logo y botón de cierre ──────────────────────
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 20, 12, 20),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s12, AppSpace.s20),
               color: AppColors.surface,
               child: Row(
                 children: [
@@ -118,7 +119,7 @@ class AppDrawer extends StatelessWidget {
                   final isAthlete = session?.isAthlete ?? false;
 
                   return SingleChildScrollView(
-                    padding: const EdgeInsets.only(top: 16, bottom: 16),
+                    padding: const EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -251,7 +252,7 @@ class AppDrawer extends StatelessWidget {
                             },
                           ),
 
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppSpace.s8),
                         // — Sección análisis
                         _sectionLabel('ANÁLISIS'),
                         _item(
@@ -365,7 +366,7 @@ class AppDrawer extends StatelessWidget {
 
                         // — Sección planificación (solo coach)
                         if (!isAthlete) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpace.s8),
                           _sectionLabel('PLANIFICACIÓN'),
                           _item(
                             context,
@@ -480,13 +481,13 @@ class AppDrawer extends StatelessWidget {
                     border: Border(top: BorderSide(color: AppColors.border)),
                   ),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                   // Tema: automático (como el dispositivo), claro u oscuro.
                   const ThemeModeSelector(),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   InkWell(
                     borderRadius: BorderRadius.circular(10),
                     onTap: () {
@@ -499,9 +500,9 @@ class AppDrawer extends StatelessWidget {
                           image: session?.image,
                           name: fullName,
                           radius: 20,
-                          fontSize: 13,
+                          fontSize: AppType.bodySm,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpace.s12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -510,7 +511,7 @@ class AppDrawer extends StatelessWidget {
                                 fullName,
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                                  fontSize: AppType.bodySm,
                                   color: AppColors.textPrimary,
                                 ),
                                 maxLines: 1,
@@ -523,7 +524,7 @@ class AppDrawer extends StatelessWidget {
                                     if (planName != null) 'Plan $planName',
                                   ].join(' · '),
                                   style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: AppType.caption,
                                       color: AppColors.textSecondary),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -552,12 +553,12 @@ class AppDrawer extends StatelessWidget {
 
   static Widget _sectionLabel(String label) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 16, 6),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s8, AppSpace.s16, AppSpace.s6),
       child: Text(
         label,
         style: TextStyle(
           fontWeight: FontWeight.bold,
-          fontSize: 11,
+          fontSize: AppType.caption,
           color: AppColors.textSecondary,
           letterSpacing: 1.2,
         ),
@@ -593,7 +594,7 @@ class AppDrawer extends StatelessWidget {
     return InkWell(
       onTap: onTap ?? () => _close(context),
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        margin: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s2),
         decoration: BoxDecoration(
           color: active ? AppColors.primary10 : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
@@ -612,7 +613,7 @@ class AppDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             // Ícono con fondo cuando está activo
             Container(
               width: 36,
@@ -623,14 +624,14 @@ class AppDrawer extends StatelessWidget {
               ),
               child: Icon(displayIcon, color: iconColor, size: 20),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14.0),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                 child: Text(
                   label,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.body,
                     fontWeight: active ? FontWeight.bold : FontWeight.w500,
                     color: textColor,
                   ),
@@ -639,12 +640,12 @@ class AppDrawer extends StatelessWidget {
             ),
             if (locked) ...[
               const FeatureLockIcon(size: 14),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
             ],
             if (badge != null) ...[
               Container(
-                margin: const EdgeInsets.only(right: 10),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                margin: const EdgeInsets.only(right: AppSpace.s8),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
                   color: AppColors.chart5Bg,
                   borderRadius: BorderRadius.circular(20),
@@ -652,7 +653,7 @@ class AppDrawer extends StatelessWidget {
                 child: Text(
                   badge,
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.bold,
                     color: AppColors.chart5Text,
                   ),
@@ -660,13 +661,13 @@ class AppDrawer extends StatelessWidget {
               ),
             ] else if (!active) ...[
               Padding(
-                padding: EdgeInsets.only(right: 14),
+                padding: EdgeInsets.only(right: AppSpace.s12),
                 child: Icon(Icons.arrow_forward_ios,
                     size: 12, color: AppColors.iconMuted),
               ),
             ] else ...[
               Padding(
-                padding: const EdgeInsets.only(right: 14),
+                padding: const EdgeInsets.only(right: AppSpace.s12),
                 child: Icon(Icons.circle, size: 8, color: AppColors.primary),
               ),
             ],

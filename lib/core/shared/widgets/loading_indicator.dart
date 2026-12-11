@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:boccia_coaching_app/core/theme/app_dimens.dart';
 
 /// Widget de indicador de carga reutilizable.
 class LoadingIndicator extends StatelessWidget {
@@ -17,7 +18,7 @@ class LoadingIndicator extends StatelessWidget {
             color: color ?? Theme.of(context).colorScheme.primary,
           ),
           if (message != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             Text(message!, style: Theme.of(context).textTheme.bodyMedium),
           ],
         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Tipos de diálogo disponibles.
 enum AppDialogType {
@@ -319,8 +320,8 @@ class AppDialog extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: 24,
-          vertical: mq.viewInsets.bottom > 0 ? 16 : 24,
+          horizontal: AppSpace.s24,
+          vertical: mq.viewInsets.bottom > 0 ? AppSpace.s16 : AppSpace.s24,
         ),
         child: Center(
           child: Material(
@@ -349,7 +350,7 @@ class AppDialog extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // ── Cabecera con ícono ──────────────────────────────
-                      const SizedBox(height: 28),
+                      const SizedBox(height: AppSpace.s24),
                       Container(
                         width: 56,
                         height: 56,
@@ -360,11 +361,11 @@ class AppDialog extends StatelessWidget {
                         child:
                             Icon(effectiveIcon, color: style.accent, size: 28),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpace.s16),
 
                       // ── Título ─────────────────────────────────────────
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s24),
                         child: Text(
                           title,
                           textAlign: TextAlign.center,
@@ -373,11 +374,11 @@ class AppDialog extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpace.s8),
 
                       // ── Mensaje ────────────────────────────────────────
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s24),
                         child: Text(
                           message,
                           textAlign: TextAlign.center,
@@ -386,14 +387,14 @@ class AppDialog extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpace.s24),
 
                       // ── Separador ──────────────────────────────────────
                       Divider(height: 1, color: AppColors.border),
 
                       // ── Botones ────────────────────────────────────────
                       Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(AppSpace.s16),
                         child: isSingle
                             ? _buildSingleButton(
                                 context, effectiveConfirmLabel, style)
@@ -464,7 +465,7 @@ class AppDialog extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         // Confirmar
         Expanded(
           child: SizedBox(

@@ -4,6 +4,7 @@ import '../../../../core/services/support_ticket_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'create_ticket_screen.dart';
 import 'ticket_detail_screen.dart';
+import '../../../../core/theme/app_dimens.dart';
 
 /// Atajos del flujo de soporte para no encadenar pantallas:
 /// el formulario de nuevo ticket se abre encima en una ventana centrada y
@@ -18,7 +19,7 @@ abstract final class SupportFlow {
     return showDialog<SupportTicketDetail>(
       context: context,
       builder: (_) => Dialog(
-        insetPadding: EdgeInsets.symmetric(horizontal: narrow ? 14 : 24, vertical: 24),
+        insetPadding: EdgeInsets.symmetric(horizontal: narrow ? AppSpace.s12 : AppSpace.s24, vertical: AppSpace.s24),
         backgroundColor: AppColors.background,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         clipBehavior: Clip.antiAlias,

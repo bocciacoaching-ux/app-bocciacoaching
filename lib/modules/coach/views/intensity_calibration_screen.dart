@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/intensity_widgets.dart';
 import 'training_session_detail_screen.dart' show openSessionDetail;
+import '../../../core/theme/app_dimens.dart';
 
 /// Calibración de la intensidad: lo que el entrenador esperaba de cada sesión
 /// frente al RPE que reportó el atleta. De un atleta o de todo un equipo.
@@ -73,7 +74,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: Text('Calibración de la intensidad', style: AppTextStyles.titleLarge.copyWith(fontSize: 18)),
+        title: Text('Calibración de la intensidad', style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
       body: RefreshIndicator(
@@ -81,17 +82,17 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
         onRefresh: _load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s32),
           children: [
-            Text(_data?.name ?? widget.title ?? '', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 2),
+            Text(_data?.name ?? widget.title ?? '', style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
+            const SizedBox(height: AppSpace.s2),
             Text(
               'Antes de cada sesión indicas qué intensidad esperas (RPE 0-10); al terminar, el atleta reporta la que '
               'sintió. Comparar las dos te ayuda a ajustar la carga a cómo la vive realmente.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 12),
-            Wrap(spacing: 6, children: [
+            const SizedBox(height: AppSpace.s12),
+            Wrap(spacing: AppSpace.s6, children: [
               for (final d in _ranges)
                 ChoiceChip(
                   label: Text(d == 365 ? '1 año' : '$d días'),
@@ -106,10 +107,10 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
                         },
                 ),
             ]),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             if (_loading && _data == null)
               Padding(
-                padding: EdgeInsets.symmetric(vertical: 60),
+                padding: EdgeInsets.symmetric(vertical: AppSpace.s64),
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
             else if (_error != null && _data == null)
@@ -131,7 +132,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
     };
 
     final summary = Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: patternColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
@@ -146,13 +147,13 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
                       ? Icons.hourglass_empty_rounded
                       : Icons.tune_rounded,
               color: patternColor),
-          const SizedBox(width: 8),
-          Expanded(child: Text(title, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: patternColor))),
+          const SizedBox(width: AppSpace.s8),
+          Expanded(child: Text(title, style: TextStyle(fontWeight: FontWeight.w900, fontSize: AppType.bodyLg, color: patternColor))),
         ]),
-        const SizedBox(height: 6),
-        Text(text, style: const TextStyle(fontSize: 13)),
-        const SizedBox(height: 12),
-        Wrap(spacing: 18, runSpacing: 8, children: [
+        const SizedBox(height: AppSpace.s6),
+        Text(text, style: const TextStyle(fontSize: AppType.bodySm)),
+        const SizedBox(height: AppSpace.s12),
+        Wrap(spacing: AppSpace.s16, runSpacing: AppSpace.s8, children: [
           _kpi('${d.pairs}', 'sesiones comparadas'),
           _kpi(_f(d.meanPlanned), 'esperabas en promedio'),
           _kpi(_f(d.meanAthlete), 'percibió en promedio'),
@@ -161,11 +162,11 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
           if (d.slope != null) _kpi(d.slope!.toStringAsFixed(2), 'pendiente (1 = ideal)'),
         ]),
         if (d.missingPlanned > 0) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Text(
             '${d.missingPlanned} ${d.missingPlanned == 1 ? 'sesión terminada no tenía' : 'sesiones terminadas no tenían'} '
             'intensidad esperada. Indícala al planificar para que cuenten.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontStyle: FontStyle.italic),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontStyle: FontStyle.italic),
           ),
         ],
       ]),
@@ -174,7 +175,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
     if (d.pairs == 0) {
       return [
         summary,
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         _empty(Icons.speed_rounded, 'Aún no hay sesiones para comparar',
             'Al planificar, indica la intensidad que esperas de cada sesión. Cuando el atleta la termine y reporte su RPE, aparecerá aquí.'),
       ];
@@ -187,27 +188,27 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
 
     return [
       summary,
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       LayoutBuilder(builder: (context, c) {
         if (c.maxWidth >= 900) {
           return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Column(children: [scatter, if (expected != null) ...[const SizedBox(height: 16), expected]])),
-            const SizedBox(width: 16),
+            Expanded(child: Column(children: [scatter, if (expected != null) ...[const SizedBox(height: AppSpace.s16), expected]])),
+            const SizedBox(width: AppSpace.s16),
             Expanded(child: zones),
           ]);
         }
         return Column(children: [
           zones,
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           scatter,
-          if (expected != null) ...[const SizedBox(height: 16), expected],
+          if (expected != null) ...[const SizedBox(height: AppSpace.s16), expected],
         ]);
       }),
       if (_team && d.athletes.isNotEmpty) ...[
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         _card('Por atleta', Icons.groups_rounded, Column(children: [for (final a in d.athletes) _athleteRow(a)])),
       ],
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       _card('Sesión por sesión', Icons.event_note_rounded, Column(children: [for (final p in d.points.take(40)) _pointRow(p)])),
     ];
   }
@@ -219,15 +220,15 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
           _team ? 'Si esperas… el equipo suele reportar:' : 'Si esperas… el atleta suele reportar:',
-          style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 8),
-        Wrap(spacing: 6, runSpacing: 6, children: [
+        const SizedBox(height: AppSpace.s8),
+        Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           for (final p in [1, 2, 3, 4, 5, 6, 7, 8, 9])
             if (d.expectedFor(p) != null)
               Container(
                 width: 76,
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                 decoration: BoxDecoration(color: zoneColor(p).withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
                 child: Column(children: [
                   Text('$p', style: TextStyle(fontWeight: FontWeight.w900, color: zoneColor(p))),
@@ -237,9 +238,9 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
                 ]),
               ),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         const Text('Úsala al planificar: si quieres que la sienta "alta", quizá debas programar más de lo que crees.',
-            style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
+            style: TextStyle(fontSize: AppType.label, fontStyle: FontStyle.italic)),
       ]),
     );
   }
@@ -257,24 +258,24 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
         builder: (_) => IntensityCalibrationScreen.athlete(athleteId: a.athleteId, title: a.name),
       )),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
         child: Row(children: [
-          UserAvatar(image: a.image, name: a.name, radius: 17, fontSize: 12),
-          const SizedBox(width: 10),
+          UserAvatar(image: a.image, name: a.name, radius: 17, fontSize: AppType.label),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
               Text(
                 '${a.pairs} sesiones · diferencia ${a.bias == null ? '—' : '${a.bias! > 0 ? '+' : ''}${a.bias!.toStringAsFixed(1)}'}'
                 ' · acuerdo ${a.agreement == null ? '—' : '${a.agreement!.round()} %'}',
-                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
               ),
             ]),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
             decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-            child: Text(title, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color)),
+            child: Text(title, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: color)),
           ),
           Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
         ]),
@@ -290,27 +291,27 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       borderRadius: BorderRadius.circular(10),
       onTap: () => openSessionDetail(context, p.sessionId),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
         child: Row(children: [
-          SizedBox(width: 46, child: Text(date, style: TextStyle(fontSize: 12, color: AppColors.textSecondary))),
+          SizedBox(width: 46, child: Text(date, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))),
           if (_team)
             Expanded(
               flex: 3,
-              child: Text(p.athleteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
+              child: Text(p.athleteName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppType.label)),
             ),
           Expanded(
             flex: 4,
             child: Row(children: [
               _pill('Esperabas ${p.planned}', zoneColor(p.planned)),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpace.s6),
               _pill('Atleta ${p.athlete}', zoneColor(p.athlete)),
               if (p.blocksAvg != null) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpace.s6),
                 Flexible(
                   child: Text('bloques ${p.blocksAvg!.toStringAsFixed(1)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ),
               ],
             ]),
@@ -327,14 +328,14 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
   }
 
   Widget _pill(String t, Color c) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
         decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-        child: Text(t, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c)),
+        child: Text(t, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: c)),
       );
 
   Widget _card(String title, IconData icon, Widget child) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -343,29 +344,29 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             Icon(icon, size: 18, color: AppColors.primary),
-            const SizedBox(width: 6),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5)),
+            const SizedBox(width: AppSpace.s6),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: AppType.body)),
           ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           child,
         ]),
       );
 
   Widget _kpi(String v, String l) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(v, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-        Text(l, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        Text(v, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
+        Text(l, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ]);
 
   String _f(double? v) => v == null ? '—' : v.toStringAsFixed(1);
 
   Widget _empty(IconData icon, String title, String text) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 16),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s32, horizontal: AppSpace.s16),
         child: Column(children: [
           Icon(icon, size: 44, color: AppColors.iconMuted),
-          const SizedBox(height: 10),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-          const SizedBox(height: 4),
-          Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+          const SizedBox(height: AppSpace.s8),
+          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+          const SizedBox(height: AppSpace.s4),
+          Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
         ]),
       );
 }

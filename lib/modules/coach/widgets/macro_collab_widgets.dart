@@ -10,6 +10,7 @@ import '../../../shared/widgets/verified_badge.dart';
 import 'macro_plan_chart.dart' show showWeekLoadsDialog;
 import 'macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Etiqueta del nivel del equipo (club, liga, regional, federación).
 class TeamLevelChip extends StatelessWidget {
@@ -27,9 +28,9 @@ class TeamLevelChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg) = colors(level);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-      child: Text(teamLevelLabel(level), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: fg)),
+      child: Text(teamLevelLabel(level), style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: fg)),
     );
   }
 }
@@ -50,19 +51,19 @@ class MacroCoachTile extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             VerifiedName(coach.name,
                 verified: coach.verified,
                 maxLines: 1,
                 sealSize: 14,
-                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 2),
-            Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+            const SizedBox(height: AppSpace.s2),
+            Wrap(spacing: AppSpace.s6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               TeamLevelChip(coach.teamLevel),
               if (coach.teamName != null)
-                Text(coach.teamName!, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                Text(coach.teamName!, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
             ]),
           ]),
         ),
@@ -91,8 +92,8 @@ class MacroCollabCard extends StatelessWidget {
     final editor = collab.editor;
     final others = collab.coaches.where((c) => !c.isEditor).length;
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: AppSpace.s16),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: collab.canEdit ? AppColors.primaryContainer : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -101,23 +102,23 @@ class MacroCollabCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (collab.archived)
           Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            margin: const EdgeInsets.only(bottom: AppSpace.s8),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
             decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(8)),
             child: Text('Macro archivado: forma parte del historial del atleta.',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
           ),
         if (editor != null)
           MacroCoachTile(
             editor,
             trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
               decoration: BoxDecoration(color: AppColors.primaryFill, borderRadius: BorderRadius.circular(8)),
               child: Text(collab.canEdit ? 'Tú editas' : 'Lo edita',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
+                  style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: Colors.white)),
             ),
           ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         Text(
           collab.canEdit
               ? (others == 0
@@ -126,10 +127,10 @@ class MacroCollabCard extends StatelessWidget {
                       'Ellos no pueden editarlo: te envían solicitudes de cambio y comentan en el chat.')
               : 'Puedes verlo porque entrenas a ${collab.athleteName}. No puedes editarlo: propón cambios o comenta '
                   'y ${editor?.name.split(' ').first ?? 'quien lo edita'} decide. Toca una semana del mapa para proponer cómo debería quedar.',
-          style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.4),
         ),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        const SizedBox(height: AppSpace.s12),
+        Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
           if (!collab.canEdit && !collab.archived && onPropose != null)
             FilledButton.icon(
               onPressed: onPropose,
@@ -154,9 +155,9 @@ class MacroCollabCard extends StatelessWidget {
         ]),
         if (collab.transferOfferedToMe)
           Padding(
-            padding: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.only(top: AppSpace.s8),
             child: Text('Te ofrecieron editar este macro: respóndelo en Solicitudes.',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.warning)),
+                style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.warning)),
           ),
       ]),
     );
@@ -193,31 +194,31 @@ Future<bool> _askReasonAndSend(
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, set) => Padding(
-        padding: EdgeInsets.fromLTRB(18, 14, 18, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s16 + MediaQuery.viewInsetsOf(ctx).bottom),
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Proponer cambio', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const Text('Proponer cambio', style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800)),
             Text('Se envía a ${editorName ?? 'quien edita el macro'}',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-            const SizedBox(height: 12),
-            Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 6),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+            const SizedBox(height: AppSpace.s12),
+            Text(title, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
+            const SizedBox(height: AppSpace.s6),
             if (current != null)
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(AppSpace.s8),
                 decoration: BoxDecoration(color: const Color(0xFFFDECEA), borderRadius: BorderRadius.circular(8)),
                 child: Text(current,
                     style: const TextStyle(
-                        fontSize: 12, color: Color(0xFF8A2A20), decoration: TextDecoration.lineThrough)),
+                        fontSize: AppType.label, color: Color(0xFF8A2A20), decoration: TextDecoration.lineThrough)),
               ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(AppSpace.s8),
               decoration: BoxDecoration(color: const Color(0xFFEAF5EE), borderRadius: BorderRadius.circular(8)),
               child: Text(proposed,
-                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E4D2E))),
+                  style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: Color(0xFF1E4D2E))),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             TextField(
               controller: reason,
               autofocus: true,
@@ -232,12 +233,12 @@ Future<bool> _askReasonAndSend(
             ),
             Text(
               'Los entrenadores del atleta verán la solicitud y podrán comentarla. Si la aceptan, el cambio se aplica solo.',
-              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               FilledButton(
                 onPressed: sending
                     ? null
@@ -325,7 +326,7 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
         subtitle: const Text('Descríbelo con tus palabras'),
         onTap: () => Navigator.pop(ctx, 'other'),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: AppSpace.s8),
     ]),
   );
   if (kind == null || !context.mounted) return false;
@@ -379,14 +380,14 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(labelText: 'Nombre', hintText: 'Ej.: Copa Medellín'),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               DropdownButtonFormField<EventType>(
                 initialValue: type,
                 decoration: const InputDecoration(labelText: 'Tipo'),
                 items: [for (final t in EventType.values) DropdownMenuItem(value: t, child: Text(t.label))],
                 onChanged: (v) => set(() => type = v ?? type),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               OutlinedButton.icon(
                 onPressed: () async {
                   final r = await showDateRangePicker(

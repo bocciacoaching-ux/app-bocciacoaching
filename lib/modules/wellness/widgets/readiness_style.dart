@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/wellness.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Colores e iconos del semaforo de disponibilidad.
 class ReadinessStyle {
@@ -88,7 +89,7 @@ class ReadinessChip extends StatelessWidget {
           : 'Registro anterior, escala distinta',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
         decoration: BoxDecoration(
           color: hasLevel ? style.color : AppColors.surfaceVariant,
           borderRadius: BorderRadius.circular(20),
@@ -99,13 +100,13 @@ class ReadinessChip extends StatelessWidget {
             Icon(style.icon,
                 size: 15,
                 color: hasLevel ? style.onColor : AppColors.iconMuted),
-            const SizedBox(width: 5),
+            const SizedBox(width: AppSpace.s4),
             Flexible(
               child: Text(
                 text,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppType.label,
                   fontWeight: FontWeight.w700,
                   color: hasLevel ? style.onColor : AppColors.textSecondary,
                 ),

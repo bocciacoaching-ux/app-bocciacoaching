@@ -12,6 +12,7 @@ import 'micro_planner_screen.dart';
 import 'training_session_detail_screen.dart';
 import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Semana de entrenamiento (microciclo) del entrenador: cada día con sus
 /// sesiones, su estado y accesos directos para verlas, editarlas, duplicarlas
@@ -111,7 +112,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text('Sesiones · Semana ${micro.number}',
-            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
           if (_microId != null)
             IconButton(
@@ -181,7 +182,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, 96),
       children: [
         MacroHeader(
           title: '${micro.type.label} · Semana ${micro.number}',
@@ -198,7 +199,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
           bottom: sessions.isEmpty
               ? null
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(6),
                     child: LinearProgressIndicator(
@@ -208,18 +209,18 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                       valueColor: const AlwaysStoppedAnimation(Colors.white),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   Text('$done de ${sessions.length} sesiones realizadas',
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                      style: const TextStyle(color: Colors.white, fontSize: AppType.label, fontWeight: FontWeight.w600)),
                 ]),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         if (sessions.isEmpty) _emptyHint(),
         for (var i = 0; i < 7; i++) _dayRow(i, byDay[i] ?? const []),
         if (noDay.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           const MacroSectionTitle(title: 'Sin día asignado', icon: Icons.help_outline),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           for (final s in noDay) _sessionCard(s, null),
         ],
       ],
@@ -227,19 +228,19 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
   }
 
   Widget _emptyHint() => Padding(
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.only(bottom: AppSpace.s16),
         child: MacroCard(
           accent: AppColors.primary,
           child: Row(children: [
             Icon(Icons.auto_awesome_outlined, color: AppColors.primary),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             const Expanded(
               child: Text(
                 'Esta semana no tiene sesiones. Genera la semana con el planificador o crea una sesión en un día.',
-                style: TextStyle(fontSize: 13),
+                style: TextStyle(fontSize: AppType.bodySm),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             FilledButton(onPressed: _openPlanner, child: const Text('Planificar')),
           ]),
         ),
@@ -249,7 +250,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
     final date = _dateOf(i);
     final today = _isToday(date);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // Columna de fecha.
         SizedBox(
@@ -257,11 +258,11 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
           child: Column(children: [
             Text(_short[i],
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppType.caption,
                   fontWeight: FontWeight.w800,
                   color: today ? AppColors.primary : AppColors.textSecondary,
                 )),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             Container(
               width: 38,
               height: 38,
@@ -272,14 +273,14 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
               ),
               child: Text('${date.day}',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: AppType.titleSm,
                     fontWeight: FontWeight.w800,
                     color: today ? AppColors.white : AppColors.textPrimary,
                   )),
             ),
           ]),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           child: list.isEmpty
               ? _restTile(i)
@@ -305,7 +306,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         onTap: () => _create(day: i),
         child: Container(
           height: 60,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.border),
@@ -313,12 +314,12 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
           ),
           child: Row(children: [
             Icon(Icons.self_improvement_rounded, size: 18, color: AppColors.iconMuted),
-            SizedBox(width: 8),
+            SizedBox(width: AppSpace.s8),
             Expanded(child: Text('Descanso', style: TextStyle(color: AppColors.textSecondary))),
             Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
-            SizedBox(width: 4),
+            SizedBox(width: AppSpace.s4),
             Text('Agregar sesión',
-                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppType.label)),
           ]),
         ),
       );
@@ -327,9 +328,9 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
     final (label, color, icon) = _status(s.status);
     final cancelled = label == 'Cancelada';
     return MacroCard(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppSpace.s8),
       accent: color,
-      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s6, AppSpace.s12),
       onTap: () => _openDetail(s.trainingSessionId),
       selected: _md.isSelected(s.trainingSessionId),
       child: Row(children: [
@@ -350,16 +351,16 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
-                    fontSize: 15,
+                    fontSize: AppType.body,
                     decoration: cancelled ? TextDecoration.lineThrough : null,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               MacroTag(label: label, color: color, icon: icon),
             ]),
-            const SizedBox(height: 8),
-            Wrap(spacing: 6, runSpacing: 6, children: [
+            const SizedBox(height: AppSpace.s8),
+            Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
               _stat(Icons.sports_baseball_outlined, '${s.maxThrows} lanz.'),
               if (s.duration > 0) _stat(Icons.timer_outlined, '${s.duration} min'),
               _stat(Icons.view_agenda_outlined, '${s.totalParts} bloques'),
@@ -401,12 +402,12 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
   }
 
   Widget _stat(IconData icon, String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
         decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(20)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 13, color: AppColors.iconMuted),
-          const SizedBox(width: 4),
-          Text(text, style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+          const SizedBox(width: AppSpace.s4),
+          Text(text, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
         ]),
       );
 
@@ -452,13 +453,13 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const Padding(
-                padding: EdgeInsets.fromLTRB(20, 0, 20, 4),
-                child: Text('¿Qué día es la sesión?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s4),
+                child: Text('¿Qué día es la sesión?', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+                padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s8),
                 child: Text('Se planifica con las cargas del macrociclo y las alertas del atleta.',
-                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ),
               for (var i = 0; i < 7; i++)
                 ListTile(
@@ -467,7 +468,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                     backgroundColor: _isToday(_dateOf(i)) ? AppColors.primary : AppColors.primary10,
                     child: Text(_short[i].substring(0, 2),
                         style: TextStyle(
-                            fontSize: 11,
+                            fontSize: AppType.caption,
                             fontWeight: FontWeight.w800,
                             color: _isToday(_dateOf(i)) ? AppColors.white : AppColors.primary)),
                   ),

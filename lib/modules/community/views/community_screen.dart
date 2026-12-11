@@ -15,6 +15,7 @@ import '../widgets/trending_tags.dart';
 import 'people_screen.dart';
 import 'post_compose_screen.dart';
 import 'search_screen.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Comunidad: feed con publicaciones de quienes sigues, tu equipo, tu región,
 /// tu país y lo global.
@@ -179,7 +180,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           // Pantallas anchas: buscador con sugerencias; en las demás, la lupa abre la búsqueda.
           if (AppScaffold.availableWidth(context) >= 900)
             const Padding(
-              padding: EdgeInsets.only(right: 6),
+              padding: EdgeInsets.only(right: AppSpace.s6),
               child: Center(child: CommunitySearchBox(width: 300)),
             )
           else
@@ -195,7 +196,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               onPressed: () => openFeedProfile(context, session.userId),
             ),
           const ProfileMenuButton(),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -213,10 +214,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
           Expanded(child: Align(alignment: Alignment.topCenter, child: SizedBox(width: 660, child: feed))),
           SizedBox(
             width: 320,
-            child: ListView(padding: const EdgeInsets.fromLTRB(0, 16, 16, 24), children: [
+            child: ListView(padding: const EdgeInsets.fromLTRB(0, AppSpace.s16, AppSpace.s16, AppSpace.s24), children: [
               TrendingTagsCard(_trending),
               _suggestionsCard(),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _infoCard(),
             ]),
           ),
@@ -232,26 +233,26 @@ class _CommunityScreenState extends State<CommunityScreen> {
         child: ListView(
           controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, 96),
           children: [
             _composerBar(),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             _filters(),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             if (_filter == FeedFilter.saved && !_loading && _error == null && _posts.isNotEmpty)
               Padding(
-                padding: EdgeInsets.fromLTRB(6, 0, 6, 10),
+                padding: EdgeInsets.fromLTRB(AppSpace.s6, 0, AppSpace.s6, AppSpace.s8),
                 child: Row(children: [
                   Icon(Icons.lock_outline_rounded, size: 14, color: AppColors.textSecondary),
-                  SizedBox(width: 6),
+                  SizedBox(width: AppSpace.s6),
                   Expanded(
                     child: Text('Solo tú ves lo que guardas.',
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ),
                 ]),
               ),
             if (_loading)
-              const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+              const Padding(padding: EdgeInsets.all(AppSpace.s40), child: Center(child: CircularProgressIndicator()))
             else if (_error != null)
               _message(Icons.cloud_off_rounded, _error!, action: ('Reintentar', _load))
             else if (_posts.isEmpty) ...[
@@ -284,10 +285,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 if (!wide && i == 2 && (_suggestions?.isNotEmpty ?? false)) _suggestionsCard(compact: true),
               ],
               if (_loadingMore)
-                const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
+                const Padding(padding: EdgeInsets.all(AppSpace.s20), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
               else if (_next == null && _posts.length > 3)
                 Padding(
-                  padding: EdgeInsets.all(20),
+                  padding: EdgeInsets.all(AppSpace.s20),
                   child: Text('Estás al día ✨', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                 ),
             ],
@@ -299,7 +300,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final session = context.read<SessionProvider>().session;
     final name = session == null ? '' : '${session.firstName} ${session.lastName}'.trim();
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -307,19 +308,19 @@ class _CommunityScreenState extends State<CommunityScreen> {
       ),
       child: Row(children: [
         UserAvatar(image: session?.image, name: name.isEmpty ? 'Yo' : name, radius: 19),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           child: InkWell(
             onTap: _compose,
             borderRadius: BorderRadius.circular(22),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
               decoration: BoxDecoration(
                 border: Border.all(color: AppColors.border),
                 borderRadius: BorderRadius.circular(22),
               ),
               child: Text('¿Qué quieres compartir con la comunidad?',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
             ),
           ),
         ),
@@ -349,25 +350,25 @@ class _CommunityScreenState extends State<CommunityScreen> {
               side: BorderSide(color: _filter == f ? AppColors.primary : AppColors.border),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               labelStyle: TextStyle(
-                fontSize: 12.5,
+                fontSize: AppType.label,
                 fontWeight: FontWeight.w700,
                 color: _filter == f ? AppColors.white : AppColors.textPrimary,
               ),
               onSelected: (_) => _setFilter(f),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
           ],
         ]),
       );
 
   Widget _message(IconData icon, String text, {(String, VoidCallback)? action}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s32, horizontal: AppSpace.s16),
         child: Column(children: [
           Icon(icon, size: 44, color: AppColors.iconMuted),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, height: 1.4)),
           if (action != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             OutlinedButton(onPressed: action.$2, child: Text(action.$1)),
           ],
         ]),
@@ -377,8 +378,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final list = _suggestions ?? const <FeedPerson>[];
     if (list.isEmpty) return const SizedBox.shrink();
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.fromLTRB(14, 12, 10, 8),
+      margin: const EdgeInsets.only(bottom: AppSpace.s12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s8, AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -386,7 +387,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Expanded(child: Text('A quién seguir', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800))),
+          const Expanded(child: Text('A quién seguir', style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800))),
           TextButton(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PeopleScreen())),
             child: const Text('Ver más'),
@@ -405,7 +406,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 
   Widget _infoCard() => Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -415,7 +416,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           '“Para ti” junta lo de quienes sigues, tus equipos, '
           '${_options?.subdivisionName ?? 'tu región'}, ${_options?.countryName ?? 'tu país'} y lo global, '
           'del más reciente al más antiguo. Usa los filtros para ver solo un alcance.',
-          style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary, height: 1.45),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary, height: 1.45),
         ),
       );
 }

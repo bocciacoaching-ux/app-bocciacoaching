@@ -22,6 +22,7 @@ import '../../../core/features/feature_guard.dart';
 import '../../../data/providers/feature_provider.dart';
 import 'training_session_detail_screen.dart' show openSessionDetail;
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Entrenamiento del entrenador:
 /// - **Atletas**: la semana de cada atleta en una fila (L-D) para ver de un
@@ -164,7 +165,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               ),
         title: const Text('Entrenamiento', style: AppTextStyles.titleLarge),
         centerTitle: true,
-        actions: const [ProfileMenuButton(), SizedBox(width: 8)],
+        actions: const [ProfileMenuButton(), SizedBox(width: AppSpace.s8)],
         bottom: TabBar(
           controller: _tabs,
           labelColor: AppColors.primary,
@@ -233,15 +234,15 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
       children: [
         _weekHeader(weekEnd, programmed, done, withWeek, ids.length),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         _statusLegend(),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         if ((macros.isLoading && macros.macrocycles.isEmpty) || _loadingWeek)
           Padding(
-            padding: EdgeInsets.all(40),
+            padding: EdgeInsets.all(AppSpace.s40),
             child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
           )
         else if (_weekError != null)
@@ -261,7 +262,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         ? '${_weekStart.day} – ${weekEnd.day} de ${_monthsLong[weekEnd.month - 1].toLowerCase()}'
         : '${_weekStart.day} ${_months[_weekStart.month - 1]} – ${weekEnd.day} ${_months[weekEnd.month - 1]}';
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 10, 8, 14),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s8, AppSpace.s8, AppSpace.s8, AppSpace.s12),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
@@ -282,8 +283,8 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           ),
           Expanded(
             child: Column(children: [
-              Text(isThisWeek ? 'Esta semana' : 'Semana', style: TextStyle(color: AppColors.white.withValues(alpha: 0.8), fontSize: 12.5)),
-              Text(range, style: const TextStyle(color: AppColors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+              Text(isThisWeek ? 'Esta semana' : 'Semana', style: TextStyle(color: AppColors.white.withValues(alpha: 0.8), fontSize: AppType.label)),
+              Text(range, style: const TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
             ]),
           ),
           IconButton(
@@ -295,8 +296,8 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             },
           ),
         ]),
-        const SizedBox(height: 6),
-        Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
+        const SizedBox(height: AppSpace.s6),
+        Wrap(alignment: WrapAlignment.center, spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           MacroHeaderChip(icon: Icons.people_alt_outlined, label: '$withWeek de $athletes atletas con sesiones'),
           MacroHeaderChip(icon: Icons.event_available_rounded, label: '$programmed sesiones'),
           MacroHeaderChip(icon: Icons.check_circle_outline_rounded, label: '$done realizadas'),
@@ -315,7 +316,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     );
   }
 
-  Widget _statusLegend() => Wrap(spacing: 12, runSpacing: 6, children: [
+  Widget _statusLegend() => Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s6, children: [
         _legendDot(AppColors.primary, 'Programada'),
         _legendDot(AppColors.inProgress, 'En curso'),
         _legendDot(AppColors.success, 'Realizada'),
@@ -329,15 +330,15 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               border: Border.all(color: AppColors.borderStrong, style: BorderStyle.solid),
             ),
           ),
-          const SizedBox(width: 4),
-          Text('Libre', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+          const SizedBox(width: AppSpace.s4),
+          Text('Libre', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]),
       ]);
 
   Widget _legendDot(Color c, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 12, height: 12, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3))),
-        const SizedBox(width: 4),
-        Text(text, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+        const SizedBox(width: AppSpace.s4),
+        Text(text, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ]);
 
   Widget _athleteWeekCard(String athleteId, String name, CoachAgenda week, List<AgendaSession> sessions) {
@@ -350,45 +351,45 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     final type = micro == null ? null : MicrocycleType.parse(micro.type);
 
     return MacroCard(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpace.s12),
       accent: type == null ? AppColors.iconMuted : MacroStyle.micro(type),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           CircleAvatar(
             radius: 20,
             backgroundColor: AppColors.primary10,
             child: Text(_initials(name),
-                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900, fontSize: 13)),
+                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900, fontSize: AppType.bodySm)),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-              const SizedBox(height: 2),
+              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+              const SizedBox(height: AppSpace.s2),
               Text(
                 micro == null ? 'Sin microciclo esta semana' : '${micro.macrocycleName} · Semana ${micro.number}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             ]),
           ),
           if (type != null) ...[
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             MacroTag(label: type.label, color: MacroStyle.micro(type)),
           ],
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
 
         // Franja L-D: qué días ya tiene programados.
         Row(children: [
           for (var i = 0; i < 7; i++) ...[
             Expanded(child: _dayCell(i, micro, sessions)),
-            if (i < 6) const SizedBox(width: 5),
+            if (i < 6) const SizedBox(width: AppSpace.s4),
           ],
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         Row(children: [
           Expanded(
             child: Text(
@@ -399,7 +400,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                       : '${daysWithSession.length} ${daysWithSession.length == 1 ? 'día programado' : 'días programados'}'
                           '${done > 0 ? ' · $done ${done == 1 ? 'realizada' : 'realizadas'}' : ''}',
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: AppType.label,
                 fontWeight: FontWeight.w600,
                 color: daysWithSession.isEmpty ? AppColors.warning : AppColors.textSecondary,
               ),
@@ -412,7 +413,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               ));
               _refreshAll();
             }),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             _miniAction(Icons.view_list_rounded, 'Sesiones', () => _openSessions(micro)),
           ],
         ]),
@@ -475,19 +476,19 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(_dayShort[i],
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppType.caption,
                   fontWeight: FontWeight.w800,
                   color: color != null ? AppColors.white : (inMicro ? AppColors.textSecondary : AppColors.iconMuted),
                 )),
             Text('${day.day}',
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppType.body,
                   fontWeight: FontWeight.w900,
                   color: color != null ? AppColors.white : (inMicro ? AppColors.textPrimary : AppColors.iconMuted),
                 )),
             if (many)
               Text('×${daySessions.length}',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: AppColors.white))
+                  style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w900, color: AppColors.white))
             else if (s != null)
               Icon(
                 s.hasTheory ? Icons.menu_book_rounded : info!.$3,
@@ -499,7 +500,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             else if (inMicro)
               Icon(Icons.add_rounded, size: 13, color: AppColors.iconMuted)
             else
-              const SizedBox(height: 13),
+              const SizedBox(height: AppSpace.s12),
           ]),
         ),
       ),
@@ -510,26 +511,26 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
           decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(20)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 15, color: AppColors.primary),
-            const SizedBox(width: 4),
-            Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+            const SizedBox(width: AppSpace.s4),
+            Text(label, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primary)),
           ]),
         ),
       );
 
   Widget _emptyAthletes() => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s40),
         child: Column(children: [
           Icon(Icons.fitness_center_outlined, size: 56, color: AppColors.iconMuted),
-          const SizedBox(height: 10),
-          const Text('Sin macrociclos activos', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s8),
+          const Text('Sin macrociclos activos', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
+          const SizedBox(height: AppSpace.s4),
           Text('Crea un macrociclo para planificar las sesiones de tus atletas.',
               textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpace.s12),
           FilledButton.icon(
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.macrocycleBuilder),
             icon: const Icon(Icons.add),
@@ -539,12 +540,12 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       );
 
   Widget _errorBox(String error, VoidCallback retry) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 30),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s32),
         child: Column(children: [
           Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Text(error, textAlign: TextAlign.center),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           FilledButton(onPressed: retry, child: const Text('Reintentar')),
         ]),
       );
@@ -579,9 +580,9 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s8),
             child: Text('${_dayNames[dayIndex]} · ${sessions.length} ${sessions.length == 1 ? 'sesión' : 'sesiones'}',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
           ),
           for (final (k, x) in sessions.indexed)
             ListTile(
@@ -604,7 +605,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               title: const Text('Agregar otra sesión este día', style: TextStyle(fontWeight: FontWeight.w700)),
               onTap: () => Navigator.pop(ctx, '+'),
             ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
         ]),
       ),
     );
@@ -644,19 +645,19 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   Widget _calendarTab() {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 96),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, 96),
       children: [
         _monthHeader(),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         _layerToggles(),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         if (_loadingMonth)
-          Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator(color: AppColors.primary)))
+          Padding(padding: EdgeInsets.all(AppSpace.s40), child: Center(child: CircularProgressIndicator(color: AppColors.primary)))
         else if (_monthError != null)
           _errorBox(_monthError!, _loadMonth)
         else ...[
           _monthGrid(),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           _dayAgenda(_selectedDay),
         ],
       ],
@@ -674,7 +675,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         ),
         Expanded(
           child: Text('${_monthsLong[_month.month - 1]} ${_month.year}',
-              textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+              textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
         ),
         IconButton(
           tooltip: 'Mes siguiente',
@@ -698,7 +699,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       ]);
 
   /// Leyenda y filtros: sólido = mis actividades, rayado = sesiones de atletas.
-  Widget _layerToggles() => Wrap(spacing: 8, runSpacing: 8, children: [
+  Widget _layerToggles() => Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
         FilterChip(
           avatar: Container(
             width: 18,
@@ -731,13 +732,13 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       child: Column(children: [
         Container(
           color: AppColors.background,
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
           child: Row(children: [
             for (final d in _dayShort)
               Expanded(
                 child: Text(d,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
               ),
           ]),
         ),
@@ -765,7 +766,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       onLongPress: () => _editActivity(null, day: day),
       child: Container(
         height: 84,
-        padding: const EdgeInsets.fromLTRB(2, 3, 2, 2),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s2, AppSpace.s2, AppSpace.s2, AppSpace.s2),
         decoration: BoxDecoration(
           color: selected ? AppColors.primary10 : (inMonth ? AppColors.surface : AppColors.background),
           border: Border(
@@ -783,18 +784,18 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               decoration: BoxDecoration(color: today ? AppColors.primaryFill : null, shape: BoxShape.circle),
               child: Text('${day.day}',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppType.label,
                     fontWeight: today || selected ? FontWeight.w900 : FontWeight.w600,
                     color: today ? AppColors.white : (inMonth ? AppColors.textPrimary : AppColors.iconMuted),
                   )),
             ),
           ),
-          const SizedBox(height: 2),
-          ...items.take(maxBars).map((w) => Padding(padding: const EdgeInsets.only(bottom: 2), child: w)),
+          const SizedBox(height: AppSpace.s2),
+          ...items.take(maxBars).map((w) => Padding(padding: const EdgeInsets.only(bottom: AppSpace.s2), child: w)),
           if (items.length > maxBars)
             Text('+${items.length - maxBars}',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
         ]),
       ),
     );
@@ -802,12 +803,12 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
 
   Widget _barActivity(CoachActivity a) => Container(
         height: 14,
-        padding: const EdgeInsets.symmetric(horizontal: 3),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s2),
         decoration: BoxDecoration(color: a.type.color, borderRadius: BorderRadius.circular(3)),
         child: Text(a.title,
             maxLines: 1,
             overflow: TextOverflow.clip,
-            style: const TextStyle(fontSize: 9, color: AppColors.white, fontWeight: FontWeight.w700, height: 1.45)),
+            style: const TextStyle(fontSize: AppType.caption, color: AppColors.white, fontWeight: FontWeight.w700, height: 1.45)),
       );
 
   Widget _barSession(AgendaSession s) {
@@ -818,11 +819,11 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         color: c,
         radius: 3,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s2),
           child: Text(_firstName(s.athleteName),
               maxLines: 1,
               overflow: TextOverflow.clip,
-              style: TextStyle(fontSize: 9, color: Color.lerp(c, Colors.black, 0.35), fontWeight: FontWeight.w800, height: 1.45)),
+              style: TextStyle(fontSize: AppType.caption, color: Color.lerp(c, Colors.black, 0.35), fontWeight: FontWeight.w800, height: 1.45)),
         ),
       ),
     );
@@ -842,10 +843,10 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           label: const Text('Actividad'),
         ),
       ]),
-      const SizedBox(height: 6),
+      const SizedBox(height: AppSpace.s6),
       if (acts.isEmpty && sess.isEmpty)
         Container(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
@@ -856,18 +857,18 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         ),
       if (acts.isNotEmpty) ...[
         Padding(
-          padding: EdgeInsets.only(bottom: 6, left: 2),
+          padding: EdgeInsets.only(bottom: AppSpace.s6, left: AppSpace.s2),
           child: Text('MIS ACTIVIDADES',
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primaryStrong, letterSpacing: 0.6)),
+              style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primaryStrong, letterSpacing: 0.6)),
         ),
         for (final a in acts) _activityCard(a),
       ],
       if (sess.isNotEmpty) ...[
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s6),
         Padding(
-          padding: EdgeInsets.only(bottom: 6, left: 2),
+          padding: EdgeInsets.only(bottom: AppSpace.s6, left: AppSpace.s2),
           child: Text('SESIONES DE MIS ATLETAS',
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary, letterSpacing: 0.6)),
+              style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary, letterSpacing: 0.6)),
         ),
         for (final s in sess) _sessionCard(s),
       ],
@@ -884,7 +885,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             ? '${a.startAt.day} ${_months[a.startAt.month - 1]} ${hm(a.startAt)} – ${a.endAt.day} ${_months[a.endAt.month - 1]} ${hm(a.endAt)}'
             : '${hm(a.startAt)} – ${hm(a.endAt)}';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: Material(
         color: c,
         borderRadius: BorderRadius.circular(14),
@@ -892,7 +893,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           borderRadius: BorderRadius.circular(14),
           onTap: () => _editActivity(a),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpace.s12),
             child: Row(children: [
               Container(
                 width: 38,
@@ -900,14 +901,14 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                 decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(10)),
                 child: Icon(a.type.icon, color: AppColors.white, size: 20),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(a.title, style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: 14.5)),
-                  const SizedBox(height: 2),
+                  Text(a.title, style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     [a.type.label, when, if ((a.location ?? '').isNotEmpty) a.location!].join(' · '),
-                    style: TextStyle(color: AppColors.white.withValues(alpha: 0.9), fontSize: 12),
+                    style: TextStyle(color: AppColors.white.withValues(alpha: 0.9), fontSize: AppType.label),
                   ),
                 ]),
               ),
@@ -923,7 +924,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     final (label, c, icon) = s.statusInfo;
     final type = MicrocycleType.parse(s.microcycleType);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () => _openSession(s.id),
@@ -932,41 +933,41 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           radius: 14,
           border: true,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpace.s12),
             child: Row(children: [
               CircleAvatar(
                 radius: 19,
                 backgroundColor: AppColors.surface,
-                child: Text(_initials(s.athleteName), style: TextStyle(color: c, fontWeight: FontWeight.w900, fontSize: 12)),
+                child: Text(_initials(s.athleteName), style: TextStyle(color: c, fontWeight: FontWeight.w900, fontSize: AppType.label)),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Sesión de ${s.athleteName}',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: AppColors.textPrimary)),
-                  const SizedBox(height: 2),
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body, color: AppColors.textPrimary)),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     [
                       '${s.macrocycleName} · Semana ${s.microcycleNumber}',
                       if (s.duration > 0) '${s.duration} min',
                       if (s.hasTheory) 'con teoría',
                     ].join(' · '),
-                    style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary),
                   ),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
                   decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(icon, size: 13, color: c),
-                    const SizedBox(width: 3),
-                    Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: c)),
+                    const SizedBox(width: AppSpace.s2),
+                    Text(label, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: c)),
                   ]),
                 ),
-                const SizedBox(height: 4),
-                Text(type.label, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: MacroStyle.micro(type))),
+                const SizedBox(height: AppSpace.s4),
+                Text(type.label, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: MacroStyle.micro(type))),
               ]),
             ]),
           ),
@@ -1211,7 +1212,7 @@ class _ActivitySheetState extends State<_ActivitySheet> {
           ),
         ),
         if (!_allDay) ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           OutlinedButton.icon(
             onPressed: () => _pickTime(start),
             icon: const Icon(Icons.schedule_rounded, size: 18),
@@ -1228,14 +1229,14 @@ class _ActivitySheetState extends State<_ActivitySheet> {
           constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
           child: ListView(
             shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s20),
             children: [
               Text(widget.activity == null ? 'Nueva actividad' : 'Editar actividad',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 4),
+                  style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
+              const SizedBox(height: AppSpace.s4),
               Text('Tus actividades se ven con color sólido; las sesiones de tus atletas, rayadas.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-              const SizedBox(height: 14),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+              const SizedBox(height: AppSpace.s12),
               TextField(
                 controller: _title,
                 autofocus: widget.activity == null,
@@ -1243,8 +1244,8 @@ class _ActivitySheetState extends State<_ActivitySheet> {
                 decoration: const InputDecoration(
                     labelText: 'Título', hintText: 'Ej.: Reunión con la liga', border: OutlineInputBorder()),
               ),
-              const SizedBox(height: 6),
-              Wrap(spacing: 6, runSpacing: 6, children: [
+              const SizedBox(height: AppSpace.s6),
+              Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
                 for (final t in ActivityType.values)
                   ChoiceChip(
                     avatar: Icon(t.icon, size: 16, color: _type == t ? AppColors.white : t.color),
@@ -1256,7 +1257,7 @@ class _ActivitySheetState extends State<_ActivitySheet> {
                     onSelected: (_) => setState(() => _type = t),
                   ),
               ]),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _allDay,
@@ -1264,22 +1265,22 @@ class _ActivitySheetState extends State<_ActivitySheet> {
                 title: const Text('Todo el día'),
               ),
               dateRow('Inicio', true),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               dateRow('Fin', false),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s12),
               TextField(
                 controller: _location,
                 decoration: const InputDecoration(
                     labelText: 'Lugar (opcional)', prefixIcon: Icon(Icons.place_outlined), border: OutlineInputBorder()),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               TextField(
                 controller: _notes,
                 minLines: 2,
                 maxLines: 5,
                 decoration: const InputDecoration(labelText: 'Notas (opcional)', border: OutlineInputBorder()),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               Row(children: [
                 if (widget.activity != null)
                   TextButton.icon(

@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -164,7 +165,7 @@ class _NotificationSettingsScreenState
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
-            fontSize: 17,
+            fontSize: AppType.bodyLg,
           ),
         ),
         actions: [
@@ -175,7 +176,7 @@ class _NotificationSettingsScreenState
               style: TextStyle(
                 color: AppColors.primary,
                 fontWeight: FontWeight.bold,
-                fontSize: 14,
+                fontSize: AppType.body,
               ),
             ),
           ),
@@ -187,11 +188,11 @@ class _NotificationSettingsScreenState
           position: _slideUp,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
-                16, 20, 16, 20 + MediaQuery.of(context).padding.bottom),
+                AppSpace.s16, AppSpace.s20, AppSpace.s16, AppSpace.s20 + MediaQuery.of(context).padding.bottom),
             children: [
               // ── Canales de envío ─────────────────────────────────────
               _sectionTitle('Canales de notificación'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _channelCard(
                 icon: Icons.notifications_active_outlined,
                 iconColor: AppColors.primary,
@@ -200,7 +201,7 @@ class _NotificationSettingsScreenState
                 value: _pushEnabled,
                 onChanged: (v) => setState(() => _pushEnabled = v),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               _channelCard(
                 icon: Icons.email_outlined,
                 iconColor: AppColors.chart6,
@@ -209,11 +210,11 @@ class _NotificationSettingsScreenState
                 value: _emailEnabled,
                 onChanged: (v) => setState(() => _emailEnabled = v),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Sonido y vibración ───────────────────────────────────
               _sectionTitle('Sonido y vibración'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _channelCard(
                 icon: Icons.volume_up_outlined,
                 iconColor: AppColors.chart2,
@@ -222,7 +223,7 @@ class _NotificationSettingsScreenState
                 value: _soundEnabled,
                 onChanged: (v) => setState(() => _soundEnabled = v),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               _channelCard(
                 icon: Icons.vibration_rounded,
                 iconColor: AppColors.chart4,
@@ -231,14 +232,14 @@ class _NotificationSettingsScreenState
                 value: _vibrationEnabled,
                 onChanged: (v) => setState(() => _vibrationEnabled = v),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Categorías ───────────────────────────────────────────
               _sectionTitle('Tipos de notificaciones'),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
               _infoText(
                   'Selecciona qué tipos de alertas deseas recibir.'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _categoryGroup(children: [
                 _categoryRow(
                   icon: Icons.fitness_center_rounded,
@@ -313,14 +314,14 @@ class _NotificationSettingsScreenState
                   onChanged: (v) => setState(() => _promotions = v),
                 ),
               ]),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Horario silencioso ───────────────────────────────────
               _sectionTitle('Horario silencioso'),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
               _infoText(
                   'Durante este horario no recibirás notificaciones, salvo alertas críticas del sistema.'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _channelCard(
                 icon: Icons.bedtime_outlined,
                 iconColor: AppColors.chart3,
@@ -330,10 +331,10 @@ class _NotificationSettingsScreenState
                 onChanged: (v) => setState(() => _quietHoursEnabled = v),
               ),
               if (_quietHoursEnabled) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s8),
                 _quietHoursCard(),
               ],
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Botón restablecer ────────────────────────────────────
               Center(
@@ -345,7 +346,7 @@ class _NotificationSettingsScreenState
                     'Restablecer valores predeterminados',
                     style: TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                     ),
                   ),
                 ),
@@ -364,7 +365,7 @@ class _NotificationSettingsScreenState
       text,
       style: TextStyle(
         fontWeight: FontWeight.bold,
-        fontSize: 15,
+        fontSize: AppType.body,
         color: AppColors.textPrimary,
       ),
     );
@@ -374,7 +375,7 @@ class _NotificationSettingsScreenState
     return Text(
       text,
       style: TextStyle(
-        fontSize: 12,
+        fontSize: AppType.label,
         color: AppColors.textSecondary,
         height: 1.5,
       ),
@@ -393,7 +394,7 @@ class _NotificationSettingsScreenState
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           boxShadow: const [
@@ -415,7 +416,7 @@ class _NotificationSettingsScreenState
               ),
               child: Center(child: Icon(icon, color: iconColor, size: 20)),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,16 +425,16 @@ class _NotificationSettingsScreenState
                     title,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     subtitle,
                     style: TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 11,
+                      fontSize: AppType.caption,
                       height: 1.4,
                     ),
                   ),
@@ -477,7 +478,7 @@ class _NotificationSettingsScreenState
     required ValueChanged<bool> onChanged,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
       child: Row(
         children: [
           Container(
@@ -489,7 +490,7 @@ class _NotificationSettingsScreenState
             ),
             child: Center(child: Icon(icon, color: iconColor, size: 18)),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,7 +499,7 @@ class _NotificationSettingsScreenState
                   title,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    fontSize: 13,
+                    fontSize: AppType.bodySm,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -507,7 +508,7 @@ class _NotificationSettingsScreenState
                   subtitle,
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 11,
+                    fontSize: AppType.caption,
                   ),
                 ),
               ],
@@ -538,7 +539,7 @@ class _NotificationSettingsScreenState
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.primary20),
@@ -559,11 +560,11 @@ class _NotificationSettingsScreenState
                   Text(
                     'Inicio',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   GestureDetector(
                     onTap: () => _pickTime(
                       initial: _quietStart,
@@ -572,7 +573,7 @@ class _NotificationSettingsScreenState
                     ),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
+                          horizontal: AppSpace.s12, vertical: AppSpace.s8),
                       decoration: BoxDecoration(
                         color: AppColors.primary10,
                         borderRadius: BorderRadius.circular(8),
@@ -582,7 +583,7 @@ class _NotificationSettingsScreenState
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary,
-                          fontSize: 16,
+                          fontSize: AppType.bodyLg,
                         ),
                       ),
                     ),
@@ -591,7 +592,7 @@ class _NotificationSettingsScreenState
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
+              padding: EdgeInsets.symmetric(horizontal: AppSpace.s12),
               child: Text('—',
                   style: TextStyle(
                       color: AppColors.textSecondary,
@@ -604,11 +605,11 @@ class _NotificationSettingsScreenState
                   Text(
                     'Fin',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   GestureDetector(
                     onTap: () => _pickTime(
                       initial: _quietEnd,
@@ -617,7 +618,7 @@ class _NotificationSettingsScreenState
                     ),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
+                          horizontal: AppSpace.s12, vertical: AppSpace.s8),
                       decoration: BoxDecoration(
                         color: AppColors.primary10,
                         borderRadius: BorderRadius.circular(8),
@@ -627,7 +628,7 @@ class _NotificationSettingsScreenState
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: AppColors.primary,
-                          fontSize: 16,
+                          fontSize: AppType.bodyLg,
                         ),
                       ),
                     ),

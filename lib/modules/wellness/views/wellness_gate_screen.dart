@@ -9,6 +9,7 @@ import '../../../data/providers/onboarding_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../data/providers/wellness_provider.dart';
 import '../wellness_navigation.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Paso intermedio tras el login / al reanudar sesion (atletas): consulta
 /// `GET /wellness/me/today` y decide:
@@ -95,7 +96,7 @@ class _WellnessGateScreenState extends State<WellnessGateScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpace.s24),
                 child: failed
                     ? _ErrorView(
                         message: provider.errorMessage ??
@@ -107,12 +108,12 @@ class _WellnessGateScreenState extends State<WellnessGateScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           CircularProgressIndicator(color: AppColors.primary),
-                          SizedBox(height: 20),
+                          SizedBox(height: AppSpace.s20),
                           Text(
                             'Verificando tu bienestar de hoy…',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                                fontSize: 15, color: AppColors.textSecondary),
+                                fontSize: AppType.body, color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -142,13 +143,13 @@ class _ErrorView extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(Icons.cloud_off_rounded, size: 56, color: AppColors.iconMuted),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, color: AppColors.textPrimary),
+          style: TextStyle(fontSize: AppType.body, color: AppColors.textPrimary),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
         SizedBox(
           width: double.infinity,
           height: 52,
@@ -159,7 +160,7 @@ class _ErrorView extends StatelessWidget {
             style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         TextButton.icon(
           onPressed: onLogout,
           icon: const Icon(Icons.logout_rounded),

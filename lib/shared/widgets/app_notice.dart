@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Tipo de aviso: define el color, el ícono y el título.
 enum NoticeType {
@@ -87,7 +88,7 @@ abstract final class AppNotice {
       elevation: 0,
       padding: EdgeInsets.zero,
       behavior: SnackBarBehavior.floating,
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      margin: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s16),
       duration: duration ?? Duration(milliseconds: type == NoticeType.error ? 5000 : 3500),
       dismissDirection: DismissDirection.horizontal,
       content: _NoticeCard(
@@ -134,7 +135,7 @@ class _NoticeCard extends StatelessWidget {
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Container(width: 5, color: c),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
+                  padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, 0, AppSpace.s12),
                   child: Container(
                     width: 36,
                     height: 36,
@@ -142,19 +143,19 @@ class _NoticeCard extends StatelessWidget {
                     child: Icon(type.icon, color: c, size: 21),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title ?? type.title,
-                            style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 13.5)),
-                        const SizedBox(height: 2),
+                            style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
+                        const SizedBox(height: AppSpace.s2),
                         Text(message,
-                            style: TextStyle(color: AppColors.textPrimary, fontSize: 13.5, height: 1.3)),
+                            style: TextStyle(color: AppColors.textPrimary, fontSize: AppType.bodySm, height: 1.3)),
                       ],
                     ),
                   ),

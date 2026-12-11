@@ -12,6 +12,7 @@ import '../wellness_followup.dart';
 import '../widgets/follow_up_widgets.dart';
 import '../widgets/readiness_style.dart';
 import '../widgets/wellness_history_chart.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Historial de bienestar de un atleta (`GET /athletes/{id}/wellness`).
 /// Sin argumentos muestra el del usuario actual (claim `sub` o perfil).
@@ -101,14 +102,14 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
     final history = _history;
     if (history == null) {
       return ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpace.s24),
         children: [
-          const SizedBox(height: 60),
+          const SizedBox(height: AppSpace.s64),
           Icon(Icons.info_outline_rounded,
               size: 48, color: AppColors.iconMuted),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           Center(
             child: FilledButton.icon(
               onPressed: _load,
@@ -124,12 +125,12 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
       children: [
         _Summary(history: history),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         Container(
-          padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s8, AppSpace.s16, AppSpace.s16, AppSpace.s8),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
@@ -137,10 +138,10 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
           ),
           child: WellnessHistoryChart(records: history.records),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         if (history.records.isEmpty)
           Padding(
-            padding: EdgeInsets.all(24),
+            padding: EdgeInsets.all(AppSpace.s24),
             child: Text('Aún no hay registros.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textSecondary)),
@@ -151,7 +152,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
               record: record,
               onTap: () => WellnessNavigation.openResult(context, record),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
           ],
       ],
     );
@@ -169,7 +170,7 @@ class _Summary extends StatelessWidget {
             label: '$label: $value días',
             excludeSemantics: true,
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
@@ -178,12 +179,12 @@ class _Summary extends StatelessWidget {
                 children: [
                   Text('$value',
                       style: TextStyle(
-                          fontSize: 24,
+                          fontSize: AppType.headline,
                           fontWeight: FontWeight.w900,
                           color: color)),
                   Text(label,
                       style: TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
+                          fontSize: AppType.label, color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -191,7 +192,7 @@ class _Summary extends StatelessWidget {
         );
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -203,15 +204,15 @@ class _Summary extends StatelessWidget {
           Text(
             'Promedio del total: ${history.averageTotalScore.toStringAsFixed(1)}'
             ' · ${history.totalRecords} registros',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           Row(
             children: [
               counter('Verde', history.greenDays, ReadinessStyle.green),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               counter('Amarillo', history.yellowDays, ReadinessStyle.amber),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               counter('Rojo', history.redDays, ReadinessStyle.red),
             ],
           ),
@@ -240,7 +241,7 @@ class _RecordTile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.border),
@@ -252,14 +253,14 @@ class _RecordTile extends StatelessWidget {
                 children: [
                   Icon(Icons.calendar_today_outlined,
                       size: 18, color: AppColors.iconMuted),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Text(date,
                         style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w600)),
+                            fontSize: AppType.body, fontWeight: FontWeight.w600)),
                   ),
                   Flexible(child: ReadinessChip(assessment: record)),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpace.s6),
                   Icon(Icons.chevron_right_rounded,
                       color: AppColors.iconMuted),
                 ],

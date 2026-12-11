@@ -9,6 +9,7 @@ import '../../../core/utils/feed_text.dart';
 import '../../../data/models/feed.dart';
 import '../views/tag_screen.dart';
 import 'feed_widgets.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Color de las menciones (@) y etiquetas (#).
 const Color feedLinkColor = Color(0xFF1D6FC2);
@@ -263,16 +264,16 @@ class MentionSuggestions extends StatelessWidget {
                     InkWell(
                       onTap: () => autocomplete.pick(list[i]),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
                         child: Row(children: [
                           FeedAvatar(list[i].person, radius: 16),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: AppSpace.s8),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(list[i].person.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+                                  style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
                               Text(
                                 [
                                   list[i].person.subtitle,
@@ -280,7 +281,7 @@ class MentionSuggestions extends StatelessWidget {
                                 ].join(' · '),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                                style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
                               ),
                             ]),
                           ),

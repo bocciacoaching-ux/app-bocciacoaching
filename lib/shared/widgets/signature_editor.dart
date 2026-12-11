@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 
 import 'app_notice.dart';
 import 'app_modal.dart';
+import '../../core/theme/app_dimens.dart';
 /// Abre el editor de la firma del entrenador (dibujar, subir imagen o
 /// eliminar). Devuelve la firma vigente al cerrar (o `null` si no hay).
 Future<Uint8List?> showSignatureEditor(BuildContext context, {required String userId}) {
@@ -128,7 +129,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
     final bottom = MediaQuery.of(context).viewInsets.bottom +
         MediaQuery.of(context).padding.bottom;
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + bottom),
+      padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s20 + bottom),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Column(
@@ -136,21 +137,21 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text('Firma para informes',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
+                style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
+            const SizedBox(height: AppSpace.s4),
             Text(
               'Se agrega al final de los informes en PDF cuando eliges incluirla.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             if (_loading)
               Padding(
-                padding: EdgeInsets.all(32),
+                padding: EdgeInsets.all(AppSpace.s32),
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
             else if (_drawing) ...[
               _SignaturePad(key: _padKey),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Row(
                 children: [
                   TextButton.icon(
@@ -169,7 +170,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
             ] else
               Container(
                 height: 160,
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
@@ -178,14 +179,14 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                 child: Image.memory(_current!, fit: BoxFit.contain, semanticLabel: 'Firma guardada'),
               ),
             if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(_error!, style: TextStyle(color: AppColors.error, fontSize: 13)),
+              const SizedBox(height: AppSpace.s8),
+              Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             if (!_loading)
               Wrap(
-                spacing: 10,
-                runSpacing: 10,
+                spacing: AppSpace.s8,
+                runSpacing: AppSpace.s8,
                 alignment: WrapAlignment.end,
                 children: [
                   if (_current != null && !_drawing)
@@ -301,7 +302,7 @@ class _SignaturePadState extends State<_SignaturePad> {
               if (isEmpty)
                 Center(
                   child: Text('Firma aquí',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 16)),
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodyLg)),
                 ),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,

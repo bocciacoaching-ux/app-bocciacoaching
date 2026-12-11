@@ -6,6 +6,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// "Mis días de entrenamiento": el atleta indica qué días puede entrenar, en qué
 /// franjas (mañana, tarde, noche) y cuántas sesiones puede hacer cada día.
@@ -117,21 +118,21 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                     icon: Icon(Icons.menu, color: AppColors.textSecondary),
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
-        title: Text('Mis días de entrenamiento', style: AppTextStyles.titleLarge.copyWith(fontSize: 18)),
+        title: Text('Mis días de entrenamiento', style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
         centerTitle: true,
-        actions: const [ProfileMenuButton(), SizedBox(width: 8)],
+        actions: const [ProfileMenuButton(), SizedBox(width: AppSpace.s8)],
       ),
       body: days == null
           ? Center(
               child: _error == null
                   ? CircularProgressIndicator(color: AppColors.primary)
                   : Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpace.s24),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.iconMuted),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpace.s8),
                         Text(_error!, textAlign: TextAlign.center),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AppSpace.s8),
                         OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
                       ]),
                     ),
@@ -140,19 +141,19 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
               final wide = c.maxWidth >= 760;
               final cards = [for (final d in days) _DayCard(day: d, onChanged: _setDay)];
               return ListView(
-                padding: EdgeInsets.fromLTRB(wide ? 20 : 16, 14, wide ? 20 : 16, 100),
+                padding: EdgeInsets.fromLTRB(wide ? AppSpace.s20 : AppSpace.s16, AppSpace.s12, wide ? AppSpace.s20 : AppSpace.s16, 100),
                 children: [
                   _intro(),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.s12),
                   AvailabilityWeekStrip(days: days),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.s12),
                   if (wide)
-                    Wrap(spacing: 12, runSpacing: 12, children: [
+                    Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s12, children: [
                       for (final card in cards) SizedBox(width: (c.maxWidth - 40 - 12) / 2, child: card),
                     ])
                   else
-                    ...[for (final card in cards) Padding(padding: const EdgeInsets.only(bottom: 10), child: card)],
-                  const SizedBox(height: 6),
+                    ...[for (final card in cards) Padding(padding: const EdgeInsets.only(bottom: AppSpace.s8), child: card)],
+                  const SizedBox(height: AppSpace.s6),
                   TextField(
                     controller: _notes,
                     maxLines: 3,
@@ -166,7 +167,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   SizedBox(
                     height: 52,
                     child: FilledButton.icon(
@@ -189,14 +190,14 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
   }
 
   Widget _intro() => Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.primary10,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.event_available_outlined, color: AppColors.primary),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               _isSet
@@ -221,7 +222,7 @@ class _DayCard extends StatelessWidget {
     final d = day;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
-      padding: const EdgeInsets.fromLTRB(14, 8, 10, 12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s8, AppSpace.s12),
       decoration: BoxDecoration(
         color: d.available ? AppColors.surface : AppColors.background,
         borderRadius: BorderRadius.circular(14),
@@ -232,13 +233,13 @@ class _DayCard extends StatelessWidget {
           Expanded(
             child: Text(d.name,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: AppType.bodyLg,
                   fontWeight: FontWeight.w800,
                   color: d.available ? AppColors.primaryStrong : AppColors.textSecondary,
                 )),
           ),
           Text(d.available ? 'Puedo' : 'No puedo',
-              style: TextStyle(fontSize: 12.5, color: d.available ? AppColors.success : AppColors.textSecondary)),
+              style: TextStyle(fontSize: AppType.label, color: d.available ? AppColors.success : AppColors.textSecondary)),
           Switch(
             value: d.available,
             activeTrackColor: AppColors.primary,
@@ -248,9 +249,9 @@ class _DayCard extends StatelessWidget {
           ),
         ]),
         if (d.available) ...[
-          Text('¿En qué franjas?', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 6, runSpacing: 6, children: [
+          Text('¿En qué franjas?', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s6),
+          Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
             for (final s in DaySlot.values)
               FilterChip(
                 avatar: Icon(s.icon, size: 16, color: d.hasSlot(s) ? AppColors.white : AppColors.primary),
@@ -270,14 +271,14 @@ class _DayCard extends StatelessWidget {
           ]),
           if (d.slots.isEmpty)
             Padding(
-              padding: EdgeInsets.only(top: 6),
-              child: Text('Elige al menos una franja.', style: TextStyle(fontSize: 12, color: AppColors.error)),
+              padding: EdgeInsets.only(top: AppSpace.s6),
+              child: Text('Elige al menos una franja.', style: TextStyle(fontSize: AppType.label, color: AppColors.error)),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Row(children: [
             Expanded(
               child: Text('Sesiones que puedo hacer ese día',
-                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ),
             IconButton(tooltip: 'Restar',
               visualDensity: VisualDensity.compact,
@@ -285,7 +286,7 @@ class _DayCard extends StatelessWidget {
               icon: const Icon(Icons.remove_circle_outline),
               color: AppColors.primary,
             ),
-            Text('${d.maxSessions}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            Text('${d.maxSessions}', style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
             IconButton(tooltip: 'Sumar',
               visualDensity: VisualDensity.compact,
               onPressed: d.maxSessions < 4 ? () => onChanged(d.copyWith(maxSessions: d.maxSessions + 1)) : null,
@@ -308,7 +309,7 @@ class AvailabilityWeekStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(children: [
       for (var i = 0; i < 7; i++) ...[
-        if (i > 0) const SizedBox(width: 5),
+        if (i > 0) const SizedBox(width: AppSpace.s4),
         Expanded(
           child: Builder(builder: (context) {
             final d = days.firstWhere((x) => x.dayOfWeek == i + 1, orElse: () => AvailabilityDay(dayOfWeek: i + 1));
@@ -324,11 +325,11 @@ class AvailabilityWeekStrip extends StatelessWidget {
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text(availabilityDayShort[i],
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppType.label,
                         fontWeight: FontWeight.w900,
                         color: d.available ? AppColors.white : AppColors.textSecondary,
                       )),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   if (d.available)
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       for (final s in d.slots) Icon(s.icon, size: 11, color: AppColors.white),
@@ -337,7 +338,7 @@ class AvailabilityWeekStrip extends StatelessWidget {
                     Icon(Icons.block_rounded, size: 13, color: AppColors.iconMuted),
                   if (d.available && d.maxSessions > 1)
                     Text('×${d.maxSessions}',
-                        style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.white)),
+                        style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.white)),
                 ]),
               ),
             );

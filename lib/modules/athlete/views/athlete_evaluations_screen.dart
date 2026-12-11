@@ -17,6 +17,7 @@ import '../../../shared/widgets/evaluation_hand_widgets.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// "Mis evaluaciones" del atleta: solo lectura.
 ///
@@ -123,15 +124,15 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       backgroundColor: AppColors.surface,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('PDF generado', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
+              const Text('PDF generado', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+              const SizedBox(height: AppSpace.s4),
               Text(fileName, style: TextStyle(color: AppColors.textSecondary)),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               ListTile(
                 leading: Icon(Icons.open_in_new, color: AppColors.primary),
                 title: const Text('Abrir PDF'),
@@ -169,7 +170,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 32 + MediaQuery.of(context).padding.bottom),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32 + MediaQuery.of(context).padding.bottom),
         children: _content(),
       ),
     );
@@ -182,7 +183,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text('Mis evaluaciones',
-            style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
           IconButton(
             tooltip: 'Exportar PDF',
@@ -196,7 +197,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
                 : Icon(Icons.picture_as_pdf_outlined, color: AppColors.primary),
           ),
           const ProfileMenuButton(),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
         ],
       ),
       drawer: AppDrawer(
@@ -218,13 +219,13 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       return [
         SizedBox(height: 120),
         Center(child: CircularProgressIndicator(color: AppColors.primary)),
-        SizedBox(height: 12),
+        SizedBox(height: AppSpace.s12),
         Center(child: Text('Cargando tus evaluaciones...', style: TextStyle(color: AppColors.textSecondary))),
       ];
     }
     if (data == null) {
       return [
-        const SizedBox(height: 60),
+        const SizedBox(height: AppSpace.s64),
         _StateMessage(
           icon: Icons.cloud_off_rounded,
           title: 'No pudimos cargar tus evaluaciones',
@@ -241,13 +242,13 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
 
     return [
       _header(data),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.s12),
       _readOnlyNotice(),
       if (_error != null) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         _inlineWarning(_error!),
       ],
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       if (data.isEmpty)
         const _StateMessage(
           icon: Icons.assignment_outlined,
@@ -257,9 +258,9 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         )
       else ...[
         _filterBar(data),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         _kpis(data),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
         const MacroSectionTitle(
           title: 'Mi rendimiento',
           icon: Icons.show_chart_rounded,
@@ -267,7 +268,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         ),
         MacroCard(child: _performanceChart(data)),
         ..._detailCharts(data),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
         MacroSectionTitle(
           title: 'Historial',
           icon: Icons.history_rounded,
@@ -275,7 +276,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         ),
         for (final e in _visible(data)) ...[
           _ResultCard(result: e, onTap: () => _openDetail(e)),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
         ],
       ],
     ];
@@ -304,7 +305,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
             foregroundColor: AppColors.white,
             backgroundColor: AppColors.onColorOverlay,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
           ),
           icon: const Icon(Icons.download_rounded, size: 18),
           label: Text(_exporting ? 'Generando PDF...' : 'Descargar mi informe en PDF'),
@@ -315,7 +316,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
 
   Widget _readOnlyNotice() {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.infoBg,
         borderRadius: BorderRadius.circular(12),
@@ -323,11 +324,11 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       child: Row(
         children: [
           Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 18),
-          SizedBox(width: 8),
+          SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               'Las evaluaciones las crea y registra tu entrenador. Aquí puedes consultar tus resultados.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.primary, height: 1.3),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.primary, height: 1.3),
             ),
           ),
         ],
@@ -336,12 +337,12 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
   }
 
   Widget _inlineWarning(String text) => Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(AppSpace.s8),
         decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
         child: Row(children: [
           Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 18),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, style: TextStyle(fontSize: 12, color: AppColors.warning))),
+          const SizedBox(width: AppSpace.s8),
+          Expanded(child: Text(text, style: TextStyle(fontSize: AppType.label, color: AppColors.warning))),
         ]),
       );
 
@@ -364,7 +365,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         avatar: kind == null ? null : Icon(iconOf(kind), size: 16, color: selected ? AppColors.white : color),
         label: Text('$label (${count(kind)})'),
         labelStyle: TextStyle(
-          fontSize: 12.5,
+          fontSize: AppType.label,
           fontWeight: FontWeight.w600,
           color: selected ? AppColors.white : AppColors.textPrimary,
         ),
@@ -379,10 +380,10 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       scrollDirection: Axis.horizontal,
       child: Row(children: [
         chip(null, 'Todas'),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         for (final k in MyEvalKind.values) ...[
           chip(k, k.short),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
         ],
       ]),
     );
@@ -437,8 +438,8 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       final columns = c.maxWidth > 640 ? 4 : 2;
       final width = (c.maxWidth - (columns - 1) * 10) / columns;
       return Wrap(
-        spacing: 10,
-        runSpacing: 10,
+        spacing: AppSpace.s8,
+        runSpacing: AppSpace.s8,
         children: [for (final k in items) SizedBox(width: width, child: _KpiTile(k))],
       );
     });
@@ -480,9 +481,9 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
               : _filter == null
                   ? 'Efectividad por tipo de evaluación (SAREMAS+ como % del máximo)'
                   : 'Efectividad y precisión (%)',
-          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         _TimeLineChart(series: series),
       ],
     );
@@ -492,7 +493,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
     Widget section(String title, IconData icon, String subtitle, Widget child) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.s20),
             MacroSectionTitle(title: title, icon: icon, subtitle: subtitle),
             MacroCard(child: child),
           ],
@@ -624,7 +625,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       backgroundColor: AppColors.surface,
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -638,26 +639,26 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
                   ),
                   child: Icon(iconOf(e.kind), color: color),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(e.kind.title, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Text(e.kind.title, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                     Text(e.description.isEmpty ? e.kind.title : e.description,
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                        style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
                   ]),
                 ),
               ]),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               for (final r in rows)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
                   child: Row(children: [
                     Expanded(child: Text(r.$1, style: TextStyle(color: AppColors.textSecondary))),
                     Text(r.$2, style: const TextStyle(fontWeight: FontWeight.w600)),
                   ]),
                 ),
               if (handsCard != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
                 handsCard,
               ],
               if (detail != null) ...[
@@ -700,7 +701,7 @@ class _KpiTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = data.trend;
     return MacroCard(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -714,26 +715,26 @@ class _KpiTile extends StatelessWidget {
               ),
               child: Icon(data.icon, size: 17, color: data.color),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(data.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
             ),
           ]),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Text(data.value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-          const SizedBox(height: 2),
+              style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+          const SizedBox(height: AppSpace.s2),
           Text(data.caption,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           if (t != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             MacroTag(
               label: '${t >= 0 ? '+' : ''}${t.toStringAsFixed(1)} pts',
               color: t >= 0 ? AppColors.trendUp : AppColors.trendDown,
@@ -765,7 +766,7 @@ class _ResultCard extends StatelessWidget {
     return MacroCard(
       accent: color,
       onTap: onTap,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       child: Row(
         children: [
           Container(
@@ -774,7 +775,7 @@ class _ResultCard extends StatelessWidget {
             decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
             child: Icon(_AthleteEvaluationsScreenState.iconOf(result.kind), color: color, size: 22),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -782,9 +783,9 @@ class _ResultCard extends StatelessWidget {
                 Text(result.description.isEmpty ? result.kind.title : result.description,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold)),
+                const SizedBox(height: AppSpace.s4),
+                Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   MacroTag(label: result.kind.short, color: color),
                   if (result.handSetup.isBoth || result.handSetup.hand != null)
                     MacroTag(
@@ -793,23 +794,23 @@ class _ResultCard extends StatelessWidget {
                           : EvaluationHandSetup.shortHand(result.handSetup.hand),
                       color: handColor(result.handSetup.isBoth ? null : result.handSetup.hand),
                     ),
-                  Text(_fmtDate(result.date), style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  Text(_fmtDate(result.date), style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   if (result.coachName.isNotEmpty)
                     Text('· ${result.coachName}',
-                        style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ]),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
-              Text(caption, style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+              Text(value, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: color)),
+              Text(caption, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
             ],
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpace.s4),
           Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
         ],
       ),
@@ -827,7 +828,7 @@ class _StateMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MacroCard(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpace.s24),
       child: Column(
         children: [
           Container(
@@ -836,13 +837,13 @@ class _StateMessage extends StatelessWidget {
             decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(18)),
             child: Icon(icon, color: AppColors.primary, size: 30),
           ),
-          const SizedBox(height: 14),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s12),
+          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+          const SizedBox(height: AppSpace.s6),
           Text(message,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4)),
-          if (action != null) ...[const SizedBox(height: 16), action!],
+              style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.4)),
+          if (action != null) ...[const SizedBox(height: AppSpace.s16), action!],
         ],
       ),
     );
@@ -857,8 +858,8 @@ class _LegendDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 6),
-        Text(label, style: TextStyle(fontSize: 12, color: AppColors.textPrimary)),
+        const SizedBox(width: AppSpace.s6),
+        Text(label, style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary)),
       ]);
 }
 
@@ -897,8 +898,8 @@ class _TimeLineChart extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (series.length > 1) ...[
-          Wrap(spacing: 16, runSpacing: 6, children: [for (final s in series) _LegendDot(s.name, s.color)]),
-          const SizedBox(height: 12),
+          Wrap(spacing: AppSpace.s16, runSpacing: AppSpace.s6, children: [for (final s in series) _LegendDot(s.name, s.color)]),
+          const SizedBox(height: AppSpace.s12),
         ],
         SizedBox(
           height: 220,
@@ -923,7 +924,7 @@ class _TimeLineChart extends StatelessWidget {
                     reservedSize: 40,
                     interval: top / 4,
                     getTitlesWidget: (v, meta) => Text('${v.toStringAsFixed(0)}%',
-                        style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   ),
                 ),
                 bottomTitles: AxisTitles(
@@ -935,9 +936,9 @@ class _TimeLineChart extends StatelessWidget {
                       if (v < 0 || v > span * 1.001) return const SizedBox.shrink();
                       final d = first.add(Duration(hours: (v * 24).round()));
                       return Padding(
-                        padding: const EdgeInsets.only(top: 6),
+                        padding: const EdgeInsets.only(top: AppSpace.s6),
                         child: Text(_fmtShort(d),
-                            style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                            style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                       );
                     },
                   ),
@@ -949,7 +950,7 @@ class _TimeLineChart extends StatelessWidget {
                     for (final s in spots)
                       LineTooltipItem(
                         '${series[s.barIndex].name}: ${s.y.toStringAsFixed(1)}%',
-                        const TextStyle(color: Colors.white, fontSize: 12),
+                        const TextStyle(color: Colors.white, fontSize: AppType.label),
                       ),
                   ],
                 ),
@@ -1013,11 +1014,11 @@ class _DistanceBars extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (two) ...[
-          Wrap(spacing: 16, children: [
+          Wrap(spacing: AppSpace.s16, children: [
             _LegendDot(firstName, color),
             _LegendDot(secondName ?? '', AppColors.secondary),
           ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
         ],
         SizedBox(
           height: height,
@@ -1041,7 +1042,7 @@ class _DistanceBars extends StatelessWidget {
                     reservedSize: 36,
                     interval: 25,
                     getTitlesWidget: (v, meta) => Text('${v.toInt()}%',
-                        style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   ),
                 ),
                 bottomTitles: AxisTitles(
@@ -1049,9 +1050,9 @@ class _DistanceBars extends StatelessWidget {
                     showTitles: true,
                     reservedSize: 26,
                     getTitlesWidget: (v, meta) => Padding(
-                      padding: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.only(top: AppSpace.s6),
                       child: Text(labels[v.toInt().clamp(0, labels.length - 1)],
-                          style: TextStyle(fontSize: 12, color: AppColors.textPrimary)),
+                          style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary)),
                     ),
                   ),
                 ),
@@ -1060,7 +1061,7 @@ class _DistanceBars extends StatelessWidget {
                 touchTooltipData: BarTouchTooltipData(
                   getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
                     '${ri == 0 ? firstName : secondName}\n${rod.toY.toStringAsFixed(1)}%',
-                    const TextStyle(color: Colors.white, fontSize: 12),
+                    const TextStyle(color: Colors.white, fontSize: AppType.label),
                   ),
                 ),
               ),
@@ -1107,8 +1108,8 @@ class _DeviationRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: isLeft ? CrossAxisAlignment.end : CrossAxisAlignment.start,
             children: [
-              Text(label, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-              const SizedBox(height: 6),
+              Text(label, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+              const SizedBox(height: AppSpace.s6),
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: SizedBox(
@@ -1123,7 +1124,7 @@ class _DeviationRow extends StatelessWidget {
                   ]),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Text(_pct(v), style: const TextStyle(fontWeight: FontWeight.bold)),
             ],
           ),
@@ -1135,7 +1136,7 @@ class _DeviationRow extends StatelessWidget {
         Container(
           width: 2,
           height: 52,
-          margin: const EdgeInsets.symmetric(horizontal: 10),
+          margin: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
           color: AppColors.surfaceVariant,
         ),
         side('Derecha', right, false),
@@ -1157,12 +1158,12 @@ class _PercentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
       child: Row(children: [
         SizedBox(
           width: 110,
           child: Text(label,
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppType.label)),
         ),
         Expanded(
           child: ClipRRect(
@@ -1175,11 +1176,11 @@ class _PercentRow extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s8),
         SizedBox(
           width: 48,
           child: Text(valueText ?? _pct(value),
-              textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+              textAlign: TextAlign.right, style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.bold)),
         ),
       ]),
     );

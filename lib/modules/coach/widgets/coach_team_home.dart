@@ -15,6 +15,7 @@ import '../views/athletes_screen.dart' show Athlete;
 import 'live_training_widgets.dart';
 import 'macrocycle_style.dart';
 import '../views/training_session_detail_screen.dart' show openSessionDetail;
+import '../../../core/theme/app_dimens.dart';
 
 /// Inicio del entrenador con datos reales del equipo seleccionado:
 /// bienestar de hoy, evaluaciones abiertas y recientes, rendimiento por
@@ -145,7 +146,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       onRefresh: _refresh,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + MediaQuery.of(context).padding.bottom),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -176,7 +177,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       final list = items.whereType<Widget>().toList();
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (var i = 0; i < list.length; i++) ...[
-          if (i > 0) const SizedBox(height: 24),
+          if (i > 0) const SizedBox(height: AppSpace.s24),
           list[i],
         ],
       ]);
@@ -187,7 +188,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       if (a == null || b == null) return a ?? b!;
       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: a),
-        const SizedBox(width: 20),
+        const SizedBox(width: AppSpace.s20),
         Expanded(child: b),
       ]);
     }
@@ -195,11 +196,11 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     return LayoutBuilder(builder: (context, c) {
       final top = <Widget>[
         _header(h),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         // Atletas entrenando en este momento (solo aparece si hay alguno).
         LiveNowBanner(onOpen: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings)),
         _kpis(h),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
       ];
 
       // ── Computador: tablero. Izquierda lo del equipo (bienestar, evaluaciones,
@@ -212,7 +213,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
               flex: 7,
               child: stack([wellness, _evaluationsSection(h), _performanceSection(h, byId)]),
             ),
-            const SizedBox(width: 24),
+            const SizedBox(width: AppSpace.s24),
             Expanded(
               flex: 5,
               child: stack([widget.quickActions, today, _planningSection(h), _eventsSection(h)]),
@@ -226,13 +227,13 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ...top,
           widget.quickActions,
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpace.s24),
           if (wellness != null || today != null) ...[
             pair(wellness, today),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.s24),
           ],
           pair(_planningSection(h), _eventsSection(h)),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpace.s24),
           pair(_evaluationsSection(h), _performanceSection(h, byId)),
         ]);
       }
@@ -241,7 +242,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ...top,
         widget.quickActions,
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
         stack([
           if (today != null) today,
           wellness,
@@ -342,8 +343,8 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       final columns = c.maxWidth > 760 ? 4 : 2;
       final width = (c.maxWidth - (columns - 1) * 12) / columns;
       return Wrap(
-        spacing: 12,
-        runSpacing: 12,
+        spacing: AppSpace.s12,
+        runSpacing: AppSpace.s12,
         children: [for (final k in items) SizedBox(width: width, child: _KpiTile(k))],
       );
     });
@@ -385,8 +386,8 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                         ]),
                 ),
               ),
-              const SizedBox(height: 10),
-              Wrap(spacing: 14, runSpacing: 6, children: [
+              const SizedBox(height: AppSpace.s8),
+              Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s6, children: [
                 _legend(AppColors.readinessGreen, 'Óptimo ${w.green}'),
                 _legend(AppColors.readinessAmber, 'Precaución ${w.yellow}'),
                 _legend(AppColors.readinessRed, 'Riesgo ${w.red}'),
@@ -395,25 +396,25 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
               if (w.alerts.isNotEmpty) ...[
                 const Divider(height: 24),
                 Text('Requieren atención hoy',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
-                const SizedBox(height: 8),
+                    style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                const SizedBox(height: AppSpace.s8),
                 for (final a in w.alerts)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
                     child: Row(children: [
-                      UserAvatar(image: byId[a.athleteId]?.image, name: a.athleteName, radius: 16, fontSize: 11),
-                      const SizedBox(width: 10),
+                      UserAvatar(image: byId[a.athleteId]?.image, name: a.athleteName, radius: 16, fontSize: AppType.caption),
+                      const SizedBox(width: AppSpace.s8),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(a.athleteName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
                           if ((a.observations ?? '').trim().isNotEmpty)
                             Text(a.observations!.trim(),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                         ]),
                       ),
                       MacroTag(
@@ -426,14 +427,14 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
               if (w.pendingAthletes.isNotEmpty) ...[
                 const Divider(height: 24),
                 Text('Sin responder (${w.pending})',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
-                const SizedBox(height: 8),
-                Wrap(spacing: 6, runSpacing: 6, children: [
+                    style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                const SizedBox(height: AppSpace.s8),
+                Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
                   for (final p in w.pendingAthletes)
                     Chip(
                       visualDensity: VisualDensity.compact,
-                      avatar: UserAvatar(image: byId[p.$1]?.image, name: p.$2, radius: 11, fontSize: 9),
-                      label: Text(p.$2.split(' ').first, style: const TextStyle(fontSize: 12)),
+                      avatar: UserAvatar(image: byId[p.$1]?.image, name: p.$2, radius: 11, fontSize: AppType.caption),
+                      label: Text(p.$2.split(' ').first, style: const TextStyle(fontSize: AppType.label)),
                       backgroundColor: AppColors.background,
                       side: BorderSide.none,
                     ),
@@ -467,7 +468,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           _emptyCard(Icons.event_note_outlined, 'Crea un macrociclo para planificar la temporada de tus deportistas.')
         else
           MacroCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
             child: Column(children: [
               for (var i = 0; i < h.macrocycles.length && i < 5; i++) ...[
                 if (i > 0) const Divider(height: 1),
@@ -482,7 +483,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
   Widget _macroRow(TeamHomeMacrocycle m) {
     final type = (m.microcycleType ?? '').isEmpty ? null : MicrocycleType.parse(m.microcycleType);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -491,15 +492,15 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
               child: Text(m.athleteName.isEmpty ? m.name : m.athleteName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
             ),
             Text('Semana ${m.currentWeek}/${m.totalWeeks}',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.primary)),
           ]),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-          const SizedBox(height: 8),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s8),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
@@ -509,8 +510,8 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
               valueColor: AlwaysStoppedAnimation(type == null ? AppColors.primary : MacroStyle.micro(type)),
             ),
           ),
-          const SizedBox(height: 8),
-          Wrap(spacing: 6, runSpacing: 6, children: [
+          const SizedBox(height: AppSpace.s8),
+          Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
             if ((m.periodName ?? '').isNotEmpty) MacroTag(label: m.periodName!, color: AppColors.primary),
             if ((m.mesocycleName ?? '').isNotEmpty) MacroTag(label: m.mesocycleName!, color: AppColors.chart2),
             if (type != null) MacroTag(label: type.label, color: MacroStyle.micro(type)),
@@ -535,7 +536,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           _emptyCard(Icons.event_busy_outlined, 'Agrega competencias a los macrociclos para verlas aquí.')
         else
           MacroCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
             child: Column(children: [
               for (var i = 0; i < h.events.length; i++) ...[
                 if (i > 0) const Divider(height: 1),
@@ -552,26 +553,26 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     final isComp = e.type.toLowerCase().contains('compet');
     final color = isComp ? AppColors.chart5 : AppColors.primary;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
       child: Row(
         children: [
           Container(
             width: 50,
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
             decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
             child: Column(children: [
               Text(start == null ? '—' : '${start.day}',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: color)),
+                  style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: color)),
               Text(start == null ? '' : _month(start.month),
-                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: color)),
+                  style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: color)),
             ]),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(e.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-              const SizedBox(height: 2),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+              const SizedBox(height: AppSpace.s2),
               Text(
                 [
                   if ((e.location ?? '').isNotEmpty) e.location!,
@@ -580,7 +581,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                 ].join(' · ').ifEmpty(_typeLabel(e.type)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             ]),
           ),
@@ -610,7 +611,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           _emptyCard(Icons.assignment_add, 'Aún no hay evaluaciones del equipo. Empieza con una de fuerza, dirección o SAREMAS+.')
         else
           MacroCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -634,25 +635,25 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     return InkWell(
       onTap: widget.onOpenEvaluations,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
               _kindBadge(a.kind),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(a.description.isEmpty ? _kindLabel(a.kind) : a.description,
                       maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
                   Text('${_kindLabel(a.kind)} · ${a.athletes} ${a.athletes == 1 ? 'deportista' : 'deportistas'}',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
               MacroTag(label: 'En curso', color: AppColors.inProgress, icon: Icons.timelapse_rounded),
             ]),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Row(children: [
               Expanded(
                 child: ClipRRect(
@@ -665,9 +666,9 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Text('${a.throwsDone}/${a.totalThrows} lanz.',
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                  style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600)),
             ]),
           ],
         ),
@@ -677,27 +678,27 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
 
   Widget _recentEvalRow(TeamHomeRecentEvaluation r) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
       child: Row(children: [
         _kindBadge(r.kind),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.description.isEmpty ? _kindLabel(r.kind) : r.description,
                 maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
             Text(
               '${_kindLabel(r.kind)} · ${r.date == null ? '' : MacroStyle.date(r.date!.toLocal())} · '
               '${r.athletes} ${r.athletes == 1 ? 'deportista' : 'deportistas'}',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
         ),
         if (r.average != null)
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${r.average!.toStringAsFixed(1)}%',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _kindColor(r.kind))),
-            Text('promedio', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: _kindColor(r.kind))),
+            Text('promedio', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
       ]),
     );
@@ -741,7 +742,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           left: top.isEmpty
               ? _emptyCard(Icons.insights_outlined, 'Cuando termines evaluaciones verás aquí a tus mejores deportistas.')
               : MacroCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
                   child: Column(children: [
                     for (var i = 0; i < top.length; i++) ...[
                       if (i > 0) const Divider(height: 1),
@@ -753,14 +754,14 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
               ? _emptyCard(Icons.verified_outlined, 'Todos los deportistas tienen evaluaciones recientes y sin caídas.')
               : MacroCard(
                   accent: AppColors.warning,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: EdgeInsets.only(top: 8, bottom: 4),
+                        padding: EdgeInsets.only(top: AppSpace.s8, bottom: AppSpace.s4),
                         child: Text('Requieren atención',
-                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.warning)),
+                            style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.warning)),
                       ),
                       for (var i = 0; i < attention.length; i++) ...[
                         if (i > 0) const Divider(height: 1),
@@ -791,20 +792,20 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     return InkWell(
       onTap: () => _openAthlete(a.athleteId),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
         child: Row(children: [
           SizedBox(
             width: 22,
             child: Text('$rank', textAlign: TextAlign.center,
-                style: TextStyle(fontWeight: FontWeight.bold, color: medal, fontSize: 13)),
+                style: TextStyle(fontWeight: FontWeight.bold, color: medal, fontSize: AppType.bodySm)),
           ),
-          const SizedBox(width: 6),
-          UserAvatar(image: byId[a.athleteId]?.image, name: a.athleteName, radius: 17, fontSize: 11),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s6),
+          UserAvatar(image: byId[a.athleteId]?.image, name: a.athleteName, radius: 17, fontSize: AppType.caption),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(a.athleteName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
               Text(
                 [
                   if ((a.category ?? '').isNotEmpty) a.category!,
@@ -814,19 +815,19 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                 ].join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
               ),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${a.overall!.toStringAsFixed(1)}%',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5, color: AppColors.textPrimary)),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body, color: AppColors.textPrimary)),
             if (t != null)
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(t >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
                     size: 14, color: t >= 0 ? AppColors.trendUp : AppColors.trendDown),
                 Text(' ${t >= 0 ? '+' : ''}${t.toStringAsFixed(1)}',
-                    style: TextStyle(fontSize: 11, color: t >= 0 ? AppColors.trendUp : AppColors.trendDown)),
+                    style: TextStyle(fontSize: AppType.caption, color: t >= 0 ? AppColors.trendUp : AppColors.trendDown)),
               ]),
           ]),
         ]),
@@ -844,15 +845,15 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     return InkWell(
       onTap: () => _openAthlete(a.athleteId),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
         child: Row(children: [
-          UserAvatar(image: byId[a.athleteId]?.image, name: a.athleteName, radius: 17, fontSize: 11),
-          const SizedBox(width: 10),
+          UserAvatar(image: byId[a.athleteId]?.image, name: a.athleteName, radius: 17, fontSize: AppType.caption),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(a.athleteName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
-              Text(reason, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
+              Text(reason, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
             ]),
           ),
           Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
@@ -877,7 +878,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           ),
         ),
         MacroCard(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
           child: Column(children: [
             for (var i = 0; i < h.todaySessions.length; i++) ...[
               if (i > 0) const Divider(height: 1),
@@ -907,16 +908,16 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     return InkWell(
       onTap: () => openSessionDetail(context, s.id),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.athleteName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+              Text(s.athleteName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
               Text(
                 [s.macrocycleName, if (s.duration > 0) '${s.duration} min', if (type != null) type.label].join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
               ),
             ]),
           ),
@@ -930,8 +931,8 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
 
   Widget _legend(Color c, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-        const SizedBox(width: 6),
-        Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+        const SizedBox(width: AppSpace.s6),
+        Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ]);
 
   Widget _emptyCard(IconData icon, String text) => MacroCard(
@@ -942,22 +943,22 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
             decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(11)),
             child: Icon(icon, color: AppColors.primary, size: 20),
           ),
-          const SizedBox(width: 12),
-          Expanded(child: Text(text, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(child: Text(text, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))),
         ]),
       );
 
   Widget _message(IconData icon, String title, String text, {Widget? action}) => Padding(
-        padding: const EdgeInsets.only(top: 40),
+        padding: const EdgeInsets.only(top: AppSpace.s40),
         child: MacroCard(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(children: [
             Icon(icon, color: AppColors.primary, size: 36),
-            const SizedBox(height: 10),
-            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s8),
+            Text(title, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+            const SizedBox(height: AppSpace.s4),
             Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
-            if (action != null) ...[const SizedBox(height: 14), action],
+            if (action != null) ...[const SizedBox(height: AppSpace.s12), action],
           ]),
         ),
       );
@@ -1012,7 +1013,7 @@ class _KpiTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = k.trend;
     return MacroCard(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1023,25 +1024,25 @@ class _KpiTile extends StatelessWidget {
               decoration: BoxDecoration(color: k.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(9)),
               child: Icon(k.icon, size: 17, color: k.color),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(k.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
             ),
           ]),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Text(k.value,
               maxLines: 1,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-          const SizedBox(height: 2),
+              style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+          const SizedBox(height: AppSpace.s2),
           Text(k.caption,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           if (t != null && t != 0) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             MacroTag(
               label: '${t > 0 ? '+' : ''}${t.toStringAsFixed(0)}${k.trendSuffix}',
               color: t > 0 ? AppColors.trendUp : AppColors.trendDown,

@@ -15,6 +15,7 @@ import '../../../shared/widgets/charts/live_stats_widgets.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Pestaña "Entrenamiento" de Estadísticas: indicadores de las sesiones por
 /// componente técnico (Propulsión, SAREMAS+, 2x1, Escenarios de juego), de
@@ -173,15 +174,15 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
       showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Informe generado', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
+              const Text('Informe generado', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+              const SizedBox(height: AppSpace.s4),
               Text(name, style: TextStyle(color: AppColors.textSecondary)),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               Row(children: [
                 Expanded(
                   child: OutlinedButton.icon(
@@ -194,7 +195,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                     label: const Text('Abrir'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: FilledButton.icon(
                     onPressed: () async {
@@ -224,12 +225,12 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 32 + MediaQuery.of(context).padding.bottom),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32 + MediaQuery.of(context).padding.bottom),
         children: [
           _filters(),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           if (_loading && d == null)
-            const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator()))
+            const Padding(padding: EdgeInsets.all(AppSpace.s48), child: Center(child: CircularProgressIndicator()))
           else if (_error != null && d == null)
             _message(Icons.cloud_off_outlined, _error!, action: TextButton(onPressed: _load, child: const Text('Reintentar')))
           else if (d == null || d.isEmpty)
@@ -272,8 +273,8 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
     );
 
     final periods = Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: AppSpace.s6,
+      runSpacing: AppSpace.s6,
       children: [
         for (final p in _Period.values)
           ChoiceChip(
@@ -287,7 +288,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             labelStyle: TextStyle(
               color: _period == p ? Colors.white : AppColors.textPrimary,
               fontWeight: FontWeight.w600,
-              fontSize: 12,
+              fontSize: AppType.label,
             ),
             onSelected: (_) {
               if (p == _Period.custom) {
@@ -302,7 +303,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
     );
 
     final reports = Wrap(
-      spacing: 8,
+      spacing: AppSpace.s8,
       children: [
         OutlinedButton.icon(
           onPressed: _exporting || _data == null ? null : _exportPdf,
@@ -327,9 +328,9 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (!fixed) SizedBox(width: 260, child: athlete),
-              if (!fixed) const SizedBox(width: 16),
+              if (!fixed) const SizedBox(width: AppSpace.s16),
               Expanded(child: periods),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               reports,
             ],
           );
@@ -337,9 +338,9 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!fixed) ...[athlete, const SizedBox(height: 12)],
+            if (!fixed) ...[athlete, const SizedBox(height: AppSpace.s12)],
             periods,
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Align(alignment: Alignment.centerRight, child: reports),
           ],
         );
@@ -348,13 +349,13 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
   }
 
   Widget _message(IconData icon, String text, {Widget? action}) => MacroCard(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(
           children: [
             Icon(icon, size: 44, color: AppColors.iconMuted),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
-            if (action != null) ...[const SizedBox(height: 8), action],
+            if (action != null) ...[const SizedBox(height: AppSpace.s8), action],
           ],
         ),
       );
@@ -372,9 +373,9 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
         children: [
           if (d.athleteName != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: AppSpace.s8),
               child: Text('Indicadores de ${d.athleteName}',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.textPrimary)),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg, color: AppColors.textPrimary)),
             ),
           KpiGrid(tiles: [
             KpiTile(
@@ -408,7 +409,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               caption: 'promedio reportado (1-10)',
             ),
           ]),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           LiveSection(
             title: 'Componentes técnicos',
             icon: Icons.category_outlined,
@@ -418,7 +419,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
           if (wide && trend != null)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [Expanded(child: detail), const SizedBox(width: 12), Expanded(child: trend)],
+              children: [Expanded(child: detail), const SizedBox(width: AppSpace.s12), Expanded(child: trend)],
             )
           else ...[
             detail,
@@ -434,8 +435,8 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
         final cols = c.maxWidth >= 900 ? 4 : (c.maxWidth >= 520 ? 2 : 1);
         final w = (c.maxWidth - 10 * (cols - 1)) / cols;
         return Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: AppSpace.s8,
+          runSpacing: AppSpace.s8,
           children: [
             for (final comp in d.components)
               SizedBox(width: w, child: _ComponentCard(comp: comp, selected: comp.key == _component, onTap: () => setState(() => _component = comp.key))),
@@ -516,7 +517,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                       interval: 25,
                       reservedSize: 34,
                       getTitlesWidget: (v, _) =>
-                          Text('${v.toInt()}%', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                          Text('${v.toInt()}%', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                     ),
                   ),
                   bottomTitles: AxisTitles(
@@ -529,8 +530,8 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                         if (i < 0 || i >= weeks.length || v != i.toDouble()) return const SizedBox.shrink();
                         final w = weeks[i].weekStart;
                         return Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Text('${w.day}/${w.month}', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                          padding: const EdgeInsets.only(top: AppSpace.s6),
+                          child: Text('${w.day}/${w.month}', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                         );
                       },
                     ),
@@ -540,16 +541,16 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Wrap(
-            spacing: 12,
-            runSpacing: 6,
+            spacing: AppSpace.s12,
+            runSpacing: AppSpace.s6,
             children: [
               for (final comp in d.components)
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   Container(width: 10, height: 10, decoration: BoxDecoration(color: TrainingComponentStyle.color(comp.key), shape: BoxShape.circle)),
-                  const SizedBox(width: 6),
-                  Text(comp.name, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  const SizedBox(width: AppSpace.s6),
+                  Text(comp.name, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
             ],
           ),
@@ -596,7 +597,7 @@ class _ComponentCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: selected ? color.withValues(alpha: 0.08) : AppColors.surface,
           borderRadius: BorderRadius.circular(14),
@@ -612,17 +613,17 @@ class _ComponentCard extends StatelessWidget {
                 decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9)),
                 child: Icon(TrainingComponentStyle.icon(comp.key), color: color, size: 19),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(comp.name,
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ]),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             Text(eff == null ? '–' : '${eff.toStringAsFixed(1)} %',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: color)),
-            Text('efectividad', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-            const SizedBox(height: 10),
+                style: TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.w800, color: color)),
+            Text('efectividad', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+            const SizedBox(height: AppSpace.s8),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
@@ -632,10 +633,10 @@ class _ComponentCard extends StatelessWidget {
                 color: color,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Text(
               '${comp.v.done}/${comp.v.planned} lanz. · ${comp.v.setsDone}/${comp.v.setsPlanned} tandas',
-              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -658,24 +659,24 @@ class _AthleteRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s4),
         child: Row(
           children: [
             SizedBox(
               width: 24,
               child: Text('$rank', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
             ),
-            UserAvatar(image: row.image, name: row.name, radius: 18, fontSize: 12),
-            const SizedBox(width: 10),
+            UserAvatar(image: row.image, name: row.name, radius: 18, fontSize: AppType.label),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(row.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
+                    spacing: AppSpace.s6,
+                    runSpacing: AppSpace.s4,
                     children: [
                       for (final c in components)
                         if (row.doneByComponent[c.key] case final n? when n > 0)
@@ -688,14 +689,14 @@ class _AthleteRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(eff == null ? '–' : '${eff.toStringAsFixed(1)} %',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.primary)),
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body, color: AppColors.primary)),
                 Text('${row.sessionsDone}/${row.sessions} ses. · ${row.v.done} lanz.',
-                    style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ],
             ),
             Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
@@ -713,8 +714,8 @@ class _MiniChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(6)),
-        child: Text(text, style: TextStyle(fontSize: 10.5, color: color, fontWeight: FontWeight.w700)),
+        child: Text(text, style: TextStyle(fontSize: AppType.caption, color: color, fontWeight: FontWeight.w700)),
       );
 }

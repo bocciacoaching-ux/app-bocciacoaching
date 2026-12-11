@@ -6,6 +6,7 @@ import '../../../../shared/widgets/app_scaffold.dart';
 import 'support_ticket_ui.dart';
 
 import '../../../../shared/widgets/app_notice.dart';
+import '../../../../core/theme/app_dimens.dart';
 /// Formulario para reportar una falla o pedir ayuda, con imágenes adjuntas.
 /// Devuelve el [SupportTicketDetail] creado al cerrar la pantalla.
 class CreateTicketScreen extends StatefulWidget {
@@ -93,7 +94,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
-            fontSize: 17,
+            fontSize: AppType.bodyLg,
           ),
         ),
       ),
@@ -101,10 +102,10 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
         key: _formKey,
         child: ListView(
           padding: EdgeInsets.fromLTRB(
-              16, 16, 16, 24 + MediaQuery.of(context).padding.bottom),
+              AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
           children: [
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(AppSpace.s12),
               decoration: BoxDecoration(
                 color: AppColors.primary10,
                 borderRadius: BorderRadius.circular(12),
@@ -113,23 +114,23 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(Icons.support_agent_rounded, color: AppColors.primary),
-                  SizedBox(width: 12),
+                  SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Text(
                       'Cuéntanos qué pasó y, si puedes, adjunta capturas de pantalla. '
                       'Te avisaremos por correo y podrás seguir el caso desde "Mis tickets".',
-                      style: TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.4),
+                      style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary, height: 1.4),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.s20),
             _label('Tipo de solicitud'),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: AppSpace.s8,
+              runSpacing: AppSpace.s8,
               children: TicketLabels.categories.entries.map((e) {
                 final selected = e.key == _category;
                 return ChoiceChip(
@@ -144,7 +145,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                   labelStyle: TextStyle(
                     color: selected ? AppColors.white : AppColors.textPrimary,
                     fontWeight: FontWeight.w600,
-                    fontSize: 13,
+                    fontSize: AppType.bodySm,
                   ),
                   side: BorderSide(
                       color: selected ? AppColors.primary : AppColors.border),
@@ -152,9 +153,9 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                 );
               }).toList(),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.s20),
             _label('Asunto'),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             TextFormField(
               controller: _subjectCtrl,
               enabled: !_sending,
@@ -168,9 +169,9 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             _label('Descripción'),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             TextFormField(
               controller: _descriptionCtrl,
               enabled: !_sending,
@@ -187,9 +188,9 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             _label('Prioridad'),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             SegmentedButton<String>(
               segments: TicketLabels.priorities.entries
                   .map((e) => ButtonSegment(value: e.key, label: Text(e.value)))
@@ -199,17 +200,17 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               onSelectionChanged:
                   _sending ? null : (s) => setState(() => _priority = s.first),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.s20),
             Row(
               children: [
                 Expanded(child: _label('Imágenes (opcional)')),
                 Text(
                   '${_images.length}/${SupportTicketService.maxImagesPerSend}',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             OutlinedButton.icon(
               onPressed: _sending ||
                       _images.length >= SupportTicketService.maxImagesPerSend
@@ -218,7 +219,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               icon: const Icon(Icons.add_photo_alternate_outlined),
               label: const Text('Adjuntar capturas o fotos'),
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
@@ -227,15 +228,15 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               size: 84,
               onRemove: (i) => setState(() => _images.removeAt(i)),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             Text(
               'PNG, JPG o WebP · máx. 3 MB por imagen',
-              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
             if (_error != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(
                   color: AppColors.errorBg,
                   borderRadius: BorderRadius.circular(10),
@@ -243,16 +244,16 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                 child: Row(
                   children: [
                     Icon(Icons.error_outline, color: AppColors.error, size: 20),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpace.s8),
                     Expanded(
                       child: Text(_error!,
-                          style: TextStyle(color: AppColors.error, fontSize: 13)),
+                          style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
                     ),
                   ],
                 ),
               ),
             ],
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.s24),
             FilledButton.icon(
               onPressed: _sending ? null : _submit,
               icon: _sending
@@ -266,7 +267,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               label: Text(_sending ? 'Enviando…' : 'Enviar ticket'),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primaryFill,
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
@@ -280,7 +281,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
         text,
         style: TextStyle(
           fontWeight: FontWeight.w600,
-          fontSize: 14,
+          fontSize: AppType.body,
           color: AppColors.textPrimary,
         ),
       );
@@ -288,10 +289,10 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
   InputDecoration _decoration(String hint) => InputDecoration(
         hintText: hint,
         hintMaxLines: 3,
-        hintStyle: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        hintStyle: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
         filled: true,
         fillColor: AppColors.surface,
-        contentPadding: const EdgeInsets.all(14),
+        contentPadding: const EdgeInsets.all(AppSpace.s12),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: AppColors.borderStrong),

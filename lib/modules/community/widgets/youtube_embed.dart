@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_dimens.dart';
 
 final _youTubePattern = RegExp(
   r'(?:https?:\/\/)?(?:www\.|m\.|music\.)?'
@@ -167,10 +168,10 @@ class _YouTubeEmbedState extends State<YouTubeEmbed> {
               bottom: 8,
               child: Row(children: [
                 const Icon(Icons.smart_display_rounded, color: Colors.white, size: 16),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpace.s4),
                 Text(
                   _canPlayInline ? 'YouTube · toca para reproducir aquí' : 'YouTube · se abre en YouTube',
-                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                  style: const TextStyle(color: Colors.white, fontSize: AppType.caption, fontWeight: FontWeight.w700),
                 ),
               ]),
             ),
@@ -189,12 +190,12 @@ class YouTubeComposePreview extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         YouTubeEmbed(videoId),
         Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.only(top: AppSpace.s6),
           child: Text(
             extra > 0
                 ? 'Se verá así en la publicación (y $extra ${extra == 1 ? 'video más' : 'videos más'}).'
                 : 'El enlace se verá así en la publicación y se podrá reproducir sin salir de la app.',
-            style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
           ),
         ),
       ]);

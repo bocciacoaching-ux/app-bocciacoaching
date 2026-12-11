@@ -11,6 +11,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/section_setup_widgets.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 /// Pantalla completa para agregar o editar una sección de sesión.
 ///
 /// Incluye todos los campos: nombre, lanzamientos, diagonal propia/rival,
@@ -148,34 +149,34 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.s16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (widget.partName != null) ...[
                 _buildPartInfo(),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.s20),
               ],
               _buildNameField(),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _buildEffectivenessCard(),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               _buildThrowsField(),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               _buildDiagonalSelector(),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               _buildSetupCard(),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               _buildTimeFields(),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               if (_isEditing) ...[
                 _buildStatusSelector(),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.s20),
               ],
               _buildObservationField(),
-              const SizedBox(height: 32),
+              const SizedBox(height: AppSpace.s32),
               _buildSaveButton(),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
             ],
           ),
         ),
@@ -187,7 +188,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
 
   Widget _buildPartInfo() {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.primary10,
         borderRadius: BorderRadius.circular(12),
@@ -197,7 +198,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
         children: [
           Icon(Icons.view_agenda_outlined,
               color: AppColors.primary, size: 20),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Text(
             widget.partName!,
             style: AppTextStyles.bodyMedium.copyWith(
@@ -217,7 +218,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _fieldLabel('Nombre de la sección'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         TextFormField(
           controller: _nameCtrl,
           validator: (v) =>
@@ -238,7 +239,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _fieldLabel('Número de lanzamientos'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         TextFormField(
           controller: _throwsCtrl,
           keyboardType: TextInputType.number,
@@ -291,19 +292,19 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
         borderRadius: BorderRadius.circular(12),
         onTap: _effLoading ? null : _showEffectiveness,
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: color.withValues(alpha: 0.35)),
           ),
           child: Row(children: [
             Icon(Icons.insights_rounded, color: color),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Efectividad actual del atleta',
-                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
-                Text(text, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: p == null ? AppColors.textPrimary : color)),
+                    style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                Text(text, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: p == null ? AppColors.textPrimary : color)),
               ]),
             ),
             if (!_effLoading) Text('Ver', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary)),
@@ -321,9 +322,9 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _fieldLabel('Montaje en la cancha'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
@@ -346,7 +347,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _fieldLabel('¿Contra quién se trabaja?'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Row(
           children: [
             Expanded(
@@ -357,7 +358,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
                 onTap: () => setState(() => _isOwnDiagonal = true),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: _diagonalOption(
                 icon: Icons.people_outline,
@@ -381,7 +382,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s12, horizontal: AppSpace.s12),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primaryFill : AppColors.surface,
           borderRadius: BorderRadius.circular(12),
@@ -398,11 +399,11 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
               size: 20,
               color: isSelected ? AppColors.white : AppColors.textPrimary,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppType.bodySm,
                 fontWeight:
                     isSelected ? FontWeight.bold : FontWeight.w500,
                 color: isSelected ? AppColors.white : AppColors.textPrimary,
@@ -421,7 +422,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _fieldLabel('Horario (opcional)'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Row(
           children: [
             Expanded(
@@ -438,7 +439,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
                 },
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: _timePicker(
                 label: 'Fin',
@@ -467,7 +468,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(10),
@@ -480,7 +481,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
               size: 20,
               color: value != null ? AppColors.primary : AppColors.iconMuted,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Text(
               value != null
                   ? '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}'
@@ -504,10 +505,10 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _fieldLabel('Estado de la sección'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: AppSpace.s8,
+          runSpacing: AppSpace.s8,
           children: SessionSectionStatus.values.map((status) {
             final isSelected = status.label == _selectedStatus;
             final color = _statusColor(status.label);
@@ -516,7 +517,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
                   setState(() => _selectedStatus = status.label),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 14, vertical: 8),
+                    horizontal: AppSpace.s12, vertical: AppSpace.s8),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? color.withValues(alpha: 0.15)
@@ -530,7 +531,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
                 child: Text(
                   status.label,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppType.bodySm,
                     fontWeight:
                         isSelected ? FontWeight.bold : FontWeight.w500,
                     color: isSelected ? color : AppColors.textSecondary,
@@ -551,7 +552,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _fieldLabel('Observación (opcional)'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         TextFormField(
           controller: _obsCtrl,
           maxLines: 4,
@@ -697,7 +698,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
         borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       filled: true,
       fillColor: AppColors.surface,
     );

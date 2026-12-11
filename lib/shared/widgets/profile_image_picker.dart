@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 
 import 'app_notice.dart';
 import 'app_modal.dart';
+import '../../core/theme/app_dimens.dart';
 /// Helper centralizado para que el usuario seleccione una imagen de perfil
 /// desde la **cámara** o la **galería**, con un bottom sheet consistente
 /// con el sistema de diseño de la app.
@@ -107,7 +108,7 @@ class _SourcePickerSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
     return Container(
-      margin: EdgeInsets.fromLTRB(12, 12, 12, 12 + bottomInset),
+      margin: EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s12 + bottomInset),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
@@ -122,38 +123,38 @@ class _SourcePickerSheet extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s20, AppSpace.s12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: AppType.bodyLg,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
               Text(
                 'Selecciona el origen de la imagen',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppType.label,
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               _SourceOption(
                 icon: Icons.photo_camera_rounded,
                 title: 'Tomar foto',
                 subtitle: 'Usa la cámara del dispositivo',
                 onTap: () => Navigator.of(context).pop(_SheetAction.camera),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               _SourceOption(
                 icon: Icons.photo_library_rounded,
                 title: 'Elegir de la galería',
@@ -161,7 +162,7 @@ class _SourcePickerSheet extends StatelessWidget {
                 onTap: () => Navigator.of(context).pop(_SheetAction.gallery),
               ),
               if (canRemove) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s8),
                 _SourceOption(
                   icon: Icons.delete_outline_rounded,
                   title: 'Quitar foto actual',
@@ -170,11 +171,11 @@ class _SourcePickerSheet extends StatelessWidget {
                   onTap: () => Navigator.of(context).pop(_SheetAction.remove),
                 ),
               ],
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                   foregroundColor: AppColors.textSecondary,
                 ),
                 child: const Text(
@@ -211,7 +212,7 @@ class _SourceOption extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.background,
           borderRadius: BorderRadius.circular(12),
@@ -232,7 +233,7 @@ class _SourceOption extends StatelessWidget {
                   color: danger ? AppColors.error : AppColors.primary,
                   size: 22),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,16 +241,16 @@ class _SourceOption extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.bold,
                       color: danger ? AppColors.error : AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       color: AppColors.textSecondary,
                     ),
                   ),

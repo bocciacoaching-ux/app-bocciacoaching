@@ -15,6 +15,7 @@ import '../../../shared/widgets/feature_lock.dart';
 import '../../../shared/widgets/master_detail.dart';
 import 'team_form_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 class TeamsScreen extends StatefulWidget {
   const TeamsScreen({super.key});
 
@@ -58,7 +59,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
-            fontSize: 18,
+            fontSize: AppType.titleSm,
           ),
         ),
       ),
@@ -98,7 +99,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s32),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -115,26 +116,26 @@ class _TeamsScreenState extends State<TeamsScreen> {
                       color: AppColors.error,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpace.s20),
                   Text(
                     'Sin conexión',
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                      fontSize: AppType.bodyLg,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   Text(
                     message ?? 'No se pudieron cargar los equipos.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.s24),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
@@ -147,7 +148,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryFill,
                         foregroundColor: AppColors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -168,7 +169,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
     final bottomPad = MediaQuery.of(context).padding.bottom;
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(16, 20, 16, 16 + bottomPad),
+      padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s20, AppSpace.s16, AppSpace.s16 + bottomPad),
       children: [
         // ── Encabezado de sección ────────────────────────────────────
         Row(
@@ -177,7 +178,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
               'Equipos activos',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 15,
+                fontSize: AppType.body,
                 color: AppColors.textPrimary,
               ),
             ),
@@ -185,7 +186,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
             if (teams.isNotEmpty)
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
                   borderRadius: BorderRadius.circular(20),
@@ -195,20 +196,20 @@ class _TeamsScreenState extends State<TeamsScreen> {
                   style: TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontSize: AppType.label,
                   ),
                 ),
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
 
         // ── Lista o estado vacío ────────────────────────────────────
         if (teams.isEmpty)
           _buildEmptyState()
         else
           ...teams.map((team) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: AppSpace.s12),
                 child: _TeamCard(
                   team: team,
                   isSelected: _selectedTeamId == team.teamId,
@@ -219,32 +220,32 @@ class _TeamsScreenState extends State<TeamsScreen> {
                 ),
               )),
 
-        const SizedBox(height: 28),
+        const SizedBox(height: AppSpace.s24),
 
         // ── Sección administración ──────────────────────────────────
         Text(
           'Administración',
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 15,
+            fontSize: AppType.body,
             color: AppColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         _AdminCard(
           title: 'Crear nuevo equipo',
           subtitle: 'Registra un nuevo equipo de boccia',
           icon: Icons.add_circle_outline_rounded,
           onTap: () => _openTeamForm(),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         _AdminCard(
           title: 'Administrar equipos',
           subtitle: 'Edita miembros y configuración',
           icon: Icons.settings_outlined,
           onTap: () => _showManageTeamsSheet(teams),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         _AdminCard(
           title: 'Reglas de entrenamiento',
           subtitle: 'Ubicación en el escenario, fotos de evidencia y ritmo (VPM)',
@@ -275,8 +276,8 @@ class _TeamsScreenState extends State<TeamsScreen> {
       builder: (ctx) => SafeArea(
         child: ListView(shrinkWrap: true, children: [
           const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text('¿De qué equipo?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s8),
+            child: Text('¿De qué equipo?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
           ),
           for (final t in teams)
             ListTile(
@@ -310,14 +311,14 @@ class _TeamsScreenState extends State<TeamsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Padding(
-                padding: EdgeInsets.all(16),
+                padding: EdgeInsets.all(AppSpace.s16),
                 child: Text(
                   'Editar equipo',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 16,
+                    fontSize: AppType.bodyLg,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -353,7 +354,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                         '${team.memberCount} integrantes',
                         style: TextStyle(
                           color: AppColors.textSecondary,
-                          fontSize: 12,
+                          fontSize: AppType.label,
                         ),
                       ),
                       trailing: Icon(Icons.edit_outlined,
@@ -366,7 +367,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                   },
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
             ],
           ),
         );
@@ -378,8 +379,8 @@ class _TeamsScreenState extends State<TeamsScreen> {
 
   Widget _buildEmptyState() {
     return Container(
-      margin: const EdgeInsets.only(top: 8, bottom: 8),
-      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
+      margin: const EdgeInsets.only(top: AppSpace.s8, bottom: AppSpace.s8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s48, horizontal: AppSpace.s24),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -404,22 +405,22 @@ class _TeamsScreenState extends State<TeamsScreen> {
               color: AppColors.primary,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           Text(
             'Sin equipo asignado',
             style: TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
-              fontSize: 15,
+              fontSize: AppType.body,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Text(
             'Aún no tienes ningún equipo.\nCrea uno desde la sección de administración.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: AppType.bodySm,
               height: 1.5,
             ),
           ),
@@ -448,7 +449,7 @@ class _TeamCard extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
@@ -470,12 +471,12 @@ class _TeamCard extends StatelessWidget {
           children: [
             // Avatar
             _buildAvatar(),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpace.s12),
 
             // Info principal
             Expanded(child: _buildInfo()),
 
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
 
             // Contador de miembros + check
             _buildTrailing(),
@@ -514,7 +515,7 @@ class _TeamCard extends StatelessWidget {
           style: TextStyle(
             color: AppColors.primary,
             fontWeight: FontWeight.bold,
-            fontSize: 22,
+            fontSize: AppType.title,
           ),
         ),
       ),
@@ -536,17 +537,17 @@ class _TeamCard extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 14,
+            fontSize: AppType.body,
             color: AppColors.textPrimary,
           ),
         ),
         if (location.isNotEmpty) ...[
-          const SizedBox(height: 3),
+          const SizedBox(height: AppSpace.s2),
           Row(
             children: [
               Icon(Icons.location_on_outlined,
                   size: 12, color: AppColors.iconMuted),
-              const SizedBox(width: 3),
+              const SizedBox(width: AppSpace.s2),
               Flexible(
                 child: Text(
                   location,
@@ -554,7 +555,7 @@ class _TeamCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: AppType.label,
                   ),
                 ),
               ),
@@ -562,10 +563,10 @@ class _TeamCard extends StatelessWidget {
           ),
         ],
         if (categories.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Wrap(
-            spacing: 4,
-            runSpacing: 4,
+            spacing: AppSpace.s4,
+            runSpacing: AppSpace.s4,
             children: categories.map((c) => _CategoryChip(label: c)).toList(),
           ),
         ],
@@ -583,7 +584,7 @@ class _TeamCard extends StatelessWidget {
         else ...[
           Container(
             padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
             decoration: BoxDecoration(
               color: AppColors.background,
               borderRadius: BorderRadius.circular(8),
@@ -593,11 +594,11 @@ class _TeamCard extends StatelessWidget {
               children: [
                 Icon(Icons.group_rounded,
                     size: 14, color: AppColors.iconMuted),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpace.s4),
                 Text(
                   '${team.memberCount}',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppType.label,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textSecondary,
                   ),
@@ -620,7 +621,7 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: AppColors.primary10,
         borderRadius: BorderRadius.circular(5),
@@ -629,7 +630,7 @@ class _CategoryChip extends StatelessWidget {
         label,
         style: TextStyle(
           color: AppColors.primary,
-          fontSize: 10,
+          fontSize: AppType.caption,
           fontWeight: FontWeight.bold,
           letterSpacing: 0.2,
         ),
@@ -658,7 +659,7 @@ class _AdminCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
@@ -684,7 +685,7 @@ class _AdminCard extends StatelessWidget {
                 child: Icon(icon, color: AppColors.primary, size: 22),
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -693,15 +694,15 @@ class _AdminCard extends StatelessWidget {
                     title,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                      fontSize: AppType.body,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       color: AppColors.textSecondary,
                     ),
                   ),

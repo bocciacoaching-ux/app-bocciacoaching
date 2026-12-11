@@ -8,6 +8,7 @@ import '../../../data/models/team.dart';
 import '../../../data/models/micro_plan.dart' show splitSets, setsLabel;
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Reglas de las sesiones de entrenamiento del equipo: verificar que el atleta
 /// esté en el escenario, fotos de evidencia obligatorias y control de ritmo
@@ -136,7 +137,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text('Reglas de entrenamiento',
-            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: SafeArea(
         top: false,
@@ -154,12 +155,12 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
 
   Widget _errorView() => Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             FilledButton(onPressed: _load, child: const Text('Reintentar')),
           ]),
         ),
@@ -167,7 +168,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
 
   Widget _content() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
       children: [
         MacroHeader(
           title: widget.team.nameTeam,
@@ -178,7 +179,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
               MacroHeaderChip(icon: Icons.update_rounded, label: 'Actualizado ${MacroStyle.date(_updatedAt!)}'),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
 
         // ── Ubicación ─────────────────────────────────────────────────
         MacroCard(
@@ -192,7 +193,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
               onChanged: (v) => setState(() => _requireLocation = v),
             ),
             if (_requireLocation) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               TextField(
                 controller: _venue,
                 maxLength: 150,
@@ -203,9 +204,9 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                   border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(
                   color: _lat == null ? AppColors.warningBg : AppColors.successBg,
                   borderRadius: BorderRadius.circular(12),
@@ -213,18 +214,18 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 child: Row(children: [
                   Icon(_lat == null ? Icons.location_off_outlined : Icons.my_location_rounded,
                       color: _lat == null ? AppColors.warning : AppColors.success),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Text(
                       _lat == null
                           ? 'Aún no hay ubicación. Párate en el escenario y toca "Usar mi ubicación".'
                           : 'Escenario: ${_lat!.toStringAsFixed(5)}, ${_lng!.toStringAsFixed(5)}',
-                      style: const TextStyle(fontSize: 12.5),
+                      style: const TextStyle(fontSize: AppType.label),
                     ),
                   ),
                 ]),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
@@ -235,9 +236,9 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                   label: Text(_lat == null ? 'Usar mi ubicación' : 'Actualizar con mi ubicación'),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               Text('Radio permitido: $_radius m',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
               Slider(
                 value: _radius.toDouble().clamp(50, 1000),
                 min: 50,
@@ -248,12 +249,12 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
               ),
               Text(
                 'Se tolera además la imprecisión del GPS del celular (hasta 100 m).',
-                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
               ),
             ],
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
 
         // ── Fotos ─────────────────────────────────────────────────────
         MacroCard(
@@ -269,9 +270,9 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
               onChanged: (v) => setState(() => _requirePhotos = v),
             ),
             if (_requirePhotos) ...[
-              const SizedBox(height: 12),
-              const Text('¿Cuántas fotos?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s12),
+              const Text('¿Cuántas fotos?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
+              const SizedBox(height: AppSpace.s8),
               SegmentedButton<int>(
                 segments: const [
                   ButtonSegment(value: 1, label: Text('1')),
@@ -285,7 +286,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
             ],
           ]),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
 
         // ── Ritmo ─────────────────────────────────────────────────────
         MacroCard(
@@ -299,7 +300,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
             onChanged: (v) => setState(() => _enforcePace = v),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
 
         // ── Tandas ────────────────────────────────────────────────────
         MacroCard(
@@ -312,17 +313,17 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
                 child: Icon(Icons.view_week_rounded, color: AppColors.primary),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Lanzamientos por tanda', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-                  SizedBox(height: 2),
+                  Text('Lanzamientos por tanda', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                  SizedBox(height: AppSpace.s2),
                   Text('Valor por defecto del equipo. Lo puedes cambiar en cada ejercicio al planificar.',
-                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
             ]),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Row(children: [
               IconButton.filledTonal(tooltip: 'Restar',
                 onPressed: _throwsPerSet <= 0 ? null : () => setState(() => _throwsPerSet = _throwsPerSet <= 1 ? 0 : _throwsPerSet - 1),
@@ -332,7 +333,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 child: Text(
                   _throwsPerSet == 0 ? 'Sin dividir' : '$_throwsPerSet lanzamientos',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg),
                 ),
               ),
               IconButton.filledTonal(tooltip: 'Sumar',
@@ -340,17 +341,17 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 icon: const Icon(Icons.add_rounded),
               ),
             ]),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Text(
               _throwsPerSet == 0
                   ? 'Cada ejercicio es una sola tanda: 100 lanzamientos se registran de una vez.'
                   : 'Ejemplo: 100 lanzamientos = ${setsLabel(splitSets(100, _throwsPerSet))}. '
                       'Si no da exacto se reparte parejo: 32 = ${setsLabel(splitSets(32, _throwsPerSet))}.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
         SizedBox(
           height: 50,
           child: FilledButton.icon(
@@ -379,12 +380,12 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
           decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
           child: Icon(icon, color: AppColors.primary),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-            const SizedBox(height: 2),
-            Text(subtitle, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+            const SizedBox(height: AppSpace.s2),
+            Text(subtitle, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
         Switch(value: value, onChanged: onChanged),

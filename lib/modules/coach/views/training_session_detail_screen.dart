@@ -23,6 +23,7 @@ import '../widgets/macrocycle_style.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
+import '../../../core/theme/app_dimens.dart';
 /// Abre el detalle de una sesión sin perder la pantalla de origen: en
 /// escritorio como ventana amplia (con sus dos paneles), en el celular y la
 /// tablet vertical como pantalla completa.
@@ -70,7 +71,7 @@ class _TrainingSessionDetailScreenState
         ),
         title: Text(
           'Detalle de la sesión',
-          style: AppTextStyles.titleLarge.copyWith(fontSize: 18),
+          style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm),
         ),
         centerTitle: true,
         actions: [
@@ -84,7 +85,7 @@ class _TrainingSessionDetailScreenState
                   children: [
                     Icon(Icons.edit_outlined,
                         size: 18, color: AppColors.primary),
-                    SizedBox(width: 8),
+                    SizedBox(width: AppSpace.s8),
                     Text('Editar en el planificador'),
                   ],
                 ),
@@ -96,14 +97,14 @@ class _TrainingSessionDetailScreenState
                   children: [
                     Icon(Icons.delete_outline,
                         size: 18, color: AppColors.error),
-                    SizedBox(width: 8),
+                    SizedBox(width: AppSpace.s8),
                     Text('Eliminar', style: TextStyle(color: AppColors.error)),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpace.s4),
         ],
       ),
       body: Consumer<TrainingSessionProvider>(
@@ -122,7 +123,7 @@ class _TrainingSessionDetailScreenState
                 children: [
                   Icon(Icons.error_outline,
                       size: 48, color: AppColors.iconMuted),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.s16),
                   Text(
                     provider.errorMessage ?? 'Sesión no encontrada',
                     style: AppTextStyles.bodyMedium.copyWith(
@@ -195,7 +196,7 @@ class _TrainingSessionDetailScreenState
   Widget _buildIntensityCard(TrainingSession session) {
     final editable = _notStarted(session);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -204,8 +205,8 @@ class _TrainingSessionDetailScreenState
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Icon(Icons.speed_rounded, size: 20, color: AppColors.primary),
-          const SizedBox(width: 8),
-          Expanded(child: Text('Intensidad de la sesión', style: AppTextStyles.titleMedium.copyWith(fontSize: 15))),
+          const SizedBox(width: AppSpace.s8),
+          Expanded(child: Text('Intensidad de la sesión', style: AppTextStyles.titleMedium.copyWith(fontSize: AppType.body))),
           if (editable)
             TextButton.icon(
               onPressed: () async {
@@ -216,16 +217,16 @@ class _TrainingSessionDetailScreenState
               label: Text(session.plannedRpe == null ? 'Indicar' : 'Cambiar'),
             ),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         IntensityVs(planned: session.plannedRpe, athlete: session.athleteRpe),
         if (editable && session.plannedRpe == null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Text('Indica qué tan dura esperas que sea antes de que el atleta entrene; al terminar la compararemos con su RPE.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ] else if (!editable && session.plannedRpe == null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Text('No se indicó la intensidad esperada antes de iniciar, así que esta sesión no cuenta en la calibración.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
       ]),
     );
@@ -253,7 +254,7 @@ class _TrainingSessionDetailScreenState
   }
 
   Widget _liveBanner(TrainingSession session) => Padding(
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.only(bottom: AppSpace.s16),
         child: Material(
           color: AppColors.inProgressBg,
           borderRadius: BorderRadius.circular(12),
@@ -263,10 +264,10 @@ class _TrainingSessionDetailScreenState
               builder: (_) => LiveTrainingScreen(sessionId: widget.sessionId),
             )),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
               child: Row(children: [
                 LivePulse(size: 8),
-                SizedBox(width: 8),
+                SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text('El atleta está entrenando ahora',
                       style: TextStyle(fontWeight: FontWeight.w800)),
@@ -295,7 +296,7 @@ class _TrainingSessionDetailScreenState
           SizedBox(
             width: side,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 10, 24),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s8, AppSpace.s24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: _summaryChildren(session, provider, paired: false),
@@ -305,7 +306,7 @@ class _TrainingSessionDetailScreenState
           VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 20, 24),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s20, AppSpace.s20, AppSpace.s24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: _blocksChildren(session),
@@ -318,7 +319,7 @@ class _TrainingSessionDetailScreenState
       // Teléfono y tablet vertical: una columna; en tablet el encabezado y
       // los lanzamientos comparten fila.
       return SingleChildScrollView(
-        padding: EdgeInsets.all(w >= _pairBreakpoint ? 20 : 16),
+        padding: EdgeInsets.all(w >= _pairBreakpoint ? AppSpace.s20 : AppSpace.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -342,33 +343,33 @@ class _TrainingSessionDetailScreenState
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(child: _buildSessionHeader(session)),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpace.s16),
             Expanded(child: _buildThrowsSummary(session)),
           ]),
         )
       else ...[
         _buildSessionHeader(session),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         _buildThrowsSummary(session),
       ],
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.s12),
       _editActions(session),
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       _buildIntensityCard(session),
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       _buildStatusSection(session, provider),
-      const SizedBox(height: 20),
+      const SizedBox(height: AppSpace.s20),
       if (_hasAthleteReport(session)) ...[
         _sectionTitle('Lo que reportó el atleta', Icons.forum_outlined),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         _buildAthleteReport(session),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
       ],
       if (session.photoEvidences.isNotEmpty) ...[
         _sectionTitle('Evidencias Fotográficas', Icons.photo_library_outlined),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         _buildPhotoEvidences(session),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
       ],
     ];
   }
@@ -386,17 +387,17 @@ class _TrainingSessionDetailScreenState
           ),
       ]),
       Padding(
-        padding: EdgeInsets.only(bottom: 10),
+        padding: EdgeInsets.only(bottom: AppSpace.s8),
         child: Text('Igual que en el planificador. Cada ejercicio se divide en tandas.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
       ),
       for (final part in session.parts)
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: AppSpace.s12),
           child: part.quizId != null ? _theoryCard(part) : _componentCard(session, part),
         ),
       if (session.parts.isEmpty) _buildEmptyParts(),
-      const SizedBox(height: 24),
+      const SizedBox(height: AppSpace.s24),
     ];
   }
 
@@ -427,20 +428,20 @@ class _TrainingSessionDetailScreenState
     final color = done ? AppColors.success : AppColors.warning;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(Icons.lock_outline_rounded, size: 18, color: color),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text(
             done
                 ? 'Sesión cerrada: el atleta ya no puede cambiarla. Tú puedes calificar cada componente.'
                 : 'La sesión ya empezó: no se puede editar. Puedes seguirla en vivo y contar aciertos.',
-            style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary),
           ),
         ),
       ]),
@@ -472,7 +473,7 @@ class _TrainingSessionDetailScreenState
 
   Widget _buildSessionHeader(TrainingSession session) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -484,7 +485,7 @@ class _TrainingSessionDetailScreenState
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(AppSpace.s8),
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
                   borderRadius: BorderRadius.circular(10),
@@ -495,7 +496,7 @@ class _TrainingSessionDetailScreenState
                   size: 24,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -504,27 +505,27 @@ class _TrainingSessionDetailScreenState
                       session.dayOfWeek ?? 'Sin día asignado',
                       style: AppTextStyles.titleMedium,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Text(
                       'Duración: ${session.duration} minutos',
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpace.s6),
                     // Hora programada (un atleta puede tener varias sesiones el mismo día).
                     InkWell(
                       borderRadius: BorderRadius.circular(8),
                       onTap: _isFinished(session) ? null : () => _editTime(session),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(Icons.schedule_rounded, size: 15, color: AppColors.primary),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: AppSpace.s4),
                         Text(
                           session.scheduledTime == null ? 'Sin hora · asignar' : 'Hora: ${session.scheduledTime}',
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary),
+                          style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primary),
                         ),
                         if (!_isFinished(session)) ...[
-                          const SizedBox(width: 2),
+                          const SizedBox(width: AppSpace.s2),
                           Icon(Icons.edit_outlined, size: 13, color: AppColors.primary),
                         ],
                       ]),
@@ -535,12 +536,12 @@ class _TrainingSessionDetailScreenState
             ],
           ),
           if (session.startTime != null || session.endTime != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             Divider(height: 1, color: AppColors.border),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             Wrap(
-              spacing: 12,
-              runSpacing: 8,
+              spacing: AppSpace.s12,
+              runSpacing: AppSpace.s8,
               children: [
                 if (session.startTime != null)
                   _infoChip(
@@ -571,7 +572,7 @@ class _TrainingSessionDetailScreenState
     final progress = max > 0 ? (assigned / max).clamp(0.0, 1.0) : 0.0;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -584,10 +585,10 @@ class _TrainingSessionDetailScreenState
             children: [
               Icon(Icons.sports_baseball_outlined,
                   size: 20, color: AppColors.primary),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Text(
                 'Lanzamientos',
-                style: AppTextStyles.titleMedium.copyWith(fontSize: 15),
+                style: AppTextStyles.titleMedium.copyWith(fontSize: AppType.body),
               ),
               const Spacer(),
               Text(
@@ -599,7 +600,7 @@ class _TrainingSessionDetailScreenState
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
@@ -611,7 +612,7 @@ class _TrainingSessionDetailScreenState
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -636,7 +637,7 @@ class _TrainingSessionDetailScreenState
           value,
           style: AppTextStyles.headlineMedium.copyWith(
             color: color,
-            fontSize: 20,
+            fontSize: AppType.title,
           ),
         ),
         Text(
@@ -657,7 +658,7 @@ class _TrainingSessionDetailScreenState
     const statuses = TrainingSessionStatus.values;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -670,17 +671,17 @@ class _TrainingSessionDetailScreenState
             children: [
               Icon(Icons.flag_outlined,
                   size: 20, color: AppColors.primary),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Text(
                 'Estado de la Sesión',
-                style: AppTextStyles.titleMedium.copyWith(fontSize: 15),
+                style: AppTextStyles.titleMedium.copyWith(fontSize: AppType.body),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: AppSpace.s8,
+            runSpacing: AppSpace.s8,
             children: statuses.map((status) {
               final isSelected = status.label == currentStatus;
               final color = _statusColor(status.label);
@@ -694,7 +695,7 @@ class _TrainingSessionDetailScreenState
                         ),
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? color.withValues(alpha: 0.15)
@@ -708,7 +709,7 @@ class _TrainingSessionDetailScreenState
                   child: Text(
                     status.label,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       fontWeight:
                           isSelected ? FontWeight.bold : FontWeight.w500,
                       color: isSelected ? color : AppColors.textSecondary,
@@ -731,7 +732,7 @@ class _TrainingSessionDetailScreenState
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: session.photoEvidences.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpace.s8),
         itemBuilder: (context, index) {
           final url = session.photoEvidences[index];
           return ClipRRect(
@@ -764,7 +765,7 @@ class _TrainingSessionDetailScreenState
 
   Widget _buildEmptyParts() {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpace.s24),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -775,7 +776,7 @@ class _TrainingSessionDetailScreenState
           children: [
             Icon(Icons.view_agenda_outlined,
                 size: 40, color: AppColors.iconMuted),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             Text(
               'Sin partes registradas',
               style: AppTextStyles.bodyMedium.copyWith(
@@ -829,7 +830,7 @@ class _TrainingSessionDetailScreenState
     final hitThrows = _partHitsThrows(part);
     return MacroCard(
       accent: color,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s8),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
@@ -843,26 +844,26 @@ class _TrainingSessionDetailScreenState
             child: Icon(_componentIcon(key), color: color, size: 19),
           ),
           title: Text(part.name ?? 'Bloque',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5)),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
           subtitle: Text(
             '${part.totalThrows} lanzamientos · $share % de la sesión'
             '${seconds > 0 ? ' · ⏱ ${_fmt(seconds)}' : ''}'
             '${hitThrows > 0 ? ' · ${(_partHits(part) * 100 / hitThrows).round()} % aciertos' : ''}',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
           children: [
             if (exercises.isEmpty)
               Padding(
-                padding: EdgeInsets.symmetric(vertical: 10),
+                padding: EdgeInsets.symmetric(vertical: AppSpace.s8),
                 child: Text('Sin ejercicios.',
-                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
               )
             else
               for (var i = 0; i < exercises.length; i++) ...[
                 if (i > 0) Divider(height: 1, color: AppColors.border),
                 _exerciseRow(exercises[i], color, progress: _showProgress(session)),
               ],
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
           ],
         ),
       ),
@@ -872,41 +873,41 @@ class _TrainingSessionDetailScreenState
   Widget _exerciseRow(SessionExercise e, Color color, {required bool progress}) {
     final pct = e.hitThrows > 0 ? (e.hits * 100 / e.hitThrows).round() : null;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
           width: 46,
-          padding: const EdgeInsets.symmetric(vertical: 3),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s2),
           alignment: Alignment.center,
           decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(6)),
           child: Text(e.code.isEmpty ? '•' : e.code,
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color)),
+              style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: color)),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(e.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            Text(e.name, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600)),
             if (targetLabel(e.setup) case final where?)
-              Text(where, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              Text(where, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
             if (e.goalLabel != null)
               Padding(
-                padding: const EdgeInsets.only(top: 3),
+                padding: const EdgeInsets.only(top: AppSpace.s2),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.flag_rounded, size: 12, color: AppColors.success),
-                  const SizedBox(width: 3),
+                  const SizedBox(width: AppSpace.s2),
                   Text(e.goalLabel!,
-                      style: TextStyle(fontSize: 11, color: AppColors.success, fontWeight: FontWeight.w700)),
+                      style: TextStyle(fontSize: AppType.caption, color: AppColors.success, fontWeight: FontWeight.w700)),
                 ]),
               ),
             if (!e.setup.isEmpty) ...[
-              const SizedBox(height: 3),
+              const SizedBox(height: AppSpace.s2),
               SectionSetupChips(setup: e.setup, throws: e.throws),
             ],
             if (progress) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Row(children: [
                 for (var i = 0; i < e.sets.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 3),
+                  if (i > 0) const SizedBox(width: AppSpace.s2),
                   Expanded(
                     child: Container(
                       height: 6,
@@ -922,7 +923,7 @@ class _TrainingSessionDetailScreenState
                   ),
                 ],
               ]),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
               Text.rich(
                 TextSpan(children: [
                   TextSpan(text: '${e.doneSets}/${e.setCount} ${e.setCount == 1 ? 'tanda' : 'tandas'}'),
@@ -941,16 +942,16 @@ class _TrainingSessionDetailScreenState
                           color: e.setsOnGoal == e.doneSets ? AppColors.success : AppColors.warning),
                     ),
                 ]),
-                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
               ),
             ],
           ]),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text('${e.throws}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+          Text('${e.throws}', style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
           Text(e.isOpenGoal ? 'volumen abierto' : e.setCount > 1 ? e.splitLabel : 'Sin dividir',
-              style: TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
         ]),
       ]),
     );
@@ -961,7 +962,7 @@ class _TrainingSessionDetailScreenState
     final color = AppColors.chart4;
     return MacroCard(
       accent: color,
-      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s6, AppSpace.s8),
       child: Row(children: [
         Container(
           width: 36,
@@ -969,11 +970,11 @@ class _TrainingSessionDetailScreenState
           decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
           child: Icon(Icons.menu_book_rounded, color: color, size: 19),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(part.name ?? 'Bloque teórico', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5)),
-            Text('Cuestionario del reglamento', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(part.name ?? 'Bloque teórico', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+            Text('Cuestionario del reglamento', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
         PopupMenuButton<String>(
@@ -1023,14 +1024,14 @@ class _TrainingSessionDetailScreenState
     const feelings = ['Mal', 'Regular', 'Normal', 'Bien', 'Excelente'];
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
           if (session.startFatigueRpe != null)
             _infoChip(
                 Icons.battery_charging_full_rounded,
@@ -1053,14 +1054,14 @@ class _TrainingSessionDetailScreenState
         // RPE y foto de cada bloque.
         if (session.startTime != null ||
             session.parts.any((p) => p.athleteRpe != null || p.photoEvidence != null || p.coachRated)) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpace.s12),
           Text('Cada bloque: lo que reportó el atleta y tu calificación',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-          const SizedBox(height: 8),
+              style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          const SizedBox(height: AppSpace.s8),
           for (final part in [...session.parts]..sort((a, b) => a.order.compareTo(b.order)))
             if (part.quizId == null || part.athleteRpe != null || part.photoEvidence != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: AppSpace.s8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
                   if (part.photoEvidence != null)
@@ -1103,10 +1104,10 @@ class _TrainingSessionDetailScreenState
                       decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
                       child: Icon(Icons.view_agenda_outlined, color: AppColors.iconMuted),
                     ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Text(part.name ?? 'Bloque ${part.order}',
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
                   ),
                   if (part.athleteRpe != null)
                     _infoChip(Icons.fitness_center_rounded, 'RPE ${part.athleteRpe}/10',
@@ -1120,9 +1121,9 @@ class _TrainingSessionDetailScreenState
                     ),
                 ]),
                 if (part.coachRated || part.athleteScore != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.s6),
                   Padding(
-                    padding: const EdgeInsets.only(left: 68),
+                    padding: const EdgeInsets.only(left: AppSpace.s64),
                     child: RatingCompare(
                       athleteRpe: part.athleteRpe,
                       coachRpe: part.coachRpe,
@@ -1133,18 +1134,18 @@ class _TrainingSessionDetailScreenState
                 ],
                 if (part.coachNote != null)
                   Padding(
-                    padding: const EdgeInsets.only(left: 68, top: 4),
+                    padding: const EdgeInsets.only(left: AppSpace.s64, top: AppSpace.s4),
                     child: Text('Tu nota: ${part.coachNote}',
-                        style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: AppType.label, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
                   ),
                 ]),
               ),
         ],
         if ((session.athleteFeedback ?? '').isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
             child: Text('“${session.athleteFeedback}”',
                 style: AppTextStyles.bodyMedium.copyWith(fontStyle: FontStyle.italic)),
@@ -1175,10 +1176,10 @@ class _TrainingSessionDetailScreenState
             ),
             onSubmitted: (v) => Navigator.pop(ctx, v),
           ),
-          const SizedBox(height: 4),
-          Wrap(spacing: 6, runSpacing: 6, children: [
+          const SizedBox(height: AppSpace.s4),
+          Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
             for (final s in const ['Propulsión', 'SAREMAS+', '2x1', 'Escenarios de juego', 'Calentamiento', 'Vuelta a la calma'])
-              ActionChip(label: Text(s, style: const TextStyle(fontSize: 12)), onPressed: () => ctrl.text = s),
+              ActionChip(label: Text(s, style: const TextStyle(fontSize: AppType.label)), onPressed: () => ctrl.text = s),
           ]),
         ]),
         actions: [
@@ -1247,7 +1248,7 @@ class _TrainingSessionDetailScreenState
     return Row(
       children: [
         Icon(icon, size: 20, color: AppColors.primary),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         Text(
           title,
           style: AppTextStyles.titleMedium.copyWith(
@@ -1260,7 +1261,7 @@ class _TrainingSessionDetailScreenState
 
   Widget _infoChip(IconData icon, String text, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(20),
@@ -1269,11 +1270,11 @@ class _TrainingSessionDetailScreenState
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpace.s4),
           Text(
             text,
             style: TextStyle(
-                fontSize: 12, fontWeight: FontWeight.w600, color: color),
+                fontSize: AppType.label, fontWeight: FontWeight.w600, color: color),
           ),
         ],
       ),

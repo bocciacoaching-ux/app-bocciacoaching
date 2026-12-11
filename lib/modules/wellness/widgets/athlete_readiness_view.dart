@@ -5,6 +5,7 @@ import '../../../data/models/wellness.dart';
 import '../wellness_followup.dart';
 import 'follow_up_widgets.dart';
 import 'readiness_style.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Resultado del cuestionario pensado para el propio atleta: visual y
 /// breve, para leerlo sin recorrer la pantalla.
@@ -41,18 +42,18 @@ class AthleteReadinessView extends StatelessWidget {
     final hasNotes = (a.observations ?? '').trim().isNotEmpty;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24),
       children: [
         _Hero(assessment: a),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         _AnswersRow(assessment: a, questionnaire: questionnaire),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         _Recommendations(assessment: a, questionnaire: questionnaire),
         if (hasFollowUp || hasNotes) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           _Details(assessment: a),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
         SizedBox(
           height: 52,
           child: FilledButton.icon(
@@ -67,7 +68,7 @@ class AthleteReadinessView extends StatelessWidget {
           ),
         ),
         if (canEdit) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           SizedBox(
             height: 48,
             child: TextButton.icon(
@@ -163,7 +164,7 @@ class _Hero extends StatelessWidget {
       label: '${st.headline}. ${st.message}',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: st.background,
           borderRadius: BorderRadius.circular(16),
@@ -185,7 +186,7 @@ class _Hero extends StatelessWidget {
                   size: st.blocked ? 44 : 36,
                   color: st.blocked ? st.color : st.onColor),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,7 +195,7 @@ class _Hero extends StatelessWidget {
                     Text(
                       _dayLabel(date),
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppType.label,
                           color: st.blocked ? Colors.white : AppColors.textSecondary),
                     ),
                   Text(
@@ -207,11 +208,11 @@ class _Hero extends StatelessWidget {
                     ),
                   ),
                   if (st.message.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Text(
                       st.message,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppType.body,
                         height: 1.35,
                         fontWeight:
                             st.blocked ? FontWeight.w600 : FontWeight.w400,
@@ -338,12 +339,12 @@ class _AnswerTile extends StatelessWidget {
                 ),
                 child: Icon(face, color: color, size: 28),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Text(
                 short,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppType.label,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
@@ -401,7 +402,7 @@ class _RecommendationsState extends State<_Recommendations> {
         children: [
           for (final (icon, color, text) in shown)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: AppSpace.s8),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -415,14 +416,14 @@ class _RecommendationsState extends State<_Recommendations> {
                     child: ExcludeSemantics(
                         child: Icon(icon, size: 18, color: color)),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.only(top: AppSpace.s6),
                       child: Text(
                         text,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: AppType.body,
                           height: 1.35,
                           color: AppColors.textPrimary,
                         ),
@@ -475,28 +476,28 @@ class _Details extends StatelessWidget {
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          tilePadding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s2),
+          childrenPadding: const EdgeInsets.fromLTRB(AppSpace.s12, 0, AppSpace.s12, AppSpace.s12),
           title: Text(
             'Ver detalle',
             style: TextStyle(
-                fontSize: 15,
+                fontSize: AppType.body,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textStrong),
           ),
           subtitle: flag == FollowUpFlag.none
               ? null
               : Padding(
-                  padding: const EdgeInsets.only(top: 4),
+                  padding: const EdgeInsets.only(top: AppSpace.s4),
                   child: Row(
                     children: [
                       Icon(flagStyle.icon, size: 16, color: flagStyle.color),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpace.s6),
                       Flexible(
                         child: Text(
                           flagStyle.name,
                           style: TextStyle(
-                              fontSize: 13,
+                              fontSize: AppType.bodySm,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary),
                         ),
@@ -509,12 +510,12 @@ class _Details extends StatelessWidget {
               FollowUpSummaryCard(
                   followUp: a.followUp!, title: 'Detalle de tu reporte'),
             if (notes.isNotEmpty) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text('Tus observaciones: $notes',
                     style: TextStyle(
-                        fontSize: 14, color: AppColors.textPrimary)),
+                        fontSize: AppType.body, color: AppColors.textPrimary)),
               ),
             ],
           ],
@@ -532,7 +533,7 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -546,13 +547,13 @@ class _Card extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: AppType.body,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textStrong,
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           child,
         ],
       ),

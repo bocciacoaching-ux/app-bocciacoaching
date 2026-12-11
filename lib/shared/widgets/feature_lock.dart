@@ -6,6 +6,7 @@ import '../../data/models/app_feature.dart';
 import '../../data/providers/feature_provider.dart';
 import '../../data/providers/session_provider.dart';
 import 'app_modal.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Uso de funcionalidades segun el plan (ver `docs/FEATURES.md`).
 abstract final class FeatureGate {
@@ -42,7 +43,7 @@ class FeatureLockIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(AppSpace.s4),
       decoration: BoxDecoration(
         color: AppColors.chart5Bg,
         borderRadius: BorderRadius.circular(6),
@@ -79,7 +80,7 @@ class FeatureLocked extends StatelessWidget {
             top: 12,
             right: 12,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(20),
@@ -91,10 +92,10 @@ class FeatureLocked extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.lock_rounded, size: 16, color: AppColors.chart5),
-                  SizedBox(width: 6),
+                  SizedBox(width: AppSpace.s6),
                   Text('Bloqueado',
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppType.label,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary)),
                 ],
@@ -124,7 +125,7 @@ class _UpgradeSheet extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: EdgeInsets.fromLTRB(24, 12, 24, 24 + bottom),
+      padding: EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s12, AppSpace.s24, AppSpace.s24 + bottom),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
@@ -132,7 +133,7 @@ class _UpgradeSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               Center(
                 child: Container(
                   width: 64,
@@ -144,28 +145,28 @@ class _UpgradeSheet extends StatelessWidget {
                   child: Icon(Icons.lock_rounded, size: 32, color: AppColors.chart5),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               const Text(
                 'Funcionalidad bloqueada',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Text(
                 '"$name" no está incluida en tu plan'
                 '${provider.plan != null ? ' ${provider.plan!.name}' : ''}.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.4),
+                style: TextStyle(fontSize: AppType.body, color: AppColors.textSecondary, height: 1.4),
               ),
               if (feature != null && feature.description.isNotEmpty) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text(
                   feature.description,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+                  style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.4),
                 ),
               ],
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
               SizedBox(
                 height: 48,
                 child: ElevatedButton(
@@ -214,23 +215,23 @@ class _PlanFeaturesSheet extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottom),
+      padding: EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s12, AppSpace.s20, AppSpace.s16 + bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           Text(
             provider.plan != null ? 'Plan ${provider.plan!.name}' : 'Tu plan',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           Text(provider.planValidityLabel,
               style: TextStyle(color: AppColors.textSecondary)),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           if (!provider.loaded)
             const Padding(
-              padding: EdgeInsets.all(24),
+              padding: EdgeInsets.all(AppSpace.s24),
               child: Center(child: CircularProgressIndicator()),
             )
           else
@@ -255,7 +256,7 @@ class _PlanFeaturesSheet extends StatelessWidget {
                                 ? AppColors.textPrimary
                                 : AppColors.textSecondary)),
                     subtitle: Text(f.description,
-                        style: const TextStyle(fontSize: 12)),
+                        style: const TextStyle(fontSize: AppType.label)),
                     trailing: f.enabled
                         ? null
                         : Text('Bloqueado',

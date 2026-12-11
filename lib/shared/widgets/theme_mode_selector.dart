@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_controller.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Selector de tema: Automático (sigue al sistema), Claro u Oscuro.
 ///
@@ -20,7 +21,7 @@ class ThemeModeSelector extends StatelessWidget {
           container: true,
           label: 'Tema de la app',
           child: Container(
-            padding: const EdgeInsets.all(3),
+            padding: const EdgeInsets.all(AppSpace.s2),
             decoration: BoxDecoration(
               color: AppColors.surfaceVariant,
               borderRadius: BorderRadius.circular(12),
@@ -65,11 +66,11 @@ class _Option extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(mode.icon, size: 18, color: fg),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   mode.label,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: AppType.caption,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     color: fg,
                   ),

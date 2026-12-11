@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 // ═══════════════════════════════════════════════════════════════════════
 // LISTA + DETALLE
@@ -373,7 +374,7 @@ Future<T?> openAdaptive<T>(
       final size = MediaQuery.sizeOf(ctx);
       final height = (size.height - 56).clamp(360.0, 900.0);
       return Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+        insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s32, vertical: AppSpace.s24),
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: SizedBox(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/athlete_sizes.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Tallas y medidas del deportista (implementación deportiva): estatura,
 /// peso, camiseta, chaqueta, pantalón, calzado y observaciones.
@@ -37,7 +38,7 @@ class AthleteSizesCard extends StatelessWidget {
       (Icons.monitor_weight_outlined, 'Peso', AthleteSizes.fmt(s.weightKg, 'kg')),
     ];
     return Container(
-      padding: flat ? EdgeInsets.zero : const EdgeInsets.all(16),
+      padding: flat ? EdgeInsets.zero : const EdgeInsets.all(AppSpace.s16),
       decoration: flat
           ? null
           : BoxDecoration(
@@ -48,8 +49,8 @@ class AthleteSizesCard extends StatelessWidget {
       child: s.isEmpty
           ? Row(children: [
               Icon(Icons.checkroom_outlined, color: AppColors.iconMuted),
-              const SizedBox(width: 10),
-              Expanded(child: Text(emptyText, style: TextStyle(color: AppColors.textSecondary, fontSize: 13))),
+              const SizedBox(width: AppSpace.s8),
+              Expanded(child: Text(emptyText, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm))),
               if (onEdit != null) TextButton(onPressed: onEdit, child: const Text('Completar')),
             ])
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -62,20 +63,20 @@ class AthleteSizesCard extends StatelessWidget {
                 ]);
               }),
               if (s.bmi != null) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s8),
                 Text('IMC ${s.bmi!.toStringAsFixed(1)}',
-                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ],
               if ((s.notes ?? '').isNotEmpty) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s8),
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(AppSpace.s8),
                   decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Icon(Icons.notes_rounded, size: 16, color: AppColors.primary),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpace.s8),
                     Expanded(
-                        child: Text(s.notes!, style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary))),
+                        child: Text(s.notes!, style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary))),
                   ]),
                 ),
               ],
@@ -93,7 +94,7 @@ class AthleteSizesCard extends StatelessWidget {
   }
 
   Widget _tile(IconData icon, String label, String value) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
         decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
           Container(
@@ -102,15 +103,15 @@ class AthleteSizesCard extends StatelessWidget {
             decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(9)),
             child: Icon(icon, size: 18, color: AppColors.primary),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+              Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               Text(value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 15,
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.w800,
                       color: value == '—' ? AppColors.textSecondary : AppColors.primaryStrong)),
             ]),

@@ -19,6 +19,7 @@ import 'mesocycle_distribution_screen.dart';
 import 'team_macrocycle_screen.dart';
 import 'macrocycle_detail_screen.dart';
 import '../../../shared/widgets/master_detail.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Lista de macrociclos del equipo seleccionado, agrupados por atleta.
 /// Permite crear, ver, exportar a Excel y eliminar.
@@ -125,7 +126,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             ),
           ),
           const ProfileMenuButton(),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
         ],
       ),
       floatingActionButton: provider.isOffline || team == null
@@ -154,13 +155,13 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-                16, 16, 16, 96 + MediaQuery.of(context).padding.bottom),
+                AppSpace.s16, AppSpace.s16, AppSpace.s16, 96 + MediaQuery.of(context).padding.bottom),
             children: [
               _header(provider, team?.nameTeam),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               if (provider.isOffline && provider.hasMacrocycles) ...[
                 _offlineBanner(),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
               ],
               ..._content(provider, team != null),
             ],
@@ -207,7 +208,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
 
   Widget _offlineBanner() {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.warningBg,
         borderRadius: BorderRadius.circular(12),
@@ -215,11 +216,11 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       child: Row(
         children: [
           Icon(Icons.cloud_off_rounded, color: AppColors.warning, size: 20),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               'Sin conexión: estás viendo la última copia guardada. No se pueden crear ni editar macrociclos.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.warning, height: 1.35),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.warning, height: 1.35),
             ),
           ),
           TextButton(onPressed: _reload, child: const Text('Reintentar')),
@@ -234,7 +235,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
     if (provider.isLoading && !provider.hasMacrocycles) {
       return [
         Padding(
-          padding: EdgeInsets.symmetric(vertical: 48),
+          padding: EdgeInsets.symmetric(vertical: AppSpace.s48),
           child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
         ),
       ];
@@ -269,7 +270,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             label: const Text('Crear macrociclo'),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primaryFill,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20, vertical: AppSpace.s12),
             ),
           ),
         ),
@@ -295,7 +296,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
 
     return [
       _filters(provider),
-      const SizedBox(height: 14),
+      const SizedBox(height: AppSpace.s12),
       if (filtered.isEmpty)
         _emptyState(
           icon: Icons.filter_alt_off_outlined,
@@ -305,7 +306,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       for (final athlete in athletes) ...[
         _athleteHeader(athlete, grouped[athlete]!.length),
         for (final macro in grouped[athlete]!) _macroCard(macro, provider),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
       ],
     ];
   }
@@ -325,7 +326,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
         children: [
           for (final (value, label) in options)
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: AppSpace.s8),
               child: ChoiceChip(
                 label: Text(label),
                 selected: _filter == value,
@@ -333,7 +334,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                 selectedColor: AppColors.primaryFill,
                 backgroundColor: AppColors.surface,
                 labelStyle: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppType.label,
                   fontWeight: FontWeight.w600,
                   color: _filter == value ? AppColors.white : AppColors.textPrimary,
                 ),
@@ -355,7 +356,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
         .map((w) => w[0].toUpperCase())
         .join();
     return Padding(
-      padding: const EdgeInsets.only(left: 2, bottom: 10, top: 4),
+      padding: const EdgeInsets.only(left: AppSpace.s2, bottom: AppSpace.s8, top: AppSpace.s4),
       child: Row(
         children: [
           CircleAvatar(
@@ -363,15 +364,15 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             backgroundColor: AppColors.secondary,
             child: Text(initials,
                 style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppType.label,
                     fontWeight: FontWeight.bold,
                     color: AppColors.primaryStrong)),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(name,
                 style: TextStyle(
-                    fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
+                    fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
           ),
           MacroTag(label: '$count', color: AppColors.primary),
         ],
@@ -409,9 +410,9 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
     }
 
     return MacroCard(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpace.s12),
       accent: status.color,
-      padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s8, AppSpace.s16),
       onTap: () => _openDetail(macro),
       selected: _md.isSelected(macro.macrocycleId),
       child: Column(
@@ -430,12 +431,12 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                 child: Icon(Icons.calendar_month_rounded,
                     color: AppColors.primary, size: 24),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(spacing: 6, runSpacing: 4, children: [
+                    Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, children: [
                       MacroTag(label: status.label.toUpperCase(), color: status.color, icon: status.icon),
                       if (macro.isArchived)
                         MacroTag(label: 'ARCHIVADO', color: AppColors.iconMuted, icon: Icons.inventory_2_outlined),
@@ -446,18 +447,18 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                           icon: Icons.visibility_outlined,
                         ),
                     ]),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpace.s6),
                     Text(
                       macro.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textStrong),
+                          fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textStrong),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Text(
                       MacroStyle.range(macro.startDate, macro.endDate),
-                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -466,30 +467,30 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: AppSpace.s8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpace.s12),
                 MacroPeriodBar(macrocycle: macro, height: 10),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
                 Row(
                   children: [
                     Icon(status.icon, size: 14, color: status.color),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpace.s6),
                     Expanded(
                       child: Text(progressText,
                           style: TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.w600, color: status.color)),
+                              fontSize: AppType.label, fontWeight: FontWeight.w600, color: status.color)),
                     ),
                     Text('$totalWeeks semanas',
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
                 Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                  spacing: AppSpace.s6,
+                  runSpacing: AppSpace.s6,
                   children: [
                     // El modelo por bloques (ATR) no tiene etapas.
                     if (!macro.isBlockModel) _pill(Icons.layers_outlined, '${macro.periods.length} etapas'),
@@ -499,9 +500,9 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                   ],
                 ),
                 if (nextEvent != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
                     decoration: BoxDecoration(
                       color: MacroStyle.event(nextEvent.type).withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(10),
@@ -510,13 +511,13 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                       children: [
                         Icon(MacroStyle.eventIcon(nextEvent.type),
                             size: 16, color: MacroStyle.event(nextEvent.type)),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpace.s8),
                         Expanded(
                           child: Text(
                             'Próximo: ${nextEvent.name} · ${MacroStyle.date(nextEvent.startDate)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+                            style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary),
                           ),
                         ),
                         MacroTag(
@@ -537,7 +538,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
 
   Widget _pill(IconData icon, String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.circular(8),
@@ -546,10 +547,10 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 13, color: AppColors.iconMuted),
-          const SizedBox(width: 5),
+          const SizedBox(width: AppSpace.s4),
           Text(label,
               style: TextStyle(
-                  fontSize: 11.5, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
+                  fontSize: AppType.caption, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -562,7 +563,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           child: Row(
             children: [
               Icon(icon, size: 18, color: color ?? AppColors.textSecondary),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Text(label, style: TextStyle(color: color)),
             ],
           ),
@@ -602,28 +603,28 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
     Widget? action,
   }) {
     return MacroCard(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s24, vertical: AppSpace.s32),
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(AppSpace.s16),
             decoration: BoxDecoration(
               color: AppColors.primary10,
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 40, color: AppColors.primary),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           Text(title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
-          const SizedBox(height: 8),
+                  fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
+          const SizedBox(height: AppSpace.s8),
           Text(message,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13.5, color: AppColors.textSecondary, height: 1.45)),
+              style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.45)),
           if (action != null) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.s20),
             action,
           ],
         ],

@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/app_dimens.dart';
 
 class BoxRadarChart extends StatelessWidget {
   final List<double> effectivenessByBox; // 6 boxes
@@ -36,7 +37,7 @@ class BoxRadarChart extends StatelessWidget {
             );
           },
           ticksTextStyle: AppTextStyles.bodySmall.copyWith(
-            fontSize: 9,
+            fontSize: AppType.caption,
             color: AppColors.textSecondary,
           ),
           titleTextStyle: AppTextStyles.bodySmall.copyWith(

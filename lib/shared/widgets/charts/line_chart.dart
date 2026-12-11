@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/app_dimens.dart';
 
 class FatigueLineChart extends StatelessWidget {
   final List<double> data;
@@ -29,7 +30,7 @@ class FatigueLineChart extends StatelessWidget {
                 showTitles: true,
                 getTitlesWidget: (value, meta) {
                   return Padding(
-                    padding: const EdgeInsets.only(top: 6),
+                    padding: const EdgeInsets.only(top: AppSpace.s6),
                     child: Text(
                       'B${value.toInt() + 1}',
                       style: AppTextStyles.bodySmall.copyWith(

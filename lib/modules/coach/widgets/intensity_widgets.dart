@@ -6,6 +6,7 @@ import '../../../core/services/live_training_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/live_training.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Color de la zona de intensidad (baja, media, alta).
 Color zoneColor(num v) => switch (rpeZone(v)) {
@@ -55,19 +56,19 @@ class IntensityPicker extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         Icon(Icons.speed_rounded, size: 18, color: AppColors.primary),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpace.s6),
         const Expanded(
           child: Text('¿Qué intensidad esperas de esta sesión?',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
         ),
         if (value != null)
           Text('$value · ${rpeName(value)}',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: zoneColor(value!))),
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.label, color: zoneColor(value!))),
       ]),
-      const SizedBox(height: 8),
+      const SizedBox(height: AppSpace.s8),
       LayoutBuilder(builder: (context, c) {
         final size = ((c.maxWidth - 10 * 4) / 11).clamp(26.0, 40.0);
-        return Wrap(spacing: 4, runSpacing: 4, children: [
+        return Wrap(spacing: AppSpace.s4, runSpacing: AppSpace.s4, children: [
           for (var i = 0; i <= 10; i++)
             Tooltip(
               message: rpeName(i),
@@ -93,19 +94,19 @@ class IntensityPicker extends StatelessWidget {
         ]);
       }),
       Padding(
-        padding: EdgeInsets.only(top: 4),
+        padding: EdgeInsets.only(top: AppSpace.s4),
         child: Text('Baja 0-3 · Media 4-6 · Alta 7-10 (misma escala que el RPE del atleta)',
-            style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ),
       if (hint != null) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
           decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.tune_rounded, size: 16, color: AppColors.info),
-            const SizedBox(width: 6),
-            Expanded(child: Text(hint, style: TextStyle(fontSize: 12, color: AppColors.info))),
+            const SizedBox(width: AppSpace.s6),
+            Expanded(child: Text(hint, style: TextStyle(fontSize: AppType.label, color: AppColors.info))),
           ]),
         ),
       ],
@@ -182,15 +183,15 @@ class _PlannedRpeSheetState extends State<_PlannedRpeSheet> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(20, 18, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s16 + MediaQuery.viewInsetsOf(context).bottom),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('Intensidad esperada', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+          const Text('Intensidad esperada', style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
           Text(
             'Antes de que el atleta entrene, indica qué tan dura crees que será la sesión. '
             'Al terminar la compararemos con su RPE para calibrar tu percepción.',
-            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           IntensityPicker(
             value: _value,
             onChanged: (v) => setState(() => _value = v),
@@ -199,14 +200,14 @@ class _PlannedRpeSheetState extends State<_PlannedRpeSheet> {
           ),
           if (_error != null)
             Padding(
-              padding: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.only(top: AppSpace.s8),
               child: Text(_error!, style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           Row(children: [
             const Spacer(),
             TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(false), child: const Text('Cancelar')),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             FilledButton(
               onPressed: _saving ? null : _save,
               style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
@@ -236,26 +237,26 @@ class IntensityVs extends StatelessWidget {
     final gap = planned != null && athlete != null ? athlete! - planned! : null;
     Widget box(String label, int? v) => Expanded(
           child: Container(
-            padding: EdgeInsets.symmetric(vertical: dense ? 6 : 10, horizontal: 10),
+            padding: EdgeInsets.symmetric(vertical: dense ? AppSpace.s6 : AppSpace.s8, horizontal: AppSpace.s8),
             decoration: BoxDecoration(
               color: v == null ? AppColors.background : zoneColor(v).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               Text(v == null ? '—' : '$v/10',
                   style: TextStyle(
                       fontSize: dense ? 16 : 20,
                       fontWeight: FontWeight.w900,
                       color: v == null ? AppColors.textSecondary : zoneColor(v))),
-              if (!dense && v != null) Text(rpeName(v), style: const TextStyle(fontSize: 11)),
+              if (!dense && v != null) Text(rpeName(v), style: const TextStyle(fontSize: AppType.caption)),
             ]),
           ),
         );
     return Row(children: [
       box('Esperabas', planned),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
         child: Column(children: [
           Icon(Icons.compare_arrows_rounded, color: gap == null ? AppColors.iconMuted : AppColors.primary),
           if (gap != null)
@@ -289,11 +290,11 @@ class CalibrationScatter extends StatelessWidget {
         aspectRatio: 1.25,
         child: CustomPaint(painter: _ScatterPainter(points, slope, intercept)),
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: AppSpace.s6),
       Text('Horizontal: lo que esperabas · Vertical: lo que percibió el atleta',
-          style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-      const SizedBox(height: 4),
-      Wrap(spacing: 14, runSpacing: 4, children: [
+          style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+      const SizedBox(height: AppSpace.s4),
+      Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s4, children: [
         _legend(AppColors.iconMuted, 'Acuerdo perfecto', dashed: true),
         if (slope != null) _legend(AppColors.primary, 'Tendencia real'),
         _legend(AppColors.chart3, 'Sesión (más grande = varias iguales)', dot: true),
@@ -305,8 +306,8 @@ class CalibrationScatter extends StatelessWidget {
         dot
             ? Container(width: 10, height: 10, decoration: BoxDecoration(color: c, shape: BoxShape.circle))
             : Container(width: 18, height: dashed ? 1.5 : 3, color: c),
-        const SizedBox(width: 5),
-        Text(t, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+        const SizedBox(width: AppSpace.s4),
+        Text(t, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ]);
 }
 
@@ -336,7 +337,7 @@ class _ScatterPainter extends CustomPainter {
     for (var i = 0; i <= 10; i += 2) {
       canvas.drawLine(at(0, i.toDouble()), at(10, i.toDouble()), grid);
       canvas.drawLine(at(i.toDouble(), 0), at(i.toDouble(), 10), grid);
-      tp.text = TextSpan(text: '$i', style: TextStyle(fontSize: 10, color: AppColors.textSecondary));
+      tp.text = TextSpan(text: '$i', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary));
       tp.layout();
       tp.paint(canvas, at(0, i.toDouble()) - Offset(tp.width + 6, tp.height / 2));
       tp.paint(canvas, at(i.toDouble(), 0) + Offset(-tp.width / 2, 4));
@@ -390,7 +391,7 @@ class ZoneComparison extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final z in zones) ...[
         _zone(z),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
       ],
     ]);
   }
@@ -398,7 +399,7 @@ class ZoneComparison extends StatelessWidget {
   Widget _zone(IntensityZone z) {
     final color = switch (z.zone) { 'baja' => AppColors.scaleLow, 'media' => AppColors.scaleMid, _ => AppColors.scaleHigh };
     Widget bar(String label, double? v, Color c) => Row(children: [
-          SizedBox(width: 72, child: Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary))),
+          SizedBox(width: 72, child: Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary))),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(5),
@@ -413,11 +414,11 @@ class ZoneComparison extends StatelessWidget {
           SizedBox(
               width: 36,
               child: Text(v == null ? '—' : v.toStringAsFixed(1),
-                  textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5))),
+                  textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: AppType.label))),
         ]);
     final gap = z.gap;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -426,18 +427,18 @@ class ZoneComparison extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Text('Sesiones que esperabas ${z.label.toLowerCase()}',
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
           const Spacer(),
-          Text('${z.sessions}', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text('${z.sessions}', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         if (z.sessions == 0)
-          Text('Sin sesiones en esta zona.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+          Text('Sin sesiones en esta zona.', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))
         else ...[
           bar('Esperabas', z.coachAvg, AppColors.primary),
-          const SizedBox(height: 5),
+          const SizedBox(height: AppSpace.s4),
           bar('Atleta', z.athleteAvg, AppColors.chart3),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           Text(
             gap == null
                 ? ''
@@ -447,7 +448,7 @@ class ZoneComparison extends StatelessWidget {
                         ? 'La sintió ${(-gap).toStringAsFixed(1)} puntos más suave (${z.easierPct?.round() ?? 0} % de las veces).'
                         : 'Percepción parecida a la tuya.',
             style: TextStyle(
-                fontSize: 12, fontWeight: FontWeight.w600, color: gap != null && gap.abs() >= 1 ? AppColors.warning : AppColors.success),
+                fontSize: AppType.label, fontWeight: FontWeight.w600, color: gap != null && gap.abs() >= 1 ? AppColors.warning : AppColors.success),
           ),
         ],
       ]),

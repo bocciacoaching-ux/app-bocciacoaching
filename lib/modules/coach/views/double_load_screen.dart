@@ -6,6 +6,7 @@ import '../../../data/models/double_load.dart';
 import '../widgets/macrocycle_style.dart';
 import 'micro_planner_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// "Doble carga": la Selección (equipo de nivel federación) autoriza o rechaza
 /// que otros equipos del atleta (regional, liga, club) le programen sesión en
@@ -69,7 +70,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
         title: const Text('Autorizar doble carga'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${r.requesterName} (${r.requesterTeamName}) podrá programar a ${r.athleteName} el ${_date(r.date)}.'),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           TextField(
             controller: note,
             maxLength: 500,
@@ -106,13 +107,13 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
       backgroundColor: AppColors.surface,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => Padding(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(ctx).viewInsets.bottom),
+          padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s20 + MediaQuery.of(ctx).viewInsets.bottom),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Rechazar doble carga', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-            const SizedBox(height: 4),
+            const Text('Rechazar doble carga', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
+            const SizedBox(height: AppSpace.s4),
             Text('${r.requesterName} · ${r.requesterTeamName} · ${_date(r.date)}',
-                style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-            const SizedBox(height: 14),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+            const SizedBox(height: AppSpace.s12),
             TextField(
               controller: note,
               autofocus: true,
@@ -133,7 +134,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                   child: const Text('Volver'),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: FilledButton(
                   onPressed: note.text.trim().isEmpty ? null : () => Navigator.pop(ctx, true),
@@ -199,8 +200,8 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
           elevation: 0,
           centerTitle: true,
           title: Column(children: [
-            const Text('Doble carga', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
-            if (team != null) Text(team, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+            const Text('Doble carga', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
+            if (team != null) Text(team, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
           bottom: TabBar(
             labelColor: AppColors.primary,
@@ -211,12 +212,12 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Text('Recibidas'),
                   if (pending > 0) ...[
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpace.s6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
                       decoration: BoxDecoration(color: AppColors.errorFill, borderRadius: BorderRadius.circular(9)),
                       child: Text('$pending',
-                          style: const TextStyle(color: AppColors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                          style: const TextStyle(color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w700)),
                     ),
                   ],
                 ]),
@@ -239,12 +240,12 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
 
   Widget _errorView() => Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Text(_error ?? 'No se pudieron cargar las autorizaciones.', textAlign: TextAlign.center),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             FilledButton.icon(
               onPressed: _load,
               style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
@@ -265,22 +266,22 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
         Widget grid(List<DoubleLoadRequest> list) {
           if (cols == 1) return Column(children: [for (final r in list) _card(r, incoming: incoming)]);
           final w = (box.maxWidth - 32 - (cols - 1) * 12) / cols;
-          return Wrap(spacing: 12, children: [for (final r in list) SizedBox(width: w, child: _card(r, incoming: incoming))]);
+          return Wrap(spacing: AppSpace.s12, children: [for (final r in list) SizedBox(width: w, child: _card(r, incoming: incoming))]);
         }
 
         return ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s24),
           children: [
             _infoNote(incoming
                 ? 'La Selección tiene prioridad. Otros equipos de tus atletas te piden permiso para programarles sesión en tus días.'
                 : 'Lo que pediste a la Selección para programar a tus atletas en sus días.'),
             if (items.isEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 40),
+                padding: const EdgeInsets.only(top: AppSpace.s40),
                 child: Column(children: [
                   Icon(incoming ? Icons.inbox_outlined : Icons.outbox_outlined, size: 40, color: AppColors.iconMuted),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   Text(incoming ? 'No tienes solicitudes.' : 'No has enviado solicitudes.',
                       style: TextStyle(color: AppColors.textSecondary)),
                 ]),
@@ -288,8 +289,8 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
             if (open.isNotEmpty) grid(open),
             if (done.isNotEmpty) ...[
               const Padding(
-                padding: EdgeInsets.only(top: 16, bottom: 2),
-                child: Text('Respondidas', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                padding: EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s2),
+                child: Text('Respondidas', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
               ),
               grid(done),
             ],
@@ -300,12 +301,12 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
   }
 
   Widget _infoNote(String text) => Container(
-        padding: const EdgeInsets.all(11),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(12)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.shield_outlined, size: 18, color: AppColors.primary),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, style: TextStyle(fontSize: 12.5, color: AppColors.primary))),
+          const SizedBox(width: AppSpace.s8),
+          Expanded(child: Text(text, style: TextStyle(fontSize: AppType.label, color: AppColors.primary))),
         ]),
       );
 
@@ -317,9 +318,9 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
       _ => ('Cancelada', AppColors.iconMuted),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
-      child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: color)),
+      child: Text(label, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: color)),
     );
   }
 
@@ -328,7 +329,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
     final who = incoming ? r.requesterName : r.nationalTeamName;
     final sub = incoming ? r.requesterTeamName : 'Selección';
     return Card(
-      margin: const EdgeInsets.only(top: 10),
+      margin: const EdgeInsets.only(top: AppSpace.s8),
       elevation: 0,
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -339,65 +340,65 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
         borderRadius: BorderRadius.circular(16),
         onTap: incoming ? null : () => _openWeek(r),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpace.s12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               CircleAvatar(
                 radius: 18,
                 backgroundColor: AppColors.chart3,
                 child: Text(_initials(who),
-                    style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                    style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Text(who, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                  Wrap(spacing: AppSpace.s6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    Text(who, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
                     if (incoming)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
                         decoration: BoxDecoration(
                             color: AppColors.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(7)),
                         child: Text(r.levelLabel,
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                            style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
                       ),
                   ]),
-                  Text(sub, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(sub, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
               _statusTag(r.status),
             ]),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(AppSpace.s8),
               decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
               child: Row(children: [
                 Icon(Icons.event_rounded, size: 18, color: AppColors.error),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${r.athleteName} · ${_date(r.date)}',
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
                     if ((r.nationalDetail ?? '').isNotEmpty)
                       Text('Ese día la Selección tiene: ${r.nationalDetail!.toLowerCase()}',
-                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ]),
                 ),
               ]),
             ),
             if ((r.reason ?? '').isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text('“${r.reason}”', style: const TextStyle(fontSize: 12.5)),
+              const SizedBox(height: AppSpace.s8),
+              Text('“${r.reason}”', style: const TextStyle(fontSize: AppType.label)),
             ],
             if ((r.decisionNote ?? '').isNotEmpty) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Text(
                 '${incoming ? 'Tu nota' : 'Nota de ${r.decidedByName ?? 'la Selección'}'}: “${r.decisionNote}”',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             ],
             if (r.canDecide) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               Row(children: [
                 Expanded(
                   child: OutlinedButton(
@@ -410,7 +411,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                     child: const Text('Rechazar'),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: FilledButton(
                     onPressed: busy ? null : () => _approve(r),
@@ -423,7 +424,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                 ),
               ]),
             ] else if (r.canCancel) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(onPressed: busy ? null : () => _cancel(r), child: const Text('Cancelar solicitud')),
