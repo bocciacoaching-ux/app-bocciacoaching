@@ -86,6 +86,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   /// cuando el volumen del día deja de coincidir con el macro).
   final Map<String, double> _macroPct = {};
   bool _replaceExisting = true;
+
+  /// Días de la semana por número (Día 1, Día 2…) o por calendario (lun, mar…).
+  bool _bySequence = true;
   int _dayIndex = 0;
 
   /// Nueva sesión de un solo día (o edición de una ya creada).
@@ -664,6 +667,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       showMacroSnack(context, 'No hay lanzamientos programados en ningún día.', error: true);
       return;
     }
+    if (!_withinBalance(plan)) return;
     if (!await _confirmIntensity(plan.days)) return;
     if (!mounted) return;
     final warnings = [
@@ -722,6 +726,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       showMacroSnack(context, 'Este día no tiene lanzamientos para la sesión.', error: true);
       return;
     }
+    if (!_withinBalance(plan)) return;
     if (!await _confirmIntensity([day])) return;
     if (!mounted) return;
     if (!_editing && !await _confirmAvailability(_availabilityWarnings(day, append: !_replaceExisting))) return;
@@ -903,6 +908,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       _contextCard(plan),
       const SizedBox(height: 14),
       _vpmCard(plan),
+      const SizedBox(height: 14),
+      _balanceCard(plan),
       const SizedBox(height: 20),
       MacroSectionTitle(
         title: '${day.label}${day.date == null ? '' : ' · ${MacroStyle.date(day.date!)}'}',
@@ -947,14 +954,33 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           _contextCard(plan),
           const SizedBox(height: 14),
           _vpmCard(plan),
+          const SizedBox(height: 14),
+          _balanceCard(plan),
+          for (final n in plan.sequenceNotes) _warningLine(n),
           const SizedBox(height: 20),
-          const MacroSectionTitle(
-            title: 'Días de la semana',
-            icon: Icons.view_week_outlined,
-            subtitle: 'Toca un día para ajustar su volumen y sus ejercicios',
-          ),
+          Row(children: [
+            const Expanded(
+              child: MacroSectionTitle(
+                title: 'Sesiones de la semana',
+                icon: Icons.view_week_outlined,
+                subtitle: 'Toca un día para ajustar su volumen y sus ejercicios',
+              ),
+            ),
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: true, label: Text('Por número')),
+                ButtonSegment(value: false, label: Text('Calendario')),
+              ],
+              selected: {_bySequence},
+              showSelectedIcon: false,
+              style: const ButtonStyle(visualDensity: VisualDensity.compact),
+              onSelectionChanged: (v) => setState(() => _bySequence = v.first),
+            ),
+          ]),
           _daySelector(plan),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          _dayMarkBar(plan, plan.days[_dayIndex]),
+          const SizedBox(height: 8),
           _dayEditor(plan, plan.days[_dayIndex]),
           const SizedBox(height: 20),
           const MacroSectionTitle(
@@ -968,9 +994,42 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
 
   // ── Encabezado y contexto ─────────────────────────────────────────
 
+  /// Qué significa el tipo de semana para planificar.
+  static String? _typeHint(MicrocycleType t) => switch (t) {
+        MicrocycleType.choque => 'Volumen alto: alterna días fuertes y días suaves.',
+        MicrocycleType.competitivo =>
+          'Semana competitiva: el foco es registrar y evaluar los partidos más que planificar entrenamientos.',
+        MicrocycleType.transitorio => 'Transición después de competir: descarga, poco volumen.',
+        MicrocycleType.descarga => 'Descarga: baja el volumen para asimilar la carga.',
+        MicrocycleType.recuperacion => 'Recuperación: regeneración después de cargas altas o competencias.',
+        MicrocycleType.activacion => 'Previa a competencia: volumen moderado y activación.',
+        MicrocycleType.evaluacion => 'Semana de evaluación: marca el día de las pruebas o del partido simulado.',
+        _ => null,
+      };
+
   Widget _header(MicroPlan plan) {
     final c = plan.context;
     final type = MicrocycleType.parse(c.microcycleType);
+    final hint = _typeHint(type);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _headerCard(plan, c, type),
+      if (hint != null)
+        Container(
+          margin: const EdgeInsets.only(top: 10),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: (type == MicrocycleType.competitivo ? AppColors.warning : AppColors.primary).withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(12),
+            border: Border(
+                left: BorderSide(
+                    color: type == MicrocycleType.competitivo ? AppColors.warning : AppColors.primary, width: 4)),
+          ),
+          child: Text('${type.label}: $hint', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+        ),
+    ]);
+  }
+
+  Widget _headerCard(MicroPlan plan, MicroPlanContext c, MicrocycleType type) {
     return MacroHeader(
       title: 'Semana ${c.weekNumber} · ${type.label}',
       subtitle: [
@@ -1197,14 +1256,23 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                       Icon(Icons.block_rounded, size: 12, color: selected ? AppColors.white : AppColors.warning),
                       const SizedBox(width: 3),
                     ],
-                    Text(d.label.substring(0, 3),
+                    if (d.mark != null) ...[
+                      Icon(d.isHoliday ? Icons.beach_access_rounded : Icons.emoji_events_rounded,
+                          size: 12, color: selected ? AppColors.white : AppColors.accent2),
+                      const SizedBox(width: 3),
+                    ],
+                    Text(_bySequence && d.sequence != null ? 'Día ${d.sequence}' : d.label.substring(0, 3),
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: selected ? AppColors.white : AppColors.textPrimary)),
                   ]),
                   const SizedBox(height: 2),
                   Text(
-                    d.blocked ? 'Evento' : (rest ? 'Libre' : '${d.throws}'),
+                    d.mark != null && d.throws == 0
+                        ? (d.isHoliday ? 'Festivo' : d.mark == 'evaluacion' ? 'Evaluación' : 'Partido')
+                        : d.blocked
+                            ? 'Evento'
+                            : (rest ? 'Libre' : '${d.throws}'),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -1216,7 +1284,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     ),
                   ),
                   Text(
-                    rest ? (d.date == null ? '' : '${d.date!.day}/${d.date!.month}') : '${(d.throws * 100 / (plan.weekVpm == 0 ? 1 : plan.weekVpm)).round()} %',
+                    _bySequence && d.sequence != null
+                        ? '${d.label.substring(0, 3)}${d.date == null ? '' : ' ${d.date!.day}/${d.date!.month}'}'
+                        : rest
+                            ? (d.date == null ? '' : '${d.date!.day}/${d.date!.month}')
+                            : '${(d.throws * 100 / (plan.weekVpm == 0 ? 1 : plan.weekVpm)).round()} %',
                     style: TextStyle(fontSize: 10.5, color: selected ? AppColors.accent1 : AppColors.textSecondary),
                   ),
                 ],
@@ -2043,6 +2115,189 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   }
 
   // ── Resumen semanal ───────────────────────────────────────────────
+
+  // ── Saldo de la semana y marcas de día ────────────────────────────
+
+  /// Lanzamientos que quedarían en la semana con lo de esta pantalla.
+  int _weekUsed(MicroPlan plan) {
+    if (!_single) return plan.weekThrows;
+    final day = plan.days[_dayIndex];
+    final others = plan.existing
+        .where((e) => e.id != widget.sessionId && e.status.trim().toLowerCase() != 'cancelada')
+        .fold<int>(0, (a, e) => a + e.throws);
+    return others + day.throws;
+  }
+
+  /// No se puede pasar del 100 % de la semana (el saldo que da el macro).
+  bool _withinBalance(MicroPlan plan) {
+    if (plan.weekTarget <= 0) return true;
+    final used = _weekUsed(plan);
+    if (used <= plan.weekTarget) return true;
+    showMacroSnack(
+      context,
+      'Te pasas del saldo de la semana: $used de ${plan.weekTarget} lanzamientos. Baja ${used - plan.weekTarget} para guardar.',
+      error: true,
+    );
+    return false;
+  }
+
+  Widget _balanceCard(MicroPlan plan) {
+    final target = plan.weekTarget;
+    if (target <= 0) return const SizedBox.shrink();
+    final used = _weekUsed(plan);
+    final over = used > target;
+    final pct = (used * 100 / target).round();
+    // Reparto por componente de lo planificado en pantalla (semana o día).
+    final days = _single ? [plan.days[_dayIndex]] : plan.days;
+    final byKey = <String, int>{};
+    final names = <String, String>{};
+    for (final d in days) {
+      for (final c in d.components) {
+        byKey[c.key] = (byKey[c.key] ?? 0) + c.throws;
+        names[c.key] = c.name;
+      }
+    }
+    final shown = byKey.values.fold<int>(0, (a, b) => a + b);
+    return MacroCard(
+      accent: over ? AppColors.error : null,
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Saldo de la semana', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+              Text('Lo que da el macro a la semana = 100 % · no se puede pasar',
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            ]),
+          ),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text('$pct %',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: over ? AppColors.error : null)),
+            Text('$used / $target', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          ]),
+        ]),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: SizedBox(
+            height: 10,
+            child: Row(children: [
+              for (final e in byKey.entries)
+                if (e.value > 0)
+                  Expanded(
+                    flex: math.max(1, (e.value * 1000 / math.max(target, used)).round()),
+                    child: Container(color: componentColor(e.key)),
+                  ),
+              if (used < target)
+                Expanded(
+                  flex: math.max(1, ((target - used) * 1000 / target).round()),
+                  child: Container(color: AppColors.neutral8),
+                ),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(spacing: 12, runSpacing: 4, children: [
+          for (final e in byKey.entries)
+            if (e.value > 0)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                    width: 8, height: 8, decoration: BoxDecoration(color: componentColor(e.key), shape: BoxShape.circle)),
+                const SizedBox(width: 4),
+                Text('${names[e.key] ?? e.key} ${shown == 0 ? 0 : (e.value * 100 / shown).round()} %',
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              ]),
+        ]),
+        const SizedBox(height: 6),
+        Text(
+          over
+              ? 'Te pasas ${used - target} lanzamientos: baja el volumen de algún día o componente.'
+              : 'Quedan ${target - used} lanzamientos para repartir.',
+          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: over ? AppColors.error : AppColors.textPrimary),
+        ),
+      ]),
+    );
+  }
+
+  Widget _warningLine(String text) => Container(
+        margin: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.warning.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
+        ),
+        child: Row(children: [
+          const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5))),
+        ]),
+      );
+
+  /// Marca del día elegido: festivo (la secuencia corre), partido simulado o evaluación.
+  Widget _dayMarkBar(MicroPlan plan, MicroPlanDay day) {
+    return Row(children: [
+      if (day.mark != null)
+        Expanded(
+          child: Text(
+            '${day.markLabel}${(day.markNote ?? day.note ?? '').isEmpty ? '' : ' · ${day.markNote ?? day.note}'}',
+            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.accent2),
+          ),
+        )
+      else if ((day.note ?? '').isNotEmpty)
+        Expanded(child: Text(day.note!, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)))
+      else
+        const Spacer(),
+      PopupMenuButton<String>(
+        tooltip: 'Marcar el día',
+        onSelected: (v) => _setMark(plan, day, v == 'none' ? null : v),
+        itemBuilder: (_) => [
+          const PopupMenuItem(value: 'festivo', child: Text('Festivo o día perdido (la secuencia corre)')),
+          const PopupMenuItem(value: 'partido_simulado', child: Text('Partido simulado')),
+          const PopupMenuItem(value: 'evaluacion', child: Text('Evaluación')),
+          if (day.mark != null) const PopupMenuItem(value: 'none', child: Text('Quitar la marca')),
+        ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.flag_outlined, size: 18, color: AppColors.primary),
+            const SizedBox(width: 4),
+            Text(day.mark == null ? 'Marcar el ${day.label.toLowerCase()}' : 'Cambiar marca',
+                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 13)),
+          ]),
+        ),
+      ),
+    ]);
+  }
+
+  Future<void> _setMark(MicroPlan plan, MicroPlanDay day, String? kind) async {
+    if (_dirty) {
+      final go = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Marcar el día'),
+          content: const Text('La semana se vuelve a calcular con la marca y se pierden los cambios sin guardar. ¿Seguir?'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Seguir')),
+          ],
+        ),
+      );
+      if (go != true || !mounted) return;
+    }
+    final r = await _service.setDayMark(widget.microcycleId, day.day, kind);
+    if (!mounted) return;
+    if (!r.ok) {
+      showMacroSnack(context, r.error!, error: true);
+      return;
+    }
+    showMacroSnack(context, r.message ?? 'Listo', success: true);
+    for (final n in r.data ?? const <String>[]) {
+      showMacroSnack(context, n, error: true);
+    }
+    _dirty = false;
+    await _load();
+  }
 
   Widget _weekSummary(MicroPlan plan) {
     final keys = plan.days.first.components.map((c) => c.key).toList();
