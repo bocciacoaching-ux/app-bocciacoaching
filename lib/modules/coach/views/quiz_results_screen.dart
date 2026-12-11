@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
 import '../widgets/theory_widgets.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Resultados de un cuestionario: quién lo respondió, su nota y si aprobó.
 /// Desde aquí se califican las preguntas abiertas.
@@ -219,13 +220,9 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
                 padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
                 child: SizedBox(
                   height: 50,
-                  child: FilledButton.icon(
-                    onPressed: _saving ? null : _save,
-                    icon: _saving
+                  child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Icon(Icons.save_outlined),
-                    label: const Text('Guardar calificación', style: TextStyle(fontWeight: FontWeight.w800)),
-                  ),
+                        : const Icon(Icons.save_outlined), child: const Text('Guardar calificación', style: TextStyle(fontWeight: FontWeight.w800))),
                 ),
               ),
             ),

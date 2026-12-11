@@ -8,6 +8,7 @@ import '../wellness_gate.dart';
 import '../wellness_navigation.dart';
 import 'athlete_readiness_view.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Tarjeta "Tu disponibilidad hoy" del inicio del atleta.
 class WellnessTodayCard extends StatefulWidget {
@@ -56,8 +57,7 @@ class _WellnessTodayCardState extends State<WellnessTodayCard> {
           const SizedBox(width: AppSpace.s12),
           Expanded(child: Text(text, style: const TextStyle(fontSize: AppType.body))),
           if (action != null)
-            FilledButton(
-              onPressed: () async {
+            AppButton.primary(onPressed: () async {
                 if (provider.gateStatus == WellnessGateStatus.mustComplete) {
                   WellnessNavigation.openMandatoryQuestionnaire();
                   return;
@@ -65,12 +65,7 @@ class _WellnessTodayCardState extends State<WellnessTodayCard> {
                 await provider.checkToday(force: true);
                 if (!context.mounted) return;
                 WellnessGate.enforce(context);
-              },
-              style: FilledButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primaryFill),
-              child: Text(action),
-            ),
+              }, child: Text(action)),
         ],
       ),
     );

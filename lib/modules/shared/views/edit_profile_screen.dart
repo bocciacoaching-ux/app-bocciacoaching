@@ -20,6 +20,7 @@ import '../../../shared/widgets/user_avatar.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// Pantalla para editar la información personal del usuario
 /// (incluida la foto de perfil).
 ///
@@ -832,16 +833,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             Expanded(
               child: SizedBox(
                 height: 48,
-                child: OutlinedButton(
-                  onPressed: _loading ? null : () => Navigator.of(context).pop(),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: BorderSide(color: AppColors.primary30, width: 1.2),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    textStyle: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700),
-                  ),
-                  child: const Text('Cancelar'),
-                ),
+                child: AppButton.secondary(onPressed: _loading ? null : () => Navigator.of(context).pop(), child: const Text('Cancelar')),
               ),
             ),
             const SizedBox(width: AppSpace.s12),
@@ -849,23 +841,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               flex: 2,
               child: SizedBox(
                 height: 48,
-                child: FilledButton.icon(
-                  onPressed: _loading ? null : _submit,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primaryFill,
-                    disabledBackgroundColor: AppColors.actionPrimaryDisabled,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    textStyle: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700),
-                  ),
-                  icon: _loading
+                child: AppButton.primary(onPressed: _loading ? null : _submit, icon: _loading
                       ? const SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2.2, color: AppColors.white),
                         )
-                      : const Icon(Icons.check_rounded, size: 20),
-                  label: Text(_loading ? 'Guardando...' : 'Guardar cambios'),
-                ),
+                      : const Icon(Icons.check_rounded, size: 20), child: Text(_loading ? 'Guardando...' : 'Guardar cambios')),
               ),
             ),
           ],

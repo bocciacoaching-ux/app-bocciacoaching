@@ -16,6 +16,7 @@ import '../widgets/readiness_style.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// Resultado de un cuestionario: semaforo, diagnostico, alertas y
 /// recomendaciones (todo el texto viene del backend).
 class WellnessResultScreen extends StatefulWidget {
@@ -193,29 +194,19 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
               if (_canEdit) ...[
                 SizedBox(
                   height: 52,
-                  child: OutlinedButton.icon(
-                    onPressed: _edit,
-                    icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Corregir respuestas'),
-                  ),
+                  child: AppButton.secondary(onPressed: _edit, icon: const Icon(Icons.edit_outlined), child: const Text('Corregir respuestas')),
                 ),
                 const SizedBox(height: AppSpace.s8),
               ],
               SizedBox(
                 height: 52,
-                child: FilledButton.icon(
-                  onPressed: _goHome,
-                  icon: Icon(widget.args.fromSubmission ||
+                child: AppButton.primary(onPressed: _goHome, icon: Icon(widget.args.fromSubmission ||
                           !Navigator.of(context).canPop()
                       ? Icons.home_rounded
-                      : Icons.arrow_back_rounded),
-                  label: Text(widget.args.fromSubmission ||
+                      : Icons.arrow_back_rounded), child: Text(widget.args.fromSubmission ||
                           !Navigator.of(context).canPop()
                       ? 'Ir al inicio'
-                      : 'Volver'),
-                  style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primaryFill),
-                ),
+                      : 'Volver')),
               ),
             ],
           ),

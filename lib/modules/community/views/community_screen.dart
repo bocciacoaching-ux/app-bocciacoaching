@@ -16,6 +16,7 @@ import 'people_screen.dart';
 import 'post_compose_screen.dart';
 import 'search_screen.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Comunidad: feed con publicaciones de quienes sigues, tu equipo, tu región,
 /// tu país y lo global.
@@ -369,7 +370,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, height: 1.4)),
           if (action != null) ...[
             const SizedBox(height: AppSpace.s12),
-            OutlinedButton(onPressed: action.$2, child: Text(action.$1)),
+            AppButton.secondary(onPressed: action.$2, child: Text(action.$1)),
           ],
         ]),
       );

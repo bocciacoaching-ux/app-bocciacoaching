@@ -7,6 +7,7 @@ import '../../data/providers/feature_provider.dart';
 import '../../data/providers/session_provider.dart';
 import 'app_modal.dart';
 import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 
 /// Uso de funcionalidades segun el plan (ver `docs/FEATURES.md`).
 abstract final class FeatureGate {
@@ -169,10 +170,7 @@ class _UpgradeSheet extends StatelessWidget {
               const SizedBox(height: AppSpace.s24),
               SizedBox(
                 height: 48,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Entendido'),
-                ),
+                child: AppButton.primary(onPressed: () => Navigator.of(context).pop(), expand: true, child: const Text('Entendido')),
               ),
             ],
           ),

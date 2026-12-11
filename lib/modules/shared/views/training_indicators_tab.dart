@@ -16,6 +16,7 @@ import '../../../shared/widgets/user_avatar.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Pestaña "Entrenamiento" de Estadísticas: indicadores de las sesiones por
 /// componente técnico (Propulsión, SAREMAS+, 2x1, Escenarios de juego), de
@@ -185,26 +186,18 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               const SizedBox(height: AppSpace.s12),
               Row(children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
+                  child: AppButton.secondary(onPressed: () async {
                       Navigator.pop(ctx);
                       final ok = await openReportFile(path);
                       if (!ok && mounted) showMacroSnack(context, 'No hay una aplicación para abrirlo. Compártelo.');
-                    },
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: const Text('Abrir'),
-                  ),
+                    }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: const Text('Abrir')),
                 ),
                 const SizedBox(width: AppSpace.s12),
                 Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () async {
+                  child: AppButton.primary(onPressed: () async {
                       Navigator.pop(ctx);
                       await shareReportFile(path, mimeType: mime, subject: 'Indicadores de entrenamiento');
-                    },
-                    icon: const Icon(Icons.share_outlined, size: 18),
-                    label: const Text('Compartir'),
-                  ),
+                    }, icon: const Icon(Icons.share_outlined, size: 18), child: const Text('Compartir')),
                 ),
               ]),
             ],
@@ -305,18 +298,10 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
     final reports = Wrap(
       spacing: AppSpace.s8,
       children: [
-        OutlinedButton.icon(
-          onPressed: _exporting || _data == null ? null : _exportPdf,
-          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-          label: const Text('PDF'),
-        ),
-        OutlinedButton.icon(
-          onPressed: _exporting || _data == null ? null : _exportExcel,
-          icon: _exporting
+        AppButton.secondary(onPressed: _exporting || _data == null ? null : _exportPdf, icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), child: const Text('PDF')),
+        AppButton.secondary(onPressed: _exporting || _data == null ? null : _exportExcel, icon: _exporting
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.table_chart_outlined, size: 18),
-          label: const Text('Excel'),
-        ),
+              : const Icon(Icons.table_chart_outlined, size: 18), child: const Text('Excel')),
       ],
     );
 

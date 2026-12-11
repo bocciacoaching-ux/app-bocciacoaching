@@ -4,6 +4,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class StrengthTestScreen extends StatefulWidget {
   final String evaluationType;
   final List<String> athletes;
@@ -129,20 +130,14 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
             },
             child: const Text('Volver al inicio'),
           ),
-          ElevatedButton(
-            onPressed: () {
+          AppButton.primary(onPressed: () {
               Navigator.of(context).pop();
               // Mostrar estadísticas
               _showStatistics();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryFill,
-            ),
-            child: const Text(
+            }, expand: true, child: const Text(
               'Ver Estadísticas',
               style: TextStyle(color: AppColors.white),
-            ),
-          ),
+            )),
         ],
       ),
     );
@@ -253,23 +248,14 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
             SizedBox(
               width: double.infinity,
               height: 56,
-              child: ElevatedButton(
-                onPressed: _saveResult,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryFill,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
+              child: AppButton.primary(onPressed: _saveResult, expand: true, child: const Text(
                   'Guardar Resultado',
                   style: TextStyle(
                     fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.w600,
                     color: AppColors.white,
                   ),
-                ),
-              ),
+                )),
             ),
           ],
         ),

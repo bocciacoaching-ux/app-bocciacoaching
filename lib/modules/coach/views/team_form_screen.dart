@@ -16,6 +16,7 @@ import '../../../shared/widgets/profile_image_picker.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/macrocycle_style.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Formulario para crear o editar un equipo, con la línea gráfica de la app:
 /// encabezado con la foto del equipo (cámara o galería, como la foto de
@@ -208,11 +209,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         content: const Text('Perderás los cambios que hiciste en el equipo.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir editando')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Salir'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
         ],
       ),
     );
@@ -337,16 +334,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: AppType.label, height: 1.35),
                   ),
                   const SizedBox(height: AppSpace.s8),
-                  OutlinedButton.icon(
-                    onPressed: _isSaving ? null : _pickPhoto,
-                    icon: Icon(_hasPhoto ? Icons.photo_camera_outlined : Icons.add_a_photo_outlined, size: 18),
-                    label: Text(_hasPhoto ? 'Cambiar foto' : 'Agregar foto'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
+                  AppButton.secondary(onPressed: _isSaving ? null : _pickPhoto, icon: Icon(_hasPhoto ? Icons.photo_camera_outlined : Icons.add_a_photo_outlined, size: 18), color: Colors.white, child: Text(_hasPhoto ? 'Cambiar foto' : 'Agregar foto')),
                 ],
               ),
             ),
@@ -622,27 +610,10 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
       );
 
   Widget _actions(bool wide) {
-    final save = FilledButton.icon(
-      onPressed: _isSaving ? null : _save,
-      icon: _isSaving
+    final save = AppButton.primary(onPressed: _isSaving ? null : _save, icon: _isSaving
           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-          : Icon(_isEditing ? Icons.save_outlined : Icons.add_rounded),
-      label: Text(_isEditing ? 'Guardar cambios' : 'Crear equipo'),
-      style: FilledButton.styleFrom(
-        backgroundColor: AppColors.primaryFill,
-        minimumSize: const Size(180, 52),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
-    final cancel = OutlinedButton(
-      onPressed: _isSaving ? null : () => Navigator.of(context).maybePop(),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(120, 52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-      child: const Text('Cancelar'),
-    );
+          : Icon(_isEditing ? Icons.save_outlined : Icons.add_rounded), child: Text(_isEditing ? 'Guardar cambios' : 'Crear equipo'));
+    final cancel = AppButton.secondary(onPressed: _isSaving ? null : () => Navigator.of(context).maybePop(), child: const Text('Cancelar'));
     if (wide) {
       return Row(mainAxisAlignment: MainAxisAlignment.end, children: [cancel, const SizedBox(width: AppSpace.s12), save]);
     }

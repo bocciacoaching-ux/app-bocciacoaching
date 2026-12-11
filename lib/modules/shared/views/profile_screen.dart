@@ -41,6 +41,7 @@ import '../../../shared/widgets/verified_badge.dart';
 import '../../coach/views/verification_endorsements_screen.dart';
 import 'profile_verification_screen.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// "Mi perfil": la misma pantalla para entrenador y deportista, con el
 /// encabezado de marca, el plan, el rol activo y la configuración de la
 /// cuenta agrupada por secciones.
@@ -339,18 +340,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // ── Cerrar sesión ──
               SizedBox(
                 height: 50,
-                child: OutlinedButton.icon(
-                  onPressed: () => _showLogoutDialog(context),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.error,
-                    backgroundColor: AppColors.surface,
-                    side: BorderSide(color: AppColors.error.withValues(alpha: 0.4)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    textStyle: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700),
-                  ),
-                  icon: const Icon(Icons.logout_rounded, size: 20),
-                  label: const Text('Cerrar sesión'),
-                ),
+                child: AppButton.secondary(onPressed: () => _showLogoutDialog(context), icon: const Icon(Icons.logout_rounded, size: 20), color: AppColors.error, child: const Text('Cerrar sesión')),
               ),
               const SizedBox(height: AppSpace.s16),
               Center(

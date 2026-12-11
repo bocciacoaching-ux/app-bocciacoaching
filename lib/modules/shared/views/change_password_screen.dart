@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/navigation_helper.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   /// `true` cuando el usuario entró con una contraseña temporal: no puede
@@ -526,24 +527,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                             // ── Botón principal ───────────────────
                             SizedBox(
                               height: 50,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor:
-                                      AppColors.primaryFill,
-                                  foregroundColor: AppColors.white,
-                                  disabledBackgroundColor:
-                                      AppColors.actionPrimaryDisabled,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  textStyle: const TextStyle(
-                                    fontSize: AppType.body,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                onPressed: _loading ? null : _submit,
-                                child: _loading
+                              child: AppButton.primary(onPressed: _loading ? null : _submit, expand: true, child: _loading
                                     ? const SizedBox(
                                         width: 22,
                                         height: 22,
@@ -552,8 +536,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                           color: AppColors.white,
                                         ),
                                       )
-                                    : const Text('Actualizar contraseña'),
-                              ),
+                                    : const Text('Actualizar contraseña')),
                             ),
 
                             if (_success && !forced) ...[
@@ -561,22 +544,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                               // Botón secundario para volver
                               SizedBox(
                                 height: 50,
-                                child: OutlinedButton(
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppColors.primary,
-                                    side: BorderSide(
-                                        color: AppColors.primary, width: 1.5),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    textStyle: const TextStyle(
-                                      fontSize: AppType.body,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  onPressed: () => Navigator.of(context).pop(),
-                                  child: const Text('Volver al perfil'),
-                                ),
+                                child: AppButton.secondary(onPressed: () => Navigator.of(context).pop(), child: const Text('Volver al perfil')),
                               ),
                             ],
                           ],

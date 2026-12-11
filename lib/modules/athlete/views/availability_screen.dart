@@ -7,6 +7,7 @@ import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// "Mis días de entrenamiento": el atleta indica qué días puede entrenar, en qué
 /// franjas (mañana, tarde, noche) y cuántas sesiones puede hacer cada día.
@@ -133,7 +134,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                         const SizedBox(height: AppSpace.s8),
                         Text(_error!, textAlign: TextAlign.center),
                         const SizedBox(height: AppSpace.s8),
-                        OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
+                        AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
                       ]),
                     ),
             )
@@ -170,18 +171,10 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                   const SizedBox(height: AppSpace.s8),
                   SizedBox(
                     height: 52,
-                    child: FilledButton.icon(
-                      onPressed: _saving || !_dirty ? null : _save,
-                      icon: _saving
+                    child: AppButton.primary(onPressed: _saving || !_dirty ? null : _save, icon: _saving
                           ? const SizedBox(
                               width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                          : const Icon(Icons.save_outlined),
-                      label: Text(_saving ? 'Guardando…' : (_dirty ? 'Guardar disponibilidad' : 'Guardada')),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primaryFill,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                    ),
+                          : const Icon(Icons.save_outlined), child: Text(_saving ? 'Guardando…' : (_dirty ? 'Guardar disponibilidad' : 'Guardada'))),
                   ),
                 ],
               );

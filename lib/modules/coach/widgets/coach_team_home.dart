@@ -16,6 +16,7 @@ import 'live_training_widgets.dart';
 import 'macrocycle_style.dart';
 import '../views/training_session_detail_screen.dart' show openSessionDetail;
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Inicio del entrenador con datos reales del equipo seleccionado:
 /// bienestar de hoy, evaluaciones abiertas y recientes, rendimiento por
@@ -131,12 +132,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       );
     } else if (home == null) {
       body = _message(Icons.cloud_off_rounded, 'No pudimos cargar el resumen', _error!,
-          action: FilledButton.icon(
-            onPressed: () => _load(teamId),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            icon: const Icon(Icons.refresh_rounded, size: 18),
-            label: const Text('Reintentar'),
-          ));
+          action: AppButton.primary(onPressed: () => _load(teamId), icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')));
     } else {
       body = _content(home, teamProvider.members);
     }

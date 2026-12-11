@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../utils/menu_navigation.dart';
 import 'app_routes.dart';
 import '../theme/app_dimens.dart';
+import '../../shared/widgets/app_button.dart';
 
 /// Rutas que solo puede usar el entrenador (crear y registrar evaluaciones).
 ///
@@ -70,16 +71,7 @@ class CoachOnlyView extends StatelessWidget {
                   style: TextStyle(color: AppColors.textSecondary, height: 1.4),
                 ),
                 const SizedBox(height: AppSpace.s20),
-                FilledButton.icon(
-                  onPressed: () => MenuNavigation.go(context, AppRoutes.myEvaluations),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primaryFill,
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20, vertical: AppSpace.s12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  icon: const Icon(Icons.insights_rounded, size: 18),
-                  label: const Text('Ver mis evaluaciones'),
-                ),
+                AppButton.primary(onPressed: () => MenuNavigation.go(context, AppRoutes.myEvaluations), icon: const Icon(Icons.insights_rounded, size: 18), child: const Text('Ver mis evaluaciones')),
               ],
             ),
           ),

@@ -7,6 +7,7 @@ import 'support_ticket_ui.dart';
 
 import '../../../../shared/widgets/app_notice.dart';
 import '../../../../core/theme/app_dimens.dart';
+import '../../../../shared/widgets/app_button.dart';
 /// Formulario para reportar una falla o pedir ayuda, con imágenes adjuntas.
 /// Devuelve el [SupportTicketDetail] creado al cerrar la pantalla.
 class CreateTicketScreen extends StatefulWidget {
@@ -211,18 +212,10 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               ],
             ),
             const SizedBox(height: AppSpace.s8),
-            OutlinedButton.icon(
-              onPressed: _sending ||
+            AppButton.secondary(onPressed: _sending ||
                       _images.length >= SupportTicketService.maxImagesPerSend
                   ? null
-                  : _addImages,
-              icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: const Text('Adjuntar capturas o fotos'),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
+                  : _addImages, icon: const Icon(Icons.add_photo_alternate_outlined), child: const Text('Adjuntar capturas o fotos')),
             PendingImagesStrip(
               images: _images,
               size: 84,
@@ -254,23 +247,14 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               ),
             ],
             const SizedBox(height: AppSpace.s24),
-            FilledButton.icon(
-              onPressed: _sending ? null : _submit,
-              icon: _sending
+            AppButton.primary(onPressed: _sending ? null : _submit, icon: _sending
                   ? const SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: AppColors.white),
                     )
-                  : const Icon(Icons.send_rounded),
-              label: Text(_sending ? 'Enviando…' : 'Enviar ticket'),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primaryFill,
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.s16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
+                  : const Icon(Icons.send_rounded), child: Text(_sending ? 'Enviando…' : 'Enviar ticket')),
           ],
         ),
       ),

@@ -9,6 +9,7 @@ import '../widgets/macrocycle_style.dart';
 import '../widgets/theory_widgets.dart';
 import 'quiz_results_screen.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Editor de un cuestionario: título, nota para aprobar, orden aleatorio y
 /// preguntas (del banco del reglamento o propias), con sus puntos.
@@ -128,7 +129,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
         content: const Text('Tienes cambios sin guardar en el cuestionario.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir editando')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
         ],
       ),
     );
@@ -160,13 +161,9 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
               ),
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.s8),
-              child: FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                icon: _saving
+              child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.save_outlined, size: 18),
-                label: const Text('Guardar'),
-              ),
+                    : const Icon(Icons.save_outlined, size: 18), child: const Text('Guardar')),
             ),
           ],
         ),
@@ -289,21 +286,11 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
         padding: const EdgeInsets.only(top: AppSpace.s8),
         child: Row(children: [
           Expanded(
-            child: OutlinedButton.icon(
-              onPressed: _addFromBank,
-              icon: const Icon(Icons.menu_book_rounded),
-              label: const Text('Del banco'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-            ),
+            child: AppButton.secondary(onPressed: _addFromBank, icon: const Icon(Icons.menu_book_rounded), child: const Text('Del banco')),
           ),
           const SizedBox(width: AppSpace.s8),
           Expanded(
-            child: FilledButton.icon(
-              onPressed: () => _editItem(),
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Nueva pregunta'),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-            ),
+            child: AppButton.primary(onPressed: () => _editItem(), icon: const Icon(Icons.add_rounded), child: const Text('Nueva pregunta')),
           ),
         ]),
       );
@@ -512,12 +499,8 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
                 padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
                 child: SizedBox(
                   height: 50,
-                  child: FilledButton.icon(
-                    onPressed: () => Navigator.of(context).pop(_picked.values.toList()),
-                    icon: const Icon(Icons.playlist_add_check_rounded),
-                    label: Text('Agregar ${_picked.length} ${_picked.length == 1 ? 'pregunta' : 'preguntas'}',
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
-                  ),
+                  child: AppButton.primary(onPressed: () => Navigator.of(context).pop(_picked.values.toList()), icon: const Icon(Icons.playlist_add_check_rounded), child: Text('Agregar ${_picked.length} ${_picked.length == 1 ? 'pregunta' : 'preguntas'}',
+                        style: const TextStyle(fontWeight: FontWeight.w800))),
                 ),
               ),
             ),
@@ -812,12 +795,9 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: AppSpace.s8),
-            child: FilledButton(
-              onPressed: _saving ? null : _done,
-              child: _saving
+            child: AppButton.primary(onPressed: _saving ? null : _done, child: _saving
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Listo'),
-            ),
+                  : const Text('Listo')),
           ),
         ],
       ),

@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/notification_ui.dart';
 import 'notification_settings_screen.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Centro de notificaciones: encabezado de la marca, filtros por tipo,
 /// agrupadas por fecha (Hoy, Ayer, Esta semana, Anteriores), deslizar para
@@ -159,11 +160,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             Text(provider.errorMessage ?? 'No se pudieron cargar las notificaciones.',
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s16),
-            FilledButton.icon(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar'),
-            ),
+            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
           ]),
         ),
       );

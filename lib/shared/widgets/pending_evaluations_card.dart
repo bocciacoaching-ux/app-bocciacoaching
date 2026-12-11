@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../data/models/assess_strength.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 
 class PendingEvaluationsCard extends StatelessWidget {
   final AssessStrength evaluation;
@@ -56,10 +57,7 @@ class PendingEvaluationsCard extends StatelessWidget {
                   child: Text('NUEVA EVALUACIÓN', style: TextStyle(color: AppColors.error)),
                 ),
                 const SizedBox(width: AppSpace.s8),
-                ElevatedButton(
-                  onPressed: onContinue,
-                  child: const Text('CONTINUAR'),
-                ),
+                AppButton.primary(onPressed: onContinue, expand: true, child: const Text('CONTINUAR')),
               ],
             ),
           ],

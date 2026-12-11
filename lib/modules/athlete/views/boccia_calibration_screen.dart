@@ -19,6 +19,7 @@ import '../../../shared/widgets/profile_menu_button.dart';
 import '../widgets/ball_performance_view.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Colores reales de juego.
 const _red = Color(0xFFC0392B);
@@ -345,13 +346,9 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
 
     List<Widget> actions(BuildContext ctx, StateSetter set) => [
           TextButton(onPressed: saving ? null : () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: saving ? null : () => save(ctx, set),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: saving
+          AppButton.primary(onPressed: saving ? null : () => save(ctx, set), child: saving
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Guardar'),
-          ),
+                : const Text('Guardar')),
         ];
 
     final title = ball == null ? 'Nueva bola' : 'Editar bola';
@@ -417,11 +414,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             : 'Se pierden también sus mediciones de calibración.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Eliminar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
         ],
       ),
     );
@@ -557,13 +550,9 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
 
     List<Widget> actions(BuildContext ctx, StateSetter set) => [
           TextButton(onPressed: saving ? null : () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: saving ? null : () => save(ctx, set),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: saving
+          AppButton.primary(onPressed: saving ? null : () => save(ctx, set), child: saving
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Guardar'),
-          ),
+                : const Text('Guardar')),
         ];
 
     if (narrow) {
@@ -1000,7 +989,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                         const SizedBox(height: AppSpace.s8),
                         Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         const SizedBox(height: AppSpace.s8),
-                        OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
+                        AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
                       ]),
                     ),
             )
@@ -1214,7 +1203,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               : Column(mainAxisSize: MainAxisSize.min, children: [
                   Text(_perfError!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   const SizedBox(height: AppSpace.s8),
-                  OutlinedButton(onPressed: _loadPerf, child: const Text('Reintentar')),
+                  AppButton.secondary(onPressed: _loadPerf, child: const Text('Reintentar')),
                 ]),
         ),
       );
@@ -1585,11 +1574,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             if (!_readOnly) ...[
               const SizedBox(height: AppSpace.s8),
               Row(children: [
-                OutlinedButton.icon(
-                  onPressed: () => _addPoint(b),
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text(missingHere ? 'Medición en $floorName' : 'Medición'),
-                ),
+                AppButton.secondary(onPressed: () => _addPoint(b), icon: const Icon(Icons.add_rounded, size: 18), child: Text(missingHere ? 'Medición en $floorName' : 'Medición')),
                 const SizedBox(width: AppSpace.s8),
                 TextButton(onPressed: () => _editBall(ball: b), child: const Text('Editar')),
                 const Spacer(),

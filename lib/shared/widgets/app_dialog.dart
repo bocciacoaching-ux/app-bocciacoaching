@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 
 /// Tipos de diálogo disponibles.
 enum AppDialogType {
@@ -424,18 +425,7 @@ class AppDialog extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       height: 48,
-      child: ElevatedButton(
-        onPressed: () => Navigator.of(context).pop(true),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: style.accent,
-          foregroundColor: AppColors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: AppTextStyles.buttonLarge,
-        ),
-        child: Text(label),
-      ),
+      child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), color: style.accent, expand: true, child: Text(label)),
     );
   }
 
@@ -451,18 +441,7 @@ class AppDialog extends StatelessWidget {
         Expanded(
           child: SizedBox(
             height: 48,
-            child: OutlinedButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
-                side: BorderSide(color: AppColors.border),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                textStyle: AppTextStyles.buttonLarge,
-              ),
-              child: Text(cancelLabel),
-            ),
+            child: AppButton.secondary(onPressed: () => Navigator.of(context).pop(false), color: AppColors.textSecondary, child: Text(cancelLabel)),
           ),
         ),
         const SizedBox(width: AppSpace.s12),
@@ -470,18 +449,7 @@ class AppDialog extends StatelessWidget {
         Expanded(
           child: SizedBox(
             height: 48,
-            child: ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: style.accent,
-                foregroundColor: AppColors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                textStyle: AppTextStyles.buttonLarge,
-              ),
-              child: Text(confirmLabel),
-            ),
+            child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), color: style.accent, expand: true, child: Text(confirmLabel)),
           ),
         ),
       ],

@@ -14,6 +14,7 @@ import '../../athlete/widgets/boccia_shot_animation.dart';
 import 'play_editor_screen.dart';
 import '../widgets/section_setup_widgets.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Crear o editar un ejercicio del banco. Con [copyOf] crea uno propio a partir
 /// de otro (p. ej. uno del Modelo COA).
@@ -188,7 +189,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           content: const Text('El borrador nuevo reemplaza la jugada que tienes en la cancha.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reemplazar')),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reemplazar')),
           ],
         ),
       );
@@ -349,15 +350,10 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                         hint: 'Ej.: La blanca a 6,5 m cerca de la banda; la azul tapa 1 m delante; la roja entra aérea y queda pegada a la blanca.'),
                   ),
                   Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    FilledButton.icon(
-                      onPressed: _drafting ? null : _draftPlay,
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.chart3),
-                      icon: _drafting
+                    AppButton.primary(onPressed: _drafting ? null : _draftPlay, icon: _drafting
                           ? const SizedBox(
                               width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                          : const Icon(Icons.auto_awesome_rounded, size: 18),
-                      label: Text(_drafting ? 'Generando…' : 'Generar animación'),
-                    ),
+                          : const Icon(Icons.auto_awesome_rounded, size: 18), color: AppColors.chart3, child: Text(_drafting ? 'Generando…' : 'Generar animación')),
                     if (!_play.isEmpty)
                       TextButton(
                         onPressed: () => setState(() {
@@ -393,11 +389,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                       ),
                     const SizedBox(height: AppSpace.s8),
                   ],
-                  OutlinedButton.icon(
-                    onPressed: _openPlayEditor,
-                    icon: const Icon(Icons.sports_handball_outlined, size: 18),
-                    label: Text(_play.isEmpty ? 'Armar la jugada en la cancha' : 'Editar la jugada en la cancha'),
-                  ),
+                  AppButton.secondary(onPressed: _openPlayEditor, icon: const Icon(Icons.sports_handball_outlined, size: 18), child: Text(_play.isEmpty ? 'Armar la jugada en la cancha' : 'Editar la jugada en la cancha')),
                   if (_fromAi)
                     Padding(
                       padding: EdgeInsets.only(top: AppSpace.s8),
@@ -490,11 +482,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                   if (!_setup.isEmpty) ...[SectionSetupChips(setup: _setup, dense: false), const SizedBox(height: AppSpace.s8)],
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      onPressed: _editSetup,
-                      icon: const Icon(Icons.tune_rounded, size: 18),
-                      label: Text(_setup.isEmpty ? 'Definir modalidad, cajón y blanca' : 'Cambiar montaje'),
-                    ),
+                    child: AppButton.secondary(onPressed: _editSetup, icon: const Icon(Icons.tune_rounded, size: 18), child: Text(_setup.isEmpty ? 'Definir modalidad, cajón y blanca' : 'Cambiar montaje')),
                   ),
                 ]),
               ),
@@ -532,14 +520,9 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                 ]),
               ),
               const SizedBox(height: AppSpace.s16),
-              FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(48)),
-                icon: _saving
+              AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                    : const Icon(Icons.save_outlined, size: 20),
-                label: Text(_editing ? 'Guardar cambios' : 'Guardar en el banco'),
-              ),
+                    : const Icon(Icons.save_outlined, size: 20), child: Text(_editing ? 'Guardar cambios' : 'Guardar en el banco')),
             ],
           ),
         ),

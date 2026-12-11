@@ -9,6 +9,7 @@ import '../../data/providers/session_provider.dart';
 import 'notification_ui.dart';
 import 'app_modal.dart';
 import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 
 /// Modelo UI de notificación (compatibilidad con código anterior).
 class AppNotification {
@@ -148,16 +149,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
             child: SizedBox(
               width: double.infinity,
               height: 48,
-              child: FilledButton.icon(
-                onPressed: _openAll,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primaryFill,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                icon: const Icon(Icons.open_in_full_rounded, size: 18),
-                label: const Text('Ver todas las notificaciones'),
-              ),
+              child: AppButton.primary(onPressed: _openAll, icon: const Icon(Icons.open_in_full_rounded, size: 18), child: const Text('Ver todas las notificaciones')),
             ),
           ),
         ),

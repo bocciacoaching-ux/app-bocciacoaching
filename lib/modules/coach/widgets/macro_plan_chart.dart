@@ -7,6 +7,7 @@ import '../../../data/models/mesocycle.dart';
 import '../../../data/models/microcycle.dart';
 import 'macrocycle_style.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Plan anual del macrociclo como en el Excel ("Plan anual"), pero interactivo:
 /// meses, semanas, eventos, etapa, mesociclo, microciclo, pico de rendimiento,
@@ -711,8 +712,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
-        FilledButton(
-          onPressed: valid
+        AppButton.primary(onPressed: valid
               ? () {
                   double v(int i) => _values[i] / 100;
                   Navigator.of(context).pop(w.copyWith(
@@ -728,10 +728,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
                     ),
                   ));
                 }
-              : null,
-          style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-          child: const Text('Aplicar'),
-        ),
+              : null, child: const Text('Aplicar')),
       ],
     );
   }

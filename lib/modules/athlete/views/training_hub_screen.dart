@@ -11,6 +11,7 @@ import '../../../shared/widgets/profile_menu_button.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 import 'training_player_screen.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// "Entrenar": racha, nivel y la sesión de hoy del deportista. Desde aquí se
 /// abre el modo entrenamiento (tarjetas que se deslizan).
@@ -99,12 +100,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             const SizedBox(height: AppSpace.s8),
             Text(_error ?? 'No se pudo cargar tu progreso.', textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s12),
-            FilledButton.icon(
-              onPressed: _load,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Reintentar'),
-            ),
+            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')),
           ]),
         ),
       ];
@@ -355,16 +351,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         const SizedBox(height: AppSpace.s12),
         SizedBox(
           height: 52,
-          child: FilledButton.icon(
-            onPressed: () => _open(s),
-            style: FilledButton.styleFrom(
-              backgroundColor: s.inProgress ? AppColors.inProgress : AppColors.primaryFill,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              textStyle: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800),
-            ),
-            icon: Icon(s.inProgress ? Icons.play_circle_fill_rounded : Icons.bolt_rounded),
-            label: Text(s.inProgress ? 'Continuar' : '¡Entrenar ahora!'),
-          ),
+          child: AppButton.primary(onPressed: () => _open(s), icon: Icon(s.inProgress ? Icons.play_circle_fill_rounded : Icons.bolt_rounded), color: s.inProgress ? AppColors.inProgress : AppColors.primaryFill, child: Text(s.inProgress ? 'Continuar' : '¡Entrenar ahora!')),
         ),
       ]),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Diálogo de error reutilizable.
 class ErrorDialog {
@@ -13,10 +14,7 @@ class ErrorDialog {
         title: Text(title),
         content: Text(message),
         actions: [
-          ElevatedButton(
-            onPressed: () => Get.back(),
-            child: Text(buttonText),
-          ),
+          AppButton.primary(onPressed: () => Get.back(), expand: true, child: Text(buttonText)),
         ],
       ),
     );

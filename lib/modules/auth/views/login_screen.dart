@@ -13,6 +13,7 @@ import '../../../core/utils/navigation_helper.dart';
 import '../../../core/utils/validators.dart';
 import 'widgets/responsive_auth_layout.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 class LoginScreen extends StatefulWidget {
   final AuthService? authService;
@@ -509,22 +510,7 @@ class _LoginScreenState extends State<LoginScreen>
 
                 SizedBox(
                   height: 50,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryFill,
-                      foregroundColor: AppColors.white,
-                      disabledBackgroundColor: AppColors.actionPrimaryDisabled,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      textStyle: const TextStyle(
-                        fontSize: AppType.body,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    onPressed: _loading ? null : _submit,
-                    child: _loading
+                  child: AppButton.primary(onPressed: _loading ? null : _submit, expand: true, child: _loading
                         ? const SizedBox(
                             width: 22,
                             height: 22,
@@ -533,8 +519,7 @@ class _LoginScreenState extends State<LoginScreen>
                               color: AppColors.white,
                             ),
                           )
-                        : const Text('Iniciar sesión'),
-                  ),
+                        : const Text('Iniciar sesión')),
                 ),
               ],
             ),
@@ -565,18 +550,7 @@ class _LoginScreenState extends State<LoginScreen>
           // ── Botón Google ─────────────────────────
           SizedBox(
             height: 48,
-            child: OutlinedButton(
-              onPressed: (_googleLoading || _loading) ? null : _submitGoogle,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.textPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                side: BorderSide(color: AppColors.border),
-                textStyle: const TextStyle(
-                    fontSize: AppType.body, fontWeight: FontWeight.w600),
-              ),
-              child: _googleLoading
+            child: AppButton.secondary(onPressed: (_googleLoading || _loading) ? null : _submitGoogle, color: AppColors.textPrimary, child: _googleLoading
                   ? SizedBox(
                       width: 20,
                       height: 20,
@@ -597,8 +571,7 @@ class _LoginScreenState extends State<LoginScreen>
                         const SizedBox(width: AppSpace.s8),
                         const Text('Continuar con Google'),
                       ],
-                    ),
-            ),
+                    )),
           ),
         ],
       ),

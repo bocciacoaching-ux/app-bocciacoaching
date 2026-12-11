@@ -24,6 +24,7 @@ import '../../../shared/widgets/app_notice.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// Abre el detalle de una sesión sin perder la pantalla de origen: en
 /// escritorio como ventana amplia (con sus dos paneles), en el celular y la
 /// tablet vertical como pantalla completa.
@@ -413,15 +414,7 @@ class _TrainingSessionDetailScreenState
       return SizedBox(
         width: double.infinity,
         height: 48,
-        child: FilledButton.icon(
-          onPressed: () => _editInPlanner(session),
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primaryFill,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-          icon: const Icon(Icons.edit_rounded, size: 20),
-          label: const Text('Editar en el planificador', style: TextStyle(fontWeight: FontWeight.w700)),
-        ),
+        child: AppButton.primary(onPressed: () => _editInPlanner(session), icon: const Icon(Icons.edit_rounded, size: 20), child: const Text('Editar en el planificador', style: TextStyle(fontWeight: FontWeight.w700))),
       );
     }
     final done = _isFinished(session);
@@ -1184,7 +1177,7 @@ class _TrainingSessionDetailScreenState
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Guardar')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Guardar')),
         ],
       ),
     );
@@ -1231,11 +1224,7 @@ class _TrainingSessionDetailScreenState
         content: Text('Se eliminará "${part.name ?? 'el bloque'}" con sus ${part.sections.length} tandas.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Eliminar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
         ],
       ),
     );
@@ -1328,8 +1317,7 @@ class _TrainingSessionDetailScreenState
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('Cancelar'),
           ),
-          ElevatedButton(
-            onPressed: () async {
+          AppButton.danger(onPressed: () async {
               Navigator.of(ctx).pop();
               final success =
                   await provider.deleteSession(session.trainingSessionId!);
@@ -1341,13 +1329,7 @@ class _TrainingSessionDetailScreenState
                   AppNotice.snackBar('Error al eliminar la sesión', type: NoticeType.error),
                 );
               }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.errorFill,
-              foregroundColor: AppColors.white,
-            ),
-            child: const Text('Eliminar'),
-          ),
+            }, expand: true, child: const Text('Eliminar')),
         ],
       ),
     );

@@ -15,6 +15,7 @@ import '../wellness_navigation.dart';
 import '../widgets/wellness_follow_up_sheet.dart';
 import '../widgets/wellness_question_card.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Cuestionario diario de bienestar. Las preguntas y opciones vienen de
 /// `GET /wellness/questionnaire` (nada fijo en la app).
@@ -398,12 +399,7 @@ class _WellnessQuestionnaireScreenState
               style: const TextStyle(
                   fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.s8),
-          OutlinedButton.icon(
-            onPressed: _submitting ? null : _pickDate,
-            icon: const Icon(Icons.event_rounded),
-            label: Text('Fecha: $dateText'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
-          ),
+          AppButton.secondary(onPressed: _submitting ? null : _pickDate, icon: const Icon(Icons.event_rounded), child: Text('Fecha: $dateText')),
         ],
       ),
     );
@@ -520,14 +516,7 @@ class _LoadError extends StatelessWidget {
             const SizedBox(height: AppSpace.s12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s16),
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar'),
-              style: FilledButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primaryFill),
-            ),
+            AppButton.primary(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
           ],
         ),
       ),

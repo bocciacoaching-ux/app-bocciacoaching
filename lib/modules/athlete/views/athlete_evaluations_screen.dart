@@ -18,6 +18,7 @@ import '../../../shared/widgets/profile_menu_button.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// "Mis evaluaciones" del atleta: solo lectura.
 ///
@@ -230,12 +231,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           icon: Icons.cloud_off_rounded,
           title: 'No pudimos cargar tus evaluaciones',
           message: _error ?? 'Intenta de nuevo en unos minutos.',
-          action: FilledButton.icon(
-            onPressed: _load,
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            icon: const Icon(Icons.refresh_rounded, size: 18),
-            label: const Text('Reintentar'),
-          ),
+          action: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')),
         ),
       ];
     }

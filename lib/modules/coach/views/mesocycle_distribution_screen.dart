@@ -13,6 +13,7 @@ import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// El entrenador define qué porcentaje de cada componente (física general,
 /// física específica, técnica, táctica, teórica y psicológica) lleva cada tipo
@@ -96,11 +97,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
             'Se borrarán tus porcentajes para este tipo de mesociclo. Sus semanas volverán a usar la distribución de su tipo de microciclo en los macrociclos nuevos.'),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Restablecer'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Restablecer')),
         ],
       ),
     );
@@ -148,11 +145,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
           actions: [
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
             TextButton(onPressed: () => Navigator.of(ctx).pop('new'), child: const Text('Solo nuevos')),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop('all'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              child: const Text('Aplicar a todos'),
-            ),
+            AppButton.primary(onPressed: () => Navigator.of(ctx).pop('all'), child: const Text('Aplicar a todos')),
           ],
         ),
       );
@@ -253,7 +246,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
             const SizedBox(height: AppSpace.s12),
             Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s12),
-            OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
+            AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
           ]),
         ),
       );
@@ -503,15 +496,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
             child: const Text('Descartar'),
           ),
           const SizedBox(width: AppSpace.s6),
-          FilledButton.icon(
-            onPressed: _saving || invalid > 0 ? null : _save,
-            icon: const Icon(Icons.save_outlined, size: 18),
-            label: const Text('Guardar'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryFill,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-          ),
+          AppButton.primary(onPressed: _saving || invalid > 0 ? null : _save, icon: const Icon(Icons.save_outlined, size: 18), child: const Text('Guardar')),
         ],
       ),
     );

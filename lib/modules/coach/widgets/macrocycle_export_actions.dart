@@ -14,6 +14,7 @@ import '../services/macrocycle_excel_export.dart';
 import 'macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Exporta el macrociclo a Excel con el membrete de la marca.
 ///
@@ -127,38 +128,21 @@ Future<void> exportMacrocycleToExcel(
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
+                  child: AppButton.secondary(onPressed: () async {
                       Navigator.of(ctx).pop();
                       final opened = await openReportFile(path);
                       if (!opened && context.mounted) {
                         showMacroSnack(context,
                             'No hay una aplicación para abrir archivos de Excel. Compártelo para verlo.');
                       }
-                    },
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: const Text('Abrir'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
+                    }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: const Text('Abrir')),
                 ),
                 const SizedBox(width: AppSpace.s12),
                 Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () async {
+                  child: AppButton.primary(onPressed: () async {
                       Navigator.of(ctx).pop();
                       await doShare();
-                    },
-                    icon: const Icon(Icons.share_outlined, size: 18),
-                    label: const Text('Compartir'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primaryFill,
-                      padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
+                    }, icon: const Icon(Icons.share_outlined, size: 18), child: const Text('Compartir')),
                 ),
               ],
             ),

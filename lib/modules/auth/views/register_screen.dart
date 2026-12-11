@@ -20,6 +20,7 @@ import '../../../data/models/geo.dart';
 import '../../../shared/widgets/location_picker.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -647,18 +648,8 @@ class _RegisterScreenState extends State<RegisterScreen>
           Expanded(
             child: SizedBox(
               height: 50,
-              child: OutlinedButton(
-                onPressed: loading ? null : onBack,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: BorderSide(color: AppColors.primary),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text('Atrás',
-                    style: TextStyle(fontWeight: FontWeight.w600)),
-              ),
+              child: AppButton.secondary(onPressed: loading ? null : onBack, child: const Text('Atrás',
+                    style: TextStyle(fontWeight: FontWeight.w600))),
             ),
           ),
         if (onBack != null) const SizedBox(width: AppSpace.s12),
@@ -666,22 +657,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           flex: onBack != null ? 2 : 1,
           child: SizedBox(
             height: 50,
-            child: ElevatedButton(
-              onPressed: loading ? null : onNext,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryFill,
-                foregroundColor: AppColors.white,
-                disabledBackgroundColor: AppColors.actionPrimaryDisabled,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                textStyle: const TextStyle(
-                  fontSize: AppType.body,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              child: loading
+            child: AppButton.primary(onPressed: loading ? null : onNext, expand: true, child: loading
                   ? const SizedBox(
                       width: 22,
                       height: 22,
@@ -690,8 +666,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                         color: AppColors.white,
                       ),
                     )
-                  : Text(nextLabel),
-            ),
+                  : Text(nextLabel)),
           ),
         ),
       ],
@@ -869,19 +844,9 @@ class _RegisterScreenState extends State<RegisterScreen>
         const SizedBox(height: AppSpace.s16),
         SizedBox(
           height: 48,
-          child: OutlinedButton(
-            onPressed: (_googleLoading || _loading)
+          child: AppButton.secondary(onPressed: (_googleLoading || _loading)
                 ? null
-                : _registerWithGoogleStart,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.textPrimary,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              side: BorderSide(color: AppColors.border),
-              textStyle:
-                  const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600),
-            ),
-            child: _googleLoading
+                : _registerWithGoogleStart, color: AppColors.textPrimary, child: _googleLoading
                 ? SizedBox(
                     width: 20,
                     height: 20,
@@ -902,8 +867,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                       const SizedBox(width: AppSpace.s8),
                       const Text('Continuar con Google'),
                     ],
-                  ),
-          ),
+                  )),
         ),
       ],
     );

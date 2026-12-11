@@ -13,6 +13,7 @@ import 'training_session_detail_screen.dart';
 import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Semana de entrenamiento (microciclo) del entrenador: cada día con sus
 /// sesiones, su estado y accesos directos para verlas, editarlas, duplicarlas
@@ -241,7 +242,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
               ),
             ),
             const SizedBox(width: AppSpace.s8),
-            FilledButton(onPressed: _openPlanner, child: const Text('Planificar')),
+            AppButton.primary(onPressed: _openPlanner, child: const Text('Planificar')),
           ]),
         ),
       );
@@ -507,11 +508,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
         content: Text('Se eliminará la sesión del ${s.dayOfWeek ?? 'día'} con sus ${s.totalSections} tandas.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Eliminar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
         ],
       ),
     );

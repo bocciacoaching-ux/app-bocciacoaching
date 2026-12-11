@@ -17,6 +17,7 @@ import '../../../shared/widgets/user_avatar.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class TestForcePanelScreen extends StatefulWidget {
   const TestForcePanelScreen({super.key});
 
@@ -138,22 +139,11 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               onChanged: provider.setHands,
             ),
             const SizedBox(height: AppSpace.s32),
-            ElevatedButton(
-              onPressed: provider.selectedAthletes.isEmpty ||
+            AppButton.primary(onPressed: provider.selectedAthletes.isEmpty ||
                       _evalNameController.text.isEmpty ||
                       provider.isLoading
                   ? null
-                  : () => _startNewEvaluation(context, provider),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryFill,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.all(AppSpace.s20),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 2,
-              ),
-              child: provider.isLoading
+                  : () => _startNewEvaluation(context, provider), expand: true, child: provider.isLoading
                   ? const SizedBox(
                       width: 20,
                       height: 20,
@@ -169,8 +159,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.1,
                       ),
-                    ),
-            ),
+                    )),
           ],
         ),
         ),
@@ -770,20 +759,9 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       children: [
         // Previous
         Expanded(
-          child: OutlinedButton(
-            onPressed: provider.currentShotNumber > 1
+          child: AppButton.secondary(onPressed: provider.currentShotNumber > 1
                 ? () => provider.previousShot()
-                : null,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 58),
-              padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              side: BorderSide(color: AppColors.border),
-              foregroundColor: AppColors.textSecondary,
-            ),
-            child: Column(
+                : null, size: AppButtonSize.sm, color: AppColors.textSecondary, expand: true, child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
@@ -802,31 +780,17 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                     ),
                   ),
               ],
-            ),
-          ),
+            )),
         ),
         const SizedBox(width: AppSpace.s16),
         // Next / Finish
         Expanded(
-          child: ElevatedButton(
-            onPressed:
-                provider.canGoNext && !provider.isLoading
+          child: AppButton.primary(onPressed: provider.canGoNext && !provider.isLoading
                     ? () {
                         _targetKey.currentState?.reset();
                         provider.nextShot();
                       }
-                    : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryFill,
-              foregroundColor: AppColors.white,
-              minimumSize: const Size(double.infinity, 58),
-              padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              elevation: 0,
-            ),
-            child: provider.isLoading
+                    : null, size: AppButtonSize.sm, expand: true, child: provider.isLoading
                 ? const SizedBox(
                     width: 18,
                     height: 18,
@@ -857,8 +821,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                           ),
                         ),
                     ],
-                  ),
-          ),
+                  )),
         ),
       ],
     );

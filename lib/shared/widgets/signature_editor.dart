@@ -10,6 +10,7 @@ import '../../core/theme/app_colors.dart';
 import 'app_notice.dart';
 import 'app_modal.dart';
 import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 /// Abre el editor de la firma del entrenador (dibujar, subir imagen o
 /// eliminar). Devuelve la firma vigente al cerrar (o `null` si no hay).
 Future<Uint8List?> showSignatureEditor(BuildContext context, {required String userId}) {
@@ -190,41 +191,19 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                 alignment: WrapAlignment.end,
                 children: [
                   if (_current != null && !_drawing)
-                    OutlinedButton.icon(
-                      onPressed: _saving ? null : _delete,
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      label: const Text('Eliminar'),
-                      style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
-                    ),
-                  OutlinedButton.icon(
-                    onPressed: _saving ? null : _pickImage,
-                    icon: const Icon(Icons.upload_outlined, size: 18),
-                    label: const Text('Subir imagen'),
-                  ),
+                    AppButton.secondary(onPressed: _saving ? null : _delete, icon: const Icon(Icons.delete_outline, size: 18), color: AppColors.error, child: const Text('Eliminar')),
+                  AppButton.secondary(onPressed: _saving ? null : _pickImage, icon: const Icon(Icons.upload_outlined, size: 18), child: const Text('Subir imagen')),
                   if (!_drawing)
-                    OutlinedButton.icon(
-                      onPressed: _saving ? null : () => setState(() => _drawing = true),
-                      icon: const Icon(Icons.draw_outlined, size: 18),
-                      label: const Text('Dibujar de nuevo'),
-                    )
+                    AppButton.secondary(onPressed: _saving ? null : () => setState(() => _drawing = true), icon: const Icon(Icons.draw_outlined, size: 18), child: const Text('Dibujar de nuevo'))
                   else
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-                      onPressed: _saving ? null : _saveDrawing,
-                      icon: _saving
+                    AppButton.primary(onPressed: _saving ? null : _saveDrawing, icon: _saving
                           ? const SizedBox(
                               width: 16,
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.check, size: 18),
-                      label: const Text('Guardar firma'),
-                    ),
+                          : const Icon(Icons.check, size: 18), child: const Text('Guardar firma')),
                   if (!_drawing)
-                    FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-                      onPressed: () => Navigator.pop(context, _current),
-                      child: const Text('Listo'),
-                    ),
+                    AppButton.primary(onPressed: () => Navigator.pop(context, _current), child: const Text('Listo')),
                 ],
               ),
           ],

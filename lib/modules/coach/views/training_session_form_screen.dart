@@ -9,6 +9,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// Pantalla de formulario para crear o editar una sesión de entrenamiento.
 ///
 /// Si se recibe un [TrainingSession] existente, se usa en modo edición.
@@ -535,9 +536,7 @@ class _TrainingSessionFormScreenState
   Widget _buildSaveButton() {
     return SizedBox(
       width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: _isSaving ? null : _saveSession,
-        icon: _isSaving
+      child: AppButton.primary(onPressed: _isSaving ? null : _saveSession, icon: _isSaving
             ? const SizedBox(
                 width: 20,
                 height: 20,
@@ -546,18 +545,7 @@ class _TrainingSessionFormScreenState
                   strokeWidth: 2,
                 ),
               )
-            : Icon(_isEditing ? Icons.save_outlined : Icons.add),
-        label: Text(_isEditing ? 'Guardar Cambios' : 'Crear Sesión'),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryFill,
-          foregroundColor: AppColors.white,
-          disabledBackgroundColor: AppColors.actionPrimaryDisabled,
-          minimumSize: const Size(0, 52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      ),
+            : Icon(_isEditing ? Icons.save_outlined : Icons.add), child: Text(_isEditing ? 'Guardar Cambios' : 'Crear Sesión')),
     );
   }
 
@@ -583,11 +571,7 @@ class _TrainingSessionFormScreenState
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cambiar día')),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.warningFill),
-              child: const Text('Programar igual'),
-            ),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, true), color: AppColors.warningFill, child: const Text('Programar igual')),
           ],
         ),
       );

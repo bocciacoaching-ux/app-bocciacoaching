@@ -14,6 +14,7 @@ import '../widgets/section_setup_widgets.dart';
 import 'bank_exercise_form_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Agrega [exercise] con [throws] lanzamientos al [day] del plan.
 typedef BankAddCallback = void Function(BankExercise exercise, MicroPlanDay day, int throws);
@@ -167,11 +168,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         content: Text('"${e.name}" sale del banco. Las sesiones que ya lo tienen no cambian.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Borrar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
         ],
       ),
     );
@@ -270,11 +267,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppSpace.s12),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, (day, throws)),
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(46)),
-                child: Text('Agregar al ${_dayName(d).toLowerCase()}'),
-              ),
+              AppButton.primary(onPressed: () => Navigator.pop(ctx, (day, throws)), child: Text('Agregar al ${_dayName(d).toLowerCase()}')),
             ]),
           ),
         );
@@ -332,32 +325,14 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               ],
               const SizedBox(height: AppSpace.s16),
               if (widget.picking)
-                FilledButton.icon(
-                  onPressed: () => Navigator.pop(ctx, 'add'),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(46)),
-                  icon: const Icon(Icons.playlist_add_rounded),
-                  label: const Text('Agregar a un día'),
-                ),
+                AppButton.primary(onPressed: () => Navigator.pop(ctx, 'add'), icon: const Icon(Icons.playlist_add_rounded), child: const Text('Agregar a un día')),
               const SizedBox(height: AppSpace.s8),
               Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, alignment: WrapAlignment.center, children: [
                 if (e.isMine) ...[
-                  OutlinedButton.icon(
-                    onPressed: () => Navigator.pop(ctx, 'edit'),
-                    icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: const Text('Editar'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => Navigator.pop(ctx, 'delete'),
-                    style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                    label: const Text('Borrar'),
-                  ),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'edit'), icon: const Icon(Icons.edit_outlined, size: 18), child: const Text('Editar')),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'delete'), icon: const Icon(Icons.delete_outline_rounded, size: 18), color: AppColors.error, child: const Text('Borrar')),
                 ] else
-                  OutlinedButton.icon(
-                    onPressed: () => Navigator.pop(ctx, 'copy'),
-                    icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('Copiar como mío'),
-                  ),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'copy'), icon: const Icon(Icons.copy_rounded, size: 18), child: const Text('Copiar como mío')),
               ]),
             ]),
           ),
@@ -399,14 +374,10 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             const SizedBox(height: AppSpace.s8),
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s12),
-            FilledButton.icon(
-              onPressed: () {
+            AppButton.primary(onPressed: () {
                 setState(() => _loading = true);
                 _load();
-              },
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Reintentar'),
-            ),
+              }, icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')),
           ]),
         ),
       );
@@ -445,12 +416,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             if (width >= 600)
               Padding(
                 padding: const EdgeInsets.only(right: AppSpace.s12),
-                child: FilledButton.icon(
-                  onPressed: () => _openForm(),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Nuevo ejercicio'),
-                ),
+                child: AppButton.primary(onPressed: () => _openForm(), icon: const Icon(Icons.add_rounded, size: 18), child: const Text('Nuevo ejercicio')),
               )
             else
               IconButton(tooltip: 'Nuevo ejercicio', onPressed: () => _openForm(), icon: const Icon(Icons.add_rounded)),

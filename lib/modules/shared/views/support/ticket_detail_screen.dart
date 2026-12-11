@@ -8,6 +8,7 @@ import 'support_flow.dart';
 
 import '../../../../shared/widgets/app_notice.dart';
 import '../../../../core/theme/app_dimens.dart';
+import '../../../../shared/widgets/app_button.dart';
 /// Seguimiento de un ticket: descripción, conversación con soporte,
 /// imágenes adjuntas y respuesta con imágenes.
 class TicketDetailScreen extends StatefulWidget {
@@ -133,10 +134,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Cancelar'),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Cerrar ticket'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Cerrar ticket')),
         ],
       ),
     );
@@ -638,7 +636,7 @@ class _ErrorState extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s12),
-              OutlinedButton(onPressed: onRetry, child: const Text('Reintentar')),
+              AppButton.secondary(onPressed: onRetry, child: const Text('Reintentar')),
             ],
           ),
         ),

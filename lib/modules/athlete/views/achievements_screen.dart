@@ -10,6 +10,7 @@ import '../../../shared/widgets/location_picker.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Argumentos para ver los logros de un atleta (entrenador, solo lectura).
 class AchievementsArgs {
@@ -127,12 +128,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
           const SizedBox(height: AppSpace.s16),
           Center(
-            child: FilledButton.icon(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            ),
+            child: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
           ),
         ],
       );
@@ -275,12 +271,7 @@ class _Empty extends StatelessWidget {
           ),
           if (isOwn && !filtered) ...[
             const SizedBox(height: AppSpace.s12),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Agregar logro'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            ),
+            AppButton.primary(onPressed: onAdd, icon: const Icon(Icons.add_rounded), child: const Text('Agregar logro')),
           ],
         ],
       ),
@@ -568,11 +559,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
         content: Text('¿Eliminar "${widget.initial!.tournament}"?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Eliminar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
         ],
       ),
     );
@@ -839,26 +826,16 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: _saving ? null : () => Navigator.pop(context),
-                          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
-                          child: const Text('Cancelar'),
-                        ),
+                        child: AppButton.secondary(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancelar')),
                       ),
                       const SizedBox(width: AppSpace.s12),
                       Expanded(
-                        child: FilledButton.icon(
-                          onPressed: _saving ? null : _save,
-                          icon: _saving
+                        child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                               ? const SizedBox(
                                   width: 18,
                                   height: 18,
                                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                              : const Icon(Icons.check_rounded),
-                          label: const Text('Guardar'),
-                          style: FilledButton.styleFrom(
-                              minimumSize: const Size(48, 48), backgroundColor: AppColors.primaryFill),
-                        ),
+                              : const Icon(Icons.check_rounded), child: const Text('Guardar')),
                       ),
                     ],
                   ),

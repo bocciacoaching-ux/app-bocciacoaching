@@ -9,6 +9,7 @@ import '../widgets/feed_widgets.dart';
 import '../widgets/trending_tags.dart';
 import 'post_compose_screen.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Abre las publicaciones de una etiqueta ([tag] sin "#").
 Future<void> openFeedTag(BuildContext context, String tag) =>
@@ -139,7 +140,7 @@ class _TagScreenState extends State<TagScreen> {
                 child: Column(children: [
                   Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   const SizedBox(height: AppSpace.s12),
-                  OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
+                  AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
                 ]),
               )
             else if (_posts.isEmpty)
@@ -204,12 +205,7 @@ class _TagScreenState extends State<TagScreen> {
                 ]),
               ),
             ]),
-            FilledButton.icon(
-              onPressed: _compose,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, visualDensity: VisualDensity.compact),
-              icon: const Icon(Icons.edit_outlined, size: 17),
-              label: Text('Publicar con #$name', maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
+            AppButton.primary(onPressed: _compose, icon: const Icon(Icons.edit_outlined, size: 17), size: AppButtonSize.sm, child: Text('Publicar con #$name', maxLines: 1, overflow: TextOverflow.ellipsis)),
           ],
         ),
       );

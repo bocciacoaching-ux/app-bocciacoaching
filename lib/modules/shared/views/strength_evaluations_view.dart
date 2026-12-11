@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/providers/statistics_provider.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Lista de evaluaciones de fuerza del equipo y su detalle (antes era la
 /// pantalla completa de estadisticas; ahora vive en la pestana "Fuerza").
@@ -1304,20 +1305,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               ),
             ),
             const SizedBox(height: AppSpace.s24),
-            ElevatedButton.icon(
-              onPressed: () => Navigator.of(context).pushNamed('/evaluations'),
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Nueva Evaluación'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryFill,
-                foregroundColor: AppColors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: AppSpace.s20, vertical: AppSpace.s12),
-              ),
-            ),
+            AppButton.primary(onPressed: () => Navigator.of(context).pushNamed('/evaluations'), icon: const Icon(Icons.add, size: 18), expand: true, child: const Text('Nueva Evaluación')),
           ],
         ),
       ),
@@ -1365,18 +1353,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: AppSpace.s20),
-              OutlinedButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Reintentar'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: BorderSide(color: AppColors.primary),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
+              AppButton.secondary(onPressed: onRetry, icon: const Icon(Icons.refresh, size: 18), child: const Text('Reintentar')),
             ],
           ],
         ),

@@ -25,6 +25,7 @@ import '../../../shared/widgets/signature_editor.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// Estadisticas del equipo (entrenador) o del propio atleta (rol atleta),
 /// con exportacion a PDF membreteado.
 ///
@@ -335,9 +336,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Cancelar'),
             ),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              onPressed: selected.isEmpty
+            AppButton.primary(onPressed: selected.isEmpty
                   ? null
                   : () => Navigator.pop(
                         ctx,
@@ -346,10 +345,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           includeSignature: include && sig != null,
                           signature: sig,
                         ),
-                      ),
-              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-              label: const Text('Generar PDF'),
-            ),
+                      ), icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), child: const Text('Generar PDF')),
           ],
         ),
       ),
@@ -2064,11 +2060,7 @@ class _EmptyState extends StatelessWidget {
               style: TextStyle(color: AppColors.textSecondary)),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: AppSpace.s12),
-            FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              onPressed: onAction,
-              child: Text(actionLabel!),
-            ),
+            AppButton.primary(onPressed: onAction, child: Text(actionLabel!)),
           ],
         ],
       ),

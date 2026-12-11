@@ -9,6 +9,7 @@ import '../../../data/models/micro_plan.dart' show splitSets, setsLabel;
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Reglas de las sesiones de entrenamiento del equipo: verificar que el atleta
 /// esté en el escenario, fotos de evidencia obligatorias y control de ritmo
@@ -161,7 +162,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
             const SizedBox(height: AppSpace.s8),
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s12),
-            FilledButton(onPressed: _load, child: const Text('Reintentar')),
+            AppButton.primary(onPressed: _load, child: const Text('Reintentar')),
           ]),
         ),
       );
@@ -228,13 +229,9 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
               const SizedBox(height: AppSpace.s8),
               Align(
                 alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: _locating ? null : _useCurrentLocation,
-                  icon: _locating
+                child: AppButton.secondary(onPressed: _locating ? null : _useCurrentLocation, icon: _locating
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.my_location_rounded, size: 18),
-                  label: Text(_lat == null ? 'Usar mi ubicación' : 'Actualizar con mi ubicación'),
-                ),
+                      : const Icon(Icons.my_location_rounded, size: 18), child: Text(_lat == null ? 'Usar mi ubicación' : 'Actualizar con mi ubicación')),
               ),
               const SizedBox(height: AppSpace.s12),
               Text('Radio permitido: $_radius m',
@@ -354,13 +351,9 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
         const SizedBox(height: AppSpace.s20),
         SizedBox(
           height: 50,
-          child: FilledButton.icon(
-            onPressed: _saving ? null : _save,
-            icon: _saving
+          child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.save_outlined),
-            label: const Text('Guardar reglas', style: TextStyle(fontWeight: FontWeight.w800)),
-          ),
+                : const Icon(Icons.save_outlined), child: const Text('Guardar reglas', style: TextStyle(fontWeight: FontWeight.w800))),
         ),
       ],
     );

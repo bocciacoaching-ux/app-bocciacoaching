@@ -16,6 +16,7 @@ import '../widgets/feed_rich_text.dart';
 import '../widgets/feed_widgets.dart';
 import '../widgets/youtube_embed.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 class _Picked {
   final Uint8List bytes;
@@ -205,13 +206,9 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: AppSpace.s12),
-            child: FilledButton(
-              onPressed: canSend ? _submit : null,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              child: _sending
+            child: AppButton.primary(onPressed: canSend ? _submit : null, child: _sending
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text(_editing ? 'Guardar' : 'Publicar'),
-            ),
+                  : Text(_editing ? 'Guardar' : 'Publicar')),
           ),
         ],
       ),

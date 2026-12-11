@@ -7,6 +7,7 @@ import 'support_flow.dart';
 import 'support_ticket_ui.dart';
 import 'ticket_detail_screen.dart';
 import '../../../../core/theme/app_dimens.dart';
+import '../../../../shared/widgets/app_button.dart';
 
 /// Lista de los tickets de soporte del usuario, con filtro por estado y
 /// paginación ("Cargar más").
@@ -135,12 +136,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           if (split)
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.s12),
-              child: FilledButton.icon(
-                onPressed: _create,
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Nuevo ticket'),
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              ),
+              child: AppButton.primary(onPressed: _create, icon: const Icon(Icons.add_rounded, size: 18), child: const Text('Nuevo ticket')),
             ),
         ],
         title: Text(
@@ -255,7 +251,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         icon: Icons.cloud_off_rounded,
         title: 'No se pudieron cargar tus tickets',
         text: _error!,
-        action: OutlinedButton(onPressed: _reload, child: const Text('Reintentar')),
+        action: AppButton.secondary(onPressed: _reload, child: const Text('Reintentar')),
       );
     }
     if (_items.isEmpty) {
@@ -265,11 +261,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         text: '¿Algo no funciona como esperabas? Repórtalo con capturas de pantalla '
             'y sigue la respuesta del equipo de soporte aquí.',
         action: _status == null
-            ? FilledButton.icon(
-                onPressed: _create,
-                icon: const Icon(Icons.bug_report_outlined),
-                label: const Text('Reportar una falla'),
-              )
+            ? AppButton.primary(onPressed: _create, icon: const Icon(Icons.bug_report_outlined), child: const Text('Reportar una falla'))
             : null,
       );
     }

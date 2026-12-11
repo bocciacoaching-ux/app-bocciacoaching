@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Widget de botón primario reutilizable.
+import '../../../shared/widgets/app_button.dart';
+
+/// Botón principal a todo el ancho. Atajo de [AppButton.primary].
 class PrimaryButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
   final bool isLoading;
   final double? width;
-  final double height;
 
   const PrimaryButton({
     super.key,
@@ -14,25 +15,11 @@ class PrimaryButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.width,
-    this.height = 52,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: height,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        child: isLoading
-            ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2, color: Colors.white),
-              )
-            : Text(text),
-      ),
-    );
+    final b = AppButton.primary(onPressed: onPressed, loading: isLoading, expand: true, child: Text(text));
+    return width == null ? b : SizedBox(width: width, child: b);
   }
 }

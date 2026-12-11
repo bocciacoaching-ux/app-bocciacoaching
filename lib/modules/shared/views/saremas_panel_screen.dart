@@ -25,6 +25,7 @@ import '../../coach/views/saremas_templates_screen.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// Pantalla completa de evaluación SAREMAS+.
 ///
 /// Muestra primero la pantalla de setup (nombre + atletas) y, una vez iniciada
@@ -203,22 +204,11 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 onChanged: provider.setHands,
               ),
               const SizedBox(height: AppSpace.s32),
-              ElevatedButton(
-                onPressed: provider.selectedAthletes.isEmpty ||
+              AppButton.primary(onPressed: provider.selectedAthletes.isEmpty ||
                         _evalNameController.text.isEmpty ||
                         provider.isLoading
                     ? null
-                    : () => _startNewEvaluation(context, provider),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryFill,
-                  foregroundColor: AppColors.white,
-                  padding: const EdgeInsets.all(AppSpace.s20),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 2,
-                ),
-                child: provider.isLoading
+                    : () => _startNewEvaluation(context, provider), expand: true, child: provider.isLoading
                     ? const SizedBox(
                         width: 20,
                         height: 20,
@@ -234,8 +224,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.1,
                         ),
-                      ),
-              ),
+                      )),
             ],
           ),
         ),
@@ -1118,31 +1107,12 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.of(dialogContext).pop(),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.textSecondary,
-                            side: BorderSide(color: AppColors.border),
-                            padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          child: const Text('Cancelar'),
-                        ),
+                        child: AppButton.secondary(onPressed: () => Navigator.of(dialogContext).pop(), color: AppColors.textSecondary, child: const Text('Cancelar')),
                       ),
                       const SizedBox(width: AppSpace.s12),
                       Expanded(
                         flex: 2,
-                        child: FilledButton.icon(
-                          onPressed: () => confirm(dialogContext),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primaryFill,
-                            foregroundColor: AppColors.white,
-                            padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          icon: const Icon(Icons.check_rounded),
-                          label: const Text('Confirmar posiciones', style: TextStyle(fontWeight: FontWeight.w800)),
-                        ),
+                        child: AppButton.primary(onPressed: () => confirm(dialogContext), icon: const Icon(Icons.check_rounded), child: const Text('Confirmar posiciones', style: TextStyle(fontWeight: FontWeight.w800))),
                       ),
                     ],
                   ),
@@ -1268,36 +1238,13 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton(
-            onPressed: provider.currentThrowNumber > 1
+          child: AppButton.secondary(onPressed: provider.currentThrowNumber > 1
                 ? () => provider.previousShot()
-                : null,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              side: BorderSide(color: AppColors.border),
-              foregroundColor: AppColors.textSecondary,
-            ),
-            child: const Text('Anterior'),
-          ),
+                : null, color: AppColors.textSecondary, expand: true, child: const Text('Anterior')),
         ),
         const SizedBox(width: AppSpace.s16),
         Expanded(
-          child: ElevatedButton(
-            onPressed:
-                provider.canGoNext && !provider.isLoading ? () => provider.nextShot() : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryFill,
-              foregroundColor: AppColors.white,
-              minimumSize: const Size(double.infinity, 50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              elevation: 0,
-            ),
-            child: provider.isLoading
+          child: AppButton.primary(onPressed: provider.canGoNext && !provider.isLoading ? () => provider.nextShot() : null, expand: true, child: provider.isLoading
                 ? const SizedBox(
                     width: 18,
                     height: 18,
@@ -1309,8 +1256,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 : Text(
                     isLast ? 'Finalizar' : 'Siguiente',
                     style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-          ),
+                  )),
         ),
       ],
     );
@@ -1437,29 +1383,17 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () async {
+                child: AppButton.primary(onPressed: () async {
                     await provider.resetForNewEvaluation();
                     if (context.mounted) Navigator.of(context).pop();
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryFill,
-                    foregroundColor: AppColors.white,
-                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: const Text(
+                  }, expand: true, child: const Text(
                     'VOLVER A EVALUACIONES',
                     style: TextStyle(
                       fontSize: AppType.body,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.8,
                     ),
-                  ),
-                ),
+                  )),
               ),
             ],
           ),

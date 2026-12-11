@@ -20,6 +20,7 @@ import 'team_macrocycle_screen.dart';
 import 'macrocycle_detail_screen.dart';
 import '../../../shared/widgets/master_detail.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Lista de macrociclos del equipo seleccionado, agrupados por atleta.
 /// Permite crear, ver, exportar a Excel y eliminar.
@@ -249,11 +250,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             message: provider.errorMessage ??
                 'Elige un equipo en el menú para ver y crear sus macrociclos.',
             action: hasTeam
-                ? OutlinedButton.icon(
-                    onPressed: _reload,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('Reintentar'),
-                  )
+                ? AppButton.secondary(onPressed: _reload, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar'))
                 : null,
           ),
         ];
@@ -264,15 +261,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
           title: 'Aún no hay macrociclos',
           message:
               'Crea el primero: eliges el atleta, las fechas de la temporada y sus eventos, y la app calcula etapas, mesociclos y semanas.',
-          action: FilledButton.icon(
-            onPressed: _openBuilder,
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Crear macrociclo'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryFill,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20, vertical: AppSpace.s12),
-            ),
-          ),
+          action: AppButton.primary(onPressed: _openBuilder, icon: const Icon(Icons.add_rounded), child: const Text('Crear macrociclo')),
         ),
       ];
     }
@@ -649,11 +638,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
             onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Cancelar'),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Eliminar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Eliminar')),
         ],
       ),
     );

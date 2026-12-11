@@ -19,6 +19,7 @@ import '../../../shared/widgets/app_notice.dart';
 import '../../../data/models/play_script.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// Modo entrenamiento estilo Duolingo: cada ejercicio de la sesión es una
 /// tarjeta. Deslizar a la derecha = lo hice; a la izquierda = no lo hice.
 /// Arriba, el avance y el cronómetro (desde que el atleta inició la sesión);
@@ -455,11 +456,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               onPressed: log.isEmpty || reached ? null : () => setLocal(() => log.removeLast()),
               child: const Text('Deshacer'),
             ),
-            FilledButton(
-              onPressed: used == 0 ? null : () => Navigator.pop(ctx, (hits, used)),
-              style: FilledButton.styleFrom(backgroundColor: _done),
-              child: const Text('Terminar'),
-            ),
+            AppButton.primary(onPressed: used == 0 ? null : () => Navigator.pop(ctx, (hits, used)), color: _done, child: const Text('Terminar')),
           ],
         );
       }),
@@ -569,11 +566,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
             TextButton(onPressed: () => Navigator.pop(ctx, -1), child: const Text('Sin registrar')),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, value),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              child: const Text('Guardar'),
-            ),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, value), child: const Text('Guardar')),
           ],
         );
       }),
@@ -837,33 +830,14 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   ),
                 ])
               else
-                OutlinedButton.icon(
-                  onPressed: uploading ? null : addPhoto,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    foregroundColor: AppColors.primary,
-                    side: BorderSide(color: AppColors.primary30),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  icon: const Icon(Icons.add_a_photo_outlined),
-                  label: const Text('Agregar foto del bloque'),
-                ),
+                AppButton.secondary(onPressed: uploading ? null : addPhoto, icon: const Icon(Icons.add_a_photo_outlined), child: const Text('Agregar foto del bloque')),
               const SizedBox(height: AppSpace.s20),
               SizedBox(
                 height: 54,
-                child: FilledButton(
-                  onPressed: rpe == null || saving || uploading ? null : save,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primaryFill,
-                    disabledBackgroundColor: AppColors.border,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    textStyle: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w900),
-                  ),
-                  child: saving
+                child: AppButton.primary(onPressed: rpe == null || saving || uploading ? null : save, child: saving
                       ? const SizedBox(
                           width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-                      : Text(rpe == null ? 'Elige tu RPE para continuar' : 'GUARDAR Y CONTINUAR'),
-                ),
+                      : Text(rpe == null ? 'Elige tu RPE para continuar' : 'GUARDAR Y CONTINUAR')),
               ),
             ]),
           ),
@@ -1079,11 +1053,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         content: Text(message),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir entrenando')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: Text(action),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text(action)),
         ],
       ),
     );
@@ -1173,7 +1143,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           const SizedBox(height: AppSpace.s8),
           Text(_error ?? 'No se pudo cargar la sesión.', textAlign: TextAlign.center),
           const SizedBox(height: AppSpace.s16),
-          FilledButton(onPressed: _load, child: const Text('Reintentar')),
+          AppButton.primary(onPressed: _load, child: const Text('Reintentar')),
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Volver')),
         ]),
       );
@@ -1348,16 +1318,9 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           const Spacer(),
           SizedBox(
             height: 58,
-            child: FilledButton(
-              onPressed: _busy || p.sections.isEmpty || (!p.isToday && p.isScheduled) || (p.isScheduled && _fatigue == null)
+            child: AppButton.primary(onPressed: _busy || p.sections.isEmpty || (!p.isToday && p.isScheduled) || (p.isScheduled && _fatigue == null)
                   ? null
-                  : _start,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primaryFill,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                textStyle: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900, letterSpacing: 0.5),
-              ),
-              child: _busy
+                  : _start, child: _busy
                   ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
                   : Text(p.sections.isEmpty
                       ? 'Sesión sin ejercicios'
@@ -1367,8 +1330,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                               ? 'Indica tu fatiga para empezar'
                               : p.inProgress
                               ? '¡CONTINUAR!'
-                              : '¡COMENZAR!'),
-            ),
+                              : '¡COMENZAR!')),
           ),
         ],
       ),
@@ -1825,7 +1787,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               style: TextStyle(fontSize: AppType.bodySm, color: AppColors.primary, fontWeight: FontWeight.w700),
             ),
           ),
-          FilledButton(onPressed: _busy ? null : _togglePause, child: const Text('Reanudar')),
+          AppButton.primary(onPressed: _busy ? null : _togglePause, child: const Text('Reanudar')),
         ]),
       );
 
@@ -1983,17 +1945,8 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 width: double.infinity,
                 height: 50,
                 child: answered
-                    ? OutlinedButton.icon(
-                        onPressed: () => _openQuiz(s),
-                        icon: const Icon(Icons.fact_check_outlined),
-                        label: const Text('Ver mis respuestas'),
-                      )
-                    : FilledButton.icon(
-                        onPressed: () => _openQuiz(s),
-                        style: FilledButton.styleFrom(backgroundColor: color),
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: const Text('Responder cuestionario', style: TextStyle(fontWeight: FontWeight.w800)),
-                      ),
+                    ? AppButton.secondary(onPressed: () => _openQuiz(s), icon: const Icon(Icons.fact_check_outlined), child: const Text('Ver mis respuestas'))
+                    : AppButton.primary(onPressed: () => _openQuiz(s), icon: const Icon(Icons.play_arrow_rounded), color: color, child: const Text('Responder cuestionario', style: TextStyle(fontWeight: FontWeight.w800))),
               ),
             if (!preview && answered)
               Padding(
@@ -2434,15 +2387,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         child: SizedBox(
           height: 56,
           width: double.infinity,
-          child: FilledButton(
-            onPressed: _uploading ? null : _submitFinish,
-            style: FilledButton.styleFrom(
-              backgroundColor: _photosMissing || _rpe == null || _satisfaction == null ? AppColors.iconMuted : AppColors.primaryFill,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              textStyle: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w900),
-            ),
-            child: const Text('TERMINAR SESIÓN'),
-          ),
+          child: AppButton.primary(onPressed: _uploading ? null : _submitFinish, color: _photosMissing || _rpe == null || _satisfaction == null ? AppColors.iconMuted : AppColors.primaryFill, child: const Text('TERMINAR SESIÓN')),
         ),
       ),
     ]);
@@ -2610,15 +2555,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           const Spacer(),
           SizedBox(
             height: 56,
-            child: FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primaryFill,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                textStyle: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800),
-              ),
-              child: const Text('CONTINUAR'),
-            ),
+            child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), child: const Text('CONTINUAR')),
           ),
         ],
       ),

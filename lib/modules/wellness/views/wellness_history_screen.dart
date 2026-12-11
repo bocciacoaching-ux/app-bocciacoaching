@@ -13,6 +13,7 @@ import '../widgets/follow_up_widgets.dart';
 import '../widgets/readiness_style.dart';
 import '../widgets/wellness_history_chart.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Historial de bienestar de un atleta (`GET /athletes/{id}/wellness`).
 /// Sin argumentos muestra el del usuario actual (claim `sub` o perfil).
@@ -111,14 +112,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
           Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
           const SizedBox(height: AppSpace.s16),
           Center(
-            child: FilledButton.icon(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar'),
-              style: FilledButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primaryFill),
-            ),
+            child: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
           ),
         ],
       );
