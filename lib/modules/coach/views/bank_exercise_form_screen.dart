@@ -10,7 +10,8 @@ import '../../../data/models/section_setup.dart';
 import '../../../data/models/team.dart';
 import '../../../data/providers/team_provider.dart';
 import '../widgets/macrocycle_style.dart';
-import '../widgets/play_editor.dart';
+import '../../athlete/widgets/boccia_shot_animation.dart';
+import 'play_editor_screen.dart';
 import '../widgets/section_setup_widgets.dart';
 
 /// Crear o editar un ejercicio del banco. Con [copyOf] crea uno propio a partir
@@ -149,6 +150,26 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
     }
     showMacroSnack(context, _editing ? 'Ejercicio actualizado' : 'Ejercicio guardado en el banco', success: true);
     Navigator.of(context).pop(r.data);
+  }
+
+  /// Abre el editor de la jugada (herramientas, acciones y pasos) en pantalla completa.
+  Future<void> _openPlayEditor() async {
+    _play.description = _playDesc.text.trim().isEmpty ? null : _playDesc.text.trim();
+    final edited = await Navigator.of(context).push<PlayScript>(MaterialPageRoute(
+      builder: (_) => PlayEditorScreen(
+        initial: _play,
+        title: _name.text.trim().isEmpty ? 'Jugada' : 'Jugada · ${_name.text.trim()}',
+        ownColor: _setup.ballColor == 'azul' ? 'azul' : 'roja',
+        ownBox: _setup.box ?? (_setup.ballColor == 'azul' ? 4 : 3),
+      ),
+    ));
+    if (edited == null || !mounted) return;
+    setState(() {
+      edited.description = _play.description;
+      edited.caption = _play.caption;
+      _play = edited;
+      _playKey = UniqueKey();
+    });
   }
 
   /// Pide a la IA el borrador de la jugada a partir de la descripción.
@@ -341,6 +362,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                         onPressed: () => setState(() {
                           _play.balls.clear();
                           _play.throws.clear();
+                          _play.elements.clear();
                           _fromAi = false;
                           _playKey = UniqueKey();
                         }),
@@ -348,12 +370,32 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                       ),
                   ]),
                   const SizedBox(height: 12),
-                  PlayEditor(
-                    key: _playKey,
-                    script: _play,
-                    ownColor: _setup.ballColor == 'azul' ? 'azul' : 'roja',
-                    ownBox: _setup.box ?? (_setup.ballColor == 'azul' ? 4 : 3),
-                    onChanged: () => setState(() {}),
+                  if (!_play.isEmpty) ...[
+                    // Vista previa: la animación que verá el atleta.
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 260),
+                      child: BocciaShotAnimation(
+                        key: _playKey,
+                        code: null,
+                        name: '',
+                        partName: '',
+                        setup: _setup,
+                        ownDiagonal: false,
+                        script: _play,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    for (var i = 0; i < _play.throws.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text('${i + 1}. ${describeThrow(_play, i)}', style: const TextStyle(fontSize: 12.5)),
+                      ),
+                    const SizedBox(height: 8),
+                  ],
+                  OutlinedButton.icon(
+                    onPressed: _openPlayEditor,
+                    icon: const Icon(Icons.sports_handball_outlined, size: 18),
+                    label: Text(_play.isEmpty ? 'Armar la jugada en la cancha' : 'Editar la jugada en la cancha'),
                   ),
                   if (_fromAi)
                     const Padding(

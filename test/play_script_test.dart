@@ -45,4 +45,31 @@ void main() {
     expect(PlayScript.tryParse('no es json'), isNull);
     expect(PlayScript.tryParse(sample().encode())!.throws.length, 2);
   });
+
+  test('elementos, punto de paso, montar y zona de éxito', () {
+    final p = PlayScript.tryParse('''
+{
+  "elements": [
+    {"id": "e1", "type": "zona", "x": 9.3, "y": 2, "r": 0.6},
+    {"id": "e2", "type": "obstaculo", "x": 6.2, "y": 1.2, "x2": 6.2, "y2": 2.6},
+    {"id": "e3", "type": "cono", "x": 4.6, "y": 3.9}
+  ],
+  "balls": [{"id": "a1", "color": "azul", "x": 8.3, "y": 2.3}],
+  "throws": [
+    {"id": "t1", "color": "roja", "box": 3, "kind": "golpea", "toX": 9.2, "toY": 2.1, "viaX": 5.4, "viaY": 3.4,
+     "successZoneId": "e1", "hits": [{"ballId": "a1", "toX": 9.7, "toY": 3.5}]},
+    {"id": "t2", "color": "roja", "box": 3, "kind": "montar", "toX": 9.7, "toY": 3.5, "onBallId": "a1"}
+  ]
+}''')!;
+    expect(p.zones.single.contains(const Offset(9.2, 2.1)), isTrue);
+    expect(p.throws[0].kind, 'desplaza'); // 'golpea' de la versión anterior
+    expect(p.throws[0].via, const Offset(5.4, 3.4));
+    expect(p.throws[1].onBallId, 'a1');
+    expect(p.elements[1].end, const Offset(6.2, 2.6));
+    // Al borrar la zona se quita la condición de éxito.
+    p.elements.removeAt(0);
+    p.renumber();
+    expect(p.throws[0].successZoneId, isNull);
+    expect(PlayScript.tryParse(p.encode())!.elements.length, 2);
+  });
 }
