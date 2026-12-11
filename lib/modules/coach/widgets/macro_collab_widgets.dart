@@ -11,6 +11,7 @@ import 'macro_plan_chart.dart' show showWeekLoadsDialog;
 import 'macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Etiqueta del nivel del equipo (club, liga, regional, federación).
 class TeamLevelChip extends StatelessWidget {
@@ -132,17 +133,8 @@ class MacroCollabCard extends StatelessWidget {
         const SizedBox(height: AppSpace.s12),
         Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
           if (!collab.canEdit && !collab.archived && onPropose != null)
-            FilledButton.icon(
-              onPressed: onPropose,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              icon: const Icon(Icons.edit_note_rounded, size: 18),
-              label: const Text('Proponer cambio'),
-            ),
-          OutlinedButton.icon(
-            onPressed: onOpenChat,
-            icon: const Icon(Icons.forum_outlined, size: 18),
-            label: Text('Chat${collab.comments > 0 ? ' (${collab.comments})' : ''}'),
-          ),
+            AppButton.primary(onPressed: onPropose, icon: const Icon(Icons.edit_note_rounded, size: 18), child: const Text('Proponer cambio')),
+          AppButton.secondary(onPressed: onOpenChat, icon: const Icon(Icons.forum_outlined, size: 18), child: Text('Chat${collab.comments > 0 ? ' (${collab.comments})' : ''}')),
           OutlinedButton.icon(
             onPressed: onOpenRequests,
             style: collab.canEdit && collab.pendingRequests > 0
@@ -239,8 +231,7 @@ Future<bool> _askReasonAndSend(
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
               const SizedBox(width: AppSpace.s8),
-              FilledButton(
-                onPressed: sending
+              AppButton.primary(onPressed: sending
                     ? null
                     : () async {
                         if (reason.text.trim().length < 3) return;
@@ -255,12 +246,9 @@ Future<bool> _askReasonAndSend(
                           return;
                         }
                         Navigator.pop(ctx, true);
-                      },
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-                child: sending
+                      }, child: sending
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Enviar solicitud'),
-              ),
+                    : const Text('Enviar solicitud')),
             ]),
           ]),
         ),
@@ -388,8 +376,7 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
                 onChanged: (v) => set(() => type = v ?? type),
               ),
               const SizedBox(height: AppSpace.s8),
-              OutlinedButton.icon(
-                onPressed: () async {
+              AppButton.secondary(onPressed: () async {
                   final r = await showDateRangePicker(
                     context: ctx,
                     firstDate: macro.startDate,
@@ -397,23 +384,17 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
                     helpText: 'Fechas del evento',
                   );
                   if (r != null) set(() => range = r);
-                },
-                icon: const Icon(Icons.date_range_outlined, size: 18),
-                label: Text(range == null
+                }, icon: const Icon(Icons.date_range_outlined, size: 18), child: Text(range == null
                     ? 'Elegir fechas'
-                    : '${MacroStyle.date(range!.start)} – ${MacroStyle.date(range!.end)}'),
-              ),
+                    : '${MacroStyle.date(range!.start)} – ${MacroStyle.date(range!.end)}')),
             ]),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: () {
+            AppButton.primary(onPressed: () {
                 if (name.text.trim().isEmpty || range == null) return;
                 Navigator.pop(ctx, true);
-              },
-              child: const Text('Continuar'),
-            ),
+              }, child: const Text('Continuar')),
           ],
         ),
       ),
@@ -465,12 +446,9 @@ Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {Strin
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-        FilledButton(
-          onPressed: () {
+        AppButton.primary(onPressed: () {
             if (what.text.trim().isNotEmpty) Navigator.pop(ctx, true);
-          },
-          child: const Text('Continuar'),
-        ),
+          }, child: const Text('Continuar')),
       ],
     ),
   );

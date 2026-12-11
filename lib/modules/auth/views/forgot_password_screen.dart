@@ -8,6 +8,7 @@ import 'widgets/responsive_auth_layout.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -456,15 +457,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   Widget _btn({required String label, required VoidCallback? onPressed, bool loading = false}) {
     return SizedBox(
       height: 50,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryFill,
-          foregroundColor: AppColors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        onPressed: loading ? null : onPressed,
-        child: loading ? const CircularProgressIndicator(color: AppColors.white) : Text(label),
-      ),
+      child: AppButton.primary(onPressed: loading ? null : onPressed, expand: true, child: loading ? const CircularProgressIndicator(color: AppColors.white) : Text(label)),
     );
   }
 

@@ -198,14 +198,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         _Empty(message: _error ?? 'Selecciona un equipo.'),
         if (_error != null)
           Center(
-            child: FilledButton.icon(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar'),
-              style: FilledButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primaryFill),
-            ),
+            child: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
           ),
       ];
     }
@@ -359,12 +352,7 @@ class _Filters extends StatelessWidget {
             },
           ),
         ),
-        OutlinedButton.icon(
-          onPressed: onPickDate,
-          icon: const Icon(Icons.event_rounded),
-          label: Text('Fecha: $dateText'),
-          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 52)),
-        ),
+        AppButton.secondary(onPressed: onPickDate, icon: const Icon(Icons.event_rounded), child: Text('Fecha: $dateText')),
       ],
     );
   }
@@ -555,12 +543,7 @@ class _PendingTile extends StatelessWidget {
                       fontSize: AppType.body, fontWeight: FontWeight.w600)),
             ],
           ),
-          OutlinedButton.icon(
-            onPressed: onRegister,
-            icon: const Icon(Icons.edit_note_rounded),
-            label: const Text('Registrar por el atleta'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
-          ),
+          AppButton.secondary(onPressed: onRegister, icon: const Icon(Icons.edit_note_rounded), child: const Text('Registrar por el atleta')),
         ],
       ),
     );

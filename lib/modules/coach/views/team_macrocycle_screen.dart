@@ -18,6 +18,7 @@ import '../../../shared/widgets/location_picker.dart';
 import '../../../shared/widgets/date_range_pick.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // LISTA
@@ -119,7 +120,7 @@ class _TeamMacrocycleListScreenState extends State<TeamMacrocycleListScreen> {
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                       const SizedBox(height: AppSpace.s12),
-                      FilledButton.icon(onPressed: () => _open(), icon: const Icon(Icons.add), label: const Text('Crear')),
+                      AppButton.primary(onPressed: () => _open(), icon: const Icon(Icons.add), child: const Text('Crear')),
                     ]),
                   )
                 else
@@ -313,7 +314,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Generar')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Generar')),
         ],
       ),
     );
@@ -479,18 +480,11 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
               style: TextStyle(fontSize: AppType.label, color: _dirty ? AppColors.warning : AppColors.textSecondary),
             ),
           ),
-          OutlinedButton(
-            onPressed: _saving || !_dirty ? null : () => _save(),
-            child: const Text('Guardar'),
-          ),
+          AppButton.secondary(onPressed: _saving || !_dirty ? null : () => _save(), child: const Text('Guardar')),
           const SizedBox(width: AppSpace.s8),
-          FilledButton.icon(
-            onPressed: _saving ? null : _generate,
-            icon: _saving
+          AppButton.primary(onPressed: _saving ? null : _generate, icon: _saving
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.account_tree_outlined, size: 18),
-            label: const Text('Generar'),
-          ),
+                : const Icon(Icons.account_tree_outlined, size: 18), child: const Text('Generar')),
         ]),
       ),
     );
@@ -545,22 +539,17 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
             const SizedBox(height: AppSpace.s16),
             Row(children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () async {
+                child: AppButton.secondary(onPressed: () async {
                     Navigator.pop(ctx);
                     final opened = await openReportFile(path);
                     if (!opened && mounted) {
                       showMacroSnack(context, 'No hay una aplicación para abrir Excel. Compártelo para verlo.');
                     }
-                  },
-                  icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                  label: const Text('Abrir'),
-                ),
+                  }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: const Text('Abrir')),
               ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
-                child: FilledButton.icon(
-                  onPressed: () async {
+                child: AppButton.primary(onPressed: () async {
                     Navigator.pop(ctx);
                     await shareReportFile(
                       path,
@@ -568,10 +557,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                       subject: 'Macrociclo general: ${macro.name}',
                       text: 'Calendario general ${MacroStyle.range(macro.startDate, macro.endDate)}',
                     );
-                  },
-                  icon: const Icon(Icons.share_outlined, size: 18),
-                  label: const Text('Compartir'),
-                ),
+                  }, icon: const Icon(Icons.share_outlined, size: 18), child: const Text('Compartir')),
               ),
             ]),
           ]),
@@ -1119,8 +1105,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                 child: Text('Eliminar', style: TextStyle(color: AppColors.error)),
               ),
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: () {
+            AppButton.primary(onPressed: () {
                 if (nameCtrl.text.trim().isEmpty || start == null || end == null) {
                   setD(() => error = 'Completa el nombre y las fechas.');
                   return;
@@ -1148,9 +1133,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                   _events = list;
                 });
                 Navigator.pop(ctx);
-              },
-              child: Text(event == null ? 'Agregar' : 'Aplicar'),
-            ),
+              }, child: Text(event == null ? 'Agregar' : 'Aplicar')),
           ],
         );
         },

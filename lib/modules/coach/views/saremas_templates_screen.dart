@@ -10,6 +10,7 @@ import '../widgets/macrocycle_style.dart';
 import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 Color get _red => AppColors.teamRed;
 Color get _blue => AppColors.teamBlue;
@@ -76,11 +77,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
         content: Text('¿Eliminar "${t.name}"? Las evaluaciones ya hechas con ella no cambian.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Eliminar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
         ],
       ),
     );
@@ -378,7 +375,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
         content: const Text('¿Salir sin guardar la prueba?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir editando')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
         ],
       ),
     );
@@ -408,13 +405,9 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.s8),
-              child: FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                icon: _saving
+              child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.save_outlined, size: 18),
-                label: const Text('Guardar'),
-              ),
+                    : const Icon(Icons.save_outlined, size: 18), child: const Text('Guardar')),
             ),
           ],
         ),
@@ -496,12 +489,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: AppSpace.s8),
-                OutlinedButton.icon(
-                  onPressed: _add,
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Agregar lanzamiento'),
-                  style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: AppSpace.s12)),
-                ),
+                AppButton.secondary(onPressed: _add, icon: const Icon(Icons.add_rounded), child: const Text('Agregar lanzamiento')),
                 if (components.isNotEmpty) ...[
                   const SizedBox(height: AppSpace.s20),
                   const MacroSectionTitle(title: 'Qué vale cada nivel', icon: Icons.stairs_outlined),
@@ -680,13 +668,10 @@ class _ComponentPickerState extends State<_ComponentPicker> {
                 ),
               ),
               const SizedBox(width: AppSpace.s8),
-              FilledButton(
-                onPressed: () {
+              AppButton.primary(onPressed: () {
                   final v = _custom.text.trim();
                   if (v.isNotEmpty) Navigator.pop(context, v);
-                },
-                child: const Text('Usar'),
-              ),
+                }, child: const Text('Usar')),
             ]),
           ],
         ),
@@ -748,7 +733,7 @@ class _RubricEditorScreenState extends State<_RubricEditorScreen> {
           ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpace.s8),
-            child: FilledButton(onPressed: () => Navigator.pop(context, _result), child: const Text('Listo')),
+            child: AppButton.primary(onPressed: () => Navigator.pop(context, _result), child: const Text('Listo')),
           ),
         ],
       ),

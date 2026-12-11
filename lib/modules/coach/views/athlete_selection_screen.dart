@@ -4,6 +4,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class AthleteSelectionScreen extends StatefulWidget {
   final String evaluationType;
 
@@ -245,23 +246,14 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
             child: SizedBox(
               width: double.infinity,
               height: 56,
-              child: ElevatedButton(
-                onPressed: _startTest,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryFill,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
+              child: AppButton.primary(onPressed: _startTest, expand: true, child: const Text(
                   'Comenzar Prueba',
                   style: TextStyle(
                     fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.w600,
                     color: AppColors.onColor,
                   ),
-                ),
-              ),
+                )),
             ),
           ),
         ],

@@ -6,6 +6,7 @@ import '../wellness_followup.dart';
 import 'follow_up_widgets.dart';
 import 'readiness_style.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Resultado del cuestionario pensado para el propio atleta: visual y
 /// breve, para leerlo sin recorrer la pantalla.
@@ -56,16 +57,7 @@ class AthleteReadinessView extends StatelessWidget {
         const SizedBox(height: AppSpace.s20),
         SizedBox(
           height: 52,
-          child: FilledButton.icon(
-            onPressed: onPrimary,
-            icon: Icon(primaryIcon),
-            label: Text(primaryLabel),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryFill,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-            ),
-          ),
+          child: AppButton.primary(onPressed: onPrimary, icon: Icon(primaryIcon), child: Text(primaryLabel)),
         ),
         if (canEdit) ...[
           const SizedBox(height: AppSpace.s4),

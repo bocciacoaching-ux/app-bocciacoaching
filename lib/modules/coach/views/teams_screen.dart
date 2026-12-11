@@ -16,6 +16,7 @@ import '../../../shared/widgets/master_detail.dart';
 import 'team_form_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class TeamsScreen extends StatefulWidget {
   const TeamsScreen({super.key});
 
@@ -138,23 +139,10 @@ class _TeamsScreenState extends State<TeamsScreen> {
                   const SizedBox(height: AppSpace.s24),
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: _loadTeams,
-                      icon: const Icon(Icons.refresh_rounded),
-                      label: const Text(
+                    child: AppButton.primary(onPressed: _loadTeams, icon: const Icon(Icons.refresh_rounded), expand: true, child: const Text(
                         'Reintentar',
                         style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryFill,
-                        foregroundColor: AppColors.white,
-                        padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        elevation: 0,
-                      ),
-                    ),
+                      )),
                   ),
                 ],
               ),

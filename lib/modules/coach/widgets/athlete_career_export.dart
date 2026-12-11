@@ -15,6 +15,7 @@ import 'athlete_add_dialogs.dart' show BrandDialog;
 import 'macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Exporta la hoja de vida deportiva del deportista (logros, participaciones
 /// y trayectoria) en PDF o Excel.
@@ -44,29 +45,21 @@ Future<void> showAthleteCareerExport(BuildContext context, AthleteCareerProfile 
             const SizedBox(height: AppSpace.s12),
             Row(children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () async {
+                child: AppButton.secondary(onPressed: () async {
                     Navigator.pop(ctx);
                     final ok = await openReportFile(saved.path!);
                     if (!ok && context.mounted) {
                       showMacroSnack(context, 'No hay una aplicación para abrirlo. Compártelo.');
                     }
-                  },
-                  icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                  label: const Text('Abrir'),
-                ),
+                  }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: const Text('Abrir')),
               ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
-                child: FilledButton.icon(
-                  onPressed: () async {
+                child: AppButton.primary(onPressed: () async {
                     Navigator.pop(ctx);
                     await shareReportFile(saved.path!,
                         mimeType: saved.mime, subject: 'Hoja de vida deportiva - ${profile.name}');
-                  },
-                  icon: const Icon(Icons.share_outlined, size: 18),
-                  label: const Text('Compartir'),
-                ),
+                  }, icon: const Icon(Icons.share_outlined, size: 18), child: const Text('Compartir')),
               ),
             ]),
           ],
@@ -222,22 +215,10 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
             child: const Text('Cancelar'),
           ),
           const SizedBox(width: AppSpace.s8),
-          FilledButton.icon(
-            onPressed: s == null || _exporting ? null : _export,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryFill,
-              foregroundColor: AppColors.onColor,
-              minimumSize: const Size(0, 46),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              textStyle: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700),
-            ),
-            icon: _exporting
+          AppButton.primary(onPressed: s == null || _exporting ? null : _export, icon: _exporting
                 ? const SizedBox(
                     width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                : const Icon(Icons.download_rounded, size: 20),
-            label: Text(_exporting ? 'Generando…' : 'Exportar'),
-          ),
+                : const Icon(Icons.download_rounded, size: 20), child: Text(_exporting ? 'Generando…' : 'Exportar')),
         ],
       ),
     );

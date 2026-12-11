@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/micro_plan.dart';
 import 'macrocycle_style.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Color e ícono de cada nivel de alerta.
 (Color, IconData) alertStyle(AlertSeverity s) => switch (s) {
@@ -219,18 +220,7 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({required this.icon, required this.color, required this.label, this.onPressed});
 
   @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(onPressed == null ? Icons.check_rounded : icon, size: 17),
-        label: Text(label),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: color,
-          disabledForegroundColor: AppColors.success,
-          side: BorderSide(color: (onPressed == null ? AppColors.success : color).withValues(alpha: 0.5)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          textStyle: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700),
-        ),
-      );
+  Widget build(BuildContext context) => AppButton.secondary(onPressed: onPressed, icon: Icon(onPressed == null ? Icons.check_rounded : icon, size: 17), size: AppButtonSize.sm, color: color, child: Text(label));
 }
 
 /// Cargas del macrociclo para la semana y cómo queda el día planificado

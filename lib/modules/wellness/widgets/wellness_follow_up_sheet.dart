@@ -9,6 +9,7 @@ import '../wellness_followup.dart';
 import 'readiness_style.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Muestra las preguntas de seguimiento solo si alguna rama aplica.
 ///
@@ -314,17 +315,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
         if (_muscles.isEmpty)
           SizedBox(
             height: 48,
-            child: OutlinedButton.icon(
-              onPressed: _pickAreas,
-              icon: const Icon(Icons.accessibility_new_rounded),
-              label: const Text('Marcar en el mapa corporal'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: BorderSide(color: AppColors.primary),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
+            child: AppButton.secondary(onPressed: _pickAreas, icon: const Icon(Icons.accessibility_new_rounded), child: const Text('Marcar en el mapa corporal')),
           )
         else ...[
           Wrap(
@@ -497,19 +488,10 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                   Expanded(
                     child: SizedBox(
                       height: 48,
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(context)
-                            .pop<WellnessFollowUp>(WellnessFollowUp.empty),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.textPrimary,
-                          side: BorderSide(color: AppColors.border),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                        ),
-                        child: const Text('Omitir',
+                      child: AppButton.secondary(onPressed: () => Navigator.of(context)
+                            .pop<WellnessFollowUp>(WellnessFollowUp.empty), color: AppColors.textPrimary, child: const Text('Omitir',
                             style: TextStyle(
-                                fontSize: AppType.body, fontWeight: FontWeight.w600)),
-                      ),
+                                fontSize: AppType.body, fontWeight: FontWeight.w600))),
                     ),
                   ),
                   const SizedBox(width: AppSpace.s8),
@@ -518,23 +500,12 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                   flex: 2,
                   child: SizedBox(
                     height: 48,
-                    child: FilledButton(
-                      onPressed: _painComplete
+                    child: AppButton.primary(onPressed: _painComplete
                           ? () => Navigator.of(context)
                               .pop<WellnessFollowUp>(_collect())
-                          : null,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primaryFill,
-                        disabledBackgroundColor:
-                            AppColors.actionPrimaryDisabled,
-                        disabledForegroundColor: AppColors.iconMuted,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: const Text('Enviar',
+                          : null, child: const Text('Enviar',
                           style: TextStyle(
-                              fontSize: AppType.body, fontWeight: FontWeight.w600)),
-                    ),
+                              fontSize: AppType.body, fontWeight: FontWeight.w600))),
                   ),
                 ),
               ],

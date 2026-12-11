@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/live_training.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Color de la zona de intensidad (baja, media, alta).
 Color zoneColor(num v) => switch (rpeZone(v)) {
@@ -208,13 +209,9 @@ class _PlannedRpeSheetState extends State<_PlannedRpeSheet> {
             const Spacer(),
             TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(false), child: const Text('Cancelar')),
             const SizedBox(width: AppSpace.s8),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              child: _saving
+            AppButton.primary(onPressed: _saving ? null : _save, child: _saving
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Guardar'),
-            ),
+                  : const Text('Guardar')),
           ]),
         ]),
       ),

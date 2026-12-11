@@ -7,6 +7,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import '../widgets/feed_widgets.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Personas bloqueadas en la comunidad, con la opción de desbloquear.
 class BlockedUsersScreen extends StatefulWidget {
@@ -117,11 +118,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                                 padding: EdgeInsets.all(AppSpace.s8),
                                 child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                               )
-                            : OutlinedButton(
-                                onPressed: () => _unblock(b),
-                                style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
-                                child: const Text('Desbloquear'),
-                              ),
+                            : AppButton.secondary(onPressed: () => _unblock(b), size: AppButtonSize.sm, child: const Text('Desbloquear')),
                       ]),
                     ),
                     const Divider(height: 1),

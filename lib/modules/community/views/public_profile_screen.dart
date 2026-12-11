@@ -15,6 +15,7 @@ import '../widgets/feed_widgets.dart';
 import 'community_profile_edit_screen.dart';
 import 'post_compose_screen.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Perfil público en la comunidad: seguir, contadores y sus publicaciones visibles.
 class PublicProfileScreen extends StatefulWidget {
@@ -320,25 +321,12 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                 label: const Text('Editar perfil'),
               ))
         : p.blocked
-            ? OutlinedButton.icon(
-                onPressed: _busy ? null : _unblock,
-                icon: const Icon(Icons.block_rounded, size: 18),
-                label: const Text('Desbloquear'),
-              )
+            ? AppButton.secondary(onPressed: _busy ? null : _unblock, icon: const Icon(Icons.block_rounded, size: 18), child: const Text('Desbloquear'))
             : _busy
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
             : _following
-                ? OutlinedButton.icon(
-                    onPressed: _toggleFollow,
-                    icon: const Icon(Icons.check_rounded, size: 18),
-                    label: const Text('Siguiendo'),
-                  )
-                : FilledButton.icon(
-                    onPressed: _toggleFollow,
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Seguir'),
-                  );
+                ? AppButton.secondary(onPressed: _toggleFollow, icon: const Icon(Icons.check_rounded, size: 18), child: const Text('Siguiendo'))
+                : AppButton.primary(onPressed: _toggleFollow, icon: const Icon(Icons.add_rounded, size: 18), child: const Text('Seguir'));
     return Container(
       color: AppColors.surface,
       padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s12),

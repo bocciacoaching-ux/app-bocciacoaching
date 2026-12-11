@@ -10,6 +10,7 @@ import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../../shared/widgets/court_drawing.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Colores de las bolas de boccia.
 Color get kBallRed => AppColors.teamRed;
@@ -434,7 +435,7 @@ class MetersField extends StatelessWidget {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Aceptar')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Aceptar')),
         ],
       ),
     );
@@ -742,10 +743,7 @@ Future<SectionSetup?> showSectionSetupSheet(
                 const Spacer(),
                 TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
                 const SizedBox(width: AppSpace.s8),
-                FilledButton(
-                  onPressed: () => Navigator.pop(ctx, current),
-                  child: Text(applyLabel ?? 'Aplicar'),
-                ),
+                AppButton.primary(onPressed: () => Navigator.pop(ctx, current), child: Text(applyLabel ?? 'Aplicar')),
               ]),
             ]),
           ),

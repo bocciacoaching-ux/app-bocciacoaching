@@ -12,6 +12,7 @@ import '../../athlete/views/training_player_screen.dart';
 import 'intensity_widgets.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Abre el modo entrenamiento para que el entrenador registre la sesión por el
 /// atleta (sin dispositivo). Devuelve cuando el entrenador sale.
@@ -296,11 +297,7 @@ class LiveTrainingCard extends StatelessWidget {
               const SizedBox(height: AppSpace.s8),
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: onConduct,
-                  icon: Icon(s.state == LiveState.scheduled ? Icons.play_arrow_rounded : Icons.edit_note_rounded, size: 18),
-                  label: Text(s.state == LiveState.scheduled ? 'Iniciar por el atleta' : 'Registrar desde aquí'),
-                ),
+                child: AppButton.secondary(onPressed: onConduct, icon: Icon(s.state == LiveState.scheduled ? Icons.play_arrow_rounded : Icons.edit_note_rounded, size: 18), child: Text(s.state == LiveState.scheduled ? 'Iniciar por el atleta' : 'Registrar desde aquí')),
               ),
             ],
           ]),
@@ -502,14 +499,9 @@ class _RatingSheetState extends State<_RatingSheet> {
             const Spacer(),
             TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('Cancelar')),
             const SizedBox(width: AppSpace.s8),
-            FilledButton.icon(
-              onPressed: _saving ? null : _save,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              icon: _saving
+            AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Icon(Icons.check_rounded, size: 18),
-              label: const Text('Guardar'),
-            ),
+                  : const Icon(Icons.check_rounded, size: 18), child: const Text('Guardar')),
           ]),
         ]),
       ),
@@ -752,7 +744,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                   const SizedBox(height: AppSpace.s8),
                   Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   const SizedBox(height: AppSpace.s8),
-                  OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
+                  AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
                 ]),
         ),
       );
@@ -777,15 +769,10 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           _info(Icons.schedule_rounded, 'Aún no empieza',
               'Cuando el atleta inicie la sesión verás aquí su avance tanda por tanda.'),
           const SizedBox(height: AppSpace.s8),
-          FilledButton.icon(
-            onPressed: () async {
+          AppButton.primary(onPressed: () async {
               await openCoachConducted(context, sessionId: widget.sessionId, athleteName: s.athleteName);
               if (mounted) _load(silent: true);
-            },
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, padding: const EdgeInsets.symmetric(vertical: AppSpace.s12)),
-            icon: const Icon(Icons.play_arrow_rounded),
-            label: const Text('Iniciar por el atleta (no tiene dispositivo)'),
-          ),
+            }, icon: const Icon(Icons.play_arrow_rounded), child: const Text('Iniciar por el atleta (no tiene dispositivo)')),
         ]
         else ...[
           for (var i = 0; i < d.parts.length; i++) ...[
@@ -1019,11 +1006,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
               if (canRate && !p.coachRated && (p.finished || p.athleteReported))
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.s8),
-                  child: OutlinedButton.icon(
-                    onPressed: () => _rate(p),
-                    icon: const Icon(Icons.star_outline_rounded, size: 18),
-                    label: const Text('Calificar este bloque'),
-                  ),
+                  child: AppButton.secondary(onPressed: () => _rate(p), icon: const Icon(Icons.star_outline_rounded, size: 18), child: const Text('Calificar este bloque')),
                 ),
             ]),
           ),
@@ -1084,11 +1067,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                 child: const Text('Borrar'),
               ),
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, (clear: false, value: value)),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              child: const Text('Guardar'),
-            ),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, (clear: false, value: value)), child: const Text('Guardar')),
           ],
         );
       }),

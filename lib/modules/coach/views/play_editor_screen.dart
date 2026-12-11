@@ -9,6 +9,7 @@ import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../../shared/widgets/court_drawing.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 const _red = Color(0xFFD32F2F);
 const _blue = Color(0xFF1565C0);
@@ -478,11 +479,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, c.text),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: const Text('Listo'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('Listo')),
         ],
       ),
     );
@@ -1089,11 +1086,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       ],
       if (close != null) ...[
         const SizedBox(height: AppSpace.s12),
-        FilledButton(
-          onPressed: close,
-          style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(44)),
-          child: const Text('Listo'),
-        ),
+        AppButton.primary(onPressed: close, child: const Text('Listo')),
       ],
     ]);
   }
@@ -1397,11 +1390,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         content: const Text('Los cambios de la jugada se pierden.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir editando')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Salir'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
         ],
       ),
     );
@@ -1431,14 +1420,10 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.s12),
-              child: FilledButton(
-                onPressed: () {
+              child: AppButton.primary(onPressed: () {
                   _dirty = false;
                   Navigator.of(context).pop(sc);
-                },
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-                child: const Text('Listo'),
-              ),
+                }, child: const Text('Listo')),
             ),
           ],
         ),
@@ -1496,11 +1481,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                   _toolbar(),
                   if (selThrow != null && !_playing) ...[
                     const SizedBox(height: AppSpace.s8),
-                    OutlinedButton.icon(
-                      onPressed: () => _openActionSheet(selThrow),
-                      icon: const Icon(Icons.tune_rounded, size: 18),
-                      label: Text('Acción del lanzamiento ${selThrow + 1}'),
-                    ),
+                    AppButton.secondary(onPressed: () => _openActionSheet(selThrow), icon: const Icon(Icons.tune_rounded, size: 18), child: Text('Acción del lanzamiento ${selThrow + 1}')),
                   ],
                   if (_selElement != null && !_playing) ...[
                     const SizedBox(height: AppSpace.s8),

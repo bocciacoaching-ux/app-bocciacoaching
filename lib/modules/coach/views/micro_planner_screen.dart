@@ -27,6 +27,7 @@ import 'exercise_bank_screen.dart';
 import 'throw_time_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// "Planificar semana": genera las sesiones de un microciclo con el formato
 /// de la Selección (VPM → % del día → componentes → ejercicios), teniendo en
@@ -175,11 +176,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Revisar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.warningFill),
-            child: const Text('Programar igual'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), color: AppColors.warningFill, child: const Text('Programar igual')),
         ],
       ),
     );
@@ -247,11 +244,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Guardar sin ella')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: const Text('Indicarla'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, false), child: const Text('Indicarla')),
         ],
       ),
     );
@@ -370,11 +363,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver al macro')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.warningFill),
-            child: const Text('Mantener el cambio'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), color: AppColors.warningFill, child: const Text('Mantener el cambio')),
         ],
       ),
     );
@@ -441,11 +430,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             child: const Text('Cambiar el día'),
           ),
           if (canCompensate)
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, 'blocks'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              child: const Text('Compensar con otros bloques'),
-            ),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, 'blocks'), child: const Text('Compensar con otros bloques')),
         ],
       ),
     );
@@ -516,11 +501,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         content: const Text('Se perderán los ajustes que hiciste en esta semana. ¿Continuar?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: const Text('Descartar'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Descartar')),
         ],
       ),
     );
@@ -560,11 +541,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, int.tryParse(ctrl.text)),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: const Text('Aplicar'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, int.tryParse(ctrl.text)), child: const Text('Aplicar')),
         ],
       ),
     );
@@ -724,11 +701,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           ],
         ),
         actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: const Text('Listo'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx), child: const Text('Listo')),
         ],
       ),
     );
@@ -890,12 +863,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               const SizedBox(height: AppSpace.s8),
               Text(_error ?? 'No se pudo generar el plan.', textAlign: TextAlign.center),
               const SizedBox(height: AppSpace.s12),
-              FilledButton.icon(
-                onPressed: _load,
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-                icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('Reintentar'),
-              ),
+              AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')),
             ]),
           ),
         ),
@@ -1232,16 +1200,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                       style: TextStyle(fontSize: AppType.caption, color: AppColors.warning)),
               ]),
             ),
-            OutlinedButton.icon(
-              onPressed: _editWeekVpm,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: BorderSide(color: AppColors.primary30),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              icon: const Icon(Icons.edit_outlined, size: 16),
-              label: const Text('Ajustar'),
-            ),
+            AppButton.secondary(onPressed: _editWeekVpm, icon: const Icon(Icons.edit_outlined, size: 16), child: const Text('Ajustar')),
           ]),
         ],
       ),
@@ -1458,11 +1417,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   }),
                 ),
                 const SizedBox(height: AppSpace.s12),
-                OutlinedButton.icon(
-                  onPressed: () => _editDaySetup(day),
-                  icon: const Icon(Icons.tune_rounded, size: 18),
-                  label: const Text('Montaje del día: modalidad, cajón, color, distancia y manos'),
-                ),
+                AppButton.secondary(onPressed: () => _editDaySetup(day), icon: const Icon(Icons.tune_rounded, size: 18), child: const Text('Montaje del día: modalidad, cajón, color, distancia y manos')),
               ],
             ],
           ),
@@ -1479,11 +1434,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               icon: const Icon(Icons.local_library_outlined, size: 18),
               label: const Text('Agregar del banco de ejercicios'),
             ),
-            OutlinedButton.icon(
-              onPressed: () => _addCustomBlock(day),
-              icon: const Icon(Icons.add_box_outlined, size: 18),
-              label: const Text('Agregar bloque de entrenamiento'),
-            ),
+            AppButton.secondary(onPressed: () => _addCustomBlock(day), icon: const Icon(Icons.add_box_outlined, size: 18), child: const Text('Agregar bloque de entrenamiento')),
           ]),
         ],
       ],
@@ -1545,16 +1496,13 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () {
+          AppButton.primary(onPressed: () {
               final b = block.text.trim();
               final e = exercise.text.trim();
               final t = int.tryParse(throws.text.trim()) ?? 0;
               if ((askBlock && b.isEmpty) || e.isEmpty || t <= 0) return;
               Navigator.pop(ctx, (askBlock ? b : null, e, t));
-            },
-            child: const Text('Agregar'),
-          ),
+            }, child: const Text('Agregar')),
         ],
       ),
     );
@@ -1981,15 +1929,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               const SizedBox(height: AppSpace.s16),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primaryFill,
-                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: const Text('Listo'),
-                ),
+                child: AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Listo')),
               ),
             ]),
           ),
@@ -2111,15 +2051,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 const SizedBox(height: AppSpace.s4),
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(ctx, selected),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primaryFill,
-                      padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    child: const Text('Listo'),
-                  ),
+                  child: AppButton.primary(onPressed: () => Navigator.pop(ctx, selected), child: const Text('Listo')),
                 ),
               ]),
             ),
@@ -2417,20 +2349,12 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         if (canRequest) ...[
           const SizedBox(height: AppSpace.s8),
           Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-            FilledButton.icon(
-              onPressed: () => _requestDoubleLoad(plan, day, d),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-              icon: const Icon(Icons.send_rounded, size: 18),
-              label: Text(d.rejected ? 'Pedir de nuevo' : 'Pedir autorización'),
-            ),
+            AppButton.danger(onPressed: () => _requestDoubleLoad(plan, day, d), icon: const Icon(Icons.send_rounded, size: 18), child: Text(d.rejected ? 'Pedir de nuevo' : 'Pedir autorización')),
             if (day.throws > 0)
-              OutlinedButton(
-                onPressed: () => setState(() {
+              AppButton.secondary(onPressed: () => setState(() {
                   day.setVolume(plan.weekVpm, 0);
                   _dirty = true;
-                }),
-                child: const Text('Dejar el día libre'),
-              ),
+                }), child: const Text('Dejar el día libre')),
           ]),
         ],
       ]),
@@ -2498,11 +2422,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             ]),
           ),
           const SizedBox(height: AppSpace.s12),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(46)),
-            child: const Text('Enviar solicitud'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Enviar solicitud')),
         ]),
       ),
     );
@@ -2556,11 +2476,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: const Text('Guardar el resto'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Guardar el resto')),
         ],
       ),
     );
@@ -2612,7 +2528,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           content: const Text('La semana se vuelve a calcular con la marca y se pierden los cambios sin guardar. ¿Seguir?'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Seguir')),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Seguir')),
           ],
         ),
       );
@@ -2740,16 +2656,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ]),
           ),
-          FilledButton.icon(
-            onPressed: _saving || day.blocked || day.throws == 0 ? null : _create,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryFill,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            icon: Icon(_editing ? Icons.save_rounded : Icons.add_task_rounded, size: 20),
-            label: Text(_editing ? 'Guardar cambios' : 'Crear sesión'),
-          ),
+          AppButton.primary(onPressed: _saving || day.blocked || day.throws == 0 ? null : _create, icon: Icon(_editing ? Icons.save_rounded : Icons.add_task_rounded, size: 20), child: Text(_editing ? 'Guardar cambios' : 'Crear sesión')),
         ]),
       ]),
     );
@@ -2793,16 +2700,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
             ),
-            FilledButton.icon(
-              onPressed: _saving ? null : _create,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primaryFill,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              icon: const Icon(Icons.playlist_add_check_rounded, size: 20),
-              label: const Text('Crear sesiones'),
-            ),
+            AppButton.primary(onPressed: _saving ? null : _create, icon: const Icon(Icons.playlist_add_check_rounded, size: 20), child: const Text('Crear sesiones')),
           ]),
         ],
       ),

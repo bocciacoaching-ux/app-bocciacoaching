@@ -25,6 +25,7 @@ import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import 'athlete_profile_screen.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 // ---------------------------------------------------------------------------
 // Modelo UI de atleta (construido a partir de TeamMember de la API)
 // ---------------------------------------------------------------------------
@@ -387,21 +388,10 @@ class _AthletesScreenState extends State<AthletesScreen> {
               style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm, height: 1.5),
             ),
             const SizedBox(height: AppSpace.s20),
-            ElevatedButton.icon(
-              onPressed: () {
+            AppButton.primary(onPressed: () {
                 final selected = tp.selectedTeam;
                 if (selected != null) tp.fetchMembers(selected.teamId);
-              },
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar', style: TextStyle(fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryFill,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.s12, horizontal: AppSpace.s24),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                elevation: 0,
-              ),
-            ),
+              }, icon: const Icon(Icons.refresh_rounded), expand: true, child: const Text('Reintentar', style: TextStyle(fontWeight: FontWeight.bold))),
           ],
         ),
       ),

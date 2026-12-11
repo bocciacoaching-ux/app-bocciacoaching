@@ -7,6 +7,7 @@ import '../widgets/macrocycle_style.dart';
 import 'micro_planner_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// "Doble carga": la Selección (equipo de nivel federación) autoriza o rechaza
 /// que otros equipos del atleta (regional, liga, club) le programen sesión en
@@ -84,11 +85,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: const Text('Autorizar'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Autorizar')),
         ],
       ),
     );
@@ -128,19 +125,11 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
             ),
             Row(children: [
               Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-                  child: const Text('Volver'),
-                ),
+                child: AppButton.secondary(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
               ),
               const SizedBox(width: AppSpace.s8),
               Expanded(
-                child: FilledButton(
-                  onPressed: note.text.trim().isEmpty ? null : () => Navigator.pop(ctx, true),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill, minimumSize: const Size.fromHeight(46)),
-                  child: const Text('Rechazar'),
-                ),
+                child: AppButton.danger(onPressed: note.text.trim().isEmpty ? null : () => Navigator.pop(ctx, true), child: const Text('Rechazar')),
               ),
             ]),
           ]),
@@ -246,12 +235,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
             const SizedBox(height: AppSpace.s8),
             Text(_error ?? 'No se pudieron cargar las autorizaciones.', textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.s12),
-            FilledButton.icon(
-              onPressed: _load,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Reintentar'),
-            ),
+            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')),
           ]),
         ),
       );
@@ -401,26 +385,14 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
               const SizedBox(height: AppSpace.s8),
               Row(children: [
                 Expanded(
-                  child: OutlinedButton(
-                    onPressed: busy ? null : () => _reject(r),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.error,
-                      side: BorderSide(color: AppColors.error.withValues(alpha: 0.45)),
-                      minimumSize: const Size.fromHeight(44),
-                    ),
-                    child: const Text('Rechazar'),
-                  ),
+                  child: AppButton.secondary(onPressed: busy ? null : () => _reject(r), color: AppColors.error, child: const Text('Rechazar')),
                 ),
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
-                  child: FilledButton(
-                    onPressed: busy ? null : () => _approve(r),
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(44)),
-                    child: busy
+                  child: AppButton.primary(onPressed: busy ? null : () => _approve(r), child: busy
                         ? const SizedBox(
                             width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                        : const Text('Autorizar'),
-                  ),
+                        : const Text('Autorizar')),
                 ),
               ]),
             ] else if (r.canCancel) ...[

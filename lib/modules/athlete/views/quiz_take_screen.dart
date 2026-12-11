@@ -7,6 +7,7 @@ import '../../../data/models/theory.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../coach/widgets/theory_widgets.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// El atleta responde el cuestionario del bloque teórico: una pregunta por
 /// pantalla y, al enviar, ve su nota, las correctas y la explicación con la
@@ -95,7 +96,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
             : 'Te faltan $missing ${missing == 1 ? 'pregunta' : 'preguntas'} sin responder; contarán como incorrectas. ¿Enviar de todas formas?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Revisar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Enviar')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Enviar')),
         ],
       ),
     );
@@ -129,7 +130,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
             content: const Text('Tus respuestas no se guardarán hasta que lo envíes.'),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir')),
-              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
+              AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
             ],
           ),
         );
@@ -205,15 +206,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           const Spacer(),
           SizedBox(
             height: 56,
-            child: FilledButton(
-              onPressed: () => setState(() => _started = true),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primaryFill,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                textStyle: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w900),
-              ),
-              child: const Text('EMPEZAR'),
-            ),
+            child: AppButton.primary(onPressed: () => setState(() => _started = true), child: const Text('EMPEZAR')),
           ),
         ]),
       );
@@ -301,27 +294,14 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         child: Row(children: [
           if (_index > 0)
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => _go(_index - 1),
-                icon: const Icon(Icons.arrow_back_rounded),
-                label: const Text('Anterior'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
-              ),
+              child: AppButton.secondary(onPressed: () => _go(_index - 1), icon: const Icon(Icons.arrow_back_rounded), child: const Text('Anterior')),
             ),
           if (_index > 0) const SizedBox(width: AppSpace.s8),
           Expanded(
             flex: 2,
-            child: FilledButton.icon(
-              onPressed: _sending ? null : (last ? _submit : () => _go(_index + 1)),
-              icon: _sending
+            child: AppButton.primary(onPressed: _sending ? null : (last ? _submit : () => _go(_index + 1)), icon: _sending
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Icon(last ? Icons.send_rounded : Icons.arrow_forward_rounded),
-              label: Text(last ? 'Enviar respuestas' : 'Siguiente', style: const TextStyle(fontWeight: FontWeight.w800)),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 52),
-                backgroundColor: AppColors.primaryFill,
-              ),
-            ),
+                  : Icon(last ? Icons.send_rounded : Icons.arrow_forward_rounded), child: Text(last ? 'Enviar respuestas' : 'Siguiente', style: const TextStyle(fontWeight: FontWeight.w800))),
           ),
         ]),
       ),
@@ -487,11 +467,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         const SizedBox(height: AppSpace.s8),
         SizedBox(
           height: 52,
-          child: FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
-            child: const Text('CONTINUAR'),
-          ),
+          child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), child: const Text('CONTINUAR')),
         ),
       ],
     );

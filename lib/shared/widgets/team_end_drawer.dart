@@ -9,6 +9,7 @@ import 'user_avatar.dart';
 
 import 'app_notice.dart';
 import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 /// Modelo de datos para un equipo en el selector (legacy / datos estáticos).
 class TeamOption {
   final String name;
@@ -261,19 +262,13 @@ class TeamEndDrawer extends StatelessWidget {
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('Cancelar'),
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.errorFill,
-            ),
-            onPressed: () {
+          AppButton.danger(onPressed: () {
               Navigator.of(ctx).pop();
               // TODO: Llamar al endpoint de la API para abandonar el equipo.
               ScaffoldMessenger.of(context).showSnackBar(
                 AppNotice.snackBar('Has abandonado el equipo "${team.nameTeam}"'),
               );
-            },
-            child: const Text('Abandonar'),
-          ),
+            }, child: const Text('Abandonar')),
         ],
       ),
     );
@@ -322,8 +317,7 @@ class TeamEndDrawer extends StatelessWidget {
               const SizedBox(height: AppSpace.s24),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () async {
+                child: AppButton.primary(onPressed: () async {
                     Navigator.of(context).pop();
                     final result = await Navigator.of(context)
                         .pushNamed(AppRoutes.teamForm);
@@ -336,16 +330,7 @@ class TeamEndDrawer extends StatelessWidget {
                             .fetchTeams(session.userId);
                       }
                     }
-                  },
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Crear nuevo equipo'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primaryFill,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                  ),
-                ),
+                  }, icon: const Icon(Icons.add, size: 18), child: const Text('Crear nuevo equipo')),
               ),
             ],
           ],

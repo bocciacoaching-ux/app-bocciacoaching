@@ -12,6 +12,7 @@ import '../widgets/section_setup_widgets.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// Pantalla completa para agregar o editar una sección de sesión.
 ///
 /// Incluye todos los campos: nombre, lanzamientos, diagonal propia/rival,
@@ -570,9 +571,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
   Widget _buildSaveButton() {
     return SizedBox(
       width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: _isSaving ? null : _saveSection,
-        icon: _isSaving
+      child: AppButton.primary(onPressed: _isSaving ? null : _saveSection, icon: _isSaving
             ? const SizedBox(
                 width: 20,
                 height: 20,
@@ -581,18 +580,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
                   strokeWidth: 2,
                 ),
               )
-            : Icon(_isEditing ? Icons.save_outlined : Icons.add),
-        label: Text(_isEditing ? 'Guardar Cambios' : 'Agregar Sección'),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryFill,
-          foregroundColor: AppColors.white,
-          disabledBackgroundColor: AppColors.actionPrimaryDisabled,
-          minimumSize: const Size(0, 52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      ),
+            : Icon(_isEditing ? Icons.save_outlined : Icons.add), child: Text(_isEditing ? 'Guardar Cambios' : 'Agregar Sección')),
     );
   }
 

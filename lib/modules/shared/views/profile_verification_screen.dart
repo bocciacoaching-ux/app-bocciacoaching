@@ -12,6 +12,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -208,11 +209,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         content: const Text('Se borran los documentos que enviaste. Podrás enviarla de nuevo cuando quieras.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Cancelar solicitud'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Cancelar solicitud')),
         ],
       ),
     );
@@ -246,7 +243,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         const SizedBox(height: AppSpace.s8),
-                        OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
+                        AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
                       ]),
                     ),
             )
@@ -341,10 +338,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           Row(children: [
             TextButton(onPressed: _cancel, child: const Text('Cancelar solicitud')),
             const Spacer(),
-            OutlinedButton(
-              onPressed: () => setState(() => _editing = true),
-              child: const Text('Reenviar con cambios'),
-            ),
+            AppButton.secondary(onPressed: () => setState(() => _editing = true), child: const Text('Reenviar con cambios')),
           ]),
         ]),
       );
@@ -438,8 +432,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       const SizedBox(height: AppSpace.s8),
       Row(children: [
         Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () async {
+          child: AppButton.secondary(onPressed: () async {
               final now = DateTime.now();
               final d = await showDatePicker(
                 context: context,
@@ -449,10 +442,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                 helpText: 'Fecha de nacimiento',
               );
               if (d != null) setState(() => _birth = d);
-            },
-            icon: const Icon(Icons.cake_outlined, size: 18),
-            label: Text(_birth == null ? 'Fecha de nacimiento' : _date(_birth!)),
-          ),
+            }, icon: const Icon(Icons.cake_outlined, size: 18), child: Text(_birth == null ? 'Fecha de nacimiento' : _date(_birth!))),
         ),
         if (!v.isCoach) ...[
           const SizedBox(width: AppSpace.s8),
@@ -532,17 +522,9 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         ),
       ),
       const SizedBox(height: AppSpace.s12),
-      FilledButton(
-        onPressed: _sending ? null : () => _submit(v),
-        style: FilledButton.styleFrom(
-          backgroundColor: kVerifiedBlue,
-          padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        child: _sending
+      AppButton.primary(onPressed: _sending ? null : () => _submit(v), color: kVerifiedBlue, child: _sending
             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-            : const Text('Enviar a revisión', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body)),
-      ),
+            : const Text('Enviar a revisión', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body))),
       if (_editing)
         TextButton(onPressed: () => setState(() => _editing = false), child: const Text('No reenviar')),
     ];

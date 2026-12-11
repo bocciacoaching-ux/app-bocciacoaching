@@ -15,6 +15,7 @@ import 'feed_rich_text.dart';
 import 'youtube_embed.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 void feedSnack(BuildContext context, String msg, {bool error = false}) => ScaffoldMessenger.of(context)
     .showSnackBar(SnackBar(content: Text(msg), backgroundColor: error ? AppColors.error : null));
@@ -453,15 +454,11 @@ class _ReportFormState extends State<_ReportForm> {
           const SizedBox(height: AppSpace.s8),
           Row(children: [
             Expanded(
-              child: OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+              child: AppButton.secondary(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
             ),
             const SizedBox(width: AppSpace.s8),
             Expanded(
-              child: FilledButton(
-                onPressed: _send,
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-                child: const Text('Enviar reporte'),
-              ),
+              child: AppButton.primary(onPressed: _send, child: const Text('Enviar reporte')),
             ),
           ]),
         ]),
@@ -583,11 +580,7 @@ Future<bool> blockFeedUser(
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Bloquear'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Bloquear')),
         ],
       ),
     ),
@@ -746,11 +739,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
             content: const Text('Se borra con sus imágenes, reacciones y comentarios. No se puede deshacer.'),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-                child: const Text('Borrar'),
-              ),
+              AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
             ],
           ),
         );
@@ -1079,17 +1068,8 @@ class _FeedPersonTileState extends State<FeedPersonTile> {
                     child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                   )
                 : widget.person.isFollowing
-                    ? OutlinedButton(
-                        onPressed: _toggle,
-                        style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
-                        child: const Text('Siguiendo'),
-                      )
-                    : FilledButton(
-                        onPressed: _toggle,
-                        style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primaryFill, visualDensity: VisualDensity.compact),
-                        child: const Text('Seguir'),
-                      ),
+                    ? AppButton.secondary(onPressed: _toggle, size: AppButtonSize.sm, child: const Text('Siguiendo'))
+                    : AppButton.primary(onPressed: _toggle, size: AppButtonSize.sm, child: const Text('Seguir')),
         ]),
       ),
     );

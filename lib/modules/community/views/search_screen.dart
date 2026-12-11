@@ -10,6 +10,7 @@ import '../widgets/feed_widgets.dart';
 import '../widgets/trending_tags.dart';
 import 'tag_screen.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 Future<void> openFeedSearch(BuildContext context, {String query = ''}) => Navigator.of(context)
     .push(MaterialPageRoute(builder: (_) => CommunitySearchScreen(initialQuery: query)));
@@ -303,7 +304,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
     if (_error != null) {
       return [
         _note(_error!),
-        Center(child: OutlinedButton(onPressed: _search, child: const Text('Reintentar'))),
+        Center(child: AppButton.secondary(onPressed: _search, child: const Text('Reintentar'))),
       ];
     }
     final more = _loadingMore

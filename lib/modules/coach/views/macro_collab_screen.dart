@@ -11,6 +11,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import '../widgets/macro_collab_widgets.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -203,13 +204,9 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: () {
+            AppButton.danger(onPressed: () {
                 if (ctrl.text.trim().length >= 3) Navigator.pop(ctx, true);
-              },
-              style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-              child: const Text('Rechazar'),
-            ),
+              }, child: const Text('Rechazar')),
           ],
         ),
       );
@@ -288,7 +285,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
             : 'Vuelve a ser el macro activo de ${c.athleteName}. Solo se puede si no tiene otro macro activo.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(archive ? 'Archivar' : 'Activar')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text(archive ? 'Archivar' : 'Activar')),
         ],
       ),
     );
@@ -358,7 +355,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Text(_error!, textAlign: TextAlign.center),
                     const SizedBox(height: AppSpace.s12),
-                    OutlinedButton(onPressed: _loadAll, child: const Text('Reintentar')),
+                    AppButton.secondary(onPressed: _loadAll, child: const Text('Reintentar')),
                   ]),
                 ),
               )
@@ -393,7 +390,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             TextButton(onPressed: () => _respondEdit(false), child: const Text('No, gracias')),
             const SizedBox(width: AppSpace.s6),
-            FilledButton(onPressed: () => _respondEdit(true), child: const Text('Aceptar edición')),
+            AppButton.primary(onPressed: () => _respondEdit(true), child: const Text('Aceptar edición')),
           ]),
         ]),
       );
@@ -660,16 +657,8 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
               child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
             )
           else if (c.canEdit && r.pending) ...[
-            OutlinedButton(
-              onPressed: () => _decide(r, false),
-              style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
-              child: const Text('Rechazar'),
-            ),
-            FilledButton(
-              onPressed: () => _decide(r, true),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.successFill),
-              child: const Text('Aceptar'),
-            ),
+            AppButton.secondary(onPressed: () => _decide(r, false), color: AppColors.error, child: const Text('Rechazar')),
+            AppButton.primary(onPressed: () => _decide(r, true), color: AppColors.successFill, child: const Text('Aceptar')),
           ] else if (mineRequest)
             TextButton(onPressed: () => _cancel(r), child: const Text('Retirar')),
         ]),
@@ -696,12 +685,9 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () {
+          AppButton.primary(onPressed: () {
               if (ctrl.text.trim().isNotEmpty) Navigator.pop(ctx, true);
-            },
-            child: const Text('Enviar'),
-          ),
+            }, child: const Text('Enviar')),
         ],
       ),
     );

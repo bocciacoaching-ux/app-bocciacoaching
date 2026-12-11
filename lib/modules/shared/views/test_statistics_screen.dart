@@ -4,6 +4,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class TestStatisticsScreen extends StatefulWidget {
   final String evaluationType;
   final List<String> athletes;
@@ -92,21 +93,15 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
                 ),
                 const SizedBox(width: AppSpace.s12),
                 Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
+                  child: AppButton.primary(onPressed: () {
                       // Exportar o guardar resultados
                       ScaffoldMessenger.of(context).showSnackBar(
                         AppNotice.snackBar('Resultados guardados correctamente', type: NoticeType.success),
                       );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryFill,
-                    ),
-                    child: const Text(
+                    }, expand: true, child: const Text(
                       'Guardar',
                       style: TextStyle(color: AppColors.white),
-                    ),
-                  ),
+                    )),
                 ),
               ],
             ),

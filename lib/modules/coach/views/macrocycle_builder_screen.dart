@@ -20,6 +20,7 @@ import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/location_picker.dart';
 import '../../../shared/widgets/date_range_pick.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// Pantalla para construir un macrociclo nuevo.
 ///
 /// Flujo:
@@ -169,24 +170,13 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               padding: const EdgeInsets.only(top: AppSpace.s16),
               child: Row(
                 children: [
-                  ElevatedButton(
-                    onPressed: details.onStepContinue,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryFill,
-                      foregroundColor: AppColors.white,
-                      minimumSize: const Size(120, 44),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(
+                  AppButton.primary(onPressed: details.onStepContinue, size: AppButtonSize.sm, child: Text(
                       _currentStep == 2
                           ? 'Calcular'
                           : _currentStep == 3
                               ? 'Recalcular'
                               : 'Siguiente',
-                    ),
-                  ),
+                    )),
                   const SizedBox(width: AppSpace.s12),
                   if (_currentStep > 0)
                     TextButton(
@@ -621,19 +611,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         const SizedBox(height: AppSpace.s16),
 
         // Botón agregar evento
-        OutlinedButton.icon(
-          onPressed: _showAddEventDialog,
-          icon: const Icon(Icons.add),
-          label: const Text('Agregar evento'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            side: BorderSide(color: AppColors.primary),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            minimumSize: const Size(double.infinity, 44),
-          ),
-        ),
+        AppButton.secondary(onPressed: _showAddEventDialog, icon: const Icon(Icons.add), size: AppButtonSize.sm, expand: true, child: const Text('Agregar evento')),
         const SizedBox(height: AppSpace.s12),
 
         // Lista de eventos
@@ -915,8 +893,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
               onPressed: () => Navigator.of(ctx).pop(),
               child: const Text('Cancelar'),
             ),
-            ElevatedButton(
-              onPressed: () {
+            AppButton.primary(onPressed: () {
                 if (nameCtrl.text.trim().isEmpty ||
                     eventStart == null ||
                     eventEnd == null) {
@@ -955,16 +932,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                   _events.sort((a, b) => a.startDate.compareTo(b.startDate));
                 });
                 Navigator.of(ctx).pop();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryFill,
-                foregroundColor: AppColors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Text(editing == null ? 'Agregar' : 'Guardar'),
-            ),
+              }, expand: true, child: Text(editing == null ? 'Agregar' : 'Guardar')),
           ],
         );
         },
@@ -1167,25 +1135,13 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         // Botón guardar
         SizedBox(
           width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: _saving ? null : _saveMacrocycle,
-            icon: _saving
+          child: AppButton.primary(onPressed: _saving ? null : _saveMacrocycle, icon: _saving
                 ? const SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white),
                   )
-                : const Icon(Icons.save_outlined),
-            label: Text(_saving ? 'Guardando…' : 'Guardar macrociclo'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryFill,
-              foregroundColor: AppColors.white,
-              minimumSize: const Size(double.infinity, 52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
+                : const Icon(Icons.save_outlined), expand: true, child: Text(_saving ? 'Guardando…' : 'Guardar macrociclo')),
         ),
       ],
     );

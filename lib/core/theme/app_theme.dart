@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 import 'app_dimens.dart';
+import '../../shared/widgets/app_button.dart';
 
 /// Tema centralizado de la aplicación.
 ///
@@ -11,9 +12,6 @@ abstract final class AppTheme {
   static ThemeData get light => current;
 
   /// Esquina de todos los botones.
-  static const _buttonShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(12)),
-  );
 
   static ColorScheme get _scheme => ColorScheme(
         brightness: AppColors.isDark ? Brightness.dark : Brightness.light,
@@ -79,35 +77,19 @@ abstract final class AppTheme {
           contentPadding:
               const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
         ),
+        // Todos los botones salen del mismo estilo que AppButton (radio 12,
+        // altura 48, texto 14 seminegrita; 16 a todo el ancho); los de texto, chicos.
         elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryFill,
-            foregroundColor: AppColors.onColor,
-            minimumSize: const Size(double.infinity, 52),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            textStyle: AppTextStyles.buttonLarge,
-          ),
+          style: AppButton.styleFor(AppButtonVariant.primary, expand: true),
         ),
-        // Todos los botones con esquina de radio 12.
         filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primaryFill,
-            foregroundColor: AppColors.onColor,
-            shape: _buttonShape,
-          ),
+          style: AppButton.styleFor(AppButtonVariant.primary),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            shape: _buttonShape,
-            // En oscuro el azul de relleno no contrasta sobre la superficie;
-            // primary es el azul de texto de cada modo.
-            foregroundColor: AppColors.primary,
-          ),
+          style: AppButton.styleFor(AppButtonVariant.secondary),
         ),
         textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(shape: _buttonShape, foregroundColor: AppColors.primary),
+          style: AppButton.styleFor(AppButtonVariant.tertiary, size: AppButtonSize.sm),
         ),
         textTheme: const TextTheme(
           headlineLarge: AppTextStyles.headlineLarge,

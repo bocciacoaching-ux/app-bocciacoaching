@@ -11,6 +11,7 @@ import '../widgets/feed_rich_text.dart';
 import '../widgets/feed_widgets.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Publicación con sus reacciones y comentarios. Devuelve la publicación
 /// actualizada, o 'deleted' si se borró.
@@ -110,11 +111,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         content: Text(c.mine ? '¿Borrar tu comentario?' : '¿Borrar el comentario de ${c.author.name} en tu publicación?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Borrar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
         ],
       ),
     );

@@ -10,6 +10,7 @@ import '../../../data/models/throw_time.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Cálculo del VPM de un atleta con la prueba de tiempo de 10 bolas.
 ///
@@ -190,10 +191,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, double.tryParse(ctrl.text.replaceAll(',', '.'))),
-            child: const Text('Guardar'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, double.tryParse(ctrl.text.replaceAll(',', '.'))), child: const Text('Guardar')),
         ],
       ),
     );
@@ -438,15 +436,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
             SizedBox(
               width: double.infinity,
               height: 64,
-              child: FilledButton.icon(
-                onPressed: _finished ? null : _tap,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _running ? color : AppColors.primary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                icon: Icon(_running ? Icons.flag_rounded : Icons.play_arrow_rounded, size: 28),
-                label: Text(buttonLabel, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
-              ),
+              child: AppButton.primary(onPressed: _finished ? null : _tap, icon: Icon(_running ? Icons.flag_rounded : Icons.play_arrow_rounded, size: 28), color: _running ? color : AppColors.primary, child: Text(buttonLabel, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold))),
             ),
             const SizedBox(height: AppSpace.s8),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -474,13 +464,9 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
           onChanged: (v) => setState(() => _applyToVpm = v),
           title: const Text('Actualizar el VPM base con este resultado', style: TextStyle(fontSize: AppType.bodySm)),
         ),
-        FilledButton.icon(
-          onPressed: _saving || _done.length < 3 ? null : _saveTest,
-          icon: _saving
+        AppButton.primary(onPressed: _saving || _done.length < 3 ? null : _saveTest, icon: _saving
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-              : const Icon(Icons.save_outlined),
-          label: Text('Guardar prueba (${_done.length} bolas)'),
-        ),
+              : const Icon(Icons.save_outlined), child: Text('Guardar prueba (${_done.length} bolas)')),
       ]),
     );
   }
@@ -616,11 +602,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
           ]),
         ),
         const SizedBox(height: AppSpace.s12),
-        FilledButton.icon(
-          onPressed: _saving || throwMinutes <= 0 || !_sessionDirty ? null : _saveSession,
-          icon: const Icon(Icons.save_outlined),
-          label: Text(_data?.secondsPerBall == null ? 'Guardar sesión' : 'Guardar sesión y actualizar VPM'),
-        ),
+        AppButton.primary(onPressed: _saving || throwMinutes <= 0 || !_sessionDirty ? null : _saveSession, icon: const Icon(Icons.save_outlined), child: Text(_data?.secondsPerBall == null ? 'Guardar sesión' : 'Guardar sesión y actualizar VPM')),
         if (_data != null) ...[
           const SizedBox(height: AppSpace.s8),
           Text('VPM base actual: ${_data!.baseVpm} · ${_data!.baseSource}',

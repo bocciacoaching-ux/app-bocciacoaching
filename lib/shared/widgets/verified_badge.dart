@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import 'app_modal.dart';
 import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 
 /// Azul de la insignia de verificado (distinto del color primario de la app).
 const Color kVerifiedBlue = Color(0xFF1D6FC2);
@@ -129,11 +130,7 @@ Future<void> showVerifiedInfo(BuildContext context, {String? name, String? summa
         const SizedBox(height: AppSpace.s12),
         Align(
           alignment: Alignment.centerRight,
-          child: FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: const Text('Entendido'),
-          ),
+          child: AppButton.primary(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Entendido')),
         ),
       ]),
     ),

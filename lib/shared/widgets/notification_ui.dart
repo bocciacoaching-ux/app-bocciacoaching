@@ -410,30 +410,11 @@ class _NotificationCardState extends State<NotificationCard> {
     }
     return Row(children: [
       Expanded(
-        child: OutlinedButton.icon(
-          onPressed: _decline,
-          icon: const Icon(Icons.close_rounded, size: 16),
-          label: const Text('Rechazar'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.textSecondary,
-            side: BorderSide(color: AppColors.border),
-            minimumSize: const Size(0, 40),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-        ),
+        child: AppButton.secondary(onPressed: _decline, icon: const Icon(Icons.close_rounded, size: 16), size: AppButtonSize.sm, color: AppColors.textSecondary, child: const Text('Rechazar')),
       ),
       const SizedBox(width: AppSpace.s8),
       Expanded(
-        child: FilledButton.icon(
-          onPressed: _accept,
-          icon: const Icon(Icons.check_rounded, size: 16),
-          label: const Text('Aceptar'),
-          style: FilledButton.styleFrom(
-            backgroundColor: color,
-            minimumSize: const Size(0, 40),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-        ),
+        child: AppButton.primary(onPressed: _accept, icon: const Icon(Icons.check_rounded, size: 16), size: AppButtonSize.sm, color: color, child: const Text('Aceptar')),
       ),
     ]);
   }

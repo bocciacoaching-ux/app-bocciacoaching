@@ -10,6 +10,7 @@ import '../../../data/providers/team_provider.dart';
 import '../../../data/providers/wellness_provider.dart';
 import '../wellness_navigation.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Paso intermedio tras el login / al reanudar sesion (atletas): consulta
 /// `GET /wellness/me/today` y decide:
@@ -153,12 +154,7 @@ class _ErrorView extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           height: 52,
-          child: FilledButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Reintentar'),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-          ),
+          child: AppButton.primary(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
         ),
         const SizedBox(height: AppSpace.s8),
         TextButton.icon(

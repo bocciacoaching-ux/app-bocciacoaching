@@ -7,6 +7,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import '../../shared/views/profile_verification_screen.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -51,11 +52,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
           content: const Text('Su solicitud seguirá en revisión, pero sin tu aval. Tendrá que demostrar su rol con otro soporte.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-              child: const Text('No la conozco'),
-            ),
+            AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('No la conozco')),
           ],
         ),
       );
@@ -180,22 +177,13 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
         const SizedBox(height: AppSpace.s12),
         Row(children: [
           Expanded(
-            child: FilledButton(
-              onPressed: busy || _coachVerified == false ? null : () => _answer(r, true),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.successFill),
-              child: busy
+            child: AppButton.primary(onPressed: busy || _coachVerified == false ? null : () => _answer(r, true), color: AppColors.successFill, child: busy
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Sí, es mi atleta'),
-            ),
+                  : const Text('Sí, es mi atleta')),
           ),
           const SizedBox(width: AppSpace.s8),
           Expanded(
-            child: OutlinedButton(
-              onPressed: busy || _coachVerified == false ? null : () => _answer(r, false),
-              style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.error, side: BorderSide(color: AppColors.error)),
-              child: const Text('No lo conozco'),
-            ),
+            child: AppButton.secondary(onPressed: busy || _coachVerified == false ? null : () => _answer(r, false), color: AppColors.error, child: const Text('No lo conozco')),
           ),
         ]),
       ]),

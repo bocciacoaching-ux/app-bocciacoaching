@@ -17,6 +17,7 @@ import 'intensity_calibration_screen.dart';
 import 'live_training_screen.dart';
 import 'training_session_detail_screen.dart' show openSessionDetail;
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Tablero "En vivo" del entrenador: solo las sesiones de hoy, con
 /// el avance de cada uno actualizándose solo. En pantallas grandes se pueden
@@ -220,7 +221,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
         child: _error == null
             ? CircularProgressIndicator(color: AppColors.primary)
             : _empty(Icons.cloud_off_rounded, 'No pudimos cargar', _error!,
-                action: OutlinedButton(onPressed: _load, child: const Text('Reintentar'))),
+                action: AppButton.secondary(onPressed: _load, child: const Text('Reintentar'))),
       );
     }
 

@@ -778,11 +778,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           Text('Crea un macrociclo para planificar las sesiones de tus atletas.',
               textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s12),
-          FilledButton.icon(
-            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.macrocycleBuilder),
-            icon: const Icon(Icons.add),
-            label: const Text('Crear macrociclo'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.of(context).pushNamed(AppRoutes.macrocycleBuilder), icon: const Icon(Icons.add), child: const Text('Crear macrociclo')),
         ]),
       );
 
@@ -793,7 +789,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           const SizedBox(height: AppSpace.s8),
           Text(error, textAlign: TextAlign.center),
           const SizedBox(height: AppSpace.s8),
-          FilledButton(onPressed: retry, child: const Text('Reintentar')),
+          AppButton.primary(onPressed: retry, child: const Text('Reintentar')),
         ]),
       );
 
@@ -1452,19 +1448,11 @@ class _ActivitySheetState extends State<_ActivitySheet> {
       return Row(children: [
         SizedBox(width: 64, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))),
         Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () => _pickDate(start),
-            icon: const Icon(Icons.event_rounded, size: 18),
-            label: Text(_fmtDate(d)),
-          ),
+          child: AppButton.secondary(onPressed: () => _pickDate(start), icon: const Icon(Icons.event_rounded, size: 18), child: Text(_fmtDate(d))),
         ),
         if (!_allDay) ...[
           const SizedBox(width: AppSpace.s8),
-          OutlinedButton.icon(
-            onPressed: () => _pickTime(start),
-            icon: const Icon(Icons.schedule_rounded, size: 18),
-            label: Text(_fmtTime(d)),
-          ),
+          AppButton.secondary(onPressed: () => _pickTime(start), icon: const Icon(Icons.schedule_rounded, size: 18), child: Text(_fmtTime(d))),
         ],
       ]);
     }
@@ -1537,13 +1525,9 @@ class _ActivitySheetState extends State<_ActivitySheet> {
                     label: const Text('Eliminar'),
                   ),
                 const Spacer(),
-                FilledButton.icon(
-                  onPressed: _busy ? null : _save,
-                  icon: _busy
+                AppButton.primary(onPressed: _busy ? null : _save, icon: _busy
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.save_outlined),
-                  label: const Text('Guardar'),
-                ),
+                      : const Icon(Icons.save_outlined), child: const Text('Guardar')),
               ]),
             ],
           ),

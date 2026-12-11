@@ -17,6 +17,7 @@ import '../../../shared/widgets/user_avatar.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class TestDirectionPanelScreen extends StatefulWidget {
   const TestDirectionPanelScreen({super.key});
 
@@ -149,22 +150,11 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                 onChanged: provider.setHands,
               ),
               const SizedBox(height: AppSpace.s32),
-              ElevatedButton(
-                onPressed: provider.selectedAthletes.isEmpty ||
+              AppButton.primary(onPressed: provider.selectedAthletes.isEmpty ||
                         _evalNameController.text.isEmpty ||
                         provider.isLoading
                     ? null
-                    : () => _startNewEvaluation(context, provider),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryFill,
-                  foregroundColor: AppColors.white,
-                  padding: const EdgeInsets.all(AppSpace.s20),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 2,
-                ),
-                child: provider.isLoading
+                    : () => _startNewEvaluation(context, provider), expand: true, child: provider.isLoading
                     ? const SizedBox(
                         width: 20,
                         height: 20,
@@ -180,8 +170,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.1,
                         ),
-                      ),
-              ),
+                      )),
             ],
           ),
         ),
@@ -803,20 +792,9 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                   ),
                 ),
               const SizedBox(height: AppSpace.s4),
-              OutlinedButton(
-                onPressed: provider.currentShotNumber > 1
+              AppButton.secondary(onPressed: provider.currentShotNumber > 1
                     ? () => provider.previousShot()
-                    : null,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  side: BorderSide(color: AppColors.border),
-                  foregroundColor: AppColors.textSecondary,
-                ),
-                child: const Text('Anterior'),
-              ),
+                    : null, color: AppColors.textSecondary, expand: true, child: const Text('Anterior')),
             ],
           ),
         ),
@@ -835,23 +813,12 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                 ),
               if (config.nextBox == null) const SizedBox(height: AppSpace.s12),
               const SizedBox(height: AppSpace.s4),
-              ElevatedButton(
-                onPressed: provider.canGoNext && !provider.isLoading
+              AppButton.primary(onPressed: provider.canGoNext && !provider.isLoading
                     ? () {
                         _targetKey.currentState?.reset();
                         provider.nextShot();
                       }
-                    : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryFill,
-                  foregroundColor: AppColors.white,
-                  minimumSize: const Size(double.infinity, 50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 0,
-                ),
-                child: provider.isLoading
+                    : null, expand: true, child: provider.isLoading
                     ? const SizedBox(
                         width: 18,
                         height: 18,
@@ -867,8 +834,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                         ),
-                      ),
-              ),
+                      )),
             ],
           ),
         ),

@@ -16,6 +16,7 @@ import '../../coach/widgets/macrocycle_style.dart';
 import 'training_player_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// "Mi Calendario" del deportista al estilo Google Calendar / Teams:
 /// vistas Día, Semana (rejilla por horas), Mes y Agenda. Cada sesión es un
@@ -211,16 +212,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
     };
 
     final nav = Row(mainAxisSize: MainAxisSize.min, children: [
-      OutlinedButton(
-        onPressed: () => setState(() => _anchor = _dayOf(DateTime.now())),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.textPrimary,
-          side: BorderSide(color: AppColors.border),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          visualDensity: VisualDensity.compact,
-        ),
-        child: const Text('Hoy'),
-      ),
+      AppButton.secondary(onPressed: () => setState(() => _anchor = _dayOf(DateTime.now())), size: AppButtonSize.sm, color: AppColors.textPrimary, child: const Text('Hoy')),
       const SizedBox(width: AppSpace.s4),
       IconButton(
         tooltip: 'Anterior',
@@ -506,31 +498,21 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
             const SizedBox(height: AppSpace.s16),
             Row(children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () {
+                child: AppButton.secondary(onPressed: () {
                     Navigator.pop(ctx);
                     Navigator.of(context).pushNamed('/training-session-detail', arguments: s.trainingSessionId);
-                  },
-                  icon: const Icon(Icons.list_alt_rounded, size: 18),
-                  label: const Text('Ver detalle'),
-                ),
+                  }, icon: const Icon(Icons.list_alt_rounded, size: 18), child: const Text('Ver detalle')),
               ),
               if (!s.isCompleted && s.statusKey != 'cancelada' && canTrain) ...[
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () async {
+                  child: AppButton.primary(onPressed: () async {
                       Navigator.pop(ctx);
                       await Navigator.of(context).push(MaterialPageRoute(
                           builder: (_) => TrainingPlayerScreen(sessionId: s.trainingSessionId)));
                       if (mounted) _load();
-                    },
-                    style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primaryFill),
-                    icon: Icon(s.statusKey == 'en_proceso' ? Icons.play_circle_fill_rounded : Icons.bolt_rounded,
-                        size: 18),
-                    label: Text(s.statusKey == 'en_proceso' ? 'Continuar' : 'Entrenar'),
-                  ),
+                    }, icon: Icon(s.statusKey == 'en_proceso' ? Icons.play_circle_fill_rounded : Icons.bolt_rounded,
+                        size: 18), child: Text(s.statusKey == 'en_proceso' ? 'Continuar' : 'Entrenar')),
                 ),
               ],
             ]),

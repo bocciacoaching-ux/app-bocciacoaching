@@ -22,6 +22,7 @@ import '../../../shared/widgets/info_card.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// Tipos de evaluacion disponibles.
 enum _EvalKind { fuerza, direccion, saremas }
 
@@ -467,38 +468,15 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () =>
-                            Navigator.pop(ctx, _PendingAction.cancelar),
-                        icon: const Icon(Icons.block_rounded, size: 18),
-                        label: const Text('Cancelarla'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.error,
-                          side: BorderSide(color: AppColors.border),
-                          padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
+                      child: AppButton.secondary(onPressed: () =>
+                            Navigator.pop(ctx, _PendingAction.cancelar), icon: const Icon(Icons.block_rounded, size: 18), color: AppColors.error, child: const Text('Cancelarla')),
                     ),
                     const SizedBox(width: AppSpace.s12),
                     Expanded(
                       flex: 2,
-                      child: ElevatedButton.icon(
-                        onPressed: () =>
-                            Navigator.pop(ctx, _PendingAction.continuar),
-                        icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                        label: const Text('Continuar',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryFill,
-                          foregroundColor: AppColors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
+                      child: AppButton.primary(onPressed: () =>
+                            Navigator.pop(ctx, _PendingAction.continuar), icon: const Icon(Icons.play_arrow_rounded, size: 20), expand: true, child: const Text('Continuar',
+                            style: TextStyle(fontWeight: FontWeight.bold))),
                     ),
                   ],
                 ),
@@ -999,40 +977,15 @@ class _EvaluationCard extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: OutlinedButton(
-                              onPressed: onCancel,
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.error,
-                                side:
-                                    BorderSide(color: AppColors.border),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
-                              ),
-                              child: const Text('Cancelar'),
-                            ),
+                            child: AppButton.secondary(onPressed: onCancel, color: AppColors.error, child: const Text('Cancelar')),
                           ),
                           const SizedBox(width: AppSpace.s8),
                           Expanded(
                             flex: 2,
-                            child: ElevatedButton.icon(
-                              onPressed: onContinue,
-                              icon: const Icon(Icons.play_arrow_rounded,
-                                  size: 20),
-                              label: const Text('Continuar',
+                            child: AppButton.primary(onPressed: onContinue, icon: const Icon(Icons.play_arrow_rounded,
+                                  size: 20), expand: true, child: const Text('Continuar',
                                   style:
-                                      TextStyle(fontWeight: FontWeight.bold)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryFill,
-                                foregroundColor: AppColors.white,
-                                elevation: 0,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: AppSpace.s12),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
-                              ),
-                            ),
+                                      TextStyle(fontWeight: FontWeight.bold))),
                           ),
                         ],
                       ),

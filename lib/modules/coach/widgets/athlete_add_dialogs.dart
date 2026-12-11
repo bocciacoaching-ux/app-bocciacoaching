@@ -8,6 +8,7 @@ import '../../../core/services/team_invitation_service.dart';
 import '../../../core/theme/app_colors.dart';
 import 'macrocycle_style.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // Modales para sumar deportistas al equipo: registrar e invitar.
@@ -593,17 +594,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
         const SizedBox(height: AppSpace.s8),
       ]),
       actions: [
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            side: BorderSide(color: AppColors.primary40),
-            minimumSize: const Size(0, 46),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-          onPressed: _copyAccess,
-          icon: const Icon(Icons.copy_rounded, size: 18),
-          label: const Text('Copiar acceso'),
-        ),
+        AppButton.secondary(onPressed: _copyAccess, icon: const Icon(Icons.copy_rounded, size: 18), child: const Text('Copiar acceso')),
         const SizedBox(width: AppSpace.s8),
         FilledButton(
           style: _primaryStyle,
@@ -791,11 +782,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
             : 'El enlace del correo enviado a ${p.email} dejará de funcionar.'),
         actions: [
           TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Volver')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('Cancelar invitación'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.of(c).pop(true), child: const Text('Cancelar invitación')),
         ],
       ),
     );

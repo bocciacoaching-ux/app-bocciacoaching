@@ -27,6 +27,7 @@ import 'throw_time_screen.dart';
 import '../widgets/macro_plan_chart.dart';
 import '../../../shared/widgets/date_range_pick.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Detalle de un macrociclo: resumen con la línea de tiempo de etapas,
 /// eventos, mesociclos, semanas y distribución del entrenamiento.
@@ -240,11 +241,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
               'Aún no has definido los porcentajes por tipo de mesociclo. ¿Quieres definirlos ahora?'),
           actions: [
             TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Ahora no')),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              child: const Text('Definir'),
-            ),
+            AppButton.primary(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Definir')),
           ],
         ),
       );
@@ -264,11 +261,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: const Text('Aplicar'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Aplicar')),
         ],
       ),
     );
@@ -305,11 +298,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: const Text('Replanificar'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Replanificar')),
         ],
       ),
     );
@@ -411,11 +400,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('Seguir editando'),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop('save'),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-            child: const Text('Guardar'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.of(ctx).pop('save'), child: const Text('Guardar')),
         ],
       ),
     );
@@ -595,21 +580,13 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             child: Text('Tienes cambios sin guardar',
                 style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600)),
           ),
-          FilledButton.icon(
-            onPressed: _saving ? null : _save,
-            icon: _saving
+          AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                 ? const SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white),
                   )
-                : const Icon(Icons.save_outlined, size: 18),
-            label: Text(_saving ? 'Guardando…' : 'Guardar'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primaryFill,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-          ),
+                : const Icon(Icons.save_outlined, size: 18), child: Text(_saving ? 'Guardando…' : 'Guardar')),
         ],
       ),
     );
@@ -794,30 +771,11 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
-                onPressed: () => exportMacrocycleToExcel(context, _macrocycle),
-                icon: const Icon(Icons.table_view_outlined),
-                label: const Text('Exportar a Excel'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primaryFill,
-                  minimumSize: const Size(0, 52),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
+              child: AppButton.primary(onPressed: () => exportMacrocycleToExcel(context, _macrocycle), icon: const Icon(Icons.table_view_outlined), child: const Text('Exportar a Excel')),
             ),
             const SizedBox(width: AppSpace.s12),
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => exportMacrocycleToExcel(context, _macrocycle, share: true),
-                icon: const Icon(Icons.share_outlined),
-                label: const Text('Compartir'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: BorderSide(color: AppColors.primary),
-                  minimumSize: const Size(0, 52),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
+              child: AppButton.secondary(onPressed: () => exportMacrocycleToExcel(context, _macrocycle, share: true), icon: const Icon(Icons.share_outlined), child: const Text('Compartir')),
             ),
           ],
         ),
@@ -869,16 +827,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           ]),
           if (_isEditing) ...[
             const SizedBox(height: AppSpace.s12),
-            OutlinedButton.icon(
-              onPressed: _generalDialog,
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('Editar nombre, fechas y notas'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.white,
-                side: BorderSide(color: AppColors.white.withValues(alpha: 0.6)),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
+            AppButton.secondary(onPressed: _generalDialog, icon: const Icon(Icons.edit_outlined, size: 18), color: AppColors.white, child: const Text('Editar nombre, fechas y notas')),
           ],
         ],
       ),
@@ -1014,8 +963,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: () {
+            AppButton.primary(onPressed: () {
                 final name = nameCtrl.text.trim().isEmpty ? selected.label : nameCtrl.text.trim();
                 final periods = List<MacrocyclePeriod>.from(_macrocycle.periods);
                 periods[index] = period.copyWith(type: selected, name: name);
@@ -1025,10 +973,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                     .toList();
                 _update(_macrocycle.copyWith(periods: periods, microcycles: micros));
                 Navigator.of(ctx).pop();
-              },
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              child: const Text('Aplicar'),
-            ),
+              }, child: const Text('Aplicar')),
           ],
         ),
       ),
@@ -1224,8 +1169,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: () {
+            AppButton.primary(onPressed: () {
                 if (nameCtrl.text.trim().isEmpty || start == null || end == null) {
                   setD(() => error = 'Completa el nombre y las fechas del evento.');
                   return;
@@ -1252,10 +1196,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 }
                 _update(_macrocycle.copyWith(events: events));
                 Navigator.of(ctx).pop();
-              },
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              child: Text(isNew ? 'Agregar' : 'Aplicar'),
-            ),
+              }, child: Text(isNew ? 'Agregar' : 'Aplicar')),
           ],
         ),
       ),
@@ -1371,8 +1312,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: () {
+            AppButton.primary(onPressed: () {
                 if (nameCtrl.text.trim().isEmpty) {
                   setD(() => error = 'El nombre es requerido.');
                   return;
@@ -1388,10 +1328,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   notes: notesCtrl.text.trim(),
                 ));
                 Navigator.of(ctx).pop();
-              },
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              child: const Text('Aplicar'),
-            ),
+              }, child: const Text('Aplicar')),
           ],
         ),
       ),
@@ -1577,8 +1514,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: () {
+            AppButton.primary(onPressed: () {
                 final name = nameCtrl.text.trim().isEmpty ? meso.name : nameCtrl.text.trim();
                 final mesocycles = List<Mesocycle>.from(_macrocycle.mesocycles);
                 mesocycles[index] = meso.copyWith(
@@ -1591,10 +1527,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                     .toList();
                 _update(_macrocycle.copyWith(mesocycles: mesocycles, microcycles: micros));
                 Navigator.of(ctx).pop();
-              },
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
-              child: const Text('Aplicar'),
-            ),
+              }, child: const Text('Aplicar')),
           ],
         ),
       ),

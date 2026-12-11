@@ -14,6 +14,7 @@ import '../../athlete/widgets/boccia_shot_animation.dart';
 import 'play_editor_screen.dart';
 import '../widgets/section_setup_widgets.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Crear o editar un ejercicio del banco. Con [copyOf] crea uno propio a partir
 /// de otro (p. ej. uno del Modelo COA).
@@ -237,7 +238,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           content: const Text('El borrador nuevo reemplaza la jugada que tienes en la cancha.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reemplazar')),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reemplazar')),
           ],
         ),
       );

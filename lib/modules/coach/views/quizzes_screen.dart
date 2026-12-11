@@ -12,6 +12,7 @@ import 'quiz_results_screen.dart';
 import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Entrenamiento teórico del entrenador: cuestionarios sobre el reglamento
 /// World Boccia. Se crean a mano, desde el banco de preguntas o generados al
@@ -100,11 +101,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             '¿Eliminar "${q.title}"? Las sesiones y los resultados que ya lo usan conservan sus datos.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
-            child: const Text('Eliminar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
         ],
       ),
     );
@@ -165,7 +162,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
         const SizedBox(height: AppSpace.s8),
         Text(_error!, textAlign: TextAlign.center),
         const SizedBox(height: AppSpace.s12),
-        Center(child: FilledButton(onPressed: _load, child: const Text('Reintentar'))),
+        Center(child: AppButton.primary(onPressed: _load, child: const Text('Reintentar'))),
       ]);
     }
     final attempts = _quizzes.fold<int>(0, (a, q) => a + q.attempts);
@@ -454,13 +451,9 @@ class _GenerateSheetState extends State<_GenerateSheet> {
               const SizedBox(height: AppSpace.s12),
               SizedBox(
                 height: 50,
-                child: FilledButton.icon(
-                  onPressed: _busy ? null : _go,
-                  icon: _busy
+                child: AppButton.primary(onPressed: _busy ? null : _go, icon: _busy
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.auto_awesome_rounded),
-                  label: const Text('Generar', style: TextStyle(fontWeight: FontWeight.w800)),
-                ),
+                      : const Icon(Icons.auto_awesome_rounded), child: const Text('Generar', style: TextStyle(fontWeight: FontWeight.w800))),
               ),
             ],
           ),

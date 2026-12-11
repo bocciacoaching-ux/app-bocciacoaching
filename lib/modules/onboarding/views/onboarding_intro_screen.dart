@@ -10,6 +10,7 @@ import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/statistics_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Carrusel de bienvenida que se muestra a los usuarios nuevos la primera
 /// vez que entran a la aplicación, justo antes de aterrizar en el dashboard
@@ -545,39 +546,12 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
           children: [
             Expanded(
               flex: 2,
-              child: OutlinedButton(
-                onPressed: slide.isWelcome ? _finish : _back,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                  foregroundColor: AppColors.primary,
-                  side: BorderSide(color: AppColors.primary),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  textStyle: const TextStyle(
-                      fontSize: AppType.body, fontWeight: FontWeight.w600),
-                ),
-                child: Text(secondaryLabel),
-              ),
+              child: AppButton.secondary(onPressed: slide.isWelcome ? _finish : _back, child: Text(secondaryLabel)),
             ),
             const SizedBox(width: AppSpace.s12),
             Expanded(
               flex: 3,
-              child: ElevatedButton(
-                onPressed: isLast ? () => _finish(route: actionRoute) : _next,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                  backgroundColor: AppColors.primaryFill,
-                  foregroundColor: AppColors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  textStyle: const TextStyle(
-                      fontSize: AppType.body, fontWeight: FontWeight.w600),
-                ),
-                child: Text(primaryLabel),
-              ),
+              child: AppButton.primary(onPressed: isLast ? () => _finish(route: actionRoute) : _next, child: Text(primaryLabel)),
             ),
           ],
         ),
