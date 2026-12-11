@@ -7,6 +7,7 @@
 /// componente entre sus ejercicios.
 library;
 
+import 'double_load.dart';
 import 'section_setup.dart';
 
 double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
@@ -523,6 +524,20 @@ class MicroPlan {
   /// Avisos de la secuencia (p. ej. una sesión que no cabe por un festivo).
   final List<String> sequenceNotes;
 
+  /// Días con compromiso de la Selección (doble carga) y su autorización.
+  List<DoubleLoadDay> doubleLoad;
+
+  /// Compromiso de la Selección del [day] (lunes … domingo), o null.
+  DoubleLoadDay? doubleLoadFor(String day) {
+    for (final d in doubleLoad) {
+      if (d.day == day) return d;
+    }
+    return null;
+  }
+
+  /// El [day] no se puede programar sin autorización de la Selección.
+  bool doubleLoadBlocked(String day) => doubleLoadFor(day)?.blocked ?? false;
+
   MicroPlan({
     required this.microcycleId,
     required this.macrocycleId,
@@ -544,6 +559,7 @@ class MicroPlan {
     this.exerciseAverages = const {},
     this.weekTarget = 0,
     this.sequenceNotes = const [],
+    this.doubleLoad = const [],
   });
 
   int get weekThrows => days.fold(0, (a, d) => a + d.throws);
@@ -581,6 +597,9 @@ class MicroPlan {
       editingSessionId: j['editingSessionId']?.toString(),
       weekTarget: (j['weekTarget'] as num?)?.toInt() ?? 0,
       sequenceNotes: (j['sequenceNotes'] is List) ? (j['sequenceNotes'] as List).map((e) => '$e').toList() : const [],
+      doubleLoad: (j['doubleLoad'] is List)
+          ? (j['doubleLoad'] as List).whereType<Map<String, dynamic>>().map(DoubleLoadDay.fromJson).toList()
+          : const [],
       exerciseAverages: {
         for (final a in _list(j['exerciseAverages']))
           if (a['code'] != null) a['code'].toString().toUpperCase(): (a['effectiveness'] as num?)?.toDouble() ?? 0,
@@ -597,7 +616,8 @@ class MicroPlan {
         if (editingSessionId != null) 'sessionId': editingSessionId,
         'days': [
           for (final d in days)
-            if (!d.blocked && d.throws > 0 && (onlyDay == null || d.day == onlyDay))
+            // Los días con la Selección sin autorización no se envían.
+            if (!d.blocked && d.throws > 0 && !doubleLoadBlocked(d.day) && (onlyDay == null || d.day == onlyDay))
               {
                 'day': d.day,
                 'percent': weekVpm <= 0 ? 0 : d.throws / weekVpm,

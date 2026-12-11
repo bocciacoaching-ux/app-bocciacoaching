@@ -8,6 +8,7 @@ import '../../../core/services/effectiveness_service.dart';
 import '../../../core/services/micro_plan_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
+import '../../../data/models/double_load.dart';
 import '../../../data/models/effectiveness.dart';
 import '../../../data/models/micro_plan.dart';
 import '../../../data/models/microcycle.dart';
@@ -668,6 +669,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       return;
     }
     if (!_withinBalance(plan)) return;
+    if (!await _confirmDoubleLoad(plan)) return;
+    if (!mounted) return;
     if (!await _confirmIntensity(plan.days)) return;
     if (!mounted) return;
     final warnings = [
@@ -724,6 +727,16 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final day = plan.days[_dayIndex];
     if (day.blocked || day.throws == 0) {
       showMacroSnack(context, 'Este día no tiene lanzamientos para la sesión.', error: true);
+      return;
+    }
+    if (plan.doubleLoadBlocked(day.day)) {
+      final dl = plan.doubleLoadFor(day.day)!;
+      showMacroSnack(
+          context,
+          dl.pending
+              ? 'La Selección aún no autoriza el ${day.label.toLowerCase()}: espera su respuesta.'
+              : 'El ${day.label.toLowerCase()} ${plan.athleteName} está con ${dl.nationalTeamName}: pide autorización primero.',
+          error: true);
       return;
     }
     if (!_withinBalance(plan)) return;
@@ -937,6 +950,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             Expanded(child: Text(w, style: const TextStyle(fontSize: 12.5))),
           ]),
         ),
+      if (plan.doubleLoadFor(day.day) case final dl?) ...[_doubleLoadCard(plan, day, dl), const SizedBox(height: 10)],
       _dayEditor(plan, day),
     ];
   }
@@ -957,6 +971,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           const SizedBox(height: 14),
           _balanceCard(plan),
           for (final n in plan.sequenceNotes) _warningLine(n),
+          if (plan.doubleLoad.isNotEmpty) ...[const SizedBox(height: 14), _doubleLoadSummary(plan)],
           const SizedBox(height: 20),
           Row(children: [
             const Expanded(
@@ -980,6 +995,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           _daySelector(plan),
           const SizedBox(height: 8),
           _dayMarkBar(plan, plan.days[_dayIndex]),
+          if (plan.doubleLoadFor(plan.days[_dayIndex].day) case final dl?) _doubleLoadCard(plan, plan.days[_dayIndex], dl),
           const SizedBox(height: 8),
           _dayEditor(plan, plan.days[_dayIndex]),
           const SizedBox(height: 20),
@@ -1262,6 +1278,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     if (d.mark != null) ...[
                       Icon(d.isHoliday ? Icons.beach_access_rounded : Icons.emoji_events_rounded,
                           size: 12, color: selected ? AppColors.white : AppColors.accent2),
+                      const SizedBox(width: 3),
+                    ],
+                    if (plan.doubleLoadFor(d.day) case final dl?) ...[
+                      Icon(_doubleLoadIcon(dl), size: 12, color: selected ? AppColors.white : _doubleLoadColor(dl)),
                       const SizedBox(width: 3),
                     ],
                     Text(_bySequence && d.sequence != null ? 'Día ${d.sequence}' : d.label.substring(0, 3),
@@ -2236,6 +2256,276 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5))),
         ]),
       );
+
+  // ── Doble carga (Selección) ───────────────────────────────────────
+
+  static IconData _doubleLoadIcon(DoubleLoadDay d) => d.approved
+      ? Icons.check_circle_rounded
+      : d.pending
+          ? Icons.hourglass_top_rounded
+          : Icons.lock_rounded;
+
+  static Color _doubleLoadColor(DoubleLoadDay d) =>
+      d.approved ? AppColors.success : d.pending ? AppColors.warning : AppColors.error;
+
+  String _dlDate(MicroPlan plan, DoubleLoadDay d) {
+    var label = d.day;
+    for (final x in plan.days) {
+      if (x.day == d.day) label = x.label;
+    }
+    return d.date == null ? label : '$label ${d.date!.day}';
+  }
+
+  /// Resumen de la semana: qué días el atleta está con la Selección y cómo va cada autorización.
+  Widget _doubleLoadSummary(MicroPlan plan) {
+    final team = plan.doubleLoad.first.nationalTeamName;
+    final blocked = plan.doubleLoad.where((d) => d.blocked).length;
+    return MacroCard(
+      accent: AppColors.error,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.shield_outlined, color: AppColors.error, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('Doble carga · $team',
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+          ),
+        ]),
+        const SizedBox(height: 4),
+        Text(
+          '${plan.athleteName} también entrena con $team. '
+          '${blocked == 0 ? 'Todos sus días con la Selección están autorizados.' : 'La Selección tiene prioridad: esos días necesitan su autorización.'}',
+          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 8),
+        for (final d in plan.doubleLoad)
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () {
+              final i = plan.days.indexWhere((x) => x.day == d.day);
+              if (i >= 0) setState(() => _dayIndex = i);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(children: [
+                Icon(_doubleLoadIcon(d), size: 18, color: _doubleLoadColor(d)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text.rich(TextSpan(children: [
+                    TextSpan(text: _dlDate(plan, d), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    TextSpan(text: ' · ${d.detail}'),
+                  ]), style: const TextStyle(fontSize: 13)),
+                ),
+                Text(
+                  switch (d.status) {
+                    DoubleLoadStatus.approved => 'Autorizado',
+                    DoubleLoadStatus.pending => 'Pendiente',
+                    DoubleLoadStatus.rejected => 'Rechazado',
+                    _ => 'Bloqueado',
+                  },
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _doubleLoadColor(d)),
+                ),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  /// Tarjeta del día elegido cuando el atleta tiene compromiso con la Selección.
+  Widget _doubleLoadCard(MicroPlan plan, MicroPlanDay day, DoubleLoadDay d) {
+    final color = _doubleLoadColor(d);
+    final when = _dlDate(plan, d);
+    final String title;
+    final String text;
+    if (d.approved) {
+      title = '$when · autorizado por ${d.nationalTeamName}';
+      text = (d.decisionNote ?? '').isEmpty ? d.detail : '“${d.decisionNote}”';
+    } else if (d.pending) {
+      title = '$when · autorización pendiente';
+      text = '${d.detail} · enviada a ${d.nationalTeamName}. Mientras responde, el día no se guarda.';
+    } else if (d.rejected) {
+      title = '$when · la Selección no autorizó';
+      text = (d.decisionNote ?? '').isEmpty ? d.detail : 'Motivo: ${d.decisionNote}';
+    } else {
+      title = '$when · ${plan.athleteName} entrena con ${d.nationalTeamName}';
+      text = '${d.detail}. La Selección tiene prioridad: para programar doble carga necesitas su autorización.';
+    }
+    final canRequest = !d.approved && !d.pending;
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.40)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(_doubleLoadIcon(d), color: color, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: color)),
+              const SizedBox(height: 2),
+              Text(text, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+            ]),
+          ),
+          if (d.pending && d.requestId != null)
+            TextButton(onPressed: () => _cancelDoubleLoad(plan, d), child: const Text('Cancelar')),
+        ]),
+        if (canRequest) ...[
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            FilledButton.icon(
+              onPressed: () => _requestDoubleLoad(plan, day, d),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+              icon: const Icon(Icons.send_rounded, size: 18),
+              label: Text(d.rejected ? 'Pedir de nuevo' : 'Pedir autorización'),
+            ),
+            if (day.throws > 0)
+              OutlinedButton(
+                onPressed: () => setState(() {
+                  day.setVolume(plan.weekVpm, 0);
+                  _dirty = true;
+                }),
+                child: const Text('Dejar el día libre'),
+              ),
+          ]),
+        ],
+      ]),
+    );
+  }
+
+  void _replaceDoubleLoad(MicroPlan plan, DoubleLoadDay old, {required String status, String? requestId}) {
+    setState(() {
+      plan.doubleLoad = [
+        for (final x in plan.doubleLoad)
+          if (identical(x, old))
+            DoubleLoadDay(
+              day: x.day,
+              date: x.date,
+              nationalTeamId: x.nationalTeamId,
+              nationalTeamName: x.nationalTeamName,
+              detail: x.detail,
+              status: status,
+              requestId: requestId,
+            )
+          else
+            x,
+      ];
+    });
+  }
+
+  Future<void> _requestDoubleLoad(MicroPlan plan, MicroPlanDay day, DoubleLoadDay d) async {
+    final reason = TextEditingController();
+    final send = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.surface,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(ctx).viewInsets.bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('Pedir autorización a la Selección', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+          const SizedBox(height: 4),
+          Text('${plan.athleteName} · ${_dlDate(plan, d).toLowerCase()} · ${d.detail} (${d.nationalTeamName})',
+              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+          const SizedBox(height: 14),
+          TextField(
+            controller: reason,
+            maxLength: 500,
+            maxLines: 3,
+            minLines: 2,
+            decoration: InputDecoration(
+              labelText: '¿Qué quieres hacer ese día? (opcional)',
+              hintText: day.throws > 0 ? '${day.throws} lanzamientos…' : 'Ej.: fogueo regional por la tarde',
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(10)),
+            child: const Row(children: [
+              Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Les llega una notificación a los entrenadores de la Selección. Mientras responden, el día queda bloqueado; el resto de la semana se guarda normal.',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(46)),
+            child: const Text('Enviar solicitud'),
+          ),
+        ]),
+      ),
+    );
+    final text = reason.text.trim();
+    reason.dispose();
+    if (send != true || !mounted) return;
+    final r = await _service.requestDoubleLoad(plan.microcycleId, d.day, reason: text.isEmpty ? null : text);
+    if (!mounted) return;
+    if (!r.ok) {
+      showMacroSnack(context, r.error!, error: true);
+      return;
+    }
+    _replaceDoubleLoad(plan, d, status: DoubleLoadStatus.pending, requestId: r.data!.requestId);
+    showMacroSnack(context, 'Solicitud enviada a ${d.nationalTeamName}', success: true);
+  }
+
+  Future<void> _cancelDoubleLoad(MicroPlan plan, DoubleLoadDay d) async {
+    final r = await _service.cancelDoubleLoad(d.requestId!);
+    if (!mounted) return;
+    if (!r.ok) {
+      showMacroSnack(context, r.error!, error: true);
+      return;
+    }
+    _replaceDoubleLoad(plan, d, status: DoubleLoadStatus.notRequested);
+    showMacroSnack(context, 'Solicitud cancelada', success: true);
+  }
+
+  /// Antes de guardar: los días con la Selección sin autorización no se guardan.
+  Future<bool> _confirmDoubleLoad(MicroPlan plan) async {
+    final blocked = plan.days.where((d) => !d.blocked && d.throws > 0 && plan.doubleLoadBlocked(d.day)).toList();
+    if (blocked.isEmpty) return true;
+    final others = plan.days.where((d) => !d.blocked && d.throws > 0 && !plan.doubleLoadBlocked(d.day)).length;
+    if (others == 0) {
+      showMacroSnack(context, 'Todos los días con lanzamientos están con la Selección sin autorización.', error: true);
+      return false;
+    }
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        icon: const Icon(Icons.lock_rounded, color: AppColors.error, size: 32),
+        title: const Text('Días con la Selección'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Estos días no tienen autorización y no se guardan:'),
+          const SizedBox(height: 8),
+          for (final d in blocked)
+            Text('• ${d.label}: ${plan.doubleLoadFor(d.day)!.detail}'
+                '${plan.doubleLoadFor(d.day)!.pending ? ' (pendiente)' : ''}'),
+          const SizedBox(height: 8),
+          const Text('El resto de la semana se guarda normal.'),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            child: const Text('Guardar el resto'),
+          ),
+        ],
+      ),
+    );
+    return go == true;
+  }
 
   /// Marca del día elegido: festivo (la secuencia corre), partido simulado o evaluación.
   Widget _dayMarkBar(MicroPlan plan, MicroPlanDay day) {

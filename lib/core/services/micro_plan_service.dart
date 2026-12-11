@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../data/models/double_load.dart';
 import '../../data/models/micro_plan.dart';
 import '../../data/models/throw_time.dart';
 import '../constants/app_config.dart';
@@ -77,6 +78,47 @@ class MicroPlanService {
       'No se pudo marcar el día.',
     );
   }
+
+  // ── Doble carga (Selección) ───────────────────────────────────────
+
+  /// Pide a la Selección autorización para programar el [day] (lunes … domingo) de la semana.
+  Future<MicroPlanResult<DoubleLoadRequest>> requestDoubleLoad(String microcycleId, String day, {String? reason}) =>
+      _call(
+        () => HttpLogger.post(
+          Uri.parse('$_base/double-load/requests'),
+          headers: _json,
+          showErrorNotices: false,
+          body: jsonEncode({'microcycleId': microcycleId, 'day': day, 'reason': reason}),
+        ),
+        (d) => DoubleLoadRequest.fromJson(d as Map<String, dynamic>),
+        'No se pudo enviar la solicitud.',
+      );
+
+  /// Solicitudes recibidas (mis equipos de Selección) y enviadas por mí.
+  Future<MicroPlanResult<DoubleLoadInbox>> doubleLoadInbox() => _call(
+        () => HttpLogger.get(Uri.parse('$_base/double-load/requests'), showErrorNotices: false),
+        (d) => DoubleLoadInbox.fromJson(d as Map<String, dynamic>),
+        'No se pudieron cargar las autorizaciones.',
+      );
+
+  /// La Selección autoriza o rechaza (el rechazo lleva [note]).
+  Future<MicroPlanResult<DoubleLoadRequest>> decideDoubleLoad(String requestId, {required bool approve, String? note}) =>
+      _call(
+        () => HttpLogger.put(
+          Uri.parse('$_base/double-load/requests/$requestId/decision'),
+          headers: _json,
+          showErrorNotices: false,
+          body: jsonEncode({'approve': approve, 'note': note}),
+        ),
+        (d) => DoubleLoadRequest.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar la decisión.',
+      );
+
+  Future<MicroPlanResult<bool>> cancelDoubleLoad(String requestId) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/double-load/requests/$requestId'), headers: _json, showErrorNotices: false),
+        (_) => true,
+        'No se pudo cancelar la solicitud.',
+      );
 
   /// Guarda lo que quedó en esta semana como plantilla propia de su tipo.
   Future<MicroPlanResult<bool>> saveAsTemplate(MicroPlan plan) {
