@@ -4,6 +4,7 @@ import '../../../data/providers/session_provider.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/biometric_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/network/app_messenger.dart';
 import '../../../core/utils/navigation_helper.dart';
 
 /// Pantalla de bloqueo biométrico.
@@ -70,39 +71,14 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
       }
     }
 
-    // Sin sesión válida → iniciar sesión con las credenciales guardadas
-    final credentials = await sessionProvider.getCredentials();
-
-    if (credentials == null) {
-      // No hay credenciales guardadas → enviar al login
-      if (!mounted) return;
-      setState(() => _isAuthenticating = false);
-      Navigator.of(context).pushReplacementNamed('/');
-      return;
-    }
-
-    // Llamar a la API de inicio de sesión para obtener datos actualizados
-    final result = await _authService.signIn(
-      credentials.email,
-      credentials.password,
-    );
-
+    // Sin sesión vigente: la contraseña no se guarda en el dispositivo, así
+    // que hay que iniciar sesión de nuevo.
     if (!mounted) return;
     setState(() => _isAuthenticating = false);
-
-    if (result != null && result['success'] == true) {
-      // Actualizar la sesión con los datos frescos del servidor
-      await sessionProvider
-          .saveSession(result['data'] as Map<String, dynamic>);
-      if (!mounted) return;
-      NavigationHelper.goToDashboard(context);
-    } else {
-      // Credenciales caducadas o error → mostrar mensaje y opción de ir al login
-      final message = (result != null && result['message'] != null)
-          ? result['message'] as String
-          : 'No se pudo verificar tu sesión.';
-      setState(() => _errorMessage = message);
-    }
+    await _authService.logoutLocal();
+    if (!mounted) return;
+    Navigator.of(context).pushReplacementNamed('/');
+    AppMessenger.showAfterFrame(AppMessenger.sessionExpiredMessage);
   }
 
   @override
