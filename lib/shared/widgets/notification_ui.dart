@@ -20,6 +20,8 @@ import 'verified_badge.dart';
 import '../../modules/shared/views/profile_verification_screen.dart';
 import '../../modules/coach/views/verification_endorsements_screen.dart';
 import '../../modules/coach/views/macro_collab_screen.dart';
+import '../../modules/coach/views/double_load_screen.dart';
+import '../../modules/coach/views/micro_planner_screen.dart';
 import '../../modules/community/views/post_detail_screen.dart';
 import '../../modules/community/views/public_profile_screen.dart';
 
@@ -553,6 +555,10 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
         final tab = title.contains('solicitud') || title.contains('edit') ? 1 : 0;
         return (c) => _pushPage(c, MacroCollabScreen(macroId: id, initialTab: tab));
       }
+    case 'double-load':
+      if (coach) return (c) => _pushPage(c, const DoubleLoadScreen());
+    case 'micro-plan':
+      if (id.isNotEmpty && coach) return (c) => _pushPage(c, MicroPlannerScreen(microcycleId: id));
     case 'verification-endorsements':
       if (coach) return (c) => _pushPage(c, const VerificationEndorsementsScreen());
   }

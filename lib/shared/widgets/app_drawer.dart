@@ -10,6 +10,7 @@ import '../../core/utils/navigation_helper.dart';
 import '../../core/routes/app_routes.dart';
 import 'app_scaffold.dart' show AppDrawerScope;
 import 'user_avatar.dart';
+import '../../modules/coach/views/double_load_screen.dart';
 
 /// Rutas que tienen entrada en el menú lateral.
 enum AppDrawerRoute {
@@ -408,6 +409,20 @@ class AppDrawer extends StatelessWidget {
                                 MenuNavigation.go(
                                     context, AppRoutes.liveTrainings);
                               }
+                            },
+                          ),
+                          _item(
+                            context,
+                            icon: Icons.shield_outlined,
+                            activeIcon: Icons.shield,
+                            label: 'Doble carga',
+                            featureKey: FeatureKeys.coachTraining,
+                            active: false,
+                            onTap: () {
+                              final nav = Navigator.of(context);
+                              _close(context);
+                              nav.push(MaterialPageRoute(
+                                  builder: (_) => const DoubleLoadScreen()));
                             },
                           ),
                         ],

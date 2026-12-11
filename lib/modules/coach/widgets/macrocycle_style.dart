@@ -25,6 +25,8 @@ abstract final class MacroStyle {
         MicrocycleType.ordinario => AppColors.primary,
         MicrocycleType.choque => AppColors.accent4,
         MicrocycleType.activacion => AppColors.accent2,
+        MicrocycleType.estabilizacion => AppColors.accent6,
+        MicrocycleType.intensidad => AppColors.warning,
         MicrocycleType.competitivo => AppColors.error,
         MicrocycleType.recuperacion => AppColors.success,
         MicrocycleType.transitorio => AppColors.actionSecondaryActive,
