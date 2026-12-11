@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/bank_exercise.dart';
 import '../../../data/models/micro_plan.dart';
 import '../../../data/models/section_setup.dart';
+import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../widgets/macrocycle_style.dart';
 import '../widgets/section_setup_widgets.dart';
 import 'bank_exercise_form_screen.dart';
@@ -71,6 +72,17 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         'escenarios' => AppColors.accent2,
         _ => AppColors.neutral4,
       };
+
+  /// Animación de cómo se hace el ejercicio (la misma que ve el atleta).
+  static Widget animationOf(BankExercise e, {bool animate = true, bool caption = true}) => BocciaShotAnimation(
+        code: e.code,
+        name: e.name,
+        partName: e.componentName,
+        setup: e.setup,
+        ownDiagonal: false,
+        animate: animate,
+        caption: caption,
+      );
 
   @override
   void initState() {
@@ -287,6 +299,11 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                   ]),
                 ),
               ]),
+              const SizedBox(height: 14),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 260),
+                child: animationOf(e),
+              ),
               if ((e.objective ?? '').isNotEmpty) ...[
                 const SizedBox(height: 14),
                 const Text('Objetivo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.textSecondary)),
@@ -523,9 +540,10 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
     );
   }
 
-  Widget _wrapCard(BankExercise e, {required bool draggable, bool compact = false}) {
+  Widget _wrapCard(BankExercise e, {required bool draggable, bool compact = false, bool preview = false}) {
     final card = _ExerciseCard(
       exercise: e,
+      preview: preview,
       color: colorOf(e.componentKey),
       effectiveness: _effectiveness(e),
       compact: compact,
@@ -582,7 +600,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               child: ListView.separated(
                 itemCount: items.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (_, i) => _wrapCard(items[i], draggable: draggable, compact: true),
+                itemBuilder: (_, i) => _wrapCard(items[i], draggable: draggable, compact: true, preview: true),
               ),
             ),
           ]),
@@ -604,12 +622,12 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 360,
-        mainAxisExtent: 178,
+        mainAxisExtent: 320,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
       ),
       itemCount: list.length,
-      itemBuilder: (_, i) => _wrapCard(list[i], draggable: draggable),
+      itemBuilder: (_, i) => _wrapCard(list[i], draggable: draggable, preview: true),
     );
   }
 
@@ -798,10 +816,14 @@ class _ExerciseCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onAdd;
 
+  /// Muestra la cancha con la animación del ejercicio (galería).
+  final bool preview;
+
   const _ExerciseCard({
     required this.exercise,
     required this.color,
     this.effectiveness,
+    this.preview = false,
     this.compact = false,
     this.elevated = false,
     this.onTap,
@@ -825,6 +847,21 @@ class _ExerciseCard extends StatelessWidget {
             border: Border.all(color: AppColors.neutral8),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            if (preview) ...[
+              // Cuadro fijo (el final de la jugada); al tocar, el detalle la anima.
+              SizedBox(
+                height: compact ? 92 : 130,
+                child: Stack(alignment: Alignment.center, children: [
+                  IgnorePointer(child: _ExerciseBankScreenState.animationOf(e, animate: false, caption: false)),
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), shape: BoxShape.circle),
+                    child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 20),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 8),
+            ],
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _CodeBadge(code: e.code, color: color),
               const SizedBox(width: 8),

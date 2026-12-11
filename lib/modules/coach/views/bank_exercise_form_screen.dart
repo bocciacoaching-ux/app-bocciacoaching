@@ -8,6 +8,7 @@ import '../../../data/models/bank_exercise.dart';
 import '../../../data/models/section_setup.dart';
 import '../../../data/models/team.dart';
 import '../../../data/providers/team_provider.dart';
+import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../widgets/macrocycle_style.dart';
 import '../widgets/section_setup_widgets.dart';
 
@@ -234,6 +235,27 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                         onSelected: (_) => setState(() => _method = e.key),
                       ),
                   ]),
+                ]),
+              ),
+              const SizedBox(height: 12),
+              // Cómo lo verá el atleta: la animación usa el código, el nombre y el montaje.
+              MacroCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const Text('Así lo verá el atleta', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+                  const SizedBox(height: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 250),
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge([_name, _code]),
+                      builder: (_, __) => BocciaShotAnimation(
+                        code: _code.text.trim().isEmpty ? null : _code.text.trim(),
+                        name: _name.text.trim(),
+                        partName: components[_component]!,
+                        setup: _setup,
+                        ownDiagonal: false,
+                      ),
+                    ),
+                  ),
                 ]),
               ),
               const SizedBox(height: 12),
