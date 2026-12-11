@@ -147,14 +147,14 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         title: const Text('Buscar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
         centerTitle: true,
       ),
       body: Column(children: [
         Container(
-          color: AppColors.white,
+          color: AppColors.surface,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: TextField(
             controller: _query,
@@ -181,7 +181,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                     ),
               isDense: true,
               filled: true,
-              fillColor: AppColors.neutral9,
+              fillColor: AppColors.background,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
             ),
           ),
@@ -199,9 +199,9 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
   }
 
   Widget _tabs() => Container(
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          border: Border(bottom: BorderSide(color: AppColors.neutral8)),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border(bottom: BorderSide(color: AppColors.border)),
         ),
         child: Row(children: [
           for (final t in _Tab.values)
@@ -233,16 +233,16 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
   Widget _section(String title) => Padding(
         padding: const EdgeInsets.fromLTRB(6, 12, 6, 6),
         child: Text(title,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
       );
 
   Widget _box(List<Widget> children) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(children: [
           for (var i = 0; i < children.length; i++) ...[
@@ -254,7 +254,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
 
   Widget _note(String text) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
-        child: Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary, height: 1.4)),
+        child: Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, height: 1.4)),
       );
 
   Widget _personTile(List<FeedPerson> list, int i) => FeedPersonTile(
@@ -474,12 +474,12 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
     Widget label(String t) => Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
           child: Text(t,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
         );
     return Material(
       elevation: 10,
-      color: AppColors.white,
+      color: AppColors.surface,
       shadowColor: const Color(0x55000000),
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
@@ -518,7 +518,7 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
                         Text(p.person.subtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                            style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
                       ]),
                     ),
                   ]),
@@ -526,7 +526,7 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
               ),
           ],
           if (!_loading && _result != null && tags.isEmpty && people.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(14, 14, 14, 6),
               child: Text('Sin etiquetas ni personas con ese texto.',
                   style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
@@ -537,15 +537,15 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               child: Row(children: [
-                const Icon(Icons.search_rounded, size: 17, color: AppColors.primary),
+                Icon(Icons.search_rounded, size: 17, color: AppColors.primary),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text('Ver todos los resultados de “$_text”',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
                 ),
-                const Icon(Icons.keyboard_return_rounded, size: 15, color: AppColors.primary),
+                Icon(Icons.keyboard_return_rounded, size: 15, color: AppColors.primary),
               ]),
             ),
           ),
@@ -569,17 +569,17 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
             style: const TextStyle(fontSize: 13.5),
             decoration: InputDecoration(
               hintText: 'Buscar personas, #etiquetas o publicaciones',
-              hintStyle: const TextStyle(fontSize: 13, color: AppColors.neutral5),
+              hintStyle: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               prefixIcon: const Icon(Icons.search_rounded, size: 19),
               prefixIconConstraints: const BoxConstraints(minWidth: 38),
               isDense: true,
               filled: true,
-              fillColor: AppColors.neutral9,
+              fillColor: AppColors.background,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                borderSide: BorderSide(color: AppColors.primary, width: 1.5),
               ),
             ),
           ),

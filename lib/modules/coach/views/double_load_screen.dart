@@ -85,7 +85,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
             child: const Text('Autorizar'),
           ),
         ],
@@ -111,7 +111,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
             const Text('Rechazar doble carga', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
             const SizedBox(height: 4),
             Text('${r.requesterName} · ${r.requesterTeamName} · ${_date(r.date)}',
-                style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
             const SizedBox(height: 14),
             TextField(
               controller: note,
@@ -137,7 +137,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
               Expanded(
                 child: FilledButton(
                   onPressed: note.text.trim().isEmpty ? null : () => Navigator.pop(ctx, true),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.error, minimumSize: const Size.fromHeight(46)),
+                  style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill, minimumSize: const Size.fromHeight(46)),
                   child: const Text('Rechazar'),
                 ),
               ),
@@ -195,12 +195,12 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.white,
+          backgroundColor: AppColors.surface,
           elevation: 0,
           centerTitle: true,
           title: Column(children: [
             const Text('Doble carga', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
-            if (team != null) Text(team, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+            if (team != null) Text(team, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
           ]),
           bottom: TabBar(
             labelColor: AppColors.primary,
@@ -214,7 +214,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                     const SizedBox(width: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                      decoration: BoxDecoration(color: AppColors.error, borderRadius: BorderRadius.circular(9)),
+                      decoration: BoxDecoration(color: AppColors.errorFill, borderRadius: BorderRadius.circular(9)),
                       child: Text('$pending',
                           style: const TextStyle(color: AppColors.white, fontSize: 11, fontWeight: FontWeight.w700)),
                     ),
@@ -226,7 +226,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
           ),
         ),
         body: _loading && _inbox == null
-            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+            ? Center(child: CircularProgressIndicator(color: AppColors.primary))
             : _inbox == null
                 ? _errorView()
                 : TabBarView(children: [
@@ -241,13 +241,13 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
+            Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
             const SizedBox(height: 10),
             Text(_error ?? 'No se pudieron cargar las autorizaciones.', textAlign: TextAlign.center),
             const SizedBox(height: 14),
             FilledButton.icon(
               onPressed: _load,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Reintentar'),
             ),
@@ -279,10 +279,10 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 40),
                 child: Column(children: [
-                  Icon(incoming ? Icons.inbox_outlined : Icons.outbox_outlined, size: 40, color: AppColors.neutral5),
+                  Icon(incoming ? Icons.inbox_outlined : Icons.outbox_outlined, size: 40, color: AppColors.iconMuted),
                   const SizedBox(height: 8),
                   Text(incoming ? 'No tienes solicitudes.' : 'No has enviado solicitudes.',
-                      style: const TextStyle(color: AppColors.textSecondary)),
+                      style: TextStyle(color: AppColors.textSecondary)),
                 ]),
               ),
             if (open.isNotEmpty) grid(open),
@@ -303,9 +303,9 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
         padding: const EdgeInsets.all(11),
         decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(12)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.shield_outlined, size: 18, color: AppColors.primary),
+          Icon(Icons.shield_outlined, size: 18, color: AppColors.primary),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5, color: AppColors.primary))),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 12.5, color: AppColors.primary))),
         ]),
       );
 
@@ -314,7 +314,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
       DoubleLoadStatus.pending => ('Pendiente', AppColors.warning),
       DoubleLoadStatus.approved => ('Autorizada', AppColors.success),
       DoubleLoadStatus.rejected => ('Rechazada', AppColors.error),
-      _ => ('Cancelada', AppColors.neutral5),
+      _ => ('Cancelada', AppColors.iconMuted),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -333,7 +333,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.neutral8),
+        side: BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -344,7 +344,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: AppColors.accent6,
+                backgroundColor: AppColors.chart3,
                 child: Text(_initials(who),
                     style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: 13)),
               ),
@@ -359,10 +359,10 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                         decoration: BoxDecoration(
                             color: AppColors.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(7)),
                         child: Text(r.levelLabel,
-                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
                       ),
                   ]),
-                  Text(sub, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(sub, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ]),
               ),
               _statusTag(r.status),
@@ -372,7 +372,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
               child: Row(children: [
-                const Icon(Icons.event_rounded, size: 18, color: AppColors.error),
+                Icon(Icons.event_rounded, size: 18, color: AppColors.error),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -380,7 +380,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                     if ((r.nationalDetail ?? '').isNotEmpty)
                       Text('Ese día la Selección tiene: ${r.nationalDetail!.toLowerCase()}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   ]),
                 ),
               ]),
@@ -393,7 +393,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
               const SizedBox(height: 6),
               Text(
                 '${incoming ? 'Tu nota' : 'Nota de ${r.decidedByName ?? 'la Selección'}'}: “${r.decisionNote}”',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
             if (r.canDecide) ...[
@@ -414,7 +414,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                 Expanded(
                   child: FilledButton(
                     onPressed: busy ? null : () => _approve(r),
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(44)),
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(44)),
                     child: busy
                         ? const SizedBox(
                             width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))

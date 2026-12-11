@@ -1290,7 +1290,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     ],
                     if (d.mark != null) ...[
                       Icon(d.isHoliday ? Icons.beach_access_rounded : Icons.emoji_events_rounded,
-                          size: 12, color: selected ? AppColors.white : AppColors.accent2),
+                          size: 12, color: selected ? AppColors.white : AppColors.chart5),
                       const SizedBox(width: 3),
                     ],
                     if (plan.doubleLoadFor(d.day) case final dl?) ...[
@@ -1325,7 +1325,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                         : rest
                             ? (d.date == null ? '' : '${d.date!.day}/${d.date!.month}')
                             : '${(d.throws * 100 / (plan.weekVpm == 0 ? 1 : plan.weekVpm)).round()} %',
-                    style: TextStyle(fontSize: 10.5, color: selected ? AppColors.accent1 : AppColors.textSecondary),
+                    style: TextStyle(fontSize: 10.5, color: selected ? AppColors.onColorMuted : AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -1843,11 +1843,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(8)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.view_week_rounded, size: 13, color: AppColors.primary),
+          Icon(Icons.view_week_rounded, size: 13, color: AppColors.primary),
           const SizedBox(width: 4),
           Text(setsLabel(sets),
-              style: const TextStyle(fontSize: 11.5, color: AppColors.primary, fontWeight: FontWeight.w700)),
-          const Icon(Icons.arrow_drop_down_rounded, size: 16, color: AppColors.primary),
+              style: TextStyle(fontSize: 11.5, color: AppColors.primary, fontWeight: FontWeight.w700)),
+          Icon(Icons.arrow_drop_down_rounded, size: 16, color: AppColors.primary),
         ]),
       ),
     );
@@ -1911,7 +1911,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               padding: const EdgeInsets.only(top: 10),
               child: Row(children: [
                 Expanded(child: Text(label, style: const TextStyle(fontSize: 13.5))),
-                IconButton.filledTonal(
+                IconButton.filledTonal(tooltip: 'Restar',
                   onPressed: value > min ? () => setSheet(() => onChanged(value - 1)) : null,
                   icon: const Icon(Icons.remove_rounded),
                 ),
@@ -1920,7 +1920,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   child: Text('$value',
                       textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                 ),
-                IconButton.filledTonal(
+                IconButton.filledTonal(tooltip: 'Sumar',
                   onPressed: value < max ? () => setSheet(() => onChanged(value + 1)) : null,
                   icon: const Icon(Icons.add_rounded),
                 ),
@@ -1933,7 +1933,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               const Text('Meta del ejercicio', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 2),
               Text('${s.code.isEmpty ? '' : '${s.code} · '}${s.name}',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
               const SizedBox(height: 12),
               SegmentedButton<bool>(
                 segments: const [
@@ -1951,7 +1951,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   minHits == 0
                       ? 'Sin meta: el atleta solo registra sus aciertos.'
                       : 'Meta ${(goalPct * 100).round()} %${avg == null ? '' : ' · promedio del atleta en ${s.code}: ${(avg * 100).round()} %'}',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                 ),
                 if (low) ...[
                   const SizedBox(height: 8),
@@ -1974,7 +1974,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   'El atleta lanza hasta lograr $target aciertos. Los tiros que use salen del saldo del bloque '
                   '(se reservan $cap) y la app calcula su efectividad real.'
                   '${avg == null ? '' : ' Su promedio en ${s.code}: ${(avg * 100).round()} %, unos ${(target / (avg <= 0 ? 1 : avg)).ceil()} lanzamientos.'}',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                 ),
               ],
               const SizedBox(height: 16),
@@ -1983,7 +1983,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 child: FilledButton(
                   onPressed: () => Navigator.pop(ctx, true),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.primaryFill,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -2038,18 +2038,18 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   decoration: BoxDecoration(
                     color: on ? AppColors.primary.withValues(alpha: 0.06) : null,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: on ? AppColors.primary : AppColors.neutral8, width: on ? 2 : 1.5),
+                    border: Border.all(color: on ? AppColors.primary : AppColors.border, width: on ? 2 : 1.5),
                   ),
                   child: Row(children: [
                     SizedBox(width: 92, child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold))),
                     Expanded(
                       child: Text(
                         '${size == 0 ? '1 tanda de ${s.throws}' : setsLabel(sets)}${size == team ? ' · valor del equipo' : ''}',
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                       ),
                     ),
                     Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                        color: on ? AppColors.primary : AppColors.neutral6, size: 20),
+                        color: on ? AppColors.primary : AppColors.iconMuted, size: 20),
                   ]),
                 ),
               ),
@@ -2063,7 +2063,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 const Text('Lanzamientos por tanda', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 2),
                 Text('${s.code.isEmpty ? '' : '${s.code} · '}${s.name} · ${s.throws} lanzamientos',
-                    style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                 for (final o in options) option(o, '$o'),
                 if (!options.contains(selected) && selected > 0) option(selected, '$selected'),
                 Padding(
@@ -2083,15 +2083,15 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.neutral8, width: 1.5),
+                        border: Border.all(color: AppColors.border, width: 1.5),
                       ),
-                      child: const Row(children: [
+                      child: Row(children: [
                         SizedBox(width: 92, child: Text('Otro', style: TextStyle(fontWeight: FontWeight.bold))),
                         Expanded(
                           child: Text('Escribe el tamaño',
                               style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                         ),
-                        Icon(Icons.edit_rounded, color: AppColors.neutral6, size: 18),
+                        Icon(Icons.edit_rounded, color: AppColors.iconMuted, size: 18),
                       ]),
                     ),
                   ),
@@ -2113,7 +2113,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   child: FilledButton(
                     onPressed: () => Navigator.pop(ctx, selected),
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.primaryFill,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -2225,7 +2225,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Expanded(
+          Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Saldo de la semana', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
               Text('Lo que da el macro a la semana = 100 % · no se puede pasar',
@@ -2235,7 +2235,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('$pct %',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: over ? AppColors.error : null)),
-            Text('$used / $target', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text('$used / $target', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ]),
         ]),
         const SizedBox(height: 10),
@@ -2253,7 +2253,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               if (used < target)
                 Expanded(
                   flex: math.max(1, ((target - used) * 1000 / target).round()),
-                  child: Container(color: AppColors.neutral8),
+                  child: Container(color: AppColors.surfaceVariant),
                 ),
             ]),
           ),
@@ -2267,7 +2267,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     width: 8, height: 8, decoration: BoxDecoration(color: componentColor(e.key), shape: BoxShape.circle)),
                 const SizedBox(width: 4),
                 Text('${names[e.key] ?? e.key} ${shown == 0 ? 0 : (e.value * 100 / shown).round()} %',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ]),
         ]),
         const SizedBox(height: 6),
@@ -2290,7 +2290,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
         ),
         child: Row(children: [
-          const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+          Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5))),
         ]),
@@ -2323,7 +2323,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       accent: AppColors.error,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.shield_outlined, color: AppColors.error, size: 20),
+          Icon(Icons.shield_outlined, color: AppColors.error, size: 20),
           const SizedBox(width: 8),
           Expanded(
             child: Text('Doble carga · $team',
@@ -2334,7 +2334,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         Text(
           '${plan.athleteName} también entrena con $team. '
           '${blocked == 0 ? 'Todos sus días con la Selección están autorizados.' : 'La Selección tiene prioridad: esos días necesitan su autorización.'}',
-          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 8),
         for (final d in plan.doubleLoad)
@@ -2407,7 +2407,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: color)),
               const SizedBox(height: 2),
-              Text(text, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+              Text(text, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
             ]),
           ),
           if (d.pending && d.requestId != null)
@@ -2418,7 +2418,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton.icon(
               onPressed: () => _requestDoubleLoad(plan, day, d),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
               icon: const Icon(Icons.send_rounded, size: 18),
               label: Text(d.rejected ? 'Pedir de nuevo' : 'Pedir autorización'),
             ),
@@ -2469,7 +2469,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           const Text('Pedir autorización a la Selección', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
           const SizedBox(height: 4),
           Text('${plan.athleteName} · ${_dlDate(plan, d).toLowerCase()} · ${d.detail} (${d.nationalTeamName})',
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
           const SizedBox(height: 14),
           TextField(
             controller: reason,
@@ -2485,7 +2485,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(10)),
-            child: const Row(children: [
+            child: Row(children: [
               Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
               SizedBox(width: 8),
               Expanded(
@@ -2499,7 +2499,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           const SizedBox(height: 14),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(46)),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(46)),
             child: const Text('Enviar solicitud'),
           ),
         ]),
@@ -2542,7 +2542,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        icon: const Icon(Icons.lock_rounded, color: AppColors.error, size: 32),
+        icon: Icon(Icons.lock_rounded, color: AppColors.error, size: 32),
         title: const Text('Días con la Selección'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Estos días no tienen autorización y no se guardan:'),
@@ -2557,7 +2557,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
             child: const Text('Guardar el resto'),
           ),
         ],
@@ -2573,11 +2573,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         Expanded(
           child: Text(
             '${day.markLabel}${(day.markNote ?? day.note ?? '').isEmpty ? '' : ' · ${day.markNote ?? day.note}'}',
-            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.accent2),
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.chart5Text),
           ),
         )
       else if ((day.note ?? '').isNotEmpty)
-        Expanded(child: Text(day.note!, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)))
+        Expanded(child: Text(day.note!, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)))
       else
         const Spacer(),
       PopupMenuButton<String>(
@@ -2592,10 +2592,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.flag_outlined, size: 18, color: AppColors.primary),
+            Icon(Icons.flag_outlined, size: 18, color: AppColors.primary),
             const SizedBox(width: 4),
             Text(day.mark == null ? 'Marcar el ${day.label.toLowerCase()}' : 'Cambiar marca',
-                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 13)),
+                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 13)),
           ]),
         ),
       ),

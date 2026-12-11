@@ -205,13 +205,13 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     final action = await showAppModal<String>(
       context: context,
       showDragHandle: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           for (final o in _commentOptions(c))
             ListTile(
-              leading: Icon(o.$2, color: o.$4 ? AppColors.error : AppColors.neutral2),
+              leading: Icon(o.$2, color: o.$4 ? AppColors.error : AppColors.textPrimary),
               title: Text(o.$3,
                   style: TextStyle(fontWeight: FontWeight.w600, color: o.$4 ? AppColors.error : null)),
               onTap: () => Navigator.pop(ctx, o.$1),
@@ -377,10 +377,10 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                     leading: c.replyToName != null && c.replyToUserId != c.author.userId
                         ? TextSpan(
                             text: '@${c.replyToName} ',
-                            style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
+                            style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
                           )
                         : null,
-                    style: const TextStyle(fontSize: 13.5, height: 1.4, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 13.5, height: 1.4, color: AppColors.textPrimary),
                   ),
                 ]),
               ),
@@ -438,14 +438,14 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             tooltip: 'Opciones del comentario',
             padding: EdgeInsets.zero,
             iconSize: 18,
-            icon: const Icon(Icons.more_horiz_rounded, color: AppColors.neutral5),
+            icon: Icon(Icons.more_horiz_rounded, color: AppColors.iconMuted),
             onSelected: (action) => _commentAction(action, c),
             itemBuilder: (_) => [
               for (final o in _commentOptions(c))
                 PopupMenuItem(
                   value: o.$1,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(o.$2, size: 19, color: o.$4 ? AppColors.error : AppColors.neutral2),
+                    Icon(o.$2, size: 19, color: o.$4 ? AppColors.error : AppColors.textPrimary),
                     const SizedBox(width: 12),
                     Flexible(
                       child: Text(o.$3,

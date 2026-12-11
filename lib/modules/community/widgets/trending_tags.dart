@@ -40,14 +40,14 @@ class FeedTagTile extends StatelessWidget {
                       color: dense ? feedLinkColor : AppColors.textPrimary,
                     )),
                 Text(dense ? '${tag.posts} ${tag.posts == 1 ? 'publicación' : 'publicaciones'}' : tag.summary,
-                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
               ]),
             ),
             if (dense && tag.week > 0)
               Text('+${tag.week}',
                   style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF2E8C7F)))
             else if (!dense)
-              const Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
+              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
           ]),
         ),
       );
@@ -66,9 +66,9 @@ class TrendingTagsCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.fromLTRB(14, 12, 12, 8),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Padding(

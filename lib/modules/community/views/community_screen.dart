@@ -185,7 +185,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           else
             IconButton(
               tooltip: 'Buscar personas, etiquetas o publicaciones',
-              icon: const Icon(Icons.search_rounded, color: AppColors.primary),
+              icon: Icon(Icons.search_rounded, color: AppColors.primary),
               onPressed: _openSearch,
             ),
           if (session != null)
@@ -239,7 +239,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
             _filters(),
             const SizedBox(height: 10),
             if (_filter == FeedFilter.saved && !_loading && _error == null && _posts.isNotEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(6, 0, 6, 10),
                 child: Row(children: [
                   Icon(Icons.lock_outline_rounded, size: 14, color: AppColors.textSecondary),

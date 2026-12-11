@@ -53,9 +53,9 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
     final list = _list;
     return AppScaffold(
       maxContentWidth: AppContentWidth.compact,
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         title: const Text('Usuarios bloqueados', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
         centerTitle: true,
@@ -68,7 +68,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                 children: [
-                  const Text(
+                  Text(
                     'En la comunidad no ves las publicaciones ni los comentarios de estas personas, y ellas no ven los '
                     'tuyos. Tampoco pueden seguirte ni mencionarte. No se les avisa del bloqueo.',
                     style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4),
@@ -77,10 +77,10 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                   if (_error != null)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.error)),
+                      child: Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.error)),
                     )
                   else if (list.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 48),
                       child: Text('No has bloqueado a nadie.',
                           textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
@@ -106,7 +106,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                               ].join(' · '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                             ),
                           ]),
                         ),

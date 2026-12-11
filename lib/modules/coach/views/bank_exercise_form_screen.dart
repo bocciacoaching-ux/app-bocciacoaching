@@ -277,7 +277,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
 
   Widget _label(String text) => Padding(
         padding: const EdgeInsets.only(top: 16, bottom: 6),
-        child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textSecondary)),
+        child: Text(text, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textSecondary)),
       );
 
   InputDecoration _dec(String label, {String? hint}) => InputDecoration(
@@ -302,7 +302,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         centerTitle: true,
         title: Text(_editing ? 'Editar ejercicio' : 'Nuevo ejercicio',

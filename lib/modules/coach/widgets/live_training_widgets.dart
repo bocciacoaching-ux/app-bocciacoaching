@@ -1045,7 +1045,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 14),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              IconButton.filledTonal(
+              IconButton.filledTonal(tooltip: 'Restar',
                 onPressed: value > 0 ? () => set(() => value--) : null,
                 icon: const Icon(Icons.remove_rounded),
               ),
@@ -1054,7 +1054,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
                 child: Text('$value',
                     textAlign: TextAlign.center, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900)),
               ),
-              IconButton.filledTonal(
+              IconButton.filledTonal(tooltip: 'Sumar',
                 onPressed: value < x.throws ? () => set(() => value++) : null,
                 icon: const Icon(Icons.add_rounded),
               ),
