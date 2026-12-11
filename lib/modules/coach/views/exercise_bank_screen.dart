@@ -6,6 +6,7 @@ import '../../../core/services/exercise_bank_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/bank_exercise.dart';
 import '../../../data/models/micro_plan.dart';
+import '../../../data/models/play_script.dart';
 import '../../../data/models/section_setup.dart';
 import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../widgets/macrocycle_style.dart';
@@ -74,6 +75,12 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
       };
 
   /// Animación de cómo se hace el ejercicio (la misma que ve el atleta).
+  /// Jugadas ya leídas (la animación se reinicia si recibe otro objeto).
+  static final _scripts = <String, PlayScript?>{};
+
+  static PlayScript? scriptOf(BankExercise e) =>
+      e.playJson == null ? null : _scripts.putIfAbsent(e.playJson!, () => PlayScript.tryParse(e.playJson));
+
   static Widget animationOf(BankExercise e, {bool animate = true, bool caption = true}) => BocciaShotAnimation(
         code: e.code,
         name: e.name,
@@ -82,6 +89,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         ownDiagonal: false,
         animate: animate,
         caption: caption,
+        script: scriptOf(e),
       );
 
   @override
