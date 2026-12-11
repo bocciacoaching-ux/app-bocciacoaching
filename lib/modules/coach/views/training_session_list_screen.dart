@@ -11,6 +11,7 @@ import '../widgets/macrocycle_style.dart';
 import 'micro_planner_screen.dart';
 import 'training_session_detail_screen.dart';
 import '../../../shared/widgets/master_detail.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Semana de entrenamiento (microciclo) del entrenador: cada día con sus
 /// sesiones, su estado y accesos directos para verlas, editarlas, duplicarlas
@@ -443,7 +444,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
   }
 
   /// Elige el día de la nueva sesión.
-  Future<int?> _pickDay() => showModalBottomSheet<int>(
+  Future<int?> _pickDay() => showAppModal<int>(
         context: context,
         showDragHandle: true,
         backgroundColor: AppColors.surface,

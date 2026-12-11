@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/theme/app_colors.dart';
 
 import 'app_notice.dart';
+import 'app_modal.dart';
 /// Helper centralizado para que el usuario seleccione una imagen de perfil
 /// desde la **cámara** o la **galería**, con un bottom sheet consistente
 /// con el sistema de diseño de la app.
@@ -30,7 +31,7 @@ abstract final class ProfileImagePicker {
     String removeSubtitle = 'Volver a mostrar tus iniciales',
     bool frontCamera = true,
   }) async {
-    final action = await showModalBottomSheet<_SheetAction>(
+    final action = await showAppModal<_SheetAction>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: false,
@@ -126,17 +127,6 @@ class _SourcePickerSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Handle visual
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.neutral7,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
               const SizedBox(height: 16),
               Text(
                 title,

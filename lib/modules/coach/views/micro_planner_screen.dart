@@ -24,6 +24,7 @@ import '../../../data/models/live_training.dart' show IntensityCalibration;
 import '../widgets/section_setup_widgets.dart';
 import 'exercise_bank_screen.dart';
 import 'throw_time_screen.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// "Planificar semana": genera las sesiones de un microciclo con el formato
 /// de la Selección (VPM → % del día → componentes → ejercicios), teniendo en
@@ -607,7 +608,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
 
   Future<void> _changeTemplate() async {
     final plan = _plan!;
-    final type = await showModalBottomSheet<String>(
+    final type = await showAppModal<String>(
       context: context,
       showDragHandle: true,
       backgroundColor: AppColors.surface,
@@ -1895,7 +1896,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     var minHits = s.minHitsPerSet ?? 0;
     var target = s.targetHits ?? (s.throws >= 5 ? 5 : s.throws);
     var cap = s.throws;
-    final ok = await showModalBottomSheet<bool>(
+    final ok = await showAppModal<bool>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -2017,7 +2018,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final options = <int>{5, 10, 15, 20, if (team != null && team > 0) team, if (current > 0) current}.toList()..sort();
     var selected = current;
     var allDay = false;
-    final picked = await showModalBottomSheet<int>(
+    final picked = await showAppModal<int>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -2455,7 +2456,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
 
   Future<void> _requestDoubleLoad(MicroPlan plan, MicroPlanDay day, DoubleLoadDay d) async {
     final reason = TextEditingController();
-    final send = await showModalBottomSheet<bool>(
+    final send = await showAppModal<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

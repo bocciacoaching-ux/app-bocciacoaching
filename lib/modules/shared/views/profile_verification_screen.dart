@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/profile_verification.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/verified_badge.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -101,7 +102,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
   Future<void> _pick(String kind) async {
     var source = ImageSource.gallery;
     if (!kIsWeb) {
-      final chosen = await showModalBottomSheet<ImageSource>(
+      final chosen = await showAppModal<ImageSource>(
         context: context,
         useSafeArea: true,
         builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [

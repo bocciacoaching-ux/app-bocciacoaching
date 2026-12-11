@@ -23,6 +23,7 @@ import '../../../core/services/signature_service.dart';
 import '../../../shared/widgets/signature_editor.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../shared/widgets/app_modal.dart';
 /// Estadisticas del equipo (entrenador) o del propio atleta (rol atleta),
 /// con exportacion a PDF membreteado.
 ///
@@ -379,7 +380,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
 
   void _showSavedSheet(String path, String fileName) {
-    showModalBottomSheet<void>(
+    showAppModal<void>(
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(

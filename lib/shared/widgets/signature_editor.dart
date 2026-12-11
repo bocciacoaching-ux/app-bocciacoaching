@@ -8,10 +8,11 @@ import '../../core/services/signature_service.dart';
 import '../../core/theme/app_colors.dart';
 
 import 'app_notice.dart';
+import 'app_modal.dart';
 /// Abre el editor de la firma del entrenador (dibujar, subir imagen o
 /// eliminar). Devuelve la firma vigente al cerrar (o `null` si no hay).
 Future<Uint8List?> showSignatureEditor(BuildContext context, {required String userId}) {
-  return showModalBottomSheet<Uint8List?>(
+  return showAppModal<Uint8List?>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

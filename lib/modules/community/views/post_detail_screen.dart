@@ -9,6 +9,7 @@ import '../../../shared/widgets/verified_badge.dart';
 import '../../coach/widgets/macro_collab_widgets.dart' show TeamLevelChip;
 import '../widgets/feed_rich_text.dart';
 import '../widgets/feed_widgets.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Publicación con sus reacciones y comentarios. Devuelve la publicación
 /// actualizada, o 'deleted' si se borró.
@@ -201,7 +202,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   /// Al mantener pulsado un comentario: las mismas opciones del menú ⋯.
   Future<void> _commentSheet(FeedComment c) async {
     HapticFeedback.selectionClick();
-    final action = await showModalBottomSheet<String>(
+    final action = await showAppModal<String>(
       context: context,
       showDragHandle: true,
       backgroundColor: AppColors.white,

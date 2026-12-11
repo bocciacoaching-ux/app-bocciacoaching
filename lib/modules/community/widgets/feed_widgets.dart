@@ -13,6 +13,7 @@ import '../views/post_detail_screen.dart';
 import '../views/public_profile_screen.dart';
 import 'feed_rich_text.dart';
 import 'youtube_embed.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 void feedSnack(BuildContext context, String msg, {bool error = false}) => ScaffoldMessenger.of(context)
     .showSnackBar(SnackBar(content: Text(msg), backgroundColor: error ? AppColors.error : null));
@@ -467,7 +468,7 @@ class _ReportFormState extends State<_ReportForm> {
 /// En el teléfono sube desde abajo; en pantallas anchas es una ventana centrada.
 Future<_ReportChoice?> _askReport(BuildContext context, _ReportForm form) {
   if (MediaQuery.sizeOf(context).width < 600) {
-    return showModalBottomSheet<_ReportChoice>(
+    return showAppModal<_ReportChoice>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

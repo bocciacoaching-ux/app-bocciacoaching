@@ -12,6 +12,7 @@ import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../widgets/macrocycle_style.dart';
 import '../widgets/section_setup_widgets.dart';
 import 'bank_exercise_form_screen.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Agrega [exercise] con [throws] lanzamientos al [day] del plan.
 typedef BankAddCallback = void Function(BankExercise exercise, MicroPlanDay day, int throws);
@@ -214,7 +215,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
     final step = e.componentKey == '2x1' ? 2 : 1;
     var throws = e.suggestedThrows;
     if (step == 2 && throws.isOdd) throws++;
-    final result = await showModalBottomSheet<(int, int)>(
+    final result = await showAppModal<(int, int)>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -285,7 +286,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
   Future<void> _showDetail(BankExercise e) async {
     final color = colorOf(e.componentKey);
     final eff = _effectiveness(e);
-    final action = await showModalBottomSheet<String>(
+    final action = await showAppModal<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

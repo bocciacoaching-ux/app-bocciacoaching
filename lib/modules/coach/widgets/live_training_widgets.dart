@@ -10,6 +10,7 @@ import '../../../data/models/live_training.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../athlete/views/training_player_screen.dart';
 import 'intensity_widgets.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Abre el modo entrenamiento para que el entrenador registre la sesión por el
 /// atleta (sin dispositivo). Devuelve cuando el entrenador sale.
@@ -324,7 +325,7 @@ Future<LivePart?> showCoachRatingSheet(
   int? coachScore,
   String? coachNote,
 }) {
-  return showModalBottomSheet<LivePart>(
+  return showAppModal<LivePart>(
     context: context,
     isScrollControlled: true,
     backgroundColor: AppColors.surface,

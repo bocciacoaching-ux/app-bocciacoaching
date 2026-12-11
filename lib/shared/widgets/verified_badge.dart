@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import 'app_modal.dart';
 
 /// Azul de la insignia de verificado (distinto del color primario de la app).
 const Color kVerifiedBlue = Color(0xFF1D6FC2);
@@ -89,7 +90,7 @@ Future<void> showVerifiedInfo(BuildContext context, {String? name, String? summa
   final parts = (summary ?? '').split(' · ').where((p) => p.trim().isNotEmpty).toList();
   final role = parts.isEmpty ? null : parts.first;
   final rest = parts.length > 1 ? parts.sublist(1) : const <String>[];
-  return showModalBottomSheet<void>(
+  return showAppModal<void>(
     context: context,
     useSafeArea: true,
     backgroundColor: AppColors.white,
@@ -97,13 +98,6 @@ Future<void> showVerifiedInfo(BuildContext context, {String? name, String? summa
     builder: (ctx) => Padding(
       padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(
-          child: Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(color: AppColors.neutral7, borderRadius: BorderRadius.circular(2)),
-          ),
-        ),
         const SizedBox(height: 14),
         Row(children: [
           const VerifiedSeal(size: 34),

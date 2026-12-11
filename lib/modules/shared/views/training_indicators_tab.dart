@@ -14,6 +14,7 @@ import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/charts/live_stats_widgets.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../coach/widgets/macrocycle_style.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Pestaña "Entrenamiento" de Estadísticas: indicadores de las sesiones por
 /// componente técnico (Propulsión, SAREMAS+, 2x1, Escenarios de juego), de
@@ -167,7 +168,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
       showMacroSnack(context, 'Informe descargado: $name', success: true);
       return;
     }
-    showModalBottomSheet<void>(
+    showAppModal<void>(
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(

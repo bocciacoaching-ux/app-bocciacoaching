@@ -7,6 +7,7 @@ import '../../../data/models/play_script.dart';
 import '../../../data/models/section_setup.dart';
 import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../../shared/widgets/court_drawing.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 const _red = Color(0xFFD32F2F);
 const _blue = Color(0xFF1565C0);
@@ -676,7 +677,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
   }
 
   Future<void> _openActionSheet(int i) async {
-    await showModalBottomSheet<void>(
+    await showAppModal<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

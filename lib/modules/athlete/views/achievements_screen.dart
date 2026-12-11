@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/athlete_medals.dart';
 import '../../../shared/widgets/location_picker.dart';
 import '../../coach/widgets/macrocycle_style.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Argumentos para ver los logros de un atleta (entrenador, solo lectura).
 class AchievementsArgs {
@@ -68,7 +69,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   }
 
   Future<void> _openEditor([Achievement? a]) async {
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showAppModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -629,13 +630,6 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                 shrinkWrap: true,
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(color: AppColors.neutral7, borderRadius: BorderRadius.circular(4)),
-                    ),
-                  ),
                   const SizedBox(height: 14),
                   Row(
                     children: [

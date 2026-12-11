@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/services/geo_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/geo.dart';
+import 'app_modal.dart';
 
 typedef GeoDecoration = InputDecoration Function(String label, IconData icon, {String? hint});
 
@@ -319,7 +320,7 @@ class _PlaceSearchFieldState extends State<PlaceSearchField> {
   }
 
   Future<void> _open() async {
-    final picked = await showModalBottomSheet<GeoLocation>(
+    final picked = await showAppModal<GeoLocation>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -548,11 +549,6 @@ class _SheetFrame extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 10),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(color: AppColors.neutral7, borderRadius: BorderRadius.circular(4)),
-              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
                 child: Row(
@@ -614,7 +610,7 @@ Future<T?> showGeoSheet<T>(
   required List<String> Function(T) searchKeys,
   bool Function(T)? selected,
 }) {
-  return showModalBottomSheet<T>(
+  return showAppModal<T>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,

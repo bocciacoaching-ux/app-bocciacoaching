@@ -6,39 +6,27 @@ import 'create_ticket_screen.dart';
 import 'ticket_detail_screen.dart';
 
 /// Atajos del flujo de soporte para no encadenar pantallas:
-/// el formulario de nuevo ticket se abre encima (hoja inferior en el
-/// celular, ventana en tablet/computador) y el ticket se abre directo.
+/// el formulario de nuevo ticket se abre encima en una ventana centrada y
+/// el ticket se abre directo.
 abstract final class SupportFlow {
   /// Abre el formulario de nuevo ticket sin salir de la pantalla actual.
   /// Devuelve el ticket creado, o null si se canceló.
   static Future<SupportTicketDetail?> create(BuildContext context, {String category = 'ErrorTecnico'}) {
     final size = MediaQuery.sizeOf(context);
-    final form = ClipRRect(
-      borderRadius: size.width >= 700
-          ? BorderRadius.circular(20)
-          : const BorderRadius.vertical(top: Radius.circular(20)),
-      child: CreateTicketScreen(initialCategory: category, modal: true),
-    );
-    if (size.width >= 700) {
-      return showDialog<SupportTicketDetail>(
-        context: context,
-        builder: (_) => Dialog(
-          insetPadding: const EdgeInsets.all(24),
-          backgroundColor: AppColors.background,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 640, maxHeight: size.height * 0.9),
-            child: form,
-          ),
-        ),
-      );
-    }
-    return showModalBottomSheet<SupportTicketDetail>(
+    final narrow = size.width < 600;
+    // Ventana centrada en todos los tamaños (el formulario trae su propia barra para cerrar).
+    return showDialog<SupportTicketDetail>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => FractionallySizedBox(heightFactor: 0.94, child: form),
+      builder: (_) => Dialog(
+        insetPadding: EdgeInsets.symmetric(horizontal: narrow ? 14 : 24, vertical: 24),
+        backgroundColor: AppColors.background,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 640, maxHeight: size.height * 0.9),
+          child: CreateTicketScreen(initialCategory: category, modal: true),
+        ),
+      ),
     );
   }
 

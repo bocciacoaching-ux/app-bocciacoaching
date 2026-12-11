@@ -21,6 +21,7 @@ import '../../../core/features/feature_keys.dart';
 import '../../../core/features/feature_guard.dart';
 import '../../../data/providers/feature_provider.dart';
 import 'training_session_detail_screen.dart' show openSessionDetail;
+import '../../../shared/widgets/app_modal.dart';
 
 /// Entrenamiento del entrenador:
 /// - **Atletas**: la semana de cada atleta en una fila (L-D) para ver de un
@@ -570,7 +571,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
 
   /// Sesiones de un día (un atleta puede tener varias) y opción de agregar otra.
   Future<void> _daySessionsSheet(AgendaMicro? micro, int dayIndex, List<AgendaSession> sessions) async {
-    final action = await showModalBottomSheet<String>(
+    final action = await showAppModal<String>(
       context: context,
       showDragHandle: true,
       backgroundColor: AppColors.surface,
@@ -974,7 +975,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   }
 
   Future<void> _editActivity(CoachActivity? activity, {DateTime? day}) async {
-    final changed = await showModalBottomSheet<bool>(
+    final changed = await showAppModal<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

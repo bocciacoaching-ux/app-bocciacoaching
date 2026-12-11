@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/double_load.dart';
 import '../widgets/macrocycle_style.dart';
 import 'micro_planner_screen.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// "Doble carga": la Selección (equipo de nivel federación) autoriza o rechaza
 /// que otros equipos del atleta (regional, liga, club) le programen sesión en
@@ -98,7 +99,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
 
   Future<void> _reject(DoubleLoadRequest r) async {
     final note = TextEditingController();
-    final ok = await showModalBottomSheet<bool>(
+    final ok = await showAppModal<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

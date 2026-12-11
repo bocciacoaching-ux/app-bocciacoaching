@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/app_feature.dart';
 import '../../data/providers/feature_provider.dart';
 import '../../data/providers/session_provider.dart';
+import 'app_modal.dart';
 
 /// Uso de funcionalidades segun el plan (ver `docs/FEATURES.md`).
 abstract final class FeatureGate {
@@ -25,7 +26,7 @@ abstract final class FeatureGate {
 
 /// Hoja que avisa que [featureKey] está bloqueada en el plan del usuario.
 Future<void> showUpgradeSheet(BuildContext context, String featureKey) {
-  return showModalBottomSheet<void>(
+  return showAppModal<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -131,16 +132,6 @@ class _UpgradeSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.neutral7,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
               const SizedBox(height: 20),
               Center(
                 child: Container(
@@ -194,7 +185,7 @@ class _UpgradeSheet extends StatelessWidget {
 /// Hoja con lo que incluye el plan actual para el rol activo: funcionalidades
 /// habilitadas (✓) y bloqueadas (candado).
 Future<void> showPlanFeaturesSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppModal<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -228,16 +219,6 @@ class _PlanFeaturesSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.neutral7,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
           const SizedBox(height: 16),
           Text(
             provider.plan != null ? 'Plan ${provider.plan!.name}' : 'Tu plan',

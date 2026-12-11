@@ -13,6 +13,7 @@ import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/athlete_medals.dart';
 import 'athlete_add_dialogs.dart' show BrandDialog;
 import 'macrocycle_style.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Exporta la hoja de vida deportiva del deportista (logros, participaciones
 /// y trayectoria) en PDF o Excel.
@@ -26,7 +27,7 @@ Future<void> showAthleteCareerExport(BuildContext context, AthleteCareerProfile 
     showMacroSnack(context, 'Hoja de vida descargada: ${saved.name}', success: true);
     return;
   }
-  await showModalBottomSheet<void>(
+  await showAppModal<void>(
     context: context,
     showDragHandle: true,
     builder: (ctx) => SafeArea(

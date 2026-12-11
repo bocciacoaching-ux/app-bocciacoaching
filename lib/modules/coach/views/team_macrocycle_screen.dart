@@ -16,6 +16,7 @@ import '../services/team_macrocycle_excel_export.dart';
 import '../widgets/macrocycle_style.dart';
 import '../../../shared/widgets/location_picker.dart';
 import '../../../shared/widgets/date_range_pick.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // LISTA
@@ -342,7 +343,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
           'omitido' => 'Omitido',
           _ => 'Sin cambios',
         };
-    return showModalBottomSheet<void>(
+    return showAppModal<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -523,7 +524,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
       return;
     }
     final path = result.filePath!;
-    await showModalBottomSheet<void>(
+    await showAppModal<void>(
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(

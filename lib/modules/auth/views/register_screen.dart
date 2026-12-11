@@ -18,6 +18,7 @@ import 'widgets/responsive_auth_layout.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../data/models/geo.dart';
 import '../../../shared/widgets/location_picker.dart';
+import '../../../shared/widgets/app_modal.dart';
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -1308,7 +1309,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   void _showLegalSheet(String title, String body) {
-    showModalBottomSheet(
+    showAppModal(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
