@@ -56,6 +56,20 @@ extension PlayAdapt on PlayScript {
     return null;
   }
 
+  /// Punto de referencia de la jugada: la blanca; sin blanca (p. ej. Propulsión), donde
+  /// cae el primer lanzamiento del atleta, o la primera zona objetivo, o la primera bola.
+  Offset? get anchorAt {
+    final jack = jackAt;
+    if (jack != null) return jack;
+    final own = ownColor;
+    for (final t in throws) {
+      if (t.color == own) return t.to;
+    }
+    if (throws.isNotEmpty) return throws.first.to;
+    if (zones.isNotEmpty) return zones.first.at;
+    return balls.isEmpty ? null : balls.first.at;
+  }
+
   /// La jugada acomodada a [setup]. Sin montaje devuelve la misma jugada.
   PlayScript adaptTo(SectionSetup setup) {
     final hasDistance = distanceMeters(setup) != null;
@@ -77,8 +91,9 @@ extension PlayAdapt on PlayScript {
       if (toColor == 'roja' && toBox == 4) toBox = 3;
     }
 
-    // 3. Blanca: dónde estaba y dónde debe quedar.
-    final jack = jackAt;
+    // 3. Blanca (o punto de referencia): dónde estaba y dónde debe quedar. En
+    // Propulsión la blanca del montaje marca dónde debe caer la bola del atleta.
+    final jack = anchorAt;
     final propia = jack == null ? true : _top(jack.dy) == _top(fromBox - 0.5);
     Offset? target;
     if (jack != null) {
