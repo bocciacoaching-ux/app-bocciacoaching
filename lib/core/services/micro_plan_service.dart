@@ -64,6 +64,20 @@ class MicroPlanService {
     );
   }
 
+  /// Marca un día ([kind]: festivo | partido_simulado | evaluacion) o quita la marca (null).
+  /// Con festivo, las sesiones programadas desde ese día corren al siguiente día de entrenamiento.
+  /// Devuelve el mensaje y los avisos (sesiones que no tuvieron otro día).
+  Future<MicroPlanResult<List<String>>> setDayMark(String microcycleId, String day, String? kind, {String? note}) {
+    final uri = Uri.parse('$_base/microcycles/$microcycleId/marks/$day');
+    return _call(
+      () => kind == null
+          ? HttpLogger.delete(uri, headers: _json, showErrorNotices: false)
+          : HttpLogger.put(uri, headers: _json, showErrorNotices: false, body: jsonEncode({'kind': kind, 'note': note})),
+      (d) => d is Map && d['notes'] is List ? (d['notes'] as List).map((e) => '$e').toList() : const <String>[],
+      'No se pudo marcar el día.',
+    );
+  }
+
   /// Guarda lo que quedó en esta semana como plantilla propia de su tipo.
   Future<MicroPlanResult<bool>> saveAsTemplate(MicroPlan plan) {
     return _call(

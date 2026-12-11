@@ -266,6 +266,24 @@ class MicroPlanDay {
   /// Hora programada ("HH:mm"); útil cuando hay varias sesiones el mismo día.
   String? scheduledTime;
 
+  /// Número en la secuencia de la semana (Día 1, Día 2…); null si no lleva sesión.
+  final int? sequence;
+
+  /// Marca del día: festivo | partido_simulado | evaluacion (y su nota).
+  final String? mark;
+  final String? markNote;
+
+  bool get isHoliday => mark == 'festivo';
+  bool get isMatchOrEvaluation => mark == 'partido_simulado' || mark == 'evaluacion';
+
+  /// "Festivo", "Partido simulado", "Evaluación" o null.
+  String? get markLabel => switch (mark) {
+        'festivo' => 'Festivo',
+        'partido_simulado' => 'Partido simulado',
+        'evaluacion' => 'Evaluación',
+        _ => null,
+      };
+
   MicroPlanDay({
     required this.day,
     required this.label,
@@ -278,6 +296,9 @@ class MicroPlanDay {
     required this.components,
     this.plannedRpe,
     this.scheduledTime,
+    this.sequence,
+    this.mark,
+    this.markNote,
   });
 
   int get throws => components.fold(0, (a, c) => a + c.throws);
@@ -350,6 +371,9 @@ class MicroPlanDay {
         components: _list(j['components']).map(MicroPlanComponent.fromJson).toList(),
         plannedRpe: (j['plannedRpe'] as num?)?.toInt(),
         scheduledTime: j['scheduledTime']?.toString(),
+        sequence: (j['sequence'] as num?)?.toInt(),
+        mark: j['mark']?.toString(),
+        markNote: j['markNote']?.toString(),
       );
 }
 
@@ -455,7 +479,9 @@ class MicroPlanExisting {
   final String day;
   final String status;
   final int throws;
-  const MicroPlanExisting(this.id, this.day, this.status, this.throws);
+  /// Número de la sesión en la semana (Día N).
+  final int? sequence;
+  const MicroPlanExisting(this.id, this.day, this.status, this.throws, [this.sequence]);
   bool get isScheduled => status.trim().toLowerCase() == 'programada';
 }
 
@@ -491,6 +517,12 @@ class MicroPlan {
   /// Efectividad del atleta por código de ejercicio (0..1), últimos 120 días.
   final Map<String, double> exerciseAverages;
 
+  /// Saldo de la semana: lanzamientos del 100 % (no se debería pasar).
+  final int weekTarget;
+
+  /// Avisos de la secuencia (p. ej. una sesión que no cabe por un festivo).
+  final List<String> sequenceNotes;
+
   MicroPlan({
     required this.microcycleId,
     required this.macrocycleId,
@@ -510,6 +542,8 @@ class MicroPlan {
     this.defaultThrowsPerSet,
     this.editingSessionId,
     this.exerciseAverages = const {},
+    this.weekTarget = 0,
+    this.sequenceNotes = const [],
   });
 
   int get weekThrows => days.fold(0, (a, d) => a + d.throws);
@@ -537,13 +571,16 @@ class MicroPlan {
       templateIsCustom: j['templateIsCustom'] == true,
       days: _list(j['days']).map(MicroPlanDay.fromJson).toList(),
       existing: _list(j['existing'])
-          .map((e) => MicroPlanExisting(_s(e['trainingSessionId']), _s(e['day']), _s(e['status']), _i(e['throws'])))
+          .map((e) => MicroPlanExisting(_s(e['trainingSessionId']), _s(e['day']), _s(e['status']), _i(e['throws']),
+              (e['sequence'] as num?)?.toInt()))
           .toList(),
       weekVpm: vpm.calculated,
       macroLoad: j['macroLoad'] is Map<String, dynamic> ? MicroPlanMacroLoad.fromJson(_map(j['macroLoad'])) : null,
       alerts: j['alerts'] is Map<String, dynamic> ? PlanningAlerts.fromJson(_map(j['alerts'])) : null,
       defaultThrowsPerSet: (j['defaultThrowsPerSet'] as num?)?.toInt(),
       editingSessionId: j['editingSessionId']?.toString(),
+      weekTarget: (j['weekTarget'] as num?)?.toInt() ?? 0,
+      sequenceNotes: (j['sequenceNotes'] is List) ? (j['sequenceNotes'] as List).map((e) => '$e').toList() : const [],
       exerciseAverages: {
         for (final a in _list(j['exerciseAverages']))
           if (a['code'] != null) a['code'].toString().toUpperCase(): (a['effectiveness'] as num?)?.toDouble() ?? 0,
@@ -567,6 +604,7 @@ class MicroPlan {
                 'duration': d.duration,
                 'plannedRpe': d.plannedRpe,
                 'scheduledTime': d.scheduledTime,
+                'sequence': d.sequence,
                 'components': d.components.map((c) => c.toJson()).toList(),
               },
         ],
