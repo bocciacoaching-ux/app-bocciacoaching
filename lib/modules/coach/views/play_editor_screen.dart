@@ -30,29 +30,37 @@ String describeThrow(PlayScript sc, int i) {
     'desplaza' => 'Desplaza',
     'montar' => 'Sube',
     'empuja' => 'Empuja la blanca',
+    'bloquea' => 'Bloquea: rueda y tapa el paso',
     _ => 'Rueda',
   });
   if (t.via != null) parts.add('pasando por el punto de paso');
   final before = sc.positionsBefore(i);
   if (t.hits.isNotEmpty) {
-    final hits = t.hits.map((h) {
+    String hitText(PlayHit h) {
       final name = sc.ballLabel(h.ballId).toLowerCase();
-      final out = sc.zones.any((z) => before[h.ballId] != null && z.contains(before[h.ballId]!) && !z.contains(h.to));
-      return 'la $name (termina a ${_m(h.toX - 2.5)}${out ? ', fuera de la zona' : ''})';
-    }).join(', ');
-    parts.add('choca $hits');
+      if (h.out) return 'la $name (sale de la cancha)';
+      final leaves = sc.zones.any((z) => before[h.ballId] != null && z.contains(before[h.ballId]!) && !z.contains(h.to));
+      return 'la $name (termina a ${_m(h.toX - 2.5)}${leaves ? ', fuera de la zona' : ''})';
+    }
+
+    final direct = t.hits.where((h) => h.by == null).map(hitText).join(', ');
+    if (direct.isNotEmpty) parts.add('choca $direct');
+    for (final h in t.hits.where((h) => h.by != null)) {
+      parts.add('; la ${sc.ballLabel(h.by!).toLowerCase()} a su vez mueve ${hitText(h)}');
+    }
   }
   if (t.kind == 'montar' && t.onBallId != null) {
     parts.add('y queda encima de la ${sc.ballLabel(t.onBallId!).toLowerCase()}');
   } else {
     parts.add('y queda a ${_m(t.toX - 2.5)}');
   }
-  var text = parts.join(' ').replaceFirst('Desplaza choca', 'Choca');
+  var text = parts.join(' ').replaceFirst('Desplaza choca', 'Choca').replaceAll(' ; ', '; ');
   if (t.successZoneId != null) text += ' · vale si queda en ${sc.zoneLabel(t.successZoneId!)}';
+  if (t.failZoneId != null) text += ' · no vale si queda en ${sc.zoneLabel(t.failZoneId!)}';
   return text;
 }
 
-enum _Tool { select, blanca, roja, azul, cone, obstacle, zone, throwBall, via }
+enum _Tool { select, blanca, roja, azul, cone, obstacle, zone, forbidden, arrow, text, throwBall, via }
 
 enum _Kind { ball, element, elementEnd, zoneRadius, target, via, hit }
 
@@ -72,10 +80,10 @@ class _H {
 }
 
 /// Editor de la jugada en pantalla completa: herramientas (bolas, conos,
-/// obstáculos, zonas, lanzamientos, puntos de paso), acciones de cada
-/// lanzamiento (rodando, aérea, banda, desplaza, montar, empuja la blanca),
-/// dónde terminan las bolas y la condición de éxito. Devuelve la jugada al
-/// tocar "Listo".
+/// obstáculos, zonas objetivo y prohibidas, flechas, textos, lanzamientos,
+/// puntos de paso), acciones de cada lanzamiento (rodando, aérea, banda,
+/// desplaza, montar, empuja la blanca, bloquea), carambolas, bolas que salen,
+/// dónde terminan las bolas y cuándo vale. Devuelve la jugada al tocar "Listo".
 class PlayEditorScreen extends StatefulWidget {
   final PlayScript initial;
   final String title;
@@ -204,8 +212,8 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       case _Kind.element:
         final e = sc.elementById(h.id);
         if (e == null) return;
-        if (e.type == 'obstaculo') {
-          // La barra se mueve entera.
+        if (e.hasEnd) {
+          // La barra o la flecha se mueve entera.
           final d = m - e.at;
           final end = _clamp(e.end + d);
           e
@@ -232,17 +240,20 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
           ..viaX = m.dx
           ..viaY = m.dy;
       case _Kind.hit:
-        sc.throws[h.i].hits[h.j]
-          ..toX = m.dx
-          ..toY = m.dy;
+        final hit = sc.throws[h.i].hits[h.j];
+        // Una bola que sale queda en el borde de la cancha.
+        final to = hit.out ? PlayHit.edgeOf(m) : m;
+        hit
+          ..toX = to.dx
+          ..toY = to.dy;
     }
   }
 
   List<_H> get _handles => [
         for (final e in sc.elements) ...[
           _H(_Kind.element, id: e.id),
-          if (e.type == 'obstaculo') _H(_Kind.elementEnd, id: e.id),
-          if (e.type == 'zona' && _sel == _H(_Kind.element, id: e.id)) _H(_Kind.zoneRadius, id: e.id),
+          if (e.hasEnd) _H(_Kind.elementEnd, id: e.id),
+          if (e.isArea && _sel == _H(_Kind.element, id: e.id)) _H(_Kind.zoneRadius, id: e.id),
         ],
         for (final b in sc.balls) _H(_Kind.ball, id: b.id),
         for (var i = 0; i < sc.throws.length; i++) ...[
@@ -266,7 +277,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     }
     // Zona: tocar dentro también la elige.
     if (best == null) {
-      for (final z in sc.zones.reversed) {
+      for (final z in sc.elements.reversed) {
         if (z.contains(m)) return _H(_Kind.element, id: z.id);
       }
     }
@@ -296,7 +307,10 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         sc.balls.add(PlayBall(id: id, color: color, x: m.dx, y: m.dy));
         _sel = _H(_Kind.ball, id: id);
         _changed();
-      case _Tool.cone || _Tool.obstacle || _Tool.zone:
+      case _Tool.text:
+        if (sc.elements.length >= PlayScript.maxElements) return _limit('elementos');
+        _addText(m);
+      case _Tool.cone || _Tool.obstacle || _Tool.zone || _Tool.forbidden || _Tool.arrow:
         if (sc.elements.length >= PlayScript.maxElements) return _limit('elementos');
         _snapshot();
         final id = sc.nextElementId();
@@ -308,7 +322,15 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
               y: PlayScript.clampY(m.dy - 0.7),
               x2: m.dx,
               y2: PlayScript.clampY(m.dy + 0.7)),
+          _Tool.arrow => PlayElement(
+              id: id,
+              type: 'flecha',
+              x: PlayScript.clampX(m.dx - 0.6),
+              y: m.dy,
+              x2: PlayScript.clampX(m.dx + 0.6),
+              y2: m.dy),
           _Tool.zone => PlayElement(id: id, type: 'zona', x: m.dx, y: m.dy, r: 0.6),
+          _Tool.forbidden => PlayElement(id: id, type: 'prohibida', x: m.dx, y: m.dy, r: 0.6),
           _ => PlayElement(id: id, type: 'cono', x: m.dx, y: m.dy),
         });
         _sel = _H(_Kind.element, id: id);
@@ -347,19 +369,21 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
 
   void _panStart(Offset raw) {
     final m = _clamp(raw);
-    if (_tool == _Tool.obstacle && sc.elements.length < PlayScript.maxElements) {
+    if ((_tool == _Tool.obstacle || _tool == _Tool.arrow) && sc.elements.length < PlayScript.maxElements) {
       _snapshot();
       final id = sc.nextElementId();
-      sc.elements.add(PlayElement(id: id, type: 'obstaculo', x: m.dx, y: m.dy, x2: m.dx, y2: m.dy));
+      sc.elements.add(PlayElement(
+          id: id, type: _tool == _Tool.arrow ? 'flecha' : 'obstaculo', x: m.dx, y: m.dy, x2: m.dx, y2: m.dy));
       _dragging = _H(_Kind.elementEnd, id: id);
       _sel = _H(_Kind.element, id: id);
       setState(() {});
       return;
     }
-    if (_tool == _Tool.zone && sc.elements.length < PlayScript.maxElements) {
+    if ((_tool == _Tool.zone || _tool == _Tool.forbidden) && sc.elements.length < PlayScript.maxElements) {
       _snapshot();
       final id = sc.nextElementId();
-      sc.elements.add(PlayElement(id: id, type: 'zona', x: m.dx, y: m.dy, r: 0.2));
+      sc.elements
+          .add(PlayElement(id: id, type: _tool == _Tool.forbidden ? 'prohibida' : 'zona', x: m.dx, y: m.dy, r: 0.2));
       _dragging = _H(_Kind.zoneRadius, id: id);
       _sel = _H(_Kind.element, id: id);
       setState(() {});
@@ -380,15 +404,20 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
 
   void _panEnd() {
     if (_dragging == null) return;
-    // Una barra de largo cero se vuelve una barra vertical de 1,4 m.
+    // Una barra de largo cero se vuelve una barra vertical de 1,4 m; una flecha, una de 1,2 m.
     final d = _dragging!;
     if (d.kind == _Kind.elementEnd) {
       final e = sc.elementById(d.id);
       if (e != null && (e.end - e.at).distance < 0.2) {
-        e
-          ..y = PlayScript.clampY(e.y - 0.7)
-          ..x2 = e.x
-          ..y2 = PlayScript.clampY(e.y + 1.4);
+        if (e.type == 'flecha') {
+          e.x2 = PlayScript.clampX(e.x + 1.2);
+          e.y2 = e.y;
+        } else {
+          e
+            ..y = PlayScript.clampY(e.y - 0.7)
+            ..x2 = e.x
+            ..y2 = PlayScript.clampY(e.y + 1.4);
+        }
       }
     }
     _dragging = null;
@@ -401,6 +430,100 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     ScaffoldMessenger.maybeOf(context)
       ?..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 2)));
+  }
+
+  /// Pide el texto de una etiqueta. Null si se cancela.
+  Future<String?> _askText(String title, {String initial = ''}) async {
+    final c = TextEditingController(text: initial);
+    final r = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          maxLength: 40,
+          decoration: const InputDecoration(hintText: 'Ej.: Abrir por aquí'),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, c.text),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            child: const Text('Listo'),
+          ),
+        ],
+      ),
+    );
+    c.dispose();
+    return r?.trim();
+  }
+
+  Future<void> _addText(Offset m) async {
+    final text = await _askText('Texto en la cancha');
+    if (!mounted || text == null || text.isEmpty) return;
+    _snapshot();
+    final id = sc.nextElementId();
+    sc.elements.add(PlayElement(id: id, type: 'texto', x: m.dx, y: m.dy, label: text));
+    _sel = _H(_Kind.element, id: id);
+    _changed();
+  }
+
+  /// Elemento elegido (para su panel).
+  PlayElement? get _selElement => switch (_sel?.kind) {
+        _Kind.element || _Kind.elementEnd || _Kind.zoneRadius => sc.elementById(_sel!.id),
+        _ => null,
+      };
+
+  Future<void> _renameElement(PlayElement e) async {
+    final text = await _askText(e.type == 'texto' ? 'Texto en la cancha' : 'Nombre de ${PlayElement.labels[e.type]!.toLowerCase()}',
+        initial: e.label ?? '');
+    if (!mounted || text == null) return;
+    if (e.type == 'texto' && text.isEmpty) return;
+    _snapshot();
+    e.label = text.isEmpty ? null : text;
+    _changed();
+  }
+
+  /// Panel del elemento elegido: nombre o texto, tamaño y borrar.
+  Widget _elementPanel(PlayElement e) {
+    final name = e.label?.trim() ?? '';
+    final hint = switch (e.type) {
+      'zona' => 'Elígela en "Éxito si…" de un lanzamiento. Arrastra el punto del borde para cambiar el tamaño.',
+      'prohibida' => 'Elígela en "No vale si…" de un lanzamiento. Arrastra el punto del borde para cambiar el tamaño.',
+      'flecha' => 'Indica un movimiento o una intención. Arrastra las puntas para orientarla.',
+      'obstaculo' => 'Arrastra las puntas para cambiar el largo y la dirección.',
+      'texto' => 'Arrástralo para moverlo.',
+      _ => 'Arrástralo para moverlo.',
+    };
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      Row(children: [
+        Expanded(
+          child: Text(PlayElement.labels[e.type]!, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+        ),
+        TextButton(
+          onPressed: _deleteSelected,
+          style: TextButton.styleFrom(foregroundColor: AppColors.error),
+          child: const Text('Borrar'),
+        ),
+      ]),
+      const SizedBox(height: 4),
+      Row(children: [
+        Expanded(
+          child: Text(
+            e.type == 'texto' ? '"$name"' : (name.isEmpty ? 'Sin nombre' : name),
+            style: const TextStyle(fontSize: 13),
+          ),
+        ),
+        TextButton.icon(
+          onPressed: () => _renameElement(e),
+          icon: const Icon(Icons.edit_outlined, size: 18),
+          label: Text(e.type == 'texto' ? 'Cambiar texto' : (name.isEmpty ? 'Ponerle nombre' : 'Cambiar nombre')),
+        ),
+      ]),
+      Text(hint, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+    ]);
   }
 
   void _deleteSelected() {
@@ -492,12 +615,54 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     _snapshot();
     final t = sc.throws[i];
     if (on) {
+      if (t.hits.length >= PlayScript.maxHits) {
+        _notice('Máximo ${PlayScript.maxHits} bolas desplazadas por lanzamiento.');
+        return;
+      }
       final end = _defaultHitEnd(i, ballId);
       t.hits.add(PlayHit(ballId: ballId, toX: end.dx, toY: end.dy));
-      if (t.kind == 'rodando' || t.kind == 'aerea' || t.kind == 'banda') t.kind = 'desplaza';
+      if (t.kind == 'rodando' || t.kind == 'aerea' || t.kind == 'banda' || t.kind == 'bloquea') t.kind = 'desplaza';
     } else {
       t.hits.removeWhere((h) => h.ballId == ballId);
+      // Las carambolas que dependían de esa bola las golpea ahora la lanzada.
+      for (final h in t.hits) {
+        if (h.by == ballId) h.by = null;
+      }
     }
+    _changed();
+  }
+
+  /// Quién golpea la bola [j]: la lanzada (null) u otra bola desplazada antes (carambola).
+  void _setHitBy(int i, int j, String? by) {
+    _snapshot();
+    final t = sc.throws[i];
+    final h = t.hits[j];
+    h.by = by;
+    if (by != null) {
+      // El golpe sigue la dirección en que llega la bola que golpea.
+      final from = t.hits.firstWhere((x) => x.ballId == by).to;
+      final at = sc.positionsBefore(i)[h.ballId];
+      if (at != null && !h.out) {
+        final d = at - (sc.positionsBefore(i)[by] ?? from);
+        final dir = d.distance == 0 ? const Offset(1, 0) : d / d.distance;
+        final end = _clamp(at + dir * 0.8);
+        h
+          ..toX = end.dx
+          ..toY = end.dy;
+      }
+    }
+    _changed();
+  }
+
+  void _setHitOut(int i, int j, bool out) {
+    _snapshot();
+    final h = sc.throws[i].hits[j];
+    h.out = out;
+    final to = out ? PlayHit.edgeOf(h.to) : _defaultHitEnd(i, h.ballId);
+    h
+      ..toX = to.dx
+      ..toY = to.dy;
+    sc.renumber();
     _changed();
   }
 
@@ -664,31 +829,60 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         for (var j = 0; j < t.hits.length; j++)
           Container(
             margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.fromLTRB(10, 6, 4, 8),
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.neutral8),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Row(children: [
-              CircleAvatar(radius: 7, backgroundColor: playBallColor(sc.colorOf(t.hits[j].ballId) ?? 'blanca')),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text('${sc.ballLabel(t.hits[j].ballId)} → termina a ${_m(t.hits[j].toX - 2.5)}',
-                    style: const TextStyle(fontSize: 13)),
-              ),
-              TextButton(
-                onPressed: () {
-                  close?.call();
-                  _place(_H(_Kind.hit, i: i, j: j));
-                },
-                child: const Text('Ubicar final'),
-              ),
-              IconButton(
-                tooltip: 'Quitar',
-                visualDensity: VisualDensity.compact,
-                onPressed: () => act(() => _toggleHit(i, t.hits[j].ballId, false)),
-                icon: const Icon(Icons.close_rounded, size: 18),
-              ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                CircleAvatar(radius: 7, backgroundColor: playBallColor(sc.colorOf(t.hits[j].ballId) ?? 'blanca')),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                      t.hits[j].out
+                          ? '${sc.ballLabel(t.hits[j].ballId)} → sale de la cancha'
+                          : '${sc.ballLabel(t.hits[j].ballId)} → termina a ${_m(t.hits[j].toX - 2.5)}',
+                      style: const TextStyle(fontSize: 13)),
+                ),
+                TextButton(
+                  onPressed: () {
+                    close?.call();
+                    _place(_H(_Kind.hit, i: i, j: j));
+                  },
+                  child: const Text('Ubicar final'),
+                ),
+                IconButton(
+                  tooltip: 'Quitar',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => act(() => _toggleHit(i, t.hits[j].ballId, false)),
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                ),
+              ]),
+              Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                const Text('La golpea:', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                ChoiceChip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text('la ${t.color} lanzada'),
+                  selected: t.hits[j].by == null,
+                  onSelected: (_) => act(() => _setHitBy(i, j, null)),
+                ),
+                for (final prev in t.hits.take(j))
+                  ChoiceChip(
+                    visualDensity: VisualDensity.compact,
+                    avatar: CircleAvatar(radius: 6, backgroundColor: playBallColor(sc.colorOf(prev.ballId) ?? 'blanca')),
+                    label: Text('${sc.ballLabel(prev.ballId)} (carambola)'),
+                    selected: t.hits[j].by == prev.ballId,
+                    onSelected: (_) => act(() => _setHitBy(i, j, prev.ballId)),
+                  ),
+                FilterChip(
+                  visualDensity: VisualDensity.compact,
+                  avatar: const Icon(Icons.logout_rounded, size: 16),
+                  label: const Text('Sale de la cancha'),
+                  selected: t.hits[j].out,
+                  onSelected: (v) => act(() => _setHitOut(i, j, v)),
+                ),
+              ]),
             ]),
           ),
         Wrap(spacing: 6, runSpacing: 6, children: [
@@ -741,6 +935,31 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
             }),
           ),
         ]),
+      if (sc.forbiddenZones.isNotEmpty) ...[
+        _label('No vale si…'),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final z in sc.forbiddenZones)
+            ChoiceChip(
+              avatar: const Icon(Icons.block_rounded, size: 16, color: BocciaCourt.forbiddenColor),
+              label: Text('la ${t.color} queda en ${sc.zoneLabel(z.id)}'),
+              selected: t.failZoneId == z.id,
+              onSelected: (_) => act(() {
+                _snapshot();
+                t.failZoneId = z.id;
+                _changed();
+              }),
+            ),
+          ChoiceChip(
+            label: const Text('Sin condición'),
+            selected: t.failZoneId == null,
+            onSelected: (_) => act(() {
+              _snapshot();
+              t.failZoneId = null;
+              _changed();
+            }),
+          ),
+        ]),
+      ],
       if (close != null) ...[
         const SizedBox(height: 14),
         FilledButton(
@@ -764,6 +983,9 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       _Tool.cone => 'Cono: toca la cancha para poner uno; sigue poniendo hasta cambiar de herramienta.',
       _Tool.obstacle => 'Obstáculo: arrastra de un punto a otro para dibujar la barra (o toca para una barra de 1,4 m).',
       _Tool.zone => 'Zona objetivo: toca para ponerla o arrastra desde el centro para darle tamaño.',
+      _Tool.forbidden => 'Zona prohibida (no vale si la bola queda ahí): toca o arrastra desde el centro.',
+      _Tool.arrow => 'Flecha: arrastra de un punto a otro para indicar un movimiento (o toca para una de 1,2 m).',
+      _Tool.text => 'Texto: toca la cancha donde va la etiqueta y escríbela.',
       _Tool.throwBall => 'Lanzamiento: toca dónde queda la bola lanzada.',
       _Tool.via => 'Punto de paso: toca por dónde pasa la bola del lanzamiento elegido.',
     };
@@ -776,6 +998,9 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     (_Tool.cone, 'Cono'),
     (_Tool.obstacle, 'Obstáculo'),
     (_Tool.zone, 'Zona objetivo'),
+    (_Tool.forbidden, 'Zona prohibida'),
+    (_Tool.arrow, 'Flecha'),
+    (_Tool.text, 'Texto'),
     (_Tool.throwBall, 'Lanzamiento'),
     (_Tool.via, 'Punto de paso'),
     (_Tool.select, 'Mover / seleccionar'),
@@ -794,6 +1019,9 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         _Tool.cone => const Icon(Icons.change_history_rounded, size: 18, color: BocciaCourt.coneColor),
         _Tool.obstacle => const Icon(Icons.horizontal_rule_rounded, size: 20, color: BocciaCourt.obstacleColor),
         _Tool.zone => const Icon(Icons.adjust_rounded, size: 18, color: BocciaCourt.zoneColor),
+        _Tool.forbidden => const Icon(Icons.block_rounded, size: 18, color: BocciaCourt.forbiddenColor),
+        _Tool.arrow => const Icon(Icons.trending_flat_rounded, size: 20, color: BocciaCourt.arrowColor),
+        _Tool.text => const Icon(Icons.text_fields_rounded, size: 18, color: BocciaCourt.textColor),
         _Tool.throwBall => const Icon(Icons.call_made_rounded, size: 18),
         _Tool.via => const Icon(Icons.radio_button_unchecked_rounded, size: 18, color: AppColors.primary),
         _Tool.select => const Icon(Icons.pan_tool_alt_outlined, size: 18),
@@ -842,9 +1070,9 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       section('BOLAS'),
       for (final (t, l) in _tools.take(3)) tile(t, l),
       section('ELEMENTOS'),
-      for (final (t, l) in _tools.skip(3).take(3)) tile(t, l),
+      for (final (t, l) in _tools.skip(3).take(6)) tile(t, l),
       section('ACCIONES'),
-      for (final (t, l) in _tools.skip(6)) tile(t, l),
+      for (final (t, l) in _tools.skip(9)) tile(t, l),
       const SizedBox(height: 10),
       Text(_hint, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
     ]));
@@ -939,10 +1167,16 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     final cones = sc.elements.where((e) => e.type == 'cono').length;
     final bars = sc.elements.where((e) => e.type == 'obstaculo').length;
     final zones = sc.zones.length;
+    final banned = sc.forbiddenZones.length;
+    final arrows = sc.elements.where((e) => e.type == 'flecha').length;
+    final texts = sc.elements.where((e) => e.type == 'texto').length;
     final extras = [
       if (cones > 0) '$cones ${cones == 1 ? 'cono' : 'conos'}',
       if (bars > 0) '$bars ${bars == 1 ? 'obstáculo' : 'obstáculos'}',
       if (zones > 0) zones == 1 ? 'zona objetivo' : '$zones zonas objetivo',
+      if (banned > 0) banned == 1 ? 'zona prohibida' : '$banned zonas prohibidas',
+      if (arrows > 0) '$arrows ${arrows == 1 ? 'flecha' : 'flechas'}',
+      if (texts > 0) '$texts ${texts == 1 ? 'texto' : 'textos'}',
     ];
     final selThrow = _selThrow;
     final offset = sc.balls.isEmpty && extras.isEmpty ? 1 : 2;
@@ -1100,6 +1334,10 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                           const SizedBox(height: 12),
                           _card(_actionPanel(selThrow, update: (fn) => setState(fn))),
                         ],
+                        if (_selElement != null && !_playing) ...[
+                          const SizedBox(height: 12),
+                          _card(_elementPanel(_selElement!)),
+                        ],
                       ]),
                     ),
                   ),
@@ -1127,6 +1365,10 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                       label: Text('Acción del lanzamiento ${selThrow + 1}'),
                     ),
                   ],
+                  if (_selElement != null && !_playing) ...[
+                    const SizedBox(height: 8),
+                    _card(_elementPanel(_selElement!), padding: const EdgeInsets.all(12)),
+                  ],
                   const SizedBox(height: 12),
                   _card(_steps(), padding: const EdgeInsets.all(12)),
                 ],
@@ -1153,23 +1395,16 @@ class _EditorPainter extends CustomPainter {
 
     for (final e in sc.elements) {
       BocciaCourt.paintElement(canvas, k, e.type, e.at,
-          end: e.end, radius: e.radius, selected: sel?.kind == _Kind.element && sel?.id == e.id);
-      if (e.type == 'zona') {
-        final tp = TextPainter(
-          text: TextSpan(
-            text: sc.zones.length > 1 ? 'ZONA ${sc.zones.indexOf(e) + 1}' : 'ZONA OBJETIVO',
-            style: const TextStyle(color: BocciaCourt.zoneColor, fontSize: 10, fontWeight: FontWeight.w800),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        tp.paint(canvas, p(e.at) - Offset(tp.width / 2, e.radius * k + tp.height + 2));
-      }
-      if (sel?.id == e.id && e.type == 'obstaculo') {
+          end: e.end,
+          radius: e.radius,
+          label: sc.courtLabel(e),
+          selected: sel?.kind == _Kind.element && sel?.id == e.id);
+      if (sel?.id == e.id && e.hasEnd) {
         for (final q in [e.at, e.end]) {
           canvas.drawRect(Rect.fromCenter(center: p(q), width: 9, height: 9), Paint()..color = AppColors.primary);
         }
       }
-      if (sel?.id == e.id && e.type == 'zona') {
+      if (sel?.id == e.id && e.isArea) {
         canvas.drawCircle(p(e.at + Offset(e.radius, 0)), 5, Paint()..color = AppColors.primary);
       }
     }
@@ -1274,9 +1509,28 @@ class _EditorPainter extends CustomPainter {
           ..style = PaintingStyle.stroke);
         arrowHead(p(at), p(h.to), const Color(0xFF6D7580));
         final c = playBallColor(sc.colorOf(h.ballId) ?? 'blanca');
-        // Donde estaba (fantasma) y donde termina.
+        // Donde estaba (fantasma) y donde termina (o por dónde sale, tenue).
         canvas.drawCircle(p(at), r, Paint()..color = c.withValues(alpha: 0.28));
-        BocciaCourt.paintBall(canvas, p(h.to), r, c);
+        if (h.out) {
+          canvas.drawCircle(p(h.to), r, Paint()..color = c.withValues(alpha: 0.35));
+          final tp = TextPainter(
+            text: const TextSpan(
+                text: 'SALE', style: TextStyle(color: BocciaCourt.forbiddenColor, fontSize: 9.5, fontWeight: FontWeight.w800)),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          final q = p(h.to);
+          final dy = h.toY <= 0.01 ? r + 2 : -(r + tp.height + 2);
+          tp.paint(canvas, Offset((q.dx - tp.width / 2).clamp(0.0, size.width - tp.width).toDouble(), q.dy + dy));
+        } else {
+          BocciaCourt.paintBall(canvas, p(h.to), r, c);
+        }
+        if (h.by != null) {
+          // Carambola: marca de choque entre la bola que golpea y la golpeada.
+          canvas.drawCircle(p(at), r + 3, Paint()
+            ..color = const Color(0xFF6D7580)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.4);
+        }
       }
     }
 
