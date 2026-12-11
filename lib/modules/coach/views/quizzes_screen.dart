@@ -10,6 +10,7 @@ import '../widgets/theory_widgets.dart';
 import 'quiz_editor_screen.dart';
 import 'quiz_results_screen.dart';
 import '../../../shared/widgets/master_detail.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Entrenamiento teórico del entrenador: cuestionarios sobre el reglamento
 /// World Boccia. Se crean a mano, desde el banco de preguntas o generados al
@@ -78,7 +79,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
   }
 
   Future<void> _generate() async {
-    final quiz = await showModalBottomSheet<Quiz>(
+    final quiz = await showAppModal<Quiz>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

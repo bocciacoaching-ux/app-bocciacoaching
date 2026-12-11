@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/services/live_training_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/live_training.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Color de la zona de intensidad (baja, media, alta).
 Color zoneColor(num v) => switch (rpeZone(v)) {
@@ -121,7 +122,7 @@ Future<bool> showPlannedRpeSheet(
   String? athleteId,
   String? athleteName,
 }) async {
-  final saved = await showModalBottomSheet<bool>(
+  final saved = await showAppModal<bool>(
     context: context,
     isScrollControlled: true,
     backgroundColor: AppColors.surface,

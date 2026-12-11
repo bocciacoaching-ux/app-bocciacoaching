@@ -7,6 +7,7 @@ import '../../../shared/widgets/body_muscle_shapes.dart';
 import '../../shared/views/body_map_screen.dart';
 import '../wellness_followup.dart';
 import 'readiness_style.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Muestra las preguntas de seguimiento solo si alguna rama aplica.
 ///
@@ -20,7 +21,7 @@ Future<WellnessFollowUp?> askWellnessFollowUp(
   WellnessFollowUp? initial,
 }) async {
   if (branches.isEmpty) return WellnessFollowUp.empty;
-  final result = await showModalBottomSheet<WellnessFollowUp>(
+  final result = await showAppModal<WellnessFollowUp>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -181,16 +182,6 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
       padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
       child: Column(
         children: [
-          ExcludeSemantics(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.neutral7,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
           const SizedBox(height: 4),
           Row(
             children: [

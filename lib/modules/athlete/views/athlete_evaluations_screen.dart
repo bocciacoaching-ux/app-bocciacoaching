@@ -16,6 +16,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/evaluation_hand_widgets.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../coach/widgets/macrocycle_style.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// "Mis evaluaciones" del atleta: solo lectura.
 ///
@@ -116,7 +117,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
   }
 
   void _showSavedSheet(String path, String fileName) {
-    showModalBottomSheet<void>(
+    showAppModal<void>(
       context: context,
       showDragHandle: true,
       backgroundColor: AppColors.surface,
@@ -616,7 +617,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         : null;
 
     final detail = extra;
-    showModalBottomSheet<void>(
+    showAppModal<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

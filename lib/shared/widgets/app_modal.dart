@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_colors.dart';
+
+/// Modal centrado en la pantalla: reemplaza las hojas que suben desde abajo.
+///
+/// Recibe los mismos parámetros que `showModalBottomSheet` para cambiarlo sin
+/// tocar el contenido; los propios de la hoja (manija, arrastre, forma) se
+/// ignoran. En el teléfono ocupa casi todo el ancho; en tablet y escritorio
+/// tiene un ancho máximo y queda al centro. Nunca pasa del 88 % del alto: el
+/// contenido largo se desplaza dentro. Tiene una ✕ para cerrar y se cierra
+/// tocando fuera (salvo [isDismissible] = false).
+Future<T?> showAppModal<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool isScrollControlled = false,
+  bool? showDragHandle,
+  Color? backgroundColor,
+  ShapeBorder? shape,
+  bool useSafeArea = false,
+  BoxConstraints? constraints,
+  bool isDismissible = true,
+  bool enableDrag = true,
+  bool showClose = true,
+  double maxWidth = 560,
+}) {
+  return showDialog<T>(
+    context: context,
+    barrierDismissible: isDismissible,
+    builder: (ctx) {
+      final size = MediaQuery.sizeOf(ctx);
+      final narrow = size.width < 600;
+      final width = constraints != null && constraints.maxWidth.isFinite ? constraints.maxWidth : maxWidth;
+      return Dialog(
+        // Las hojas con fondo transparente dibujaban su propio fondo: el modal usa el de la app.
+        backgroundColor: backgroundColor == null || backgroundColor.a == 0 ? AppColors.surface : backgroundColor,
+        surfaceTintColor: Colors.transparent,
+        insetPadding: EdgeInsets.symmetric(horizontal: narrow ? 14 : 32, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width, maxHeight: size.height * 0.88),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (showClose && isDismissible)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4, right: 4),
+                  child: IconButton(
+                    tooltip: 'Cerrar',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary),
+                    onPressed: () => Navigator.of(ctx).maybePop(),
+                  ),
+                ),
+              )
+            else
+              const SizedBox(height: 18),
+            Flexible(
+              // El diálogo ya sube con el teclado: el contenido no suma ese espacio otra vez.
+              child: MediaQuery.removeViewInsets(
+                context: ctx,
+                removeBottom: true,
+                child: Builder(builder: builder),
+              ),
+            ),
+          ]),
+        ),
+      );
+    },
+  );
+}

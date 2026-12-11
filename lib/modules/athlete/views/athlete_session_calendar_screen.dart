@@ -14,6 +14,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 import 'training_player_screen.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// "Mi Calendario" del deportista al estilo Google Calendar / Teams:
 /// vistas Día, Semana (rejilla por horas), Mes y Agenda. Cada sesión es un
@@ -463,7 +464,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
     final now = DateTime.now();
     final isToday = DateUtils.isSameDay(e.day, now);
     final canTrain = s.statusKey == 'en_proceso' || isToday;
-    showModalBottomSheet<void>(
+    showAppModal<void>(
       context: context,
       showDragHandle: true,
       backgroundColor: AppColors.surface,

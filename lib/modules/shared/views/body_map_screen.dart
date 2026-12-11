@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/body_map_widget.dart';
+import '../../../shared/widgets/app_modal.dart';
 import '../../../shared/widgets/body_muscle_shapes.dart'
     show kBackMuscles, kBodyBackAsset, kBodyFrontAsset, kFrontMuscles, viewOfMuscle;
 
@@ -202,7 +203,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
   // ── Lista de musculos ───────────────────────────────────────────────
 
   Future<void> _openMuscleList() async {
-    await showModalBottomSheet<void>(
+    await showAppModal<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
@@ -761,21 +762,14 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
 
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.75,
-      minChildSize: 0.4,
-      maxChildSize: 0.95,
+      // En el modal centrado ocupa todo el alto disponible.
+      initialChildSize: 1,
+      minChildSize: 1,
+      maxChildSize: 1,
       builder: (context, scrollController) {
         return Column(
           children: [
             const SizedBox(height: 8),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.neutral7,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Row(

@@ -8,6 +8,7 @@ import '../../../data/models/play_script.dart';
 import '../../../data/models/section_setup.dart';
 import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../../shared/widgets/court_drawing.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Colores de las bolas de boccia.
 const kBallRed = Color(0xFFD32F2F);
@@ -691,7 +692,7 @@ Future<SectionSetup?> showSectionSetupSheet(
   PlayScript? play,
 }) {
   var current = initial;
-  return showModalBottomSheet<SectionSetup>(
+  return showAppModal<SectionSetup>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

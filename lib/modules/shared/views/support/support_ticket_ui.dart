@@ -7,6 +7,7 @@ import '../../../../core/services/support_ticket_service.dart';
 import '../../../../core/theme/app_colors.dart';
 
 import '../../../../shared/widgets/app_notice.dart';
+import '../../../../shared/widgets/app_modal.dart';
 // ═══════════════════════════════════════════════════════════════════
 // Etiquetas y colores
 // ═══════════════════════════════════════════════════════════════════
@@ -128,7 +129,7 @@ abstract final class TicketImagePicker {
       return const [];
     }
 
-    final source = await showModalBottomSheet<ImageSource>(
+    final source = await showAppModal<ImageSource>(
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
@@ -140,14 +141,6 @@ abstract final class TicketImagePicker {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.neutral7,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
               const SizedBox(height: 14),
               const Text('Adjuntar imágenes',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),

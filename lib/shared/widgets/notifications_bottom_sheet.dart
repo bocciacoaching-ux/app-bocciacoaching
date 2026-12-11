@@ -7,6 +7,7 @@ import '../../data/models/notification_message.dart';
 import '../../data/providers/notification_provider.dart';
 import '../../data/providers/session_provider.dart';
 import 'notification_ui.dart';
+import 'app_modal.dart';
 
 /// Modelo UI de notificación (compatibilidad con código anterior).
 class AppNotification {
@@ -39,7 +40,7 @@ void showNotificationsBottomSheet(BuildContext context) {
   if (session != null) {
     context.read<NotificationProvider>().fetchForUser(userId: session.userId, isCoach: session.isCoach);
   }
-  showModalBottomSheet(
+  showAppModal(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -87,15 +88,6 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
             ),
           ),
           child: Column(children: [
-            Container(
-              width: 40,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 14),
-              decoration: BoxDecoration(
-                color: AppColors.white.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
             Row(children: [
               Container(
                 width: 40,

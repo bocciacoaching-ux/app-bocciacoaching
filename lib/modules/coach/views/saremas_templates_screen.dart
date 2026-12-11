@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/saremas_level_animation.dart';
 import '../widgets/macrocycle_style.dart';
 import '../../../shared/widgets/master_detail.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 const _red = Color(0xFFE53935);
 const _blue = Color(0xFF1E88E5);
@@ -616,7 +617,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
 // ══════════════════════════════════════════════════════════════════════
 
 Future<String?> _pickComponent(BuildContext context, {String? current}) {
-  return showModalBottomSheet<String>(
+  return showAppModal<String>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

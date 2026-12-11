@@ -14,6 +14,7 @@ import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
 import '../../../shared/widgets/master_detail.dart';
 import 'team_form_screen.dart';
+import '../../../shared/widgets/app_modal.dart';
 class TeamsScreen extends StatefulWidget {
   const TeamsScreen({super.key});
 
@@ -268,7 +269,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
     if (!FeatureGate.check(context, FeatureKeys.coachTrainingRules)) return;
     if (teams.isEmpty) return;
     var team = teams.length == 1 ? teams.first : null;
-    team ??= await showModalBottomSheet<Team>(
+    team ??= await showAppModal<Team>(
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
@@ -298,7 +299,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
       );
       return;
     }
-    showModalBottomSheet(
+    showAppModal(
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
@@ -310,14 +311,6 @@ class _TeamsScreenState extends State<TeamsScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.neutral7,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
               const Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(

@@ -17,6 +17,7 @@ import 'quiz_take_screen.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../data/models/play_script.dart';
+import '../../../shared/widgets/app_modal.dart';
 /// Modo entrenamiento estilo Duolingo: cada ejercicio de la sesión es una
 /// tarjeta. Deslizar a la derecha = lo hice; a la izquierda = no lo hice.
 /// Arriba, el avance y el cronómetro (desde que el atleta inició la sesión);
@@ -636,7 +637,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   }
 
   Future<XFile?> _pickImage() async {
-    final source = await showModalBottomSheet<ImageSource>(
+    final source = await showAppModal<ImageSource>(
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
@@ -677,7 +678,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     final done = _sections.where((s) => s.partId == block.id && s.isDone).length;
     final total = _sections.where((s) => s.partId == block.id).length;
 
-    await showModalBottomSheet<void>(
+    await showAppModal<void>(
       context: context,
       isScrollControlled: true,
       isDismissible: false,
@@ -992,7 +993,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   }
 
   Future<void> _addPhoto() async {
-    final source = await showModalBottomSheet<ImageSource>(
+    final source = await showAppModal<ImageSource>(
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
@@ -1790,7 +1791,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     for (final s in p.sections) {
       counts[s.partName] = (counts[s.partName] ?? 0) + 1;
     }
-    await showModalBottomSheet<void>(
+    await showAppModal<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,

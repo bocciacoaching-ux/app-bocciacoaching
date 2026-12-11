@@ -9,6 +9,7 @@ import '../../../data/models/microcycle.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import 'macro_plan_chart.dart' show showWeekLoadsDialog;
 import 'macrocycle_style.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Etiqueta del nivel del equipo (club, liga, regional, federación).
 class TeamLevelChip extends StatelessWidget {
@@ -184,7 +185,7 @@ Future<bool> _askReasonAndSend(
 }) async {
   final reason = TextEditingController();
   var sending = false;
-  final ok = await showModalBottomSheet<bool>(
+  final ok = await showAppModal<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -301,7 +302,7 @@ Future<bool> proposeWeekChange(BuildContext context, Macrocycle macro, Microcycl
 
 /// Propuesta general: agregar un evento o describir otro cambio.
 Future<bool> proposeGeneralChange(BuildContext context, Macrocycle macro, {String? editorName}) async {
-  final kind = await showModalBottomSheet<String>(
+  final kind = await showAppModal<String>(
     context: context,
     useSafeArea: true,
     builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [

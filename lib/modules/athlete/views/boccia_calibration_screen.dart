@@ -17,6 +17,7 @@ import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../widgets/ball_performance_view.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Colores reales de juego.
 const _red = Color(0xFFC0392B);
@@ -354,7 +355,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
 
     final title = ball == null ? 'Nueva bola' : 'Editar bola';
     if (narrow) {
-      await showModalBottomSheet<void>(
+      await showAppModal<void>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
@@ -365,13 +366,6 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             padding: EdgeInsets.fromLTRB(18, 10, 18, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(color: AppColors.neutral7, borderRadius: BorderRadius.circular(2)),
-                  ),
-                ),
                 const SizedBox(height: 12),
                 Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),
@@ -549,7 +543,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
 
     if (narrow) {
       // Móvil: hoja inferior, más cómoda con el teclado abierto.
-      await showModalBottomSheet<void>(
+      await showAppModal<void>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
@@ -560,13 +554,6 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             padding: EdgeInsets.fromLTRB(18, 10, 18, 16 + MediaQuery.viewInsetsOf(ctx).bottom),
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(color: AppColors.neutral7, borderRadius: BorderRadius.circular(2)),
-                  ),
-                ),
                 const SizedBox(height: 12),
                 Text('Nueva medición · ${ball.name}',
                     maxLines: 1,

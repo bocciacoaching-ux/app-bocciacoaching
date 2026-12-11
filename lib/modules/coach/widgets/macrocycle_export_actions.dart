@@ -12,6 +12,7 @@ import '../../../data/providers/team_provider.dart';
 import '../../../shared/widgets/feature_lock.dart';
 import '../services/macrocycle_excel_export.dart';
 import 'macrocycle_style.dart';
+import '../../../shared/widgets/app_modal.dart';
 
 /// Exporta el macrociclo a Excel con el membrete de la marca.
 ///
@@ -79,7 +80,7 @@ Future<void> exportMacrocycleToExcel(
     return;
   }
 
-  await showModalBottomSheet<void>(
+  await showAppModal<void>(
     context: context,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
@@ -92,16 +93,6 @@ Future<void> exportMacrocycleToExcel(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.neutral7,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-            ),
             const SizedBox(height: 16),
             Row(
               children: [
