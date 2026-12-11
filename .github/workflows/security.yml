@@ -12,7 +12,7 @@ jobs:
     name: Secretos en el código (gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Revisa los archivos actuales. Cuando se limpie el historial (git filter-repo), quitar
       # --no-git para revisar también todos los commits.
       - name: gitleaks
@@ -22,7 +22,7 @@ jobs:
     name: Análisis y pruebas
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
