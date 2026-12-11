@@ -7,6 +7,7 @@ import '../../../core/routes/app_routes.dart';
 import 'widgets/responsive_auth_layout.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -213,7 +214,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         fit: BoxFit.contain,
       ),
       mobileHeaderExtra: Padding(
-        padding: EdgeInsets.only(top: topPadding + 12, left: 16),
+        padding: EdgeInsets.only(top: topPadding + AppSpace.s12, left: AppSpace.s16),
         child: IconButton(tooltip: 'Volver',
           icon: const Icon(Icons.arrow_back, color: AppColors.white),
           onPressed: () => Navigator.pop(context),
@@ -227,7 +228,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
   Widget _buildContent() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpace.s24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -239,12 +240,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                     : 'Nueva contraseña',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 24,
+              fontSize: AppType.headline,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Text(
             _step == 0
                 ? 'Introduce tu correo para recibir un código de verificación.'
@@ -253,14 +254,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                         'código de 6 dígitos. Introdúcelo aquí.'
                     : 'Crea una nueva contraseña de al menos 8 caracteres.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.body),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpace.s24),
           if (_step == 0) _buildStepEmail(),
           if (_step == 1) _buildStepCode(),
           if (_step == 2) _buildStepPassword(),
           if (_errorMessage != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             _errorBanner(_errorMessage!),
           ],
         ],
@@ -282,13 +283,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             prefixIcon: Icons.email_outlined,
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
         _btn(
           label: 'Enviar código',
           onPressed: _emailValid ? _sendCode : null,
           loading: _loading,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         _backToLoginBtn(),
       ],
     );
@@ -313,7 +314,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                 maxLength: 1,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: AppType.title,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textPrimary,
                 ),
@@ -339,13 +340,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             );
           }),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
         _btn(
           label: 'Verificar código',
           onPressed: _codeCtrls.every((c) => c.text.length == 1) ? _verifyCode : null,
           loading: _loading,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -353,13 +354,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
               onPressed: _loading ? null : () => _goToStep(0),
               child: Text(
                 'Cambiar correo',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.body),
               ),
             ),
             Text(' | ', style: TextStyle(color: AppColors.textSecondary)),
             TextButton(
               onPressed: _loading ? null : _sendCode,
-              child: const Text('Reenviar código', style: TextStyle(fontSize: 14)),
+              child: const Text('Reenviar código', style: TextStyle(fontSize: AppType.body)),
             ),
           ],
         ),
@@ -386,7 +387,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         _label('Confirmar contraseña'),
         TextFormField(
           controller: _confirmPasswordCtrl,
@@ -397,19 +398,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             prefixIcon: Icons.lock_outline,
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
         _btn(
           label: 'Restablecer contraseña',
           onPressed: _pwValid && _pwMatch ? _resetPassword : null,
           loading: _loading,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         Center(
           child: TextButton(
             onPressed: () => _goToStep(1),
             child: Text(
               'Atrás',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.body),
             ),
           ),
         ),
@@ -436,8 +437,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
   Widget _label(String text) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+      padding: const EdgeInsets.only(bottom: AppSpace.s6),
+      child: Text(text, style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600)),
     );
   }
 
@@ -469,9 +470,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
   Widget _errorBanner(String message) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(12)),
-      child: Text(message, style: TextStyle(color: AppColors.error, fontSize: 14)),
+      child: Text(message, style: TextStyle(color: AppColors.error, fontSize: AppType.body)),
     );
   }
 }

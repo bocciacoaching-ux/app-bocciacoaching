@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import 'app_modal.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Azul de la insignia de verificado (distinto del color primario de la app).
 const Color kVerifiedBlue = Color(0xFF1D6FC2);
@@ -47,7 +48,7 @@ class VerifiedName extends StatelessWidget {
           if (verified)
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
-              child: Padding(padding: const EdgeInsets.only(left: 4), child: VerifiedSeal(size: sealSize)),
+              child: Padding(padding: const EdgeInsets.only(left: AppSpace.s4), child: VerifiedSeal(size: sealSize)),
             ),
         ]),
         style: style,
@@ -74,11 +75,11 @@ class VerifiedBadge extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: () => showVerifiedInfo(context, name: name, summary: summary, verifiedAt: verifiedAt),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(5, 3, 10, 3),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s2, AppSpace.s8, AppSpace.s2),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const VerifiedSeal(size: 15),
-              const SizedBox(width: 4),
-              Text(label, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: kVerifiedBlue)),
+              const SizedBox(width: AppSpace.s4),
+              Text(label, style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: kVerifiedBlue)),
             ]),
           ),
         ),
@@ -96,36 +97,36 @@ Future<void> showVerifiedInfo(BuildContext context, {String? name, String? summa
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
     builder: (ctx) => Padding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s16),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpace.s12),
         Row(children: [
           const VerifiedSeal(size: 34),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(name == null ? 'Perfil verificado' : '$name · verificado',
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                  style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
               Text(
                 verifiedAt == null ? 'Verificado por Boccia Coaching' : 'Verificado el ${_date(verifiedAt)} por Boccia Coaching',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             ]),
           ),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         const _Check('Su identidad coincide con un documento oficial y una selfie.'),
         if (role != null) _Check('Su rol está acreditado: $role${rest.isEmpty ? '' : ' (${rest.join(' · ')})'}.'),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         Container(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(AppSpace.s8),
           decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
           child: Text(
             'La verificación confirma quién es, no su nivel deportivo. Si algo no cuadra, repórtalo desde Ayuda.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.35),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.35),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton(
@@ -145,11 +146,11 @@ class _Check extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.check_rounded, size: 18, color: AppColors.success),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 13, height: 1.35))),
+          const SizedBox(width: AppSpace.s8),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: AppType.bodySm, height: 1.35))),
         ]),
       );
 }

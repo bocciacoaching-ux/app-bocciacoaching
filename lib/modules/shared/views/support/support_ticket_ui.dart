@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 
 import '../../../../shared/widgets/app_notice.dart';
 import '../../../../shared/widgets/app_modal.dart';
+import '../../../../core/theme/app_dimens.dart';
 // ═══════════════════════════════════════════════════════════════════
 // Etiquetas y colores
 // ═══════════════════════════════════════════════════════════════════
@@ -92,7 +93,7 @@ class TicketStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = TicketLabels.statusColors(status);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: dense ? 8 : 10, vertical: dense ? 3 : 5),
+      padding: EdgeInsets.symmetric(horizontal: dense ? AppSpace.s8 : AppSpace.s8, vertical: dense ? AppSpace.s2 : AppSpace.s4),
       decoration: BoxDecoration(
         color: c.bg,
         borderRadius: BorderRadius.circular(20),
@@ -137,19 +138,19 @@ abstract final class TicketImagePicker {
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s12),
               const Text('Adjuntar imágenes',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              const SizedBox(height: 4),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
+              const SizedBox(height: AppSpace.s4),
               Text(
                 'Capturas de pantalla o fotos de la falla (máx. $remaining)',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               ListTile(
                 leading: Icon(Icons.photo_library_outlined, color: AppColors.primary),
                 title: const Text('Elegir de la galería'),
@@ -264,9 +265,9 @@ class PendingImagesStrip extends StatelessWidget {
       height: size + 8,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.only(top: AppSpace.s8),
         itemCount: images.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpace.s8),
         itemBuilder: (context, i) => Stack(
           clipBehavior: Clip.none,
           children: [
@@ -290,7 +291,7 @@ class PendingImagesStrip extends StatelessWidget {
                   customBorder: const CircleBorder(),
                   onTap: () => onRemove(i),
                   child: const Padding(
-                    padding: EdgeInsets.all(3),
+                    padding: EdgeInsets.all(AppSpace.s2),
                     child: Icon(Icons.close_rounded, size: 14, color: AppColors.white, semanticLabel: 'Quitar imagen'),
                   ),
                 ),
@@ -402,8 +403,8 @@ class TicketAttachmentsWrap extends StatelessWidget {
   Widget build(BuildContext context) {
     if (attachments.isEmpty) return const SizedBox.shrink();
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpace.s8,
+      runSpacing: AppSpace.s8,
       children: attachments
           .map((a) => TicketAttachmentThumb(
                 key: ValueKey(a.attachmentId),
@@ -443,7 +444,7 @@ Future<void> showTicketImageViewer(BuildContext context, Uint8List bytes, String
                   child: Text(
                     title,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: const TextStyle(color: Colors.white, fontSize: AppType.body),
                   ),
                 ),
               ],

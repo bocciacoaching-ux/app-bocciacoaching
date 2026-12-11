@@ -6,6 +6,7 @@ import '../../../data/models/macrocycle_event.dart';
 import '../../../data/models/mesocycle.dart';
 import '../../../data/models/microcycle.dart';
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Colores, íconos, formatos y piezas visuales compartidas por las
 /// pantallas de macrociclo (lista, creación y detalle) y el Excel, para
@@ -238,7 +239,7 @@ class MacroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpace.s20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
@@ -268,23 +269,23 @@ class MacroHeader extends StatelessWidget {
                       title,
                       style: const TextStyle(
                         color: AppColors.white,
-                        fontSize: 22,
+                        fontSize: AppType.title,
                         fontWeight: FontWeight.bold,
                         height: 1.2,
                       ),
                     ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpace.s4),
                       Text(
                         subtitle!,
                         style: TextStyle(
-                            color: AppColors.onColorMuted, fontSize: 13.5, height: 1.3),
+                            color: AppColors.onColorMuted, fontSize: AppType.bodySm, height: 1.3),
                       ),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Container(
                 width: 56,
                 height: 56,
@@ -297,11 +298,11 @@ class MacroHeader extends StatelessWidget {
             ],
           ),
           if (chips.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Wrap(spacing: 8, runSpacing: 8, children: chips),
+            const SizedBox(height: AppSpace.s12),
+            Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: chips),
           ],
           if (bottom != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             bottom!,
           ],
         ],
@@ -327,7 +328,7 @@ class MacroHeaderChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = highlight ? AppColors.headerGradientTop : AppColors.white;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
       decoration: BoxDecoration(
         color: highlight
             ? AppColors.secondary
@@ -338,9 +339,9 @@ class MacroHeaderChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 15, color: fg),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpace.s6),
           Text(label,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
+              style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: fg)),
         ],
       ),
     );
@@ -365,7 +366,7 @@ class MacroSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 2, bottom: 10),
+      padding: const EdgeInsets.only(left: AppSpace.s2, bottom: AppSpace.s8),
       child: Row(
         children: [
           Container(
@@ -377,7 +378,7 @@ class MacroSectionTitle extends StatelessWidget {
             ),
             child: Icon(icon, size: 18, color: AppColors.primary),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,7 +386,7 @@ class MacroSectionTitle extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textStrong,
                   ),
@@ -393,7 +394,7 @@ class MacroSectionTitle extends StatelessWidget {
                 if (subtitle != null)
                   Text(subtitle!,
                       style: TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
+                          fontSize: AppType.label, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -418,7 +419,7 @@ class MacroCard extends StatelessWidget {
   const MacroCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(AppSpace.s16),
     this.accent,
     this.onTap,
     this.margin = EdgeInsets.zero,
@@ -467,7 +468,7 @@ class MacroTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
@@ -477,12 +478,12 @@ class MacroTag extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpace.s4),
           ],
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w700,
               color: color,
             ),
@@ -547,7 +548,7 @@ class MacroPeriodBar extends StatelessWidget {
                         message:
                             '${periods[i].name}\n${MacroStyle.range(periods[i].startDate, periods[i].endDate)} · ${periods[i].weeks} sem.',
                         child: Container(
-                          margin: EdgeInsets.only(left: i == 0 ? 0 : 2),
+                          margin: EdgeInsets.only(left: i == 0 ? 0 : AppSpace.s2),
                           color: periods[i].color,
                           alignment: Alignment.center,
                           child: showLabels
@@ -557,7 +558,7 @@ class MacroPeriodBar extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     color: AppColors.white,
-                                    fontSize: 10,
+                                    fontSize: AppType.caption,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 )
@@ -601,8 +602,8 @@ class MacroPeriodLegend extends StatelessWidget {
       if (!types.contains(p.type)) types.add(p.type);
     }
     return Wrap(
-      spacing: 12,
-      runSpacing: 6,
+      spacing: AppSpace.s12,
+      runSpacing: AppSpace.s6,
       children: [
         for (final t in types)
           Row(
@@ -616,9 +617,9 @@ class MacroPeriodLegend extends StatelessWidget {
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: AppSpace.s4),
               Text(t.label,
-                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
             ],
           ),
       ],
@@ -661,9 +662,9 @@ class EventLevelPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Alcance', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-      const SizedBox(height: 6),
-      Wrap(spacing: 6, runSpacing: 6, children: [
+      Text('Alcance', style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+      const SizedBox(height: AppSpace.s6),
+      Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
         for (final l in EventLevel.values)
           ChoiceChip(
             avatar: Icon(MacroStyle.levelIcon(l), size: 16, color: value == l ? AppColors.white : MacroStyle.level(l)),
@@ -674,7 +675,7 @@ class EventLevelPicker extends StatelessWidget {
             backgroundColor: MacroStyle.level(l).withValues(alpha: 0.08),
             side: BorderSide(color: MacroStyle.level(l).withValues(alpha: 0.4)),
             labelStyle: TextStyle(
-              fontSize: 12,
+              fontSize: AppType.label,
               fontWeight: FontWeight.w600,
               color: value == l ? AppColors.white : MacroStyle.level(l),
             ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/theory.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Color e ícono de cada tipo de pregunta.
 Color questionTypeColor(QuestionType t) => switch (t) {
@@ -29,12 +30,12 @@ class QuestionTypeTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = questionTypeColor(type);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(questionTypeIcon(type), size: 13, color: c),
-        const SizedBox(width: 4),
-        Text(type.label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: c)),
+        const SizedBox(width: AppSpace.s4),
+        Text(type.label, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: c)),
       ]),
     );
   }
@@ -51,13 +52,13 @@ class RuleRefTag extends StatelessWidget {
     if (r.isEmpty) return const SizedBox.shrink();
     final isRule = RegExp(r'^\d').hasMatch(r);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(20)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.menu_book_rounded, size: 13, color: AppColors.iconMuted),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpace.s4),
         Text(isRule ? 'Regla $r' : r,
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+            style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
       ]),
     );
   }
@@ -150,7 +151,7 @@ class AnswerReviewCard extends StatelessWidget {
                 : (AppColors.error, Icons.cancel_rounded, 'Incorrecta');
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -162,33 +163,33 @@ class AnswerReviewCard extends StatelessWidget {
           Container(width: 4, color: status.$1),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(AppSpace.s12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Text('Pregunta ${a.order}',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
-                  const SizedBox(width: 8),
+                      style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
+                  const SizedBox(width: AppSpace.s8),
                   Icon(status.$2, size: 16, color: status.$1),
-                  const SizedBox(width: 4),
-                  Text(status.$3, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: status.$1)),
+                  const SizedBox(width: AppSpace.s4),
+                  Text(status.$3, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: status.$1)),
                   const Spacer(),
                   Text(
                     a.pending ? '— / ${formatPoints(a.maxPoints)} pts' : '${formatPoints(a.points ?? 0)} / ${formatPoints(a.maxPoints)} pts',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800),
                   ),
                 ]),
-                const SizedBox(height: 8),
-                Text(a.text, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, height: 1.3)),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s8),
+                Text(a.text, style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, height: 1.3)),
+                const SizedBox(height: AppSpace.s8),
                 if (a.type == QuestionType.open) ...[
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(AppSpace.s8),
                     decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
                     child: Text(
                       (a.textAnswer ?? '').isEmpty ? '(Sin respuesta)' : a.textAnswer!,
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: AppType.bodySm,
                         fontStyle: (a.textAnswer ?? '').isEmpty ? FontStyle.italic : FontStyle.normal,
                       ),
                     ),
@@ -196,37 +197,37 @@ class AnswerReviewCard extends StatelessWidget {
                 ] else
                   for (final o in a.options) _optionRow(o, a.selected.contains(o.id)),
                 if ((a.explanation ?? '').isNotEmpty) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(AppSpace.s8),
                     decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.primary),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpace.s6),
                         Text(a.type == QuestionType.open ? 'Respuesta esperada' : 'Explicación',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                            style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: AppColors.primary)),
                         const Spacer(),
                         RuleRefTag(a.ruleRef),
                       ]),
-                      const SizedBox(height: 4),
-                      Text(a.explanation!, style: const TextStyle(fontSize: 13, height: 1.35)),
+                      const SizedBox(height: AppSpace.s4),
+                      Text(a.explanation!, style: const TextStyle(fontSize: AppType.bodySm, height: 1.35)),
                     ]),
                   ),
                 ],
                 if ((a.feedback ?? '').isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Icon(Icons.chat_bubble_outline_rounded, size: 15, color: AppColors.chart4),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpace.s6),
                     Expanded(
                       child: Text('Entrenador: ${a.feedback}',
-                          style: TextStyle(fontSize: 13, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
+                          style: TextStyle(fontSize: AppType.bodySm, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
                     ),
                   ]),
                 ],
-                if (footer != null) ...[const SizedBox(height: 10), footer!],
+                if (footer != null) ...[const SizedBox(height: AppSpace.s8), footer!],
               ]),
             ),
           ),
@@ -243,7 +244,7 @@ class AnswerReviewCard extends StatelessWidget {
             ? AppColors.error
             : AppColors.iconMuted;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppSpace.s6),
       child: Row(children: [
         Icon(
           correct
@@ -254,20 +255,20 @@ class AnswerReviewCard extends StatelessWidget {
           size: 18,
           color: color,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text(o.text,
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: AppType.bodySm,
                 fontWeight: correct || selected ? FontWeight.w700 : FontWeight.w400,
                 color: correct ? AppColors.success : (selected ? AppColors.error : AppColors.textPrimary),
               )),
         ),
         if (selected)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
             decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
-            child: Text(selectedLabel, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: color)),
+            child: Text(selectedLabel, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: color)),
           ),
       ]),
     );

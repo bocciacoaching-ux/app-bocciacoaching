@@ -14,6 +14,7 @@ import '../views/public_profile_screen.dart';
 import 'feed_rich_text.dart';
 import 'youtube_embed.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 void feedSnack(BuildContext context, String msg, {bool error = false}) => ScaffoldMessenger.of(context)
     .showSnackBar(SnackBar(content: Text(msg), backgroundColor: error ? AppColors.error : null));
@@ -36,16 +37,16 @@ class AudienceChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, bg, fg) = style(audience);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 11.5, color: fg),
-        const SizedBox(width: 3),
+        const SizedBox(width: AppSpace.s2),
         Flexible(
           child: Text(label.isEmpty ? audience.label : label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: fg)),
+              style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: fg)),
         ),
       ]),
     );
@@ -112,7 +113,7 @@ class _ImageViewerState extends State<_ImageViewer> {
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
           title: widget.images.length > 1
-              ? Text('${_index + 1} de ${widget.images.length}', style: const TextStyle(fontSize: 15))
+              ? Text('${_index + 1} de ${widget.images.length}', style: const TextStyle(fontSize: AppType.body))
               : null,
         ),
         body: PageView.builder(
@@ -239,8 +240,8 @@ class InlineReactionPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: EdgeInsets.symmetric(vertical: dense ? 2 : 6),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        margin: EdgeInsets.symmetric(vertical: dense ? AppSpace.s2 : AppSpace.s6),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4, vertical: AppSpace.s2),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(28),
@@ -259,7 +260,7 @@ class InlineReactionPicker extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                       onTap: () => onPick(r == current ? null : r),
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: dense ? 5 : 7, vertical: dense ? 2 : 4),
+                        padding: EdgeInsets.symmetric(horizontal: dense ? AppSpace.s4 : AppSpace.s6, vertical: dense ? AppSpace.s2 : AppSpace.s4),
                         decoration: r == current
                             ? BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(20))
                             : null,
@@ -268,7 +269,7 @@ class InlineReactionPicker extends StatelessWidget {
                           if (!dense)
                             Text(r.label,
                                 style: TextStyle(
-                                    fontSize: 9.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                                    fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                         ]),
                       ),
                     ),
@@ -387,30 +388,30 @@ class _ReportFormState extends State<_ReportForm> {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s16),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(widget.intro, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.35)),
+          Text(widget.title, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
+          const SizedBox(height: AppSpace.s4),
+          Text(widget.intro, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.35)),
           if (widget.quote != null && widget.quote!.trim().isNotEmpty)
             Container(
-              margin: const EdgeInsets.only(top: 12),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              margin: const EdgeInsets.only(top: AppSpace.s12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
               decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
               child: Text(widget.quote!.trim(),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary)),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary)),
             ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           for (final r in widget.reasons)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: AppSpace.s8),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
                 onTap: () => setState(() => _reason = r.$1),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
                   decoration: BoxDecoration(
                     color: _reason == r.$1 ? AppColors.primaryContainer : AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
@@ -420,14 +421,14 @@ class _ReportFormState extends State<_ReportForm> {
                     ),
                   ),
                   child: Row(children: [
-                    Expanded(child: Text(r.$2, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
+                    Expanded(child: Text(r.$2, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600))),
                     Icon(_reason == r.$1 ? Icons.radio_button_checked : Icons.radio_button_unchecked,
                         size: 20, color: _reason == r.$1 ? AppColors.primary : AppColors.iconMuted),
                   ]),
                 ),
               ),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           TextField(
             controller: _details,
             maxLines: 2,
@@ -447,14 +448,14 @@ class _ReportFormState extends State<_ReportForm> {
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               activeColor: AppColors.primary,
-              title: Text('Bloquear también a ${widget.blockName}', style: const TextStyle(fontSize: 13)),
+              title: Text('Bloquear también a ${widget.blockName}', style: const TextStyle(fontSize: AppType.bodySm)),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Row(children: [
             Expanded(
               child: OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: FilledButton(
                 onPressed: _send,
@@ -544,8 +545,8 @@ Future<bool> blockFeedUser(
       builder: (ctx, set) => AlertDialog(
         title: Row(children: [
           FeedAvatar(who, radius: 20),
-          const SizedBox(width: 12),
-          Expanded(child: Text('¿Bloquear a ${who.name}?', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(child: Text('¿Bloquear a ${who.name}?', style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800))),
         ]),
         content: SizedBox(
           width: 420,
@@ -558,13 +559,13 @@ Future<bool> blockFeedUser(
                 'No se le avisa. Puedes desbloquear en Perfil › Privacidad y seguridad › Usuarios bloqueados.',
               ])
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 7),
+                  padding: const EdgeInsets.only(bottom: AppSpace.s6),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Padding(
-                      padding: EdgeInsets.only(top: 7, right: 8),
+                      padding: EdgeInsets.only(top: AppSpace.s6, right: AppSpace.s8),
                       child: Icon(Icons.circle, size: 5, color: AppColors.iconMuted),
                     ),
-                    Expanded(child: Text(line, style: const TextStyle(fontSize: 13, height: 1.4))),
+                    Expanded(child: Text(line, style: const TextStyle(fontSize: AppType.bodySm, height: 1.4))),
                   ]),
                 ),
               if (reportLabel != null && onReport != null)
@@ -575,7 +576,7 @@ Future<bool> blockFeedUser(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   activeColor: AppColors.primary,
-                  title: Text(reportLabel, style: const TextStyle(fontSize: 13)),
+                  title: Text(reportLabel, style: const TextStyle(fontSize: AppType.bodySm)),
                 ),
             ]),
           ),
@@ -792,7 +793,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
     final long = shown.length > 320 && !_showAll && !widget.expanded;
     final top = p.topReactions;
     final content = Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 6, 4),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s6, AppSpace.s4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // Encabezado
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -806,7 +807,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
               child: FeedAvatar(p.author),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: InkWell(
               onTap: () => openFeedProfile(context, p.author.userId),
@@ -815,11 +816,11 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     verified: p.author.verified,
                     maxLines: 1,
                     sealSize: 14,
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                const SizedBox(height: 2),
-                Wrap(spacing: 5, runSpacing: 3, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                const SizedBox(height: AppSpace.s2),
+                Wrap(spacing: AppSpace.s4, runSpacing: AppSpace.s2, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Text('${p.author.subtitle} · ${feedTimeAgo(p.createdAt)}${p.updatedAt != null ? ' · editada' : ''}',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   AudienceChip(p.audience, p.audienceLabel),
                 ]),
               ]),
@@ -861,17 +862,17 @@ class _FeedPostCardState extends State<FeedPostCard> {
         ]),
         if (p.hidden)
           Container(
-            margin: const EdgeInsets.only(top: 10, right: 8),
-            padding: const EdgeInsets.all(10),
+            margin: const EdgeInsets.only(top: AppSpace.s8, right: AppSpace.s8),
+            padding: const EdgeInsets.all(AppSpace.s8),
             decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
             child: Text(
               'Oculta por moderación: solo tú la ves.${p.hiddenReason != null ? ' Motivo: ${p.hiddenReason}' : ''}',
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+              style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700),
             ),
           ),
         if (shown.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(0, 10, 8, 0),
+            padding: const EdgeInsets.fromLTRB(0, AppSpace.s8, AppSpace.s8, 0),
             child: GestureDetector(
               onTap: widget.expanded ? null : _openDetail,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -880,7 +881,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   long ? '${shown.substring(0, 300).trimRight()}…' : shown,
                   mentions: p.mentions,
                   selectable: widget.expanded,
-                  style: TextStyle(fontSize: 14.5, height: 1.45, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: AppType.body, height: 1.45, color: AppColors.textPrimary),
                 ),
                 if (long)
                   TextButton(
@@ -893,28 +894,28 @@ class _FeedPostCardState extends State<FeedPostCard> {
           ),
         for (final id in videos)
           Padding(
-            padding: const EdgeInsets.fromLTRB(0, 10, 8, 0),
+            padding: const EdgeInsets.fromLTRB(0, AppSpace.s8, AppSpace.s8, 0),
             child: YouTubeEmbed(id, key: ValueKey('yt-${p.id}-$id')),
           ),
         if (p.images.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(0, 10, 8, 0),
+            padding: const EdgeInsets.fromLTRB(0, AppSpace.s8, AppSpace.s8, 0),
             child: FeedGallery(p.images, maxHeight: widget.expanded ? 640 : 460),
           ),
         // Contadores
         if (p.reactionCount > 0 || p.commentCount > 0)
           Padding(
-            padding: const EdgeInsets.fromLTRB(0, 10, 8, 0),
+            padding: const EdgeInsets.fromLTRB(0, AppSpace.s8, AppSpace.s8, 0),
             child: Row(children: [
               if (top.isNotEmpty) ReactionStack(top),
               if (p.reactionCount > 0)
                 Padding(
-                  padding: const EdgeInsets.only(left: 4),
+                  padding: const EdgeInsets.only(left: AppSpace.s4),
                   child: Text(
                     p.myReaction != null && p.reactionCount > 1
                         ? 'Tú y ${p.reactionCount - 1} más'
                         : '${p.reactionCount}',
-                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
                 ),
               const Spacer(),
@@ -922,15 +923,15 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 InkWell(
                   onTap: widget.onComment ?? _openDetail,
                   child: Text('${p.commentCount} ${p.commentCount == 1 ? 'comentario' : 'comentarios'}',
-                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ),
             ]),
           ),
-        const Padding(padding: EdgeInsets.only(top: 8, right: 8), child: Divider(height: 1)),
+        const Padding(padding: EdgeInsets.only(top: AppSpace.s8, right: AppSpace.s8), child: Divider(height: 1)),
         // Acciones (o la fila de reacciones)
         if (_picking)
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: AppSpace.s8),
             child: Align(
               alignment: Alignment.centerLeft,
               child: InlineReactionPicker(
@@ -950,10 +951,10 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   foregroundColor: p.myReaction != null ? const Color(0xFFC0392B) : AppColors.textSecondary,
                 ),
                 icon: p.myReaction != null
-                    ? Text(p.myReaction!.emoji, style: const TextStyle(fontSize: 16))
+                    ? Text(p.myReaction!.emoji, style: const TextStyle(fontSize: AppType.bodyLg))
                     : const Icon(Icons.favorite_border_rounded, size: 18),
                 label: Text(p.myReaction?.label ?? 'Reaccionar',
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
               ),
             ),
             Expanded(
@@ -961,7 +962,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 onPressed: p.hidden ? null : (widget.onComment ?? _openDetail),
                 style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
                 icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
-                label: const Text('Comentar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                label: const Text('Comentar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
               ),
             ),
             Expanded(
@@ -969,7 +970,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 onPressed: _share,
                 style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
                 icon: const Icon(Icons.ios_share_rounded, size: 17),
-                label: const Text('Compartir', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                label: const Text('Compartir', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
               ),
             ),
             if (!p.hidden)
@@ -988,7 +989,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
     );
     if (!widget.card) return Container(color: AppColors.surface, child: content);
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -1009,7 +1010,7 @@ class _MenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 19, color: color ?? AppColors.textPrimary),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         Flexible(
           child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: color)),
         ),
@@ -1046,35 +1047,35 @@ class _FeedPersonTileState extends State<FeedPersonTile> {
     return InkWell(
       onTap: () => openFeedProfile(context, a.userId),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s4),
         child: Row(children: [
           FeedAvatar(a, radius: 19),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               VerifiedName(a.name,
                   verified: a.verified,
                   maxLines: 1,
                   sealSize: 13,
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 2),
-              Wrap(spacing: 5, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
+              const SizedBox(height: AppSpace.s2),
+              Wrap(spacing: AppSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Text(
                   [a.roleLabel, if (a.teamName != null) a.teamName!].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
                 ),
                 if (a.teamLevel != null) TeamLevelChip(a.teamLevel),
                 if (widget.person.followsMe)
-                  Text('· Te sigue', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  Text('· Te sigue', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ]),
             ]),
           ),
           if (widget.showFollow)
             _busy
                 ? const Padding(
-                    padding: EdgeInsets.all(8),
+                    padding: EdgeInsets.all(AppSpace.s8),
                     child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                   )
                 : widget.person.isFollowing

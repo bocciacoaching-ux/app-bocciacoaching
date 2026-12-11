@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../data/models/saremas_plan.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Color de cada nivel 0..5 (de rojo a verde).
 Color saremasLevelColor(int level) => const [
@@ -105,7 +106,7 @@ class _LevelCard extends StatelessWidget {
           onLongPress: () => showSaremasLevelDetail(context, component: component, diagonal: diagonal, level: level, text: text),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(AppSpace.s8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: selected ? color : AppColors.border, width: selected ? 2.5 : 1),
@@ -126,7 +127,7 @@ class _LevelCard extends StatelessWidget {
                       border: Border.all(color: AppColors.white, width: 2),
                     ),
                     child: Text('$level',
-                        style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+                        style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w900, fontSize: AppType.body)),
                   ),
                 ),
                 if (selected)
@@ -136,13 +137,13 @@ class _LevelCard extends StatelessWidget {
                     child: Icon(Icons.check_circle_rounded, color: color, size: 24),
                   ),
               ]),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Text(
                 text,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppType.label,
                   height: 1.25,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: AppColors.textPrimary,
@@ -168,23 +169,23 @@ Future<void> showSaremasLevelDetail(
   return showDialog<void>(
     context: context,
     builder: (_) => AlertDialog(
-      titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+      titlePadding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, 0),
       title: Row(children: [
         CircleAvatar(
           radius: 16,
           backgroundColor: color,
           child: Text('$level', style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w900)),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s8),
         Expanded(child: Text(component, style: const TextStyle(fontWeight: FontWeight.w800))),
       ]),
       content: SizedBox(
         width: 460,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SaremasLevelAnimation(component: component, diagonal: diagonal, level: level),
-          const SizedBox(height: 12),
-          Text(text, style: const TextStyle(fontSize: 15, height: 1.35)),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s12),
+          Text(text, style: const TextStyle(fontSize: AppType.body, height: 1.35)),
+          const SizedBox(height: AppSpace.s8),
           const _Legend(),
         ]),
       ),
@@ -208,10 +209,10 @@ class _Legend extends StatelessWidget {
               border: border ? Border.all(color: AppColors.borderStrong) : null,
             ),
           ),
-          const SizedBox(width: 4),
-          Text(label, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+          const SizedBox(width: AppSpace.s4),
+          Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]);
-    return Wrap(spacing: 12, runSpacing: 4, children: [
+    return Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s4, children: [
       dot(AppColors.white, 'Blanca', border: true),
       dot(const Color(0xFF4E9A3D), 'Menos de 25 cm'),
       dot(const Color(0xFFC2D6A8), 'Menos de 50 cm'),
@@ -219,7 +220,7 @@ class _Legend extends StatelessWidget {
       dot(_blue, 'Azul: lado contrario'),
       Text('La otra bola de color es del rival. La roja hace la salida a su lado y el rival lanza '
           'desde el box contrario: la línea discontinua es lo que ve desde ahí y la raya verde indica que está bloqueado.',
-          style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+          style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
     ]);
   }
 }

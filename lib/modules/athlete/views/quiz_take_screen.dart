@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/theory.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../coach/widgets/theory_widgets.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// El atleta responde el cuestionario del bloque teórico: una pregunta por
 /// pantalla y, al enviar, ve su nota, las correctas y la explicación con la
@@ -157,12 +158,12 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
   }
 
   Widget _errorView() => Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(Icons.cloud_off_rounded, size: 40, color: AppColors.primary),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Text(_error!, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Volver')),
         ]),
       );
@@ -170,7 +171,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
   // ── Antes de empezar ─────────────────────────────────────────────
 
   Widget _intro(TakeQuiz q) => Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Align(
             alignment: Alignment.centerLeft,
@@ -187,16 +188,16 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
             ),
             child: const Icon(Icons.menu_book_rounded, size: 54, color: AppColors.white),
           ),
-          const SizedBox(height: 20),
-          Text(q.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s20),
+          Text(q.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w900)),
+          const SizedBox(height: AppSpace.s6),
           Text('Reglamento World Boccia', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           if ((q.description ?? '').isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Text(q.description!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, height: 1.4)),
+            const SizedBox(height: AppSpace.s12),
+            Text(q.description!, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.body, height: 1.4)),
           ],
-          const SizedBox(height: 20),
-          Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
+          const SizedBox(height: AppSpace.s20),
+          Wrap(alignment: WrapAlignment.center, spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
             _pill(Icons.help_outline_rounded, '${q.items.length} preguntas'),
             _pill(Icons.star_outline_rounded, '${formatPoints(q.maxScore)} puntos'),
             _pill(Icons.emoji_events_outlined, 'Apruebas con ${q.passPercent} %'),
@@ -209,7 +210,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primaryFill,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                textStyle: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w900),
               ),
               child: const Text('EMPEZAR'),
             ),
@@ -218,12 +219,12 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
       );
 
   Widget _pill(IconData icon, String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
         decoration: BoxDecoration(
             color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 16, color: AppColors.primary),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpace.s6),
           Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
         ]),
       );
@@ -236,7 +237,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
     final last = _index == total - 1;
     return Column(children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s8, AppSpace.s8, AppSpace.s16, 0),
         child: Row(children: [
           IconButton(tooltip: 'Cerrar', icon: Icon(Icons.close_rounded, color: AppColors.iconMuted), onPressed: () => Navigator.maybePop(context)),
           Expanded(
@@ -250,7 +251,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Text('$answered/$total', style: const TextStyle(fontWeight: FontWeight.w800)),
         ]),
       ),
@@ -259,9 +260,9 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         height: 46,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s6),
           itemCount: total,
-          separatorBuilder: (_, __) => const SizedBox(width: 6),
+          separatorBuilder: (_, __) => const SizedBox(width: AppSpace.s6),
           itemBuilder: (_, i) {
             final current = i == _index;
             final done = _answered(q.items[i]);
@@ -279,7 +280,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
                 child: Text('${i + 1}',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 12.5,
+                      fontSize: AppType.label,
                       color: current ? AppColors.white : AppColors.textPrimary,
                     )),
               ),
@@ -296,7 +297,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         ),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s6, AppSpace.s16, AppSpace.s16),
         child: Row(children: [
           if (_index > 0)
             Expanded(
@@ -307,7 +308,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
               ),
             ),
-          if (_index > 0) const SizedBox(width: 10),
+          if (_index > 0) const SizedBox(width: AppSpace.s8),
           Expanded(
             flex: 2,
             child: FilledButton.icon(
@@ -331,18 +332,18 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
     final selected = _selected[item.itemId] ?? const <String>{};
     final color = questionTypeColor(item.type);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s12, AppSpace.s20, AppSpace.s12),
       children: [
         Row(children: [
           Text('Pregunta $n de $total',
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
           const Spacer(),
           Text('${formatPoints(item.points)} ${item.points == 1 ? 'punto' : 'puntos'}',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: color)),
+              style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: color)),
         ]),
-        const SizedBox(height: 10),
-        Text(item.text, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, height: 1.3)),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s8),
+        Text(item.text, style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800, height: 1.3)),
+        const SizedBox(height: AppSpace.s6),
         Text(
           switch (item.type) {
             QuestionType.single => 'Elige una respuesta',
@@ -350,9 +351,9 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
             QuestionType.multiple => 'Elige todas las respuestas correctas',
             QuestionType.open => 'Escribe tu respuesta',
           },
-          style: TextStyle(fontSize: 13, color: color, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: AppType.bodySm, color: color, fontWeight: FontWeight.w700),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         if (item.type == QuestionType.open)
           TextField(
             controller: _texts[item.itemId],
@@ -370,7 +371,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           Row(children: [
             for (final o in item.options) ...[
               Expanded(child: _tfButton(item, o, selected.contains(o.id))),
-              if (o != item.options.last) const SizedBox(width: 12),
+              if (o != item.options.last) const SizedBox(width: AppSpace.s12),
             ],
           ])
         else
@@ -396,9 +397,9 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(isTrue ? Icons.check_rounded : Icons.close_rounded, size: 40, color: selected ? AppColors.white : AppColors.primary),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           Text(o.text,
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: selected ? AppColors.white : AppColors.textPrimary)),
+              style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w900, color: selected ? AppColors.white : AppColors.textPrimary)),
         ]),
       ),
     );
@@ -407,13 +408,13 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
   Widget _optionTile(QuizItem item, QuestionOption o, int i, bool selected) {
     final multi = item.type == QuestionType.multiple;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => _toggle(item, o.id),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: selected ? AppColors.primary10 : AppColors.surface,
             borderRadius: BorderRadius.circular(16),
@@ -435,10 +436,10 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
                   : Text(String.fromCharCode(65 + i),
                       style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Text(o.text,
-                  style: TextStyle(fontSize: 15, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, height: 1.3)),
+                  style: TextStyle(fontSize: AppType.body, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, height: 1.3)),
             ),
           ]),
         ),
@@ -457,16 +458,16 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
             : 'Sigue practicando';
     final correct = r.answers.where((a) => a.correct == true).length;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s24),
       children: [
         Align(
           alignment: Alignment.centerLeft,
           child: IconButton(tooltip: 'Cerrar', icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop(true)),
         ),
         Center(child: PercentRing(percent: r.percent, passed: pending ? null : r.passed, size: 150, caption: 'tu nota')),
-        const SizedBox(height: 14),
-        Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s12),
+        Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.w900)),
+        const SizedBox(height: AppSpace.s6),
         Text(
           pending
               ? 'Tu entrenador calificará las preguntas abiertas; te llegará una notificación con tu nota final.'
@@ -475,20 +476,20 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.textSecondary, height: 1.4),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpace.s16),
         Row(children: [
           Icon(Icons.fact_check_outlined, color: AppColors.primary, size: 20),
-          SizedBox(width: 8),
-          Text('Revisa tus respuestas', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          SizedBox(width: AppSpace.s8),
+          Text('Revisa tus respuestas', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         for (final a in r.answers) AnswerReviewCard(answer: a),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         SizedBox(
           height: 52,
           child: FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            style: FilledButton.styleFrom(textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            style: FilledButton.styleFrom(textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
             child: const Text('CONTINUAR'),
           ),
         ),

@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:web/web.dart' as web;
 
 import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
 
 /// Identificador del despliegue (lo pone el Dockerfile con --dart-define).
 /// Vacío en desarrollo: ahí no se vigila nada.
@@ -51,16 +52,16 @@ void _showBanner() {
     GetSnackBar(
       titleText: const Text(
         'Hay una nueva versión de Boccia Coaching',
-        style: TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: 14.5),
+        style: TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.body),
       ),
       messageText: Text(
         'Actualiza para ver los últimos cambios. Lo que guardaste no se pierde.',
-        style: TextStyle(color: AppColors.onColor.withAlpha(0xE6), fontSize: 13),
+        style: TextStyle(color: AppColors.onColor.withAlpha(0xE6), fontSize: AppType.bodySm),
       ),
       icon: const Icon(Icons.system_update_alt_rounded, color: AppColors.white),
       backgroundColor: AppColors.headerGradientTop,
       snackPosition: SnackPosition.TOP,
-      margin: const EdgeInsets.all(12),
+      margin: const EdgeInsets.all(AppSpace.s12),
       borderRadius: 14,
       maxWidth: 640,
       isDismissible: true,

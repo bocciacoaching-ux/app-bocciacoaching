@@ -12,6 +12,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/navigation_helper.dart';
 import '../../../core/utils/validators.dart';
 import 'widgets/responsive_auth_layout.dart';
+import '../../../core/theme/app_dimens.dart';
 
 class LoginScreen extends StatefulWidget {
   final AuthService? authService;
@@ -222,7 +223,7 @@ class _LoginScreenState extends State<LoginScreen>
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOut,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.errorBg,
         borderRadius: BorderRadius.circular(12),
@@ -233,12 +234,12 @@ class _LoginScreenState extends State<LoginScreen>
         children: [
           Icon(Icons.error_outline_rounded,
               color: AppColors.error, size: 18),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               message,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: AppType.body,
                 fontWeight: FontWeight.w500,
                 color: AppColors.error,
                 height: 1.4,
@@ -252,7 +253,7 @@ class _LoginScreenState extends State<LoginScreen>
 
   Widget _noticeBanner(IconData icon, String message) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.primary.withOpacity(0.08),
         borderRadius: BorderRadius.circular(12),
@@ -262,12 +263,12 @@ class _LoginScreenState extends State<LoginScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, color: AppColors.primary, size: 18),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               message,
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: AppType.bodySm,
                 color: AppColors.textPrimary,
                 height: 1.4,
               ),
@@ -287,10 +288,10 @@ class _LoginScreenState extends State<LoginScreen>
     return InputDecoration(
       prefixIcon: Icon(prefixIcon, color: AppColors.iconMuted, size: 20),
       hintText: hint,
-      hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+      hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: AppType.body),
       filled: true,
       fillColor: AppColors.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: AppColors.borderStrong),
@@ -313,13 +314,13 @@ class _LoginScreenState extends State<LoginScreen>
 
   Widget _label(String text, {bool required = true}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppSpace.s6),
       child: Text.rich(
         TextSpan(children: [
           TextSpan(
             text: text,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: AppType.body,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
@@ -354,7 +355,7 @@ class _LoginScreenState extends State<LoginScreen>
   Widget _buildLoginForm(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(24, 28, 24, 28 + bottomPadding),
+      padding: EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s24, AppSpace.s24, AppSpace.s24 + bottomPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -362,12 +363,12 @@ class _LoginScreenState extends State<LoginScreen>
             '¡Bienvenido!',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 26,
+              fontSize: AppType.headline,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -375,7 +376,7 @@ class _LoginScreenState extends State<LoginScreen>
               Text(
                 '¿Primera vez en Boccia Coaching? ',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppType.body,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -384,7 +385,7 @@ class _LoginScreenState extends State<LoginScreen>
                 child: Text(
                   'Regístrate',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.body,
                     color: AppColors.primary,
                     fontWeight: FontWeight.w700,
                     decoration: TextDecoration.underline,
@@ -394,7 +395,7 @@ class _LoginScreenState extends State<LoginScreen>
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpace.s24),
 
           // ── Form ────────────────────────────────
           AutofillGroup(
@@ -422,7 +423,7 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                   validator: Validators.email,
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: AppSpace.s16),
 
                 _label('Tu contraseña'),
                 TextFormField(
@@ -456,21 +457,21 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
                 if (_capsLock)
                   Padding(
-                    padding: EdgeInsets.only(top: 6),
+                    padding: EdgeInsets.only(top: AppSpace.s6),
                     child: Row(
                       children: [
                         Icon(Icons.keyboard_capslock,
                             size: 16, color: AppColors.warning),
-                        SizedBox(width: 6),
+                        SizedBox(width: AppSpace.s6),
                         Text(
                           'Bloq Mayús está activado',
                           style: TextStyle(
-                              fontSize: 13, color: AppColors.warning),
+                              fontSize: AppType.bodySm, color: AppColors.warning),
                         ),
                       ],
                     ),
                   ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
 
                 Align(
                   alignment: Alignment.centerRight,
@@ -485,25 +486,25 @@ class _LoginScreenState extends State<LoginScreen>
                       '¿Olvidaste tu contraseña?',
                       style: TextStyle(
                         color: AppColors.primary,
-                        fontSize: 14,
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.s16),
 
                 if (_errorMessage != null) ...[
                   Semantics(
                     liveRegion: true,
                     child: _errorBanner(_errorMessage!),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.s12),
                 ],
                 if (_slowServer) ...[
                   _noticeBanner(Icons.hourglass_top_rounded,
                       'El servidor está despertando, puede tardar hasta un minuto. No cierres la app.'),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.s12),
                 ],
 
                 SizedBox(
@@ -518,7 +519,7 @@ class _LoginScreenState extends State<LoginScreen>
                         borderRadius: BorderRadius.circular(12),
                       ),
                       textStyle: const TextStyle(
-                        fontSize: 15,
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -540,18 +541,18 @@ class _LoginScreenState extends State<LoginScreen>
            ),
           ),
 
-          const SizedBox(height: 22),
+          const SizedBox(height: AppSpace.s20),
 
           // ── Separador ────────────────────────────
           Row(
             children: [
               Expanded(child: Divider(color: AppColors.border)),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
                 child: Text(
                   'O inicia sesión con',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.body,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -559,7 +560,7 @@ class _LoginScreenState extends State<LoginScreen>
               Expanded(child: Divider(color: AppColors.border)),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpace.s16),
 
           // ── Botón Google ─────────────────────────
           SizedBox(
@@ -573,7 +574,7 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
                 side: BorderSide(color: AppColors.border),
                 textStyle: const TextStyle(
-                    fontSize: 15, fontWeight: FontWeight.w600),
+                    fontSize: AppType.body, fontWeight: FontWeight.w600),
               ),
               child: _googleLoading
                   ? SizedBox(
@@ -593,7 +594,7 @@ class _LoginScreenState extends State<LoginScreen>
                           width: 20,
                           height: 20,
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AppSpace.s8),
                         const Text('Continuar con Google'),
                       ],
                     ),

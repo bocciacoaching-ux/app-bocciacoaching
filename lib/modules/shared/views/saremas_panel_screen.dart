@@ -24,6 +24,7 @@ import '../../../core/services/saremas_template_service.dart';
 import '../../coach/views/saremas_templates_screen.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
+import '../../../core/theme/app_dimens.dart';
 /// Pantalla completa de evaluación SAREMAS+.
 ///
 /// Muestra primero la pantalla de setup (nombre + atletas) y, una vez iniciada
@@ -112,10 +113,10 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         bottom: false,
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            24,
-            24,
-            24,
-            24 + MediaQuery.of(context).padding.bottom,
+            AppSpace.s24,
+            AppSpace.s24,
+            AppSpace.s24,
+            AppSpace.s24 + MediaQuery.of(context).padding.bottom,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,20 +124,20 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               Text(
                 'Configurar Nueva Evaluación',
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: AppType.title,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Text(
                 'SAREMAS+ — ${provider.templateName}: ${provider.planLength} lanzamientos',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppType.body,
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
               TextField(
                 controller: _evalNameController,
                 decoration: InputDecoration(
@@ -150,33 +151,33 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   prefixIcon: const Icon(Icons.edit_note),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
               Text(
                 'Seleccionar atleta',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: AppType.bodyLg,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _buildAthleteSearch(provider),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               if (provider.selectedAthletes.isEmpty)
                 Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8.0),
+                  padding: EdgeInsets.symmetric(vertical: AppSpace.s8),
                   child: Text(
                     'Selecciona el atleta que vas a evaluar',
                     style: TextStyle(
                       color: AppColors.warning,
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
                 ),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AppSpace.s8,
+                runSpacing: AppSpace.s8,
                 children: provider.selectedAthletes
                     .map<Widget>(
                       (athlete) => InputChip(
@@ -193,15 +194,15 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     )
                     .toList(),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
               _buildTemplatePicker(provider),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
               EvaluationHandSelector(
                 value: provider.hands,
                 zones: provider.planLength,
                 onChanged: provider.setHands,
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: AppSpace.s32),
               ElevatedButton(
                 onPressed: provider.selectedAthletes.isEmpty ||
                         _evalNameController.text.isEmpty ||
@@ -211,7 +212,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryFill,
                   foregroundColor: AppColors.white,
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(AppSpace.s20),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -229,7 +230,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     : const Text(
                         'INICIAR EVALUACIÓN',
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: AppType.bodyLg,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.1,
                         ),
@@ -254,7 +255,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               child: Text(
                 'Prueba a aplicar',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: AppType.bodyLg,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
@@ -269,12 +270,12 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         ),
         if (_loadingTemplates)
           const Padding(
-            padding: EdgeInsets.only(bottom: 8),
+            padding: EdgeInsets.only(bottom: AppSpace.s8),
             child: LinearProgressIndicator(minHeight: 2),
           ),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: AppSpace.s8,
+          runSpacing: AppSpace.s8,
           children: [
             for (final t in _templates)
               ChoiceChip(
@@ -295,7 +296,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         SaremasPlanStrip(plan: provider.plan),
       ],
     );
@@ -307,7 +308,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
     if (members.isEmpty) {
       return Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.warningBg,
           borderRadius: BorderRadius.circular(12),
@@ -316,11 +317,11 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         child: Row(
           children: [
             Icon(Icons.info_outline, color: AppColors.warning, size: 20),
-            SizedBox(width: 10),
+            SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
                 'No hay atletas registrados en el equipo. Agrega atletas al equipo antes de crear una evaluación.',
-                style: TextStyle(fontSize: 13, color: AppColors.warning, height: 1.4),
+                style: TextStyle(fontSize: AppType.bodySm, color: AppColors.warning, height: 1.4),
               ),
             ),
           ],
@@ -378,7 +379,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 220),
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
                 shrinkWrap: true,
                 itemCount: options.length,
                 separatorBuilder: (_, __) =>
@@ -391,14 +392,14 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                       image: member.image,
                       name: member.fullName,
                       radius: 16,
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       backgroundColor: AppColors.infoBg,
                       foregroundColor: AppColors.primary,
                     ),
-                    title: Text(member.fullName, style: const TextStyle(fontSize: 14)),
+                    title: Text(member.fullName, style: const TextStyle(fontSize: AppType.body)),
                     subtitle: member.category != null
                         ? Text(member.category!,
-                            style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+                            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))
                         : null,
                     onTap: () => onSelected(member),
                   );
@@ -504,7 +505,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             Text(
               evalTitle,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: AppType.bodyLg,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
@@ -512,7 +513,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             Text(
               'Lanzamiento ${provider.currentThrowNumber} de ${provider.totalShotsCount}',
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppType.bodySm,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -523,14 +524,14 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         iconTheme: IconThemeData(color: AppColors.textPrimary),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: AppSpace.s8),
             child: Center(
               child: Text(
                 '${(provider.progress * 100).toStringAsFixed(0)}%',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: AppColors.primary,
-                  fontSize: 15,
+                  fontSize: AppType.body,
                 ),
               ),
             ),
@@ -542,7 +543,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               tooltip: 'Estadísticas',
               onPressed: () => Scaffold.of(ctx).openEndDrawer(),
               icon: Container(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(AppSpace.s6),
                 decoration: BoxDecoration(
                   color: AppColors.primaryFill,
                   borderRadius: BorderRadius.circular(8),
@@ -555,7 +556,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpace.s4),
         ],
       ),
       endDrawer: EvaluationWorkspace.showsStatsPanel(context)
@@ -577,7 +578,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           // ── Franja informativa de diagonal ─────────────────────
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20, vertical: AppSpace.s12),
             decoration: BoxDecoration(
               color: diagonalBgColor,
               border: Border(
@@ -596,11 +597,11 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.s8),
                 Text(
                   'Diagonal $diagonal',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.bold,
                     color: diagonalColor,
                   ),
@@ -608,7 +609,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 const Spacer(),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                   decoration: BoxDecoration(
                     color: diagonalColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
@@ -616,7 +617,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   child: Text(
                     'Bloque ${provider.currentBlock} de ${provider.blockCount}',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       fontWeight: FontWeight.w600,
                       color: diagonalColor,
                     ),
@@ -640,26 +641,26 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     zone: provider.zoneThrowNumber,
                     zones: provider.planLength,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.s16),
                   // ── Componente técnico (etiqueta fija) ──────────────
                   Text(
                     'Componente Técnico',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                      fontSize: AppType.bodyLg,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   _buildComponentBadge(provider),
 
                   // ── Botón de cancha para componente "Salida" ────
                   if (provider.isSalidaComponent) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.s12),
                     _buildCourtButton(provider),
                   ],
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.s24),
 
                 ],
               ),
@@ -674,31 +675,31 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                           '¿Qué hizo el atleta?',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                            fontSize: AppType.bodyLg,
                             color: AppColors.textPrimary,
                           ),
                         ),
                       ),
                       if (provider.currentScore != null)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                           decoration: BoxDecoration(
                             color: saremasLevelColor(provider.currentScore!),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             'Puntaje ${provider.currentScore}',
-                            style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: 12.5),
+                            style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.label),
                           ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   Text(
                     'Toca la jugada que más se parece. Mantén presionada una para verla en grande.',
-                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   SaremasLevelPicker(
                     component: provider.selectedComponent ?? '',
                     diagonal: provider.currentDiagonal,
@@ -707,7 +708,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     onSelected: provider.setScore,
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.s24),
 
                 ],
               ),
@@ -721,7 +722,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         'Causa del fallo',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: AppType.bodyLg,
                           color: AppColors.textPrimary,
                         ),
                       ),
@@ -730,17 +731,17 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         Text(
                           ' *',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: AppType.bodyLg,
                             color: AppColors.error,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   _buildCauseChips(provider),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.s24),
 
                   // ── Observación ─────────────────────────────────
                   Row(
@@ -749,7 +750,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         'Observación',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: AppType.bodyLg,
                           color: AppColors.textPrimary,
                         ),
                       ),
@@ -758,14 +759,14 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         Text(
                           ' * (obligatoria)',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppType.bodySm,
                             color: AppColors.error,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   TextField(
                     controller: provider.observationsController,
                     maxLines: 3,
@@ -790,12 +791,12 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     onChanged: (_) => setState(() {}),
                   ),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: AppSpace.s32),
 
                   // ── Botones de navegación ───────────────────────
                   _buildNavigationButtons(provider),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.s24),
               ],
               stats: _buildSaremasStatsDrawer(provider),
             ),
@@ -813,7 +814,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -826,7 +827,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             color: AppColors.primary,
             size: 22,
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -834,14 +835,14 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 Text(
                   component,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
                 Text(
                   info.hint,
-                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -884,7 +885,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 : AppColors.infoBg,
             foregroundColor: hasData ? AppColors.success : AppColors.primary,
             elevation: 0,
-            padding: const EdgeInsets.symmetric(vertical: 14),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
               side: BorderSide(
@@ -896,9 +897,9 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           ),
         ),
         if (hasData) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
@@ -919,7 +920,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     size: 20,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -927,15 +928,15 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                       Text(
                         'Distancia estimada',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: AppType.caption,
                           color: AppColors.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpace.s2),
                       Text(
                         '${provider.estimatedDistance!.toStringAsFixed(2)} m (${(provider.estimatedDistance! * 100).toStringAsFixed(1)} cm)',
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: AppType.bodyLg,
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
                         ),
@@ -1015,7 +1016,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       builder: (dialogContext) {
         final screen = MediaQuery.of(dialogContext).size;
         return Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s24),
           backgroundColor: AppColors.background,
           surfaceTintColor: Colors.transparent,
           clipBehavior: Clip.antiAlias,
@@ -1028,7 +1029,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               children: [
                 // ── Encabezado con el degradado de la marca ─────────
                 Container(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
+                  padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s8, AppSpace.s16),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
@@ -1047,19 +1048,19 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         ),
                         child: const Icon(Icons.my_location_rounded, color: AppColors.white),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.s12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
                               'Posición de la salida',
-                              style: TextStyle(color: AppColors.white, fontSize: 18, fontWeight: FontWeight.w900),
+                              style: TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.w900),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpace.s4),
                             Wrap(
-                              spacing: 6,
-                              runSpacing: 4,
+                              spacing: AppSpace.s6,
+                              runSpacing: AppSpace.s4,
                               children: [
                                 _headerChip(Icons.circle, 'Diagonal ${provider.currentDiagonal}', dot: teamColor),
                                 _headerChip(Icons.grid_view_rounded, 'Box $launchBox'),
@@ -1089,13 +1090,13 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         return SizedBox(
                           height: c.maxHeight,
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
+                            padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s12),
                             child: court(wide: true),
                           ),
                         );
                       }
                       return SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(AppSpace.s16),
                         child: Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 460),
@@ -1109,7 +1110,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
                 // ── Acciones ────────────────────────────────────────
                 Container(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     border: Border(top: BorderSide(color: AppColors.border)),
@@ -1122,13 +1123,13 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.textSecondary,
                             side: BorderSide(color: AppColors.border),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           child: const Text('Cancelar'),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.s12),
                       Expanded(
                         flex: 2,
                         child: FilledButton.icon(
@@ -1136,7 +1137,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.primaryFill,
                             foregroundColor: AppColors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           icon: const Icon(Icons.check_rounded),
@@ -1157,7 +1158,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
   /// Chip translúcido del encabezado del diálogo de la cancha.
   Widget _headerChip(IconData icon, String label, {Color? dot}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: AppColors.onColorOverlay,
         borderRadius: BorderRadius.circular(20),
@@ -1177,8 +1178,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             )
           else
             Icon(icon, size: 13, color: AppColors.white),
-          const SizedBox(width: 5),
-          Text(label, style: const TextStyle(color: AppColors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          const SizedBox(width: AppSpace.s4),
+          Text(label, style: const TextStyle(color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w700)),
         ],
       ),
     );
@@ -1188,8 +1189,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
 
   Widget _buildCauseChips(SaremasProvider provider) {
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: AppSpace.s8,
+      runSpacing: AppSpace.s8,
       children: [
         _buildSingleCauseChip(
           label: 'Fuerza',
@@ -1224,7 +1225,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primaryFill : AppColors.surface,
           borderRadius: BorderRadius.circular(20),
@@ -1238,7 +1239,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           children: [
             if (isSelected)
               const Padding(
-                padding: EdgeInsets.only(right: 6),
+                padding: EdgeInsets.only(right: AppSpace.s6),
                 child: Icon(
                   Icons.check,
                   size: 16,
@@ -1248,7 +1249,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppType.bodySm,
                 fontWeight: FontWeight.w600,
                 color: isSelected ? AppColors.white : AppColors.textPrimary,
               ),
@@ -1282,7 +1283,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             child: const Text('Anterior'),
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppSpace.s16),
         Expanded(
           child: ElevatedButton(
             onPressed:
@@ -1345,7 +1346,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(
             children: [
               // ── Icono de éxito ──────────────────────────────────
@@ -1362,29 +1363,29 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   size: 48,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               Text(
                 '¡Evaluación Completada!',
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: AppType.headline,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Text(
                 'Se completaron los ${provider.totalShotsCount} lanzamientos · ${provider.templateName}',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppType.body,
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: AppSpace.s32),
 
               // ── Resumen estadístico ─────────────────────────────
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(AppSpace.s20),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
@@ -1408,7 +1409,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Detalle por diagonal ────────────────────────────
               if (provider.hands.isBoth) ...[
@@ -1428,11 +1429,11 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   rightThrows: provider.throwsForHand(EvaluationHandSetup.right).length,
                   leftThrows: provider.throwsForHand(EvaluationHandSetup.left).length,
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpace.s24),
               ],
               _buildDiagonalSummary(provider),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: AppSpace.s32),
 
               SizedBox(
                 width: double.infinity,
@@ -1444,7 +1445,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryFill,
                     foregroundColor: AppColors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -1453,7 +1454,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   child: const Text(
                     'VOLVER A EVALUACIONES',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.8,
                     ),
@@ -1474,14 +1475,14 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: AppType.body,
             color: AppColors.textSecondary,
           ),
         ),
         Text(
           value,
           style: TextStyle(
-            fontSize: 16,
+            fontSize: AppType.bodyLg,
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
           ),
@@ -1521,12 +1522,12 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         Text(
           'Resumen por Diagonal',
           style: TextStyle(
-            fontSize: 16,
+            fontSize: AppType.bodyLg,
             fontWeight: FontWeight.bold,
             color: AppColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         ...diagonals.map((d) {
           final blockThrows = throws
               .where(
@@ -1536,8 +1537,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               blockThrows.fold<int>(0, (s, t) => s + t.scoreObtained);
           final blockMax = (d['count'] as int) * 5 * provider.hands.totalSteps(1);
           return Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(14),
+            margin: const EdgeInsets.only(bottom: AppSpace.s8),
+            padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
@@ -1555,12 +1556,12 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Text(
                     d['name'] as String,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                     ),
@@ -1569,7 +1570,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 Text(
                   '$blockTotal / $blockMax',
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: AppType.body,
                     fontWeight: FontWeight.bold,
                     color: d['color'] as Color,
                   ),

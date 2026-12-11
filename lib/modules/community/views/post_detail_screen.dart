@@ -10,6 +10,7 @@ import '../../coach/widgets/macro_collab_widgets.dart' show TeamLevelChip;
 import '../widgets/feed_rich_text.dart';
 import '../widgets/feed_widgets.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Publicación con sus reacciones y comentarios. Devuelve la publicación
 /// actualizada, o 'deleted' si se borró.
@@ -216,7 +217,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   style: TextStyle(fontWeight: FontWeight.w600, color: o.$4 ? AppColors.error : null)),
               onTap: () => Navigator.pop(ctx, o.$1),
             ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
         ]),
       ),
     );
@@ -258,14 +259,14 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   }
 
   Widget _threadToggle(String id, String label, bool expand) => Padding(
-        padding: const EdgeInsets.fromLTRB(60, 0, 14, 4),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s64, 0, AppSpace.s12, AppSpace.s4),
         child: Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             onPressed: () => setState(() => expand ? _expanded.add(id) : _expanded.remove(id)),
-            style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 6)),
+            style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6)),
             icon: Icon(expand ? Icons.subdirectory_arrow_right_rounded : Icons.expand_less_rounded, size: 16),
-            label: Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+            label: Text(label, style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700)),
           ),
         ),
       );
@@ -288,14 +289,14 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
           backgroundColor: AppColors.surface,
           elevation: 0,
           leading: BackButton(onPressed: _close),
-          title: const Text('Publicación', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+          title: const Text('Publicación', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
           centerTitle: true,
         ),
         body: post == null
             ? Center(
                 child: _error != null
                     ? Padding(
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(AppSpace.s24),
                         child: Text(_error!, textAlign: TextAlign.center),
                       )
                     : const CircularProgressIndicator(),
@@ -304,7 +305,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: _load,
-                    child: ListView(controller: _scroll, padding: const EdgeInsets.only(bottom: 16), children: [
+                    child: ListView(controller: _scroll, padding: const EdgeInsets.only(bottom: AppSpace.s16), children: [
                       FeedPostCard(
                         post: post,
                         expanded: true,
@@ -320,12 +321,12 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                           Navigator.of(context).pop('blocked');
                         },
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpace.s8),
                       if (_comments == null)
-                        const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
+                        const Padding(padding: EdgeInsets.all(AppSpace.s24), child: Center(child: CircularProgressIndicator()))
                       else if (_comments!.isEmpty)
                         Padding(
-                          padding: EdgeInsets.all(28),
+                          padding: EdgeInsets.all(AppSpace.s24),
                           child: Text('Sé el primero en comentar.',
                               textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                         )
@@ -341,7 +342,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   }
 
   Widget _commentTile(FeedComment c, {bool reply = false}) => Padding(
-        padding: EdgeInsets.fromLTRB(reply ? 56 : 14, reply ? 3 : 6, 14, reply ? 3 : 6),
+        padding: EdgeInsets.fromLTRB(reply ? AppSpace.s48 : AppSpace.s12, reply ? AppSpace.s2 : AppSpace.s6, AppSpace.s12, reply ? AppSpace.s2 : AppSpace.s6),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Semantics(
             button: true,
@@ -353,24 +354,24 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               child: FeedAvatar(c.author, radius: reply ? 13 : 16),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             GestureDetector(
               onLongPress: () => _commentSheet(c),
               child: Container(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 9),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s8),
                 decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Wrap(spacing: 6, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s2, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     VerifiedName(c.author.name,
                         verified: c.author.verified,
                         sealSize: 12,
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+                        style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800)),
                     if (c.author.teamLevel != null) TeamLevelChip(c.author.teamLevel),
-                    Text(feedTimeAgo(c.createdAt), style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                    Text(feedTimeAgo(c.createdAt), style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   ]),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: AppSpace.s2),
                   FeedRichText(
                     c.text,
                     mentions: c.mentions,
@@ -380,7 +381,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                             style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
                           )
                         : null,
-                    style: TextStyle(fontSize: 13.5, height: 1.4, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: AppType.bodySm, height: 1.4, color: AppColors.textPrimary),
                   ),
                 ]),
               ),
@@ -394,7 +395,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               )
             else
               Padding(
-                padding: const EdgeInsets.only(left: 4, top: 2),
+                padding: const EdgeInsets.only(left: AppSpace.s4, top: AppSpace.s2),
                 child: Row(children: [
                   InkWell(
                     borderRadius: BorderRadius.circular(8),
@@ -403,11 +404,11 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                         ? null
                         : () => _reactComment(c, c.myReaction == null ? FeedReaction.like : null),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s4),
                       child: Text(
                         c.myReaction != null ? '${c.myReaction!.emoji} ${c.myReaction!.label}' : 'Reaccionar',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppType.label,
                           fontWeight: FontWeight.w700,
                           color: c.myReaction != null ? const Color(0xFFC0392B) : AppColors.textSecondary,
                         ),
@@ -419,16 +420,16 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       borderRadius: BorderRadius.circular(8),
                       onTap: () => _reply(c),
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        padding: EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s4),
                         child: Text('Responder',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                            style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                       ),
                     ),
                   if (c.reactionCount > 0) ...[
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpace.s6),
                     ReactionStack(c.topReactions, size: 18),
-                    const SizedBox(width: 4),
-                    Text('${c.reactionCount}', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    const SizedBox(width: AppSpace.s4),
+                    Text('${c.reactionCount}', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ],
                 ]),
               ),
@@ -446,7 +447,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   value: o.$1,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(o.$2, size: 19, color: o.$4 ? AppColors.error : AppColors.textPrimary),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpace.s12),
                     Flexible(
                       child: Text(o.$3,
                           maxLines: 1,
@@ -463,20 +464,20 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   Widget _composer() => SafeArea(
         top: false,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s8, AppSpace.s8),
           decoration: BoxDecoration(
             color: AppColors.surface,
             border: Border(top: BorderSide(color: AppColors.border)),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           // Personas para mencionar mientras se escribe "@".
-          MentionSuggestions(_mentions, margin: const EdgeInsets.only(right: 4, bottom: 8)),
+          MentionSuggestions(_mentions, margin: const EdgeInsets.only(right: AppSpace.s4, bottom: AppSpace.s8)),
           if (_replyTo != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: AppSpace.s6),
               child: Row(children: [
                 Icon(Icons.reply_rounded, size: 16, color: AppColors.primary),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpace.s6),
                 Expanded(
                   child: Text.rich(
                     TextSpan(children: [
@@ -485,7 +486,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                     ]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
                 ),
                 IconButton(
@@ -514,12 +515,12 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   isDense: true,
                   filled: true,
                   fillColor: AppColors.background,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
                 ),
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             IconButton.filled(
               onPressed: _sending ? null : _send,
               style: IconButton.styleFrom(backgroundColor: AppColors.primaryFill),

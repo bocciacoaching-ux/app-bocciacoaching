@@ -6,6 +6,7 @@ import '../../../data/models/profile_verification.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import '../../shared/views/profile_verification_screen.dart';
+import '../../../core/theme/app_dimens.dart';
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -83,25 +84,25 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text('Avales de tus atletas', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+        title: const Text('Avales de tus atletas', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s32),
           children: [
             if (_coachVerified == false)
               Container(
-                padding: const EdgeInsets.all(12),
-                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(AppSpace.s12),
+                margin: const EdgeInsets.only(bottom: AppSpace.s12),
                 decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(12)),
                 child: Row(children: [
                   Icon(Icons.info_outline_rounded, color: AppColors.warning),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpace.s8),
                   const Expanded(
                     child: Text('Para avalar a tus atletas primero verifica tu perfil de entrenador.',
-                        style: TextStyle(fontSize: 12.5)),
+                        style: TextStyle(fontSize: AppType.label)),
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(context).push(
@@ -112,14 +113,14 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
               ),
             if (items == null && _error == null)
               Padding(
-                padding: EdgeInsets.all(32),
+                padding: EdgeInsets.all(AppSpace.s32),
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
             else if (_error != null && items == null)
               Text(_error!, style: TextStyle(color: AppColors.textSecondary))
             else if (items!.isEmpty)
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(AppSpace.s16),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
@@ -127,20 +128,20 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
                 ),
                 child: Row(children: [
                   VerifiedSeal(size: 22),
-                  SizedBox(width: 10),
+                  SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Text('No tienes avales pendientes. Cuando un atleta de tus equipos te pida uno, aparecerá aquí.',
-                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
                   ),
                 ]),
               )
             else
               for (final r in items) _card(r),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             Text(
               'Tu aval queda registrado con tu nombre. Avala solo a atletas que entrenas: avalar a alguien que no conoces '
               'puede hacerte perder la verificación. El equipo de Boccia Coaching revisa además su documento y su selfie.',
-              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.4),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.4),
             ),
           ],
         ),
@@ -151,32 +152,32 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
   Widget _card(EndorsementRequest r) {
     final busy = _busy.contains(r.verificationId);
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: AppSpace.s8),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.primaryContainer,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFF9CC3EC), width: 1.4),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('${r.athleteName} te pidió un aval', style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
+        Text('${r.athleteName} te pidió un aval', style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
         if (r.submittedAt != null)
           Text('Desde el ${_date(r.submittedAt!)} · verificación de perfil',
-              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-        const SizedBox(height: 8),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+        const SizedBox(height: AppSpace.s8),
         Text(
           'Dice ser atleta${r.category == null ? '' : ' ${r.category}'}'
           '${r.teamName == null ? '' : ' de tu equipo ${r.teamName}'}. Ya envió su documento y su selfie; '
           'falta que confirmes que lo entrenas.',
-          style: const TextStyle(fontSize: 12.5, height: 1.4),
+          style: const TextStyle(fontSize: AppType.label, height: 1.4),
         ),
-        const SizedBox(height: 8),
-        Wrap(spacing: 14, runSpacing: 4, children: [
+        const SizedBox(height: AppSpace.s8),
+        Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s4, children: [
           if (r.memberSince != null) _fact('En tu equipo', 'desde ${_date(r.memberSince!)}'),
           _fact('Sesiones', '${r.sessions} registradas'),
           if (r.club != null) _fact('Club', r.club!),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Row(children: [
           Expanded(
             child: FilledButton(
@@ -187,7 +188,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
                   : const Text('Sí, es mi atleta'),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: OutlinedButton(
               onPressed: busy || _coachVerified == false ? null : () => _answer(r, false),
@@ -202,7 +203,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
   }
 
   Widget _fact(String k, String v) => Text.rich(TextSpan(children: [
-        TextSpan(text: '$k: ', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-        TextSpan(text: v, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        TextSpan(text: '$k: ', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+        TextSpan(text: v, style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700)),
       ]));
 }

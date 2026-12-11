@@ -14,6 +14,7 @@ import '../widgets/community_about_view.dart';
 import '../widgets/feed_widgets.dart';
 import 'community_profile_edit_screen.dart';
 import 'post_compose_screen.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Perfil público en la comunidad: seguir, contadores y sus publicaciones visibles.
 class PublicProfileScreen extends StatefulWidget {
@@ -218,7 +219,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text(p?.isMe == true ? 'Mis publicaciones' : 'Perfil',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
         actions: [
           // Un entrenador puede pedirle a un atleta que comparta su información.
@@ -300,10 +301,10 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
         onTap: () => _tabs.animateTo(_tab(tab)),
         borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
           child: Column(children: [
-            Text('$n', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            Text(label, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text('$n', style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800)),
+            Text(label, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
       );
@@ -340,7 +341,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                   );
     return Container(
       color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s12),
       child: LayoutBuilder(builder: (context, box) {
         final wide = box.maxWidth >= 560;
         final info = Column(crossAxisAlignment: wide ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: [
@@ -359,45 +360,45 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
           const SizedBox(height: 4),
           Wrap(
             alignment: wide ? WrapAlignment.start : WrapAlignment.center,
-            spacing: 6,
-            runSpacing: 4,
+            spacing: AppSpace.s6,
+            runSpacing: AppSpace.s4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(a.subtitle, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              Text(a.subtitle, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
               if (a.teamLevel != null) TeamLevelChip(a.teamLevel),
             ],
           ),
           if (p.location != null)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: AppSpace.s4),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.place_outlined, size: 14, color: AppColors.textSecondary),
-                const SizedBox(width: 3),
-                Flexible(child: Text(p.location!, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
+                const SizedBox(width: AppSpace.s2),
+                Flexible(child: Text(p.location!, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))),
               ]),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Row(mainAxisSize: MainAxisSize.min, children: [
             _stat(p.posts, 'Publicaciones', 0),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             _stat(p.followers, 'Seguidores', 1),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             _stat(p.following, 'Siguiendo', 2),
           ]),
         ]);
         if (wide) {
           return Row(children: [
             FeedAvatar(a, radius: 42),
-            const SizedBox(width: 18),
+            const SizedBox(width: AppSpace.s16),
             Expanded(child: info),
             if (follow != null) follow,
           ]);
         }
         return Column(children: [
           FeedAvatar(a, radius: 40),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           info,
-          if (follow != null) ...[const SizedBox(height: 12), follow],
+          if (follow != null) ...[const SizedBox(height: AppSpace.s12), follow],
         ]);
       }),
     );
@@ -413,11 +414,11 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
       child: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, 96),
           children: [
             if (_posts.isEmpty)
               Padding(
-                padding: const EdgeInsets.all(32),
+                padding: const EdgeInsets.all(AppSpace.s32),
                 child: Text(
                   _profile?.isMe == true
                       ? 'Aún no has publicado. Comparte un logro, un ejercicio o una convocatoria.'
@@ -441,7 +442,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                 onDeleted: () => setState(() => _posts.removeWhere((x) => x.id == post.id)),
                 onBlocked: (_) => _load(),
               ),
-            if (_loadingMore) const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+            if (_loadingMore) const Padding(padding: EdgeInsets.all(AppSpace.s16), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
           ],
         ),
       ),
@@ -454,7 +455,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
       return Center(child: Text(empty, style: TextStyle(color: AppColors.textSecondary)));
     }
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s24),
       itemCount: list.length,
       separatorBuilder: (_, __) => const Divider(height: 1),
       itemBuilder: (_, i) => FeedPersonTile(

@@ -15,6 +15,7 @@ import '../widgets/follow_up_widgets.dart';
 import '../widgets/readiness_style.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 /// Resultado de un cuestionario: semaforo, diagnostico, alertas y
 /// recomendaciones (todo el texto viene del backend).
 class WellnessResultScreen extends StatefulWidget {
@@ -129,20 +130,20 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                       goesHome ? Icons.home_rounded : Icons.arrow_back_rounded,
                 )
               : ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
             children: [
               _Header(assessment: a, maxTotal: _questionnaire?.maxTotal ?? 25),
               if (!legacy && feedback != null) ...[
                 // Alertas por item: encima de todo lo demas.
                 for (final alert in feedback.itemAlerts) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   _AlertCard(
                     alert: alert,
                     dimension: _questionnaire?.questionFor(alert.item)?.dimension,
                   ),
                 ],
                 if (a.followUp != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   FollowUpSummaryCard(
                     followUp: a.followUp!,
                     title: WellnessNavigation.isAthlete(context)
@@ -151,16 +152,16 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                   ),
                 ],
                 if (feedback.diagnosis.isNotEmpty) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.s16),
                   _Section(
                     child: Text(feedback.diagnosis,
                         style: TextStyle(
-                            fontSize: 16, height: 1.4,
+                            fontSize: AppType.bodyLg, height: 1.4,
                             color: AppColors.textPrimary)),
                   ),
                 ],
                 if (feedback.trainingActions.isNotEmpty) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.s16),
                   _ActionList(
                     title: 'Entrenamiento',
                     icon: Icons.fitness_center_rounded,
@@ -171,7 +172,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                   ),
                 ],
                 if (feedback.lifestyleActions.isNotEmpty) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   _ActionList(
                     title: 'Estilo de vida',
                     icon: Icons.spa_outlined,
@@ -179,16 +180,16 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                   ),
                 ],
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               _AnswersDetail(assessment: a, questionnaire: _questionnaire),
               if ((a.observations ?? '').trim().isNotEmpty) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
                 _Section(
                   title: 'Observaciones',
                   child: Text(a.observations!.trim()),
                 ),
               ],
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
               if (_canEdit) ...[
                 SizedBox(
                   height: 52,
@@ -198,7 +199,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                     label: const Text('Corregir respuestas'),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s8),
               ],
               SizedBox(
                 height: 52,
@@ -251,7 +252,7 @@ class _Header extends StatelessWidget {
           : 'Semáforo ${style.semanticLabel}. ${feedback?.status ?? ''}. '
               '${feedback?.title ?? ''}. Puntaje ${a.totalScore} de $maxTotal',
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AppSpace.s20),
         decoration: BoxDecoration(
           color: legacy ? AppColors.surfaceVariant : style.color,
           borderRadius: BorderRadius.circular(18),
@@ -263,7 +264,7 @@ class _Header extends StatelessWidget {
               Row(
                 children: [
                   Icon(style.icon, color: fg, size: 28),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Text(
                       legacy
@@ -273,25 +274,25 @@ class _Header extends StatelessWidget {
                               : style.semanticLabel),
                       style: TextStyle(
                           color: fg,
-                          fontSize: 18,
+                          fontSize: AppType.titleSm,
                           fontWeight: FontWeight.w800),
                     ),
                   ),
                   Text(_formatDay(a.assessmentDate),
                       style: TextStyle(
-                          color: fg.withValues(alpha: 0.85), fontSize: 13)),
+                          color: fg.withValues(alpha: 0.85), fontSize: AppType.bodySm)),
                 ],
               ),
               if (!legacy) ...[
                 if (feedback?.title.isNotEmpty == true) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   Text(feedback!.title,
                       style: TextStyle(
                           color: fg,
-                          fontSize: 22,
+                          fontSize: AppType.title,
                           fontWeight: FontWeight.w800)),
                 ],
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
                 Text.rich(
                   TextSpan(children: [
                     TextSpan(
@@ -303,15 +304,15 @@ class _Header extends StatelessWidget {
                     TextSpan(
                         text: ' / $maxTotal',
                         style: TextStyle(
-                            fontSize: 18,
+                            fontSize: AppType.titleSm,
                             fontWeight: FontWeight.w600,
                             color: fg.withValues(alpha: 0.85))),
                   ]),
                 ),
                 if (a.vetoApplied) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(AppSpace.s8),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(10),
@@ -321,13 +322,13 @@ class _Header extends StatelessWidget {
                       children: [
                         Icon(Icons.info_outline_rounded,
                             size: 20, color: AppColors.textPrimary),
-                        SizedBox(width: 8),
+                        SizedBox(width: AppSpace.s8),
                         Expanded(
                           child: Text(
                             'Tu puntaje total era bueno, pero un indicador '
                             'crítico ajustó tu estado',
                             style: TextStyle(
-                                color: AppColors.textPrimary, fontSize: 14),
+                                color: AppColors.textPrimary, fontSize: AppType.body),
                           ),
                         ),
                       ],
@@ -356,7 +357,7 @@ class _AlertCard extends StatelessWidget {
       label: 'Alerta: $name. ${alert.message}',
       child: ExcludeSemantics(
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: AppColors.warningContainer,
             borderRadius: BorderRadius.circular(14),
@@ -367,7 +368,7 @@ class _AlertCard extends StatelessWidget {
             children: [
               Icon(Icons.warning_amber_rounded,
                   color: AppColors.readinessAmber, size: 26),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,12 +376,12 @@ class _AlertCard extends StatelessWidget {
                     Text('$name · ${alert.score}',
                         style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            fontSize: 15,
+                            fontSize: AppType.body,
                             color: AppColors.textPrimary)),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Text(alert.message,
                         style: TextStyle(
-                            fontSize: 14, color: AppColors.textPrimary)),
+                            fontSize: AppType.body, color: AppColors.textPrimary)),
                   ],
                 ),
               ),
@@ -402,7 +403,7 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -418,15 +419,15 @@ class _Section extends StatelessWidget {
                 children: [
                   if (icon != null) ...[
                     Icon(icon, size: 20, color: AppColors.primary),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpace.s8),
                   ],
                   Text(title!,
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w700)),
+                          fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
           ],
           child,
         ],
@@ -462,8 +463,8 @@ class _ActionList extends StatelessWidget {
             if (i == 0 && highlightFirst)
               Container(
                 width: double.infinity,
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: AppSpace.s8),
+                padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(
                   color: (highlightColor ?? AppColors.error)
                       .withValues(alpha: 0.1),
@@ -476,31 +477,31 @@ class _ActionList extends StatelessWidget {
                   children: [
                     Text('RECOMENDADO',
                         style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppType.label,
                             letterSpacing: 1,
                             fontWeight: FontWeight.w900,
                             color: highlightColor ?? AppColors.error)),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Text(actions[i],
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w700)),
+                            fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
                   ],
                 ),
               )
             else
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: AppSpace.s8),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(top: 7, right: 10),
+                      padding: EdgeInsets.only(top: AppSpace.s6, right: AppSpace.s8),
                       child: Icon(Icons.circle,
                           size: 7, color: AppColors.primary),
                     ),
                     Expanded(
                         child: Text(actions[i],
-                            style: const TextStyle(fontSize: 15))),
+                            style: const TextStyle(fontSize: AppType.body))),
                   ],
                 ),
               ),
@@ -573,7 +574,7 @@ class _AnswerRow extends StatelessWidget {
       label: '$dimension: ${label ?? ''} $valueText',
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
         child: Row(
           children: [
             Container(
@@ -586,20 +587,20 @@ class _AnswerRow extends StatelessWidget {
               ),
               child: Text(valueText,
                   style: TextStyle(
-                      fontWeight: FontWeight.w800, color: color, fontSize: 13)),
+                      fontWeight: FontWeight.w800, color: color, fontSize: AppType.bodySm)),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(dimension,
                       style: TextStyle(
-                          fontSize: 13, color: AppColors.textSecondary)),
+                          fontSize: AppType.bodySm, color: AppColors.textSecondary)),
                   if (label != null)
                     Text(label!,
                         style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w600)),
+                            fontSize: AppType.body, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),

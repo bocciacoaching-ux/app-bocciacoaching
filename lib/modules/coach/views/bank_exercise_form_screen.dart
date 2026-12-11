@@ -13,6 +13,7 @@ import '../widgets/macrocycle_style.dart';
 import '../../athlete/widgets/boccia_shot_animation.dart';
 import 'play_editor_screen.dart';
 import '../widgets/section_setup_widgets.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Crear o editar un ejercicio del banco. Con [copyOf] crea uno propio a partir
 /// de otro (p. ej. uno del Modelo COA).
@@ -276,8 +277,8 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
   // ── UI ────────────────────────────────────────────────────────────
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(top: 16, bottom: 6),
-        child: Text(text, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textSecondary)),
+        padding: const EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s6),
+        child: Text(text, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm, color: AppColors.textSecondary)),
       );
 
   InputDecoration _dec(String label, {String? hint}) => InputDecoration(
@@ -306,7 +307,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
         elevation: 0,
         centerTitle: true,
         title: Text(_editing ? 'Editar ejercicio' : 'Nuevo ejercicio',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
       ),
       bottomNavigationBar: _saveBar(),
       body: LayoutBuilder(builder: (context, c) {

@@ -6,6 +6,7 @@ import '../../../data/models/macrocycle_event.dart';
 import '../../../data/models/mesocycle.dart';
 import '../../../data/models/microcycle.dart';
 import 'macrocycle_style.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Plan anual del macrociclo como en el Excel ("Plan anual"), pero interactivo:
 /// meses, semanas, eventos, etapa, mesociclo, microciclo, pico de rendimiento,
@@ -110,7 +111,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
                 child: SingleChildScrollView(
                   controller: _scroll,
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: AppSpace.s8),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _monthRow(weeks),
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -122,7 +123,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
             ),
           ]),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         _legend(),
       ]);
     });
@@ -134,7 +135,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
     Widget label(String text, double h, {Color? bg, bool bold = true, Color? fg, Widget? leading}) => Container(
           height: h,
           width: w,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
           alignment: Alignment.centerLeft,
           decoration: BoxDecoration(
             color: bg ?? AppColors.background,
@@ -144,13 +145,13 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
             ),
           ),
           child: Row(children: [
-            if (leading != null) ...[leading, const SizedBox(width: 6)],
+            if (leading != null) ...[leading, const SizedBox(width: AppSpace.s6)],
             Expanded(
               child: Text(text,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppType.caption,
                     fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
                     color: fg ?? AppColors.headerGradientTop,
                   )),
@@ -175,14 +176,14 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
           color: AppColors.background,
           border: Border(bottom: BorderSide(color: AppColors.border), right: BorderSide(color: AppColors.border)),
         ),
-        padding: const EdgeInsets.only(right: 6, top: 4, bottom: 4),
+        padding: const EdgeInsets.only(right: AppSpace.s6, top: AppSpace.s4, bottom: AppSpace.s4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('100%', style: TextStyle(fontSize: 9, color: AppColors.textSecondary)),
-            Text('50%', style: TextStyle(fontSize: 9, color: AppColors.textSecondary)),
-            Text('0%', style: TextStyle(fontSize: 9, color: AppColors.textSecondary)),
+            Text('100%', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+            Text('50%', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+            Text('0%', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ],
         ),
       ),
@@ -221,7 +222,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
           child: Text(n == 1 ? name.substring(0, 3) : name,
               maxLines: 1,
               overflow: TextOverflow.clip,
-              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.white, letterSpacing: 0.5)),
+              style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.white, letterSpacing: 0.5)),
         ),
     ]);
   }
@@ -297,7 +298,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
               ? Stack(alignment: Alignment.center, children: [
                   Text('${w.number}',
                       style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: AppType.caption,
                           fontWeight: FontWeight.w800,
                           color: selected ? AppColors.white : AppColors.primaryStrong)),
                   Positioned(
@@ -316,8 +317,8 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
               : null),
       cell(_hDates,
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text('${w.startDate.day}', style: TextStyle(fontSize: 9.5, color: AppColors.textSecondary)),
-            Text('${w.endDate.day}', style: TextStyle(fontSize: 9.5, color: AppColors.textSecondary)),
+            Text('${w.startDate.day}', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+            Text('${w.endDate.day}', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ])),
       for (final r in eventRows)
         () {
@@ -345,7 +346,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
       cell(_hSection, bg: AppColors.onColorMuted),
       cell(_hLoad,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(7, 4, 7, 0),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s6, AppSpace.s4, AppSpace.s6, 0),
             child: Align(
               alignment: Alignment.bottomCenter,
               child: FractionallySizedBox(
@@ -403,19 +404,19 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
   Widget _legend() {
     Widget chip(String code, String text, Color color) => Row(mainAxisSize: MainAxisSize.min, children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4, vertical: 1),
             decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(4)),
-            child: Text(code, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: color)),
+            child: Text(code, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: color)),
           ),
-          const SizedBox(width: 4),
-          Text(text, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          const SizedBox(width: AppSpace.s4),
+          Text(text, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]);
     Widget bar(String text, Color color) => Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
-          const SizedBox(width: 4),
-          Text(text, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          const SizedBox(width: AppSpace.s4),
+          Text(text, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]);
-    return Wrap(spacing: 12, runSpacing: 6, children: [
+    return Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s6, children: [
       for (final t in MicrocycleType.values) chip(_microLabel(t), t.label, MacroStyle.micro(t)),
       bar('Carga normal', AppColors.primary),
       bar('Choque / competitivo', AppColors.chart5),
@@ -423,8 +424,8 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
       if (widget.customWeeks.isNotEmpty)
         Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.chart5, shape: BoxShape.circle)),
-          const SizedBox(width: 4),
-          Text('Cargas editadas', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+          const SizedBox(width: AppSpace.s4),
+          Text('Cargas editadas', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]),
     ]);
   }
@@ -590,18 +591,18 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
     final wide = MediaQuery.sizeOf(context).width >= 600;
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      titlePadding: const EdgeInsets.fromLTRB(22, 20, 22, 4),
+      titlePadding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s20, AppSpace.s4),
       title: Row(children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
           decoration: BoxDecoration(
             color: MacroStyle.micro(_type).withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text('S${w.number}',
-              style: TextStyle(fontWeight: FontWeight.w800, color: MacroStyle.micro(_type), fontSize: 14)),
+              style: TextStyle(fontWeight: FontWeight.w800, color: MacroStyle.micro(_type), fontSize: AppType.body)),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s8),
         const Expanded(child: Text('Cargas de la semana')),
       ]),
       content: SizedBox(
@@ -611,12 +612,12 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
             Text(
               '${MacroStyle.range(w.startDate, w.endDate)}'
               '${(w.mesocycleName ?? '').isEmpty ? '' : ' · ${w.mesocycleName}'}',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             const Text('Tipo de microciclo', style: TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            Wrap(spacing: 6, runSpacing: 6, children: [
+            const SizedBox(height: AppSpace.s8),
+            Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
               for (final t in MicrocycleType.values)
                 ChoiceChip(
                   label: Text(t.label),
@@ -625,7 +626,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
                   selectedColor: MacroStyle.micro(t),
                   backgroundColor: MacroStyle.micro(t).withValues(alpha: 0.08),
                   labelStyle: TextStyle(
-                      color: t == _type ? AppColors.white : MacroStyle.micro(t), fontWeight: FontWeight.w600, fontSize: 12),
+                      color: t == _type ? AppColors.white : MacroStyle.micro(t), fontWeight: FontWeight.w600, fontSize: AppType.label),
                   side: BorderSide(color: MacroStyle.micro(t).withValues(alpha: 0.4)),
                   onSelected: (_) => _setType(t),
                 ),
@@ -648,7 +649,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
                   child: const Text('Usar la del tipo'),
                 ),
             ]),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             for (var i = 0; i < 6; i++)
               Row(children: [
                 Container(
@@ -656,10 +657,10 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
                   height: 10,
                   decoration: BoxDecoration(color: MacroStyle.distribution[i].$2, borderRadius: BorderRadius.circular(3)),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 SizedBox(
                   width: wide ? 120 : 96,
-                  child: Text(MacroStyle.distribution[i].$1, style: const TextStyle(fontSize: 12.5)),
+                  child: Text(MacroStyle.distribution[i].$1, style: const TextStyle(fontSize: AppType.label)),
                 ),
                 Expanded(
                   child: Slider(
@@ -679,15 +680,15 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
                     Expanded(
                       child: Text('${_values[i]}%',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                          style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700)),
                     ),
                     _step(Icons.add_rounded, () => _setValue(i, _values[i] + 1)),
                   ]),
                 ),
               ]),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
               decoration: BoxDecoration(
                 color: valid ? AppColors.successBg : AppColors.errorBg,
                 borderRadius: BorderRadius.circular(10),
@@ -696,13 +697,13 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
                 Expanded(
                   child: Text(valid ? 'Total' : 'Los porcentajes deben sumar 100%',
                       style: TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 12.5, color: valid ? AppColors.success : AppColors.error)),
+                          fontWeight: FontWeight.w600, fontSize: AppType.label, color: valid ? AppColors.success : AppColors.error)),
                 ),
                 if (!valid)
                   TextButton(onPressed: _balance, child: const Text('Ajustar a 100%')),
                 Text('$_total%',
                     style: TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 15, color: valid ? AppColors.success : AppColors.error)),
+                        fontWeight: FontWeight.bold, fontSize: AppType.body, color: valid ? AppColors.success : AppColors.error)),
               ]),
             ),
           ]),
@@ -738,6 +739,6 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
   Widget _step(IconData icon, VoidCallback onTap) => InkResponse(
         onTap: onTap,
         radius: 16,
-        child: Padding(padding: const EdgeInsets.all(2), child: Icon(icon, size: 16, color: AppColors.iconMuted)),
+        child: Padding(padding: const EdgeInsets.all(AppSpace.s2), child: Icon(icon, size: 16, color: AppColors.iconMuted)),
       );
 }

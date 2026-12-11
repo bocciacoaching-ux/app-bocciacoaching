@@ -6,6 +6,7 @@ import '../../../../shared/widgets/app_scaffold.dart';
 import 'support_flow.dart';
 import 'support_ticket_ui.dart';
 import 'ticket_detail_screen.dart';
+import '../../../../core/theme/app_dimens.dart';
 
 /// Lista de los tickets de soporte del usuario, con filtro por estado y
 /// paginación ("Cargar más").
@@ -133,7 +134,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         actions: [
           if (split)
             Padding(
-              padding: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.only(right: AppSpace.s12),
               child: FilledButton.icon(
                 onPressed: _create,
                 icon: const Icon(Icons.add_rounded, size: 18),
@@ -147,7 +148,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
-            fontSize: 17,
+            fontSize: AppType.bodyLg,
           ),
         ),
       ),
@@ -179,12 +180,12 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
     if (id == null) {
       return Center(
         child: Padding(
-          padding: EdgeInsets.all(32),
+          padding: EdgeInsets.all(AppSpace.s32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.forum_outlined, size: 56, color: AppColors.iconMuted),
-              SizedBox(height: 12),
+              SizedBox(height: AppSpace.s12),
               Text('Elige un ticket para ver la conversación',
                   textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             ],
@@ -212,11 +213,11 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
             height: 52,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s6),
               children: _filters.entries.map((e) {
                 final selected = e.key == _status;
                 return Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: AppSpace.s8),
                   child: ChoiceChip(
                     label: Text(e.value),
                     selected: selected,
@@ -226,7 +227,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                     labelStyle: TextStyle(
                       color: selected ? AppColors.white : AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
-                      fontSize: 12,
+                      fontSize: AppType.label,
                     ),
                     side: BorderSide(
                         color: selected ? AppColors.primary : AppColors.border),
@@ -278,16 +279,16 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-            16, 8, 16, 96 + MediaQuery.of(context).padding.bottom),
+            AppSpace.s16, AppSpace.s8, AppSpace.s16, 96 + MediaQuery.of(context).padding.bottom),
         itemCount: _items.length + 1,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
         itemBuilder: (context, i) {
           if (i == _items.length) {
             if (_hasMore) {
               return Center(
                 child: _loadingMore
                     ? const Padding(
-                        padding: EdgeInsets.all(8),
+                        padding: EdgeInsets.all(AppSpace.s8),
                         child: CircularProgressIndicator(),
                       )
                     : TextButton(
@@ -297,11 +298,11 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
               );
             }
             return Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: AppSpace.s4),
               child: Text(
                 '$_total ticket${_total == 1 ? '' : 's'}',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             );
           }
@@ -322,20 +323,20 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
     Widget? action,
   }) =>
       ListView(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpace.s32),
         children: [
-          const SizedBox(height: 40),
+          const SizedBox(height: AppSpace.s40),
           Icon(icon, size: 56, color: AppColors.iconMuted),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpace.s12),
           Text(title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 6),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
+          const SizedBox(height: AppSpace.s6),
           Text(text,
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4)),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm, height: 1.4)),
           if (action != null) ...[
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpace.s16),
             Center(child: action),
           ],
         ],
@@ -360,7 +361,7 @@ class TicketSummaryCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: selected ? AppColors.primary10 : null,
@@ -394,7 +395,7 @@ class TicketSummaryCard extends StatelessWidget {
                   size: 22,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,17 +406,17 @@ class TicketSummaryCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                        fontSize: AppType.body,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Text(
                       '${ticket.ticketNumber} · ${TicketLabels.category(ticket.category)} · '
                       '${relativeTicketDate(ticket.updatedAt ?? ticket.createdAt)}',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpace.s8),
                     TicketStatusChip(status: ticket.status, dense: true),
                   ],
                 ),

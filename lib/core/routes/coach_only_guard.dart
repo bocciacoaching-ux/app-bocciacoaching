@@ -6,6 +6,7 @@ import '../../data/providers/session_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/menu_navigation.dart';
 import 'app_routes.dart';
+import '../theme/app_dimens.dart';
 
 /// Rutas que solo puede usar el entrenador (crear y registrar evaluaciones).
 ///
@@ -36,11 +37,11 @@ class CoachOnlyView extends StatelessWidget {
         elevation: 0,
         automaticallyImplyLeading: canPop,
         title: Text('Evaluaciones',
-            style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.s24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Column(
@@ -55,25 +56,25 @@ class CoachOnlyView extends StatelessWidget {
                   ),
                   child: Icon(Icons.lock_person_outlined, color: AppColors.primary, size: 34),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: AppSpace.s16),
                 const Text(
                   'Solo tu entrenador puede crear evaluaciones',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
                 Text(
                   'Cuando termine una evaluación, verás tus resultados, estadísticas y '
                   'gráficas en "Mis evaluaciones".',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary, height: 1.4),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.s20),
                 FilledButton.icon(
                   onPressed: () => MenuNavigation.go(context, AppRoutes.myEvaluations),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primaryFill,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20, vertical: AppSpace.s12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   icon: const Icon(Icons.insights_rounded, size: 18),

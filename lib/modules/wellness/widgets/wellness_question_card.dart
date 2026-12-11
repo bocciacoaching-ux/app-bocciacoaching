@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/wellness.dart';
 import 'readiness_style.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Un item del cuestionario con el diseño de Figma "Escala": dimensión,
 /// barra de calor (rojo → naranja → verde) con un selector de 5 posiciones,
@@ -53,7 +54,7 @@ class WellnessQuestionCard extends StatelessWidget {
     final maxLabel = options.isNotEmpty ? options.last : '';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(8),
@@ -70,7 +71,7 @@ class WellnessQuestionCard extends StatelessWidget {
             child: Text(
               question.dimension,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: AppType.titleSm,
                 height: 20 / 18,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textStrong,
@@ -102,12 +103,12 @@ class WellnessQuestionCard extends StatelessWidget {
                   size: 20, color: AppColors.readinessGreen),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           ExcludeSemantics(
             child: Row(
               children: [
                 Expanded(child: _EdgeLabel(minLabel)),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                     child: _EdgeLabel(maxLabel, align: TextAlign.right)),
               ],
@@ -120,13 +121,13 @@ class WellnessQuestionCard extends StatelessWidget {
                 reduceMotion ? Duration.zero : const Duration(milliseconds: 150),
             child: Padding(
               key: ValueKey(value),
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: AppSpace.s8),
               child: ExcludeSemantics(
                 child: value == null
                     ? Text(
                         'Toca o desliza la barra para responder',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                       )
                     : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -140,7 +141,7 @@ class WellnessQuestionCard extends StatelessWidget {
                                   min: minScore, max: maxScore),
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpace.s6),
                           Flexible(
                             child: Text.rich(
                               TextSpan(children: [
@@ -154,7 +155,7 @@ class WellnessQuestionCard extends StatelessWidget {
                                 TextSpan(text: ' · $value de $maxScore'),
                               ]),
                               style: TextStyle(
-                                  fontSize: 13, color: AppColors.textSecondary),
+                                  fontSize: AppType.bodySm, color: AppColors.textSecondary),
                             ),
                           ),
                         ],
@@ -166,10 +167,10 @@ class WellnessQuestionCard extends StatelessWidget {
             Semantics(
               liveRegion: true,
               child: Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(top: AppSpace.s6),
                 child: Text(
                   errors.join('\n'),
-                  style: TextStyle(color: AppColors.error, fontSize: 13),
+                  style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm),
                 ),
               ),
             ),
@@ -190,7 +191,7 @@ class _EdgeLabel extends StatelessWidget {
       text,
       textAlign: align,
       style: TextStyle(
-        fontSize: 11,
+        fontSize: AppType.caption,
         height: 16 / 11,
         color: AppColors.textStrong,
       ),

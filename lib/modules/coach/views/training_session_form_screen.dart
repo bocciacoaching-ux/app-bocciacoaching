@@ -8,6 +8,7 @@ import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 /// Pantalla de formulario para crear o editar una sesión de entrenamiento.
 ///
 /// Si se recibe un [TrainingSession] existente, se usa en modo edición.
@@ -122,27 +123,27 @@ class _TrainingSessionFormScreenState
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.s16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (widget.microcycleLabel != null) ...[
                 _buildMicrocycleInfo(),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.s20),
               ],
               _buildDaySelector(),
               _buildAvailabilityInfo(),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               _buildDurationField(),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               _buildTimeFields(),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               _buildThrowsSection(),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               _buildThrowsPreview(),
-              const SizedBox(height: 32),
+              const SizedBox(height: AppSpace.s32),
               _buildSaveButton(),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
             ],
           ),
         ),
@@ -154,7 +155,7 @@ class _TrainingSessionFormScreenState
 
   Widget _buildMicrocycleInfo() {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.primary10,
         borderRadius: BorderRadius.circular(12),
@@ -164,7 +165,7 @@ class _TrainingSessionFormScreenState
         children: [
           Icon(Icons.grid_view_outlined,
               color: AppColors.primary, size: 20),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Text(
             widget.microcycleLabel!,
             style: AppTextStyles.bodyMedium.copyWith(
@@ -184,10 +185,10 @@ class _TrainingSessionFormScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _fieldLabel('Día de la semana'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: AppSpace.s8,
+          runSpacing: AppSpace.s8,
           children: DayOfWeek.values.map((day) {
             final isSelected = day.label == _selectedDay;
             final number = DayOfWeek.values.indexOf(day) + 1;
@@ -205,7 +206,7 @@ class _TrainingSessionFormScreenState
                         : day.label,
                 child: Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 10),
+                    horizontal: AppSpace.s16, vertical: AppSpace.s8),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? AppColors.primaryFill
@@ -220,12 +221,12 @@ class _TrainingSessionFormScreenState
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   if (unavailable) ...[
                     Icon(Icons.block_rounded, size: 14, color: isSelected ? AppColors.white : AppColors.warning),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpace.s4),
                   ],
                   Text(
                     day.label,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       fontWeight:
                           isSelected ? FontWeight.bold : FontWeight.w500,
                       color: isSelected
@@ -235,15 +236,15 @@ class _TrainingSessionFormScreenState
                     ),
                   ),
                   if (existing > 0) ...[
-                    const SizedBox(width: 5),
+                    const SizedBox(width: AppSpace.s4),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4, vertical: 1),
                       decoration: BoxDecoration(
                         color: isSelected ? AppColors.surface : AppColors.primary10,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text('$existing',
-                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                          style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
                     ),
                   ],
                 ]),
@@ -264,7 +265,7 @@ class _TrainingSessionFormScreenState
     final first = a.athleteName.split(' ').first;
     if (!a.availability.isSet) {
       return Padding(
-        padding: const EdgeInsets.only(top: 10),
+        padding: const EdgeInsets.only(top: AppSpace.s8),
         child: Text('$first aún no ha indicado sus días de entrenamiento.',
             style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
       );
@@ -273,7 +274,7 @@ class _TrainingSessionFormScreenState
     final existing = a.sessionsOn(_dayNumber);
     final warnings = _warnings;
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.only(top: AppSpace.s8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(
           'Disponibilidad de $first el ${day.name.toLowerCase()}: ${day.summary}'
@@ -281,15 +282,15 @@ class _TrainingSessionFormScreenState
           style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
         ),
         if ((a.availability.notes ?? '').isNotEmpty) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           Text('Nota: “${a.availability.notes}”',
               style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
         ],
         if (warnings.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.warning.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(10),
@@ -297,13 +298,13 @@ class _TrainingSessionFormScreenState
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   for (final w in warnings)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 2),
-                      child: Text(w, style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary)),
+                      padding: const EdgeInsets.only(bottom: AppSpace.s2),
+                      child: Text(w, style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary)),
                     ),
                 ]),
               ),
@@ -321,7 +322,7 @@ class _TrainingSessionFormScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _fieldLabel('Duración (minutos)'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         TextFormField(
           controller: _durationCtrl,
           keyboardType: TextInputType.number,
@@ -347,7 +348,7 @@ class _TrainingSessionFormScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _fieldLabel('Horario (opcional)'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Row(
           children: [
             Expanded(
@@ -363,7 +364,7 @@ class _TrainingSessionFormScreenState
                 },
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: _timePicker(
                 label: 'Fin',
@@ -391,7 +392,7 @@ class _TrainingSessionFormScreenState
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(10),
@@ -404,7 +405,7 @@ class _TrainingSessionFormScreenState
               size: 20,
               color: value != null ? AppColors.primary : AppColors.iconMuted,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Text(
               value != null
                   ? '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}'
@@ -425,7 +426,7 @@ class _TrainingSessionFormScreenState
 
   Widget _buildThrowsSection() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -438,14 +439,14 @@ class _TrainingSessionFormScreenState
             children: [
               Icon(Icons.sports_baseball_outlined,
                   size: 20, color: AppColors.primary),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Text(
                 'Lanzamientos',
-                style: AppTextStyles.titleMedium.copyWith(fontSize: 15),
+                style: AppTextStyles.titleMedium.copyWith(fontSize: AppType.body),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           TextFormField(
             controller: _totalThrowsBaseCtrl,
             keyboardType: TextInputType.number,
@@ -462,7 +463,7 @@ class _TrainingSessionFormScreenState
               prefixIcon: Icons.sports_baseball,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpace.s12),
           TextFormField(
             controller: _throwPercentageCtrl,
             keyboardType: TextInputType.number,
@@ -492,7 +493,7 @@ class _TrainingSessionFormScreenState
     final calculated = ((pct / 100.0) * base).round();
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.chart2.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
@@ -502,7 +503,7 @@ class _TrainingSessionFormScreenState
         children: [
           Icon(Icons.calculate_outlined,
               color: AppColors.chart2, size: 22),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,7 +519,7 @@ class _TrainingSessionFormScreenState
                   '$calculated lanzamientos',
                   style: AppTextStyles.headlineMedium.copyWith(
                     color: AppColors.chart2,
-                    fontSize: 22,
+                    fontSize: AppType.title,
                   ),
                 ),
               ],
@@ -575,8 +576,8 @@ class _TrainingSessionFormScreenState
           icon: Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 32),
           title: const Text('Fuera de la disponibilidad del atleta'),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (final w in warnings) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $w')),
-            const SizedBox(height: 4),
+            for (final w in warnings) Padding(padding: const EdgeInsets.only(bottom: AppSpace.s6), child: Text('• $w')),
+            const SizedBox(height: AppSpace.s4),
             const Text('¿Quieres programarla de todas formas?',
                 style: TextStyle(fontWeight: FontWeight.w600)),
           ]),
@@ -691,7 +692,7 @@ class _TrainingSessionFormScreenState
             BorderSide(color: AppColors.primary, width: 1.5),
       ),
       contentPadding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       filled: true,
       fillColor: AppColors.surface,
     );

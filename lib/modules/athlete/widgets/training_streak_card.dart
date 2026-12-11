@@ -5,6 +5,7 @@ import '../../../core/services/athlete_training_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/athlete_training.dart';
 import '../views/training_player_screen.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Tarjeta de racha para el inicio del deportista: llamas, mensaje y acceso
 /// directo a la sesión de hoy (o a "Entrenar").
@@ -51,7 +52,7 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
         borderRadius: BorderRadius.circular(18),
         onTap: _go,
         child: Ink(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: s.currentStreak > 0
@@ -62,21 +63,21 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
           ),
           child: Row(children: [
             const Icon(Icons.local_fire_department_rounded, color: Colors.white, size: 40),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Text('${s.currentStreak}',
-                style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)),
-            const SizedBox(width: 12),
+                style: const TextStyle(color: Colors.white, fontSize: AppType.headlineLg, fontWeight: FontWeight.w900)),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s.currentStreak == 1 ? 'sesión seguida' : 'sesiones seguidas',
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                 Text(s.message, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 12.5)),
+                    style: const TextStyle(color: Colors.white, fontSize: AppType.label)),
               ]),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
               decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
               child: Text(
                 hasCurrent ? (s.current!.inProgress ? 'Continuar' : 'Entrenar') : 'Ver',

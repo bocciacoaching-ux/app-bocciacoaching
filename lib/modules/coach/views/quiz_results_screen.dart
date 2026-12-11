@@ -7,6 +7,7 @@ import '../../../data/models/theory.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
 import '../widgets/theory_widgets.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Resultados de un cuestionario: quién lo respondió, su nota y si aprobó.
 /// Desde aquí se califican las preguntas abiertas.
@@ -56,7 +57,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: Text('Resultados', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+        title: Text('Resultados', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: ResponsiveUtils.constrainedContainer(
         maxWidth: 900,
@@ -68,7 +69,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
                     onRefresh: _load,
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
                       children: [
                         MacroHeader(
                           title: widget.title,
@@ -81,13 +82,13 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
                             if (pending > 0) MacroHeaderChip(icon: Icons.hourglass_top_rounded, label: '$pending por calificar'),
                           ],
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppSpace.s12),
                         if (_attempts.isEmpty)
                           Padding(
-                            padding: EdgeInsets.symmetric(vertical: 40),
+                            padding: EdgeInsets.symmetric(vertical: AppSpace.s40),
                             child: Column(children: [
                               Icon(Icons.inbox_outlined, size: 52, color: AppColors.iconMuted),
-                              SizedBox(height: 8),
+                              SizedBox(height: AppSpace.s8),
                               Text('Aún nadie ha respondido este cuestionario.',
                                   style: TextStyle(color: AppColors.textSecondary)),
                             ]),
@@ -108,7 +109,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
             : AppColors.error;
     final d = a.submittedAt;
     return MacroCard(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: AppSpace.s8),
       accent: color,
       onTap: () async {
         await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AttemptReviewScreen(attemptId: a.id)));
@@ -116,15 +117,15 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
       },
       child: Row(children: [
         PercentRing(percent: a.percent, passed: a.pendingReview ? null : a.passed, size: 54),
-        const SizedBox(width: 14),
+        const SizedBox(width: AppSpace.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(a.athleteName ?? 'Atleta', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-            const SizedBox(height: 2),
+            Text(a.athleteName ?? 'Atleta', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+            const SizedBox(height: AppSpace.s2),
             Text(
               '${formatPoints(a.score)} de ${formatPoints(a.maxScore)} pts'
               '${d == null ? '' : ' · ${d.day}/${d.month} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}'}',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
         ),
@@ -209,13 +210,13 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text(a?.athleteName ?? 'Respuestas',
-            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       bottomNavigationBar: !hasOpen
           ? null
           : SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
                 child: SizedBox(
                   height: 50,
                   child: FilledButton.icon(
@@ -233,29 +234,29 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
           : ResponsiveUtils.constrainedContainer(
               maxWidth: 860,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
                 children: [
                   MacroCard(
                     child: Row(children: [
                       PercentRing(percent: a.percent, passed: a.pendingReview ? null : a.passed, size: 84),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: AppSpace.s16),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(a.quizTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                          const SizedBox(height: 4),
+                          Text(a.quizTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                          const SizedBox(height: AppSpace.s4),
                           Text('${formatPoints(a.score)} de ${formatPoints(a.maxScore)} puntos · aprueba con ${a.passPercent} %',
-                              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                           if (a.pendingReview)
                             Padding(
-                              padding: EdgeInsets.only(top: 6),
+                              padding: EdgeInsets.only(top: AppSpace.s6),
                               child: Text('Califica las preguntas abiertas para cerrar la nota.',
-                                  style: TextStyle(fontSize: 12.5, color: AppColors.warning, fontWeight: FontWeight.w700)),
+                                  style: TextStyle(fontSize: AppType.label, color: AppColors.warning, fontWeight: FontWeight.w700)),
                             ),
                         ]),
                       ),
                     ]),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.s12),
                   for (final x in a.answers)
                     AnswerReviewCard(
                       answer: x,
@@ -271,12 +272,12 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
   Widget _gradeBox(AnswerResult x) {
     final value = _points[x.itemId] ?? 0;
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(AppSpace.s8),
       decoration: BoxDecoration(color: AppColors.chart4.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Icon(Icons.grading_rounded, size: 18, color: AppColors.chart4),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpace.s6),
           Text('Calificación: ${formatPoints(value)} de ${formatPoints(x.maxPoints)}',
               style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.chart4Text)),
         ]),

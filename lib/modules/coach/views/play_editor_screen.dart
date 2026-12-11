@@ -8,6 +8,7 @@ import '../../../data/models/section_setup.dart';
 import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../../shared/widgets/court_drawing.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 const _red = Color(0xFFD32F2F);
 const _blue = Color(0xFF1565C0);
@@ -531,7 +532,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Row(children: [
         Expanded(
-          child: Text(PlayElement.labels[e.type]!, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          child: Text(PlayElement.labels[e.type]!, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
         ),
         TextButton(
           onPressed: _deleteSelected,
@@ -539,12 +540,12 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
           child: const Text('Borrar'),
         ),
       ]),
-      const SizedBox(height: 4),
+      const SizedBox(height: AppSpace.s4),
       Row(children: [
         Expanded(
           child: Text(
             e.type == 'texto' ? '"$name"' : (name.isEmpty ? 'Sin nombre' : name),
-            style: const TextStyle(fontSize: 13),
+            style: const TextStyle(fontSize: AppType.bodySm),
           ),
         ),
         TextButton.icon(
@@ -553,7 +554,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
           label: Text(e.type == 'texto' ? 'Cambiar texto' : (name.isEmpty ? 'Ponerle nombre' : 'Cambiar nombre')),
         ),
       ]),
-      Text(hint, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      Text(hint, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
     ]);
   }
 
@@ -749,7 +750,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s16),
               child: i < sc.throws.length
                   ? _actionPanel(i, update: (fn) {
                       fn();
@@ -765,8 +766,8 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
   }
 
   Widget _label(String t) => Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 6),
-        child: Text(t, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.textSecondary)),
+        padding: const EdgeInsets.only(top: AppSpace.s12, bottom: AppSpace.s6),
+        child: Text(t, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.label, color: AppColors.textSecondary)),
       );
 
   /// Panel de acciones de un lanzamiento (en línea en pantallas anchas; en una hoja en el teléfono).
@@ -779,10 +780,10 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Row(children: [
         CircleAvatar(radius: 7, backgroundColor: playBallColor(t.color)),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpace.s6),
         Expanded(
           child: Text('Lanzamiento ${i + 1} · ${t.color} desde el cajón ${t.box}',
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
         ),
         TextButton(
           onPressed: () {
@@ -798,7 +799,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         ),
       ]),
       _label('Bola y cajón'),
-      Wrap(spacing: 6, runSpacing: 6, children: [
+      Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
         for (final c in const ['roja', 'azul', 'blanca'])
           ChoiceChip(
             avatar: CircleAvatar(radius: 7, backgroundColor: playBallColor(c)),
@@ -806,7 +807,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
             selected: t.color == c,
             onSelected: (_) => act(() => _setColor(i, c)),
           ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         for (var b = 1; b <= 6; b++)
           ChoiceChip(
             label: Text('$b'),
@@ -819,7 +820,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
           ),
       ]),
       _label('Acción'),
-      Wrap(spacing: 6, runSpacing: 6, children: [
+      Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
         for (final k in PlayScript.kinds)
           ChoiceChip(
             label: Text(PlayScript.kindLabels[k]!),
@@ -883,7 +884,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       ]),
       if (t.kind != 'aerea' && t.kind != 'montar' && t.kind != 'banda') ...[
         _label('Recorrido'),
-        Wrap(spacing: 6, runSpacing: 6, children: [
+        Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           ChoiceChip(
             avatar: const Icon(Icons.radio_button_unchecked_rounded, size: 16),
             label: const Text('Pasa por un punto'),
@@ -917,9 +918,9 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       if (t.kind == 'montar') ...[
         _label('Queda encima de'),
         if (ids.isEmpty)
-          Text('No hay bolas en la cancha.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+          Text('No hay bolas en la cancha.', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))
         else
-          Wrap(spacing: 6, runSpacing: 6, children: [
+          Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
             for (final id in ids)
               ChoiceChip(
                 avatar: CircleAvatar(radius: 7, backgroundColor: playBallColor(sc.colorOf(id) ?? 'blanca')),
@@ -941,12 +942,12 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       ],
       _label('Bolas que desplaza y dónde terminan'),
       if (ids.isEmpty)
-        Text('No hay otras bolas en la cancha todavía.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+        Text('No hay otras bolas en la cancha todavía.', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))
       else ...[
         for (var j = 0; j < t.hits.length; j++)
           Container(
-            margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.fromLTRB(10, 6, 4, 8),
+            margin: const EdgeInsets.only(bottom: AppSpace.s6),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s8, AppSpace.s6, AppSpace.s4, AppSpace.s8),
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.border),
               borderRadius: BorderRadius.circular(10),
@@ -954,13 +955,13 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 CircleAvatar(radius: 7, backgroundColor: playBallColor(sc.colorOf(t.hits[j].ballId) ?? 'blanca')),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
                       t.hits[j].out
                           ? '${sc.ballLabel(t.hits[j].ballId)} → sale de la cancha'
                           : '${sc.ballLabel(t.hits[j].ballId)} → termina a ${_m(t.hits[j].toX - 2.5)}',
-                      style: const TextStyle(fontSize: 13)),
+                      style: const TextStyle(fontSize: AppType.bodySm)),
                 ),
                 TextButton(
                   onPressed: () {
@@ -976,8 +977,8 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                   icon: const Icon(Icons.close_rounded, size: 18),
                 ),
               ]),
-              Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Text('La golpea:', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                Text('La golpea:', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ChoiceChip(
                   visualDensity: VisualDensity.compact,
                   label: Text('la ${t.color} lanzada'),
@@ -1002,7 +1003,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
               ]),
             ]),
           ),
-        Wrap(spacing: 6, runSpacing: 6, children: [
+        Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           for (final id in ids.where((id) => !hitIds.contains(id)))
             ActionChip(
               avatar: CircleAvatar(radius: 7, backgroundColor: playBallColor(sc.colorOf(id) ?? 'blanca')),
@@ -1037,9 +1038,9 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       _label('Éxito si…'),
       if (zones.isEmpty)
         Text('Agrega una zona objetivo para definir cuándo vale.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))
       else
-        Wrap(spacing: 6, runSpacing: 6, children: [
+        Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           for (final z in zones)
             ChoiceChip(
               avatar: const Icon(Icons.adjust_rounded, size: 16, color: BocciaCourt.zoneColor),
@@ -1063,7 +1064,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         ]),
       if (sc.forbiddenZones.isNotEmpty) ...[
         _label('No vale si…'),
-        Wrap(spacing: 6, runSpacing: 6, children: [
+        Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           for (final z in sc.forbiddenZones)
             ChoiceChip(
               avatar: const Icon(Icons.block_rounded, size: 16, color: BocciaCourt.forbiddenColor),
@@ -1087,7 +1088,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         ]),
       ],
       if (close != null) ...[
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpace.s12),
         FilledButton(
           onPressed: close,
           style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(44)),
@@ -1167,13 +1168,13 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
 
   Widget _palette() {
     Widget section(String t) => Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 2),
-          child: Text(t, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.textSecondary, letterSpacing: 0.6)),
+          padding: const EdgeInsets.only(top: AppSpace.s12, bottom: AppSpace.s2),
+          child: Text(t, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.textSecondary, letterSpacing: 0.6)),
         );
     Widget tile(_Tool t, String label) {
       final on = _tool == t;
       return Padding(
-        padding: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.only(top: AppSpace.s6),
         child: Material(
           color: on ? AppColors.primary.withValues(alpha: 0.08) : AppColors.surface,
           borderRadius: BorderRadius.circular(10),
@@ -1181,15 +1182,15 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
             borderRadius: BorderRadius.circular(10),
             onTap: () => _pickTool(t),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: on ? AppColors.primary : AppColors.border, width: on ? 2 : 1),
               ),
               child: Row(children: [
                 SizedBox(width: 22, child: Center(child: _toolIcon(t))),
-                const SizedBox(width: 8),
-                Expanded(child: Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+                const SizedBox(width: AppSpace.s8),
+                Expanded(child: Text(label, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600))),
               ]),
             ),
           ),
@@ -1198,15 +1199,15 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     }
 
     return _card(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Herramientas', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+      const Text('Herramientas', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
       section('BOLAS'),
       for (final (t, l) in _tools.take(3)) tile(t, l),
       section('ELEMENTOS'),
       for (final (t, l) in _tools.skip(3).take(6)) tile(t, l),
       section('ACCIONES'),
       for (final (t, l) in _tools.skip(9)) tile(t, l),
-      const SizedBox(height: 10),
-      Text(_hint, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      const SizedBox(height: AppSpace.s8),
+      Text(_hint, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
     ]));
   }
 
@@ -1215,7 +1216,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         child: Row(children: [
           for (final (t, l) in _tools)
             Padding(
-              padding: const EdgeInsets.only(right: 6),
+              padding: const EdgeInsets.only(right: AppSpace.s6),
               child: ChoiceChip(
                 avatar: _toolIcon(t),
                 label: Text(l == 'Mover / seleccionar' ? 'Mover' : l),
@@ -1226,7 +1227,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         ]),
       );
 
-  Widget _card(Widget child, {EdgeInsets padding = const EdgeInsets.all(14)}) => Container(
+  Widget _card(Widget child, {EdgeInsets padding = const EdgeInsets.all(AppSpace.s12)}) => Container(
         padding: padding,
         decoration: BoxDecoration(
           color: AppColors.surface,
@@ -1270,7 +1271,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     );
   }
 
-  Widget _toolbar() => Wrap(spacing: 6, runSpacing: 6, children: [
+  Widget _toolbar() => Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
         ActionChip(
           avatar: Icon(_playing ? Icons.edit_rounded : Icons.play_arrow_rounded, size: 18),
           label: Text(_playing ? 'Editar' : 'Reproducir'),
@@ -1317,12 +1318,12 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     final selThrow = _selThrow;
     final offset = sc.balls.isEmpty && extras.isEmpty ? 1 : 2;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Pasos de la jugada', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+      const Text('Pasos de la jugada', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
       if (sc.isEmpty)
         Padding(
-          padding: EdgeInsets.only(top: 6),
+          padding: EdgeInsets.only(top: AppSpace.s6),
           child: Text('Elige una herramienta y toca la cancha para empezar.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ),
       if (sc.balls.isNotEmpty || extras.isNotEmpty)
         _stepTile(
@@ -1358,8 +1359,8 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Container(
-          margin: const EdgeInsets.only(top: 8),
-          padding: const EdgeInsets.all(10),
+          margin: const EdgeInsets.only(top: AppSpace.s8),
+          padding: const EdgeInsets.all(AppSpace.s8),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
@@ -1369,17 +1370,17 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
             CircleAvatar(
               radius: 11,
               backgroundColor: AppColors.primaryFill,
-              child: Text(n, style: const TextStyle(color: AppColors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+              child: Text(n, style: const TextStyle(color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w800)),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  if (dot != null) ...[CircleAvatar(radius: 6, backgroundColor: dot), const SizedBox(width: 5)],
-                  Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))),
+                  if (dot != null) ...[CircleAvatar(radius: 6, backgroundColor: dot), const SizedBox(width: AppSpace.s4)],
+                  Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm))),
                 ]),
-                const SizedBox(height: 2),
-                Text(body, style: const TextStyle(fontSize: 12.5)),
+                const SizedBox(height: AppSpace.s2),
+                Text(body, style: const TextStyle(fontSize: AppType.label)),
               ]),
             ),
             if (onEdit != null) TextButton(onPressed: onEdit, child: const Text('Editar')),
@@ -1426,10 +1427,10 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
           backgroundColor: AppColors.surface,
           elevation: 0,
           centerTitle: true,
-          title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+          title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
           actions: [
             Padding(
-              padding: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.only(right: AppSpace.s12),
               child: FilledButton(
                 onPressed: () {
                   _dirty = false;
@@ -1443,10 +1444,10 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         ),
         body: wide
             ? Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpace.s16),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SizedBox(width: 200, child: SingleChildScrollView(child: _palette())),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1454,47 +1455,47 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                           builder: (context, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                             Row(children: [
                               const Expanded(
-                                child: Text('Cancha', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                                child: Text('Cancha', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
                               ),
                               _toolbar(),
                             ]),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: AppSpace.s8),
                             Center(child: _court(box.maxWidth)),
                             if (_placing != null) ...[
-                              const SizedBox(height: 6),
-                              Text(_hint, style: TextStyle(fontSize: 12, color: AppColors.primary)),
+                              const SizedBox(height: AppSpace.s6),
+                              Text(_hint, style: TextStyle(fontSize: AppType.label, color: AppColors.primary)),
                             ],
                           ]),
                         )),
                         if (selThrow != null && !_playing) ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpace.s12),
                           _card(_actionPanel(selThrow, update: (fn) => setState(fn))),
                         ],
                         if (_selElement != null && !_playing) ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpace.s12),
                           _card(_elementPanel(_selElement!)),
                         ],
                       ]),
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: AppSpace.s12),
                   SizedBox(width: 330, child: SingleChildScrollView(child: _card(_steps()))),
                 ]),
               )
             : ListView(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s24),
                 children: [
                   _toolChips(),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   _card(LayoutBuilder(builder: (context, box) => Center(child: _court(box.maxWidth))),
-                      padding: const EdgeInsets.all(8)),
-                  const SizedBox(height: 6),
+                      padding: const EdgeInsets.all(AppSpace.s8)),
+                  const SizedBox(height: AppSpace.s6),
                   Text(_hint,
-                      style: TextStyle(fontSize: 12, color: _placing != null ? AppColors.primary : AppColors.textSecondary)),
-                  const SizedBox(height: 8),
+                      style: TextStyle(fontSize: AppType.label, color: _placing != null ? AppColors.primary : AppColors.textSecondary)),
+                  const SizedBox(height: AppSpace.s8),
                   _toolbar(),
                   if (selThrow != null && !_playing) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpace.s8),
                     OutlinedButton.icon(
                       onPressed: () => _openActionSheet(selThrow),
                       icon: const Icon(Icons.tune_rounded, size: 18),
@@ -1502,11 +1503,11 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                     ),
                   ],
                   if (_selElement != null && !_playing) ...[
-                    const SizedBox(height: 8),
-                    _card(_elementPanel(_selElement!), padding: const EdgeInsets.all(12)),
+                    const SizedBox(height: AppSpace.s8),
+                    _card(_elementPanel(_selElement!), padding: const EdgeInsets.all(AppSpace.s12)),
                   ],
-                  const SizedBox(height: 12),
-                  _card(_steps(), padding: const EdgeInsets.all(12)),
+                  const SizedBox(height: AppSpace.s12),
+                  _card(_steps(), padding: const EdgeInsets.all(AppSpace.s12)),
                 ],
               ),
       ),
@@ -1579,7 +1580,7 @@ class _EditorPainter extends CustomPainter {
     void badge(Offset at, String text) {
       canvas.drawCircle(at, 9, Paint()..color = AppColors.primary);
       final tp = TextPainter(
-        text: TextSpan(text: text, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800)),
+        text: TextSpan(text: text, style: const TextStyle(color: Colors.white, fontSize: AppType.caption, fontWeight: FontWeight.w800)),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
@@ -1663,7 +1664,7 @@ class _EditorPainter extends CustomPainter {
           canvas.drawCircle(p(h.to), r, Paint()..color = c.withValues(alpha: 0.35));
           final tp = TextPainter(
             text: const TextSpan(
-                text: 'SALE', style: TextStyle(color: BocciaCourt.forbiddenColor, fontSize: 9.5, fontWeight: FontWeight.w800)),
+                text: 'SALE', style: TextStyle(color: BocciaCourt.forbiddenColor, fontSize: AppType.caption, fontWeight: FontWeight.w800)),
             textDirection: TextDirection.ltr,
           )..layout();
           final q = p(h.to);

@@ -6,6 +6,7 @@ import '../../../data/models/feed.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import '../widgets/feed_widgets.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Personas bloqueadas en la comunidad, con la opción de desbloquear.
 class BlockedUsersScreen extends StatefulWidget {
@@ -57,7 +58,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text('Usuarios bloqueados', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+        title: const Text('Usuarios bloqueados', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
       ),
       body: list == null
@@ -66,39 +67,39 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
               onRefresh: _load,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s32),
                 children: [
                   Text(
                     'En la comunidad no ves las publicaciones ni los comentarios de estas personas, y ellas no ven los '
                     'tuyos. Tampoco pueden seguirte ni mencionarte. No se les avisa del bloqueo.',
-                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.4),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   if (_error != null)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      padding: const EdgeInsets.symmetric(vertical: AppSpace.s24),
                       child: Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.error)),
                     )
                   else if (list.isEmpty)
                     Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48),
+                      padding: EdgeInsets.symmetric(vertical: AppSpace.s48),
                       child: Text('No has bloqueado a nadie.',
                           textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                     ),
                   for (final b in list) ...[
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                       child: Row(children: [
                         FeedAvatar(b.person, radius: 19),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AppSpace.s8),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             VerifiedName(b.person.name,
                                 verified: b.person.verified,
                                 maxLines: 1,
                                 sealSize: 13,
-                                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-                            const SizedBox(height: 2),
+                                style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
+                            const SizedBox(height: AppSpace.s2),
                             Text(
                               [
                                 b.person.subtitle,
@@ -106,14 +107,14 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                               ].join(' · '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
                             ),
                           ]),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpace.s8),
                         _busy.contains(b.person.userId)
                             ? const Padding(
-                                padding: EdgeInsets.all(8),
+                                padding: EdgeInsets.all(AppSpace.s8),
                                 child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                               )
                             : OutlinedButton(

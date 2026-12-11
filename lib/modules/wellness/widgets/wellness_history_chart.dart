@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/wellness.dart';
 import 'readiness_style.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Evolucion del `totalScore` con bandas de color: rojo (5–14), amarillo
 /// (15–19) y verde (20–25). Solo usa registros de la escala actual.
@@ -122,7 +123,7 @@ class WellnessHistoryChart extends StatelessWidget {
                     }
                     final d = points[i].assessmentDate!;
                     return Padding(
-                      padding: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.only(top: AppSpace.s6),
                       child: Text(
                         '${d.day}/${d.month}',
                         style: AppTextStyles.bodySmall

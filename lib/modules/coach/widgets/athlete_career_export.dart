@@ -14,6 +14,7 @@ import '../../../shared/widgets/athlete_medals.dart';
 import 'athlete_add_dialogs.dart' show BrandDialog;
 import 'macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Exporta la hoja de vida deportiva del deportista (logros, participaciones
 /// y trayectoria) en PDF o Excel.
@@ -32,15 +33,15 @@ Future<void> showAthleteCareerExport(BuildContext context, AthleteCareerProfile 
     showDragHandle: true,
     builder: (ctx) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Hoja de vida generada', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
+            const Text('Hoja de vida generada', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+            const SizedBox(height: AppSpace.s4),
             Text(saved.name, style: TextStyle(color: AppColors.textSecondary)),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             Row(children: [
               Expanded(
                 child: OutlinedButton.icon(
@@ -55,7 +56,7 @@ Future<void> showAthleteCareerExport(BuildContext context, AthleteCareerProfile 
                   label: const Text('Abrir'),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: FilledButton.icon(
                   onPressed: () async {
@@ -169,25 +170,25 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
           children: [
             if (_error != null) ...[
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(12)),
                 child: Row(children: [
                   Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: 13))),
+                  const SizedBox(width: AppSpace.s8),
+                  Expanded(child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm))),
                   if (s == null) TextButton(onPressed: _load, child: const Text('Reintentar')),
                 ]),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s12),
             ],
             if (_loading && s == null)
               Padding(
-                padding: EdgeInsets.symmetric(vertical: 36),
+                padding: EdgeInsets.symmetric(vertical: AppSpace.s32),
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
             else if (s != null) ...[
               _summary(s),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               const MacroSectionTitle(title: 'Formato', icon: Icons.file_download_outlined),
               _FormatOption(
                 selected: _format == _Format.pdf,
@@ -197,7 +198,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
                 subtitle: 'Perfil, palmarés, trayectoria por temporada, logros destacados e historial completo.',
                 onTap: () => setState(() => _format = _Format.pdf),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               _FormatOption(
                 selected: _format == _Format.excel,
                 icon: Icons.table_chart_outlined,
@@ -206,7 +207,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
                 subtitle: 'Hojas de perfil, participaciones y temporadas, listas para filtrar.',
                 onTap: () => setState(() => _format = _Format.excel),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
             ],
           ],
         ),
@@ -220,16 +221,16 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
             ),
             child: const Text('Cancelar'),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           FilledButton.icon(
             onPressed: s == null || _exporting ? null : _export,
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primaryFill,
               foregroundColor: AppColors.onColor,
               minimumSize: const Size(0, 46),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+              textStyle: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700),
             ),
             icon: _exporting
                 ? const SizedBox(
@@ -257,52 +258,52 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
               child: _stat(p.yearsInSport == null ? '-' : '${p.yearsInSport}', 'Años en la boccia')),
         ]),
         if (s.podiums > 0) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           Center(child: MedalTallyRow(tally: tally, size: 30, alignment: WrapAlignment.center)),
         ],
         Divider(height: 24, color: AppColors.border),
         if (s.items.isEmpty)
           Text('Aún no tiene participaciones registradas. La hoja de vida incluirá su perfil.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary))
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))
         else ...[
           Text('Últimas participaciones',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
-          const SizedBox(height: 8),
+              style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
+          const SizedBox(height: AppSpace.s8),
           for (final a in s.items.take(3))
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: AppSpace.s6),
               child: Row(children: [
                 Container(
                   width: 10,
                   height: 10,
                   decoration: BoxDecoration(color: a.medal.color, shape: BoxShape.circle),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(a.tournament,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                      style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 Text('${careerResult(a)} · ${a.eventDate.year}',
-                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
             ),
           if (s.items.length > 3)
             Text('y ${s.items.length - 3} más en el informe',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
       ]),
     );
   }
 
   Widget _stat(String value, String label) => Column(children: [
-        Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
-        const SizedBox(height: 2),
+        Text(value, style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
+        const SizedBox(height: AppSpace.s2),
         Text(label,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ]);
 }
 
@@ -332,7 +333,7 @@ class _FormatOption extends StatelessWidget {
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
@@ -344,13 +345,13 @@ class _FormatOption extends StatelessWidget {
                 decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11)),
                 child: Icon(icon, color: color),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                  const SizedBox(height: AppSpace.s2),
+                  Text(subtitle, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
               Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,

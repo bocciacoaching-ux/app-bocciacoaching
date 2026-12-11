@@ -16,6 +16,7 @@ import '../widgets/live_training_widgets.dart';
 import 'intensity_calibration_screen.dart';
 import 'live_training_screen.dart';
 import 'training_session_detail_screen.dart' show openSessionDetail;
+import '../../../core/theme/app_dimens.dart';
 
 /// Tablero "En vivo" del entrenador: solo las sesiones de hoy, con
 /// el avance de cada uno actualizándose solo. En pantallas grandes se pueden
@@ -161,7 +162,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
                     onPressed: () => _scaffoldKey.currentState?.openDrawer(),
                   )),
         title: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (live > 0) ...[LivePulse(size: 8), const SizedBox(width: 6)],
+          if (live > 0) ...[LivePulse(size: 8), const SizedBox(width: AppSpace.s6)],
           const Text('Entrenamientos en vivo', style: AppTextStyles.titleLarge),
         ]),
         centerTitle: true,
@@ -188,7 +189,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
             icon: Icon(Icons.refresh_rounded, color: AppColors.iconMuted),
           ),
           const ProfileMenuButton(),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
         ],
       ),
       body: LayoutBuilder(builder: (context, c) {
@@ -232,16 +233,16 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s24),
         children: [
           _summary(items),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           _filters(items),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           if (_error != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(_error!, style: TextStyle(color: AppColors.warning, fontSize: 12)),
+              padding: const EdgeInsets.only(bottom: AppSpace.s8),
+              child: Text(_error!, style: TextStyle(color: AppColors.warning, fontSize: AppType.label)),
             ),
           if (items.isEmpty)
             _empty(Icons.sports_handball_outlined, 'No hay sesiones hoy',
@@ -249,7 +250,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
           else if (list.isEmpty)
             _empty(Icons.filter_alt_off_outlined, 'Nada con este filtro', 'Prueba con otro filtro.')
           else
-            Wrap(spacing: 12, runSpacing: 12, children: [
+            Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s12, children: [
               for (final s in list)
                 SizedBox(
                   width: cardWidth,
@@ -283,34 +284,34 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
     final idle = items.where((x) => x.idle).length;
     Widget tile(String value, String label, Color color) => Expanded(
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s8),
             decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
             child: Column(children: [
-              Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: color)),
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
+              Text(value, style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w900, color: color)),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppType.caption)),
             ]),
           ),
         );
     return Column(children: [
       Row(children: [
         tile('$live', 'entrenando', AppColors.inProgress),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         tile('$scheduled', 'sin iniciar', AppColors.iconMuted),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         tile('$finished', 'terminaron', AppColors.primary),
       ]),
       if (idle > 0) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
           decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
           child: Row(children: [
             Icon(Icons.hourglass_bottom_rounded, size: 16, color: AppColors.warning),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             Expanded(
               child: Text(
                   idle == 1 ? '1 atleta no registra nada hace más de 15 min' : '$idle atletas no registran nada hace más de 15 min',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.warning)),
+                  style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.warning)),
             ),
           ]),
         ),
@@ -331,14 +332,14 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
       child: Row(children: [
         for (final o in options)
           Padding(
-            padding: const EdgeInsets.only(right: 6),
+            padding: const EdgeInsets.only(right: AppSpace.s6),
             child: ChoiceChip(
               label: Text('${o.$2} (${o.$3})'),
               selected: _filter == o.$1,
               onSelected: (_) => setState(() => _filter = o.$1),
               selectedColor: AppColors.primary10,
               labelStyle: TextStyle(
-                fontSize: 12.5,
+                fontSize: AppType.label,
                 fontWeight: _filter == o.$1 ? FontWeight.w800 : FontWeight.w500,
                 color: _filter == o.$1 ? AppColors.primary : AppColors.textSecondary,
               ),
@@ -385,14 +386,14 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
   }
 
   Widget _empty(IconData icon, String title, String text, {Widget? action}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s40, horizontal: AppSpace.s16),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 44, color: AppColors.iconMuted),
-          const SizedBox(height: 10),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-          const SizedBox(height: 4),
-          Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-          if (action != null) ...[const SizedBox(height: 12), action],
+          const SizedBox(height: AppSpace.s8),
+          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+          const SizedBox(height: AppSpace.s4),
+          Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
+          if (action != null) ...[const SizedBox(height: AppSpace.s12), action],
         ]),
       );
 }

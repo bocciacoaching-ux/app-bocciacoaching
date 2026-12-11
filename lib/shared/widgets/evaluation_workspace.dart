@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Disposición de las pantallas de evaluación (fuerza, dirección y SAREMAS+)
 /// según el ancho disponible:
@@ -74,7 +75,7 @@ class EvaluationWorkspace extends StatelessWidget {
                   flex: leadFlex,
                   child: LayoutBuilder(builder: (context, k) => lead(k.maxWidth)),
                 ),
-                const SizedBox(width: 24),
+                const SizedBox(width: AppSpace.s24),
                 Expanded(
                   flex: controlsFlex,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: controls),
@@ -85,7 +86,7 @@ class EvaluationWorkspace extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 LayoutBuilder(builder: (context, k) => lead(k.maxWidth)),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.s20),
                 ...controls,
               ],
             );
@@ -100,7 +101,7 @@ class EvaluationWorkspace extends StatelessWidget {
           ),
         Expanded(
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 16 + bottom),
+            padding: EdgeInsets.fromLTRB(hPad, AppSpace.s16, hPad, AppSpace.s16 + bottom),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: maxMainWidth),

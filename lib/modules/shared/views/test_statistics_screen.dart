@@ -3,6 +3,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 class TestStatisticsScreen extends StatefulWidget {
   final String evaluationType;
   final List<String> athletes;
@@ -52,28 +53,28 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
         top: false,
         bottom: false,
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + MediaQuery.of(context).padding.bottom),
+          padding: EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s24, AppSpace.s24, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Resultados y Análisis',
               style: TextStyle(
-                fontSize: 24,
+                fontSize: AppType.headline,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textStrong,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.s24),
             // Athletes results
             ...widget.athletes.map((athlete) {
               final athleteResults = widget.results[athlete] ?? [];
               return _buildAthleteCard(athlete, athleteResults);
             }),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.s24),
             // Summary
             _buildSummaryCard(),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.s24),
             // Action buttons
             Row(
               children: [
@@ -89,7 +90,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
                     child: const Text('Volver'),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
@@ -121,8 +122,8 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
     List<Map<String, dynamic>> results,
   ) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: AppSpace.s16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -140,18 +141,18 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
           Text(
             athlete,
             style: TextStyle(
-              fontSize: 16,
+              fontSize: AppType.bodyLg,
               fontWeight: FontWeight.bold,
                 color: AppColors.textStrong,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           if (results.isEmpty)
             Text(
               'Sin resultados registrados',
               style: TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 13,
+                fontSize: AppType.bodySm,
               ),
             )
           else
@@ -159,13 +160,13 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildResultRow('Distancia Corta', _getAverageForAthlete(athlete, 'corta')),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
                 _buildResultRow('Distancia Media', _getAverageForAthlete(athlete, 'media')),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
                 _buildResultRow('Distancia Larga', _getAverageForAthlete(athlete, 'larga')),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
                   decoration: BoxDecoration(
                     color: AppColors.background,
                     borderRadius: BorderRadius.circular(8),
@@ -173,7 +174,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
                   child: Text(
                     'Total de pruebas: ${results.length}',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
@@ -193,14 +194,14 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppType.bodySm,
             color: AppColors.textSecondary,
           ),
         ),
         Text(
           value != null ? '${value.toStringAsFixed(2)} m' : 'Sin datos',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppType.bodySm,
             fontWeight: FontWeight.w600,
             color: value != null ? AppColors.primary : AppColors.textSecondary,
           ),
@@ -211,7 +212,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
 
   Widget _buildSummaryCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.infoBg,
         borderRadius: BorderRadius.circular(12),
@@ -222,32 +223,32 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
           Text(
             'Resumen',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: AppType.body,
               fontWeight: FontWeight.bold,
               color: AppColors.primary,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           Text(
             'Atletas evaluados: ${widget.athletes.length}',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppType.bodySm,
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Text(
             'Total de pruebas: ${widget.results.values.fold(0, (sum, list) => sum + list.length)}',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppType.bodySm,
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Text(
             'Tipo de evaluación: ${widget.evaluationType == 'strength' ? 'Prueba de Fuerza' : 'Prueba de Dirección'}',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppType.bodySm,
               color: AppColors.textSecondary,
             ),
           ),

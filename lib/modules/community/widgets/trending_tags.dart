@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/feed.dart';
 import '../views/tag_screen.dart';
 import 'feed_rich_text.dart' show feedLinkColor;
+import '../../../core/theme/app_dimens.dart';
 
 /// Fila de una etiqueta con sus conteos.
 class FeedTagTile extends StatelessWidget {
@@ -17,7 +18,7 @@ class FeedTagTile extends StatelessWidget {
         onTap: onTap ?? () => openFeedTag(context, tag.tag),
         borderRadius: BorderRadius.circular(10),
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: dense ? 6 : 9, horizontal: 4),
+          padding: EdgeInsets.symmetric(vertical: dense ? AppSpace.s6 : AppSpace.s8, horizontal: AppSpace.s4),
           child: Row(children: [
             if (!dense) ...[
               Container(
@@ -25,9 +26,9 @@ class FeedTagTile extends StatelessWidget {
                 height: 38,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: const Color(0xFFE6F1FC), borderRadius: BorderRadius.circular(10)),
-                child: const Text('#', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: feedLinkColor)),
+                child: const Text('#', style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900, color: feedLinkColor)),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
             ],
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -35,17 +36,17 @@ class FeedTagTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13.5,
+                      fontSize: AppType.bodySm,
                       fontWeight: FontWeight.w800,
                       color: dense ? feedLinkColor : AppColors.textPrimary,
                     )),
                 Text(dense ? '${tag.posts} ${tag.posts == 1 ? 'publicación' : 'publicaciones'}' : tag.summary,
-                    style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ]),
             ),
             if (dense && tag.week > 0)
               Text('+${tag.week}',
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF2E8C7F)))
+                  style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: Color(0xFF2E8C7F)))
             else if (!dense)
               Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
           ]),
@@ -63,8 +64,8 @@ class TrendingTagsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (tags.isEmpty) return const SizedBox.shrink();
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.fromLTRB(14, 12, 12, 8),
+      margin: const EdgeInsets.only(bottom: AppSpace.s12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -72,8 +73,8 @@ class TrendingTagsCard extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Padding(
-          padding: EdgeInsets.only(bottom: 2),
-          child: Text('Etiquetas de la semana', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+          padding: EdgeInsets.only(bottom: AppSpace.s2),
+          child: Text('Etiquetas de la semana', style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
         ),
         for (final t in tags.take(dense ? 6 : 8)) FeedTagTile(t, dense: dense),
       ]),

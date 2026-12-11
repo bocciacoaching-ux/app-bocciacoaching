@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/models/assess_strength.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 class PendingEvaluationsCard extends StatelessWidget {
   final AssessStrength evaluation;
@@ -20,19 +21,19 @@ class PendingEvaluationsCard extends StatelessWidget {
 
     return Card(
       elevation: 4,
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.all(AppSpace.s16),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'Evaluación Activa Encontrada',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             Text('Atletas: ${evaluation.athletes.map((a) => a.name).join(", ")}'),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -40,13 +41,13 @@ class PendingEvaluationsCard extends StatelessWidget {
                 Text('${(progress * 100).toStringAsFixed(0)}%'),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             LinearProgressIndicator(
               value: progress,
               backgroundColor: AppColors.surfaceVariant,
               valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -54,7 +55,7 @@ class PendingEvaluationsCard extends StatelessWidget {
                   onPressed: onNew,
                   child: Text('NUEVA EVALUACIÓN', style: TextStyle(color: AppColors.error)),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 ElevatedButton(
                   onPressed: onContinue,
                   child: const Text('CONTINUAR'),

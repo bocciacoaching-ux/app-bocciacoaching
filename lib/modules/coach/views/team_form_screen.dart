@@ -15,6 +15,7 @@ import '../../../shared/widgets/location_picker.dart';
 import '../../../shared/widgets/profile_image_picker.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/macrocycle_style.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Formulario para crear o editar un equipo, con la línea gráfica de la app:
 /// encabezado con la foto del equipo (cámara o galería, como la foto de
@@ -262,16 +263,16 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                 _section('Modalidades', Icons.groups_outlined, _modalitiesCard()),
               ];
               return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
                 children: [
                   _header(),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   if (wide)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(child: Column(children: left)),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: AppSpace.s16),
                         Expanded(child: Column(children: right)),
                       ],
                     )
@@ -279,10 +280,10 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                     ...left,
                   if (!wide) ...right,
                   if (_errorMessage != null) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpace.s16),
                     _errorBanner(_errorMessage!),
                   ],
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpace.s20),
                   _actions(wide),
                 ],
               );
@@ -319,23 +320,23 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         if (place.isNotEmpty) MacroHeaderChip(icon: Icons.place_outlined, label: place),
       ],
       bottom: Padding(
-        padding: const EdgeInsets.only(top: 16),
+        padding: const EdgeInsets.only(top: AppSpace.s16),
         child: Row(
           children: [
             _photo(),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpace.s16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('Foto del equipo',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
-                  const SizedBox(height: 4),
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: AppType.body)),
+                  const SizedBox(height: AppSpace.s4),
                   Text(
                     _hasPhoto ? 'Toca la foto para cambiarla o quitarla.' : 'Toma una foto o elígela de la galería (máx. 2 MB).',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12.5, height: 1.35),
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: AppType.label, height: 1.35),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   OutlinedButton.icon(
                     onPressed: _isSaving ? null : _pickPhoto,
                     icon: Icon(_hasPhoto ? Icons.photo_camera_outlined : Icons.add_a_photo_outlined, size: 18),
@@ -375,7 +376,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
       ),
       child: initials.isEmpty
           ? const Icon(Icons.shield_outlined, color: Colors.white, size: 40)
-          : Text(initials, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
+          : Text(initials, style: const TextStyle(color: Colors.white, fontSize: AppType.headlineLg, fontWeight: FontWeight.w800)),
     );
     final Widget image = _newPhoto != null
         ? ClipRRect(borderRadius: radius, child: Image.memory(_newPhoto!, width: size, height: size, fit: BoxFit.cover, semanticLabel: 'Foto del equipo'))
@@ -422,7 +423,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
   // ── Secciones ───────────────────────────────────────────────────────────
 
   Widget _section(String title, IconData icon, Widget card, {String? subtitle}) => Padding(
-        padding: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.only(top: AppSpace.s12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -439,7 +440,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         filled: true,
         fillColor: AppColors.surface,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -470,7 +471,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             TextFormField(
               controller: _descriptionCtrl,
               minLines: 3,
@@ -496,11 +497,11 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
             ),
             if (_location.isEmpty && ((_legacyCountry ?? '').isNotEmpty || (_legacyRegion ?? '').isNotEmpty))
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: AppSpace.s8),
                 child: Text(
                   'Guardado antes como "${[_legacyRegion, _legacyCountry].whereType<String>().join(', ')}". '
                   'Elige el país de la lista para completarlo.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
               ),
           ],
@@ -526,8 +527,8 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         final cols = c.maxWidth >= 380 ? 2 : 1;
         final w = (c.maxWidth - 10 * (cols - 1)) / cols;
         return Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: AppSpace.s8,
+          runSpacing: AppSpace.s8,
           children: [
             for (final it in items)
               SizedBox(
@@ -557,7 +558,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
       child: Column(
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(height: 10),
+            if (i > 0) const SizedBox(height: AppSpace.s8),
             _ToggleTile(
               title: items[i].$2,
               subtitle: items[i].$3,
@@ -567,10 +568,10 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               showError: false,
             ),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Text(
             'Los entrenadores de un atleta pueden ser de equipos de distintos niveles; todos ven su mismo macro.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -588,7 +589,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               onTap: () => _set(() => _pairs = !_pairs),
               showError: _triedSave && !_hasCategory,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             _ToggleTile(
               title: 'Equipos',
               subtitle: 'Tres atletas por lado (BC1 y BC2).',
@@ -602,7 +603,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
       );
 
   Widget _errorBanner(String message) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.errorBg,
           borderRadius: BorderRadius.circular(12),
@@ -611,10 +612,10 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         child: Row(
           children: [
             Icon(Icons.error_outline, color: AppColors.error, size: 18),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(message,
-                  style: TextStyle(color: AppColors.error, fontSize: 13, fontWeight: FontWeight.w500)),
+                  style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm, fontWeight: FontWeight.w500)),
             ),
           ],
         ),
@@ -630,7 +631,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.primaryFill,
         minimumSize: const Size(180, 52),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
@@ -643,9 +644,9 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
       child: const Text('Cancelar'),
     );
     if (wide) {
-      return Row(mainAxisAlignment: MainAxisAlignment.end, children: [cancel, const SizedBox(width: 12), save]);
+      return Row(mainAxisAlignment: MainAxisAlignment.end, children: [cancel, const SizedBox(width: AppSpace.s12), save]);
     }
-    return Row(children: [Expanded(child: cancel), const SizedBox(width: 12), Expanded(flex: 2, child: save)]);
+    return Row(children: [Expanded(child: cancel), const SizedBox(width: AppSpace.s12), Expanded(flex: 2, child: save)]);
   }
 }
 
@@ -682,7 +683,7 @@ class _ToggleTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: selected ? AppColors.primary10 : AppColors.surface,
             borderRadius: BorderRadius.circular(12),
@@ -702,19 +703,19 @@ class _ToggleTile extends StatelessWidget {
                     ? Icon(icon, size: 20, color: selected ? Colors.white : AppColors.iconMuted)
                     : Text(title,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppType.label,
                           fontWeight: FontWeight.w800,
                           color: selected ? Colors.white : AppColors.textSecondary,
                         )),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.3)),
+                    const SizedBox(height: AppSpace.s2),
+                    Text(subtitle, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.3)),
                   ],
                 ),
               ),

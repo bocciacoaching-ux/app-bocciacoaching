@@ -151,7 +151,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         child: RefreshIndicator(
           onRefresh: _load,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
             children: [
               _Filters(
                 teams: teams,
@@ -167,7 +167,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
                 },
                 onPickDate: _pickDate,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               ..._buildContent(teams),
             ],
           ),
@@ -183,7 +183,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
     if (_loading) {
       return [
         Padding(
-          padding: EdgeInsets.all(40),
+          padding: EdgeInsets.all(AppSpace.s40),
           child: Center(
               child: CircularProgressIndicator(color: AppColors.primary)),
         ),
@@ -333,8 +333,8 @@ class _Filters extends StatelessWidget {
         '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
     final selectedId = team?.teamId;
     return Wrap(
-      spacing: 12,
-      runSpacing: 12,
+      spacing: AppSpace.s12,
+      runSpacing: AppSpace.s12,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ConstrainedBox(
@@ -376,12 +376,12 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: AppSpace.s8),
         child: Semantics(
           header: true,
           child: Text(text,
               style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
         ),
       );
 }
@@ -405,7 +405,7 @@ class _AssessmentTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
@@ -421,7 +421,7 @@ class _AssessmentTile extends StatelessWidget {
                   Expanded(
                     child: Text(assessment.athleteName ?? 'Atleta',
                         style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w700)),
+                            fontSize: AppType.body, fontWeight: FontWeight.w700)),
                   ),
                   Flexible(child: ReadinessChip(assessment: assessment)),
                 ],
@@ -430,17 +430,17 @@ class _AssessmentTile extends StatelessWidget {
               for (final alert in detail) FollowUpAlertLine(alert: alert),
               for (final alert in alerts)
                 Padding(
-                  padding: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.only(top: AppSpace.s6),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(Icons.warning_amber_rounded,
                           size: 16, color: AppColors.readinessAmber),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpace.s6),
                       Expanded(
                         child: Text(alert.message,
                             style: TextStyle(
-                                fontSize: 13, color: AppColors.textSecondary)),
+                                fontSize: AppType.bodySm, color: AppColors.textSecondary)),
                       ),
                     ],
                   ),
@@ -489,7 +489,7 @@ class _AttentionFilter extends StatelessWidget {
       ),
     ];
     return Wrap(
-      spacing: 8,
+      spacing: AppSpace.s8,
       runSpacing: 0,
       children: [
         for (final (value, label, icon) in options)
@@ -507,7 +507,7 @@ class _AttentionFilter extends StatelessWidget {
             showCheckmark: false,
             label: Text(label),
             labelStyle: TextStyle(
-              fontSize: 13,
+              fontSize: AppType.bodySm,
               color: AppColors.textPrimary,
               fontWeight:
                   selected == value ? FontWeight.w700 : FontWeight.w400,
@@ -533,7 +533,7 @@ class _PendingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -542,17 +542,17 @@ class _PendingTile extends StatelessWidget {
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        runSpacing: 8,
+        spacing: AppSpace.s8,
+        runSpacing: AppSpace.s8,
         children: [
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.schedule_rounded, color: AppColors.iconMuted),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Text(athlete.athleteName,
                   style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w600)),
+                      fontSize: AppType.body, fontWeight: FontWeight.w600)),
             ],
           ),
           OutlinedButton.icon(
@@ -575,14 +575,14 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s40, horizontal: AppSpace.s16),
       child: Column(
         children: [
           Icon(icon, size: 48, color: AppColors.iconMuted),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           Text(message,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15)),
+              style: const TextStyle(fontSize: AppType.body)),
         ],
       ),
     );
