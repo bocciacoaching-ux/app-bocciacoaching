@@ -69,10 +69,10 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
 
   static Color colorOf(String key) => switch (key) {
         'propulsion' => AppColors.primary,
-        'saremas' => AppColors.accent6,
-        '2x1' => AppColors.accent5,
-        'escenarios' => AppColors.accent2,
-        _ => AppColors.neutral4,
+        'saremas' => AppColors.chart3,
+        '2x1' => AppColors.chart2,
+        'escenarios' => AppColors.chart5,
+        _ => AppColors.iconMuted,
       };
 
   /// Animación de cómo se hace el ejercicio (la misma que ve el atleta).
@@ -168,7 +168,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             child: const Text('Borrar'),
           ),
         ],
@@ -228,7 +228,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text('Agregar "${e.code} · ${e.name}"', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              const Text('¿A qué día y cuántos lanzamientos?',
+              Text('¿A qué día y cuántos lanzamientos?',
                   style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
               const SizedBox(height: 12),
               SingleChildScrollView(
@@ -248,7 +248,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               const SizedBox(height: 12),
               Row(children: [
                 const Expanded(child: Text('Lanzamientos', style: TextStyle(fontSize: 14))),
-                IconButton.filledTonal(
+                IconButton.filledTonal(tooltip: 'Restar',
                   onPressed: throws > step ? () => setSheet(() => throws -= step) : null,
                   icon: const Icon(Icons.remove_rounded),
                 ),
@@ -257,7 +257,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                   child: Text('$throws',
                       textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                 ),
-                IconButton.filledTonal(
+                IconButton.filledTonal(tooltip: 'Sumar',
                   onPressed: () => setSheet(() => throws += step),
                   icon: const Icon(Icons.add_rounded),
                 ),
@@ -266,12 +266,12 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               Text(
                 '${e.componentName} del ${_dayName(d).toLowerCase()}: $comp lanzamientos. '
                 '${d.throws > 0 ? 'Lo que agregues se descuenta de los otros bloques para mantener los ${d.throws} del día.' : ''}',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 14),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, (day, throws)),
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(46)),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(46)),
                 child: Text('Agregar al ${_dayName(d).toLowerCase()}'),
               ),
             ]),
@@ -304,7 +304,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(e.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                     Text('${e.componentName} · ${e.methodLabel} · ${e.author}',
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                   ]),
                 ),
               ]),
@@ -315,12 +315,12 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               ),
               if ((e.objective ?? '').isNotEmpty) ...[
                 const SizedBox(height: 14),
-                const Text('Objetivo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.textSecondary)),
+                Text('Objetivo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.textSecondary)),
                 Text(e.objective!, style: const TextStyle(fontSize: 14)),
               ],
               if ((e.description ?? '').isNotEmpty) ...[
                 const SizedBox(height: 12),
-                const Text('Cómo se hace', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.textSecondary)),
+                Text('Cómo se hace', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.textSecondary)),
                 Text(e.description!, style: const TextStyle(fontSize: 14)),
               ],
               const SizedBox(height: 12),
@@ -333,7 +333,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               if (widget.picking)
                 FilledButton.icon(
                   onPressed: () => Navigator.pop(ctx, 'add'),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(46)),
+                  style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(46)),
                   icon: const Icon(Icons.playlist_add_rounded),
                   label: const Text('Agregar a un día'),
                 ),
@@ -388,13 +388,13 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
 
     Widget content;
     if (_loading && _all.isEmpty) {
-      content = const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      content = Center(child: CircularProgressIndicator(color: AppColors.primary));
     } else if (_error != null && _all.isEmpty) {
       content = Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
+            Icon(Icons.cloud_off_rounded, color: AppColors.primary, size: 36),
             const SizedBox(height: 10),
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: 14),
@@ -414,7 +414,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         _toolbar(view),
         Expanded(
           child: list.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text('Ningún ejercicio con esos filtros.', style: TextStyle(color: AppColors.textSecondary)))
               : switch (view) {
                   _View.board => _board(list, draggable: panel),
@@ -428,7 +428,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
     return Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.white,
+          backgroundColor: AppColors.surface,
           elevation: 0,
           centerTitle: true,
           title: Column(children: [
@@ -437,7 +437,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               widget.picking
                   ? '${widget.plan!.athleteName} · ${_added == 0 ? 'toca o arrastra para agregar' : '$_added agregados'}'
                   : '${_all.length} ejercicios',
-              style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
           ]),
           actions: [
@@ -446,7 +446,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 padding: const EdgeInsets.only(right: 12),
                 child: FilledButton.icon(
                   onPressed: () => _openForm(),
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                  style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: const Text('Nuevo ejercicio'),
                 ),
@@ -478,7 +478,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             label: Text(value == null ? hint : items[value] ?? value),
             avatar: Icon(value == null ? Icons.filter_list_rounded : Icons.check_rounded, size: 16),
             backgroundColor: value == null ? AppColors.surface : AppColors.primary.withValues(alpha: 0.12),
-            side: const BorderSide(color: AppColors.neutral8),
+            side: BorderSide(color: AppColors.border),
           ),
         );
 
@@ -496,11 +496,11 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 isDense: true,
                 filled: true,
                 fillColor: AppColors.surface,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.neutral8)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.neutral8)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.border)),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.border)),
                 suffixIcon: _query.isEmpty
                     ? null
-                    : IconButton(
+                    : IconButton(tooltip: 'Cerrar',
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () => setState(() {
                           _search.clear();
@@ -588,13 +588,13 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           width: narrow ? 270 : null,
           margin: const EdgeInsets.only(right: 10),
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: AppColors.neutral8.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: AppColors.border.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(14)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
               const SizedBox(width: 8),
               Expanded(child: Text(name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5))),
-              Text('${items.length}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              Text('${items.length}', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Nuevo en $name',
@@ -656,9 +656,9 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
     final canDrop = _canReceive(day);
     final pct = plan.weekVpm == 0 ? 0.0 : day.throws / plan.weekVpm;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border(left: BorderSide(color: AppColors.neutral8)),
+        border: Border(left: BorderSide(color: AppColors.border)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
@@ -684,20 +684,20 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             Text('${_dayName(day)} · ${day.label}${day.date == null ? '' : ' ${day.date!.day}'}',
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
             Text(canDrop ? 'Arrastra ejercicios aquí' : 'Este día no recibe ejercicios',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             const SizedBox(height: 8),
             ClipRRect(
               borderRadius: BorderRadius.circular(5),
               child: LinearProgressIndicator(
                 value: pct.clamp(0, 1).toDouble(),
                 minHeight: 8,
-                backgroundColor: AppColors.neutral8,
+                backgroundColor: AppColors.surfaceVariant,
                 color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 4),
             Text('${day.throws} lanzamientos · ${(pct * 100).round()} % del VPM',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ]),
         ),
         Expanded(
@@ -711,7 +711,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.neutral8),
+                      border: Border.all(color: AppColors.border),
                     ),
                     child: Row(children: [
                       _CodeBadge(code: s.code, color: colorOf(c.key)),
@@ -749,7 +749,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               ),
               child: Text(
                 canDrop ? (_hovering ? 'Suelta para agregar' : 'Suelta aquí un ejercicio') : 'Día bloqueado',
-                style: TextStyle(color: canDrop ? AppColors.primary : AppColors.neutral5, fontWeight: FontWeight.w700),
+                style: TextStyle(color: canDrop ? AppColors.primary : AppColors.textSecondary, fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -790,10 +790,10 @@ class _Tags extends StatelessWidget {
     Widget tag(String text, {Color? color}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
           decoration: BoxDecoration(
-            color: (color ?? AppColors.neutral4).withValues(alpha: 0.10),
+            color: (color ?? AppColors.iconMuted).withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(7),
           ),
-          child: Text(text, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: color ?? AppColors.neutral4)),
+          child: Text(text, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: color ?? AppColors.textSecondary)),
         );
     final goal = e.isOpenGoal
         ? 'Meta ${e.targetHits} aciertos'
@@ -809,7 +809,7 @@ class _Tags extends StatelessWidget {
       if ((e.throwsPerSet ?? 0) > 0) tag('${e.throwsPerSet} por tanda'),
       if (goal != null) tag(goal, color: AppColors.success),
       if (e.setup.box != null) tag('Cajón ${e.setup.box}'),
-      if (effectiveness != null) tag('${(effectiveness! * 100).round()} % efectividad', color: AppColors.accent6),
+      if (effectiveness != null) tag('${(effectiveness! * 100).round()} % efectividad', color: AppColors.chart3),
       if (full && e.visibility != 'publico' && !e.isBase)
         tag(e.visibility == 'equipo' ? 'Equipo ${e.teamName ?? ''}'.trim() : 'Solo yo', color: AppColors.warning),
     ]);
@@ -853,7 +853,7 @@ class _ExerciseCard extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.neutral8),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             if (preview) ...[
@@ -880,7 +880,7 @@ class _ExerciseCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
-                  Text(e.author, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  Text(e.author, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                 ]),
               ),
               if (onAdd != null)
@@ -888,7 +888,7 @@ class _ExerciseCard extends StatelessWidget {
                   tooltip: 'Agregar a un día',
                   visualDensity: VisualDensity.compact,
                   onPressed: onAdd,
-                  icon: const Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),
+                  icon: Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),
                 ),
             ]),
             if ((e.objective ?? '').isNotEmpty) ...[
@@ -896,7 +896,7 @@ class _ExerciseCard extends StatelessWidget {
               Text(e.objective!,
                   maxLines: compact ? 2 : 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
             ],
             const SizedBox(height: 6),
             _Tags(exercise: e, effectiveness: effectiveness),

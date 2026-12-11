@@ -391,16 +391,16 @@ class _ReportFormState extends State<_ReportForm> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(widget.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(widget.intro, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.35)),
+          Text(widget.intro, style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.35)),
           if (widget.quote != null && widget.quote!.trim().isNotEmpty)
             Container(
               margin: const EdgeInsets.only(top: 12),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
               child: Text(widget.quote!.trim(),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.neutral2)),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary)),
             ),
           const SizedBox(height: 4),
           for (final r in widget.reasons)
@@ -412,17 +412,17 @@ class _ReportFormState extends State<_ReportForm> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                   decoration: BoxDecoration(
-                    color: _reason == r.$1 ? const Color(0xFFF2F7FA) : AppColors.white,
+                    color: _reason == r.$1 ? AppColors.primaryContainer : AppColors.white,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: _reason == r.$1 ? AppColors.primary : AppColors.neutral8,
+                      color: _reason == r.$1 ? AppColors.primary : AppColors.surfaceVariant,
                       width: _reason == r.$1 ? 2 : 1.5,
                     ),
                   ),
                   child: Row(children: [
                     Expanded(child: Text(r.$2, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600))),
                     Icon(_reason == r.$1 ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                        size: 20, color: _reason == r.$1 ? AppColors.primary : AppColors.neutral6),
+                        size: 20, color: _reason == r.$1 ? AppColors.primary : AppColors.iconMuted),
                   ]),
                 ),
               ),
@@ -458,7 +458,7 @@ class _ReportFormState extends State<_ReportForm> {
             Expanded(
               child: FilledButton(
                 onPressed: _send,
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
                 child: const Text('Enviar reporte'),
               ),
             ),
@@ -474,7 +474,7 @@ Future<_ReportChoice?> _askReport(BuildContext context, _ReportForm form) {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (ctx) => SafeArea(
         child: Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom), child: form),
@@ -484,7 +484,7 @@ Future<_ReportChoice?> _askReport(BuildContext context, _ReportForm form) {
   return showDialog<_ReportChoice>(
     context: context,
     builder: (_) => Dialog(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: form),
     ),
@@ -560,9 +560,9 @@ Future<bool> blockFeedUser(
                 Padding(
                   padding: const EdgeInsets.only(bottom: 7),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 7, right: 8),
-                      child: Icon(Icons.circle, size: 5, color: AppColors.neutral5),
+                      child: Icon(Icons.circle, size: 5, color: AppColors.iconMuted),
                     ),
                     Expanded(child: Text(line, style: const TextStyle(fontSize: 13, height: 1.4))),
                   ]),
@@ -584,7 +584,7 @@ Future<bool> blockFeedUser(
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             child: const Text('Bloquear'),
           ),
         ],
@@ -832,7 +832,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
             itemBuilder: (_) => [
               if (p.mine) ...[
                 const PopupMenuItem(value: 'edit', child: _MenuRow(Icons.edit_outlined, 'Editar')),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'delete',
                   child: _MenuRow(Icons.delete_outline_rounded, 'Borrar', color: AppColors.error),
                 ),
@@ -880,7 +880,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   long ? '${shown.substring(0, 300).trimRight()}…' : shown,
                   mentions: p.mentions,
                   selectable: widget.expanded,
-                  style: const TextStyle(fontSize: 14.5, height: 1.45, color: AppColors.textPrimary),
+                  style: TextStyle(fontSize: 14.5, height: 1.45, color: AppColors.textPrimary),
                 ),
                 if (long)
                   TextButton(
@@ -1008,7 +1008,7 @@ class _MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 19, color: color ?? AppColors.neutral2),
+        Icon(icon, size: 19, color: color ?? AppColors.textPrimary),
         const SizedBox(width: 12),
         Flexible(
           child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: color)),

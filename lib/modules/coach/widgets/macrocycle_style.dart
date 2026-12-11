@@ -23,9 +23,9 @@ abstract final class MacroStyle {
 
   static Color micro(MicrocycleType type) => switch (type) {
         MicrocycleType.ordinario => AppColors.primary,
-        MicrocycleType.choque => AppColors.accent4,
-        MicrocycleType.activacion => AppColors.accent2,
-        MicrocycleType.estabilizacion => AppColors.accent6,
+        MicrocycleType.choque => AppColors.chart4,
+        MicrocycleType.activacion => AppColors.chart5,
+        MicrocycleType.estabilizacion => AppColors.chart3,
         MicrocycleType.intensidad => AppColors.warning,
         MicrocycleType.competitivo => AppColors.error,
         MicrocycleType.recuperacion => AppColors.success,

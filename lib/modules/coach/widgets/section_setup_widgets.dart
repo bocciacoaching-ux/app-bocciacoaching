@@ -159,7 +159,7 @@ class SectionSetupEditor extends StatelessWidget {
             onSelected: (sel) => onChanged(sel ? withBallColor(v, c) : v.copyWith(clearColor: true)),
           ),
         ActionChip(
-          avatar: const Icon(Icons.casino_outlined, size: 18, color: AppColors.primary),
+          avatar: Icon(Icons.casino_outlined, size: 18, color: AppColors.primary),
           label: const Text('Sortear'),
           tooltip: 'Color al azar y blanca en la distancia donde el atleta rinde menos',
           onPressed: () {
@@ -291,7 +291,7 @@ class CourtPicker extends StatelessWidget {
         ]),
         const SizedBox(height: 4),
         Row(children: [
-          const Expanded(
+          Expanded(
             child: Text('La diagonal es el recorrido real del cajón a la blanca: define la fuerza.',
                 style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
           ),
@@ -321,7 +321,7 @@ class _CourtStat extends StatelessWidget {
           decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
           child: Column(children: [
             Text(value, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: color)),
-            Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+            Text(label, style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
           ]),
         ),
       );

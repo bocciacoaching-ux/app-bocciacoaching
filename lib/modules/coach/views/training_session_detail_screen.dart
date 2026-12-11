@@ -381,11 +381,11 @@ class _TrainingSessionDetailScreenState
         if (_isScheduled(session))
           TextButton.icon(
             onPressed: () => _addTheoryBlock(session),
-            icon: const Icon(Icons.menu_book_rounded, size: 18, color: AppColors.accent4),
+            icon: Icon(Icons.menu_book_rounded, size: 18, color: AppColors.chart4),
             label: const Text('Bloque teórico', style: TextStyle(fontWeight: FontWeight.w600)),
           ),
       ]),
-      const Padding(
+      Padding(
         padding: EdgeInsets.only(bottom: 10),
         child: Text('Igual que en el planificador. Cada ejercicio se divide en tandas.',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
@@ -415,7 +415,7 @@ class _TrainingSessionDetailScreenState
         child: FilledButton.icon(
           onPressed: () => _editInPlanner(session),
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.primaryFill,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
           icon: const Icon(Icons.edit_rounded, size: 20),
@@ -440,7 +440,7 @@ class _TrainingSessionDetailScreenState
             done
                 ? 'Sesión cerrada: el atleta ya no puede cambiarla. Tú puedes calificar cada componente.'
                 : 'La sesión ya empezó: no se puede editar. Puedes seguirla en vivo y contar aciertos.',
-            style: const TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
           ),
         ),
       ]),
@@ -802,10 +802,10 @@ class _TrainingSessionDetailScreenState
 
   static Color _componentColor(String? key) => switch (key) {
         'propulsion' => AppColors.primary,
-        'saremas' => AppColors.accent6,
-        '2x1' => AppColors.accent5,
-        'escenarios' => AppColors.accent2,
-        _ => AppColors.neutral4,
+        'saremas' => AppColors.chart3,
+        '2x1' => AppColors.chart2,
+        'escenarios' => AppColors.chart5,
+        _ => AppColors.iconMuted,
       };
 
   static IconData _componentIcon(String? key) => switch (key) {
@@ -848,18 +848,18 @@ class _TrainingSessionDetailScreenState
             '${part.totalThrows} lanzamientos · $share % de la sesión'
             '${seconds > 0 ? ' · ⏱ ${_fmt(seconds)}' : ''}'
             '${hitThrows > 0 ? ' · ${(_partHits(part) * 100 / hitThrows).round()} % aciertos' : ''}',
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
           children: [
             if (exercises.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 10),
                 child: Text('Sin ejercicios.',
                     style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
               )
             else
               for (var i = 0; i < exercises.length; i++) ...[
-                if (i > 0) const Divider(height: 1, color: AppColors.neutral8),
+                if (i > 0) Divider(height: 1, color: AppColors.border),
                 _exerciseRow(exercises[i], color, progress: _showProgress(session)),
               ],
             const SizedBox(height: 4),
@@ -892,10 +892,10 @@ class _TrainingSessionDetailScreenState
               Padding(
                 padding: const EdgeInsets.only(top: 3),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.flag_rounded, size: 12, color: AppColors.success),
+                  Icon(Icons.flag_rounded, size: 12, color: AppColors.success),
                   const SizedBox(width: 3),
                   Text(e.goalLabel!,
-                      style: const TextStyle(fontSize: 11, color: AppColors.success, fontWeight: FontWeight.w700)),
+                      style: TextStyle(fontSize: 11, color: AppColors.success, fontWeight: FontWeight.w700)),
                 ]),
               ),
             if (!e.setup.isEmpty) ...[
@@ -916,7 +916,7 @@ class _TrainingSessionDetailScreenState
                             ? color
                             : e.isSkipped(e.sets[i])
                                 ? AppColors.error.withValues(alpha: 0.30)
-                                : AppColors.neutral8,
+                                : AppColors.surfaceVariant,
                       ),
                     ),
                   ),
@@ -928,7 +928,7 @@ class _TrainingSessionDetailScreenState
                   TextSpan(text: '${e.doneSets}/${e.setCount} ${e.setCount == 1 ? 'tanda' : 'tandas'}'),
                   if (pct != null) ...[
                     const TextSpan(text: ' · '),
-                    TextSpan(text: '${e.hits}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                    TextSpan(text: '${e.hits}', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                     TextSpan(text: e.isOpenGoal ? ' aciertos en ${e.hitThrows} lanzamientos ($pct %)' : ' aciertos ($pct %)'),
                   ],
                   if (e.goalLabel != null && e.doneSets > 0)
@@ -941,7 +941,7 @@ class _TrainingSessionDetailScreenState
                           color: e.setsOnGoal == e.doneSets ? AppColors.success : AppColors.warning),
                     ),
                 ]),
-                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
               ),
             ],
           ]),
@@ -950,7 +950,7 @@ class _TrainingSessionDetailScreenState
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text('${e.throws}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
           Text(e.isOpenGoal ? 'volumen abierto' : e.setCount > 1 ? e.splitLabel : 'Sin dividir',
-              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+              style: TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
         ]),
       ]),
     );
@@ -958,7 +958,7 @@ class _TrainingSessionDetailScreenState
 
   /// Bloque teórico: el cuestionario del reglamento.
   Widget _theoryCard(SessionPart part) {
-    const color = AppColors.accent4;
+    final color = AppColors.chart4;
     return MacroCard(
       accent: color,
       padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
@@ -967,18 +967,18 @@ class _TrainingSessionDetailScreenState
           width: 36,
           height: 36,
           decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
-          child: const Icon(Icons.menu_book_rounded, color: color, size: 19),
+          child: Icon(Icons.menu_book_rounded, color: color, size: 19),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(part.name ?? 'Bloque teórico', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5)),
-            const Text('Cuestionario del reglamento', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text('Cuestionario del reglamento', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ]),
         ),
         PopupMenuButton<String>(
           tooltip: 'Opciones del bloque',
-          icon: const Icon(Icons.more_vert, size: 20, color: AppColors.neutral5),
+          icon: Icon(Icons.more_vert, size: 20, color: AppColors.iconMuted),
           onSelected: (v) {
             if (v == 'rename') _renameBlock(part);
             if (v == 'delete') _deleteBlock(part);
@@ -990,7 +990,7 @@ class _TrainingSessionDetailScreenState
           itemBuilder: (_) => [
             const PopupMenuItem(value: 'results', child: Text('Ver resultados del cuestionario')),
             const PopupMenuItem(value: 'rename', child: Text('Renombrar bloque')),
-            const PopupMenuItem(
+            PopupMenuItem(
                 value: 'delete', child: Text('Eliminar bloque', style: TextStyle(color: AppColors.error))),
           ],
         ),

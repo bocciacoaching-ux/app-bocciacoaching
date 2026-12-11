@@ -597,7 +597,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: on ? AppColors.primaryContainer : AppColors.white,
+        color: on ? AppColors.primaryContainer : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: on ? kVerifiedBlue : AppColors.border, width: on ? 2 : 1.2),

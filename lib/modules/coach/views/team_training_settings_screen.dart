@@ -310,10 +310,10 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.view_week_rounded, color: AppColors.primary),
+                child: Icon(Icons.view_week_rounded, color: AppColors.primary),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Lanzamientos por tanda', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
                   SizedBox(height: 2),
@@ -324,7 +324,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
             ]),
             const SizedBox(height: 10),
             Row(children: [
-              IconButton.filledTonal(
+              IconButton.filledTonal(tooltip: 'Restar',
                 onPressed: _throwsPerSet <= 0 ? null : () => setState(() => _throwsPerSet = _throwsPerSet <= 1 ? 0 : _throwsPerSet - 1),
                 icon: const Icon(Icons.remove_rounded),
               ),
@@ -335,7 +335,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
                 ),
               ),
-              IconButton.filledTonal(
+              IconButton.filledTonal(tooltip: 'Sumar',
                 onPressed: _throwsPerSet >= 100 ? null : () => setState(() => _throwsPerSet = _throwsPerSet == 0 ? 10 : _throwsPerSet + 1),
                 icon: const Icon(Icons.add_rounded),
               ),
@@ -346,7 +346,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                   ? 'Cada ejercicio es una sola tanda: 100 lanzamientos se registran de una vez.'
                   : 'Ejemplo: 100 lanzamientos = ${setsLabel(splitSets(100, _throwsPerSet))}. '
                       'Si no da exacto se reparte parejo: 32 = ${setsLabel(splitSets(32, _throwsPerSet))}.',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ]),
         ),

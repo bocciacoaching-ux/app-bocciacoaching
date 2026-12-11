@@ -172,7 +172,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
           if (p != null && !p.isMe && (p.blocked || p.canBlock))
             PopupMenuButton<String>(
               tooltip: 'Opciones',
-              icon: const Icon(Icons.more_horiz_rounded, color: AppColors.neutral3),
+              icon: Icon(Icons.more_horiz_rounded, color: AppColors.textSecondary),
               onSelected: (v) => v == 'unblock' ? _unblock() : _block(),
               itemBuilder: (_) => [
                 if (p.blocked)
@@ -180,7 +180,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
                 else
                   PopupMenuItem(
                     value: 'block',
-                    child: Text('Bloquear a ${p.author.name}', style: const TextStyle(color: AppColors.error)),
+                    child: Text('Bloquear a ${p.author.name}', style: TextStyle(color: AppColors.error)),
                   ),
               ],
             ),

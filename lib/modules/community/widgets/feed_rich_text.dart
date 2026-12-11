@@ -250,9 +250,9 @@ class MentionSuggestions extends StatelessWidget {
               margin: margin,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.neutral7),
+                border: Border.all(color: AppColors.border),
                 boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 14, offset: Offset(0, 4))],
               ),
               child: Material(
@@ -280,7 +280,7 @@ class MentionSuggestions extends StatelessWidget {
                                 ].join(' · '),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                               ),
                             ]),
                           ),

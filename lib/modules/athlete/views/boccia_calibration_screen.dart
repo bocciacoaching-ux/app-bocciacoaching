@@ -257,13 +257,13 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           Row(children: [
             const Icon(Icons.verified_outlined, size: 15, color: _licensedColor),
             const SizedBox(width: 5),
-            const Expanded(
+            Expanded(
               child: Text('Marcas con licencia World Boccia $ballLicensePeriod',
                   style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
             ),
             InkWell(
               onTap: () => launchUrl(Uri.parse(ballLicenseUrl), mode: LaunchMode.externalApplication),
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 child: Text('Ver fuente',
                     style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
@@ -285,7 +285,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
-              child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(Icons.info_outline_rounded, size: 16, color: AppColors.warning),
                 SizedBox(width: 8),
                 Expanded(

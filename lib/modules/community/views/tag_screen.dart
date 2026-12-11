@@ -102,7 +102,7 @@ class _TagScreenState extends State<TagScreen> {
       maxContentWidth: AppContentWidth.medium,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text('#$name', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
         centerTitle: true,
@@ -136,13 +136,13 @@ class _TagScreenState extends State<TagScreen> {
               Padding(
                 padding: const EdgeInsets.all(32),
                 child: Column(children: [
-                  Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+                  Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   const SizedBox(height: 12),
                   OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
                 ]),
               )
             else if (_posts.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
                   'Todavía no hay publicaciones con esta etiqueta que puedas ver. ¡Publica la primera!',
@@ -173,9 +173,9 @@ class _TagScreenState extends State<TagScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
         ),
         child: Wrap(
           spacing: 12,
@@ -199,13 +199,13 @@ class _TagScreenState extends State<TagScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                   Text(_info?.summary ?? (_loading ? 'Cargando…' : 'Sin publicaciones todavía'),
-                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                 ]),
               ),
             ]),
             FilledButton.icon(
               onPressed: _compose,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary, visualDensity: VisualDensity.compact),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, visualDensity: VisualDensity.compact),
               icon: const Icon(Icons.edit_outlined, size: 17),
               label: Text('Publicar con #$name', maxLines: 1, overflow: TextOverflow.ellipsis),
             ),

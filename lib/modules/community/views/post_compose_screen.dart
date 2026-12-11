@@ -254,7 +254,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             ),
           ]),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 8),
           child: Text(
             'Escribe @ para mencionar a alguien (recibe una notificación) y # para añadir una etiqueta.',
@@ -377,7 +377,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: selected ? AppColors.primaryContainer : AppColors.white,
+              color: selected ? AppColors.primaryContainer : AppColors.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1.5),
             ),

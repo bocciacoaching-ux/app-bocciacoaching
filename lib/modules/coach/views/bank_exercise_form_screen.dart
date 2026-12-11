@@ -228,7 +228,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
 
   Widget _label(String text) => Padding(
         padding: const EdgeInsets.only(top: 16, bottom: 6),
-        child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textSecondary)),
+        child: Text(text, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textSecondary)),
       );
 
   InputDecoration _dec(String label, {String? hint}) => InputDecoration(
@@ -247,7 +247,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         centerTitle: true,
         title: Text(_editing ? 'Editar ejercicio' : 'Nuevo ejercicio',
@@ -442,7 +442,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
               MacroCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   const Text('Valores por defecto', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-                  const Text('Se usan al agregarlo a un día; en el planificador se pueden cambiar.',
+                  Text('Se usan al agregarlo a un día; en el planificador se pueden cambiar.',
                       style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   _label('Meta'),
                   SegmentedButton<String>(
@@ -526,14 +526,14 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                       'publico' => 'Lo ven todos los entrenadores de la app.',
                       _ => 'Solo tú lo ves.',
                     },
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                 ]),
               ),
               const SizedBox(height: 18),
               FilledButton.icon(
                 onPressed: _saving ? null : _save,
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(48)),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(48)),
                 icon: _saving
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
                     : const Icon(Icons.save_outlined, size: 20),
