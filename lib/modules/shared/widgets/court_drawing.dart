@@ -161,6 +161,58 @@ abstract final class BocciaCourt {
 
   static const jackColor = Color(0xFFFDFDFD);
 
+  static const coneColor = Color(0xFFF57C00);
+  static const obstacleColor = Color(0xFF546E7A);
+  static const zoneColor = Color(0xFF2E7D32);
+
+  /// Elemento de la jugada: 'cono' en [at], 'obstaculo' de [at] a [end] o 'zona' de radio [radius] (m).
+  static void paintElement(Canvas canvas, double k, String type, Offset at,
+      {Offset? end, double radius = 0.6, bool selected = false}) {
+    final c = at * k;
+    switch (type) {
+      case 'obstaculo':
+        final e = (end ?? at + const Offset(0, 1)) * k;
+        canvas.drawLine(c + const Offset(1.5, 2), e + const Offset(1.5, 2), Paint()
+          ..color = Colors.black.withValues(alpha: 0.15)
+          ..strokeWidth = math.max(0.14 * k, 5)
+          ..strokeCap = StrokeCap.round);
+        canvas.drawLine(c, e, Paint()
+          ..color = obstacleColor
+          ..strokeWidth = math.max(0.14 * k, 5)
+          ..strokeCap = StrokeCap.round);
+      case 'zona':
+        final r = radius * k;
+        canvas.drawCircle(c, r, Paint()..color = zoneColor.withValues(alpha: 0.10));
+        final path = Path()..addOval(Rect.fromCircle(center: c, radius: r));
+        final dash = Paint()
+          ..color = zoneColor
+          ..strokeWidth = 2
+          ..style = PaintingStyle.stroke;
+        for (final m in path.computeMetrics()) {
+          for (var d = 0.0; d < m.length; d += 10) {
+            canvas.drawPath(m.extractPath(d, math.min(d + 6, m.length)), dash);
+          }
+        }
+      default:
+        final r = math.max(0.17 * k, 6.0);
+        final tri = Path()
+          ..moveTo(c.dx, c.dy - r)
+          ..lineTo(c.dx + r * 0.9, c.dy + r * 0.7)
+          ..lineTo(c.dx - r * 0.9, c.dy + r * 0.7)
+          ..close();
+        canvas.drawPath(tri.shift(const Offset(1.5, 2)), Paint()..color = Colors.black.withValues(alpha: 0.15));
+        canvas.drawPath(tri, Paint()..color = coneColor);
+        canvas.drawRect(Rect.fromLTWH(c.dx - r * 0.45, c.dy - r * 0.05, r * 0.9, r * 0.22),
+            Paint()..color = Colors.white.withValues(alpha: 0.85));
+    }
+    if (selected) {
+      canvas.drawCircle(c, (type == 'zona' ? radius * k : math.max(0.25 * k, 9)) + 5, Paint()
+        ..color = AppColors.primary
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5);
+    }
+  }
+
   /// Atleta en silla de ruedas visto desde arriba, en su [box], mirando a la
   /// cancha, con la camiseta del color de sus bolas. [armAngle] en radianes
   /// (0.75 = brazo apoyado hacia adelante); [inHand] dibuja la bola en la mano.

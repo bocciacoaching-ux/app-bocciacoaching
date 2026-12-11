@@ -10,20 +10,62 @@ import 'dart:ui' show Offset;
 class PlayScript {
   static const maxBalls = 13;
   static const maxThrows = 12;
+  static const maxElements = 20;
   static const colors = ['blanca', 'roja', 'azul'];
-  static const kinds = ['rodando', 'aerea', 'banda', 'golpea'];
-  static const kindLabels = {'rodando': 'Rodando', 'aerea': 'Aérea', 'banda': 'Rebote en banda', 'golpea': 'Golpea'};
+  static const kinds = ['rodando', 'aerea', 'banda', 'desplaza', 'montar', 'empuja'];
+  static const kindLabels = {
+    'rodando': 'Rodando',
+    'aerea': 'Aérea',
+    'banda': 'Banda',
+    'desplaza': 'Desplaza',
+    'montar': 'Montar',
+    'empuja': 'Empuja la blanca',
+  };
 
   String? description;
   String? caption;
   final List<PlayBall> balls;
   final List<PlayThrow> throws;
 
-  PlayScript({this.description, this.caption, List<PlayBall>? balls, List<PlayThrow>? throws})
-      : balls = balls ?? [],
-        throws = throws ?? [];
+  /// Conos, obstáculos y zonas objetivo.
+  final List<PlayElement> elements;
 
-  bool get isEmpty => balls.isEmpty && throws.isEmpty;
+  PlayScript({
+    this.description,
+    this.caption,
+    List<PlayBall>? balls,
+    List<PlayThrow>? throws,
+    List<PlayElement>? elements,
+  })  : balls = balls ?? [],
+        throws = throws ?? [],
+        elements = elements ?? [];
+
+  bool get isEmpty => balls.isEmpty && throws.isEmpty && elements.isEmpty;
+
+  List<PlayElement> get zones => elements.where((e) => e.type == 'zona').toList();
+
+  PlayElement? elementById(String? id) {
+    for (final e in elements) {
+      if (e.id == id) return e;
+    }
+    return null;
+  }
+
+  /// "Zona 1", "Zona 2"… según su orden.
+  String zoneLabel(String id) {
+    final z = zones;
+    final i = z.indexWhere((e) => e.id == id);
+    return z.length <= 1 ? 'la zona' : 'la zona ${i + 1}';
+  }
+
+  /// Id libre para un elemento.
+  String nextElementId() {
+    var n = 1;
+    while (elements.any((e) => e.id == 'e$n')) {
+      n++;
+    }
+    return 'e$n';
+  }
 
   static double clampX(double v) => v.clamp(2.5, 12.5).toDouble();
   static double clampY(double v) => v.clamp(0.0, 6.0).toDouble();
@@ -74,6 +116,10 @@ class PlayScript {
 
   /// Renumera los lanzamientos (t1, t2…) y quita golpes a bolas que ya no existen.
   void renumber() {
+    final zoneIds = zones.map((z) => z.id).toSet();
+    for (final t in throws) {
+      if (t.successZoneId != null && !zoneIds.contains(t.successZoneId)) t.successZoneId = null;
+    }
     final rename = <String, String>{};
     for (var i = 0; i < throws.length; i++) {
       final id = 't${i + 1}';
@@ -86,6 +132,9 @@ class PlayScript {
         h.ballId = rename[h.ballId] ?? h.ballId;
       }
       throws[i].hits.removeWhere((h) => !valid.contains(h.ballId));
+      final on = throws[i].onBallId;
+      if (on != null) throws[i].onBallId = rename[on] ?? on;
+      if (throws[i].onBallId != null && !valid.contains(throws[i].onBallId)) throws[i].onBallId = null;
     }
   }
 
@@ -108,6 +157,9 @@ class PlayScript {
         throws: (j['throws'] is List)
             ? (j['throws'] as List).whereType<Map<String, dynamic>>().map(PlayThrow.fromJson).toList()
             : [],
+        elements: (j['elements'] is List)
+            ? (j['elements'] as List).whereType<Map<String, dynamic>>().map(PlayElement.fromJson).toList()
+            : [],
       );
 
   /// Lee una jugada guardada; null si no hay o no es válida.
@@ -128,6 +180,7 @@ class PlayScript {
         if ((caption ?? '').trim().isNotEmpty) 'caption': caption!.trim(),
         'balls': [for (final b in balls) b.toJson()],
         'throws': [for (final t in throws) t.toJson()],
+        if (elements.isNotEmpty) 'elements': [for (final e in elements) e.toJson()],
       };
 
   /// JSON para guardar (null si la jugada está vacía).
@@ -135,6 +188,51 @@ class PlayScript {
 }
 
 double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}') ?? 0;
+double? _dn(Object? v) => v == null ? null : (v is num ? v.toDouble() : double.tryParse('$v'));
+
+/// Elemento de la cancha: cono, obstáculo (barra de [at] a [end]) o zona objetivo (radio [r]).
+class PlayElement {
+  String id;
+  String type;
+  double x;
+  double y;
+  double? x2;
+  double? y2;
+  double? r;
+  PlayElement({required this.id, required this.type, required this.x, required this.y, this.x2, this.y2, this.r});
+
+  static const types = ['cono', 'obstaculo', 'zona'];
+  static const labels = {'cono': 'Cono', 'obstaculo': 'Obstáculo', 'zona': 'Zona objetivo'};
+
+  Offset get at => Offset(x, y);
+  Offset get end => Offset(x2 ?? x, y2 ?? y + 1);
+  double get radius => r ?? 0.6;
+
+  /// La posición queda dentro de la zona.
+  bool contains(Offset p) => type == 'zona' && (p - at).distance <= radius;
+
+  factory PlayElement.fromJson(Map<String, dynamic> j) {
+    final type = PlayElement.types.contains(j['type']) ? j['type'] as String : 'cono';
+    return PlayElement(
+      id: '${j['id'] ?? ''}',
+      type: type,
+      x: PlayScript.clampX(_d(j['x'])),
+      y: PlayScript.clampY(_d(j['y'])),
+      x2: type == 'obstaculo' ? PlayScript.clampX(_dn(j['x2']) ?? _d(j['x'])) : null,
+      y2: type == 'obstaculo' ? PlayScript.clampY(_dn(j['y2']) ?? _d(j['y']) + 1) : null,
+      r: type == 'zona' ? (_dn(j['r']) ?? 0.6).clamp(0.2, 2.5).toDouble() : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'type': type,
+        'x': _r(x),
+        'y': _r(y),
+        if (type == 'obstaculo') ...{'x2': _r(end.dx), 'y2': _r(end.dy)},
+        if (type == 'zona') 'r': _r(radius),
+      };
+}
 
 class PlayBall {
   String id;
@@ -165,6 +263,18 @@ class PlayThrow {
   final List<PlayHit> hits;
   String? note;
 
+  /// Punto de paso (la bola rodea por ahí).
+  double? viaX;
+  double? viaY;
+
+  /// Montar: bola sobre la que queda.
+  String? onBallId;
+
+  /// Éxito si la bola lanzada queda dentro de esta zona objetivo.
+  String? successZoneId;
+
+  Offset? get via => viaX == null || viaY == null ? null : Offset(viaX!, viaY!);
+
   PlayThrow({
     required this.id,
     required this.color,
@@ -174,6 +284,10 @@ class PlayThrow {
     required this.toY,
     List<PlayHit>? hits,
     this.note,
+    this.viaX,
+    this.viaY,
+    this.onBallId,
+    this.successZoneId,
   }) : hits = hits ?? [];
 
   Offset get to => Offset(toX, toY);
@@ -185,13 +299,21 @@ class PlayThrow {
         id: '${j['id'] ?? ''}',
         color: '${j['color'] ?? 'roja'}',
         box: ((j['box'] as num?)?.toInt() ?? 3).clamp(1, 6),
-        kind: PlayScript.kinds.contains(j['kind']) ? j['kind'] as String : 'rodando',
+        kind: j['kind'] == 'golpea'
+            ? 'desplaza'
+            : PlayScript.kinds.contains(j['kind'])
+                ? j['kind'] as String
+                : 'rodando',
         toX: PlayScript.clampX(_d(j['toX'])),
         toY: PlayScript.clampY(_d(j['toY'])),
         hits: (j['hits'] is List)
             ? (j['hits'] as List).whereType<Map<String, dynamic>>().map(PlayHit.fromJson).toList()
             : [],
         note: j['note']?.toString(),
+        viaX: _dn(j['viaX']) == null ? null : PlayScript.clampX(_dn(j['viaX'])!),
+        viaY: _dn(j['viaY']) == null ? null : PlayScript.clampY(_dn(j['viaY'])!),
+        onBallId: j['onBallId']?.toString(),
+        successZoneId: j['successZoneId']?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -203,6 +325,9 @@ class PlayThrow {
         'toY': _r(toY),
         if (hits.isNotEmpty) 'hits': [for (final h in hits) h.toJson()],
         if ((note ?? '').trim().isNotEmpty) 'note': note!.trim(),
+        if (via != null) ...{'viaX': _r(viaX!), 'viaY': _r(viaY!)},
+        if (onBallId != null) 'onBallId': onBallId,
+        if (successZoneId != null) 'successZoneId': successZoneId,
       };
 }
 
