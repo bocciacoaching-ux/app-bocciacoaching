@@ -50,7 +50,14 @@ class AthleteTrainingService {
   /// Inicia la sesión. Si el equipo exige estar en el escenario, se envía la ubicación.
   /// Inicia la sesión. [fatigueRpe]: fatiga percibida al llegar (0-10).
   Future<TrainingResult<TrainingPlayer>> start(String id,
-          {double? latitude, double? longitude, double? accuracy, int? fatigueRpe}) =>
+          {double? latitude,
+          double? longitude,
+          double? accuracy,
+          int? fatigueRpe,
+          int? wellbeing,
+          int? assistantFatigue,
+          int? assistantWellbeing,
+          List<String>? partOrder}) =>
       _call(
         () => HttpLogger.post(
           Uri.parse('$_base/sessions/$id/start'),
@@ -61,6 +68,10 @@ class AthleteTrainingService {
             'longitude': longitude,
             'accuracy': accuracy,
             if (fatigueRpe != null) 'fatigueRpe': fatigueRpe,
+            if (wellbeing != null) 'wellbeing': wellbeing,
+            if (assistantFatigue != null) 'assistantFatigue': assistantFatigue,
+            if (assistantWellbeing != null) 'assistantWellbeing': assistantWellbeing,
+            if (partOrder != null && partOrder.isNotEmpty) 'partOrder': partOrder,
           }),
         ),
         (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
@@ -83,15 +94,55 @@ class AthleteTrainingService {
       );
 
   /// Termina la sesión con la retroalimentación del atleta.
-  Future<TrainingResult<TrainingFinishResult>> finish(String id, {int? rpe, int? satisfaction, String? comment}) => _call(
+  Future<TrainingResult<TrainingFinishResult>> finish(String id,
+          {int? rpe,
+          int? satisfaction,
+          String? comment,
+          int? endFatigue,
+          int? endWellbeing,
+          int? assistantEndFatigue,
+          int? assistantEndWellbeing}) =>
+      _call(
         () => HttpLogger.post(
           Uri.parse('$_base/sessions/$id/finish'),
           headers: _headers,
           showErrorNotices: false,
-          body: jsonEncode({'rpe': rpe, 'satisfaction': satisfaction, 'comment': comment}),
+          body: jsonEncode({
+            'rpe': rpe,
+            'satisfaction': satisfaction,
+            'comment': comment,
+            'endFatigue': endFatigue,
+            'endWellbeing': endWellbeing,
+            'assistantEndFatigue': assistantEndFatigue,
+            'assistantEndWellbeing': assistantEndWellbeing,
+          }),
         ),
         (d) => TrainingFinishResult.fromJson(d as Map<String, dynamic>),
         'No se pudo terminar la sesión.',
+      );
+
+  /// Cambia el orden de los bloques (antes de empezar o mientras se hace).
+  Future<TrainingResult<TrainingPlayer>> setOrder(String id, List<String> partIds) => _call(
+        () => HttpLogger.put(
+          Uri.parse('$_base/sessions/$id/order'),
+          headers: _headers,
+          showErrorNotices: false,
+          body: jsonEncode({'partIds': partIds}),
+        ),
+        (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
+        'No se pudo cambiar el orden.',
+      );
+
+  /// Pausa ([pause] = true) o reanuda el cronómetro de la sesión.
+  Future<TrainingResult<TrainingPlayer>> pause(String id, bool pause) => _call(
+        () => HttpLogger.post(
+          Uri.parse('$_base/sessions/$id/${pause ? 'pause' : 'resume'}'),
+          headers: _headers,
+          showErrorNotices: false,
+          body: jsonEncode({}),
+        ),
+        (d) => TrainingPlayer.fromJson(d as Map<String, dynamic>),
+        pause ? 'No se pudo pausar la sesión.' : 'No se pudo reanudar la sesión.',
       );
 
   /// Sube una foto de evidencia (multipart). Devuelve la sesión actualizada.

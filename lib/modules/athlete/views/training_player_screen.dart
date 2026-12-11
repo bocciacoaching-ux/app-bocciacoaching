@@ -69,6 +69,22 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   // Cierre: fotos y retroalimentación del atleta.
   int? _rpe;
   int? _satisfaction;
+
+  // Ejecución adaptativa: bienestar pre/post, auxiliar (BC3) y orden de los bloques.
+  int? _wellbeing;
+  int? _endFatigue;
+  int? _endWellbeing;
+  bool _withAssistant = false;
+  int? _assistantFatigue;
+  int? _assistantWellbeing;
+  int? _assistantEndFatigue;
+  int? _assistantEndWellbeing;
+
+  /// Orden de los bloques elegido en la pantalla de inicio (ids).
+  List<String> _order = [];
+
+  /// Avisa a la hoja de orden (abierta durante la sesión) que el orden cambió.
+  final _orderTick = ValueNotifier<int>(0);
   final _comment = TextEditingController();
   bool _uploading = false;
 
@@ -93,6 +109,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     _toastTimer?.cancel();
     _fly.dispose();
     _comment.dispose();
+    _orderTick.dispose();
     super.dispose();
   }
 
@@ -116,13 +133,16 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
 
   void _apply(TrainingPlayer p) {
     _player = p;
+    _order = [for (final b in p.blocks) if (!_isQuizBlock(p, b.id)) b.id];
+    _orderTick.value++;
+    if (p.askAssistant && p.isScheduled) _withAssistant = true;
     _baseElapsed = p.elapsedSeconds;
     _lastMark = DateTime.now().subtract(Duration(seconds: p.sinceLastMarkSeconds));
     _watch
       ..reset()
       ..stop();
     _ticker?.cancel();
-    if (p.inProgress) {
+    if (p.inProgress && !p.isPaused) {
       _watch.start();
       _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) setState(() {});
@@ -151,6 +171,60 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   List<TrainingSection> get _pending => _sections.where((s) => s.isPending).toList();
   TrainingSection? get _current => _pending.isEmpty ? null : _pending.first;
   int get _answered => _sections.length - _pending.length;
+
+  /// Bloque teórico (cuestionario): no entra en el orden de los bloques prácticos.
+  static bool _isQuizBlock(TrainingPlayer p, String blockId) =>
+      p.sections.any((s) => s.partId == blockId && s.isQuiz);
+
+  /// Pausa o reanuda: el cronómetro se detiene y no se pueden registrar tandas.
+  Future<void> _togglePause() async {
+    final p = _player;
+    if (p == null || _busy) return;
+    setState(() => _busy = true);
+    final r = await _service.pause(widget.sessionId, !p.isPaused);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!r.ok) {
+      _snack(r.error!);
+      return;
+    }
+    HapticFeedback.mediumImpact();
+    _apply(r.data!);
+  }
+
+  /// Mueve un bloque en el orden de hoy (antes de empezar o con la sesión en curso).
+  Future<void> _move(int from, int to) async {
+    if (to < 0 || to >= _order.length) return;
+    setState(() {
+      final id = _order.removeAt(from);
+      _order.insert(to, id);
+    });
+    _orderTick.value++;
+    await _saveOrderIfStarted();
+  }
+
+  /// Orden aleatorio de los bloques (dejando primero el rezagado, si lo hay).
+  Future<void> _shuffleOrder() async {
+    final lagging = _player?.lagging?.partId;
+    setState(() {
+      _order.shuffle();
+      if (lagging != null && _order.remove(lagging)) _order.insert(0, lagging);
+    });
+    _orderTick.value++;
+    await _saveOrderIfStarted();
+  }
+
+  /// En curso, el orden se guarda de una vez (los bloques ya empezados no se mueven).
+  Future<void> _saveOrderIfStarted() async {
+    if (!(_player?.inProgress ?? false)) return;
+    final r = await _service.setOrder(widget.sessionId, _order);
+    if (!mounted) return;
+    if (!r.ok) {
+      _snack(r.error!);
+      return;
+    }
+    _apply(r.data!);
+  }
 
   Future<void> _start() async {
     final p = _player;
@@ -181,6 +255,10 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       longitude: fix?.longitude,
       accuracy: fix?.accuracy,
       fatigueRpe: p.isScheduled ? _fatigue : null,
+      wellbeing: p.isScheduled ? _wellbeing : null,
+      assistantFatigue: p.isScheduled && _withAssistant ? _assistantFatigue : null,
+      assistantWellbeing: p.isScheduled && _withAssistant ? _assistantWellbeing : null,
+      partOrder: p.isScheduled ? _order : null,
     );
     if (!mounted) return;
     setState(() => _busy = false);
@@ -223,6 +301,11 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   Future<void> _swipe(bool done, double width) async {
     final section = _current;
     if (section == null || _busy) return;
+    if (_player?.isPaused ?? false) {
+      _animateTo(Offset.zero);
+      _snack('La sesión está en pausa: reanúdala para seguir.');
+      return;
+    }
 
     int? hits;
     int? used;
@@ -883,6 +966,10 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       rpe: _rpe,
       satisfaction: _satisfaction,
       comment: _comment.text.trim().isEmpty ? null : _comment.text.trim(),
+      endFatigue: _endFatigue,
+      endWellbeing: _endWellbeing,
+      assistantEndFatigue: _withAssistant ? _assistantEndFatigue : null,
+      assistantEndWellbeing: _withAssistant ? _assistantEndWellbeing : null,
     );
     if (!mounted) return;
     if (!r.ok) {
@@ -1142,16 +1229,19 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             ],
           ),
           const SizedBox(height: 16),
-          for (final e in parts.entries)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Container(width: 10, height: 10,
-                    decoration: BoxDecoration(color: _partColor(e.key), shape: BoxShape.circle)),
-                const SizedBox(width: 8),
-                Text('${e.key} · ${e.value} ejercicios', style: const TextStyle(fontSize: 13)),
-              ]),
-            ),
+          if (p.isDone || _order.length < 2)
+            for (final e in parts.entries)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Container(width: 10, height: 10,
+                      decoration: BoxDecoration(color: _partColor(e.key), shape: BoxShape.circle)),
+                  const SizedBox(width: 8),
+                  Text('${e.key} · ${e.value} ejercicios', style: const TextStyle(fontSize: 13)),
+                ]),
+              )
+          else
+            _orderEditor(p, parts),
           const SizedBox(height: 14),
           // Reglas del equipo: ubicación, fotos y ritmo.
           if (p.rules.requireLocation)
@@ -1209,6 +1299,30 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     Text('10 · Agotado', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                   ]),
                 ),
+                const SizedBox(height: 12),
+                const Text('Bienestar (sueño, ánimo)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                const SizedBox(height: 6),
+                _wellbeingRow(_wellbeing, (v) => setState(() => _wellbeing = v)),
+                if (p.askAssistant) ...[
+                  const Divider(height: 22),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    value: _withAssistant,
+                    onChanged: (v) => setState(() => _withAssistant = v),
+                    title: const Text('Registrar también el auxiliar (BC3)',
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  ),
+                  if (_withAssistant) ...[
+                    const Text('Fatiga del auxiliar', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                    const SizedBox(height: 6),
+                    _scale(value: _assistantFatigue, min: 0, onChanged: (v) => setState(() => _assistantFatigue = v)),
+                    const SizedBox(height: 8),
+                    const Text('Bienestar del auxiliar', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                    const SizedBox(height: 6),
+                    _wellbeingRow(_assistantWellbeing, (v) => setState(() => _assistantWellbeing = v)),
+                  ],
+                ],
               ]),
             ),
           ],
@@ -1326,16 +1440,25 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     style: const TextStyle(fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
               ]),
             ),
+            IconButton(
+              tooltip: (_player?.isPaused ?? false) ? 'Reanudar' : 'Pausar',
+              onPressed: _busy ? null : _togglePause,
+              icon: Icon((_player?.isPaused ?? false) ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                  color: AppColors.primary),
+            ),
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert_rounded, color: AppColors.neutral4),
               onSelected: (v) {
                 if (v == 'finish') _finish(early: true);
+                if (v == 'order') _showOrderSheet();
               },
               itemBuilder: (_) => const [
+                PopupMenuItem(value: 'order', child: Text('Cambiar el orden de los bloques')),
                 PopupMenuItem(value: 'finish', child: Text('Terminar la sesión ahora')),
               ],
             ),
           ]),
+          if (_player?.isPaused ?? false) _pausedBanner(),
           const SizedBox(height: 6),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text('Ejercicio ${math.min(_answered + 1, total)} de $total',
@@ -1563,6 +1686,197 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       ),
     );
   }
+
+  /// Caritas de bienestar (1-5).
+  Widget _wellbeingRow(int? value, ValueChanged<int> onChanged) => Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          for (var i = 1; i <= 5; i++)
+            InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => onChanged(i),
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: value == i ? AppColors.primary10 : Colors.transparent,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: value == i ? AppColors.primary : Colors.transparent, width: 2),
+                ),
+                child: Text(const ['😫', '😴', '😐', '🙂', '😀'][i - 1], style: TextStyle(fontSize: value == i ? 30 : 25)),
+              ),
+            ),
+        ],
+      );
+
+  /// "Orden de hoy": bloques con flechas para moverlos, aleatorio y aviso del rezagado.
+  Widget _orderEditor(TrainingPlayer p, Map<String, int> counts) {
+    final names = {for (final b in p.blocks) b.id: b.name};
+    final lagging = p.lagging;
+    final started = {for (final s in p.sections) if (!s.isPending) s.partId};
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (lagging != null)
+        Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(12)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Bloque rezagado: ${lagging.name} va en ${lagging.weekPercent.round()} % esta semana'
+                '${lagging.incompleteSessions > 0 ? ' (${lagging.incompleteSessions} ${lagging.incompleteSessions == 1 ? 'sesión incompleta' : 'sesiones incompletas'})' : ''}. Hoy va primero.',
+                style: const TextStyle(fontSize: 12.5, color: AppColors.warning, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ]),
+        ),
+      Row(children: [
+        const Expanded(child: Text('Orden de hoy', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14))),
+        TextButton.icon(
+          onPressed: _shuffleOrder,
+          icon: const Icon(Icons.casino_outlined, size: 18),
+          label: const Text('Aleatorio'),
+        ),
+      ]),
+      const Text('Cada bloque es independiente: ordénalos como quieras.',
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      const SizedBox(height: 6),
+      for (var i = 0; i < _order.length; i++)
+        Container(
+          margin: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border(left: BorderSide(color: _partColor(names[_order[i]] ?? ''), width: 4)),
+          ),
+          child: Row(children: [
+            Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.textSecondary)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(names[_order[i]] ?? 'Bloque', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                Text(
+                  started.contains(_order[i])
+                      ? 'Ya empezó'
+                      : '${counts[names[_order[i]]] ?? 0} ejercicios${lagging?.partId == _order[i] ? ' · prioridad' : ''}',
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                ),
+              ]),
+            ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: i == 0 || started.contains(_order[i]) ? null : () => _move(i, i - 1),
+              icon: const Icon(Icons.keyboard_arrow_up_rounded),
+            ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: i == _order.length - 1 || started.contains(_order[i]) ? null : () => _move(i, i + 1),
+              icon: const Icon(Icons.keyboard_arrow_down_rounded),
+            ),
+          ]),
+        ),
+    ]);
+  }
+
+  /// Hoja para reordenar los bloques con la sesión en curso.
+  Future<void> _showOrderSheet() async {
+    final p = _player;
+    if (p == null) return;
+    final counts = <String, int>{};
+    for (final s in p.sections) {
+      counts[s.partName] = (counts[s.partName] ?? 0) + 1;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) {
+        // Cada cambio se guarda al instante; la hoja se redibuja con el orden nuevo.
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            child: AnimatedBuilder(
+              animation: _orderTick,
+              builder: (_, __) => _orderEditor(_player ?? p, counts),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
+  /// Cartel de pausa: el tiempo no corre y no se registran tandas.
+  Widget _pausedBanner() => Container(
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          const Icon(Icons.pause_circle_filled_rounded, color: AppColors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'En pausa · ${formatElapsed(_player?.pausedSeconds ?? 0)} en pausas. El tiempo no corre.',
+              style: const TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w700),
+            ),
+          ),
+          FilledButton(onPressed: _busy ? null : _togglePause, child: const Text('Reanudar')),
+        ]),
+      );
+
+  /// Planificado vs. ejecutado por bloque.
+  Widget _plannedVsDone(TrainingFinishResult r) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.neutral8),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(Icons.fact_check_outlined, size: 16, color: AppColors.primary),
+            const SizedBox(width: 6),
+            const Expanded(child: Text('Planificado vs. ejecutado', style: TextStyle(fontWeight: FontWeight.w800))),
+            if (r.pausedSeconds > 0)
+              Text('+ ${formatElapsed(r.pausedSeconds)} en pausa',
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+          ]),
+          for (final b in r.blocks) ...[
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
+              Text('${b.throwsDone}/${b.throwsPlanned} lanz.',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            ]),
+            const SizedBox(height: 4),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: (b.donePercent / 100).clamp(0.0, 1.0),
+                minHeight: 7,
+                backgroundColor: AppColors.neutral8,
+                valueColor: AlwaysStoppedAnimation(_partColor(b.name)),
+              ),
+            ),
+            if (b.effectiveness != null || b.goalSets > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(
+                  [
+                    if (b.effectiveness != null) 'Aciertos ${b.effectiveness} %',
+                    if (b.goalSets > 0) 'Meta: ${b.goalSetsMet} de ${b.goalSets}',
+                  ].join(' · '),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: b.goalSets > 0 && b.goalSetsMet < b.goalSets ? AppColors.warning : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+          ],
+        ]),
+      );
 
   /// Meta del ejercicio: "Meta 6 de 10" o "Logra 5 aciertos · tope 12".
   Widget _goalChip(TrainingSection s) {
@@ -2077,6 +2391,29 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 ),
             ]),
             const SizedBox(height: 16),
+            const Text('¿Qué tan fatigado terminas?', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            const SizedBox(height: 8),
+            _scale(value: _endFatigue, min: 0, onChanged: (v) => setState(() => _endFatigue = v)),
+            if (_player?.startFatigueRpe != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('Al llegar: ${_player!.startFatigueRpe}',
+                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+              ),
+            const SizedBox(height: 12),
+            const Text('Bienestar al terminar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            const SizedBox(height: 6),
+            _wellbeingRow(_endWellbeing, (v) => setState(() => _endWellbeing = v)),
+            if (_withAssistant) ...[
+              const SizedBox(height: 12),
+              const Text('Auxiliar (BC3): fatiga y bienestar al terminar',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+              const SizedBox(height: 6),
+              _scale(value: _assistantEndFatigue, min: 0, onChanged: (v) => setState(() => _assistantEndFatigue = v)),
+              const SizedBox(height: 6),
+              _wellbeingRow(_assistantEndWellbeing, (v) => setState(() => _assistantEndWellbeing = v)),
+            ],
+            const SizedBox(height: 16),
             TextField(
               controller: _comment,
               maxLength: 1000,
@@ -2205,6 +2542,10 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               const SizedBox(width: 10),
               _resultTile(Icons.percent_rounded, '${effectiveness.round()} %', 'efectividad', AppColors.primary),
             ]),
+          ],
+          if ((r?.blocks ?? const []).isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _plannedVsDone(r!),
           ],
           if (blocks.isNotEmpty) ...[
             const SizedBox(height: 12),
