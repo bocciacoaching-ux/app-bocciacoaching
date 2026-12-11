@@ -63,4 +63,28 @@ void main() {
     expect(a.jackAt!.dx, closeTo(11.0, 0.01));
     expect(a.jackAt!.dy, closeTo(2.0, 0.01));
   });
+
+  test('propulsión sin blanca: la bola del atleta cae donde el entrenador ubicó la blanca', () {
+    // Fuerza: dos lanzamientos a conos a 4 m y a 6 m desde el cajón 3.
+    final p = PlayScript.tryParse('''
+{
+  "elements": [{"id": "e1", "type": "cono", "x": 6.5, "y": 2.5}, {"id": "e2", "type": "cono", "x": 8.5, "y": 2.5}],
+  "balls": [],
+  "throws": [
+    {"id": "t1", "color": "roja", "box": 3, "kind": "rodando", "toX": 6.5, "toY": 2.5},
+    {"id": "t2", "color": "roja", "box": 3, "kind": "rodando", "toX": 8.5, "toY": 2.5}
+  ]
+}''')!;
+    final a = p.adaptTo(const SectionSetup(box: 3, ballColor: 'roja', jackX: 200, jackY: 500));
+    close(a.throws[0].to, const Offset(7.5, 2.0));
+    close(a.throws[1].to, const Offset(9.5, 2.0)); // conserva los 2 m entre lanzamientos
+    close(a.elements[1].at, const Offset(9.5, 2.0));
+    // Solo distancia: el primer lanzamiento pasa a 8,5 m (larga).
+    final b = p.adaptTo(const SectionSetup(box: 3, distance: 'larga'));
+    expect(b.throws[0].toX, closeTo(11.0, 0.01));
+    // Cajón 5 (otra mitad): sale del 5 y la jugada se ve en espejo.
+    final c = p.adaptTo(const SectionSetup(box: 5, ballColor: 'roja'));
+    expect(c.throws.every((t) => t.box == 5), isTrue);
+    close(c.throws[0].to, const Offset(6.5, 4.5));
+  });
 }
