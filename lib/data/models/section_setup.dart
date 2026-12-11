@@ -6,6 +6,8 @@
 /// `distance`, `rightHandPercent`).
 library;
 
+import 'dart:math' as math;
+
 class SectionSetup {
   /// individual | pares | equipos
   final String? modality;
@@ -25,7 +27,31 @@ class SectionSetup {
   /// Distancia de trabajo en metros (0,5 a 12,5), además de corta/media/larga.
   final double? meters;
 
-  const SectionSetup({this.modality, this.box, this.ballColor, this.distance, this.rightHandPercent, this.meters});
+  /// Bola blanca en cm, en la cuadrícula de 50 cm: X a lo ancho (0–600, desde
+  /// el cajón 1) y Y desde la línea de lanzamiento (0–1000).
+  final int? jackX;
+  final int? jackY;
+
+  const SectionSetup(
+      {this.modality, this.box, this.ballColor, this.distance, this.rightHandPercent, this.meters, this.jackX, this.jackY});
+
+  static const courtWidthCm = 600;
+  static const playLengthCm = 1000;
+
+  bool get hasJack => jackX != null && jackY != null;
+
+  /// Distancia lineal a la blanca (su coordenada desde la línea de lanzamiento), en m.
+  double? get linearMeters => hasJack ? (jackY! / 10).round() / 10 : null;
+
+  /// Distancia diagonal: el recorrido real desde el centro del cajón (o del
+  /// centro de la cancha) hasta la blanca, en m. Igual que la API.
+  double? get diagonalMeters {
+    if (!hasJack) return null;
+    final fromX = box != null && box! >= 1 && box! <= 6 ? (box! - 0.5) * 100 : courtWidthCm / 2;
+    final dx = jackX! - fromX;
+    final d = math.sqrt(dx * dx + jackY! * jackY!) / 100;
+    return (d * 10).round() / 10;
+  }
 
   static const empty = SectionSetup();
 
@@ -42,7 +68,8 @@ class SectionSetup {
       ballColor == null &&
       distance == null &&
       rightHandPercent == null &&
-      meters == null;
+      meters == null &&
+      !hasJack;
 
   /// Cajones permitidos por modalidad (reglamento BISFed).
   static List<int> boxesFor(String? modality) => switch (modality) {
@@ -69,6 +96,9 @@ class SectionSetup {
     String? distance,
     int? rightHandPercent,
     double? meters,
+    int? jackX,
+    int? jackY,
+    bool clearJack = false,
     bool clearMeters = false,
     bool clearBox = false,
     bool clearColor = false,
@@ -83,6 +113,8 @@ class SectionSetup {
         distance: clearDistance ? null : (distance ?? this.distance),
         rightHandPercent: clearHand ? null : (rightHandPercent ?? this.rightHandPercent),
         meters: clearMeters ? null : (meters ?? this.meters),
+        jackX: clearJack ? null : (jackX ?? this.jackX),
+        jackY: clearJack ? null : (jackY ?? this.jackY),
       );
 
   /// Cambia la modalidad y ajusta el cajón si ya no es válido.
@@ -96,6 +128,8 @@ class SectionSetup {
       distance: distance,
       rightHandPercent: rightHandPercent,
       meters: meters,
+      jackX: jackX,
+      jackY: jackY,
     );
   }
 
@@ -120,6 +154,8 @@ class SectionSetup {
       distance: str(j['distance']),
       rightHandPercent: integer(j['rightHandPercent']),
       meters: j['meters'] is num ? (j['meters'] as num).toDouble() : double.tryParse('${j['meters'] ?? ''}'),
+      jackX: integer(j['jackX']),
+      jackY: integer(j['jackY']),
     );
   }
 
@@ -130,6 +166,8 @@ class SectionSetup {
         'distance': distance,
         'rightHandPercent': rightHandPercent,
         'meters': meters,
+        'jackX': jackX,
+        'jackY': jackY,
       };
 
   /// "4,5 m" / "3 m".
@@ -184,6 +222,7 @@ class SectionSetup {
         if (box != null) 'Cajón $box',
         if (ballColor != null) colorLabel(ballColor),
         if (distanceText != null) distanceText!,
+        if (hasJack) 'Blanca ${metersLabel(linearMeters!)} · diag. ${metersLabel(diagonalMeters!)}',
         if (rightHandPercent != null) 'D$rightHandPercent/I${100 - rightHandPercent!}',
       ].join(' · ');
 
@@ -195,8 +234,10 @@ class SectionSetup {
       other.ballColor == ballColor &&
       other.distance == distance &&
       other.rightHandPercent == rightHandPercent &&
-      other.meters == meters;
+      other.meters == meters &&
+      other.jackX == jackX &&
+      other.jackY == jackY;
 
   @override
-  int get hashCode => Object.hash(modality, box, ballColor, distance, rightHandPercent, meters);
+  int get hashCode => Object.hash(modality, box, ballColor, distance, rightHandPercent, meters, jackX, jackY);
 }
