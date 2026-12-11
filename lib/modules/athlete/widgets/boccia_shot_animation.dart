@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../data/models/play_adapt.dart';
 import '../../../data/models/play_script.dart';
 import '../../../data/models/section_setup.dart';
 import '../../shared/widgets/court_drawing.dart';
@@ -377,7 +378,9 @@ class _Play {
   }
 
   static _Play build(BocciaShotAnimation w) {
-    if (w.script != null && !w.script!.isEmpty) return fromScript(w.script!);
+    // La jugada del banco se acomoda al montaje de la tanda (color, cajón, blanca o
+    // distancia y diagonal propia o contraria).
+    if (w.script != null && !w.script!.isEmpty) return fromScript(w.script!.adaptTo(w.setup));
     final s = w.setup;
     final box = (s.box ?? 3).clamp(1, 6);
     final own = s.ballColor == 'azul' ? _blue : _red;

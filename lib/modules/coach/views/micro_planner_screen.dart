@@ -8,6 +8,7 @@ import '../../../core/services/effectiveness_service.dart';
 import '../../../core/services/micro_plan_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
+import '../../../data/models/play_script.dart';
 import '../../../data/models/bank_exercise.dart';
 import '../../../data/models/double_load.dart';
 import '../../../data/models/effectiveness.dart';
@@ -288,6 +289,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       initial: s.setup,
       throws: s.throws,
       profile: _distance,
+      play: PlayScript.tryParse(s.playJson),
     );
     if (result == null) return;
     setState(() {

@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/effectiveness.dart';
+import '../../../data/models/play_script.dart';
 import '../../../data/models/section_setup.dart';
+import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../../shared/widgets/court_drawing.dart';
 
 /// Colores de las bolas de boccia.
@@ -686,6 +688,7 @@ Future<SectionSetup?> showSectionSetupSheet(
   int throws = 0,
   String? applyLabel,
   DistanceProfile? profile,
+  PlayScript? play,
 }) {
   var current = initial;
   return showModalBottomSheet<SectionSetup>(
@@ -710,6 +713,23 @@ Future<SectionSetup?> showSectionSetupSheet(
                 profile: profile,
                 onChanged: (v) => setSheet(() => current = v),
               ),
+              if (play != null && !play.isEmpty) ...[
+                const SizedBox(height: 16),
+                const _Label('Así ve el atleta la jugada con este montaje', Icons.play_circle_outline_rounded),
+                const Text(
+                  'La jugada se acomoda al cajón, al color, a la blanca o la distancia y al lado de la cancha (propia o contraria).',
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 8),
+                BocciaShotAnimation(
+                  code: null,
+                  name: '',
+                  partName: '',
+                  setup: current,
+                  ownDiagonal: true,
+                  script: play,
+                ),
+              ],
               const SizedBox(height: 20),
               Row(children: [
                 TextButton(
