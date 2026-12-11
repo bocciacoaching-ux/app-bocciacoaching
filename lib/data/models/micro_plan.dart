@@ -109,6 +109,9 @@ class MicroPlanSection {
 
   bool get isOpenGoal => goalMode == 'aciertos' && (targetHits ?? 0) > 0;
 
+  /// Jugada animada (JSON), copiada del banco de ejercicios.
+  String? playJson;
+
   MicroPlanSection({
     required this.code,
     required this.name,
@@ -120,6 +123,7 @@ class MicroPlanSection {
     this.goalMode,
     this.minHitsPerSet,
     this.targetHits,
+    this.playJson,
   });
 
   /// Tamaño de tanda que se usará: el propio o el del equipo (0 = sin dividir).
@@ -139,6 +143,7 @@ class MicroPlanSection {
         goalMode: j['goalMode']?.toString().toLowerCase(),
         minHitsPerSet: (j['minHitsPerSet'] as num?)?.toInt(),
         targetHits: (j['targetHits'] as num?)?.toInt(),
+        playJson: j['playJson']?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -152,6 +157,7 @@ class MicroPlanSection {
         'goalMode': goalMode,
         'minHitsPerSet': minHitsPerSet,
         'targetHits': targetHits,
+        'playJson': playJson,
       };
 }
 

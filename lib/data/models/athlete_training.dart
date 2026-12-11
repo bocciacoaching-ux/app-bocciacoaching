@@ -303,7 +303,11 @@ class TrainingSection {
     this.minHits,
     this.targetHits,
     this.plannedThrows,
+    this.playJson,
   });
+
+  /// Jugada del entrenador para la animación (JSON); null = la genérica.
+  final String? playJson;
 
   bool get isPending => status == 'pendiente';
   bool get isDone => status == 'terminada';
@@ -490,6 +494,7 @@ class TrainingPlayer {
               minHits: _iN(s['minHits']),
               targetHits: _iN(s['targetHits']),
               plannedThrows: _iN(s['plannedThrows']),
+              playJson: s['playJson']?.toString(),
             ),
       ],
     );

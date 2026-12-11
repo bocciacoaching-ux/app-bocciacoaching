@@ -34,6 +34,33 @@ class ExerciseBankService {
         'No se pudo guardar el ejercicio.',
       );
 
+  /// Borrador de la jugada a partir de la descripción (IA). Devuelve el JSON de la jugada.
+  Future<MicroPlanResult<String>> draftPlay({
+    required String description,
+    String? componentKey,
+    String? code,
+    String? name,
+    String? ballColor,
+    int? box,
+  }) =>
+      _call(
+        () => HttpLogger.post(
+          Uri.parse('$_base/play-draft'),
+          headers: _json,
+          showErrorNotices: false,
+          body: jsonEncode({
+            'description': description,
+            'componentKey': componentKey,
+            'code': code,
+            'name': name,
+            'ballColor': ballColor,
+            'box': box,
+          }),
+        ),
+        (d) => (d as Map<String, dynamic>)['playJson'].toString(),
+        'No se pudo generar la jugada.',
+      );
+
   Future<MicroPlanResult<bool>> delete(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/$id'), headers: _json, showErrorNotices: false),
         (_) => true,

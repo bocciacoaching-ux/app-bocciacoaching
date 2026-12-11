@@ -1598,6 +1598,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         goalMode: e.goalMode,
         minHitsPerSet: e.isOpenGoal ? null : e.minHitsPerSet,
         targetHits: e.isOpenGoal ? e.targetHits : null,
+        playJson: e.playJson,
       ));
     }
     _dirty = true;

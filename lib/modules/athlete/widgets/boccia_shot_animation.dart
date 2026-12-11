@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../data/models/play_script.dart';
 import '../../../data/models/section_setup.dart';
 import '../../shared/widgets/court_drawing.dart';
 
@@ -40,7 +41,11 @@ class BocciaShotAnimation extends StatefulWidget {
     required this.ownDiagonal,
     this.animate = true,
     this.caption = true,
+    this.script,
   });
+
+  /// Jugada definida por el entrenador: si está, se anima esa y no la genérica.
+  final PlayScript? script;
 
   @override
   State<BocciaShotAnimation> createState() => _BocciaShotAnimationState();
@@ -68,7 +73,8 @@ class _BocciaShotAnimationState extends State<BocciaShotAnimation> with SingleTi
     if (old.code != widget.code ||
         old.name != widget.name ||
         old.setup != widget.setup ||
-        old.ownDiagonal != widget.ownDiagonal) {
+        old.ownDiagonal != widget.ownDiagonal ||
+        !identical(old.script, widget.script)) {
       _play = _Play.build(widget);
       if (widget.animate) {
         // Nueva tanda: la jugada arranca de cero y se sigue repitiendo.
@@ -195,7 +201,10 @@ class _Play {
   final Offset target;
   final double meters;
   const _Play(this.balls, this.caption, this.box, this.target, this.meters, this.ownColor,
-      {this.penaltyBox = false, this.ballScale = 1});
+      {this.penaltyBox = false, this.ballScale = 1, this.showMark = true});
+
+  /// Línea punteada de la distancia pedida (no en las jugadas del entrenador).
+  final bool showMark;
 
   /// Penal: cuadro de 35 × 35 cm en el centro de la cancha (cruz).
   final bool penaltyBox;
@@ -226,7 +235,80 @@ class _Play {
     };
   }
 
+  static Color _colorOf(String c) => switch (c) {
+        'blanca' => _jackColor,
+        'azul' => _blue,
+        _ => _red,
+      };
+
+  /// Anima la jugada del entrenador: bolas iniciales y lanzamientos en orden, con
+  /// las bolas que golpea cada uno.
+  static _Play fromScript(PlayScript sc) {
+    final starts = <String, (Color, Offset, double)>{};
+    final moves = <String, List<_Move>>{};
+    for (final b in sc.balls) {
+      starts[b.id] = (_colorOf(b.color), b.at, 0);
+      moves[b.id] = [];
+    }
+    final n = sc.throws.length;
+    final slot = n == 0 ? 0.0 : 0.86 / n;
+    final pos = <String, Offset>{for (final b in sc.balls) b.id: b.at};
+    for (var i = 0; i < n; i++) {
+      final t = sc.throws[i];
+      final t0 = 0.06 + i * slot;
+      final t1 = t0 + slot * 0.62;
+      final from = t.from;
+      final ms = <_Move>[];
+      var contact = t1;
+      switch (t.kind) {
+        case 'aerea':
+          ms.add(_Move(t0, t1, t.to, aerial: true, curve: Curves.easeInOutSine));
+        case 'banda':
+          final mid = t0 + (t1 - t0) * 0.5;
+          final wall = Offset((from.dx + t.toX) / 2 + 0.4, t.toY < 3 ? 0.2 : 5.8);
+          ms
+            ..add(_Move(t0, mid, wall, curve: Curves.easeInSine))
+            ..add(_Move(mid, t1, t.to, curve: Curves.easeOutCubic));
+        case 'golpea' when t.hits.isNotEmpty && pos[t.hits.first.ballId] != null:
+          final target = pos[t.hits.first.ballId]!;
+          final d = target - from;
+          final dir = d.distance == 0 ? const Offset(1, 0) : d / d.distance;
+          final hitAt = target - dir * 0.4;
+          contact = t0 + (t1 - t0) * 0.7;
+          ms
+            ..add(_Move(t0, contact, hitAt, curve: Curves.easeInQuad))
+            ..add(_Move(contact, t1, t.to, curve: Curves.easeOut));
+        default:
+          ms.add(_Move(t0, t1, t.to, curve: Curves.easeOutQuart));
+      }
+      starts[t.id] = (_colorOf(t.color), from, t0 - 0.02);
+      moves[t.id] = ms;
+      for (final h in t.hits) {
+        final list = moves[h.ballId];
+        if (list == null) continue;
+        list.add(_Move(contact, math.min(contact + slot * 0.3, 0.97), h.to, curve: Curves.easeOutCubic));
+        pos[h.ballId] = h.to;
+      }
+      pos[t.id] = t.to;
+    }
+    final balls = [
+      for (final e in starts.entries) _Ball(e.value.$1, e.value.$2, appearAt: e.value.$3, moves: moves[e.key] ?? const []),
+    ];
+    final first = sc.throws.isEmpty ? null : sc.throws.first;
+    final box = first?.box ?? 3;
+    final own = first == null || first.color == 'blanca' ? _red : _colorOf(first.color);
+    final target = sc.throws.isEmpty ? (sc.balls.isEmpty ? const Offset(8, 3) : sc.balls.first.at) : sc.throws.last.to;
+    var caption = (sc.caption ?? '').trim();
+    if (caption.isEmpty) {
+      final d = (sc.description ?? '').trim();
+      final dot = d.indexOf('.');
+      caption = d.isEmpty ? 'Jugada del entrenador' : (dot > 0 ? d.substring(0, dot) : d);
+    }
+    return _Play(balls, caption, box, target, target.dx - _Court.line, own, showMark: false);
+  }
+
   static _Play build(BocciaShotAnimation w) {
+    if (w.script != null && !w.script!.isEmpty) return fromScript(w.script!);
     final s = w.setup;
     final box = (s.box ?? 3).clamp(1, 6);
     final own = s.ballColor == 'azul' ? _blue : _red;
@@ -401,12 +483,14 @@ class _CourtPainter extends CustomPainter {
     BocciaCourt.paintBase(canvas, size, box: play.box);
 
     // Marca de la distancia pedida.
-    final mx = p(Offset(_Court.line + play.meters, 0)).dx;
-    final dash = Paint()
-      ..color = AppColors.primary.withValues(alpha: 0.35)
-      ..strokeWidth = 1;
-    for (var y = 0.0; y < size.height; y += 6) {
-      canvas.drawLine(Offset(mx, y), Offset(mx, math.min(y + 3, size.height)), dash);
+    if (play.showMark) {
+      final mx = p(Offset(_Court.line + play.meters, 0)).dx;
+      final dash = Paint()
+        ..color = AppColors.primary.withValues(alpha: 0.35)
+        ..strokeWidth = 1;
+      for (var y = 0.0; y < size.height; y += 6) {
+        canvas.drawLine(Offset(mx, y), Offset(mx, math.min(y + 3, size.height)), dash);
+      }
     }
 
     // Cuadro de penal en el centro (35 × 35 cm): el borde se pone verde

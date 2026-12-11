@@ -16,6 +16,7 @@ import '../widgets/boccia_shot_animation.dart';
 import 'quiz_take_screen.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../data/models/play_script.dart';
 /// Modo entrenamiento estilo Duolingo: cada ejercicio de la sesión es una
 /// tarjeta. Deslizar a la derecha = lo hice; a la izquierda = no lo hice.
 /// Arriba, el avance y el cronómetro (desde que el atleta inició la sesión);
@@ -1611,6 +1612,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                         setup: s.setup,
                         ownDiagonal: s.ownDiagonal,
                         animate: !preview,
+                        script: _scriptOf(s),
                       ),
                     ),
                   ),
@@ -2022,6 +2024,11 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     }
     return p.plannedDuration;
   }
+
+  /// Jugada del entrenador (leída una vez por texto, para no reiniciar la animación).
+  final _scripts = <String, PlayScript?>{};
+  PlayScript? _scriptOf(TrainingSection s) =>
+      s.playJson == null ? null : _scripts.putIfAbsent(s.playJson!, () => PlayScript.tryParse(s.playJson));
 
   SectionSetup _setupWithoutDistance(TrainingSection s) => s.setup.copyWith(clearDistance: true, clearMeters: true);
 

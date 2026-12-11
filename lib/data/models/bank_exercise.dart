@@ -40,6 +40,9 @@ class BankExercise {
   final bool isBase;
   final bool isMine;
 
+  /// Jugada para animar (JSON de PlayScript); null = animación genérica.
+  final String? playJson;
+
   const BankExercise({
     required this.id,
     required this.componentKey,
@@ -64,6 +67,7 @@ class BankExercise {
     this.author = '',
     this.isBase = false,
     this.isMine = false,
+    this.playJson,
   });
 
   bool get isOpenGoal => goalMode == 'aciertos' && (targetHits ?? 0) > 0;
@@ -132,6 +136,7 @@ class BankExercise {
         author: _s(j['author']),
         isBase: j['isBase'] == true,
         isMine: j['isMine'] == true,
+        playJson: j['playJson']?.toString(),
       );
 
   Map<String, dynamic> toSaveJson() => {
@@ -157,5 +162,6 @@ class BankExercise {
         'jackY': setup.jackY,
         'visibility': visibility,
         'teamId': teamId,
+        'playJson': playJson,
       };
 }

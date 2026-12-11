@@ -5,11 +5,12 @@ import 'package:provider/provider.dart';
 import '../../../core/services/exercise_bank_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/bank_exercise.dart';
+import '../../../data/models/play_script.dart';
 import '../../../data/models/section_setup.dart';
 import '../../../data/models/team.dart';
 import '../../../data/providers/team_provider.dart';
-import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../widgets/macrocycle_style.dart';
+import '../widgets/play_editor.dart';
 import '../widgets/section_setup_widgets.dart';
 
 /// Crear o editar un ejercicio del banco. Con [copyOf] crea uno propio a partir
@@ -54,6 +55,15 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
   String? _teamId;
   bool _saving = false;
 
+  /// Jugada animada del ejercicio.
+  PlayScript _play = PlayScript();
+  final _playDesc = TextEditingController();
+  bool _drafting = false;
+  bool _fromAi = false;
+
+  /// Cambia cuando se reemplaza la jugada (reinicia el editor).
+  Key _playKey = UniqueKey();
+
   bool get _editing => widget.exercise != null;
 
   @override
@@ -77,6 +87,8 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
       _setup = e.setup;
       _visibility = widget.copyOf != null ? 'privado' : e.visibility;
       _teamId = e.teamId;
+      _play = PlayScript.tryParse(e.playJson) ?? PlayScript();
+      _playDesc.text = _play.description ?? '';
     } else if (widget.componentKey != null && components.containsKey(widget.componentKey)) {
       _component = widget.componentKey!;
     }
@@ -89,7 +101,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _code, _objective, _description, _throws, _perSet, _hits]) {
+    for (final c in [_name, _code, _objective, _description, _throws, _perSet, _hits, _playDesc]) {
       c.dispose();
     }
     super.dispose();
@@ -104,6 +116,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
       return;
     }
     final hits = _int(_hits);
+    _play.description = _playDesc.text.trim().isEmpty ? null : _playDesc.text.trim();
     final draft = BankExercise(
       id: widget.exercise?.id ?? '',
       componentKey: _component,
@@ -124,6 +137,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
       setup: _setup,
       visibility: _visibility,
       teamId: _visibility == 'equipo' ? _teamId : null,
+      playJson: _play.encode(),
     );
     setState(() => _saving = true);
     final r = await ExerciseBankService.instance.save(draft, id: _editing ? widget.exercise!.id : null);
@@ -135,6 +149,52 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
     }
     showMacroSnack(context, _editing ? 'Ejercicio actualizado' : 'Ejercicio guardado en el banco', success: true);
     Navigator.of(context).pop(r.data);
+  }
+
+  /// Pide a la IA el borrador de la jugada a partir de la descripción.
+  Future<void> _draftPlay() async {
+    final text = _playDesc.text.trim();
+    if (text.length < 15) {
+      showMacroSnack(context, 'Describe la jugada con un poco más de detalle.', error: true);
+      return;
+    }
+    if (!_play.isEmpty) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Reemplazar la jugada'),
+          content: const Text('El borrador nuevo reemplaza la jugada que tienes en la cancha.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reemplazar')),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
+    setState(() => _drafting = true);
+    final r = await ExerciseBankService.instance.draftPlay(
+      description: text,
+      componentKey: _component,
+      code: _code.text.trim().isEmpty ? null : _code.text.trim(),
+      name: _name.text.trim(),
+      ballColor: _setup.ballColor,
+      box: _setup.box,
+    );
+    if (!mounted) return;
+    setState(() => _drafting = false);
+    final play = r.ok ? PlayScript.tryParse(r.data) : null;
+    if (play == null) {
+      showMacroSnack(context, r.error ?? 'La IA no devolvió una jugada. Ármala en la cancha.', error: true);
+      return;
+    }
+    setState(() {
+      play.description = text;
+      _play = play;
+      _fromAi = true;
+      _playKey = UniqueKey();
+    });
+    showMacroSnack(context, 'Borrador listo: revísalo en la cancha', success: true);
   }
 
   Future<void> _editSetup() async {
@@ -238,24 +298,69 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                 ]),
               ),
               const SizedBox(height: 12),
-              // Cómo lo verá el atleta: la animación usa el código, el nombre y el montaje.
+              // Jugada: descripción → borrador con IA → corrección en la cancha.
               MacroCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Text('Así lo verá el atleta', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-                  const SizedBox(height: 8),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 250),
-                    child: AnimatedBuilder(
-                      animation: Listenable.merge([_name, _code]),
-                      builder: (_, __) => BocciaShotAnimation(
-                        code: _code.text.trim().isEmpty ? null : _code.text.trim(),
-                        name: _name.text.trim(),
-                        partName: components[_component]!,
-                        setup: _setup,
-                        ownDiagonal: false,
-                      ),
+                  Row(children: [
+                    const Expanded(
+                      child: Text('Jugada', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
                     ),
+                    if (_fromAi)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(9)),
+                        child: const Text('Borrador IA',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                      ),
+                  ]),
+                  const Text('Describe cómo se comportan las bochas; la IA arma un borrador y lo corriges en la cancha.',
+                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _playDesc,
+                    maxLength: 2000,
+                    maxLines: 6,
+                    minLines: 3,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: _dec('Describe la jugada',
+                        hint: 'Ej.: La blanca a 6,5 m cerca de la banda; la azul tapa 1 m delante; la roja entra aérea y queda pegada a la blanca.'),
                   ),
+                  Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    FilledButton.icon(
+                      onPressed: _drafting ? null : _draftPlay,
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.accent6),
+                      icon: _drafting
+                          ? const SizedBox(
+                              width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
+                          : const Icon(Icons.auto_awesome_rounded, size: 18),
+                      label: Text(_drafting ? 'Generando…' : 'Generar animación'),
+                    ),
+                    if (!_play.isEmpty)
+                      TextButton(
+                        onPressed: () => setState(() {
+                          _play.balls.clear();
+                          _play.throws.clear();
+                          _fromAi = false;
+                          _playKey = UniqueKey();
+                        }),
+                        child: const Text('Quitar jugada'),
+                      ),
+                  ]),
+                  const SizedBox(height: 12),
+                  PlayEditor(
+                    key: _playKey,
+                    script: _play,
+                    ownColor: _setup.ballColor == 'azul' ? 'azul' : 'roja',
+                    ownBox: _setup.box ?? (_setup.ballColor == 'azul' ? 4 : 3),
+                    onChanged: () => setState(() {}),
+                  ),
+                  if (_fromAi)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text('Revisa el borrador: si algo no quedó como lo describiste, mueve la bola o edita el paso.',
+                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    ),
                 ]),
               ),
               const SizedBox(height: 12),
