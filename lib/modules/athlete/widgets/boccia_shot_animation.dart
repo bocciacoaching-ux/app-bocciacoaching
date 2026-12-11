@@ -28,6 +28,9 @@ class BocciaShotAnimation extends StatefulWidget {
   /// false = cuadro fijo (p. ej. la tarjeta de atrás).
   final bool animate;
 
+  /// Texto que explica la jugada debajo de la cancha.
+  final bool caption;
+
   const BocciaShotAnimation({
     super.key,
     required this.code,
@@ -36,6 +39,7 @@ class BocciaShotAnimation extends StatefulWidget {
     required this.setup,
     required this.ownDiagonal,
     this.animate = true,
+    this.caption = true,
   });
 
   @override
@@ -95,7 +99,7 @@ class _BocciaShotAnimationState extends State<BocciaShotAnimation> with SingleTi
     return LayoutBuilder(builder: (context, c) {
       // En pantallas bajas se encoge la cancha; si no cabe, se omite el texto.
       if (c.maxHeight.isFinite && c.maxHeight < 36) return const SizedBox.shrink();
-      final showCaption = !c.maxHeight.isFinite || c.maxHeight >= 90;
+      final showCaption = widget.caption && (!c.maxHeight.isFinite || c.maxHeight >= 90);
       return Semantics(
         label: _play.caption,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
