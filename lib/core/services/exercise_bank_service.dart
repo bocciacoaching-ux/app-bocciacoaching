@@ -1,0 +1,63 @@
+import 'dart:convert';
+
+import '../../data/models/bank_exercise.dart';
+import '../constants/app_config.dart';
+import '../network/http_logger.dart';
+import 'micro_plan_service.dart' show MicroPlanResult;
+
+/// Banco de ejercicios (`/api/v1/exercise-bank`).
+class ExerciseBankService {
+  ExerciseBankService._();
+  static final ExerciseBankService instance = ExerciseBankService._();
+
+  String get _base => '${AppConfig.baseUrl}/v1/exercise-bank';
+  static const _json = {'Content-Type': 'application/json'};
+
+  /// Copia en memoria de la última lista (para abrir el banco sin esperar).
+  List<BankExercise>? cached;
+
+  Future<MicroPlanResult<List<BankExercise>>> list() async {
+    final r = await _call(
+      () => HttpLogger.get(Uri.parse(_base), showErrorNotices: false),
+      (d) => (d as List).whereType<Map<String, dynamic>>().map(BankExercise.fromJson).toList(),
+      'No se pudo cargar el banco de ejercicios.',
+    );
+    if (r.ok) cached = r.data;
+    return r;
+  }
+
+  Future<MicroPlanResult<BankExercise>> save(BankExercise e, {String? id}) => _call(
+        () => id == null
+            ? HttpLogger.post(Uri.parse(_base), headers: _json, showErrorNotices: false, body: jsonEncode(e.toSaveJson()))
+            : HttpLogger.put(Uri.parse('$_base/$id'), headers: _json, showErrorNotices: false, body: jsonEncode(e.toSaveJson())),
+        (d) => BankExercise.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar el ejercicio.',
+      );
+
+  Future<MicroPlanResult<bool>> delete(String id) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/$id'), headers: _json, showErrorNotices: false),
+        (_) => true,
+        'No se pudo borrar el ejercicio.',
+      );
+
+  Future<MicroPlanResult<T>> _call<T>(
+    Future<dynamic> Function() request,
+    T Function(Object? data) parse,
+    String fallback,
+  ) async {
+    try {
+      final res = await request();
+      final body = res.body.isEmpty ? null : jsonDecode(res.body);
+      final message = body is Map ? body['message']?.toString() : null;
+      if (res.statusCode >= 200 && res.statusCode < 300 && body is Map && body['success'] != false) {
+        return MicroPlanResult(data: parse(body['data']), message: message);
+      }
+      if (res.statusCode == 404 && message == null || res.statusCode == 405) {
+        return const MicroPlanResult(error: 'El servidor aún no tiene el banco de ejercicios. Despliega la API.');
+      }
+      return MicroPlanResult(error: message ?? fallback);
+    } catch (_) {
+      return const MicroPlanResult(error: 'No se pudo conectar con el servidor. Revisa tu conexión.');
+    }
+  }
+}
