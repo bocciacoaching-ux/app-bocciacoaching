@@ -49,7 +49,7 @@ Future<T?> showAppModal<T>({
                   child: IconButton(
                     tooltip: 'Cerrar',
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary),
+                    icon: Icon(Icons.close_rounded, color: AppColors.textSecondary),
                     onPressed: () => Navigator.of(ctx).maybePop(),
                   ),
                 ),

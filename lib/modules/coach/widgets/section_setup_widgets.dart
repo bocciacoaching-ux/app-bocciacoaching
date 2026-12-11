@@ -186,7 +186,7 @@ class SectionSetupEditor extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           'Distancias más débiles: ${profile!.weakest.map((m) => '${SectionSetup.metersLabel(m)} (${profile!.at(m)?.percent.round() ?? '—'} %)').join(' · ')}',
-          style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
         ),
       ],
       const SizedBox(height: 16),
@@ -333,7 +333,7 @@ class _SetupCourtPainter extends CustomPainter {
   _SetupCourtPainter({required this.setup, required this.valid});
 
   /// Color de la camiseta y de las bolas del atleta (roja si no se eligió).
-  Color get _own => setup.ballColor == 'azul' ? const Color(0xFF1565C0) : const Color(0xFFD32F2F);
+  Color get _own => setup.ballColor == 'azul' ? AppColors.chart1 : AppColors.error;
 
   void _pill(Canvas canvas, Offset center, String text, Color color, double k) {
     final tp = TextPainter(
@@ -718,7 +718,7 @@ Future<SectionSetup?> showSectionSetupSheet(
               if (play != null && !play.isEmpty) ...[
                 const SizedBox(height: 16),
                 const _Label('Así ve el atleta la jugada con este montaje', Icons.play_circle_outline_rounded),
-                const Text(
+                Text(
                   'La jugada se acomoda al cajón, al color, a la blanca o la distancia y al lado de la cancha (propia o contraria).',
                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),

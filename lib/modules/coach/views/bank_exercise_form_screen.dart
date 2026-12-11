@@ -331,11 +331,11 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                             color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(9)),
-                        child: const Text('Borrador IA',
+                        child: Text('Borrador IA',
                             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary)),
                       ),
                   ]),
-                  const Text('Describe cómo se comportan las bochas; la IA arma un borrador y lo corriges en la cancha.',
+                  Text('Describe cómo se comportan las bochas; la IA arma un borrador y lo corriges en la cancha.',
                       style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   const SizedBox(height: 10),
                   TextField(
@@ -350,7 +350,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                   Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     FilledButton.icon(
                       onPressed: _drafting ? null : _draftPlay,
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.accent6),
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.chart3),
                       icon: _drafting
                           ? const SizedBox(
                               width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
@@ -398,7 +398,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                     label: Text(_play.isEmpty ? 'Armar la jugada en la cancha' : 'Editar la jugada en la cancha'),
                   ),
                   if (_fromAi)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text('Revisa el borrador: si algo no quedó como lo describiste, mueve la bola o edita el paso.',
                           style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),

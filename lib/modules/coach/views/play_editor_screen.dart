@@ -479,7 +479,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, c.text),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
             child: const Text('Listo'),
           ),
         ],
@@ -553,7 +553,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
           label: Text(e.type == 'texto' ? 'Cambiar texto' : (name.isEmpty ? 'Ponerle nombre' : 'Cambiar nombre')),
         ),
       ]),
-      Text(hint, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      Text(hint, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
     ]);
   }
 
@@ -766,7 +766,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
 
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(top: 12, bottom: 6),
-        child: Text(t, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.textSecondary)),
+        child: Text(t, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.textSecondary)),
       );
 
   /// Panel de acciones de un lanzamiento (en línea en pantallas anchas; en una hoja en el teléfono).
@@ -917,7 +917,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       if (t.kind == 'montar') ...[
         _label('Queda encima de'),
         if (ids.isEmpty)
-          const Text('No hay bolas en la cancha.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+          Text('No hay bolas en la cancha.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
         else
           Wrap(spacing: 6, runSpacing: 6, children: [
             for (final id in ids)
@@ -941,14 +941,14 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       ],
       _label('Bolas que desplaza y dónde terminan'),
       if (ids.isEmpty)
-        const Text('No hay otras bolas en la cancha todavía.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+        Text('No hay otras bolas en la cancha todavía.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
       else ...[
         for (var j = 0; j < t.hits.length; j++)
           Container(
             margin: const EdgeInsets.only(bottom: 6),
             padding: const EdgeInsets.fromLTRB(10, 6, 4, 8),
             decoration: BoxDecoration(
-              border: Border.all(color: AppColors.neutral8),
+              border: Border.all(color: AppColors.border),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -977,7 +977,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                 ),
               ]),
               Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                const Text('La golpea:', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                Text('La golpea:', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ChoiceChip(
                   visualDensity: VisualDensity.compact,
                   label: Text('la ${t.color} lanzada'),
@@ -1036,7 +1036,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       ],
       _label('Éxito si…'),
       if (zones.isEmpty)
-        const Text('Agrega una zona objetivo para definir cuándo vale.',
+        Text('Agrega una zona objetivo para definir cuándo vale.',
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
       else
         Wrap(spacing: 6, runSpacing: 6, children: [
@@ -1090,7 +1090,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         const SizedBox(height: 14),
         FilledButton(
           onPressed: close,
-          style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(44)),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill, minimumSize: const Size.fromHeight(44)),
           child: const Text('Listo'),
         ),
       ],
@@ -1155,7 +1155,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         _Tool.line => const Icon(Icons.more_horiz_rounded, size: 20, color: BocciaCourt.tapeColor),
         _Tool.text => const Icon(Icons.text_fields_rounded, size: 18, color: BocciaCourt.textColor),
         _Tool.throwBall => const Icon(Icons.call_made_rounded, size: 18),
-        _Tool.via => const Icon(Icons.radio_button_unchecked_rounded, size: 18, color: AppColors.primary),
+        _Tool.via => Icon(Icons.radio_button_unchecked_rounded, size: 18, color: AppColors.primary),
         _Tool.select => const Icon(Icons.pan_tool_alt_outlined, size: 18),
       };
 
@@ -1168,7 +1168,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
   Widget _palette() {
     Widget section(String t) => Padding(
           padding: const EdgeInsets.only(top: 12, bottom: 2),
-          child: Text(t, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.neutral5, letterSpacing: 0.6)),
+          child: Text(t, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.textSecondary, letterSpacing: 0.6)),
         );
     Widget tile(_Tool t, String label) {
       final on = _tool == t;
@@ -1184,7 +1184,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: on ? AppColors.primary : AppColors.neutral8, width: on ? 2 : 1),
+                border: Border.all(color: on ? AppColors.primary : AppColors.border, width: on ? 2 : 1),
               ),
               child: Row(children: [
                 SizedBox(width: 22, child: Center(child: _toolIcon(t))),
@@ -1206,7 +1206,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       section('ACCIONES'),
       for (final (t, l) in _tools.skip(9)) tile(t, l),
       const SizedBox(height: 10),
-      Text(_hint, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      Text(_hint, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
     ]));
   }
 
@@ -1231,7 +1231,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
         ),
         child: child,
       );
@@ -1289,7 +1289,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         ),
         if (_sel != null && !_playing)
           ActionChip(
-            avatar: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.error),
+            avatar: Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.error),
             label: const Text('Borrar'),
             onPressed: _deleteSelected,
           ),
@@ -1319,7 +1319,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Text('Pasos de la jugada', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
       if (sc.isEmpty)
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 6),
           child: Text('Elige una herramienta y toca la cancha para empezar.',
               style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
@@ -1363,12 +1363,12 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.neutral8, width: selected ? 1.6 : 1),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             CircleAvatar(
               radius: 11,
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               child: Text(n, style: const TextStyle(color: AppColors.white, fontSize: 11, fontWeight: FontWeight.w800)),
             ),
             const SizedBox(width: 10),
@@ -1398,7 +1398,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir editando')),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.errorFill),
             child: const Text('Salir'),
           ),
         ],
@@ -1423,7 +1423,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.white,
+          backgroundColor: AppColors.surface,
           elevation: 0,
           centerTitle: true,
           title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
@@ -1435,7 +1435,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                   _dirty = false;
                   Navigator.of(context).pop(sc);
                 },
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
                 child: const Text('Listo'),
               ),
             ),
@@ -1462,7 +1462,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
                             Center(child: _court(box.maxWidth)),
                             if (_placing != null) ...[
                               const SizedBox(height: 6),
-                              Text(_hint, style: const TextStyle(fontSize: 12, color: AppColors.primary)),
+                              Text(_hint, style: TextStyle(fontSize: 12, color: AppColors.primary)),
                             ],
                           ]),
                         )),
