@@ -888,6 +888,16 @@ class _TrainingSessionDetailScreenState
             Text(e.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             Text(targetLabel(e.ownDiagonal, e.setup),
                 style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            if (e.goalLabel != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.flag_rounded, size: 12, color: AppColors.success),
+                  const SizedBox(width: 3),
+                  Text(e.goalLabel!,
+                      style: const TextStyle(fontSize: 11, color: AppColors.success, fontWeight: FontWeight.w700)),
+                ]),
+              ),
             if (!e.setup.isEmpty) ...[
               const SizedBox(height: 3),
               SectionSetupChips(setup: e.setup, throws: e.throws),
@@ -919,8 +929,17 @@ class _TrainingSessionDetailScreenState
                   if (pct != null) ...[
                     const TextSpan(text: ' · '),
                     TextSpan(text: '${e.hits}', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                    TextSpan(text: ' aciertos ($pct %)'),
+                    TextSpan(text: e.isOpenGoal ? ' aciertos en ${e.hitThrows} lanzamientos ($pct %)' : ' aciertos ($pct %)'),
                   ],
+                  if (e.goalLabel != null && e.doneSets > 0)
+                    TextSpan(
+                      text: e.isOpenGoal
+                          ? (e.setsOnGoal > 0 ? ' · meta lograda' : ' · sin lograr la meta')
+                          : ' · ${e.setsOnGoal}/${e.doneSets} en meta',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: e.setsOnGoal == e.doneSets ? AppColors.success : AppColors.warning),
+                    ),
                 ]),
                 style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
               ),
@@ -930,7 +949,7 @@ class _TrainingSessionDetailScreenState
         const SizedBox(width: 8),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text('${e.throws}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-          Text(e.setCount > 1 ? e.splitLabel : 'Sin dividir',
+          Text(e.isOpenGoal ? 'volumen abierto' : e.setCount > 1 ? e.splitLabel : 'Sin dividir',
               style: const TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
         ]),
       ]),

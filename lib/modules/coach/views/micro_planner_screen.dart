@@ -1672,7 +1672,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             ),
             if (s.throws > 0) ...[
               const SizedBox(height: 5),
-              _setsChip(plan, day, c, s),
+              Wrap(spacing: 6, runSpacing: 4, children: [
+                if (!s.isOpenGoal) _setsChip(plan, day, c, s),
+                _goalChip(plan, c, s),
+              ]),
             ],
           ]),
         ),
@@ -1715,6 +1718,164 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         ]),
       ),
     );
+  }
+
+  // ── Meta del ejercicio ────────────────────────────────────────────
+
+  /// Efectividad del atleta en este ejercicio (0..1) o null si no hay datos.
+  double? _average(MicroPlan plan, MicroPlanSection s) =>
+      s.code.isEmpty ? null : plan.exerciseAverages[s.code.toUpperCase()];
+
+  /// "🎯 Meta 6/10", "🎯 Solo aciertos: 5" o "🎯 Sin meta".
+  Widget _goalChip(MicroPlan plan, MicroPlanComponent c, MicroPlanSection s) {
+    final size = s.sets(plan.defaultThrowsPerSet, unit: c.isTwoByOne ? 2 : 1).first;
+    final avg = _average(plan, s);
+    final low = !s.isOpenGoal &&
+        (s.minHitsPerSet ?? 0) > 0 &&
+        avg != null &&
+        (s.minHitsPerSet! / size) < avg - 0.005;
+    final text = s.isOpenGoal
+        ? 'Solo aciertos: ${s.targetHits}'
+        : (s.minHitsPerSet ?? 0) > 0
+            ? 'Meta ${s.minHitsPerSet}/$size'
+            : 'Sin meta';
+    final color = low ? AppColors.warning : (text == 'Sin meta' ? AppColors.textSecondary : AppColors.success);
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => _editGoal(plan, c, s),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(8)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(low ? Icons.warning_amber_rounded : Icons.flag_rounded, size: 13, color: color),
+          const SizedBox(width: 4),
+          Text(text, style: TextStyle(fontSize: 11.5, color: color, fontWeight: FontWeight.w700)),
+          Icon(Icons.arrow_drop_down_rounded, size: 16, color: color),
+        ]),
+      ),
+    );
+  }
+
+  /// Hoja de la meta: volumen + aciertos mínimos por tanda, o "solo aciertos" con tope.
+  Future<void> _editGoal(MicroPlan plan, MicroPlanComponent c, MicroPlanSection s) async {
+    final unit = c.isTwoByOne ? 2 : 1;
+    final avg = _average(plan, s);
+    var open = s.isOpenGoal;
+    var minHits = s.minHitsPerSet ?? 0;
+    var target = s.targetHits ?? (s.throws >= 5 ? 5 : s.throws);
+    var cap = s.throws;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) {
+        // Tamaño de tanda que tendría en modo volumen (la meta es por tanda).
+        final size = splitSets(s.throws, s.throwsPerSet ?? plan.defaultThrowsPerSet ?? 0, unit: unit).first;
+        if (minHits > size) minHits = size;
+        final goalPct = size == 0 ? 0.0 : minHits / size;
+        final low = !open && minHits > 0 && avg != null && goalPct < avg - 0.005;
+        Widget stepper(String label, int value, int min, int max, ValueChanged<int> onChanged) => Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Row(children: [
+                Expanded(child: Text(label, style: const TextStyle(fontSize: 13.5))),
+                IconButton.filledTonal(
+                  onPressed: value > min ? () => setSheet(() => onChanged(value - 1)) : null,
+                  icon: const Icon(Icons.remove_rounded),
+                ),
+                SizedBox(
+                  width: 44,
+                  child: Text('$value',
+                      textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                ),
+                IconButton.filledTonal(
+                  onPressed: value < max ? () => setSheet(() => onChanged(value + 1)) : null,
+                  icon: const Icon(Icons.add_rounded),
+                ),
+              ]),
+            );
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              const Text('Meta del ejercicio', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 2),
+              Text('${s.code.isEmpty ? '' : '${s.code} · '}${s.name}',
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+              const SizedBox(height: 12),
+              SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: false, label: Text('Volumen + aciertos')),
+                  ButtonSegment(value: true, label: Text('Solo aciertos')),
+                ],
+                selected: {open},
+                showSelectedIcon: false,
+                onSelectionChanged: (v) => setSheet(() => open = v.first),
+              ),
+              if (!open) ...[
+                stepper('Aciertos mínimos por tanda de $size', minHits, 0, size, (v) => minHits = v),
+                const SizedBox(height: 6),
+                Text(
+                  minHits == 0
+                      ? 'Sin meta: el atleta solo registra sus aciertos.'
+                      : 'Meta ${(goalPct * 100).round()} %${avg == null ? '' : ' · promedio del atleta en ${s.code}: ${(avg * 100).round()} %'}',
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                ),
+                if (low) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                        color: AppColors.warning.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(10)),
+                    child: Text(
+                      'La meta está por debajo de su promedio (${(avg! * 100).round()} %). Para mantenerlo: '
+                      '${(avg * size).ceil()} de $size; para subir 1–2 %: ${((avg + 0.02) * size).ceil().clamp(0, size)} de $size.',
+                      style: const TextStyle(fontSize: 12.5),
+                    ),
+                  ),
+                ],
+              ] else ...[
+                stepper('Aciertos pedidos', target, 1, cap, (v) => target = v),
+                stepper('Tope de lanzamientos', cap, target, 500, (v) => cap = v),
+                const SizedBox(height: 6),
+                Text(
+                  'El atleta lanza hasta lograr $target aciertos. Los tiros que use salen del saldo del bloque '
+                  '(se reservan $cap) y la app calcula su efectividad real.'
+                  '${avg == null ? '' : ' Su promedio en ${s.code}: ${(avg * 100).round()} %, unos ${(target / (avg <= 0 ? 1 : avg)).ceil()} lanzamientos.'}',
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                ),
+              ],
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: const Text('Listo'),
+                ),
+              ),
+            ]),
+          ),
+        );
+      }),
+    );
+    if (ok != true || !mounted) return;
+    setState(() {
+      if (open) {
+        s.goalMode = 'aciertos';
+        s.targetHits = target;
+        s.minHitsPerSet = null;
+        s.throws = cap;
+      } else {
+        s.goalMode = minHits > 0 ? 'volumen' : null;
+        s.minHitsPerSet = minHits > 0 ? minHits : null;
+        s.targetHits = null;
+      }
+    });
+    _changed();
   }
 
   /// Hoja para elegir los lanzamientos por tanda del ejercicio (o de todo el día).

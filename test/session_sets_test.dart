@@ -50,4 +50,21 @@ void main() {
     expect(e.splitLabel, '3 tandas de 10');
     expect(exercises.last.setCount, 1);
   });
+
+  test('meta: tandas en meta y solo aciertos', () {
+    const a = SessionSection(sessionPartId: 'p', sessionSectionId: 'a', name: 'S2 · Arrime', numberOfThrows: 10,
+        status: 'terminada', hits: 7, setGroupId: 'g', setIndex: 1, setCount: 2, minHits: 6, goalMode: 'volumen');
+    const b = SessionSection(sessionPartId: 'p', sessionSectionId: 'b', name: 'S2 · Arrime', numberOfThrows: 10,
+        status: 'terminada', hits: 5, setGroupId: 'g', setIndex: 2, setCount: 2, minHits: 6, goalMode: 'volumen');
+    final e = SessionExercise.of([a, b]).single;
+    expect(e.goalLabel, 'Meta 6/10 por tanda');
+    expect(e.setsOnGoal, 1);
+
+    const open = SessionSection(sessionPartId: 'p', sessionSectionId: 'c', name: 'S5 · Romper', numberOfThrows: 9,
+        status: 'terminada', hits: 5, goalMode: 'aciertos', targetHits: 5, plannedThrows: 12);
+    final o = SessionExercise.of([open]).single;
+    expect(o.isOpenGoal, isTrue);
+    expect(o.goalLabel, 'Solo aciertos: 5 · tope 12');
+    expect(o.setsOnGoal, 1);
+  });
 }

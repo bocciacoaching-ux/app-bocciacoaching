@@ -97,6 +97,17 @@ class MicroPlanSection {
   /// 0 = sin dividir (una sola tanda).
   int? throwsPerSet;
 
+  /// Meta: "volumen" (por defecto) o "aciertos" (volumen abierto: [throws] es el tope).
+  String? goalMode;
+
+  /// Aciertos mínimos por tanda (modo volumen).
+  int? minHitsPerSet;
+
+  /// Aciertos pedidos (modo solo aciertos).
+  int? targetHits;
+
+  bool get isOpenGoal => goalMode == 'aciertos' && (targetHits ?? 0) > 0;
+
   MicroPlanSection({
     required this.code,
     required this.name,
@@ -105,10 +116,13 @@ class MicroPlanSection {
     required this.ownDiagonal,
     this.setup = SectionSetup.empty,
     this.throwsPerSet,
+    this.goalMode,
+    this.minHitsPerSet,
+    this.targetHits,
   });
 
   /// Tamaño de tanda que se usará: el propio o el del equipo (0 = sin dividir).
-  int setSize(int? teamDefault) => throwsPerSet ?? teamDefault ?? 0;
+  int setSize(int? teamDefault) => isOpenGoal ? 0 : (throwsPerSet ?? teamDefault ?? 0);
 
   /// Tandas en que queda el ejercicio (mismo reparto que la API).
   List<int> sets(int? teamDefault, {int unit = 1}) => splitSets(throws, setSize(teamDefault), unit: unit);
@@ -121,6 +135,9 @@ class MicroPlanSection {
         ownDiagonal: j['ownDiagonal'] == true,
         setup: SectionSetup.fromJson(j),
         throwsPerSet: (j['throwsPerSet'] as num?)?.toInt(),
+        goalMode: j['goalMode']?.toString().toLowerCase(),
+        minHitsPerSet: (j['minHitsPerSet'] as num?)?.toInt(),
+        targetHits: (j['targetHits'] as num?)?.toInt(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -131,6 +148,9 @@ class MicroPlanSection {
         'ownDiagonal': ownDiagonal,
         ...setup.toJson(),
         'throwsPerSet': throwsPerSet,
+        'goalMode': goalMode,
+        'minHitsPerSet': minHitsPerSet,
+        'targetHits': targetHits,
       };
 }
 
@@ -468,6 +488,9 @@ class MicroPlan {
   /// Sesión que se está editando (su día trae lo que tiene hoy).
   final String? editingSessionId;
 
+  /// Efectividad del atleta por código de ejercicio (0..1), últimos 120 días.
+  final Map<String, double> exerciseAverages;
+
   MicroPlan({
     required this.microcycleId,
     required this.macrocycleId,
@@ -486,6 +509,7 @@ class MicroPlan {
     this.alerts,
     this.defaultThrowsPerSet,
     this.editingSessionId,
+    this.exerciseAverages = const {},
   });
 
   int get weekThrows => days.fold(0, (a, d) => a + d.throws);
@@ -520,6 +544,10 @@ class MicroPlan {
       alerts: j['alerts'] is Map<String, dynamic> ? PlanningAlerts.fromJson(_map(j['alerts'])) : null,
       defaultThrowsPerSet: (j['defaultThrowsPerSet'] as num?)?.toInt(),
       editingSessionId: j['editingSessionId']?.toString(),
+      exerciseAverages: {
+        for (final a in _list(j['exerciseAverages']))
+          if (a['code'] != null) a['code'].toString().toUpperCase(): (a['effectiveness'] as num?)?.toDouble() ?? 0,
+      },
     );
   }
 
