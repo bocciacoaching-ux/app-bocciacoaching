@@ -1,0 +1,20 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:boccia_coaching_app/data/models/section_setup.dart';
+
+void main() {
+  test('distancia lineal y diagonal a la blanca (igual que la API)', () {
+    const s = SectionSetup(box: 3, jackX: 420, jackY: 650);
+    expect(s.linearMeters, 6.5);
+    expect(s.diagonalMeters, 6.7);
+    expect(const SectionSetup(box: 3, jackX: 250, jackY: 400).diagonalMeters, 4.0);
+    expect(const SectionSetup(jackX: 300, jackY: 600).diagonalMeters, 6.0);
+    expect(const SectionSetup(box: 3).diagonalMeters, isNull);
+  });
+
+  test('la blanca viaja en el JSON', () {
+    final s = SectionSetup.fromJson({'box': 4, 'jackX': 350, 'jackY': 500});
+    expect(s.hasJack, isTrue);
+    expect(s.toJson()['jackY'], 500);
+    expect(s.copyWith(clearJack: true).hasJack, isFalse);
+  });
+}

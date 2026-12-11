@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -26,6 +28,25 @@ String _pct(double v) => v == v.roundToDouble() ? '${v.round()} %' : '${v.toStri
 
 /// Formulario del montaje de un ejercicio: modalidad, color, cajón,
 /// distancia y reparto de lanzamientos por mano.
+/// Elige el color al azar, como el sorteo de la cámara de llamadas.
+String drawBallColor([math.Random? random]) => (random ?? math.Random()).nextBool() ? 'roja' : 'azul';
+
+/// Cambia el color y, si el cajón era el habitual del otro color, pasa al de este.
+SectionSetup withBallColor(SectionSetup v, String c) {
+  final other = c == 'roja' ? 'azul' : 'roja';
+  final swapBox = v.box == null || v.box == SectionSetup.defaultBox(v.modality, other);
+  return withJackMeters(v.copyWith(
+    ballColor: c,
+    box: swapBox && v.modality != null ? SectionSetup.defaultBox(v.modality, c) : v.box,
+  ));
+}
+
+/// Con la blanca ubicada, la distancia de trabajo es la diagonal (recorrido real).
+SectionSetup withJackMeters(SectionSetup v) {
+  final d = v.diagonalMeters;
+  return d == null ? v : v.copyWith(meters: d.clamp(0.5, 12.5).toDouble());
+}
+
 class SectionSetupEditor extends StatelessWidget {
   final SectionSetup value;
   final ValueChanged<SectionSetup> onChanged;
@@ -61,20 +82,21 @@ class SectionSetupEditor extends StatelessWidget {
             avatar: CircleAvatar(radius: 8, backgroundColor: ballColorOf(c)),
             label: Text(SectionSetup.colorLabel(c)),
             selected: v.ballColor == c,
-            onSelected: (sel) {
-              if (!sel) {
-                onChanged(v.copyWith(clearColor: true));
-                return;
-              }
-              // Si el cajón era el habitual del otro color, se pasa al de este.
-              final other = c == 'roja' ? 'azul' : 'roja';
-              final swapBox = v.box == null || v.box == SectionSetup.defaultBox(v.modality, other);
-              onChanged(v.copyWith(
-                ballColor: c,
-                box: swapBox && v.modality != null ? SectionSetup.defaultBox(v.modality, c) : v.box,
-              ));
-            },
+            onSelected: (sel) => onChanged(sel ? withBallColor(v, c) : v.copyWith(clearColor: true)),
           ),
+        ActionChip(
+          avatar: const Icon(Icons.casino_outlined, size: 18, color: AppColors.primary),
+          label: const Text('Sortear'),
+          tooltip: 'Al azar, como en la cámara de llamadas',
+          onPressed: () {
+            final c = drawBallColor();
+            onChanged(withBallColor(v, c));
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+              content: Text('Sorteo: salió ${SectionSetup.colorLabel(c).toLowerCase()}'),
+              duration: const Duration(seconds: 2),
+            ));
+          },
+        ),
       ]),
       const SizedBox(height: 16),
       _Label(
@@ -91,8 +113,11 @@ class SectionSetupEditor extends StatelessWidget {
         selected: v.box,
         valid: v.modality == null ? const [] : validBoxes,
         color: ballColorOf(v.ballColor),
-        onTap: (b) => onChanged(v.box == b ? v.copyWith(clearBox: true) : v.copyWith(box: b)),
+        onTap: (b) => onChanged(withJackMeters(v.box == b ? v.copyWith(clearBox: true) : v.copyWith(box: b))),
       ),
+      const SizedBox(height: 16),
+      const _Label('Ubicación de la blanca', Icons.place_outlined, hint: 'Toca la cancha · cuadrícula de 50 cm'),
+      CourtPicker(value: v, onChanged: onChanged),
       const SizedBox(height: 16),
       const _Label('Distancia', Icons.straighten_rounded),
       Wrap(spacing: 8, children: [
@@ -109,6 +134,191 @@ class SectionSetupEditor extends StatelessWidget {
       _HandSplitEditor(value: v, throws: throws, onChanged: onChanged),
     ]);
   }
+}
+
+/// Cancha con cuadrícula de 50 cm: se toca un cajón para elegirlo y la zona de
+/// juego para ubicar la blanca. Muestra la distancia lineal (desde la línea de
+/// lanzamiento) y la diagonal (recorrido real desde el cajón).
+class CourtPicker extends StatelessWidget {
+  final SectionSetup value;
+  final ValueChanged<SectionSetup> onChanged;
+  final double maxWidth;
+
+  const CourtPicker({super.key, required this.value, required this.onChanged, this.maxWidth = 340});
+
+  /// Largo total dibujado: 10 m de juego + 2,5 m de cajones.
+  static const _totalCm = 1250.0;
+
+  void _tap(Offset p, double w) {
+    final scale = SectionSetup.courtWidthCm / w;
+    final xCm = p.dx * scale;
+    final yCm = p.dy * scale;
+    final v = value;
+    if (yCm >= SectionSetup.playLengthCm) {
+      // Zona de cajones: cajón 1 a 6 de izquierda a derecha.
+      final b = (xCm ~/ 100 + 1).clamp(1, 6);
+      final valid = v.modality == null || SectionSetup.boxesFor(v.modality).contains(b);
+      if (valid) onChanged(withJackMeters(v.copyWith(box: b)));
+      return;
+    }
+    final jx = ((xCm / 50).round() * 50).clamp(0, SectionSetup.courtWidthCm);
+    final jy = (((SectionSetup.playLengthCm - yCm) / 50).round() * 50).clamp(50, SectionSetup.playLengthCm);
+    onChanged(withJackMeters(v.copyWith(jackX: jx, jackY: jy)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final v = value;
+    return LayoutBuilder(builder: (context, constraints) {
+      final w = math.min(constraints.maxWidth, maxWidth);
+      final h = w * _totalCm / SectionSetup.courtWidthCm;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Center(
+          child: GestureDetector(
+            onTapUp: (d) => _tap(d.localPosition, w),
+            child: CustomPaint(
+              size: Size(w, h),
+              painter: _CourtPainter(
+                setup: v,
+                valid: v.modality == null ? const [1, 2, 3, 4, 5, 6] : SectionSetup.boxesFor(v.modality),
+                ball: ballColorOf(v.ballColor),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(children: [
+          _CourtStat(label: 'salida', value: v.box == null ? '—' : 'Cajón ${v.box}', color: AppColors.textPrimary),
+          const SizedBox(width: 6),
+          _CourtStat(
+              label: 'lineal',
+              value: v.hasJack ? SectionSetup.metersLabel(v.linearMeters!) : '—',
+              color: AppColors.primary),
+          const SizedBox(width: 6),
+          _CourtStat(
+              label: 'diagonal (real)',
+              value: v.hasJack ? SectionSetup.metersLabel(v.diagonalMeters!) : '—',
+              color: const Color(0xFFE0592A)),
+        ]),
+        const SizedBox(height: 4),
+        Row(children: [
+          const Expanded(
+            child: Text('La diagonal es el recorrido real del cajón a la blanca: define la fuerza.',
+                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+          ),
+          if (v.hasJack)
+            TextButton(
+              onPressed: () => onChanged(v.copyWith(clearJack: true, clearMeters: true)),
+              child: const Text('Quitar blanca'),
+            ),
+        ]),
+      ]);
+    });
+  }
+}
+
+class _CourtStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  const _CourtStat({required this.label, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
+          child: Column(children: [
+            Text(value, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: color)),
+            Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+          ]),
+        ),
+      );
+}
+
+class _CourtPainter extends CustomPainter {
+  final SectionSetup setup;
+  final List<int> valid;
+  final Color ball;
+  _CourtPainter({required this.setup, required this.valid, required this.ball});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / SectionSetup.courtWidthCm;
+    Offset p(double xCm, double yCm) => Offset(xCm * k, yCm * k);
+    const line = Color(0xFF2F5E7E);
+    final rect = Offset.zero & size;
+    canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(8)), Paint()..color = const Color(0xFFF7FAFC));
+    final grid = Paint()
+      ..color = const Color(0xFFD7E3EC)
+      ..strokeWidth = 1;
+    for (var x = 0; x <= SectionSetup.courtWidthCm; x += 50) {
+      canvas.drawLine(p(x.toDouble(), 0), p(x.toDouble(), 1250), grid);
+    }
+    for (var y = 0; y <= 1250; y += 50) {
+      canvas.drawLine(p(0, y.toDouble()), p(600, y.toDouble()), grid);
+    }
+    final stroke = Paint()
+      ..color = line
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    // Cajones (línea de lanzamiento a 10 m del fondo).
+    for (var i = 0; i < 6; i++) {
+      final r = Rect.fromPoints(p(i * 100.0, 1000), p((i + 1) * 100.0, 1250));
+      final selected = setup.box == i + 1;
+      final enabled = valid.contains(i + 1);
+      if (selected) canvas.drawRect(r, Paint()..color = ball.withValues(alpha: 0.22));
+      if (!enabled) canvas.drawRect(r, Paint()..color = const Color(0x14000000));
+      canvas.drawRect(r, stroke);
+      final tp = TextPainter(
+        text: TextSpan(
+            text: '${i + 1}',
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: enabled ? line : AppColors.neutral6)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, r.center - Offset(tp.width / 2, tp.height / 2));
+    }
+    // Línea V y cruz central.
+    final v = Path()
+      ..moveTo(p(150, 1000).dx, p(150, 1000).dy)
+      ..lineTo(p(300, 850).dx, p(300, 850).dy)
+      ..lineTo(p(450, 1000).dx, p(450, 1000).dy);
+    canvas.drawPath(v, stroke);
+    canvas.drawLine(p(290, 500), p(310, 500), stroke);
+    canvas.drawLine(p(300, 490), p(300, 510), stroke);
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), stroke..strokeWidth = 2);
+
+    if (setup.hasJack) {
+      final jack = p(setup.jackX!.toDouble(), (SectionSetup.playLengthCm - setup.jackY!).toDouble());
+      // Lineal: perpendicular a la línea de lanzamiento.
+      canvas.drawLine(jack, Offset(jack.dx, p(0, 1000).dy), Paint()
+        ..color = AppColors.primary
+        ..strokeWidth = 2);
+      // Diagonal: desde el cajón hasta la blanca (punteada).
+      final fromX = setup.box != null ? (setup.box! - 0.5) * 100 : 300.0;
+      final start = p(fromX, 1000);
+      final dash = Paint()
+        ..color = const Color(0xFFE0592A)
+        ..strokeWidth = 2.5;
+      final total = (jack - start).distance;
+      final dir = (jack - start) / (total == 0 ? 1 : total);
+      for (var d = 0.0; d < total; d += 10) {
+        canvas.drawLine(start + dir * d, start + dir * math.min(d + 6, total), dash);
+      }
+      canvas.drawCircle(jack, 7, Paint()..color = Colors.white);
+      canvas.drawCircle(
+          jack,
+          7,
+          Paint()
+            ..color = AppColors.textPrimary
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CourtPainter old) =>
+      old.setup != setup || old.ball != ball || old.valid.join() != valid.join();
 }
 
 /// Distancia de trabajo en metros: pasos de 0,5 m entre 0,5 y 12,5 m (vacío = sin definir).
@@ -477,6 +687,9 @@ class SectionSetupChips extends StatelessWidget {
       if (s.ballColor != null)
         chip(CircleAvatar(radius: fs / 2, backgroundColor: ballColorOf(s.ballColor)), SectionSetup.colorLabel(s.ballColor)),
       if (s.distanceText != null) chip(icon(Icons.straighten_rounded), s.distanceText!),
+      if (s.hasJack)
+        chip(icon(Icons.place_outlined),
+            'Blanca ${SectionSetup.metersLabel(s.linearMeters!)} · diag. ${SectionSetup.metersLabel(s.diagonalMeters!)}'),
       if (hands != null) chip(icon(Icons.back_hand_outlined), hands),
     ]);
   }
