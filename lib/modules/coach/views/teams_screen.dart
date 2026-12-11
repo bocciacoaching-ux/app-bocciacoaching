@@ -311,7 +311,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
                   'Editar equipo',

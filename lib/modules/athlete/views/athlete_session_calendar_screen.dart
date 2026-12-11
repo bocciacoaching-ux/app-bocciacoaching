@@ -781,8 +781,8 @@ class _TimeGridState extends State<_TimeGrid> {
       left: -5,
       right: 0,
       child: Row(children: [
-        Container(width: 10, height: 10, decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
-        Expanded(child: Container(height: 2, color: AppColors.primary)),
+        Container(width: 10, height: 10, decoration: BoxDecoration(color: AppColors.primaryFill, shape: BoxShape.circle)),
+        Expanded(child: Container(height: 2, color: AppColors.primaryFill)),
       ]),
     );
   }

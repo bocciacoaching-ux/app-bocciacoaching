@@ -412,7 +412,7 @@ class _ReportFormState extends State<_ReportForm> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                   decoration: BoxDecoration(
-                    color: _reason == r.$1 ? AppColors.primaryContainer : AppColors.white,
+                    color: _reason == r.$1 ? AppColors.primaryContainer : AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: _reason == r.$1 ? AppColors.primary : AppColors.surfaceVariant,
