@@ -106,6 +106,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
 
   /// Efectividad actual del atleta por ejercicio (para el popup).
   AthleteEffectiveness? _eff;
+
+  /// Rendimiento por distancia: el sorteo del montaje ubica la blanca donde rinde menos.
+  DistanceProfile? _distance;
   bool _effLoading = false;
 
   /// Calibración de la intensidad del atleta (lo que esperaba el entrenador vs. su RPE).
@@ -258,6 +261,8 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   Future<void> _loadEffectiveness(String athleteId) async {
     setState(() => _effLoading = true);
     final data = await EffectivenessService.instance.forAthlete(athleteId);
+    final distance = await EffectivenessService.instance.distanceProfile(athleteId);
+    if (mounted) _distance = distance;
     if (!mounted) return;
     setState(() {
       _eff = data;
@@ -282,6 +287,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       title: '${s.code} · ${s.name}',
       initial: s.setup,
       throws: s.throws,
+      profile: _distance,
     );
     if (result == null) return;
     setState(() {
@@ -301,6 +307,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       title: 'Montaje de todo el ${day.label.toLowerCase()}',
       initial: same ? first : SectionSetup.individualRed,
       applyLabel: 'Aplicar a ${all.length} ejercicios',
+      profile: _distance,
     );
     if (result == null) return;
     setState(() {
