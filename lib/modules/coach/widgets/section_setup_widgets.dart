@@ -44,6 +44,55 @@ SectionSetup withBallColor(SectionSetup v, String c) {
   ));
 }
 
+/// Resultado de sortear la blanca.
+class JackDraw {
+  final SectionSetup setup;
+
+  /// Distancia buscada (diagonal, m).
+  final double meters;
+
+  /// Rendimiento del atleta en esa distancia (si salió de sus evaluaciones).
+  final DistancePoint? point;
+  const JackDraw(this.setup, this.meters, this.point);
+
+  bool get fromEvaluations => point != null;
+}
+
+/// Ubica la blanca al azar a una distancia diagonal (desde el frente del cajón)
+/// en la que el atleta rinde menos según sus evaluaciones: entre sus 3 distancias
+/// más débiles, con más probabilidad la peor. Sin evaluaciones, entre 2,5 y 8,5 m.
+/// Queda en la cuadrícula de 50 cm.
+JackDraw drawJack(SectionSetup v, DistanceProfile? profile, [math.Random? random]) {
+  final r = random ?? math.Random();
+  final weak = profile?.weakest ?? const <double>[];
+  var target = 2.5 + r.nextInt(13) * 0.5;
+  DistancePoint? point;
+  if (weak.isNotEmpty) {
+    final weights = [for (final m in weak) 101 - (profile!.at(m)?.percent ?? 50)];
+    var pick = r.nextDouble() * weights.fold<double>(0, (a, b) => a + b);
+    var i = 0;
+    for (; i < weak.length - 1; i++) {
+      pick -= weights[i];
+      if (pick <= 0) break;
+    }
+    target = weak[i];
+    point = profile!.at(target);
+  }
+  final fromX = v.box != null && v.box! >= 1 && v.box! <= 6 ? (v.box! - 0.5) * 100 : SectionSetup.courtWidthCm / 2;
+  final cands = <(int, int, double)>[];
+  for (var x = 50; x <= SectionSetup.courtWidthCm - 50; x += 50) {
+    for (var y = 50; y <= SectionSetup.playLengthCm; y += 50) {
+      final d = math.sqrt((x - fromX) * (x - fromX) + y * y) / 100;
+      cands.add((x, y, (d - target).abs()));
+    }
+  }
+  cands.sort((a, b) => a.$3.compareTo(b.$3));
+  final best = cands.first.$3;
+  final pool = cands.where((c) => c.$3 <= best + 0.08).toList();
+  final c = pool[r.nextInt(pool.length)];
+  return JackDraw(withJackMeters(v.copyWith(jackX: c.$1, jackY: c.$2)), target, point);
+}
+
 /// Elige el cajón. En individual el color va con el cajón (3 roja, 4 azul).
 SectionSetup withBox(SectionSetup v, int box) {
   if (v.modality == 'individual' && (box == 3 || box == 4)) {
@@ -73,7 +122,10 @@ class SectionSetupEditor extends StatelessWidget {
   /// Lanzamientos del ejercicio (para mostrar cuántos van con cada mano).
   final int throws;
 
-  const SectionSetupEditor({super.key, required this.value, required this.onChanged, this.throws = 0});
+  /// Rendimiento del atleta por distancia: el sorteo ubica la blanca donde rinde menos.
+  final DistanceProfile? profile;
+
+  const SectionSetupEditor({super.key, required this.value, required this.onChanged, this.throws = 0, this.profile});
 
   @override
   Widget build(BuildContext context) {
@@ -106,17 +158,34 @@ class SectionSetupEditor extends StatelessWidget {
         ActionChip(
           avatar: const Icon(Icons.casino_outlined, size: 18, color: AppColors.primary),
           label: const Text('Sortear'),
-          tooltip: 'Al azar, como en la cámara de llamadas',
+          tooltip: 'Color al azar y blanca en la distancia donde el atleta rinde menos',
           onPressed: () {
             final c = drawBallColor();
-            onChanged(withBallColor(v, c));
+            final colored = withBallColor(v, c);
+            final jack = drawJack(colored.box == null && colored.modality == null
+                ? colored.copyWith(box: SectionSetup.defaultBox('individual', c))
+                : colored, profile);
+            onChanged(jack.setup);
+            final where = SectionSetup.metersLabel(jack.setup.diagonalMeters ?? jack.meters);
+            final why = jack.fromEvaluations
+                ? 'rinde ${jack.point!.percent.round()} % a esa distancia en sus evaluaciones'
+                : profile == null
+                    ? 'distancia al azar'
+                    : 'sin evaluaciones de fuerza o dirección: distancia al azar';
             ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-              content: Text('Sorteo: salió ${SectionSetup.colorLabel(c).toLowerCase()}'),
-              duration: const Duration(seconds: 2),
+              content: Text('Sorteo: ${SectionSetup.colorLabel(c).toLowerCase()} · blanca a $where ($why)'),
+              duration: const Duration(seconds: 3),
             ));
           },
         ),
       ]),
+      if (profile != null && profile!.hasData) ...[
+        const SizedBox(height: 6),
+        Text(
+          'Distancias más débiles: ${profile!.weakest.map((m) => '${SectionSetup.metersLabel(m)} (${profile!.at(m)?.percent.round() ?? '—'} %)').join(' · ')}',
+          style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+        ),
+      ],
       const SizedBox(height: 16),
       _Label(
         'Posición en la cancha (cajón)',
@@ -610,6 +679,7 @@ Future<SectionSetup?> showSectionSetupSheet(
   required SectionSetup initial,
   int throws = 0,
   String? applyLabel,
+  DistanceProfile? profile,
 }) {
   var current = initial;
   return showModalBottomSheet<SectionSetup>(
@@ -631,6 +701,7 @@ Future<SectionSetup?> showSectionSetupSheet(
               SectionSetupEditor(
                 value: current,
                 throws: throws,
+                profile: profile,
                 onChanged: (v) => setSheet(() => current = v),
               ),
               const SizedBox(height: 20),
