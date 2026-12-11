@@ -1003,6 +1003,9 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         MicrocycleType.descarga => 'Descarga: baja el volumen para asimilar la carga.',
         MicrocycleType.recuperacion => 'Recuperación: regeneración después de cargas altas o competencias.',
         MicrocycleType.activacion => 'Previa a competencia: volumen moderado y activación.',
+        MicrocycleType.estabilizacion => 'Estabilización: consolida lo trabajado con volumen medio y técnica estable.',
+        MicrocycleType.intensidad =>
+          'Intensidad: menos lanzamientos y más calidad; usa metas de aciertos y escenarios con presión.',
         MicrocycleType.evaluacion => 'Semana de evaluación: marca el día de las pruebas o del partido simulado.',
         _ => null,
       };
