@@ -8,6 +8,7 @@ import '../../../data/models/bank_exercise.dart';
 import '../../../data/models/micro_plan.dart';
 import '../../../data/models/section_setup.dart';
 import '../widgets/macrocycle_style.dart';
+import '../widgets/section_setup_widgets.dart';
 import 'bank_exercise_form_screen.dart';
 
 /// Agrega [exercise] con [throws] lanzamientos al [day] del plan.
