@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/section_setup.dart';
+import '../../shared/widgets/court_drawing.dart';
 
 /// Cancha de boccia animada que muestra cómo se hace el ejercicio de la tanda:
 /// en la salida se lanza la bola blanca y luego la de color; en la aproximación
@@ -381,59 +382,15 @@ class _CourtPainter extends CustomPainter {
   final double t;
   _CourtPainter(this.play, this.t);
 
-  static const _floor = Color(0xFFF1E4CC);
-  static const _line = Color(0xFF9C8466);
+  static const _line = BocciaCourt.lines;
 
   @override
   void paint(Canvas canvas, Size size) {
     final k = size.width / _Court.length;
     Offset p(Offset m) => Offset(m.dx * k, m.dy * k);
 
-    final rect = Offset.zero & size;
-    final rr = RRect.fromRectAndRadius(rect, const Radius.circular(10));
-    canvas.save();
-    canvas.clipRRect(rr);
-    canvas.drawRRect(rr, Paint()..color = _floor);
-
-    final line = Paint()
-      ..color = _line
-      ..strokeWidth = 1.4
-      ..style = PaintingStyle.stroke;
-
-    // Zona de lanzamiento: cajones 1-6 (el del atleta resaltado).
-    for (var i = 1; i <= 6; i++) {
-      final r = Rect.fromLTWH(0, (i - 1) * k, _Court.line * k, k);
-      if (i == play.box) {
-        canvas.drawRect(r, Paint()..color = AppColors.primary.withValues(alpha: 0.16));
-      }
-      canvas.drawRect(r, line);
-      final tp = TextPainter(
-        text: TextSpan(
-          text: '$i',
-          style: TextStyle(
-            color: i == play.box ? AppColors.primary : _line,
-            fontSize: (k * 0.42).clamp(8.0, 14.0),
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, r.center - Offset(tp.width / 2, tp.height / 2));
-    }
-
-    // Línea de lanzamiento, línea en V y cruz central.
-    canvas.drawLine(p(const Offset(_Court.line, 0)), p(const Offset(_Court.line, _Court.width)), line..strokeWidth = 2);
-    line.strokeWidth = 1.2;
-    // Línea en V: vértice hacia la zona de lanzamiento (1,5 m de la línea) y
-    // brazos que llegan a las bandas a 3 m.
-    final v = Path()
-      ..moveTo(p(const Offset(_Court.line + 3, 0)).dx, 0)
-      ..lineTo(p(const Offset(_Court.line + 1.5, 3)).dx, p(const Offset(0, 3)).dy)
-      ..lineTo(p(const Offset(_Court.line + 3, 0)).dx, size.height);
-    canvas.drawPath(v, line);
-    final cross = p(const Offset(_Court.line + 5, 3));
-    canvas.drawLine(cross - Offset(k * 0.25, 0), cross + Offset(k * 0.25, 0), line);
-    canvas.drawLine(cross - Offset(0, k * 0.25), cross + Offset(0, k * 0.25), line);
+    BocciaCourt.clip(canvas, size);
+    BocciaCourt.paintBase(canvas, size, box: play.box);
 
     // Marca de la distancia pedida.
     final mx = p(Offset(_Court.line + play.meters, 0)).dx;
@@ -501,28 +458,12 @@ class _CourtPainter extends CustomPainter {
       // Brillo.
       canvas.drawCircle(c - Offset(r * 0.35, r * 0.35), r * 0.28, Paint()..color = Colors.white.withValues(alpha: 0.55));
     }
-    canvas.restore();
-    canvas.drawRRect(
-      rr,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = _line,
-    );
+    BocciaCourt.paintBorder(canvas, size);
   }
 
   /// Atleta en silla de ruedas visto desde arriba, en su cajón, mirando a la cancha.
   /// Antes de cada lanzamiento lleva el brazo atrás y lo suelta hacia adelante.
   void _paintAthlete(Canvas canvas, double k) {
-    final c = Offset(1.55, play.box - 0.5);
-    Offset p(Offset m) => Offset(m.dx * k, m.dy * k);
-    RRect box(double l, double t, double r, double b, double rad) =>
-        RRect.fromLTRBR((c.dx + l) * k, (c.dy + t) * k, (c.dx + r) * k, (c.dy + b) * k, Radius.circular(rad * k));
-
-    const frame = Color(0xFF455A64);
-    const wheel = Color(0xFF263238);
-    const skin = Color(0xFFE0AC86);
-
     // Brazo de lanzamiento (derecho: hacia abajo en la vista) según el instante.
     const rest = 0.75; // rad: brazo apoyado hacia adelante
     var angle = rest;
@@ -550,50 +491,7 @@ class _CourtPainter extends CustomPainter {
       }
     }
 
-    final shadow = Paint()..color = Colors.black.withValues(alpha: 0.12);
-    canvas.drawRRect(box(-0.42, -0.42, 0.42, 0.46, 0.12).shift(Offset(k * 0.05, k * 0.06)), shadow);
-
-    // Ruedas grandes (a los lados) y ruedas pequeñas delanteras.
-    final wheelPaint = Paint()..color = wheel;
-    canvas.drawRRect(box(-0.38, -0.47, 0.22, -0.35, 0.05), wheelPaint);
-    canvas.drawRRect(box(-0.38, 0.35, 0.22, 0.47, 0.05), wheelPaint);
-    canvas.drawCircle(p(c + const Offset(0.38, -0.25)), 0.06 * k, wheelPaint);
-    canvas.drawCircle(p(c + const Offset(0.38, 0.25)), 0.06 * k, wheelPaint);
-
-    // Silla: asiento y espaldar.
-    canvas.drawRRect(box(-0.36, -0.33, 0.3, 0.33, 0.08), Paint()..color = frame);
-    canvas.drawRRect(box(-0.42, -0.3, -0.3, 0.3, 0.05), Paint()..color = const Color(0xFF37474F));
-
-    // Torso con la camiseta del color de sus bolas.
-    canvas.drawOval(
-      Rect.fromCenter(center: p(c + const Offset(-0.06, 0)), width: 0.34 * k, height: 0.5 * k),
-      Paint()..color = play.ownColor,
-    );
-
-    // Brazo izquierdo apoyado y brazo de lanzamiento.
-    final armPaint = Paint()
-      ..color = skin
-      ..strokeWidth = 0.09 * k
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(p(c + const Offset(0.0, -0.2)), p(c + const Offset(0.22, -0.28)), armPaint);
-    final shoulder = c + const Offset(0.0, 0.2);
-    final hand = shoulder + Offset(math.cos(angle), math.sin(angle)) * 0.5;
-    canvas.drawLine(p(shoulder), p(hand), armPaint);
-    if (inHand != null) {
-      canvas.drawCircle(p(hand), _Court.ballR * 0.8 * k, Paint()..color = inHand);
-      canvas.drawCircle(
-        p(hand),
-        _Court.ballR * 0.8 * k,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.8
-          ..color = Colors.black.withValues(alpha: 0.3),
-      );
-    }
-
-    // Cabeza.
-    canvas.drawCircle(p(c + const Offset(0.02, 0)), 0.15 * k, Paint()..color = const Color(0xFF4E342E));
-    canvas.drawCircle(p(c + const Offset(0.07, 0)), 0.1 * k, Paint()..color = skin);
+    BocciaCourt.paintAthlete(canvas, k, box: play.box, shirt: play.ownColor, armAngle: angle, inHand: inHand);
   }
 
   static double _lerp(double a, double b, double u) => a + (b - a) * u.clamp(0.0, 1.0);

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/effectiveness.dart';
 import '../../../data/models/section_setup.dart';
+import '../../shared/widgets/court_drawing.dart';
 
 /// Colores de las bolas de boccia.
 const kBallRed = Color(0xFFD32F2F);
@@ -32,13 +33,31 @@ String _pct(double v) => v == v.roundToDouble() ? '${v.round()} %' : '${v.toStri
 String drawBallColor([math.Random? random]) => (random ?? math.Random()).nextBool() ? 'roja' : 'azul';
 
 /// Cambia el color y, si el cajón era el habitual del otro color, pasa al de este.
+/// En individual el cajón va con el color: la roja sale del 3 y la azul del 4.
 SectionSetup withBallColor(SectionSetup v, String c) {
   final other = c == 'roja' ? 'azul' : 'roja';
-  final swapBox = v.box == null || v.box == SectionSetup.defaultBox(v.modality, other);
+  final swapBox =
+      v.modality == 'individual' || v.box == null || v.box == SectionSetup.defaultBox(v.modality, other);
   return withJackMeters(v.copyWith(
     ballColor: c,
     box: swapBox && v.modality != null ? SectionSetup.defaultBox(v.modality, c) : v.box,
   ));
+}
+
+/// Elige el cajón. En individual el color va con el cajón (3 roja, 4 azul).
+SectionSetup withBox(SectionSetup v, int box) {
+  if (v.modality == 'individual' && (box == 3 || box == 4)) {
+    return withJackMeters(v.copyWith(box: box, ballColor: box == 3 ? 'roja' : 'azul'));
+  }
+  return withJackMeters(v.copyWith(box: box));
+}
+
+/// Cambia la modalidad; en individual alinea cajón y color (3 roja, 4 azul).
+SectionSetup withModalityRule(SectionSetup v, String modality) {
+  final next = v.withModality(modality);
+  if (modality != 'individual') return withJackMeters(next);
+  if (next.ballColor != null) return withBallColor(next, next.ballColor!);
+  return withBox(next, next.box ?? 3);
 }
 
 /// Con la blanca ubicada, la distancia de trabajo es la diagonal (recorrido real).
@@ -72,7 +91,7 @@ class SectionSetupEditor extends StatelessWidget {
         showSelectedIcon: false,
         selected: {if (v.modality != null) v.modality!},
         onSelectionChanged: (s) =>
-            onChanged(s.isEmpty ? v.copyWith(clearModality: true, clearBox: true) : v.withModality(s.first)),
+            onChanged(s.isEmpty ? v.copyWith(clearModality: true, clearBox: true) : withModalityRule(v, s.first)),
       ),
       const SizedBox(height: 16),
       const _Label('Color de las bolas', Icons.circle_outlined),
@@ -105,7 +124,7 @@ class SectionSetupEditor extends StatelessWidget {
         hint: switch (v.modality) {
           'pares' => 'Pares: cajones 2 a 5',
           'equipos' => 'Equipos: cajones 1 a 6',
-          'individual' => 'Individual: cajones 3 y 4',
+          'individual' => 'Individual: roja en el 3, azul en el 4',
           _ => 'Elige la modalidad primero',
         },
       ),
@@ -113,10 +132,10 @@ class SectionSetupEditor extends StatelessWidget {
         selected: v.box,
         valid: v.modality == null ? const [] : validBoxes,
         color: ballColorOf(v.ballColor),
-        onTap: (b) => onChanged(withJackMeters(v.box == b ? v.copyWith(clearBox: true) : v.copyWith(box: b))),
+        onTap: (b) => onChanged(v.box == b ? withJackMeters(v.copyWith(clearBox: true)) : withBox(v, b)),
       ),
       const SizedBox(height: 16),
-      const _Label('Ubicación de la blanca', Icons.place_outlined, hint: 'Toca la cancha · cuadrícula de 50 cm'),
+      const _Label('Cajón y blanca', Icons.place_outlined, hint: 'Toca un cajón o la cancha · cuadros de 50 cm'),
       CourtPicker(value: v, onChanged: onChanged),
       const SizedBox(height: 16),
       const _Label('Distancia', Icons.straighten_rounded),
@@ -136,33 +155,32 @@ class SectionSetupEditor extends StatelessWidget {
   }
 }
 
-/// Cancha con cuadrícula de 50 cm: se toca un cajón para elegirlo y la zona de
-/// juego para ubicar la blanca. Muestra la distancia lineal (desde la línea de
-/// lanzamiento) y la diagonal (recorrido real desde el cajón).
+/// Cancha del montaje, dibujada igual que la animación que ve el atleta
+/// (acostada, cajones a la izquierda, piso de madera). Se toca un cajón para
+/// elegir la salida y el campo para ubicar la blanca (cuadros de 50 cm).
+/// Muestra la distancia lineal (desde la línea de lanzamiento) y la diagonal
+/// (recorrido real desde el frente del cajón).
 class CourtPicker extends StatelessWidget {
   final SectionSetup value;
   final ValueChanged<SectionSetup> onChanged;
   final double maxWidth;
 
-  const CourtPicker({super.key, required this.value, required this.onChanged, this.maxWidth = 340});
-
-  /// Largo total dibujado: 10 m de juego + 2,5 m de cajones.
-  static const _totalCm = 1250.0;
+  const CourtPicker({super.key, required this.value, required this.onChanged, this.maxWidth = 760});
 
   void _tap(Offset p, double w) {
-    final scale = SectionSetup.courtWidthCm / w;
-    final xCm = p.dx * scale;
-    final yCm = p.dy * scale;
+    final k = w / BocciaCourt.length;
+    final xm = p.dx / k; // a lo largo
+    final ym = p.dy / k; // a lo ancho
     final v = value;
-    if (yCm >= SectionSetup.playLengthCm) {
-      // Zona de cajones: cajón 1 a 6 de izquierda a derecha.
-      final b = (xCm ~/ 100 + 1).clamp(1, 6);
+    if (xm < BocciaCourt.line) {
+      // Zona de cajones: 1 arriba, 6 abajo.
+      final b = (ym.floor() + 1).clamp(1, 6);
       final valid = v.modality == null || SectionSetup.boxesFor(v.modality).contains(b);
-      if (valid) onChanged(withJackMeters(v.copyWith(box: b)));
+      if (valid) onChanged(withBox(v, b));
       return;
     }
-    final jx = ((xCm / 50).round() * 50).clamp(0, SectionSetup.courtWidthCm);
-    final jy = (((SectionSetup.playLengthCm - yCm) / 50).round() * 50).clamp(50, SectionSetup.playLengthCm);
+    final jy = (((xm - BocciaCourt.line) * 2).round() * 50).clamp(50, SectionSetup.playLengthCm);
+    final jx = ((ym * 2).round() * 50).clamp(0, SectionSetup.courtWidthCm);
     onChanged(withJackMeters(v.copyWith(jackX: jx, jackY: jy)));
   }
 
@@ -171,17 +189,16 @@ class CourtPicker extends StatelessWidget {
     final v = value;
     return LayoutBuilder(builder: (context, constraints) {
       final w = math.min(constraints.maxWidth, maxWidth);
-      final h = w * _totalCm / SectionSetup.courtWidthCm;
+      final h = w * BocciaCourt.width / BocciaCourt.length;
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Center(
           child: GestureDetector(
             onTapUp: (d) => _tap(d.localPosition, w),
             child: CustomPaint(
               size: Size(w, h),
-              painter: _CourtPainter(
+              painter: _SetupCourtPainter(
                 setup: v,
                 valid: v.modality == null ? const [1, 2, 3, 4, 5, 6] : SectionSetup.boxesFor(v.modality),
-                ball: ballColorOf(v.ballColor),
               ),
             ),
           ),
@@ -198,7 +215,7 @@ class CourtPicker extends StatelessWidget {
           _CourtStat(
               label: 'diagonal (real)',
               value: v.hasJack ? SectionSetup.metersLabel(v.diagonalMeters!) : '—',
-              color: const Color(0xFFE0592A)),
+              color: _diagonalColor),
         ]),
         const SizedBox(height: 4),
         Row(children: [
@@ -216,6 +233,8 @@ class CourtPicker extends StatelessWidget {
     });
   }
 }
+
+const _diagonalColor = Color(0xFFE0592A);
 
 class _CourtStat extends StatelessWidget {
   final String label;
@@ -236,89 +255,86 @@ class _CourtStat extends StatelessWidget {
       );
 }
 
-class _CourtPainter extends CustomPainter {
+class _SetupCourtPainter extends CustomPainter {
   final SectionSetup setup;
   final List<int> valid;
-  final Color ball;
-  _CourtPainter({required this.setup, required this.valid, required this.ball});
+  _SetupCourtPainter({required this.setup, required this.valid});
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final k = size.width / SectionSetup.courtWidthCm;
-    Offset p(double xCm, double yCm) => Offset(xCm * k, yCm * k);
-    const line = Color(0xFF2F5E7E);
-    final rect = Offset.zero & size;
-    canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(8)), Paint()..color = const Color(0xFFF7FAFC));
-    final grid = Paint()
-      ..color = const Color(0xFFD7E3EC)
-      ..strokeWidth = 1;
-    for (var x = 0; x <= SectionSetup.courtWidthCm; x += 50) {
-      canvas.drawLine(p(x.toDouble(), 0), p(x.toDouble(), 1250), grid);
-    }
-    for (var y = 0; y <= 1250; y += 50) {
-      canvas.drawLine(p(0, y.toDouble()), p(600, y.toDouble()), grid);
-    }
-    final stroke = Paint()
-      ..color = line
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    // Cajones (línea de lanzamiento a 10 m del fondo).
-    for (var i = 0; i < 6; i++) {
-      final r = Rect.fromPoints(p(i * 100.0, 1000), p((i + 1) * 100.0, 1250));
-      final selected = setup.box == i + 1;
-      final enabled = valid.contains(i + 1);
-      if (selected) canvas.drawRect(r, Paint()..color = ball.withValues(alpha: 0.22));
-      if (!enabled) canvas.drawRect(r, Paint()..color = const Color(0x14000000));
-      canvas.drawRect(r, stroke);
-      final tp = TextPainter(
-        text: TextSpan(
-            text: '${i + 1}',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: enabled ? line : AppColors.neutral6)),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, r.center - Offset(tp.width / 2, tp.height / 2));
-    }
-    // Línea V y cruz central.
-    final v = Path()
-      ..moveTo(p(150, 1000).dx, p(150, 1000).dy)
-      ..lineTo(p(300, 850).dx, p(300, 850).dy)
-      ..lineTo(p(450, 1000).dx, p(450, 1000).dy);
-    canvas.drawPath(v, stroke);
-    canvas.drawLine(p(290, 500), p(310, 500), stroke);
-    canvas.drawLine(p(300, 490), p(300, 510), stroke);
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), stroke..strokeWidth = 2);
+  /// Color de la camiseta y de las bolas del atleta (roja si no se eligió).
+  Color get _own => setup.ballColor == 'azul' ? const Color(0xFF1565C0) : const Color(0xFFD32F2F);
 
-    if (setup.hasJack) {
-      final jack = p(setup.jackX!.toDouble(), (SectionSetup.playLengthCm - setup.jackY!).toDouble());
-      // Lineal: perpendicular a la línea de lanzamiento.
-      canvas.drawLine(jack, Offset(jack.dx, p(0, 1000).dy), Paint()
-        ..color = AppColors.primary
-        ..strokeWidth = 2);
-      // Diagonal: desde el cajón hasta la blanca (punteada).
-      final fromX = setup.box != null ? (setup.box! - 0.5) * 100 : 300.0;
-      final start = p(fromX, 1000);
-      final dash = Paint()
-        ..color = const Color(0xFFE0592A)
-        ..strokeWidth = 2.5;
-      final total = (jack - start).distance;
-      final dir = (jack - start) / (total == 0 ? 1 : total);
-      for (var d = 0.0; d < total; d += 10) {
-        canvas.drawLine(start + dir * d, start + dir * math.min(d + 6, total), dash);
-      }
-      canvas.drawCircle(jack, 7, Paint()..color = Colors.white);
-      canvas.drawCircle(
-          jack,
-          7,
-          Paint()
-            ..color = AppColors.textPrimary
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2);
-    }
+  void _pill(Canvas canvas, Offset center, String text, Color color, double k) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(color: color, fontSize: (k * 0.24).clamp(9.0, 11.5), fontWeight: FontWeight.w800),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final r = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: center, width: tp.width + 12, height: tp.height + 4),
+      const Radius.circular(8),
+    );
+    canvas.drawRRect(r, Paint()..color = Colors.white.withValues(alpha: 0.92));
+    tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
   }
 
   @override
-  bool shouldRepaint(covariant _CourtPainter old) =>
-      old.setup != setup || old.ball != ball || old.valid.join() != valid.join();
+  void paint(Canvas canvas, Size size) {
+    final k = size.width / BocciaCourt.length;
+    Offset p(Offset m) => Offset(m.dx * k, m.dy * k);
+    BocciaCourt.clip(canvas, size);
+    BocciaCourt.paintBase(
+      canvas,
+      size,
+      box: setup.box,
+      highlight: setup.ballColor == null ? null : _own,
+      enabledBoxes: valid,
+      grid: true,
+      meterStep: size.width >= 500 ? 1 : 2,
+    );
+
+    if (setup.box != null) {
+      BocciaCourt.paintAthlete(canvas, k, box: setup.box!, shirt: _own, inHand: _own);
+    }
+
+    if (setup.hasJack) {
+      // jackX: a lo ancho (cm); jackY: distancia desde la línea de lanzamiento (cm).
+      final jackM = Offset(BocciaCourt.line + setup.jackY! / 100, setup.jackX! / 100);
+      final jack = p(jackM);
+      final lineStart = p(Offset(BocciaCourt.line, jackM.dy));
+      final from = p(BocciaCourt.launch(setup.box ?? 3).translate(0, setup.box == null ? 0.5 : 0));
+
+      // Lineal: perpendicular a la línea de lanzamiento.
+      canvas.drawLine(lineStart, jack, Paint()
+        ..color = AppColors.primary
+        ..strokeWidth = 2.5);
+      // Diagonal: desde el frente del cajón (punteada).
+      final dash = Paint()
+        ..color = _diagonalColor
+        ..strokeWidth = 2.5;
+      final total = (jack - from).distance;
+      final dir = (jack - from) / (total == 0 ? 1 : total);
+      for (var d = 0.0; d < total; d += 12) {
+        canvas.drawLine(from + dir * d, from + dir * math.min(d + 7, total), dash);
+      }
+
+      // Etiquetas: la lineal del lado contrario a la diagonal.
+      final below = jack.dy > from.dy;
+      _pill(canvas, Offset((lineStart.dx + jack.dx) / 2, jack.dy + (below ? 12 : -12)),
+          SectionSetup.metersLabel(setup.linearMeters!), AppColors.primary, k);
+      if (total > k * 0.8 && (jack.dy - from.dy).abs() > k * 0.3) {
+        _pill(canvas, (from + jack) / 2 + Offset(0, below ? -12 : 12), SectionSetup.metersLabel(setup.diagonalMeters!),
+            _diagonalColor, k);
+      }
+
+      BocciaCourt.paintBall(canvas, jack, math.max(0.2 * k, 6), BocciaCourt.jackColor);
+    }
+    BocciaCourt.paintBorder(canvas, size);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SetupCourtPainter old) => old.setup != setup || old.valid.join() != valid.join();
 }
 
 /// Distancia de trabajo en metros: pasos de 0,5 m entre 0,5 y 12,5 m (vacío = sin definir).

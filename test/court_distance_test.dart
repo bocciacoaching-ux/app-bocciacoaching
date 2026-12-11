@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:boccia_coaching_app/data/models/section_setup.dart';
+import 'package:boccia_coaching_app/modules/coach/widgets/section_setup_widgets.dart';
 
 void main() {
   test('distancia lineal y diagonal a la blanca (igual que la API)', () {
@@ -16,5 +17,18 @@ void main() {
     expect(s.hasJack, isTrue);
     expect(s.toJson()['jackY'], 500);
     expect(s.copyWith(clearJack: true).hasJack, isFalse);
+  });
+
+  test('individual: la roja sale del cajón 3 y la azul del 4', () {
+    const v = SectionSetup(modality: 'individual', box: 3, ballColor: 'roja');
+    expect(withBallColor(v, 'azul').box, 4);
+    expect(withBallColor(withBallColor(v, 'azul'), 'roja').box, 3);
+    expect(withBox(v, 4).ballColor, 'azul');
+    expect(withBox(v, 3).ballColor, 'roja');
+    // Al pasar a individual se alinean cajón y color.
+    expect(withModalityRule(const SectionSetup(modality: 'pares', box: 2, ballColor: 'azul'), 'individual').box, 4);
+    expect(withModalityRule(const SectionSetup(), 'individual').ballColor, 'roja');
+    // En pares el cajón no cambia el color.
+    expect(withBox(const SectionSetup(modality: 'pares', ballColor: 'roja'), 4).ballColor, 'roja');
   });
 }
