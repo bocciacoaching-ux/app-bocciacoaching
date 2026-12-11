@@ -1441,25 +1441,6 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   ),
                 ]),
                 if (_offMacro(plan, day)) _offMacroBanner(plan, day),
-                const SizedBox(height: 4),
-                SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: false, icon: Icon(Icons.people_outline_rounded, size: 16), label: Text('Con oponente')),
-                    ButtonSegment(value: true, icon: Icon(Icons.person_outline_rounded, size: 16), label: Text('Diagonal propia')),
-                  ],
-                  selected: {day.ownDiagonal},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (v) => setState(() {
-                    day.ownDiagonal = v.first;
-                    for (final c in day.components) {
-                      if (c.key == 'propulsion') continue;
-                      for (final s in c.sections) {
-                        s.ownDiagonal = v.first;
-                      }
-                    }
-                    _dirty = true;
-                  }),
-                ),
                 const SizedBox(height: 14),
                 // Intensidad que espera el entrenador (se cruza con el RPE del atleta).
                 IntensityPicker(
@@ -1776,7 +1757,6 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   }
 
   Widget _sectionRow(MicroPlan plan, MicroPlanDay day, MicroPlanComponent c, MicroPlanSection s, Color color) {
-    final isPropulsion = c.key == 'propulsion';
     final step = c.isTwoByOne ? 2 : 1;
     final eff = _eff?.find(componentKey: c.key, code: s.code, name: s.name);
     return Padding(
@@ -1802,17 +1782,6 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 onTap: () => _showEffectiveness(c, s),
               ),
             ]),
-            if (!isPropulsion)
-              GestureDetector(
-                onTap: () => setState(() {
-                  s.ownDiagonal = !s.ownDiagonal;
-                  _dirty = true;
-                }),
-                child: Text(
-                  targetLabel(s.ownDiagonal, s.setup),
-                  style: const TextStyle(fontSize: 11, color: AppColors.primary, decoration: TextDecoration.underline),
-                ),
-              ),
             const SizedBox(height: 3),
             InkWell(
               borderRadius: BorderRadius.circular(8),

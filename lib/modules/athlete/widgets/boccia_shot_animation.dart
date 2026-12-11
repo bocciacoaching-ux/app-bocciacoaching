@@ -228,7 +228,8 @@ class _Play {
     final own = s.ballColor == 'azul' ? _blue : _red;
     final rival = s.ballColor == 'azul' ? _red : _blue;
     final ownName = s.ballColor == 'azul' ? 'azul' : 'roja';
-    final meters = _distance(s);
+    // Con la blanca ubicada en la cancha, se usa esa distancia (diagonal desde el cajón).
+    final meters = s.hasJack ? (s.diagonalMeters ?? _distance(s)) : _distance(s);
 
     // Punto de salida: el frente del cajón.
     final launch = Offset(_Court.line, box - 0.5);
@@ -236,7 +237,10 @@ class _Play {
     // con oponente (diagonal contraria) va hacia el lado del cajón del rival.
     final mySideUp = box <= 3; // cajones 1-3 arriba, 4-6 abajo
     final ty = w.ownDiagonal == mySideUp ? 1.8 : 4.2;
-    final jack = Offset((_Court.line + meters).clamp(4.8, 12.0), ty);
+    // La blanca va donde el entrenador la ubicó; si no, se calcula según la diagonal.
+    final jack = s.hasJack
+        ? Offset(_Court.line + s.jackY! / 100, s.jackX! / 100)
+        : Offset((_Court.line + meters).clamp(4.8, 12.0), ty);
     // La bola del oponente se queda delante del objetivo; la nuestra se arrima.
     final rivalPos = jack + const Offset(-0.45, 0.18);
     final near = jack + const Offset(-0.32, -0.2);
@@ -278,7 +282,7 @@ class _Play {
       case 'Rb': // Golpe / abrir por abajo: saca la bola rival.
         jackStatic();
         rivalStatic();
-        final out = rivalPos + Offset(1.1, ty >= 3 ? 1.3 : -1.3);
+        final out = rivalPos + Offset(1.1, jack.dy >= 3 ? 1.3 : -1.3);
         balls
           ..removeLast()
           ..add(_Ball(rival, rivalPos, moves: [_Move(0.40, 0.62, out, curve: Curves.easeOutCubic)]))
@@ -304,7 +308,7 @@ class _Play {
           ..add(_Ball(own, launch, appearAt: 0.06, moves: [_Move(0.08, 0.40, jack - dir * 0.4, curve: Curves.easeInQuad)]));
         caption = 'Empujar hacia adentro: la $ownName lleva la blanca más al fondo';
       case 'Ef': // Empujar hacia afuera.
-        final side = Offset(0.7, ty >= 3 ? 1.2 : -1.2);
+        final side = Offset(0.7, jack.dy >= 3 ? 1.2 : -1.2);
         balls
           ..add(_Ball(_jackColor, jack, moves: [_Move(0.40, 0.62, jack + side)]))
           ..add(_Ball(own, launch, appearAt: 0.06, moves: [_Move(0.08, 0.40, jack - dir * 0.4, curve: Curves.easeInQuad)]));
@@ -326,7 +330,7 @@ class _Play {
       case 'At': // Tabla: rebota en la banda.
         jackStatic();
         rivalStatic(jack - dir * 0.9);
-        final wall = Offset((launch.dx + jack.dx) / 2 + 0.6, ty >= 3 ? 5.8 : 0.2);
+        final wall = Offset((launch.dx + jack.dx) / 2 + 0.6, jack.dy >= 3 ? 5.8 : 0.2);
         balls.add(_Ball(own, launch, appearAt: 0.06, moves: [
           _Move(0.08, 0.32, wall, curve: Curves.easeInSine),
           _Move(0.32, 0.58, near, curve: Curves.easeOutCubic),

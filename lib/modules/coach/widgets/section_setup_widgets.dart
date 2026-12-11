@@ -507,11 +507,17 @@ class TargetModeSelector extends StatelessWidget {
       );
 }
 
-/// "Con oponente · 4,5 m" / "Diagonal propia · Media".
-String targetLabel(bool ownDiagonal, SectionSetup setup) {
-  final base = ownDiagonal ? 'Diagonal propia' : 'Con oponente';
-  final d = setup.distanceText;
-  return d == null ? base : '$base · $d';
+/// Dónde se lanza, según lo definido en la cancha: "Cajón 3 · blanca 6,5 m (diag. 6,7 m)".
+/// Null si el ejercicio no tiene montaje de cancha ni distancia.
+String? targetLabel(SectionSetup setup) {
+  final parts = [
+    if (setup.box != null) 'Cajón ${setup.box}',
+    if (setup.hasJack)
+      'blanca ${SectionSetup.metersLabel(setup.linearMeters!)} (diag. ${SectionSetup.metersLabel(setup.diagonalMeters!)})'
+    else if (setup.distanceText != null)
+      setup.distanceText!,
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
 }
 
 class _Label extends StatelessWidget {
