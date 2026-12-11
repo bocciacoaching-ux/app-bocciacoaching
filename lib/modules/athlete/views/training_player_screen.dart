@@ -225,6 +225,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     if (section == null || _busy) return;
 
     int? hits;
+    int? used;
     if (done && section.isQuiz) {
       if (widget.coachMode && !section.quizAnswered) {
         _animateTo(Offset.zero);
@@ -247,18 +248,136 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         return;
       }
       _busy = true;
-      final answer = section.throws == 0 ? -1 : await _askHits(section);
-      if (!mounted) return;
-      if (answer == null) {
-        _busy = false;
-        _animateTo(Offset.zero);
-        return;
+      if (section.isOpenGoal) {
+        // Solo aciertos: cuenta acierto por acierto hasta lograr la meta (o llegar al tope).
+        final r = await _askOpenGoal(section);
+        if (!mounted) return;
+        if (r == null) {
+          _busy = false;
+          _animateTo(Offset.zero);
+          return;
+        }
+        hits = r.$1;
+        used = r.$2;
+      } else {
+        final answer = section.throws == 0 ? -1 : await _askHits(section);
+        if (!mounted) return;
+        if (answer == null) {
+          _busy = false;
+          _animateTo(Offset.zero);
+          return;
+        }
+        hits = answer < 0 ? null : answer;
       }
-      hits = answer < 0 ? null : answer;
     }
     _busy = true;
     HapticFeedback.lightImpact();
-    _animateTo(Offset((done ? 1 : -1) * width * 1.4, _drag.dy + 40), then: () => _commit(section, done, hits));
+    _animateTo(Offset((done ? 1 : -1) * width * 1.4, _drag.dy + 40),
+        then: () => _commit(section, done, hits, used: used));
+  }
+
+  /// "Solo aciertos": botones Acierto / Falló. Devuelve (aciertos, lanzamientos usados)
+  /// o null si cancela. Termina sola al lograr la meta.
+  Future<(int, int)?> _askOpenGoal(TrainingSection s) {
+    final target = s.targetHits!;
+    final cap = s.cap;
+    final log = <bool>[];
+    return showDialog<(int, int)>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) {
+        final hits = log.where((x) => x).length;
+        final used = log.length;
+        final reached = hits >= target;
+        final out = used >= cap;
+        void tap(bool hit) {
+          HapticFeedback.selectionClick();
+          setLocal(() => log.add(hit));
+          final h = log.where((x) => x).length;
+          if (h >= target) {
+            final u = log.length;
+            Future.delayed(const Duration(milliseconds: 350), () {
+              if (ctx.mounted) Navigator.pop(ctx, (h, u));
+            });
+          }
+        }
+
+        final pct = used == 0 ? null : (hits * 100 / used).round();
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          title: Text(s.codeAndName.$2, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900)),
+          content: SizedBox(
+            width: 360,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Aciertos', style: TextStyle(color: AppColors.textSecondary)),
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: '$hits', style: TextStyle(fontSize: 52, fontWeight: FontWeight.w900, color: reached ? _done : AppColors.textPrimary)),
+                  TextSpan(text: ' de $target', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textSecondary)),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              Text('Lanzamientos usados: $used de $cap${pct == null ? '' : ' · $pct %'}',
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+              const SizedBox(height: 18),
+              if (!reached && !out)
+                Row(children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 64,
+                      child: FilledButton.icon(
+                        onPressed: () => tap(false),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.error.withValues(alpha: 0.12),
+                          foregroundColor: AppColors.error,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        icon: const Icon(Icons.close_rounded),
+                        label: const Text('Falló', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: SizedBox(
+                      height: 64,
+                      child: FilledButton.icon(
+                        onPressed: () => tap(true),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: _done.withValues(alpha: 0.14),
+                          foregroundColor: _done,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        icon: const Icon(Icons.check_rounded),
+                        label: const Text('Acierto', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ),
+                  ),
+                ])
+              else
+                Text(
+                  reached ? '¡Meta lograda!' : 'Llegaste al tope de $cap lanzamientos.',
+                  style: TextStyle(fontWeight: FontWeight.w800, color: reached ? _done : AppColors.warning),
+                ),
+            ]),
+          ),
+          actionsAlignment: MainAxisAlignment.spaceBetween,
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            TextButton(
+              // Deshace el último lanzamiento.
+              onPressed: log.isEmpty || reached ? null : () => setLocal(() => log.removeLast()),
+              child: const Text('Deshacer'),
+            ),
+            FilledButton(
+              onPressed: used == 0 ? null : () => Navigator.pop(ctx, (hits, used)),
+              style: FilledButton.styleFrom(backgroundColor: _done),
+              child: const Text('Terminar'),
+            ),
+          ],
+        );
+      }),
+    );
   }
 
   /// Abre el cuestionario del bloque teórico; al enviarlo, la tarjeta queda lista para marcarla.
@@ -295,6 +414,14 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(s.codeAndName.$2, textAlign: TextAlign.center,
                   style: const TextStyle(color: AppColors.textSecondary)),
+              if (s.hasMinHits) ...[
+                const SizedBox(height: 6),
+                Text(
+                  value >= s.minHits! ? 'Meta cumplida (mínimo ${s.minHits})' : 'Meta: mínimo ${s.minHits} de ${s.throws}',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w800, color: value >= s.minHits! ? _done : AppColors.warning),
+                ),
+              ],
               const SizedBox(height: 14),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 IconButton.filledTonal(
@@ -367,10 +494,11 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     );
   }
 
-  Future<void> _commit(TrainingSection section, bool done, int? hits) async {
+  Future<void> _commit(TrainingSection section, bool done, int? hits, {int? used}) async {
     setState(() {
       section.status = done ? 'terminada' : 'no_realizada';
       section.hits = done ? hits : null;
+      section.throwsUsed = done ? used : null;
       _history.add(section);
       _drag = Offset.zero;
       _combo = done ? _combo + 1 : 0;
@@ -380,13 +508,15 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       _showToast(_combo >= 10 ? '¡Imparable! x$_combo 🔥' : '¡Combo x$_combo! 🔥');
     }
 
-    final r = await _service.setSection(section.id, done, hits: done ? hits : null);
+    final r = await _service.setSection(section.id, done,
+        hits: done ? hits : null, throwsUsed: done && section.isOpenGoal ? used : null);
     if (!mounted) return;
     if (!r.ok) {
       // No se guardó: se devuelve la tarjeta para intentarlo de nuevo.
       setState(() {
         section.status = 'pendiente';
         section.hits = null;
+        section.throwsUsed = null;
         _history.remove(section);
         _combo = 0;
       });
@@ -1388,6 +1518,10 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     const SizedBox(height: 8),
                     _setDots(s, color),
                   ],
+                  if (s.isOpenGoal || s.hasMinHits) ...[
+                    const SizedBox(height: 8),
+                    Center(child: _goalChip(s)),
+                  ],
                   if (_estSeconds(s) > 0) ...[
                     const SizedBox(height: 4),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -1427,6 +1561,22 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           ],
         ),
       ),
+    );
+  }
+
+  /// Meta del ejercicio: "Meta 6 de 10" o "Logra 5 aciertos · tope 12".
+  Widget _goalChip(TrainingSection s) {
+    final text = s.isOpenGoal
+        ? 'Solo aciertos: logra ${s.targetHits} · tope ${s.cap}'
+        : 'Meta: ${s.minHits} de ${s.throws} aciertos';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(color: _done.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(20)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.flag_rounded, size: 15, color: _done),
+        const SizedBox(width: 5),
+        Text(text, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: _done)),
+      ]),
     );
   }
 

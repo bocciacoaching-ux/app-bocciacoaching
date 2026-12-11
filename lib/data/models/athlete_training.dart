@@ -263,6 +263,22 @@ class TrainingSection {
   /// "Tanda 3 de 5" (vacío si el ejercicio no está dividido).
   String get setLabel => hasSets ? 'Tanda $setIndex de $setCount' : '';
 
+  /// Meta: "volumen" (aciertos mínimos por tanda) o "aciertos" (lanza hasta
+  /// lograr [targetHits], con tope [plannedThrows]).
+  final String? goalMode;
+  final int? minHits;
+  final int? targetHits;
+  final int? plannedThrows;
+
+  /// Lanzamientos que usó en el modo "solo aciertos".
+  int? throwsUsed;
+
+  bool get isOpenGoal => goalMode == 'aciertos' && (targetHits ?? 0) > 0;
+  bool get hasMinHits => !isOpenGoal && (minHits ?? 0) > 0;
+
+  /// Tope de lanzamientos del modo "solo aciertos".
+  int get cap => plannedThrows ?? throws;
+
   TrainingSection({
     required this.id,
     required this.name,
@@ -283,6 +299,10 @@ class TrainingSection {
     this.setGroupId,
     this.setIndex,
     this.setCount,
+    this.goalMode,
+    this.minHits,
+    this.targetHits,
+    this.plannedThrows,
   });
 
   bool get isPending => status == 'pendiente';
@@ -443,6 +463,10 @@ class TrainingPlayer {
               setGroupId: s['setGroupId']?.toString(),
               setIndex: _iN(s['setIndex']),
               setCount: _iN(s['setCount']),
+              goalMode: s['goalMode']?.toString().toLowerCase(),
+              minHits: _iN(s['minHits']),
+              targetHits: _iN(s['targetHits']),
+              plannedThrows: _iN(s['plannedThrows']),
             ),
       ],
     );

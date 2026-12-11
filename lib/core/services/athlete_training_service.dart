@@ -68,12 +68,13 @@ class AthleteTrainingService {
       );
 
   /// [done]: true (la hizo), false (no la hizo), null (deshacer). [hits]: aciertos de la tanda.
-  Future<TrainingResult<TrainingSectionSaved>> setSection(String sectionId, bool? done, {int? hits}) => _call(
+  /// [throwsUsed]: en "solo aciertos", los lanzamientos que usó (hasta el tope).
+  Future<TrainingResult<TrainingSectionSaved>> setSection(String sectionId, bool? done, {int? hits, int? throwsUsed}) => _call(
         () => HttpLogger.put(
           Uri.parse('$_base/sections/$sectionId'),
           headers: _headers,
           showErrorNotices: false,
-          body: jsonEncode({'done': done, 'hits': hits}),
+          body: jsonEncode({'done': done, 'hits': hits, if (throwsUsed != null) 'throwsUsed': throwsUsed}),
         ),
         (d) => TrainingSectionSaved(
           durationSeconds: d is Map && d['durationSeconds'] is num ? (d['durationSeconds'] as num).toInt() : null,

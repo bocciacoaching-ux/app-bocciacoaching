@@ -56,6 +56,13 @@ class SessionSection {
   /// Lanzamientos por tanda que eligió el entrenador (0 = sin dividir).
   final int? setSize;
 
+  /// Meta: "volumen" o "aciertos", aciertos mínimos por tanda, aciertos
+  /// pedidos y tope de lanzamientos (solo aciertos).
+  final String? goalMode;
+  final int? minHits;
+  final int? targetHits;
+  final int? plannedThrows;
+
   /// Tiempo de ejecución registrado (segundos).
   int? get durationSeconds =>
       startTime != null && endTime != null ? endTime!.difference(startTime!).inSeconds.clamp(0, 86400) : null;
@@ -78,6 +85,10 @@ class SessionSection {
     this.setIndex,
     this.setCount,
     this.setSize,
+    this.goalMode,
+    this.minHits,
+    this.targetHits,
+    this.plannedThrows,
   });
 
   SessionSection copyWith({
@@ -112,6 +123,10 @@ class SessionSection {
       setIndex: setIndex,
       setCount: setCount,
       setSize: setSize,
+      goalMode: goalMode,
+      minHits: minHits,
+      targetHits: targetHits,
+      plannedThrows: plannedThrows,
     );
   }
 
@@ -185,6 +200,10 @@ class SessionSection {
       setIndex: (json['setIndex'] as num?)?.toInt(),
       setCount: (json['setCount'] as num?)?.toInt(),
       setSize: (json['setSize'] as num?)?.toInt(),
+      goalMode: json['goalMode']?.toString().toLowerCase(),
+      minHits: (json['minHits'] as num?)?.toInt(),
+      targetHits: (json['targetHits'] as num?)?.toInt(),
+      plannedThrows: (json['plannedThrows'] as num?)?.toInt(),
     );
   }
 }
@@ -228,6 +247,23 @@ class SessionExercise {
   /// Aciertos de las tandas con dato y lanzamientos de esas tandas.
   int get hits => sets.fold(0, (a, s) => a + (s.hits ?? 0));
   int get hitThrows => sets.where((s) => s.hits != null).fold(0, (a, s) => a + s.numberOfThrows);
+
+  bool get isOpenGoal => first.goalMode == 'aciertos' && (first.targetHits ?? 0) > 0;
+
+  /// "Meta 6/10 por tanda", "Solo aciertos: 5 · tope 12" o null sin meta.
+  String? get goalLabel {
+    if (isOpenGoal) return 'Solo aciertos: ${first.targetHits} · tope ${first.plannedThrows ?? first.numberOfThrows}';
+    final min = first.minHits ?? 0;
+    if (min > 0) return 'Meta $min/${first.numberOfThrows} por tanda';
+    return null;
+  }
+
+  /// Tandas que cumplieron los aciertos mínimos (o la meta de solo aciertos).
+  int get setsOnGoal => sets.where((s) {
+        if (s.hits == null) return false;
+        if (isOpenGoal) return s.hits! >= (s.targetHits ?? 0);
+        return s.hits! >= (s.minHits ?? 0);
+      }).length;
 
   /// "5 tandas de 10", "4 tandas de 12–13" o "1 tanda".
   String get splitLabel {
