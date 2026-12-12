@@ -7,6 +7,7 @@ import '../../../core/reports/strength_analytics.dart';
 import '../../../core/services/stats_report_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../widgets/stats_layout.dart';
 
 /// Estadísticas › Fuerza › Análisis: herramienta del entrenador para ver cómo está
 /// cada atleta o el equipo en la prueba de control de fuerza. Trabaja con cada
@@ -82,13 +83,13 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
         children: [
           if (_loading) const LinearProgressIndicator(color: AppColors.primary),
           if (_failed)
-            _Message(
+            StatsMessage(
               icon: Icons.cloud_off_rounded,
               text: 'No se pudieron cargar los lanzamientos de fuerza.',
               action: TextButton(onPressed: _load, child: const Text('Reintentar')),
             )
           else if (a != null && a.all.isEmpty)
-            const _Message(
+            const StatsMessage(
               icon: Icons.fitness_center_outlined,
               text: 'Aún no hay evaluaciones de fuerza terminadas en este equipo.',
             )
@@ -96,7 +97,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
             _filters(a),
             const SizedBox(height: 12),
             if (a.isEmpty)
-              const _Message(
+              const StatsMessage(
                 icon: Icons.filter_alt_off_outlined,
                 text: 'No hay evaluaciones con este filtro. Prueba con un período más largo.',
               )
@@ -178,15 +179,15 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
   List<Widget> _content(StrengthAnalytics a) {
     final single = a.singleAthlete;
     final insights = a.insights();
-    final cells = <_Cell>[
+    final cells = <StatsCell>[
       if (insights.isNotEmpty)
-        _Cell.wide(_Card(
+        StatsCell.wide(StatsCard(
           title: 'Hallazgos',
           subtitle: 'Calculados con las evaluaciones del período',
           child: _Insights(insights),
         )),
       if (single) ...[
-        _Cell(4, _Card(
+        StatsCell(4, StatsCard(
           title: 'Evolución',
           subtitle: 'Efectividad y precisión en cada evaluación',
           child: _DateLines(
@@ -198,7 +199,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
             ],
           ),
         )),
-        _Cell(2, _Card(
+        StatsCell(2, StatsCard(
           title: 'Por rango en el tiempo',
           subtitle: '% de aciertos',
           child: _DateLines(
@@ -213,7 +214,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
           ),
         )),
       ] else ...[
-        _Cell(4, _Card(
+        StatsCell(4, StatsCard(
           title: 'Evolución por atleta',
           subtitle: 'Efectividad en cada evaluación',
           child: _DateLines(
@@ -224,7 +225,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
             ],
           ),
         )),
-        _Cell(2, _Card(
+        StatsCell(2, StatsCard(
           title: 'Ranking',
           subtitle: 'Última efectividad y tendencia',
           child: _Ranking(
@@ -233,35 +234,35 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
           ),
         )),
       ],
-      _Cell(4, _Card(
+      StatsCell(4, StatsCard(
         title: 'Perfil por distancia',
         subtitle: '% de aciertos en cada distancia de la prueba (1,5 a 10 m)',
         child: _DistanceBars(a.byDistance),
       )),
-      _Cell(2, _Card(
+      StatsCell(2, StatsCard(
         title: 'Distribución de calificaciones',
         subtitle: 'Cuántos lanzamientos obtuvieron cada nota',
         child: _ScoreBars(a.scoreCounts),
       )),
-      _Cell(a.hasDeviation ? 3 : 6, _Card(
+      StatsCell(a.hasDeviation ? 3 : 6, StatsCard(
         title: 'A lo largo de la prueba',
         subtitle: 'Puntos promedio por tercio de los lanzamientos',
         child: _ThirdBars([for (var i = 0; i < 3; i++) a.thirdTally(i)]),
       )),
       if (a.hasDeviation)
-        _Cell(3, _Card(
+        StatsCell(3, StatsCard(
           title: 'Desviación lateral',
           subtitle: 'Pruebas importadas de Excel · negativo izquierda, positivo derecha',
           child: _DeviationBars(a.deviation),
         )),
       if (!single)
-        _Cell.wide(_Card(
+        StatsCell.wide(StatsCard(
           title: 'Mapa por atleta y distancia',
           subtitle: '% de aciertos de cada atleta por rango',
           child: _Heatmap(a.athletes),
         ))
       else
-        _Cell.wide(_Card(
+        StatsCell.wide(StatsCard(
           title: 'Evaluaciones del atleta',
           subtitle: 'Toca una para ver sus lanzamientos',
           child: _EvalTable(a.evals.reversed.toList(), onTap: _showThrows),
@@ -269,9 +270,9 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
     ];
 
     return [
-      _KpiGrid(a.kpis()),
+      StatsKpiGrid([for (final k in a.kpis()) StatsKpi(k.label, k.value, note: k.note, tone: k.tone)]),
       const SizedBox(height: 12),
-      _Grid(cells),
+      StatsGrid(cells),
     ];
   }
 
@@ -298,7 +299,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.6),
               child: SingleChildScrollView(
-                child: _Table(
+                child: StatsTable(
                   headers: [
                     'N.º',
                     'Distancia',
@@ -355,176 +356,6 @@ Widget _txt(String s, {Color? color, bool bold = false}) => Text(s,
         fontSize: 12.5,
         color: color ?? AppColors.textPrimary,
         fontWeight: bold ? FontWeight.w700 : FontWeight.normal));
-
-// ═══════════════════════════════════════════════════════════════════
-// Rejilla responsiva: 6 columnas en escritorio, 2 en tablet, 1 en móvil
-// ═══════════════════════════════════════════════════════════════════
-
-class _Cell {
-  /// Columnas que ocupa en escritorio (de 6).
-  final int span;
-  final Widget child;
-  const _Cell(this.span, this.child);
-  const _Cell.wide(this.child) : span = 6;
-}
-
-class _Grid extends StatelessWidget {
-  final List<_Cell> cells;
-  const _Grid(this.cells);
-
-  @override
-  Widget build(BuildContext context) {
-    const gap = 12.0;
-    return LayoutBuilder(builder: (context, c) {
-      final w = c.maxWidth;
-      final cols = w >= 1000 ? 6 : (w >= 680 ? 2 : 1);
-      double width(int span) {
-        final s = cols == 6 ? span : (cols == 2 ? (span >= 5 ? 2 : 1) : 1);
-        final unit = (w - gap * (cols - 1)) / cols;
-        return unit * s + gap * (s - 1);
-      }
-
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [for (final cell in cells) SizedBox(width: width(cell.span), child: cell.child)],
-      );
-    });
-  }
-}
-
-class _KpiGrid extends StatelessWidget {
-  final List<StrengthKpi> kpis;
-  const _KpiGrid(this.kpis);
-
-  @override
-  Widget build(BuildContext context) {
-    const gap = 10.0;
-    return LayoutBuilder(builder: (context, c) {
-      final cols = c.maxWidth >= 1000 ? 6 : (c.maxWidth >= 600 ? 3 : 2);
-      final w = (c.maxWidth - gap * (cols - 1)) / cols;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [
-          for (final k in kpis)
-            SizedBox(
-              width: w,
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.neutral8),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(k.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                    const SizedBox(height: 4),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(k.value,
-                          style: const TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.black)),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(k.note ?? ' ',
-                        maxLines: 2,
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: k.tone > 0
-                                ? AppColors.success
-                                : k.tone < 0
-                                    ? AppColors.error
-                                    : AppColors.textSecondary)),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      );
-    });
-  }
-}
-
-class _Card extends StatelessWidget {
-  final String title;
-  final String? subtitle;
-  final Widget child;
-  const _Card({required this.title, this.subtitle, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.black)),
-          if (subtitle != null) ...[
-            const SizedBox(height: 2),
-            Text(subtitle!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-          ],
-          const SizedBox(height: 12),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  final Widget? action;
-  const _Message({required this.icon, required this.text, this.action});
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40),
-        child: Column(
-          children: [
-            Icon(icon, size: 40, color: AppColors.neutral6),
-            const SizedBox(height: 10),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
-            if (action != null) action!,
-          ],
-        ),
-      );
-}
-
-class _Legend extends StatelessWidget {
-  final List<(String, Color)> items;
-  const _Legend(this.items);
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Wrap(
-          spacing: 14,
-          runSpacing: 4,
-          children: [
-            for (final (name, color) in items)
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-                const SizedBox(width: 5),
-                Text(name, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-              ]),
-          ],
-        ),
-      );
-}
 
 // ═══════════════════════════════════════════════════════════════════
 // Hallazgos (texto con **negritas**)
@@ -689,7 +520,7 @@ class _DateLines extends StatelessWidget {
             ),
           ),
         ),
-        _Legend([for (final s in withData) (s.name, s.color)]),
+        StatsLegend([for (final s in withData) (s.name, s.color)]),
         if (dates.length == 1)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -819,7 +650,7 @@ class _DistanceBars extends StatelessWidget {
                 'Nota media ${p.tally.avgScore!.toStringAsFixed(1).replaceAll('.', ',')}';
           },
         ),
-        _Legend([for (final r in StrengthRange.values) ('${r.label} ${r.meters}', _rangeColor(r))]),
+        StatsLegend([for (final r in StrengthRange.values) ('${r.label} ${r.meters}', _rangeColor(r))]),
       ],
     );
   }
@@ -903,49 +734,6 @@ class _DeviationBars extends StatelessWidget {
 // Tablas
 // ═══════════════════════════════════════════════════════════════════
 
-class _Table extends StatelessWidget {
-  final List<String> headers;
-  final List<List<Widget>> rows;
-  final List<VoidCallback?>? onTap;
-  final List<List<Color?>>? backgrounds;
-
-  const _Table({required this.headers, required this.rows, this.onTap, this.backgrounds});
-
-  @override
-  Widget build(BuildContext context) {
-    Widget cell(Widget child, {bool first = false, Color? bg}) => Container(
-          color: bg,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
-          alignment: first ? Alignment.centerLeft : Alignment.center,
-          child: child,
-        );
-
-    return Table(
-      columnWidths: const {0: FlexColumnWidth(1.6)},
-      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      border: const TableBorder(horizontalInside: BorderSide(color: AppColors.neutral8)),
-      children: [
-        TableRow(children: [
-          for (final (i, h) in headers.indexed)
-            cell(
-                Text(h,
-                    style: const TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                first: i == 0),
-        ]),
-        for (final (r, row) in rows.indexed)
-          TableRow(children: [
-            for (final (i, v) in row.indexed)
-              TableRowInkWell(
-                onTap: onTap?[r],
-                child: cell(v, first: i == 0, bg: backgrounds?[r][i]),
-              ),
-          ]),
-      ],
-    );
-  }
-}
-
 class _Ranking extends StatelessWidget {
   final List<AthleteSummary> athletes;
   final ValueChanged<String> onTap;
@@ -953,7 +741,7 @@ class _Ranking extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Table(
+    return StatsTable(
       headers: const ['Atleta', 'Últ.', 'Tend.'],
       onTap: [for (final a in athletes) () => onTap(a.athleteId)],
       rows: [
@@ -990,7 +778,7 @@ class _Heatmap extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: SizedBox(
             width: c.maxWidth < 420 ? 420.0 : c.maxWidth,
-            child: _Table(
+            child: StatsTable(
               headers: const ['Atleta', 'Corta', 'Media', 'Larga', 'Evaluaciones'],
               backgrounds: [
                 for (final a in athletes)
@@ -1024,7 +812,7 @@ class _EvalTable extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: SizedBox(
             width: c.maxWidth < 520 ? 520.0 : c.maxWidth,
-            child: _Table(
+            child: StatsTable(
               headers: const ['Fecha', 'Origen', 'Aciertos', 'Puntos', 'Corta', 'Media', 'Larga'],
               onTap: [for (final e in evals) () => onTap(e)],
               rows: [

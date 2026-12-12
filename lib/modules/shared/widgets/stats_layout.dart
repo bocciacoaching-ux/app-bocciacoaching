@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+
+/// Piezas comunes de las pantallas de Estadísticas (Resumen y Fuerza › Análisis):
+/// rejilla responsiva (6 columnas en escritorio, 2 en tablet, 1 en móvil), tarjetas,
+/// indicadores, leyendas y tablas.
+
+/// Indicador: etiqueta, valor y nota (verde si [tone] > 0, rojo si < 0).
+class StatsKpi {
+  final String label;
+  final String value;
+  final String? note;
+  final int tone;
+  final IconData? icon;
+  const StatsKpi(this.label, this.value, {this.note, this.tone = 0, this.icon});
+}
+
+class StatsCell {
+  /// Columnas que ocupa en escritorio (de 6).
+  final int span;
+  final Widget child;
+  const StatsCell(this.span, this.child);
+  const StatsCell.wide(this.child) : span = 6;
+}
+
+class StatsGrid extends StatelessWidget {
+  final List<StatsCell> cells;
+  const StatsGrid(this.cells, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = 12.0;
+    return LayoutBuilder(builder: (context, c) {
+      final w = c.maxWidth;
+      final cols = w >= 1000 ? 6 : (w >= 680 ? 2 : 1);
+      double width(int span) {
+        final s = cols == 6 ? span : (cols == 2 ? (span >= 5 ? 2 : 1) : 1);
+        final unit = (w - gap * (cols - 1)) / cols;
+        return unit * s + gap * (s - 1);
+      }
+
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [for (final cell in cells) SizedBox(width: width(cell.span), child: cell.child)],
+      );
+    });
+  }
+}
+
+class StatsKpiGrid extends StatelessWidget {
+  final List<StatsKpi> kpis;
+  const StatsKpiGrid(this.kpis, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = 10.0;
+    return LayoutBuilder(builder: (context, c) {
+      final cols = c.maxWidth >= 1000 ? 6 : (c.maxWidth >= 600 ? 3 : 2);
+      final w = (c.maxWidth - gap * (cols - 1)) / cols;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final k in kpis)
+            SizedBox(
+              width: w,
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.neutral8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(k.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    const SizedBox(height: 4),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(k.value,
+                          style: const TextStyle(
+                              fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.black)),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(k.note ?? ' ',
+                        maxLines: 2,
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: k.tone > 0
+                                ? AppColors.success
+                                : k.tone < 0
+                                    ? AppColors.error
+                                    : AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      );
+    });
+  }
+}
+
+class StatsCard extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final Widget child;
+  const StatsCard({required this.title, this.subtitle, required this.child, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.neutral8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.black)),
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(subtitle!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          ],
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class StatsMessage extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final Widget? action;
+  const StatsMessage({required this.icon, required this.text, this.action, super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 40),
+        child: Column(
+          children: [
+            Icon(icon, size: 40, color: AppColors.neutral6),
+            const SizedBox(height: 10),
+            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+            if (action != null) action!,
+          ],
+        ),
+      );
+}
+
+class StatsLegend extends StatelessWidget {
+  final List<(String, Color)> items;
+  const StatsLegend(this.items, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Wrap(
+          spacing: 14,
+          runSpacing: 4,
+          children: [
+            for (final (name, color) in items)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                const SizedBox(width: 5),
+                Text(name, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              ]),
+          ],
+        ),
+      );
+}
+
+class StatsTable extends StatelessWidget {
+  final List<String> headers;
+  final List<List<Widget>> rows;
+  final List<VoidCallback?>? onTap;
+  final List<List<Color?>>? backgrounds;
+
+  const StatsTable({required this.headers, required this.rows, this.onTap, this.backgrounds, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget cell(Widget child, {bool first = false, Color? bg}) => Container(
+          color: bg,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
+          alignment: first ? Alignment.centerLeft : Alignment.center,
+          child: child,
+        );
+
+    return Table(
+      columnWidths: const {0: FlexColumnWidth(1.6)},
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      border: const TableBorder(horizontalInside: BorderSide(color: AppColors.neutral8)),
+      children: [
+        TableRow(children: [
+          for (final (i, h) in headers.indexed)
+            cell(
+                Text(h,
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                first: i == 0),
+        ]),
+        for (final (r, row) in rows.indexed)
+          TableRow(children: [
+            for (final (i, v) in row.indexed)
+              TableRowInkWell(
+                onTap: onTap?[r],
+                child: cell(v, first: i == 0, bg: backgrounds?[r][i]),
+              ),
+          ]),
+      ],
+    );
+  }
+}
+

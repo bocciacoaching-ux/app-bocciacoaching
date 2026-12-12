@@ -18,6 +18,7 @@ import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/team_end_drawer.dart';
 import '../../../shared/widgets/team_selector_chip.dart';
 import 'strength_analytics_view.dart';
+import 'team_overview_view.dart';
 import 'strength_evaluations_view.dart';
 import 'training_indicators_tab.dart';
 import '../../../core/services/signature_service.dart';
@@ -549,7 +550,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     return TabBarView(
       children: [
-        _scroll(_resumenTab(r)),
+        // Resumen transversal: entrenamiento, bienestar y pruebas del período.
+        TeamOverviewView(teamId: r.teamId, onAthleteTap: _goToAthlete),
         _fuerzaTab(r),
         _scroll(_direccionTab(r)),
         _scroll(_saremasTab(r)),
@@ -583,100 +585,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   // ──────────────────────────────────────────────────────────────────
   // RESUMEN
   // ──────────────────────────────────────────────────────────────────
-
-  List<Widget> _resumenTab(TeamReport r) {
-    final i = r.indicators;
-    return [
-      _KpiGrid(children: [
-        _Kpi('Atletas', '${i.totalAthletes}', Icons.groups_outlined),
-        _Kpi('Atletas activos', '${i.activeAthletes}',
-            Icons.directions_run_outlined),
-        _Kpi('Pruebas completadas', '${i.completedTests}',
-            Icons.task_alt_outlined),
-        _Kpi('Promedio general', pct(i.generalAverage), Icons.insights_outlined),
-        _Kpi('Evaluaciones', '${r.totalEvaluations}',
-            Icons.assignment_outlined),
-      ]),
-      const SizedBox(height: 12),
-      _KpiGrid(children: [
-        _Kpi('Fuerza', '${r.strengthEvaluations.length}',
-            Icons.fitness_center_outlined,
-            color: AppColors.distanceShort),
-        _Kpi('Dirección', '${r.directionEvaluations.length}',
-            Icons.explore_outlined,
-            color: AppColors.distanceMedium),
-        _Kpi('SAREMAS+', '${r.saremasEvaluations.length}',
-            Icons.track_changes_outlined,
-            color: AppColors.distanceLong),
-        _Kpi('Tareas pendientes', '${i.pendingTasks}',
-            Icons.pending_actions_outlined,
-            color: AppColors.warning),
-      ]),
-      _SectionCard(
-        title: 'Evolución mensual',
-        subtitle: 'Rendimiento promedio de las pruebas por mes',
-        child: r.monthly.isEmpty
-            ? const _InlineEmpty('Sin datos de evolución todavía.')
-            : _LineChartCard(
-                labels: r.monthly.map((m) => m.label).toList(),
-                series: [
-                  _Series('Rendimiento',
-                      r.monthly.map((m) => m.averagePerformance).toList(),
-                      AppColors.primary),
-                ],
-                maxY: 100,
-                suffix: '%',
-              ),
-      ),
-      if (r.monthly.isNotEmpty)
-        _SectionCard(
-          title: 'Pruebas realizadas por mes',
-          child: _HBarList(items: [
-            for (final m in r.monthly)
-              _BarItem(m.label, m.testsCount.toDouble(),
-                  _max(r.monthly.map((e) => e.testsCount.toDouble())),
-                  '${m.testsCount}', AppColors.secondary),
-          ]),
-        ),
-      _SectionCard(
-        title: 'Atletas con mejor rendimiento',
-        child: r.topAthletes.isEmpty
-            ? const _InlineEmpty('Aún no hay atletas evaluados.')
-            : Column(
-                children: [
-                  for (var k = 0; k < r.topAthletes.length; k++)
-                    _RankTile(
-                      position: k + 1,
-                      name: r.topAthletes[k].athleteName,
-                      subtitle: 'Última evaluación: '
-                          '${formatShortDate(r.topAthletes[k].lastEvaluationDate)}',
-                      value: num1(r.topAthletes[k].performanceScore),
-                      onTap: () => _goToAthlete(r.topAthletes[k].athleteId,
-                          r.topAthletes[k].athleteName),
-                    ),
-                ],
-              ),
-      ),
-      _SectionCard(
-        title: 'Pruebas recientes',
-        child: r.recentTests.isEmpty
-            ? const _InlineEmpty('No hay pruebas recientes.')
-            : _DataTableCard(
-                headers: const ['Fecha', 'Atleta', 'Prueba', 'Resultado', 'Estado'],
-                rows: [
-                  for (final t in r.recentTests)
-                    [
-                      formatShortDate(t.testDate),
-                      t.athleteName,
-                      t.testType,
-                      num1(t.score),
-                      t.status,
-                    ],
-                ],
-              ),
-      ),
-    ];
-  }
 
   void _goToAthlete(String id, String name) {
     if (id.isEmpty) return;
@@ -1749,49 +1657,6 @@ class _DataTableCard extends StatelessWidget {
             DataRow(cells: [for (final c in r) DataCell(Text(c))]),
         ],
       ),
-    );
-  }
-}
-
-class _RankTile extends StatelessWidget {
-  final int position;
-  final String name;
-  final String subtitle;
-  final String value;
-  final VoidCallback? onTap;
-
-  const _RankTile({
-    required this.position,
-    required this.name,
-    required this.subtitle,
-    required this.value,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final medal = switch (position) {
-      1 => AppColors.accent2,
-      2 => AppColors.neutral6,
-      3 => AppColors.warning,
-      _ => AppColors.primary30,
-    };
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      onTap: onTap,
-      leading: CircleAvatar(
-        backgroundColor: medal,
-        foregroundColor: Colors.white,
-        child: Text('$position',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
-      trailing: Text(value,
-          style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColors.primary)),
     );
   }
 }
