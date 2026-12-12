@@ -196,11 +196,11 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
         StatsCell(4, StatsCard(
           title: 'Evolución',
           subtitle: 'Efectividad y precisión en cada evaluación',
-          child: _DateLines(
+          child: StatsDateLines(
             series: [
-              _DateSeries('Efectividad (puntos)', AppColors.primary,
+              StatsDateSeries('Efectividad (puntos)', AppColors.primary,
                   [for (final e in a.evals) (e.date, e.tally.effectiveness ?? 0)]),
-              _DateSeries('Precisión (aciertos)', AppColors.success,
+              StatsDateSeries('Precisión (aciertos)', AppColors.success,
                   [for (final e in a.evals) (e.date, e.tally.accuracy ?? 0)]),
             ],
           ),
@@ -208,11 +208,11 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
         StatsCell(2, StatsCard(
           title: 'Por rango en el tiempo',
           subtitle: '% de aciertos',
-          child: _DateLines(
+          child: StatsDateLines(
             height: 200,
             series: [
               for (final r in StrengthRange.values)
-                _DateSeries(r.label, _rangeColor(r), [
+                StatsDateSeries(r.label, _rangeColor(r), [
                   for (final e in a.evals)
                     if (e.rangeTally(r).accuracy != null) (e.date, e.rangeTally(r).accuracy!),
                 ]),
@@ -223,10 +223,10 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
         StatsCell(4, StatsCard(
           title: 'Evolución por atleta',
           subtitle: 'Efectividad en cada evaluación',
-          child: _DateLines(
+          child: StatsDateLines(
             series: [
               for (final (i, at) in a.athletes.indexed)
-                _DateSeries(at.name, _palette[i % _palette.length],
+                StatsDateSeries(at.name, _palette[i % _palette.length],
                     [for (final e in at.evals) (e.date, e.tally.effectiveness ?? 0)]),
             ],
           ),
@@ -243,7 +243,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
       StatsCell(4, StatsCard(
         title: 'Perfil por distancia',
         subtitle: '% de aciertos en cada distancia de la prueba (1,5 a 10 m)',
-        child: _DistanceBars(a.byDistance),
+        child: StrengthDistanceBars(a.byDistance),
       )),
       StatsCell(2, StatsCard(
         title: 'Distribución de calificaciones',
@@ -413,17 +413,17 @@ class _Insights extends StatelessWidget {
 // Líneas en el tiempo (eje X = fecha real)
 // ═══════════════════════════════════════════════════════════════════
 
-class _DateSeries {
+class StatsDateSeries {
   final String name;
   final Color color;
   final List<(DateTime, double)> points;
-  const _DateSeries(this.name, this.color, this.points);
+  const StatsDateSeries(this.name, this.color, this.points);
 }
 
-class _DateLines extends StatelessWidget {
-  final List<_DateSeries> series;
+class StatsDateLines extends StatelessWidget {
+  final List<StatsDateSeries> series;
   final double height;
-  const _DateLines({required this.series, this.height = 220});
+  const StatsDateLines({required this.series, this.height = 220, super.key});
 
   static double _x(DateTime d) => d.millisecondsSinceEpoch / Duration.millisecondsPerDay;
 
@@ -632,9 +632,9 @@ class _Bars extends StatelessWidget {
   }
 }
 
-class _DistanceBars extends StatelessWidget {
+class StrengthDistanceBars extends StatelessWidget {
   final List<DistancePoint> points;
-  const _DistanceBars(this.points);
+  const StrengthDistanceBars(this.points, {super.key});
 
   @override
   Widget build(BuildContext context) {
