@@ -8,7 +8,7 @@ import '../../data/providers/feature_provider.dart';
 import 'feature_lock.dart';
 import '../../core/utils/navigation_helper.dart';
 import '../../core/routes/app_routes.dart';
-import 'app_scaffold.dart' show AppDrawerScope;
+import 'app_scaffold.dart' show AppDrawerScope, AppScaffold;
 import 'user_avatar.dart';
 import '../../modules/coach/views/double_load_screen.dart';
 import '../../modules/coach/views/exercise_bank_screen.dart';
@@ -454,6 +454,11 @@ class AppDrawer extends StatelessWidget {
             _RefreshPlanOnShow(
               child: Builder(
               builder: (ctx) {
+                // Con el menú fijo (escritorio) el perfil ya está en la barra
+                // superior: no se repite aquí abajo.
+                if (AppScaffold.usesPersistentDrawer(ctx)) {
+                  return const SizedBox.shrink();
+                }
                 final session = ctx.watch<SessionProvider>().session;
                 final planName = ctx.watch<FeatureProvider>().plan?.name;
                 final fullName = session?.fullName ?? 'Usuario';
