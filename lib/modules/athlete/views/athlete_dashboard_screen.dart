@@ -21,7 +21,7 @@ import '../../onboarding/views/onboarding_intro_screen.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/adaptive_layout.dart';
 import '../../wellness/widgets/wellness_today_card.dart';
-import '../widgets/training_streak_card.dart';
+import '../widgets/athlete_home_summary.dart';
 
 import '../../../shared/widgets/notification_ui.dart';
 /// Dashboard específico para el rol de **atleta**.
@@ -62,40 +62,6 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     return !context.read<OnboardingProvider>().isComplete(steps);
   }
 
-  // Stats personales desde la API
-  int get _totalEvaluations =>
-      (context.read<StatisticsProvider>().athleteDashboard?['totalEvaluations']
-              as num?)
-          ?.toInt() ??
-      0;
-  double get _avgEffectiveness =>
-      (context.read<StatisticsProvider>().athleteDashboard?['avgEffectiveness']
-              as num?)
-          ?.toDouble() ??
-      0.0;
-  int get _completedSessions =>
-      (context.read<StatisticsProvider>().athleteDashboard?['completedSessions']
-              as num?)
-          ?.toInt() ??
-      0;
-
-  // Evaluaciones recientes desde la API
-  List<Map<String, dynamic>> get _recentActivity {
-    final dashboard = context.read<StatisticsProvider>().athleteDashboard;
-    final recent = dashboard?['recentEvaluations'];
-    if (recent is! List || recent.isEmpty) return [];
-    return recent.map<Map<String, dynamic>>((e) {
-      final item = e as Map<String, dynamic>;
-      return {
-        'type': 'evaluation',
-        'title': item['testType'] ?? 'Evaluación',
-        'subtitle': '${item['score'] ?? ''}% efectividad',
-        'time': item['date'] ?? '',
-        'icon': Icons.check_circle_outline,
-        'color': AppColors.primary,
-      };
-    }).toList();
-  }
 
   /// Pestaña inicial pedida por el menú (p. ej. Evaluaciones / Mi
   /// Calendario desde otra sección). Solo se aplica una vez.
@@ -255,84 +221,10 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         ),
         const SizedBox(height: 20),
 
-        // ── Estadísticas personales ─────────────────────────────────
-        _buildStatsGrid(),
-        const SizedBox(height: 20),
-
-        // ── Acciones rápidas ────────────────────────────────────────
-        // ── Racha de entrenamiento ─────────────────────────────────
-        const TrainingStreakCard(),
-        const SizedBox(height: 16),
-
-        _buildQuickActions(),
-        const SizedBox(height: 20),
-
-        // ── Mi rendimiento + próximas sesiones ──────────────────────
-        // En pantallas anchas se muestran en dos columnas.
-        TwoColumnSection(
-          left: _buildMyPerformanceSection(),
-          right: _buildUpcomingSessionsSection(),
-        ),
-        const SizedBox(height: 20),
-
-        // ── Actividad reciente ──────────────────────────────────────
-        _buildRecentActivitySection(),
+        // ── Hoy, racha, indicadores, semana, bienestar, progreso, perfil de fuerza,
+        //    próximas sesiones, logros y consejo ──
+        AthleteHomeSummarySection(upcoming: _buildUpcomingSessionsSection()),
         const SizedBox(height: 24),
-      ],
-    );
-  }
-
-  Widget _buildStatsGrid() {
-    final sessionProv = context.watch<AthleteSessionProvider>();
-    final upcomingCount = sessionProv.upcomingSessions.length;
-
-    return AdaptiveStatGrid(
-      itemHeight: 116,
-      crossAxisCount: ResponsiveUtils.valueByDevice<int>(
-        context,
-        mobile: 2,
-        tablet: 3,
-        desktop: 4,
-      ),
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: ResponsiveUtils.valueByDevice<double>(
-        context,
-        mobile: 1.4,
-        tablet: 1.6,
-        desktop: 1.8,
-      ),
-      children: [
-        _statCard(
-          icon: Icons.calendar_today_outlined,
-          label: 'Próximas Sesiones',
-          value: '$upcomingCount',
-          color: AppColors.primary,
-          bgColor: AppColors.primary10,
-        ),
-        _statCard(
-          icon: Icons.trending_up_rounded,
-          label: 'Efectividad Prom.',
-          value: '${_avgEffectiveness.toStringAsFixed(1)}%',
-          color: AppColors.secondary,
-          bgColor: AppColors.secondary20,
-        ),
-        _statCard(
-          icon: Icons.fitness_center_rounded,
-          label: 'Sesiones Completadas',
-          value: '$_completedSessions',
-          color: AppColors.primary70,
-          bgColor: AppColors.primary20,
-        ),
-        _statCard(
-          icon: Icons.assignment_outlined,
-          label: 'Evaluaciones',
-          value: '$_totalEvaluations',
-          color: AppColors.info,
-          bgColor: AppColors.infoBg,
-        ),
       ],
     );
   }
@@ -392,49 +284,6 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildQuickActions() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader('Acciones Rápidas'),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _quickActionButton(
-                icon: Icons.bar_chart_outlined,
-                label: 'Mis\nEstadísticas',
-                color: AppColors.primary,
-                bgColor: AppColors.primary10,
-                onTap: () => Navigator.of(context).pushNamed('/statistics'),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _quickActionButton(
-                icon: Icons.calendar_month_outlined,
-                label: 'Mi\nCalendario',
-                color: AppColors.primary70,
-                bgColor: AppColors.primary20,
-                onTap: () => setState(() => _selectedIndex = 1),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _quickActionButton(
-                icon: Icons.insights_outlined,
-                label: 'Mis\nEvaluaciones',
-                color: AppColors.info,
-                bgColor: AppColors.infoBg,
-                onTap: () => Navigator.of(context).pushNamed('/my-evaluations'),
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 
@@ -684,57 +533,6 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
   // ── Mi Rendimiento (resumen visual) ────────────────────────────────────
 
-  Widget _buildMyPerformanceSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader('Mi Rendimiento', actionLabel: 'Ver detalle',
-            onAction: () {
-          Navigator.of(context).pushNamed('/statistics');
-        }),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              _performanceRow(
-                label: 'Efectividad general',
-                value: '72.3%',
-                progress: 0.723,
-                color: AppColors.primary,
-              ),
-              Divider(color: AppColors.neutral8, height: 20),
-              _performanceRow(
-                label: 'Precisión de dirección',
-                value: '68.1%',
-                progress: 0.681,
-                color: AppColors.primary70,
-              ),
-              Divider(color: AppColors.neutral8, height: 20),
-              _performanceRow(
-                label: 'Control de fuerza',
-                value: '76.5%',
-                progress: 0.765,
-                color: AppColors.secondary,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _performanceRow({
     required String label,
     required String value,
@@ -780,38 +578,6 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
   }
 
   // ── Actividad reciente ─────────────────────────────────────────────────
-
-  Widget _buildRecentActivitySection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader('Actividad Reciente'),
-        const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              for (int i = 0; i < _recentActivity.length; i++) ...[
-                _activityItem(_recentActivity[i]),
-                if (i < _recentActivity.length - 1)
-                  Divider(color: AppColors.neutral8, height: 1, indent: 68),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _activityItem(Map<String, dynamic> item) {
     return Padding(
