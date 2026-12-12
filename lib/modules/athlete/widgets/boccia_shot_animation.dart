@@ -170,7 +170,10 @@ class _Move {
   final Offset to;
   final bool aerial;
   final Curve curve;
-  const _Move(this.t0, this.t1, this.to, {this.aerial = false, this.curve = Curves.easeOutCubic});
+
+  /// Altura del arco en las aéreas (1 = vuelo completo; menos = un rebote).
+  final double lift;
+  const _Move(this.t0, this.t1, this.to, {this.aerial = false, this.curve = Curves.easeOutCubic, this.lift = 1});
 }
 
 class _Ball {
@@ -203,7 +206,7 @@ class _Ball {
       final u = ((t - m.t0) / (m.t1 - m.t0)).clamp(0.0, 1.0);
       final k = m.curve.transform(u);
       final p = Offset.lerp(pos, m.to, k)!;
-      return (p, m.aerial ? math.sin(math.pi * u) : 0);
+      return (p, m.aerial ? math.sin(math.pi * u) * m.lift : 0);
     }
     return (pos, 0);
   }
@@ -223,7 +226,11 @@ class _Play {
       this.showMark = true,
       this.elements = const [],
       this.elementLabels = const [],
+      this.landings = const [],
       this.success});
+
+  /// Puntos de pique de las bolas aéreas (se marcan en la cancha).
+  final List<Offset> landings;
 
   /// Conos, obstáculos, zonas, flechas y textos de la jugada del entrenador.
   final List<PlayElement> elements;
@@ -286,10 +293,13 @@ class _Play {
     final mounted = <String>{};
     final gone = <String, double>{};
     final pos = <String, Offset>{for (final b in sc.balls) b.id: b.at};
+    final landings = <Offset>[];
     for (var i = 0; i < n; i++) {
       final t = sc.throws[i];
       final t0 = 0.06 + i * slot;
-      final t1 = t0 + slot * 0.62;
+      // La fuerza cambia la velocidad: suave tarda más; fuerte, menos.
+      final speed = switch (t.force) { 'suave' => 1.25, 'fuerte' => 0.7, _ => 1.0 };
+      final t1 = t0 + slot * 0.62 * speed;
       final from = t.from;
       final ms = <_Move>[];
       var contact = t1;
@@ -308,6 +318,27 @@ class _Play {
 
       final firstHit = t.hits.isEmpty ? null : pos[t.hits.first.ballId];
       switch (t.kind) {
+        case 'aerea' when t.land != null:
+          // Pique: vuela hasta el punto de pique, rebota un poco y sigue rodando hasta el
+          // final o hasta la primera bola que golpea.
+          final land = t.land!;
+          landings.add(land);
+          final ta = t0 + (t1 - t0) * 0.45;
+          ms.add(_Move(t0, ta, land, aerial: true, curve: Curves.easeInOutSine));
+          final rollTo = firstHit ?? t.to;
+          final d = rollTo - land;
+          final dir = d.distance == 0 ? const Offset(1, 0) : d / d.distance;
+          final hop = land + dir * math.min(0.35, d.distance * 0.3);
+          final tb = ta + (t1 - ta) * 0.18;
+          ms.add(_Move(ta, tb, hop, aerial: true, lift: 0.22, curve: Curves.linear));
+          if (firstHit != null) {
+            contact = tb + (t1 - tb) * 0.6;
+            ms
+              ..add(_Move(tb, contact, firstHit - dir * 0.4, curve: Curves.linear))
+              ..add(_Move(contact, t1, t.to, curve: Curves.easeOut));
+          } else {
+            ms.add(_Move(tb, t1, t.to, curve: Curves.easeOutCubic));
+          }
         case 'aerea':
           ms.add(_Move(t0, t1, t.to, aerial: true, curve: Curves.easeInOutSine));
         case 'montar':
@@ -336,7 +367,7 @@ class _Play {
       moves[t.id] = ms;
       // Bolas desplazadas: las golpea la lanzada al contacto; en una carambola, la que
       // golpea otra bola desplazada sale cuando esa va a mitad de camino.
-      final dur = slot * 0.3;
+      final dur = slot * 0.3 * speed;
       final startOf = <String, double>{};
       for (final h in t.hits) {
         final list = moves[h.ballId];
@@ -349,7 +380,12 @@ class _Play {
         pos[h.ballId] = h.to;
         if (h.out) gone[h.ballId] = math.min(b + 0.02, 0.99);
       }
-      pos[t.id] = t.to;
+      if (t.out) {
+        // La bola lanzada sale de la cancha: se ve llegar al borde y se retira.
+        gone[t.id] = math.min(t1 + 0.02, 0.99);
+      } else {
+        pos[t.id] = t.to;
+      }
     }
     final balls = [
       for (final e in starts.entries)
@@ -374,6 +410,7 @@ class _Play {
         showMark: false,
         elements: sc.elements,
         elementLabels: [for (final e in sc.elements) sc.courtLabel(e)],
+        landings: landings,
         success: sc.successText);
   }
 
@@ -594,6 +631,9 @@ class _CourtPainter extends CustomPainter {
       final e = play.elements[i];
       BocciaCourt.paintElement(canvas, k, e.type, e.at,
           end: e.end, radius: e.radius, label: i < play.elementLabels.length ? play.elementLabels[i] : e.label);
+    }
+    for (final l in play.landings) {
+      BocciaCourt.paintLanding(canvas, k, l, opacity: 0.8);
     }
 
     _paintAthlete(canvas, k);

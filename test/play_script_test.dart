@@ -116,4 +116,36 @@ void main() {
     expect(PlayHit.edgeOf(const Offset(12.2, 3)), const Offset(12.5, 3));
     expect(PlayHit.edgeOf(const Offset(8, 0.3)), const Offset(8, 0));
   });
+
+  test('aérea con pique, fuerza, bola lanzada que sale, medida y línea', () {
+    final p = PlayScript.tryParse('''
+{
+  "balls": [{"id": "j", "color": "blanca", "x": 9, "y": 3}, {"id": "a1", "color": "azul", "x": 8.6, "y": 3}],
+  "elements": [
+    {"id": "e1", "type": "medida", "x": 9, "y": 3, "x2": 9.45, "y2": 3},
+    {"id": "e2", "type": "linea", "x": 7.5, "y": 0, "x2": 7.5, "y2": 6, "label": "límite"}
+  ],
+  "throws": [
+    {"id": "t1", "color": "roja", "box": 3, "kind": "aerea", "landX": 8.2, "landY": 2.9, "toX": 9.1, "toY": 3,
+     "force": "fuerte", "hits": [{"ballId": "a1", "toX": 10, "toY": 3.4}]},
+    {"id": "t2", "color": "roja", "box": 3, "kind": "rodando", "landX": 6, "landY": 3, "toX": 12.5, "toY": 4,
+     "force": "media", "out": true}
+  ]
+}''')!;
+    final t1 = p.throws[0];
+    expect(t1.land, const Offset(8.2, 2.9));
+    expect(t1.force, 'fuerte');
+    // El pique solo vale en la aérea; "media" es el valor por defecto y no se guarda.
+    expect(p.throws[1].land, isNull);
+    expect(p.throws[1].force, isNull);
+    expect(p.throws[1].out, isTrue);
+    // La bola que salió ya no está en la cancha para el siguiente lanzamiento.
+    expect(p.idsBefore(2), isNot(contains('t2')));
+    expect(p.positionsBefore(2).containsKey('t2'), isFalse);
+    expect(p.courtLabel(p.elements[0]), '45 cm');
+    expect(p.elements[1].end, const Offset(7.5, 6));
+    expect(p.courtLabel(p.elements[1]), 'límite');
+    final again = PlayScript.tryParse(p.encode())!;
+    expect(again.encode(), p.encode());
+  });
 }

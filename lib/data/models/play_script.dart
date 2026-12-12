@@ -24,6 +24,10 @@ class PlayScript {
     'bloquea': 'Bloquea',
   };
 
+  /// Fuerza del lanzamiento: cambia la velocidad de la animación (null = media).
+  static const forces = ['suave', 'media', 'fuerte'];
+  static const forceLabels = {'suave': 'Suave', 'media': 'Media', 'fuerte': 'Fuerte'};
+
   String? description;
   String? caption;
   final List<PlayBall> balls;
@@ -71,6 +75,11 @@ class PlayScript {
   /// Rótulo sobre la cancha: el nombre o "ZONA OBJETIVO" / "ZONA 2" / "NO VALE".
   String? courtLabel(PlayElement e) {
     final name = e.label?.trim() ?? '';
+    // La medida siempre muestra la distancia (con el nombre delante, si tiene).
+    if (e.type == 'medida') {
+      final d = PlayElement.distanceText((e.end - e.at).distance);
+      return name.isEmpty ? d : '$name · $d';
+    }
     if (name.isNotEmpty) return name;
     switch (e.type) {
       case 'zona':
@@ -122,9 +131,11 @@ class PlayScript {
   /// las ya lanzadas, sin las que salieron de la cancha).
   List<String> idsBefore(int index) {
     final out = <String>{
-      for (var i = 0; i < index && i < throws.length; i++)
+      for (var i = 0; i < index && i < throws.length; i++) ...[
         for (final h in throws[i].hits)
           if (h.out) h.ballId,
+        if (throws[i].out) throws[i].id,
+      ],
     };
     return [
       for (final b in balls)
@@ -150,7 +161,7 @@ class PlayScript {
     final pos = <String, Offset>{for (final b in balls) b.id: b.at};
     for (var i = 0; i < index && i < throws.length; i++) {
       final t = throws[i];
-      pos[t.id] = t.to;
+      if (!t.out) pos[t.id] = t.to;
       for (final h in t.hits) {
         if (!pos.containsKey(h.ballId)) continue;
         if (h.out) {
@@ -278,7 +289,7 @@ class PlayElement {
   PlayElement(
       {required this.id, required this.type, required this.x, required this.y, this.x2, this.y2, this.r, this.label});
 
-  static const types = ['cono', 'obstaculo', 'zona', 'prohibida', 'flecha', 'texto'];
+  static const types = ['cono', 'obstaculo', 'zona', 'prohibida', 'flecha', 'texto', 'medida', 'linea'];
   static const labels = {
     'cono': 'Cono',
     'obstaculo': 'Obstáculo',
@@ -286,16 +297,29 @@ class PlayElement {
     'prohibida': 'Zona prohibida',
     'flecha': 'Flecha',
     'texto': 'Texto',
+    'medida': 'Medida',
+    'linea': 'Línea en el piso',
   };
 
   /// Elementos con dos puntas.
-  bool get hasEnd => type == 'obstaculo' || type == 'flecha';
+  bool get hasEnd => endTypes.contains(type);
+  static const endTypes = {'obstaculo', 'flecha', 'medida', 'linea'};
+
+  /// Elementos que, sin segunda punta guardada, se extienden a lo largo (x); el obstáculo, a lo ancho.
+  static bool _alongX(String type) => type != 'obstaculo';
+
+  /// "45 cm" o "1,25 m".
+  static String distanceText(double meters) {
+    final cm = (meters * 100).round();
+    if (cm < 100) return '$cm cm';
+    return '${(cm / 100).toStringAsFixed(2).replaceAll('.', ',')} m';
+  }
 
   /// Zonas con radio.
   bool get isArea => type == 'zona' || type == 'prohibida';
 
   Offset get at => Offset(x, y);
-  Offset get end => Offset(x2 ?? x + (type == 'flecha' ? 1 : 0), y2 ?? y + (type == 'flecha' ? 0 : 1));
+  Offset get end => Offset(x2 ?? x + (_alongX(type) ? 1 : 0), y2 ?? y + (_alongX(type) ? 0 : 1));
   double get radius => r ?? 0.6;
 
   /// La posición queda dentro de la zona.
@@ -303,7 +327,8 @@ class PlayElement {
 
   factory PlayElement.fromJson(Map<String, dynamic> j) {
     final type = PlayElement.types.contains(j['type']) ? j['type'] as String : 'cono';
-    final ends = type == 'obstaculo' || type == 'flecha';
+    final ends = endTypes.contains(type);
+    final along = _alongX(type);
     final area = type == 'zona' || type == 'prohibida';
     final label = j['label']?.toString().trim();
     return PlayElement(
@@ -311,8 +336,8 @@ class PlayElement {
       type: type,
       x: PlayScript.clampX(_d(j['x'])),
       y: PlayScript.clampY(_d(j['y'])),
-      x2: ends ? PlayScript.clampX(_dn(j['x2']) ?? _d(j['x']) + (type == 'flecha' ? 1 : 0)) : null,
-      y2: ends ? PlayScript.clampY(_dn(j['y2']) ?? _d(j['y']) + (type == 'flecha' ? 0 : 1)) : null,
+      x2: ends ? PlayScript.clampX(_dn(j['x2']) ?? _d(j['x']) + (along ? 1 : 0)) : null,
+      y2: ends ? PlayScript.clampY(_dn(j['y2']) ?? _d(j['y']) + (along ? 0 : 1)) : null,
       r: area ? (_dn(j['r']) ?? 0.6).clamp(0.2, 2.5).toDouble() : null,
       label: label == null || label.isEmpty ? null : label,
     );
@@ -362,6 +387,16 @@ class PlayThrow {
   double? viaX;
   double? viaY;
 
+  /// Aérea con pique: dónde cae la bola antes de seguir rodando hasta [to].
+  double? landX;
+  double? landY;
+
+  /// 'suave' | 'fuerte' (null = media).
+  String? force;
+
+  /// La bola lanzada sale de la cancha (termina en el borde y se retira).
+  bool out;
+
   /// Montar: bola sobre la que queda.
   String? onBallId;
 
@@ -372,6 +407,9 @@ class PlayThrow {
   String? failZoneId;
 
   Offset? get via => viaX == null || viaY == null ? null : Offset(viaX!, viaY!);
+
+  /// Punto de pique (solo en la aérea).
+  Offset? get land => kind != 'aerea' || landX == null || landY == null ? null : Offset(landX!, landY!);
 
   PlayThrow({
     required this.id,
@@ -384,6 +422,10 @@ class PlayThrow {
     this.note,
     this.viaX,
     this.viaY,
+    this.landX,
+    this.landY,
+    this.force,
+    this.out = false,
     this.onBallId,
     this.successZoneId,
     this.failZoneId,
@@ -411,6 +453,10 @@ class PlayThrow {
         note: j['note']?.toString(),
         viaX: _dn(j['viaX']) == null ? null : PlayScript.clampX(_dn(j['viaX'])!),
         viaY: _dn(j['viaY']) == null ? null : PlayScript.clampY(_dn(j['viaY'])!),
+        landX: _dn(j['landX']) == null ? null : PlayScript.clampX(_dn(j['landX'])!),
+        landY: _dn(j['landY']) == null ? null : PlayScript.clampY(_dn(j['landY'])!),
+        force: PlayScript.forces.contains(j['force']) && j['force'] != 'media' ? j['force'] as String : null,
+        out: j['out'] == true,
         onBallId: j['onBallId']?.toString(),
         successZoneId: j['successZoneId']?.toString(),
         failZoneId: j['failZoneId']?.toString(),
@@ -426,6 +472,9 @@ class PlayThrow {
         if (hits.isNotEmpty) 'hits': [for (final h in hits) h.toJson()],
         if ((note ?? '').trim().isNotEmpty) 'note': note!.trim(),
         if (via != null) ...{'viaX': _r(viaX!), 'viaY': _r(viaY!)},
+        if (land != null) ...{'landX': _r(landX!), 'landY': _r(landY!)},
+        if (force != null && force != 'media') 'force': force,
+        if (out) 'out': true,
         if (onBallId != null) 'onBallId': onBallId,
         if (successZoneId != null) 'successZoneId': successZoneId,
         if (failZoneId != null) 'failZoneId': failZoneId,

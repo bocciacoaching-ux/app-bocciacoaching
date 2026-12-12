@@ -25,8 +25,10 @@ String _m(double v) => '${v.toStringAsFixed(1).replaceAll('.', ',')} m';
 String describeThrow(PlayScript sc, int i) {
   final t = sc.throws[i];
   final parts = <String>[];
+  final force = t.force == null ? '' : ' (${t.force})';
   parts.add(switch (t.kind) {
-    'aerea' => 'Entra aérea',
+    'aerea' when t.land != null => 'Entra aérea$force, pica a ${_m(t.land!.dx - 2.5)} y sigue rodando',
+    'aerea' => 'Entra aérea$force',
     'banda' => 'Rebota en la banda',
     'desplaza' => 'Desplaza',
     'montar' => 'Sube',
@@ -34,6 +36,9 @@ String describeThrow(PlayScript sc, int i) {
     'bloquea' => 'Bloquea: rueda y tapa el paso',
     _ => 'Rueda',
   });
+  if (t.kind != 'aerea' && t.force != null) parts[0] = '${parts[0]}$force';
+  // "…pica a 6,3 m y sigue rodando, choca la azul…"
+  if (t.land != null && t.hits.isNotEmpty) parts[0] = '${parts[0]},';
   if (t.via != null) parts.add('pasando por el punto de paso');
   final before = sc.positionsBefore(i);
   if (t.hits.isNotEmpty) {
@@ -52,6 +57,8 @@ String describeThrow(PlayScript sc, int i) {
   }
   if (t.kind == 'montar' && t.onBallId != null) {
     parts.add('y queda encima de la ${sc.ballLabel(t.onBallId!).toLowerCase()}');
+  } else if (t.out) {
+    parts.add('y sale de la cancha');
   } else {
     parts.add('y queda a ${_m(t.toX - 2.5)}');
   }
@@ -61,9 +68,9 @@ String describeThrow(PlayScript sc, int i) {
   return text;
 }
 
-enum _Tool { select, blanca, roja, azul, cone, obstacle, zone, forbidden, arrow, text, throwBall, via }
+enum _Tool { select, blanca, roja, azul, cone, obstacle, zone, forbidden, arrow, measure, line, text, throwBall, via }
 
-enum _Kind { ball, element, elementEnd, zoneRadius, target, via, hit }
+enum _Kind { ball, element, elementEnd, zoneRadius, target, via, land, hit }
 
 /// Lo que se puede tocar o arrastrar en la cancha.
 class _H {
@@ -81,8 +88,8 @@ class _H {
 }
 
 /// Editor de la jugada en pantalla completa: herramientas (bolas, conos,
-/// obstáculos, zonas objetivo y prohibidas, flechas, textos, lanzamientos,
-/// puntos de paso), acciones de cada lanzamiento (rodando, aérea, banda,
+/// obstáculos, zonas objetivo y prohibidas, flechas, medidas, líneas en el piso, textos,
+/// lanzamientos, puntos de paso), acciones de cada lanzamiento (rodando, aérea con o sin pique, banda,
 /// desplaza, montar, empuja la blanca, bloquea), carambolas, bolas que salen,
 /// dónde terminan las bolas y cuándo vale. Devuelve la jugada al tocar "Listo".
 class PlayEditorScreen extends StatefulWidget {
@@ -170,7 +177,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
   int get _ownBox => sc.throws.isEmpty ? widget.ownBox : sc.throws.first.box;
 
   int? get _selThrow => switch (_sel?.kind) {
-        _Kind.target || _Kind.via || _Kind.hit => _sel!.i,
+        _Kind.target || _Kind.via || _Kind.land || _Kind.hit => _sel!.i,
         _ => null,
       };
 
@@ -194,6 +201,8 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         return h.i < sc.throws.length ? sc.throws[h.i].to : null;
       case _Kind.via:
         return h.i < sc.throws.length ? sc.throws[h.i].via : null;
+      case _Kind.land:
+        return h.i < sc.throws.length ? sc.throws[h.i].land : null;
       case _Kind.hit:
         return h.i < sc.throws.length && h.j < sc.throws[h.i].hits.length ? sc.throws[h.i].hits[h.j].to : null;
     }
@@ -233,9 +242,15 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         if (z != null) z.r = (raw - z.at).distance.clamp(0.2, 2.5).toDouble();
       case _Kind.target:
         final t = sc.throws[h.i];
+        // Una bola lanzada que sale queda en el borde de la cancha.
+        final to = t.out ? PlayHit.edgeOf(m) : m;
         t
-          ..toX = m.dx
-          ..toY = m.dy;
+          ..toX = to.dx
+          ..toY = to.dy;
+      case _Kind.land:
+        sc.throws[h.i]
+          ..landX = m.dx
+          ..landY = m.dy;
       case _Kind.via:
         sc.throws[h.i]
           ..viaX = m.dx
@@ -260,6 +275,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         for (var i = 0; i < sc.throws.length; i++) ...[
           _H(_Kind.target, i: i),
           if (sc.throws[i].via != null) _H(_Kind.via, i: i),
+          if (sc.throws[i].land != null) _H(_Kind.land, i: i),
           for (var j = 0; j < sc.throws[i].hits.length; j++) _H(_Kind.hit, i: i, j: j),
         ],
       ];
@@ -311,7 +327,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       case _Tool.text:
         if (sc.elements.length >= PlayScript.maxElements) return _limit('elementos');
         _addText(m);
-      case _Tool.cone || _Tool.obstacle || _Tool.zone || _Tool.forbidden || _Tool.arrow:
+      case _Tool.cone || _Tool.obstacle || _Tool.zone || _Tool.forbidden || _Tool.arrow || _Tool.measure || _Tool.line:
         if (sc.elements.length >= PlayScript.maxElements) return _limit('elementos');
         _snapshot();
         final id = sc.nextElementId();
@@ -323,13 +339,15 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
               y: PlayScript.clampY(m.dy - 0.7),
               x2: m.dx,
               y2: PlayScript.clampY(m.dy + 0.7)),
-          _Tool.arrow => PlayElement(
+          _Tool.arrow || _Tool.measure => PlayElement(
               id: id,
-              type: 'flecha',
+              type: _tool == _Tool.arrow ? 'flecha' : 'medida',
               x: PlayScript.clampX(m.dx - 0.6),
               y: m.dy,
               x2: PlayScript.clampX(m.dx + 0.6),
               y2: m.dy),
+          // Línea en el piso: de banda a banda en esa distancia.
+          _Tool.line => PlayElement(id: id, type: 'linea', x: m.dx, y: 0, x2: m.dx, y2: 6),
           _Tool.zone => PlayElement(id: id, type: 'zona', x: m.dx, y: m.dy, r: 0.6),
           _Tool.forbidden => PlayElement(id: id, type: 'prohibida', x: m.dx, y: m.dy, r: 0.6),
           _ => PlayElement(id: id, type: 'cono', x: m.dx, y: m.dy),
@@ -370,11 +388,16 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
 
   void _panStart(Offset raw) {
     final m = _clamp(raw);
-    if ((_tool == _Tool.obstacle || _tool == _Tool.arrow) && sc.elements.length < PlayScript.maxElements) {
+    final twoPoints = {
+      _Tool.obstacle: 'obstaculo',
+      _Tool.arrow: 'flecha',
+      _Tool.measure: 'medida',
+      _Tool.line: 'linea',
+    }[_tool];
+    if (twoPoints != null && sc.elements.length < PlayScript.maxElements) {
       _snapshot();
       final id = sc.nextElementId();
-      sc.elements.add(PlayElement(
-          id: id, type: _tool == _Tool.arrow ? 'flecha' : 'obstaculo', x: m.dx, y: m.dy, x2: m.dx, y2: m.dy));
+      sc.elements.add(PlayElement(id: id, type: twoPoints, x: m.dx, y: m.dy, x2: m.dx, y2: m.dy));
       _dragging = _H(_Kind.elementEnd, id: id);
       _sel = _H(_Kind.element, id: id);
       setState(() {});
@@ -410,9 +433,14 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     if (d.kind == _Kind.elementEnd) {
       final e = sc.elementById(d.id);
       if (e != null && (e.end - e.at).distance < 0.2) {
-        if (e.type == 'flecha') {
+        if (e.type == 'flecha' || e.type == 'medida') {
           e.x2 = PlayScript.clampX(e.x + 1.2);
           e.y2 = e.y;
+        } else if (e.type == 'linea') {
+          e
+            ..y = 0
+            ..x2 = e.x
+            ..y2 = 6;
         } else {
           e
             ..y = PlayScript.clampY(e.y - 0.7)
@@ -495,6 +523,8 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       'prohibida' => 'Elígela en "No vale si…" de un lanzamiento. Arrastra el punto del borde para cambiar el tamaño.',
       'flecha' => 'Indica un movimiento o una intención. Arrastra las puntas para orientarla.',
       'obstaculo' => 'Arrastra las puntas para cambiar el largo y la dirección.',
+      'medida' => 'Mide ${PlayElement.distanceText((e.end - e.at).distance)}. Arrastra las puntas entre los dos puntos que quieres medir.',
+      'linea' => 'Una cinta marcada en el piso (p. ej. un límite). Arrastra las puntas para moverla.',
       'texto' => 'Arrástralo para moverlo.',
       _ => 'Arrástralo para moverlo.',
     };
@@ -542,6 +572,10 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         sc.throws[s.i]
           ..viaX = null
           ..viaY = null;
+      case _Kind.land:
+        sc.throws[s.i]
+          ..landX = null
+          ..landY = null;
       case _Kind.hit:
         sc.throws[s.i].hits.removeAt(s.j);
     }
@@ -566,6 +600,11 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     _snapshot();
     final t = sc.throws[i];
     t.kind = kind;
+    if (kind != 'aerea') {
+      t
+        ..landX = null
+        ..landY = null;
+    }
     final before = sc.positionsBefore(i);
     if (kind == 'empuja' && !t.hits.any((h) => sc.colorOf(h.ballId) == 'blanca')) {
       final jack = sc.idsBefore(i).where((id) => sc.colorOf(id) == 'blanca').firstOrNull;
@@ -602,6 +641,22 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     _changed();
   }
 
+  /// La bola lanzada sale de la cancha: queda en el borde y ningún lanzamiento posterior la golpea.
+  void _setThrowOut(int i, bool out) {
+    _snapshot();
+    final t = sc.throws[i];
+    t.out = out;
+    if (out) {
+      final e = PlayHit.edgeOf(t.to);
+      t
+        ..toX = e.dx
+        ..toY = e.dy
+        ..successZoneId = null;
+    }
+    sc.renumber();
+    _changed();
+  }
+
   void _setColor(int i, String color) {
     _snapshot();
     final t = sc.throws[i];
@@ -622,7 +677,10 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       }
       final end = _defaultHitEnd(i, ballId);
       t.hits.add(PlayHit(ballId: ballId, toX: end.dx, toY: end.dy));
-      if (t.kind == 'rodando' || t.kind == 'aerea' || t.kind == 'banda' || t.kind == 'bloquea') t.kind = 'desplaza';
+      // Una aérea con pique conserva su acción: pica y luego golpea (pique y golpe).
+      if (t.kind == 'rodando' || (t.kind == 'aerea' && t.land == null) || t.kind == 'banda' || t.kind == 'bloquea') {
+        t.kind = 'desplaza';
+      }
     } else {
       t.hits.removeWhere((h) => h.ballId == ballId);
       // Las carambolas que dependían de esa bola las golpea ahora la lanzada.
@@ -673,7 +731,11 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       _sel = h;
       _tool = _Tool.select;
     });
-    _notice('Toca la cancha donde termina.');
+    _notice(switch (h.kind) {
+      _Kind.land => 'Toca la cancha donde pica la bola.',
+      _Kind.via => 'Toca la cancha por donde pasa la bola.',
+      _ => 'Toca la cancha donde termina.',
+    });
   }
 
   Future<void> _openActionSheet(int i) async {
@@ -763,6 +825,60 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
             label: Text(PlayScript.kindLabels[k]!),
             selected: t.kind == k,
             onSelected: (_) => act(() => _setKind(i, k)),
+          ),
+      ]),
+      if (t.kind == 'aerea') ...[
+        _label('Cómo cae'),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          ChoiceChip(
+            label: const Text('Queda donde cae'),
+            selected: t.land == null,
+            onSelected: (_) => act(() {
+              _snapshot();
+              t
+                ..landX = null
+                ..landY = null;
+              _changed();
+            }),
+          ),
+          ChoiceChip(
+            avatar: const Icon(Icons.south_east_rounded, size: 16),
+            label: const Text('Pica y sigue rodando'),
+            selected: t.land != null,
+            onSelected: (_) {
+              close?.call();
+              if (t.land == null) {
+                _snapshot();
+                // Pique a un 70 % del camino; luego el entrenador lo ubica.
+                final l = _clamp(Offset(t.from.dx + (t.toX - t.from.dx) * 0.7, t.from.dy + (t.toY - t.from.dy) * 0.7));
+                t
+                  ..landX = l.dx
+                  ..landY = l.dy;
+                _changed();
+              }
+              _place(_H(_Kind.land, i: i));
+            },
+          ),
+        ]),
+        if (t.land != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+                'Pica a ${_m(t.land!.dx - 2.5)} de la línea y rueda hasta el final. Si en ese tramo choca bolas, agrégalas abajo.',
+                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          ),
+      ],
+      _label('Fuerza'),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final f in PlayScript.forces)
+          ChoiceChip(
+            label: Text(PlayScript.forceLabels[f]!),
+            selected: (t.force ?? 'media') == f,
+            onSelected: (_) => act(() {
+              _snapshot();
+              t.force = f == 'media' ? null : f;
+              _changed();
+            }),
           ),
       ]),
       if (t.kind != 'aerea' && t.kind != 'montar' && t.kind != 'banda') ...[
@@ -898,7 +1014,16 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       if (t.kind != 'montar') ...[
         _label('Dónde termina la ${t.color}'),
         Row(children: [
-          Expanded(child: Text('A ${_m(t.toX - 2.5)} de la línea de lanzamiento', style: const TextStyle(fontSize: 13))),
+          Expanded(
+              child: Text(t.out ? 'Sale de la cancha' : 'A ${_m(t.toX - 2.5)} de la línea de lanzamiento',
+                  style: const TextStyle(fontSize: 13))),
+          FilterChip(
+            visualDensity: VisualDensity.compact,
+            avatar: const Icon(Icons.logout_rounded, size: 16),
+            label: const Text('Sale'),
+            selected: t.out,
+            onSelected: (v) => act(() => _setThrowOut(i, v)),
+          ),
           TextButton.icon(
             onPressed: () {
               close?.call();
@@ -986,6 +1111,8 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       _Tool.zone => 'Zona objetivo: toca para ponerla o arrastra desde el centro para darle tamaño.',
       _Tool.forbidden => 'Zona prohibida (no vale si la bola queda ahí): toca o arrastra desde el centro.',
       _Tool.arrow => 'Flecha: arrastra de un punto a otro para indicar un movimiento (o toca para una de 1,2 m).',
+      _Tool.measure => 'Medida: arrastra de un punto a otro y se muestra la distancia (o toca para una de 1,2 m).',
+      _Tool.line => 'Línea en el piso: toca para una línea de banda a banda o arrastra para dibujarla. Ponle nombre al elegirla.',
       _Tool.text => 'Texto: toca la cancha donde va la etiqueta y escríbela.',
       _Tool.throwBall => 'Lanzamiento: toca dónde queda la bola lanzada.',
       _Tool.via => 'Punto de paso: toca por dónde pasa la bola del lanzamiento elegido.',
@@ -1001,6 +1128,8 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     (_Tool.zone, 'Zona objetivo'),
     (_Tool.forbidden, 'Zona prohibida'),
     (_Tool.arrow, 'Flecha'),
+    (_Tool.measure, 'Medida'),
+    (_Tool.line, 'Línea'),
     (_Tool.text, 'Texto'),
     (_Tool.throwBall, 'Lanzamiento'),
     (_Tool.via, 'Punto de paso'),
@@ -1022,6 +1151,8 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         _Tool.zone => const Icon(Icons.adjust_rounded, size: 18, color: BocciaCourt.zoneColor),
         _Tool.forbidden => const Icon(Icons.block_rounded, size: 18, color: BocciaCourt.forbiddenColor),
         _Tool.arrow => const Icon(Icons.trending_flat_rounded, size: 20, color: BocciaCourt.arrowColor),
+        _Tool.measure => const Icon(Icons.straighten_rounded, size: 18, color: BocciaCourt.measureColor),
+        _Tool.line => const Icon(Icons.more_horiz_rounded, size: 20, color: BocciaCourt.tapeColor),
         _Tool.text => const Icon(Icons.text_fields_rounded, size: 18, color: BocciaCourt.textColor),
         _Tool.throwBall => const Icon(Icons.call_made_rounded, size: 18),
         _Tool.via => const Icon(Icons.radio_button_unchecked_rounded, size: 18, color: AppColors.primary),
@@ -1171,6 +1302,8 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
     final banned = sc.forbiddenZones.length;
     final arrows = sc.elements.where((e) => e.type == 'flecha').length;
     final texts = sc.elements.where((e) => e.type == 'texto').length;
+    final measures = sc.elements.where((e) => e.type == 'medida').length;
+    final lines = sc.elements.where((e) => e.type == 'linea').length;
     final extras = [
       if (cones > 0) '$cones ${cones == 1 ? 'cono' : 'conos'}',
       if (bars > 0) '$bars ${bars == 1 ? 'obstáculo' : 'obstáculos'}',
@@ -1178,6 +1311,8 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       if (banned > 0) banned == 1 ? 'zona prohibida' : '$banned zonas prohibidas',
       if (arrows > 0) '$arrows ${arrows == 1 ? 'flecha' : 'flechas'}',
       if (texts > 0) '$texts ${texts == 1 ? 'texto' : 'textos'}',
+      if (measures > 0) '$measures ${measures == 1 ? 'medida' : 'medidas'}',
+      if (lines > 0) '$lines ${lines == 1 ? 'línea' : 'líneas'} en el piso',
     ];
     final selThrow = _selThrow;
     final offset = sc.balls.isEmpty && extras.isEmpty ? 1 : 2;
@@ -1459,7 +1594,19 @@ class _EditorPainter extends CustomPainter {
       final path = Path()..moveTo(from.dx, from.dy);
       var last = from;
       Offset label;
+      final land = t.land == null ? null : p(t.land!);
       switch (t.kind) {
+        case 'aerea' when land != null:
+          // Vuela hasta el pique (punteado) y rueda hasta el final (continuo).
+          final mid = (from + land) / 2 - Offset(0, 1.1 * k);
+          final air = Path()
+            ..moveTo(from.dx, from.dy)
+            ..quadraticBezierTo(mid.dx, mid.dy, land.dx, land.dy);
+          dashed(air, line);
+          canvas.drawLine(land, end, line);
+          BocciaCourt.paintLanding(canvas, k, t.land!);
+          label = (from + land) / 2 - Offset(0, 0.65 * k);
+          last = land;
         case 'aerea' || 'montar':
           final mid = (from + end) / 2 - Offset(0, 1.1 * k);
           path.quadraticBezierTo(mid.dx, mid.dy, end.dx, end.dy);
@@ -1544,7 +1691,10 @@ class _EditorPainter extends CustomPainter {
       final t = sc.throws[i];
       if (moved.contains(t.id)) continue;
       final on = t.kind == 'montar' ? sc.positionsBefore(i)[t.onBallId] : null;
-      if (on != null) {
+      if (t.out) {
+        // Sale de la cancha: se ve tenue en el borde.
+        canvas.drawCircle(p(t.to), r, Paint()..color = playBallColor(t.color).withValues(alpha: 0.35));
+      } else if (on != null) {
         BocciaCourt.paintBall(canvas, p(on) + const Offset(-2, -4), r * 1.12, playBallColor(t.color));
       } else {
         BocciaCourt.paintBall(canvas, p(t.to), r, playBallColor(t.color));
@@ -1564,6 +1714,8 @@ class _EditorPainter extends CustomPainter {
           if (s.i < sc.throws.length) at = sc.throws[s.i].to;
         case _Kind.via:
           if (s.i < sc.throws.length) at = sc.throws[s.i].via;
+        case _Kind.land:
+          if (s.i < sc.throws.length) at = sc.throws[s.i].land;
         case _Kind.hit:
           if (s.i < sc.throws.length && s.j < sc.throws[s.i].hits.length) at = sc.throws[s.i].hits[s.j].to;
         default:
