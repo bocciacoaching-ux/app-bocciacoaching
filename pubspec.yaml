@@ -41,7 +41,7 @@ dependencies:
   firebase_messaging: ^15.2.0
   google_sign_in: ^6.2.2
   # localStorage y evento `storage` (sincronizar la sesion entre pestanas).
-  web: ^1.1.1
+  web: ^1.1.2
   # Zona horaria IANA del dispositivo para la cabecera X-Time-Zone (bienestar).
   flutter_timezone: '>=3.0.1 <6.0.0'
   # Videos de YouTube de la Comunidad: se reproducen dentro de la app (Android, iOS, macOS y web).
