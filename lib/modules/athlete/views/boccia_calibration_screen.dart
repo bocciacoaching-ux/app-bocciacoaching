@@ -447,19 +447,29 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     _loadPerf();
   }
 
-  Future<void> _addPoint(BocciaBall ball) async {
-    final height = TextEditingController();
-    final distance = TextEditingController();
-    var floor = _floor;
+  Future<void> _addPoint(BocciaBall ball) => _pointForm(ball);
+
+  /// Formulario de una medición: nueva o, con [point], para corregirla sin borrarla.
+  Future<void> _pointForm(BocciaBall ball, {BallPoint? point}) async {
+    String num(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1).replaceAll('.', ',');
+    final height = TextEditingController(text: point == null ? '' : num(point.heightCm));
+    final distance = TextEditingController(
+        text: point == null || (point.isOut && point.distanceCm <= 0) ? '' : num(point.distanceCm));
+    var floor = point?.floor ?? _floor;
+    var isOut = point?.isOut ?? false;
     var saving = false;
     final narrow = MediaQuery.sizeOf(context).width < 600;
+    final title = point == null ? 'Nueva medición · ${ball.name}' : 'Editar medición · ${ball.name}';
 
     Future<void> save(BuildContext ctx, StateSetter set) async {
       final h = double.tryParse(height.text.replaceAll(',', '.'));
-      final d = double.tryParse(distance.text.replaceAll(',', '.'));
+      // Con la bola fuera la distancia es opcional (0 = no se midió).
+      final d = double.tryParse(distance.text.replaceAll(',', '.')) ?? (isOut ? 0.0 : null);
       if (h == null || d == null || saving) return;
       set(() => saving = true);
-      final r = await _service.addPoint(ball.id, heightCm: h, distanceCm: d, floor: floor);
+      final r = point == null
+          ? await _service.addPoint(ball.id, heightCm: h, distanceCm: d, floor: floor, isOut: isOut)
+          : await _service.updatePoint(point.id, heightCm: h, distanceCm: d, floor: floor, isOut: isOut);
       if (!ctx.mounted) return;
       if (!r.ok) {
         set(() => saving = false);
@@ -471,7 +481,9 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       Navigator.of(ctx).pop();
       if (floor != _floor) {
         _setFloor(floor);
-        _snack('Medición guardada en ${floor.label}');
+        _snack('Medición ${point == null ? 'guardada' : 'movida'} a ${floor.label}');
+      } else if (point != null) {
+        _snack('Medición actualizada');
       }
     }
 
@@ -519,7 +531,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 controller: distance,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: 'Hasta dónde llegó',
+                  labelText: isOut ? 'Hasta dónde llegó (opcional)' : 'Hasta dónde llegó',
                   hintText: 'Ej.: 450',
                   suffixText: 'cm',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -528,6 +540,18 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               ),
             ),
           ]),
+          const SizedBox(height: 6),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            value: isOut,
+            onChanged: (v) => set(() => isOut = v),
+            secondary: Icon(Icons.logout_rounded, color: isOut ? AppColors.error : AppColors.neutral5),
+            title: const Text('Bola fuera', style: TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: const Text(
+              'Se salió de la cancha. No cuenta para estimar alturas, pero marca desde qué altura se sale.',
+              style: TextStyle(fontSize: 12),
+            ),
+          ),
         ];
 
     List<Widget> actions(BuildContext ctx, StateSetter set) => [
@@ -555,7 +579,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const SizedBox(height: 12),
-                Text('Nueva medición · ${ball.name}',
+                Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -576,7 +600,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, set) => AlertDialog(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-            title: Text('Medición de "${ball.name}"'),
+            title: Text(point == null ? 'Medición de "${ball.name}"' : 'Editar medición de "${ball.name}"'),
             content: SizedBox(
               width: 440,
               child: SingleChildScrollView(
@@ -1372,13 +1396,17 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       for (final f in BallFloor.values)
         if (f != _floor && b.countOn(f) > 0) '${b.countOn(f)} en ${f.label.toLowerCase()}',
     ];
+    // Las de bola fuera no cuentan para la recta; marcan desde qué altura se sale.
+    final inCourt = v.points.where((p) => !p.isOut).length;
+    final outFrom = b.floors[_floor]?.outFromHeightCm;
     final info = v.points.isEmpty
         ? (b.points.isEmpty ? 'Sin mediciones todavía' : 'Sin mediciones en $floorName')
         : [
             '${v.points.length} ${v.points.length == 1 ? 'medición' : 'mediciones'} en $floorName',
             if (v.minDistanceCm != null) 'de ${fmtCm(v.minDistanceCm!)} a ${fmtCm(v.maxDistanceCm!)}',
             if (v.r2 != null) 'ajuste ${(v.r2! * 100).round()} %',
-            if (v.points.length < 3) 'necesita 3 o más',
+            if (outFrom != null) 'se sale desde ${fmtCm(outFrom)}',
+            if (inCourt < 3) 'necesita 3 o más dentro de la cancha',
           ].join(' · ');
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -1485,12 +1513,32 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
                   child: Row(children: [
-                    const Icon(Icons.straighten_rounded, size: 15, color: AppColors.neutral5),
+                    Icon(p.isOut ? Icons.logout_rounded : Icons.straighten_rounded,
+                        size: 15, color: p.isOut ? AppColors.error : AppColors.neutral5),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text('Soltada a ${fmtCm(p.heightCm)} → llegó a ${fmtCm(p.distanceCm)}',
-                          style: const TextStyle(fontSize: 12.5)),
+                      child: Text.rich(
+                        TextSpan(children: [
+                          TextSpan(text: 'Soltada a ${fmtCm(p.heightCm)} → '),
+                          if (p.isOut) ...[
+                            const TextSpan(
+                                text: 'bola fuera',
+                                style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700)),
+                            if (p.distanceCm > 0) TextSpan(text: ' (llegó a ${fmtCm(p.distanceCm)})'),
+                          ] else
+                            TextSpan(text: 'llegó a ${fmtCm(p.distanceCm)}'),
+                        ]),
+                        style: const TextStyle(fontSize: 12.5),
+                      ),
                     ),
+                    if (!_readOnly)
+                      IconButton(
+                        tooltip: 'Editar medición',
+                        iconSize: 17,
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => _pointForm(b, point: p),
+                        icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
+                      ),
                     if (!_readOnly)
                       IconButton(
                         tooltip: 'Eliminar medición',

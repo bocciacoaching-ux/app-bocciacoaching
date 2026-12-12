@@ -8,6 +8,7 @@ import 'app_dialog.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/routes/app_routes.dart';
 import 'user_avatar.dart';
+import 'app_scaffold.dart';
 
 /// Botón de menú de perfil compartido por todas las pantallas.
 ///
@@ -49,6 +50,8 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
 
   @override
   Widget build(BuildContext context) {
+    // Con el menú lateral fijo (escritorio) su pie ya muestra el perfil: no se repite arriba.
+    if (AppScaffold.usesPersistentDrawer(context)) return const SizedBox.shrink();
     final session = context.watch<SessionProvider>().session;
     final fullName = session?.fullName ?? 'Usuario';
     final email = session?.email ?? '';

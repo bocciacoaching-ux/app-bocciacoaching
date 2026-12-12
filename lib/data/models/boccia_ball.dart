@@ -115,12 +115,17 @@ class BallPoint {
   final DateTime? measuredAt;
   final BallFloor floor;
 
+  /// La bola se salió de la cancha a esa altura ("Bola fuera"). No cuenta para la recta;
+  /// la distancia es opcional (0 = no se midió).
+  final bool isOut;
+
   BallPoint.fromJson(Map<String, dynamic> j)
       : id = _s(j['bocciaBallCalibrationId']),
         heightCm = _dN(j['rampHeightCm']) ?? 0,
         distanceCm = _dN(j['distanceCm']) ?? 0,
         measuredAt = _dt(j['measuredAt']),
-        floor = BallFloor.parse(j['floor']);
+        floor = BallFloor.parse(j['floor']),
+        isOut = j['isOut'] == true;
 }
 
 /// Recta y estimaciones de una bola en un piso.
@@ -134,8 +139,14 @@ class BallFloorFit {
   final double? maxDistanceCm;
   final List<BallEstimate> estimates;
 
+  /// Mediciones con la bola fuera en este piso y la altura más baja desde la que se sale.
+  final int outCount;
+  final double? outFromHeightCm;
+
   BallFloorFit.fromJson(Map<String, dynamic> j)
       : floor = BallFloor.parse(j['floor']),
+        outCount = _i(j['outCount']),
+        outFromHeightCm = _dN(j['outFromHeightCm']),
         count = _i(j['count']),
         slope = _dN(j['slope']),
         intercept = _dN(j['intercept']),
@@ -231,8 +242,8 @@ class BocciaBall {
   /// La misma bola vista solo con sus mediciones de [floor] (recta y estimaciones de ese piso).
   BocciaBall onFloor(BallFloor floor) => BocciaBall._view(this, floor, floors[floor]);
 
-  /// Cuántas mediciones tiene en [floor].
-  int countOn(BallFloor floor) => floors[floor]?.count ?? 0;
+  /// Cuántas mediciones tiene en [floor] (también las de bola fuera).
+  int countOn(BallFloor floor) => points.where((p) => p.floor == floor).length;
 
   BocciaBall.fromJson(Map<String, dynamic> j)
       : id = _s(j['bocciaBallId']),
