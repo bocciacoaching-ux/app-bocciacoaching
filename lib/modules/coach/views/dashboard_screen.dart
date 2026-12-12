@@ -276,7 +276,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       return ResponsiveUtils.constrainedContainer(
         maxWidth: 1440,
         child: CoachTeamHome(
-          quickActions: _buildQuickActions(),
+          quickActions: _buildQuickActionsBar(),
           onOpenEvaluations: () => setState(() => _selectedIndex = 1),
           onRefresh: _loadDashboardData,
           fallback: _buildContent,
@@ -708,6 +708,51 @@ class _DashboardScreenState extends State<DashboardScreen>
           ),
         ),
       ],
+    );
+  }
+
+  /// Acciones rápidas del inicio con datos: una fila compacta (se desliza en el celular).
+  Widget _buildQuickActionsBar() {
+    final nav = Navigator.of(context);
+    final actions = <(IconData, String, VoidCallback)>[
+      (Icons.add_rounded, 'Nueva evaluación', () => setState(() => _selectedIndex = 1)),
+      (Icons.play_arrow_rounded, 'Entrenamiento en vivo', () => nav.pushNamed(AppRoutes.liveTrainings)),
+      (Icons.fitness_center_outlined, 'Entrenamiento', () => nav.pushNamed(AppRoutes.microcycleOverview)),
+      (Icons.calendar_month_outlined, 'Planificación', () => nav.pushNamed(AppRoutes.macrocycles)),
+      (Icons.group_outlined, 'Atletas', () => nav.pushNamed(AppRoutes.athletes, arguments: {
+            'teamName': _selectedTeam,
+            'teamFlag': _selectedFlag,
+            'teamSubtitle': _selectedSubtitle,
+          })),
+      (Icons.bar_chart_rounded, 'Estadísticas', () => nav.pushNamed(AppRoutes.statistics)),
+      (Icons.favorite_outline_rounded, 'Bienestar', () => nav.pushNamed(AppRoutes.teamWellness)),
+      (
+        Icons.menu_book_rounded,
+        'Entrenamiento teórico',
+        () => FeatureGate.run(context, FeatureKeys.coachTheory,
+            () => nav.push(MaterialPageRoute(builder: (_) => const QuizzesScreen()))),
+      ),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        for (final (i, a) in actions.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          OutlinedButton.icon(
+            onPressed: a.$3,
+            icon: Icon(a.$1, size: 18),
+            label: Text(a.$2),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(48, 44),
+              foregroundColor: const Color(0xFF2F5D78),
+              backgroundColor: AppColors.surface,
+              side: const BorderSide(color: AppColors.neutral8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+          ),
+        ],
+      ]),
     );
   }
 
