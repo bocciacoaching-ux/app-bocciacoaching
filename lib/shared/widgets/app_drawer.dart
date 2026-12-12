@@ -9,6 +9,7 @@ import 'feature_lock.dart';
 import '../../core/utils/navigation_helper.dart';
 import '../../core/routes/app_routes.dart';
 import 'app_scaffold.dart' show AppDrawerScope, AppScaffold;
+import 'theme_mode_selector.dart';
 import 'user_avatar.dart';
 import '../../modules/coach/views/double_load_screen.dart';
 import '../../modules/coach/views/exercise_bank_screen.dart';
@@ -428,7 +429,7 @@ class AppDrawer extends StatelessWidget {
                               final nav = Navigator.of(context);
                               _close(context);
                               nav.push(MaterialPageRoute(
-                                  builder: (_) => const ExerciseBankScreen()));
+                                  builder: (_) => ExerciseBankScreen()));
                             },
                           ),
                           _item(
@@ -442,7 +443,7 @@ class AppDrawer extends StatelessWidget {
                               final nav = Navigator.of(context);
                               _close(context);
                               nav.push(MaterialPageRoute(
-                                  builder: (_) => const DoubleLoadScreen()));
+                                  builder: (_) => DoubleLoadScreen()));
                             },
                           ),
                         ],
@@ -461,8 +462,16 @@ class AppDrawer extends StatelessWidget {
               builder: (ctx) {
                 // Con el menú fijo (escritorio) el perfil ya está en la barra
                 // superior: no se repite aquí abajo.
+                // El selector de tema sí queda.
                 if (AppScaffold.usesPersistentDrawer(ctx)) {
-                  return const SizedBox.shrink();
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      border: Border(top: BorderSide(color: AppColors.border)),
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
+                    child: ThemeModeSelector(),
+                  );
                 }
                 final session = ctx.watch<SessionProvider>().session;
                 final planName = ctx.watch<FeatureProvider>().plan?.name;
