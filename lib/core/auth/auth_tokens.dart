@@ -40,7 +40,7 @@ class AuthTokens {
 
     final accessExp = _parseDate(map['accessTokenExpiresAt']) ??
         JwtPayload.decode(access)?.expiresAt ??
-        DateTime.now().toUtc().add(const Duration(minutes: 15));
+        DateTime.now().toUtc().add(const Duration(hours: 12));
     final refreshExp = _parseDate(map['refreshTokenExpiresAt']) ??
         DateTime.now().toUtc().add(const Duration(days: 14));
 
