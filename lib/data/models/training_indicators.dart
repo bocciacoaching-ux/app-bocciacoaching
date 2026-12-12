@@ -168,6 +168,169 @@ class TrainingAthleteOption {
 }
 
 /// Indicadores de entrenamiento por componente técnico (`GET /v1/statistics/training`).
+/// Un corte del análisis (rango, cajón, mano...): volumen y aciertos.
+class TrainingGroup {
+  final String key;
+  final String label;
+  final TrainingVolume v;
+
+  /// Sesiones hechas (solo en el corte por día de la semana).
+  final int sessions;
+  const TrainingGroup(this.key, this.label, this.v, {this.sessions = 0});
+
+  factory TrainingGroup.fromJson(Map<String, dynamic> j) => TrainingGroup(
+      j['key']?.toString() ?? '', j['label']?.toString() ?? '', TrainingVolume.fromJson(j),
+      sessions: _i(j['sessions']));
+}
+
+class TrainingRpeWeek {
+  final DateTime weekStart;
+  final double? plannedRpe, reportedRpe, startFatigue, endFatigue;
+  const TrainingRpeWeek(this.weekStart, this.plannedRpe, this.reportedRpe, this.startFatigue, this.endFatigue);
+
+  factory TrainingRpeWeek.fromJson(Map<String, dynamic> j) => TrainingRpeWeek(
+      DateTime.tryParse(j['weekStart']?.toString() ?? '') ?? DateTime(2000),
+      _d(j['plannedRpe']),
+      _d(j['reportedRpe']),
+      _d(j['startFatigue']),
+      _d(j['endFatigue']));
+}
+
+/// Análisis de los ejercicios del período según su montaje y su momento.
+class TrainingAnalysis {
+  final double minutes;
+  final double? weeklyLoad, avgPlannedRpe, avgSatisfaction;
+  final List<TrainingGroup> byRange, byMeters, byBox, byHand, byColor, byModality, byDiagonal, bySessionMoment, byWeekday;
+  final int goalsReached, goalsMinimum, goalsMissed;
+  final int validatedSets, validatedThrows, validatedAthleteHits, validatedCoachHits;
+  final List<TrainingRpeWeek> rpeWeeks;
+
+  const TrainingAnalysis({
+    this.minutes = 0,
+    this.weeklyLoad,
+    this.avgPlannedRpe,
+    this.avgSatisfaction,
+    this.byRange = const [],
+    this.byMeters = const [],
+    this.byBox = const [],
+    this.byHand = const [],
+    this.byColor = const [],
+    this.byModality = const [],
+    this.byDiagonal = const [],
+    this.bySessionMoment = const [],
+    this.byWeekday = const [],
+    this.goalsReached = 0,
+    this.goalsMinimum = 0,
+    this.goalsMissed = 0,
+    this.validatedSets = 0,
+    this.validatedThrows = 0,
+    this.validatedAthleteHits = 0,
+    this.validatedCoachHits = 0,
+    this.rpeWeeks = const [],
+  });
+
+  factory TrainingAnalysis.fromJson(Map<String, dynamic> j) {
+    List<TrainingGroup> g(String k) =>
+        ((j[k] as List?) ?? const []).map((e) => TrainingGroup.fromJson(e as Map<String, dynamic>)).toList();
+    return TrainingAnalysis(
+      minutes: _d(j['minutes']) ?? 0,
+      weeklyLoad: _d(j['weeklyLoad']),
+      avgPlannedRpe: _d(j['avgPlannedRpe']),
+      avgSatisfaction: _d(j['avgSatisfaction']),
+      byRange: g('byRange'),
+      byMeters: g('byMeters'),
+      byBox: g('byBox'),
+      byHand: g('byHand'),
+      byColor: g('byColor'),
+      byModality: g('byModality'),
+      byDiagonal: g('byDiagonal'),
+      bySessionMoment: g('bySessionMoment'),
+      byWeekday: g('byWeekday'),
+      goalsReached: _i(j['goalsReached']),
+      goalsMinimum: _i(j['goalsMinimum']),
+      goalsMissed: _i(j['goalsMissed']),
+      validatedSets: _i(j['validatedSets']),
+      validatedThrows: _i(j['validatedThrows']),
+      validatedAthleteHits: _i(j['validatedAthleteHits']),
+      validatedCoachHits: _i(j['validatedCoachHits']),
+      rpeWeeks: ((j['rpeWeeks'] as List?) ?? const [])
+          .map((e) => TrainingRpeWeek.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
+  int get goals => goalsReached + goalsMinimum + goalsMissed;
+
+  /// Diferencia (pts) entre el % de aciertos del atleta y el que valida el entrenador.
+  double? get validationGap => validatedThrows == 0
+      ? null
+      : (validatedAthleteHits - validatedCoachHits) * 100 / validatedThrows;
+
+  static const int _minScored = 20;
+
+  /// Grupos con suficientes lanzamientos con aciertos para comparar.
+  static List<TrainingGroup> _usable(List<TrainingGroup> l) =>
+      l.where((g) => g.v.scored >= _minScored && g.v.effectiveness != null).toList();
+
+  static String _n(double v, [int dec = 0]) => v.toStringAsFixed(dec).replaceAll('.', ',');
+
+  /// Hallazgos con **negritas**, calculados con los cortes del período.
+  List<String> insights() {
+    final out = <String>[];
+
+    final ranges = _usable(byRange);
+    if (ranges.length >= 2) {
+      final worst = ranges.reduce((a, b) => a.v.effectiveness! <= b.v.effectiveness! ? a : b);
+      final best = ranges.reduce((a, b) => a.v.effectiveness! >= b.v.effectiveness! ? a : b);
+      if (best.v.effectiveness! - worst.v.effectiveness! >= 10) {
+        out.add('En **${worst.label.toLowerCase()} distancia** se acierta el **${_n(worst.v.effectiveness!)} %**, '
+            'frente al ${_n(best.v.effectiveness!)} % en ${best.label.toLowerCase()}: es el punto a trabajar.');
+      }
+    }
+
+    final hands = {for (final g in _usable(byHand)) g.key: g};
+    final r = hands['derecha'], l = hands['izquierda'];
+    if (r != null && l != null && (r.v.effectiveness! - l.v.effectiveness!).abs() >= 8) {
+      final weak = r.v.effectiveness! < l.v.effectiveness! ? 'derecha' : 'izquierda';
+      out.add('Con la **mano $weak** se acierta **${_n((r.v.effectiveness! - l.v.effectiveness!).abs())} pts menos** '
+          'que con la otra.');
+    }
+
+    final boxes = _usable(byBox);
+    if (boxes.length >= 3) {
+      final worst = boxes.reduce((a, b) => a.v.effectiveness! <= b.v.effectiveness! ? a : b);
+      final others = boxes.where((b) => b != worst).toList();
+      final avg = others.map((b) => b.v.effectiveness!).reduce((a, b) => a + b) / others.length;
+      if (avg - worst.v.effectiveness! >= 10) {
+        out.add('Desde el **${worst.label.toLowerCase()}** el rendimiento cae al ${_n(worst.v.effectiveness!)} % '
+            '(el resto ronda el ${_n(avg)} %).');
+      }
+    }
+
+    final moments = {for (final g in _usable(bySessionMoment)) g.key: g};
+    final start = moments['inicio'], end = moments['final'];
+    if (start != null && end != null && start.v.effectiveness! - end.v.effectiveness! >= 5) {
+      out.add('En la **última parte de las sesiones** la efectividad baja '
+          '${_n(start.v.effectiveness! - end.v.effectiveness!)} pts: posible fatiga.');
+    }
+
+    final gap = validationGap;
+    if (gap != null && validatedSets >= 5 && gap.abs() >= 5) {
+      out.add(gap > 0
+          ? 'Los atletas registran **${_n(gap, 1)} pts más** aciertos de los que valida el entrenador.'
+          : 'El entrenador valida **${_n(-gap, 1)} pts más** aciertos de los que registran los atletas.');
+    }
+
+    final diag = {for (final g in _usable(byDiagonal)) g.key: g};
+    final own = diag['propia'], other = diag['contraria'];
+    if (own != null && other != null && own.v.effectiveness! - other.v.effectiveness! >= 8) {
+      out.add('Desde la **diagonal contraria** se acierta ${_n(own.v.effectiveness! - other.v.effectiveness!)} pts '
+          'menos que desde la propia.');
+    }
+    return out;
+  }
+}
+
 class TrainingIndicators {
   final String? athleteId;
   final String? athleteName;
@@ -182,6 +345,7 @@ class TrainingIndicators {
   final List<TrainingAthleteRow> athleteRows;
   final List<TrainingWeek> weeks;
   final List<TrainingAthleteOption> athleteOptions;
+  final TrainingAnalysis analysis;
 
   const TrainingIndicators({
     this.athleteId,
@@ -197,6 +361,7 @@ class TrainingIndicators {
     required this.athleteRows,
     required this.weeks,
     required this.athleteOptions,
+    this.analysis = const TrainingAnalysis(),
   });
 
   bool get isEmpty => total.planned == 0;
@@ -218,6 +383,9 @@ class TrainingIndicators {
       athleteRows: list('athleteRows', TrainingAthleteRow.fromJson),
       weeks: list('weeks', TrainingWeek.fromJson),
       athleteOptions: list('athleteOptions', TrainingAthleteOption.fromJson),
+      analysis: j['analysis'] is Map<String, dynamic>
+          ? TrainingAnalysis.fromJson(j['analysis'] as Map<String, dynamic>)
+          : const TrainingAnalysis(),
     );
   }
 }
