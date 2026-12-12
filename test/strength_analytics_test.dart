@@ -84,6 +84,21 @@ void main() {
     expect(ana.athletes.single.trend, 50);
   });
 
+  test('rango de fechas personalizado y comparación con el rango anterior', () {
+    // 01/10 a 30/11: pruebas del 14/10 y del 09/11. Rango anterior (61 días antes): la del 15/09.
+    final f = const StrengthFilter().withRange(DateTime(2026, 10, 1), DateTime(2026, 11, 30));
+    final a = StrengthAnalytics(_w, f, today: today);
+    expect(f.isRange, isTrue);
+    expect(f.months, isNull);
+    expect(a.evals.map((e) => e.id), ['w2', 'w3']);
+    expect(a.previous.map((e) => e.id), ['w1']);
+    // El último día del rango cuenta completo.
+    final unDia = StrengthAnalytics(_w, const StrengthFilter().withRange(DateTime(2026, 12, 8), DateTime(2026, 12, 8)), today: today);
+    expect(unDia.evals.map((e) => e.id), ['w4']);
+    // Volver a un período fijo quita el rango.
+    expect(f.withMonths(3).isRange, isFalse);
+  });
+
   test('filtro de mano', () {
     final e = StrengthEval.fromJson({
       'assessStrengthId': 'h', 'athleteId': 'h', 'athleteName': 'H', 'date': '2026-12-01',

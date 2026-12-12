@@ -225,3 +225,49 @@ class StatsTable extends StatelessWidget {
   }
 }
 
+
+/// Botón de filtro "Rango de fechas": abre el selector de rango y muestra el rango
+/// elegido (por ejemplo "01/08/26 – 30/11/26"). Queda marcado cuando hay rango.
+class DateRangeChip extends StatelessWidget {
+  final DateTime? from;
+  final DateTime? to;
+
+  /// Primer día que se puede elegir (por ejemplo, la evaluación más antigua).
+  final DateTime? firstDate;
+  final ValueChanged<DateTimeRange> onChanged;
+
+  const DateRangeChip({super.key, this.from, this.to, this.firstDate, required this.onChanged});
+
+  static String _d(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${(d.year % 100).toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = from != null && to != null;
+    return ChoiceChip(
+      avatar: Icon(Icons.date_range_rounded, size: 18, color: selected ? AppColors.white : AppColors.primary),
+      label: Text(selected ? '${_d(from!)} – ${_d(to!)}' : 'Rango de fechas'),
+      selected: selected,
+      showCheckmark: false,
+      onSelected: (_) async {
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final first = firstDate == null || firstDate!.isAfter(today.subtract(const Duration(days: 365)))
+            ? DateTime(today.year - 2, today.month, today.day)
+            : DateTime(firstDate!.year, firstDate!.month, firstDate!.day);
+        final initial = selected
+            ? DateTimeRange(start: from!, end: to!.isAfter(today) ? today : to!)
+            : DateTimeRange(start: today.subtract(const Duration(days: 29)), end: today);
+        final picked = await showDateRangePicker(
+          context: context,
+          firstDate: first.isAfter(initial.start) ? initial.start : first,
+          lastDate: today,
+          initialDateRange: initial,
+          helpText: 'Rango de fechas',
+          saveText: 'Aplicar',
+        );
+        if (picked != null) onChanged(picked);
+      },
+    );
+  }
+}

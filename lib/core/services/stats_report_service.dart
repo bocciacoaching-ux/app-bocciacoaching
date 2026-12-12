@@ -133,9 +133,13 @@ class StatsReportService {
 
   /// Resumen transversal del equipo (entrenamiento, bienestar y pruebas) en los
   /// últimos [days] días: 30, 90, 180 o 365. `null` si no se pudo cargar.
-  Future<TeamOverview?> fetchTeamOverview(String teamId, int days) async {
+  /// Con [from] y [to] pide ese rango de fechas (hasta 2 años) en vez de [days].
+  Future<TeamOverview?> fetchTeamOverview(String teamId, int days, {DateTime? from, DateTime? to}) async {
+    String day(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
     try {
-      final res = await HttpLogger.get(_uri('v1/teams/$teamId/overview', {'days': '$days'}),
+      final query = from != null && to != null ? {'from': day(from), 'to': day(to)} : {'days': '$days'};
+      final res = await HttpLogger.get(_uri('v1/teams/$teamId/overview', query),
           headers: {'X-Time-Zone': TimeZoneService.instance.timeZone}, showErrorNotices: false);
       if (res.statusCode != 200 || res.body.isEmpty) return null;
       final decoded = jsonDecode(res.body);
