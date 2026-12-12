@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../data/models/community_about.dart';
 import '../../data/models/feed.dart';
 import '../constants/app_config.dart';
 import '../network/http_logger.dart';
@@ -232,6 +233,37 @@ class FeedService {
         () => HttpLogger.get(Uri.parse('$_base/users/$userId'), showErrorNotices: false),
         (d) => FeedProfile.fromJson(d as Map<String, dynamic>),
         'No se pudo cargar el perfil.',
+      );
+
+  // ── Perfil: presentación, logros y experiencia ──
+
+  Future<FeedResult<CommunityAbout>> about(String userId) => _call(
+        () => HttpLogger.get(Uri.parse('$_base/users/$userId/about'), showErrorNotices: false),
+        (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
+        'No se pudo cargar el perfil.',
+      );
+
+  Future<FeedResult<CommunityAbout>> saveIntro(CommunityIntro intro, ProfileVisibility visibility) => _call(
+        () => HttpLogger.put(Uri.parse('$_base/me/about'),
+            headers: _json, body: jsonEncode(intro.toJson(visibility)), showErrorNotices: false),
+        (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar la presentación.',
+      );
+
+  Future<FeedResult<CommunityAbout>> saveItem(CommunityItem item) => _call(
+        () => item.id.isEmpty
+            ? HttpLogger.post(Uri.parse('$_base/me/about/items'),
+                headers: _json, body: jsonEncode(item.toJson()), showErrorNotices: false)
+            : HttpLogger.put(Uri.parse('$_base/me/about/items/${item.id}'),
+                headers: _json, body: jsonEncode(item.toJson()), showErrorNotices: false),
+        (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar.',
+      );
+
+  Future<FeedResult<CommunityAbout>> deleteItem(String id) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/me/about/items/$id'), showErrorNotices: false),
+        (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
+        'No se pudo eliminar.',
       );
 
   Future<FeedResult<FeedProfile>> follow(String userId, bool follow) => _call(
