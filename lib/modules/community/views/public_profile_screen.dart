@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/services/feed_service.dart';
+import '../../../data/models/community_about.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/feed.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import '../../coach/widgets/macro_collab_widgets.dart' show TeamLevelChip;
+import '../widgets/community_about_view.dart';
 import '../widgets/feed_widgets.dart';
+import 'community_profile_edit_screen.dart';
 import 'post_compose_screen.dart';
 
 /// Perfil público en la comunidad: seguir, contadores y sus publicaciones visibles.
 class PublicProfileScreen extends StatefulWidget {
   final String userId;
 
-  /// 0 = Publicaciones, 1 = Seguidores, 2 = Siguiendo.
+  /// 0 = Publicaciones, 1 = Seguidores, 2 = Siguiendo. Con 0 se abre la pestaña Perfil si hay algo que mostrar.
   final int initialTab;
   const PublicProfileScreen({super.key, required this.userId, this.initialTab = 0});
 
@@ -21,9 +24,40 @@ class PublicProfileScreen extends StatefulWidget {
   State<PublicProfileScreen> createState() => _PublicProfileScreenState();
 }
 
-class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTickerProviderStateMixin {
+class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerProviderStateMixin {
   final _svc = FeedService.instance;
-  late final TabController _tabs = TabController(length: 3, vsync: this, initialIndex: widget.initialTab.clamp(0, 2));
+
+  /// Pestañas: [Perfil] (si hay algo que mostrar o es el propio perfil), Publicaciones, Seguidores y Siguiendo.
+  TabController? _tabController;
+  bool _withAbout = false;
+  CommunityAbout? _about;
+
+  TabController get _tabs => _tabController!;
+
+  /// Índice de Publicaciones (0), Seguidores (1) o Siguiendo (2), según haya pestaña Perfil.
+  int _tab(int i) => i + (_withAbout ? 1 : 0);
+
+  void _setupTabs(bool withAbout) {
+    if (_tabController != null && withAbout == _withAbout) return;
+    final previous = _tabController;
+    // Pestaña abierta antes (sin contar Perfil): -1 = estaba en Perfil.
+    final current = previous == null ? null : previous.index - (_withAbout ? 1 : 0);
+    _withAbout = withAbout;
+    final int index;
+    if (previous == null) {
+      index = withAbout && widget.initialTab == 0 ? 0 : _tab(widget.initialTab.clamp(0, 2));
+    } else {
+      index = current! < 0 ? 0 : _tab(current.clamp(0, 2));
+    }
+    _tabController = TabController(length: withAbout ? 4 : 3, vsync: this, initialIndex: index)
+      ..addListener(() {
+        final t = _tabController!;
+        if (t.indexIsChanging) return;
+        if (t.index == _tab(1) && _followers == null) _loadList(true);
+        if (t.index == _tab(2) && _followingList == null) _loadList(false);
+      });
+    previous?.dispose();
+  }
 
   FeedProfile? _profile;
   String? _error;
@@ -41,25 +75,22 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
   @override
   void initState() {
     super.initState();
-    _tabs.addListener(() {
-      if (_tabs.indexIsChanging) return;
-      if (_tabs.index == 1 && _followers == null) _loadList(true);
-      if (_tabs.index == 2 && _followingList == null) _loadList(false);
-    });
     _load();
   }
 
   @override
   void dispose() {
-    _tabs.dispose();
+    _tabController?.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
-    final (p, f) = await (_svc.profile(widget.userId), _svc.feed(authorId: widget.userId)).wait;
+    final (p, f, a) = await (_svc.profile(widget.userId), _svc.feed(authorId: widget.userId), _svc.about(widget.userId)).wait;
     if (!mounted) return;
     setState(() {
+      _about = a.ok ? a.data : null;
       if (p.ok) {
+        _setupTabs(_about != null && (_about!.hasContent || p.data!.isMe));
         _profile = p.data;
         _following = p.data!.isFollowing;
         _error = null;
@@ -74,8 +105,18 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
         _next = f.data!.nextBefore;
       }
     });
-    if (_tabs.index == 1) _loadList(true);
-    if (_tabs.index == 2) _loadList(false);
+    if (_tabController == null) return;
+    if (_tabs.index == _tab(1)) _loadList(true);
+    if (_tabs.index == _tab(2)) _loadList(false);
+  }
+
+  Future<void> _editAbout() async {
+    final about = _about;
+    if (about == null) return;
+    final updated = await Navigator.of(context).push<CommunityAbout?>(
+      MaterialPageRoute(builder: (_) => CommunityProfileEditScreen(about: about)),
+    );
+    if (updated != null && mounted) setState(() => _about = updated);
   }
 
   Future<void> _loadMore() async {
@@ -197,7 +238,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
           : null,
       body: _error != null && p == null
           ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!, textAlign: TextAlign.center)))
-          : p == null
+          : p == null || _tabController == null
               ? const Center(child: CircularProgressIndicator())
               : NestedScrollView(
                   headerSliverBuilder: (_, __) => [
@@ -205,6 +246,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
                     SliverPersistentHeader(pinned: true, delegate: _TabsHeader(_tabBar(p))),
                   ],
                   body: TabBarView(controller: _tabs, children: [
+                    if (_withAbout)
+                      CommunityAboutView(about: _about ?? const CommunityAbout(), onEdit: p.isMe ? _editAbout : null),
                     _postsTab(),
                     _peopleTab(_followers, 'Aún no tiene seguidores.'),
                     _peopleTab(_followingList, 'Aún no sigue a nadie.'),
@@ -219,11 +262,16 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
         unselectedLabelColor: AppColors.textSecondary,
         indicatorColor: AppColors.primary,
         labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-        tabs: const [Tab(text: 'Publicaciones'), Tab(text: 'Seguidores'), Tab(text: 'Siguiendo')],
+        tabs: [
+          if (_withAbout) const Tab(text: 'Perfil'),
+          const Tab(text: 'Publicaciones'),
+          const Tab(text: 'Seguidores'),
+          const Tab(text: 'Siguiendo'),
+        ],
       );
 
   Widget _stat(int n, String label, int tab) => InkWell(
-        onTap: () => _tabs.animateTo(tab),
+        onTap: () => _tabs.animateTo(_tab(tab)),
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -237,7 +285,13 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
   Widget _header(FeedProfile p) {
     final a = p.author;
     final follow = p.isMe
-        ? null
+        ? (_about == null
+            ? null
+            : OutlinedButton.icon(
+                onPressed: _editAbout,
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text('Editar perfil'),
+              ))
         : p.blocked
             ? OutlinedButton.icon(
                 onPressed: _busy ? null : _unblock,
@@ -269,6 +323,13 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with SingleTi
               sealSize: 18,
               textAlign: wide ? TextAlign.start : TextAlign.center,
               style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+          if (_about?.intro?.headline != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(_about!.intro!.headline!,
+                  textAlign: wide ? TextAlign.start : TextAlign.center,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+            ),
           const SizedBox(height: 4),
           Wrap(
             alignment: wide ? WrapAlignment.start : WrapAlignment.center,

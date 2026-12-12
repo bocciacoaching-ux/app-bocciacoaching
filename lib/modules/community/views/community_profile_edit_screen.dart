@@ -1,0 +1,479 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../core/services/feed_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/community_about.dart';
+import '../../../shared/widgets/app_scaffold.dart';
+import '../widgets/community_about_view.dart';
+import '../widgets/feed_widgets.dart';
+
+/// Edición del perfil propio de la comunidad: presentación, logros y experiencia,
+/// cada parte con quién puede verla. Devuelve el perfil actualizado al cerrar.
+class CommunityProfileEditScreen extends StatefulWidget {
+  final CommunityAbout about;
+  const CommunityProfileEditScreen({required this.about, super.key});
+
+  @override
+  State<CommunityProfileEditScreen> createState() => _CommunityProfileEditScreenState();
+}
+
+class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen> {
+  final _svc = FeedService.instance;
+  late CommunityAbout _about = widget.about;
+  late final _headline = TextEditingController(text: widget.about.intro?.headline);
+  late final _bio = TextEditingController(text: widget.about.intro?.bio);
+  late final _years = TextEditingController(text: widget.about.intro?.yearsExperience?.toString());
+  late final _education = TextEditingController(text: widget.about.intro?.education);
+  late final _languages = TextEditingController(text: widget.about.intro?.languages);
+  late final _roles = TextEditingController(text: widget.about.intro?.otherRoles);
+  late ProfileVisibility _visibility = widget.about.intro?.visibility ?? ProfileVisibility.public;
+  bool _saving = false;
+  bool _dirty = false;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in [_headline, _bio, _years, _education, _languages, _roles]) {
+      c.addListener(_markDirty);
+    }
+  }
+
+  void _markDirty() {
+    if (!_dirty) setState(() => _dirty = true);
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_headline, _bio, _years, _education, _languages, _roles]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  String? _t(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+
+  Future<void> _saveIntro() async {
+    final years = int.tryParse(_years.text.trim());
+    if (_years.text.trim().isNotEmpty && (years == null || years < 0 || years > 70)) {
+      return feedSnack(context, 'Los años de experiencia deben estar entre 0 y 70.', error: true);
+    }
+    setState(() => _saving = true);
+    final r = await _svc.saveIntro(
+      CommunityIntro(
+        headline: _t(_headline),
+        bio: _t(_bio),
+        yearsExperience: years,
+        education: _t(_education),
+        languages: _t(_languages),
+        otherRoles: _t(_roles),
+      ),
+      _visibility,
+    );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (!r.ok) return feedSnack(context, r.error!, error: true);
+    setState(() {
+      _about = r.data!;
+      _dirty = false;
+    });
+    feedSnack(context, 'Presentación guardada.');
+  }
+
+  Future<void> _editItem(String kind, [CommunityItem? item]) async {
+    final saved = await showCommunityItemEditor(context, kind: kind, item: item);
+    if (saved == null || !mounted) return;
+    final r = await _svc.saveItem(saved);
+    if (!mounted) return;
+    if (!r.ok) return feedSnack(context, r.error!, error: true);
+    setState(() => _about = r.data!);
+  }
+
+  Future<void> _deleteItem(CommunityItem item) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(item.isAchievement ? 'Eliminar logro' : 'Eliminar experiencia'),
+        content: Text('¿Eliminar "${item.title}" de tu perfil?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final r = await _svc.deleteItem(item.id);
+    if (!mounted) return;
+    if (!r.ok) return feedSnack(context, r.error!, error: true);
+    setState(() => _about = r.data!);
+  }
+
+  Future<bool> _confirmLeave() async {
+    if (!_dirty) return true;
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Cambios sin guardar'),
+        content: const Text('Tu presentación tiene cambios sin guardar. ¿Salir sin guardarlos?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Seguir editando')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Salir')),
+        ],
+      ),
+    );
+    return leave == true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (await _confirmLeave() && context.mounted) Navigator.of(context).pop(_about);
+      },
+      child: AppScaffold(
+        maxContentWidth: AppContentWidth.wide,
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.white,
+          elevation: 0,
+          title: const Text('Editar mi perfil', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+          actions: [
+            TextButton(
+              onPressed: _saving || !_dirty ? null : _saveIntro,
+              child: _saving
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Guardar'),
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+        body: LayoutBuilder(builder: (context, c) {
+          final intro = _introCard();
+          final achievements = _itemsCard('achievement');
+          final experience = _itemsCard('experience');
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
+            if (c.maxWidth >= 900)
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: intro),
+                const SizedBox(width: 12),
+                Expanded(child: Column(children: [achievements, const SizedBox(height: 12), experience])),
+              ])
+            else ...[
+              intro,
+              const SizedBox(height: 12),
+              achievements,
+              const SizedBox(height: 12),
+              experience,
+            ],
+          ]);
+        }),
+      ),
+    );
+  }
+
+  Widget _card({required String title, required String subtitle, IconData? icon, required List<Widget> children}) =>
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.neutral8),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            if (icon != null) ...[Icon(icon, size: 18, color: AppColors.primary), const SizedBox(width: 8)],
+            Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          ]),
+          const SizedBox(height: 2),
+          Text(subtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+          const SizedBox(height: 12),
+          ...children,
+        ]),
+      );
+
+  Widget _field(TextEditingController c, String label,
+          {int maxLength = 120, int maxLines = 1, TextInputType? keyboard, List<TextInputFormatter>? formatters}) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: TextField(
+          controller: c,
+          maxLength: maxLength,
+          maxLines: maxLines,
+          minLines: maxLines > 1 ? 4 : 1,
+          keyboardType: keyboard,
+          inputFormatters: formatters,
+          decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), counterText: maxLines > 1 ? null : ''),
+        ),
+      );
+
+  Widget _introCard() => _card(
+        title: 'Presentación',
+        subtitle: 'Lo primero que ven al abrir tu perfil. Se guarda con el botón Guardar.',
+        icon: Icons.person_outline_rounded,
+        children: [
+          _field(_headline, 'Titular (ej. Entrenador de la Selección Córdoba · BC1-BC4)'),
+          _field(_bio, 'Sobre mí', maxLength: 1000, maxLines: 8),
+          LayoutBuilder(builder: (context, c) {
+            final two = c.maxWidth >= 420;
+            final fields = [
+              _field(_years, 'Años de experiencia',
+                  maxLength: 2, keyboard: TextInputType.number, formatters: [FilteringTextInputFormatter.digitsOnly]),
+              _field(_education, 'Formación'),
+              _field(_languages, 'Idiomas'),
+              _field(_roles, 'Otros roles (ej. clasificador)'),
+            ];
+            if (!two) return Column(children: fields);
+            return Column(children: [
+              for (var i = 0; i < fields.length; i += 2)
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: fields[i]),
+                  const SizedBox(width: 10),
+                  Expanded(child: fields[i + 1]),
+                ]),
+            ]);
+          }),
+          const Text('Quién ve la presentación', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+          const SizedBox(height: 6),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SegmentedButton<ProfileVisibility>(
+              showSelectedIcon: false,
+              segments: [
+                for (final v in ProfileVisibility.values)
+                  ButtonSegment(value: v, label: Text(v.label), tooltip: v.description),
+              ],
+              selected: {_visibility},
+              onSelectionChanged: (s) => setState(() {
+                _visibility = s.first;
+                _dirty = true;
+              }),
+            ),
+          ),
+        ],
+      );
+
+  Widget _itemsCard(String kind) {
+    final achievements = kind == 'achievement';
+    final items = achievements ? _about.achievements : _about.experience;
+    final thisYear = DateTime.now().year;
+    return _card(
+      title: achievements ? 'Logros' : 'Experiencia',
+      subtitle: achievements
+          ? 'Medallas, títulos, reconocimientos y certificaciones'
+          : 'Cargos, equipos y clubes donde has trabajado',
+      icon: achievements ? Icons.emoji_events_outlined : Icons.work_outline_rounded,
+      children: [
+        for (final item in items)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.neutral9),
+            ),
+            child: ListTile(
+              contentPadding: const EdgeInsets.only(left: 12, right: 4),
+              leading: Text(achievements ? item.category.emoji : '💼', style: const TextStyle(fontSize: 20)),
+              title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+              subtitle: Text(item.subtitle(thisYear), style: const TextStyle(fontSize: 12)),
+              onTap: () => _editItem(kind, item),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                VisibilityPill(item.visibility ?? ProfileVisibility.public),
+                PopupMenuButton<String>(
+                  tooltip: 'Opciones',
+                  onSelected: (v) => v == 'edit' ? _editItem(kind, item) : _deleteItem(item),
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(value: 'edit', child: Text('Editar')),
+                    PopupMenuItem(value: 'delete', child: Text('Eliminar', style: TextStyle(color: AppColors.error))),
+                  ],
+                ),
+              ]),
+            ),
+          ),
+        OutlinedButton.icon(
+          onPressed: () => _editItem(kind),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 46)),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(achievements ? 'Agregar logro' : 'Agregar experiencia'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Formulario de un logro o una experiencia (hoja en el celular, diálogo en pantallas anchas).
+/// Devuelve el elemento listo para guardar o null si se cancela.
+Future<CommunityItem?> showCommunityItemEditor(BuildContext context, {required String kind, CommunityItem? item}) {
+  final wide = MediaQuery.sizeOf(context).width >= 700;
+  final form = _ItemForm(kind: kind, item: item);
+  if (wide) {
+    return showDialog<CommunityItem>(
+      context: context,
+      builder: (_) => Dialog(
+        insetPadding: const EdgeInsets.all(24),
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: form),
+      ),
+    );
+  }
+  return showModalBottomSheet<CommunityItem>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (c) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom), child: form),
+  );
+}
+
+class _ItemForm extends StatefulWidget {
+  final String kind;
+  final CommunityItem? item;
+  const _ItemForm({required this.kind, this.item});
+
+  @override
+  State<_ItemForm> createState() => _ItemFormState();
+}
+
+class _ItemFormState extends State<_ItemForm> {
+  late final bool _achievement = widget.kind == 'achievement';
+  late final _title = TextEditingController(text: widget.item?.title);
+  late final _org = TextEditingController(text: widget.item?.organization);
+  late final _place = TextEditingController(text: widget.item?.place);
+  late final _start = TextEditingController(text: widget.item?.startYear?.toString());
+  late final _end = TextEditingController(text: widget.item?.endYear?.toString());
+  late final _desc = TextEditingController(text: widget.item?.description);
+  late AchievementCategory _category = widget.item?.category ?? AchievementCategory.gold;
+  late ProfileVisibility _visibility = widget.item?.visibility ?? ProfileVisibility.public;
+  late bool _current = widget.item == null ? true : widget.item!.endYear == null;
+  String? _error;
+
+  @override
+  void dispose() {
+    for (final c in [_title, _org, _place, _start, _end, _desc]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _submit() {
+    final thisYear = DateTime.now().year;
+    final start = int.tryParse(_start.text.trim());
+    final end = _achievement || _current ? null : int.tryParse(_end.text.trim());
+    String? error;
+    if (_title.text.trim().isEmpty) {
+      error = _achievement ? 'Escribe el logro.' : 'Escribe el cargo.';
+    } else if (_start.text.trim().isNotEmpty && (start == null || start < 1950 || start > thisYear + 1)) {
+      error = 'Año no válido.';
+    } else if (!_achievement && !_current && _end.text.trim().isNotEmpty && (end == null || end < 1950 || end > thisYear + 1)) {
+      error = 'Año de fin no válido.';
+    } else if (start != null && end != null && end < start) {
+      error = 'El año de fin no puede ser anterior al de inicio.';
+    }
+    if (error != null) return setState(() => _error = error);
+    String? t(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+    Navigator.of(context).pop(CommunityItem(
+      id: widget.item?.id ?? '',
+      kind: widget.kind,
+      category: _category,
+      title: _title.text.trim(),
+      organization: t(_org),
+      place: t(_place),
+      description: t(_desc),
+      startYear: start,
+      endYear: end,
+      visibility: _visibility,
+    ));
+  }
+
+  Widget _f(TextEditingController c, String label, {int max = 150, bool number = false, int lines = 1}) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: TextField(
+          controller: c,
+          maxLength: max,
+          maxLines: lines,
+          keyboardType: number ? TextInputType.number : null,
+          inputFormatters: number ? [FilteringTextInputFormatter.digitsOnly] : null,
+          decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), counterText: lines > 1 ? null : ''),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final editing = widget.item != null;
+    Widget pair(Widget a, Widget b) =>
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const SizedBox(width: 10), Expanded(child: b)]);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Text(
+          _achievement ? (editing ? 'Editar logro' : 'Nuevo logro') : (editing ? 'Editar experiencia' : 'Nueva experiencia'),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 14),
+        if (_achievement) ...[
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final c in AchievementCategory.values)
+              ChoiceChip(
+                label: Text('${c.emoji} ${c.label}'),
+                selected: _category == c,
+                onSelected: (_) => setState(() => _category = c),
+              ),
+          ]),
+          const SizedBox(height: 14),
+          _f(_title, 'Logro (ej. Campeón nacional BC2)'),
+          pair(_f(_org, 'Evento u organización'), _f(_start, 'Año', max: 4, number: true)),
+          pair(_f(_place, 'Lugar', max: 120), _f(_desc, 'Deportista o detalle (opcional)', max: 500)),
+        ] else ...[
+          _f(_title, 'Cargo (ej. Entrenador principal)'),
+          pair(_f(_org, 'Equipo, club u organización'), _f(_place, 'Lugar', max: 120)),
+          pair(
+            _f(_start, 'Año de inicio', max: 4, number: true),
+            _current
+                ? const Padding(
+                    padding: EdgeInsets.only(top: 16),
+                    child: Text('Hasta hoy', style: TextStyle(color: AppColors.textSecondary)),
+                  )
+                : _f(_end, 'Año de fin', max: 4, number: true),
+          ),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _current,
+            onChanged: (v) => setState(() => _current = v ?? false),
+            title: const Text('Trabajo aquí actualmente'),
+          ),
+          _f(_desc, 'Descripción (opcional)', max: 500, lines: 3),
+        ],
+        const Text('Quién puede verlo', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+        for (final v in ProfileVisibility.values)
+          RadioListTile<ProfileVisibility>(
+            contentPadding: EdgeInsets.zero,
+            value: v,
+            groupValue: _visibility,
+            onChanged: (x) => setState(() => _visibility = x ?? _visibility),
+            title: Text(v.label),
+            subtitle: Text(v.description, style: const TextStyle(fontSize: 12)),
+          ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(_error!, style: const TextStyle(color: AppColors.error)),
+          ),
+        const SizedBox(height: 12),
+        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+          const SizedBox(width: 8),
+          FilledButton(
+            onPressed: _submit,
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(48, 44)),
+            child: const Text('Guardar'),
+          ),
+        ]),
+      ]),
+    );
+  }
+}
