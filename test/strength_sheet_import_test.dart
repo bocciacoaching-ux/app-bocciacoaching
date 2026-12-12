@@ -44,7 +44,9 @@ void main() {
     expect(s.points, 38);
     expect(s.accuracy.toStringAsFixed(2), '19.44');
     expect(s.effectiveness.toStringAsFixed(2), '21.11');
-    expect(s.dateFromName, DateTime(2026, 7, 31));
+    expect(s.proposedDate, DateTime(2026, 7, 31));
+    expect(s.dateSource, 'nombre');
+    expect(s.isPreviousFormat, isFalse);
   });
 
   test('avisa si falta la hoja o una calificación', () {
@@ -57,6 +59,47 @@ void main() {
     final fuera = List<num?>.from(_scores)..[0] = 7;
     expect(() => StrengthSheetParser.parse(_book(scores: fuera)),
         throwsA(isA<StrengthSheetException>()));
+  });
+
+  test('lee el formato anterior de 34 lanzamientos (sin cajón ni desviación)', () {
+    // Datos reales de Sep_23_BC4_EUCLIDES_GRISALES.xlsx.
+    const dist = ['7.0', '3.0', '5.0', '1.5', '9.5', '4.0', '8.0', '2.0', '6.0', '7.5', '3.5', '6.5', '9.0', '4.5', '2.5', '7.0', '1.5', '5.5', '8.5', '3.5', '5.0', '8.0', '2.0', '5.5', '9.5', '3.0', '4.5', '7.5', '2.5', '6.0', '9.0', '4.0', '8.5', '6.5'];
+    const notas = [0, 1, 3, 4, 0, 5, 2, 4, 0, 0, 5, 0, 1, 4, 2, 2, 5, 4, 0, 4, 4, 0, 5, 4, 0, 3, 4, 0, 4, 2, 1, 4, 4, 3];
+    final book = Excel.createExcel();
+    final sh = book['CONTROL FUERZA'];
+    void put(Sheet t, int col, int row, CellValue v) =>
+        t.updateCell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: row), v);
+    put(sh, 2, 0, TextCellValue('BOCCIA'));
+    put(sh, 2, 3, TextCellValue('calificacion')); // en este formato es el acierto 0/1
+    for (var i = 0; i < 34; i++) {
+      put(sh, 3 + i, 0, DoubleCellValue(i + 1.0));
+      put(sh, 3 + i, 1, TextCellValue(dist[i]));
+      put(sh, 3 + i, 2, DoubleCellValue(notas[i].toDouble()));
+      put(sh, 3 + i, 3, IntCellValue(notas[i] >= 3 ? 1 : 0));
+    }
+    final datos = book['DATOS'];
+    put(datos, 1, 2, TextCellValue('Nombre:'));
+    put(datos, 2, 2, TextCellValue('EUCLIDES GRISALES'));
+    put(datos, 1, 10, TextCellValue('Fecha:'));
+    put(datos, 2, 10, DateCellValue(year: 2023, month: 10, day: 4));
+
+    final s = StrengthSheetParser.parse(Uint8List.fromList(book.encode()!),
+        fileName: 'Sep_23_BC4_EUCLIDES_GRISALES.xlsx');
+    expect(s.count, 34);
+    expect(s.isPreviousFormat, isTrue);
+    expect(s.throws.first.box, isNull);
+    expect(s.throws.first.toJson()['boxNumber'], 0);
+    expect(s.hasDeviation, isFalse);
+    expect(s.throws[2].score, 3); // la nota, no el acierto
+    // Igual que el Excel: 18 aciertos (52,9 %) y 84 de 170 puntos (49,4 %).
+    expect(s.hits, 18);
+    expect(s.points, 84);
+    expect(s.maxPoints, 170);
+    expect(s.accuracy.toStringAsFixed(2), '52.94');
+    expect(s.effectiveness.toStringAsFixed(2), '49.41');
+    expect(s.athleteName, 'EUCLIDES GRISALES');
+    expect(s.proposedDate, DateTime(2023, 10, 4));
+    expect(s.dateSource, 'datos');
   });
 
   test('fecha a partir del nombre del archivo', () {

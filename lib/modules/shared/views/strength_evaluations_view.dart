@@ -764,7 +764,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 const SizedBox(height: 12),
                 _buildDistanceStatRow(
                   'Corta',
-                  _throwsPerRange,
+                  _rangeCount(shortThrow, shortEffectiveness, shortThrowAccuracy, shortAccuracy),
                   shortThrow, // aciertos (puntaje >= 3) en este rango
                   shortEffectiveness,
                   shortAccuracy,
@@ -775,7 +775,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 const SizedBox(height: 10),
                 _buildDistanceStatRow(
                   'Media',
-                  _throwsPerRange,
+                  _rangeCount(mediumThrow, mediumEffectiveness, mediumThrowAccuracy, mediumAccuracy),
                   mediumThrow, // aciertos (puntaje >= 3) en este rango
                   mediumEffectiveness,
                   mediumAccuracy,
@@ -786,7 +786,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 const SizedBox(height: 10),
                 _buildDistanceStatRow(
                   'Larga',
-                  _throwsPerRange,
+                  _rangeCount(longThrow, longEffectiveness, longThrowAccuracy, longAccuracy),
                   longThrow, // aciertos (puntaje >= 3) en este rango
                   longEffectiveness,
                   longAccuracy,
@@ -941,8 +941,16 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
     );
   }
 
-  /// La prueba tiene 36 lanzamientos: 12 por rango de distancia.
+  /// La prueba actual tiene 36 lanzamientos: 12 por rango de distancia.
   static const int _throwsPerRange = 12;
+
+  /// Lanzamientos del rango, deducidos de sus porcentajes: la versión anterior de la
+  /// prueba (34 lanzamientos, importada desde Excel) tiene 12, 12 y 10.
+  static int _rangeCount(int hits, double effPct, num points, double accPct) {
+    if (effPct > 0) return (hits * 100 / effPct).round();
+    if (accPct > 0) return (points * 100 / (accPct * 5)).round();
+    return _throwsPerRange;
+  }
 
   Widget _buildDistanceStatRow(
     String label,
@@ -1241,7 +1249,10 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
           final status = throwData['status'];
           return TableRow(
             children: [
-              _TableCell('${throwData['boxNumber'] ?? '-'}'),
+              // 0 = cajón no registrado (evaluaciones importadas del formato anterior).
+              _TableCell(throwData['boxNumber'] == null || throwData['boxNumber'] == 0
+                  ? '-'
+                  : '${throwData['boxNumber']}'),
               _TableCell('${throwData['throwOrder'] ?? '-'}'),
               _TableCell('${throwData['targetDistance'] ?? '-'}'),
               _TableCell(

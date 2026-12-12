@@ -81,13 +81,14 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
         final bytes = await f.readAsBytes();
         try {
           final sheet = StrengthSheetParser.parse(bytes, fileName: f.name);
-          _rows.add(_ImportRow(fileName: f.name, sheet: sheet, date: sheet.dateFromName));
+          _rows.add(_ImportRow(fileName: f.name, sheet: sheet, date: sheet.proposedDate));
         } on StrengthSheetException catch (e) {
           _rows.add(_ImportRow(
               fileName: f.name, include: false, status: _RowStatus.error, message: e.message));
         }
       }
       _markRepeated();
+      _guessAthlete();
     } catch (_) {
       if (mounted) AppNotice.error(context, 'No se pudieron abrir los archivos.');
     } finally {
@@ -115,6 +116,52 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
         }
       }
     }
+  }
+
+  /// Si aún no se eligió atleta y los archivos traen el nombre (hoja DATOS) de un
+  /// solo atleta del equipo, se selecciona.
+  void _guessAthlete() {
+    if (_athleteId != null) return;
+    final members = context.read<TeamProvider>().members;
+    final ids = <String>{};
+    for (final r in _rows) {
+      final name = r.sheet?.athleteName;
+      if (name == null) continue;
+      for (final m in members) {
+        if (_sameName(name, '${m.firstName} ${m.lastName}')) ids.add(m.userId);
+      }
+    }
+    if (ids.length == 1) _athleteId = ids.first;
+  }
+
+  /// El nombre del archivo coincide con el atleta si todas sus palabras están en él
+  /// (o al revés): "EUCLIDES GRISALES" ~ "Euclides Antonio Grisales".
+  static bool _sameName(String a, String b) {
+    Set<String> words(String s) => _plain(s)
+        .split(RegExp(r'\s+'))
+        .where((w) => w.length > 1)
+        .toSet();
+    final x = words(a), y = words(b);
+    if (x.isEmpty || y.isEmpty) return false;
+    return x.every(y.contains) || y.every(x.contains);
+  }
+
+  static String _plain(String s) {
+    const from = 'áéíóúüñÁÉÍÓÚÜÑ';
+    const to = 'aeiouunAEIOUUN';
+    final b = StringBuffer();
+    for (final ch in s.split('')) {
+      final i = from.indexOf(ch);
+      b.write(i >= 0 ? to[i] : ch);
+    }
+    return b.toString().toLowerCase().trim();
+  }
+
+  String? _selectedName() {
+    for (final m in context.read<TeamProvider>().members) {
+      if (m.userId == _athleteId) return '${m.firstName} ${m.lastName}';
+    }
+    return null;
   }
 
   Future<void> _pickDate(_ImportRow r) async {
@@ -300,14 +347,18 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
             ),
             child: _rows.isEmpty
                 ? const Text(
-                    'Puedes elegir varios a la vez. La fecha se toma del nombre del archivo '
-                    '(por ejemplo 31_07_26 → 31/07/2026) y puedes cambiarla.',
+                    'Puedes elegir varios a la vez, del formato actual (36 lanzamientos) o del '
+                    'anterior (34). La fecha se toma del nombre del archivo (31_07_26 → '
+                    '31/07/2026) o de la hoja DATOS, y puedes cambiarla.',
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.35))
                 : Column(
                     children: [
                       for (final r in _rows)
                         _FileTile(
                           row: r,
+                          otherAthlete: r.sheet?.athleteName != null &&
+                              _selectedName() != null &&
+                              !_sameName(r.sheet!.athleteName!, _selectedName()!),
                           busy: _saving,
                           onDate: () => _pickDate(r),
                           onToggle: (v) => setState(() => r.include = v),
@@ -367,6 +418,9 @@ class _Section extends StatelessWidget {
 class _FileTile extends StatelessWidget {
   final _ImportRow row;
   final bool busy;
+
+  /// El nombre escrito en el archivo no es el del atleta elegido.
+  final bool otherAthlete;
   final VoidCallback onDate;
   final ValueChanged<bool> onToggle;
   final VoidCallback onRemove;
@@ -374,6 +428,7 @@ class _FileTile extends StatelessWidget {
   const _FileTile({
     required this.row,
     required this.busy,
+    this.otherAthlete = false,
     required this.onDate,
     required this.onToggle,
     required this.onRemove,
@@ -419,9 +474,10 @@ class _FileTile extends StatelessWidget {
                 if (s != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    '${s.hits} aciertos de 36 (${s.accuracy.toStringAsFixed(1)} %) · '
-                    '${s.points} de 180 puntos (${s.effectiveness.toStringAsFixed(1)} %)'
-                    '${s.hasDeviation ? ' · con desviación' : ''}',
+                    '${s.hits} aciertos de ${s.count} (${s.accuracy.toStringAsFixed(1)} %) · '
+                    '${s.points} de ${s.maxPoints} puntos (${s.effectiveness.toStringAsFixed(1)} %)'
+                    '${s.hasDeviation ? ' · con desviación' : ''}'
+                    '${s.isPreviousFormat ? ' · formato anterior' : ''}',
                     style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 8),
@@ -445,6 +501,23 @@ class _FileTile extends StatelessWidget {
                         const _Status(icon: Icons.sync_rounded, text: 'Guardando…', color: AppColors.textSecondary),
                     ],
                   ),
+                ],
+                if (s?.athleteName != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    otherAthlete
+                        ? 'El archivo es de ${s!.athleteName}, no del atleta elegido.'
+                        : 'Atleta en el archivo: ${s!.athleteName}',
+                    style: TextStyle(
+                        fontSize: 12.5,
+                        color: otherAthlete ? AppColors.warning : AppColors.textSecondary,
+                        fontWeight: otherAthlete ? FontWeight.w600 : FontWeight.normal),
+                  ),
+                ],
+                if (s != null && s.dateSource == 'datos' && !done && row.date == s.proposedDate) ...[
+                  const SizedBox(height: 4),
+                  const Text('Fecha tomada de la hoja DATOS: revísala.',
+                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                 ],
                 if (row.message != null) ...[
                   const SizedBox(height: 6),
