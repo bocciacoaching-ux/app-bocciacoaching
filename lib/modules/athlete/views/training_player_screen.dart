@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/services/athlete_training_service.dart';
 import '../../../core/services/location_service.dart';
@@ -103,16 +104,25 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         if (a != null) setState(() => _drag = a.value);
       });
     _load();
+    // Durante la sesión el celular no apaga ni bloquea la pantalla.
+    _keepScreenOn(true);
   }
 
   @override
   void dispose() {
+    _keepScreenOn(false);
     _ticker?.cancel();
     _toastTimer?.cancel();
     _fly.dispose();
     _comment.dispose();
     _orderTick.dispose();
     super.dispose();
+  }
+
+  /// Mantiene la pantalla encendida (en web usa la API Screen Wake Lock). Si el
+  /// dispositivo no lo permite, la sesión sigue igual.
+  static void _keepScreenOn(bool on) {
+    WakelockPlus.toggle(enable: on).catchError((_) {});
   }
 
   // ══════════════════════════════════════════════════════════════════
