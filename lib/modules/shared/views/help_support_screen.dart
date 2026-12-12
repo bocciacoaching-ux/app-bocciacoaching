@@ -1,4 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../data/providers/session_provider.dart';
+import '../help/help_guide_detail_screen.dart';
+import '../help/help_guides_data.dart';
+import '../help/help_guides_screen.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../core/services/support_ticket_service.dart';
@@ -24,38 +31,8 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
   int _ticketTotal = 0;
   bool _ticketsLoading = true;
 
-  final List<_FaqItem> _faqs = [
-    _FaqItem(
-      question: '¿Cómo registro a un nuevo deportista?',
-      answer:
-          'Desde el panel principal, accede a "Deportistas" y pulsa el botón "+" en la esquina superior derecha. Completa el formulario con los datos del atleta y guarda los cambios.',
-    ),
-    _FaqItem(
-      question: '¿Cómo realizo una prueba de fuerza?',
-      answer:
-          'Ve a la sección "Pruebas" desde el menú inferior y selecciona "Prueba de Fuerza". Asegúrate de que el dispositivo esté conectado por Bluetooth antes de iniciar la sesión.',
-    ),
-    _FaqItem(
-      question: '¿Puedo exportar los reportes de rendimiento?',
-      answer:
-          'Sí. Desde la pantalla de estadísticas de cualquier atleta, pulsa el ícono de compartir en la parte superior derecha. Podrás exportar en formato PDF o CSV.',
-    ),
-    _FaqItem(
-      question: '¿Cómo cambio mi contraseña?',
-      answer:
-          'Dirígete a "Mi Perfil" → "Configuración" → "Cambiar contraseña". Necesitarás ingresar tu contraseña actual para confirmar el cambio.',
-    ),
-    _FaqItem(
-      question: '¿Qué hago si olvidé mi contraseña?',
-      answer:
-          'En la pantalla de inicio de sesión, pulsa "¿Olvidaste tu contraseña?" y sigue las instrucciones. Recibirás un enlace de recuperación en tu correo registrado.',
-    ),
-    _FaqItem(
-      question: '¿Cómo activo la autenticación biométrica?',
-      answer:
-          'En "Mi Perfil" → "Configuración" activa el interruptor de desbloqueo biométrico. Deberás verificar tu identidad la primera vez.',
-    ),
-  ];
+  // Guías de uso y preguntas frecuentes: vienen de assets/help/guias.json.
+  final Future<HelpContent> _help = HelpGuidesRepository.instance.load();
 
   @override
   void initState() {
@@ -228,43 +205,21 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
               // ── Tutoriales ───────────────────────────────────────────
               _sectionTitle('Tutoriales y guías'),
               const SizedBox(height: 12),
-              _tutorialCard(
-                icon: Icons.play_circle_outline_rounded,
-                iconColor: AppColors.accent4,
-                title: 'Primeros pasos en la app',
-                duration: '3 min',
-                onTap: () => _showComingSoon(context),
-              ),
-              const SizedBox(height: 12),
-              _tutorialCard(
-                icon: Icons.play_circle_outline_rounded,
-                iconColor: AppColors.accent4,
-                title: 'Cómo registrar una prueba de fuerza',
-                duration: '5 min',
-                onTap: () => _showComingSoon(context),
-              ),
-              const SizedBox(height: 12),
-              _tutorialCard(
-                icon: Icons.play_circle_outline_rounded,
-                iconColor: AppColors.accent4,
-                title: 'Análisis y reportes de rendimiento',
-                duration: '7 min',
-                onTap: () => _showComingSoon(context),
-              ),
-              const SizedBox(height: 12),
-              _tutorialCard(
-                icon: Icons.article_outlined,
-                iconColor: AppColors.accent5,
-                title: 'Manual de usuario completo (PDF)',
-                duration: 'Descargar',
-                onTap: () => _showComingSoon(context),
-              ),
+              ..._guidesSection(),
               const SizedBox(height: 28),
 
               // ── Preguntas frecuentes ─────────────────────────────────
               _sectionTitle('Preguntas frecuentes'),
               const SizedBox(height: 12),
-              ..._faqs.map((faq) => _FaqTile(item: faq)),
+              FutureBuilder<HelpContent>(
+                future: _help,
+                builder: (context, snap) => Column(
+                  children: [
+                    for (final f in snap.data?.faqs ?? const <HelpFaq>[])
+                      _FaqTile(item: _FaqItem(question: f.question, answer: f.answer.replaceAll('**', ''))),
+                  ],
+                ),
+              ),
               const SizedBox(height: 28),
 
               // ── Versión de la app ────────────────────────────────────
@@ -306,6 +261,64 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
         ),
       ),
     );
+  }
+
+  // ── Guías de uso ──────────────────────────────────────────────────
+
+  /// Guías destacadas según el rol, la lista completa y el manual en PDF.
+  List<Widget> _guidesSection() {
+    final isAthlete = context.read<SessionProvider>().session?.isAthlete ?? false;
+    final featured = isAthlete
+        ? const ['unirse-equipo', 'realizar-sesion', 'ver-evaluaciones']
+        : const ['agregar-atletas', 'crear-sesiones', 'crear-evaluacion'];
+    return [
+      _contactCard(
+        icon: Icons.menu_book_rounded,
+        iconColor: AppColors.primary,
+        title: 'Guías de uso',
+        subtitle: isAthlete
+            ? 'Paso a paso: unirte al equipo, entrenar, ver tus resultados…'
+            : 'Paso a paso: crear equipo, agregar atletas, macrociclos, sesiones…',
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpGuidesScreen())),
+      ),
+      FutureBuilder<HelpContent>(
+        future: _help,
+        builder: (context, snap) {
+          final content = snap.data;
+          if (content == null) return const SizedBox.shrink();
+          return Column(children: [
+            for (final id in featured)
+              if (content.byId(id) case final g?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: _tutorialCard(
+                    icon: g.icon,
+                    iconColor: AppColors.accent4,
+                    title: g.title,
+                    duration: '${g.minutes} min',
+                    onTap: () =>
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => HelpGuideDetailScreen(guide: g))),
+                  ),
+                ),
+          ]);
+        },
+      ),
+      const SizedBox(height: 12),
+      _tutorialCard(
+        icon: Icons.picture_as_pdf_outlined,
+        iconColor: AppColors.accent5,
+        title: 'Manual de usuario completo (PDF)',
+        duration: 'Abrir',
+        onTap: _openManual,
+      ),
+    ];
+  }
+
+  Future<void> _openManual() async {
+    final ok = await launchUrl(Uri.parse(AppConstants.userManualUrl), mode: LaunchMode.externalApplication);
+    if (!ok && mounted) {
+      AppNotice.error(context, 'No se pudo abrir el manual. Revisa tu conexión e intenta de nuevo.');
+    }
   }
 
   // ── Helpers de UI ─────────────────────────────────────────────────

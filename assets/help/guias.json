@@ -1,0 +1,659 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-11",
+  "roles": {
+    "todos": "Para todos",
+    "entrenador": "Entrenador",
+    "deportista": "Deportista"
+  },
+  "flujos": [
+    {
+      "id": "crear-cuenta",
+      "rol": "todos",
+      "icono": "person_add",
+      "titulo": "Crear tu cuenta",
+      "resumen": "Regístrate con tu correo o con Google y elige si eres deportista o entrenador.",
+      "minutos": 3,
+      "antes": "Ten a mano tu correo: te llegará un código de 6 dígitos.",
+      "pasos": [
+        {
+          "titulo": "Abre el registro",
+          "texto": "En la pantalla de inicio de sesión toca **Regístrate**."
+        },
+        {
+          "titulo": "Escribe tu correo",
+          "texto": "Escribe tu correo electrónico y toca **Enviar código**. Si prefieres, toca **Continuar con Google** y salta al paso 5."
+        },
+        {
+          "titulo": "Verifica tu correo",
+          "texto": "Escribe o pega el código de 6 dígitos que llegó a tu correo y toca **Verificar**. Si no lo ves, revisa la carpeta de spam."
+        },
+        {
+          "titulo": "Crea tu contraseña",
+          "texto": "Debe tener entre 8 y 128 caracteres, al menos una letra y un número. Repítela en **Confirma tu contraseña**."
+        },
+        {
+          "titulo": "Completa tu perfil",
+          "texto": "En **¡Último paso!** escribe tu nombre completo y elige cómo usarás la app: **Deportista** (entreno y compito) o **Entrenador** (dirijo deportistas). Si eres deportista, elige tu categoría (BC1 a BC4) y tu país."
+        },
+        {
+          "titulo": "Acepta y termina",
+          "texto": "Acepta los términos y el tratamiento de datos personales y toca **Crear cuenta**. Verás una introducción de la app que puedes saltar."
+        }
+      ],
+      "consejos": [
+        "Si llegaste por una invitación de tu entrenador, la cuenta se crea como deportista y quedas unido a su equipo.",
+        "Si aún no tienes clasificación, elige la más probable: puedes cambiarla después en tu perfil."
+      ]
+    },
+    {
+      "id": "iniciar-sesion",
+      "rol": "todos",
+      "icono": "login",
+      "titulo": "Iniciar sesión y recuperar la contraseña",
+      "resumen": "Entra con tu correo, con Google o con la huella, y recupera el acceso si olvidaste la contraseña.",
+      "minutos": 2,
+      "pasos": [
+        {
+          "titulo": "Entra con tu correo",
+          "texto": "Escribe tu correo y tu contraseña y toca **Iniciar sesión**. También puedes tocar **Continuar con Google**."
+        },
+        {
+          "titulo": "¿Olvidaste la contraseña?",
+          "texto": "Toca **Recuperar contraseña**, escribe tu correo y toca **Enviar código**."
+        },
+        {
+          "titulo": "Verifica el código",
+          "texto": "Escribe el código que llegó a tu correo y toca **Verificar código**. Si no llegó, toca **Reenviar código**."
+        },
+        {
+          "titulo": "Crea la nueva contraseña",
+          "texto": "Escribe la nueva contraseña dos veces y toca **Restablecer contraseña**. Ya puedes entrar con ella."
+        },
+        {
+          "titulo": "Activa el desbloqueo con huella",
+          "texto": "En el celular, ve a **Mi perfil → Preferencias y seguridad** y activa el desbloqueo con huella o rostro para entrar más rápido."
+        }
+      ],
+      "consejos": [
+        "Después de 5 intentos fallidos la cuenta se bloquea 15 minutos. Recuperar la contraseña la desbloquea.",
+        "Si tu entrenador te creó la cuenta, la app te pedirá cambiar la contraseña la primera vez que entres."
+      ]
+    },
+    {
+      "id": "completar-perfil",
+      "rol": "todos",
+      "icono": "badge",
+      "titulo": "Completar tu perfil",
+      "resumen": "Agrega tu foto, tus datos, tallas y contacto de emergencia.",
+      "minutos": 4,
+      "ruta": "/profile",
+      "pasos": [
+        {
+          "titulo": "Abre tu perfil",
+          "texto": "Toca tu foto o tus iniciales en la esquina superior, o tu nombre al final del menú. Se abre **Mi perfil**."
+        },
+        {
+          "titulo": "Cambia tu foto",
+          "texto": "Toca **Cambiar foto** y toma una foto o elígela de la galería."
+        },
+        {
+          "titulo": "Edita tus datos",
+          "texto": "Toca **Editar perfil**. Completa **Datos personales**, **Tallas y medidas**, **Contacto y ubicación**, **Contacto de emergencia** y **Perfil deportivo**."
+        },
+        {
+          "titulo": "Guarda",
+          "texto": "Toca **Guardar cambios**. Tus entrenadores usan estos datos para planificar y para la dotación."
+        }
+      ],
+      "consejos": [
+        "Si tu cuenta tiene varios roles, en **Mi perfil → Rol activo** eliges con cuál usar la app.",
+        "Los entrenadores pueden cargar su firma en **Firma para informes** para que salga en los PDF de estadísticas."
+      ]
+    },
+    {
+      "id": "verificar-perfil",
+      "rol": "todos",
+      "icono": "verified_user",
+      "titulo": "Verificar tu perfil",
+      "resumen": "Envía tu documento para obtener la insignia de verificado.",
+      "minutos": 3,
+      "antes": "Necesitas fotos nítidas de tu documento de identidad, sin reflejos y completo.",
+      "pasos": [
+        {
+          "titulo": "Abre la verificación",
+          "texto": "En **Mi perfil** toca **Verificar mi perfil**."
+        },
+        {
+          "titulo": "Revisa tus datos",
+          "texto": "Escribe tu nombre y fecha de nacimiento como aparecen en tu documento. Los deportistas eligen también su categoría."
+        },
+        {
+          "titulo": "Sube el documento",
+          "texto": "Toca **Subir** en cada foto pedida y elige **Tomar foto** o **Elegir de la galería**."
+        },
+        {
+          "titulo": "Envía",
+          "texto": "Toca **Enviar a revisión**. Verás el estado \"Tu verificación está en revisión\" hasta que la aprueben."
+        }
+      ],
+      "consejos": [
+        "Si te piden cambios, corrige lo indicado y toca **Reenviar con cambios**.",
+        "Los deportistas necesitan el aval de un entrenador verificado de su equipo. Los entrenadores lo dan en **Mi perfil → Avales de tus atletas**."
+      ]
+    },
+    {
+      "id": "reportar-falla",
+      "rol": "todos",
+      "icono": "support_agent",
+      "titulo": "Reportar una falla",
+      "resumen": "Cuéntanos qué pasó, adjunta capturas y sigue la respuesta de soporte.",
+      "minutos": 2,
+      "pasos": [
+        {
+          "titulo": "Abre la ayuda",
+          "texto": "En **Mi perfil** toca **Ayuda y soporte**."
+        },
+        {
+          "titulo": "Reporta",
+          "texto": "Toca **Reportar una falla**. Elige el tipo (falla técnica, evaluaciones, cuenta, suscripción u otro) y describe qué pasó y qué esperabas."
+        },
+        {
+          "titulo": "Adjunta capturas",
+          "texto": "Toca **Adjuntar imágenes** y agrega capturas de pantalla del problema."
+        },
+        {
+          "titulo": "Sigue tu ticket",
+          "texto": "Tus reportes aparecen en **Ayuda y soporte**. Te avisamos cuando haya respuesta; si estamos \"Esperando tu respuesta\", responde desde el ticket."
+        }
+      ]
+    },
+    {
+      "id": "crear-equipo",
+      "rol": "entrenador",
+      "icono": "groups",
+      "titulo": "Crear un equipo",
+      "resumen": "Registra tu equipo con su foto, nivel, ubicación y categorías.",
+      "minutos": 3,
+      "ruta": "/team-form",
+      "pasos": [
+        {
+          "titulo": "Abre el selector de equipo",
+          "texto": "Toca el nombre del equipo en la parte superior (o **Sin equipo** si aún no tienes)."
+        },
+        {
+          "titulo": "Crea el equipo",
+          "texto": "En **Administración** toca **Crear nuevo equipo**."
+        },
+        {
+          "titulo": "Agrega foto y nombre",
+          "texto": "Toca **Agregar foto** (máx. 2 MB). Escribe el **Nombre del equipo** (mínimo 3 caracteres) y, si quieres, una descripción."
+        },
+        {
+          "titulo": "Elige nivel y ubicación",
+          "texto": "Elige el nivel (club local, liga, regional o federación nacional) y el país, departamento o estado y municipio."
+        },
+        {
+          "titulo": "Elige categorías y modalidades",
+          "texto": "Marca las categorías que entrenará el equipo (BC1 a BC4) y, si aplica, **Parejas** o **Equipos**."
+        },
+        {
+          "titulo": "Guarda",
+          "texto": "Toca **Crear equipo**. El equipo queda seleccionado y ya puedes agregar atletas."
+        }
+      ],
+      "consejos": [
+        "En el mismo menú, **Administrar equipos** sirve para editar miembros y datos, y **Reglas de entrenamiento** para la ubicación en el escenario, las fotos de evidencia y el ritmo (VPM)."
+      ]
+    },
+    {
+      "id": "agregar-atletas",
+      "rol": "entrenador",
+      "icono": "person_add_alt",
+      "titulo": "Agregar atletas a tu equipo",
+      "resumen": "Invita a un deportista por correo o regístralo tú mismo con sus datos de acceso.",
+      "minutos": 3,
+      "ruta": "/athletes",
+      "antes": "Selecciona el equipo en la parte superior: el atleta se suma al equipo activo.",
+      "pasos": [
+        {
+          "titulo": "Abre Atletas",
+          "texto": "En el menú toca **Atletas**."
+        },
+        {
+          "titulo": "Opción A: invitar",
+          "texto": "Toca **Invitar atleta**, escribe el correo del deportista y, si quieres, su nombre y un mensaje. Toca **Enviar invitación**."
+        },
+        {
+          "titulo": "Qué pasa con la invitación",
+          "texto": "Si ya tiene cuenta, la recibe en sus notificaciones de la app. Si no, le llega un correo para crearla con ese mismo correo. Cuando la acepta, aparece en tus deportistas."
+        },
+        {
+          "titulo": "Opción B: registrarlo tú",
+          "texto": "Toca **Registrar atleta**. Completa nombres, apellidos y correo. Escribe una contraseña o toca **Generar contraseña**, y toca **Registrar**."
+        },
+        {
+          "titulo": "Comparte el acceso",
+          "texto": "En **Datos de acceso** toca **Copiar acceso** y envíaselo al deportista. Al entrar por primera vez, la app le pedirá cambiar la contraseña."
+        }
+      ],
+      "consejos": [
+        "Las invitaciones pendientes se pueden recordar, reenviar o cancelar desde **Invitar atleta → Invitaciones pendientes**.",
+        "Un deportista inactivo queda registrado pero no aparece en entrenamientos ni evaluaciones."
+      ]
+    },
+    {
+      "id": "crear-macrociclo",
+      "rol": "entrenador",
+      "icono": "date_range",
+      "titulo": "Crear un macrociclo",
+      "resumen": "Planifica la temporada de un atleta: fechas, modelo, competencias y bloques.",
+      "minutos": 6,
+      "ruta": "/macrocycles",
+      "antes": "El equipo debe tener al menos un atleta.",
+      "pasos": [
+        {
+          "titulo": "Abre Macrociclos",
+          "texto": "En el menú toca **Macrociclos** y luego **Nuevo macrociclo**."
+        },
+        {
+          "titulo": "Datos",
+          "texto": "Escribe el **Nombre del macrociclo** (por ejemplo \"Temporada 2027\"), elige el **Atleta** y, si quieres, agrega notas. Toca **Siguiente**."
+        },
+        {
+          "titulo": "Fechas y modelo",
+          "texto": "Elige la **Fecha de inicio** y la **Fecha de fin**. Elige el modelo: **Por bloques (ATR)**, con ciclos de acumulación, transformación y realización, o **Clásico**, con etapas preparatoria, competitiva y de transición."
+        },
+        {
+          "titulo": "Eventos",
+          "texto": "Toca **Agregar evento** por cada competencia o concentración: tipo, nombre, ciudad, sede y fechas. La planificación se organiza alrededor de ellos."
+        },
+        {
+          "titulo": "Calcula",
+          "texto": "En **Vista previa** toca **Calcular** para ver etapas, mesociclos y semanas. Si cambias algo, toca **Recalcular**."
+        },
+        {
+          "titulo": "Guarda",
+          "texto": "Toca **Guardar macrociclo**. Aparece en la lista y en el inicio, en **Planificación en curso**."
+        }
+      ],
+      "consejos": [
+        "Desde la lista puedes **Exportar a Excel** o compartir el macrociclo con el menú **Opciones**.",
+        "**Macrociclo general del equipo** y **Distribución por mesociclo** muestran el plan de todo el equipo junto."
+      ]
+    },
+    {
+      "id": "crear-sesiones",
+      "rol": "entrenador",
+      "icono": "event_note",
+      "titulo": "Crear sesiones de entrenamiento",
+      "resumen": "Planifica la semana de un atleta a partir de su macrociclo y crea sus sesiones.",
+      "minutos": 5,
+      "ruta": "/microcycle-overview",
+      "antes": "El atleta necesita un macrociclo activo que incluya la semana.",
+      "pasos": [
+        {
+          "titulo": "Abre Entrenamiento",
+          "texto": "En el menú toca **Entrenamiento** y elige el atleta en la pestaña **Atletas**."
+        },
+        {
+          "titulo": "Elige la semana",
+          "texto": "Muévete con **Semana anterior** y **Semana siguiente**, o toca **Esta semana**."
+        },
+        {
+          "titulo": "Planifica",
+          "texto": "Toca **Planificar**. La app propone la semana según la etapa del macrociclo: volumen de lanzamientos por día y ejercicios."
+        },
+        {
+          "titulo": "Ajusta cada día",
+          "texto": "Toca un día para cambiar su volumen, la hora, la duración, los ejercicios y sus tandas. Si un día queda fuera de la disponibilidad del atleta, la app te avisa."
+        },
+        {
+          "titulo": "Crea las sesiones",
+          "texto": "Toca **Crear sesiones**. El atleta las verá en **Entrenar** y en su calendario, y le llegará un aviso."
+        }
+      ],
+      "consejos": [
+        "Para una sesión suelta, toca **Agregar otra sesión este día** en el día que quieras.",
+        "En **Mi calendario** registras tus propias actividades (reuniones, viajes): mantén presionado un día para crearlas."
+      ]
+    },
+    {
+      "id": "crear-evaluacion",
+      "rol": "entrenador",
+      "icono": "assignment",
+      "titulo": "Crear una evaluación",
+      "resumen": "Evalúa la fuerza, la dirección o la técnica (SAREMAS+) de tus atletas.",
+      "minutos": 20,
+      "ruta": "/evaluations",
+      "antes": "Ten a los atletas listos en la cancha. Cada equipo puede tener una sola evaluación en curso por tipo.",
+      "pasos": [
+        {
+          "titulo": "Abre Evaluaciones",
+          "texto": "En el menú toca **Evaluaciones**."
+        },
+        {
+          "titulo": "Elige el tipo",
+          "texto": "**Control de fuerza** mide la dosificación del lanzamiento (36 tiros en 6 cajones). **Control de dirección** mide la desviación a izquierda y derecha. **SAREMAS+** puntúa la técnica en cuatro diagonales (sobre 140)."
+        },
+        {
+          "titulo": "Inicia",
+          "texto": "Toca **Nueva evaluación** y confirma con **Iniciar**. Si hay una pendiente, elige **Continuar** o **Cancelarla**."
+        },
+        {
+          "titulo": "Configura",
+          "texto": "Escribe el nombre de la evaluación y agrega los atletas con **Buscar atleta del equipo…**. Toca **Iniciar evaluación**."
+        },
+        {
+          "titulo": "Registra cada tiro",
+          "texto": "Marca la puntuación de cada lanzamiento y, si quieres, la causa y observaciones. Avanza con **Siguiente**."
+        },
+        {
+          "titulo": "Finaliza",
+          "texto": "En el último tiro toca **Finalizar**. Los resultados quedan en **Estadísticas** y el atleta los ve en **Mis evaluaciones**."
+        }
+      ],
+      "consejos": [
+        "Si te interrumpen, la evaluación queda pendiente y la retomas desde la misma pantalla con **Continuar**."
+      ]
+    },
+    {
+      "id": "entrenamiento-en-vivo",
+      "rol": "entrenador",
+      "icono": "sensors",
+      "titulo": "Seguir entrenamientos en vivo",
+      "resumen": "Mira en tiempo real cómo van las sesiones de hoy de tus atletas.",
+      "minutos": 2,
+      "ruta": "/live-trainings",
+      "pasos": [
+        {
+          "titulo": "Abre En vivo",
+          "texto": "En el menú toca **En vivo**. Verás las sesiones de hoy del equipo seleccionado."
+        },
+        {
+          "titulo": "Filtra",
+          "texto": "Usa **Todos**, **En vivo**, **Sin iniciar** o **Terminados** para ver cada grupo."
+        },
+        {
+          "titulo": "Sigue a varios",
+          "texto": "Toca un atleta del tablero para fijarlo y seguir varios entrenamientos a la vez."
+        },
+        {
+          "titulo": "Revisa la intensidad",
+          "texto": "En **Calibración de la intensidad del equipo** comparas la intensidad que esperabas con el esfuerzo (RPE) que reportó cada atleta."
+        }
+      ]
+    },
+    {
+      "id": "ver-estadisticas",
+      "rol": "entrenador",
+      "icono": "insights",
+      "titulo": "Ver estadísticas y exportar informes",
+      "resumen": "Revisa el rendimiento del equipo y de cada atleta y genera un PDF.",
+      "minutos": 3,
+      "ruta": "/statistics",
+      "pasos": [
+        {
+          "titulo": "Abre Estadísticas",
+          "texto": "En el menú toca **Estadísticas**."
+        },
+        {
+          "titulo": "Explora las pestañas",
+          "texto": "**Resumen** muestra la evolución mensual y los mejores atletas. **Fuerza**, **Dirección** y **SAREMAS+** detallan cada prueba. **Atleta** y **Entrenamiento** muestran a una persona."
+        },
+        {
+          "titulo": "Exporta",
+          "texto": "Toca **Exportar PDF**, elige las secciones y, si quieres, marca **Incluir mi firma**. Toca **Generar PDF**."
+        },
+        {
+          "titulo": "Comparte",
+          "texto": "Toca **Abrir PDF** para verlo o **Compartir** para enviarlo."
+        }
+      ]
+    },
+    {
+      "id": "bienestar-equipo",
+      "rol": "entrenador",
+      "icono": "favorite",
+      "titulo": "Revisar el bienestar del equipo",
+      "resumen": "Mira cómo llegan hoy tus atletas y quién requiere atención.",
+      "minutos": 2,
+      "ruta": "/wellness/team",
+      "pasos": [
+        {
+          "titulo": "Abre Bienestar",
+          "texto": "En el menú toca **Bienestar del equipo**, o **Bienestar hoy** en el inicio."
+        },
+        {
+          "titulo": "Lee los colores",
+          "texto": "**Verde** está bien, **Amarillo** pide precaución, **Rojo** requiere atención y **Pendientes** aún no responde."
+        },
+        {
+          "titulo": "Registra por un atleta",
+          "texto": "Si un atleta no puede responder, toca **Registrar por el atleta** y llena el cuestionario con él."
+        }
+      ]
+    },
+    {
+      "id": "unirse-equipo",
+      "rol": "deportista",
+      "icono": "group_add",
+      "titulo": "Unirte al equipo de tu entrenador",
+      "resumen": "Acepta la invitación que te envió tu entrenador.",
+      "minutos": 1,
+      "ruta": "/notifications",
+      "pasos": [
+        {
+          "titulo": "Recibe la invitación",
+          "texto": "Tu entrenador te invita con tu correo. Si ya tienes cuenta, te llega una notificación; si no, un correo para crearla con ese mismo correo."
+        },
+        {
+          "titulo": "Abre tus notificaciones",
+          "texto": "Toca la campana en la parte superior."
+        },
+        {
+          "titulo": "Acepta",
+          "texto": "En la invitación toca **Aceptar**. Ya formas parte del equipo y verás sus sesiones y evaluaciones."
+        }
+      ],
+      "consejos": [
+        "Si te equivocaste de equipo, en el selector de equipo toca **Abandonar equipo**."
+      ]
+    },
+    {
+      "id": "dias-entrenamiento",
+      "rol": "deportista",
+      "icono": "event_available",
+      "titulo": "Indicar tus días de entrenamiento",
+      "resumen": "Cuéntale a tu entrenador qué días y franjas puedes entrenar.",
+      "minutos": 2,
+      "ruta": "/disponibilidad",
+      "pasos": [
+        {
+          "titulo": "Abre Mis días de entrenamiento",
+          "texto": "En el menú (o en **Mi perfil**) toca **Mis días de entrenamiento**."
+        },
+        {
+          "titulo": "Marca cada día",
+          "texto": "Elige **Puedo** o **No puedo** en cada día y, en los que puedes, las franjas: mañana, tarde o noche."
+        },
+        {
+          "titulo": "Agrega notas",
+          "texto": "Si quieres, escribe una nota para tu entrenador, por ejemplo a qué hora sales de clase."
+        },
+        {
+          "titulo": "Guarda",
+          "texto": "Toca **Guardar disponibilidad**. Tu entrenador la verá al programar tus sesiones."
+        }
+      ]
+    },
+    {
+      "id": "cuestionario-bienestar",
+      "rol": "deportista",
+      "icono": "mood",
+      "titulo": "Responder el cuestionario de bienestar",
+      "resumen": "Cuenta cómo te sientes hoy antes de entrenar.",
+      "minutos": 1,
+      "ruta": "/wellness",
+      "pasos": [
+        {
+          "titulo": "Abre el cuestionario",
+          "texto": "Al entrar a la app te aparece **¿Cómo te sientes hoy?** si aún no lo respondes. También está en el menú, en **Mi bienestar**."
+        },
+        {
+          "titulo": "Responde",
+          "texto": "Marca cada escala: sueño, fatiga, dolor muscular, estrés y ánimo. Agrega observaciones si quieres."
+        },
+        {
+          "titulo": "Envía",
+          "texto": "Toca **Continuar**. Verás tu resultado y tu entrenador lo recibirá en el resumen del equipo."
+        }
+      ],
+      "consejos": [
+        "Si te equivocaste, toca **Corregir respuestas** el mismo día.",
+        "Tu historial está en **Mi bienestar**."
+      ]
+    },
+    {
+      "id": "realizar-sesion",
+      "rol": "deportista",
+      "icono": "sports",
+      "titulo": "Hacer tu sesión de entrenamiento",
+      "resumen": "Sigue tu sesión del día, registra tus aciertos y cuenta qué tan duro fue.",
+      "minutos": 3,
+      "ruta": "/entrenar",
+      "antes": "Solo puedes hacer la sesión del día de hoy.",
+      "pasos": [
+        {
+          "titulo": "Abre Entrenar",
+          "texto": "En el menú toca **Entrenar**. En **Tu sesión de hoy** toca **¡Entrenar ahora!**."
+        },
+        {
+          "titulo": "Indica tu fatiga",
+          "texto": "Antes de empezar, marca qué tan fatigado llegas (0 a 10) y tu bienestar. Toca **¡Comenzar!**: ahí empieza el cronómetro."
+        },
+        {
+          "titulo": "Registra cada ejercicio",
+          "texto": "Desliza a la derecha cuando completes un ejercicio y a la izquierda si no lo hiciste. Marca tus aciertos; puedes agregar una foto del bloque como evidencia."
+        },
+        {
+          "titulo": "Termina",
+          "texto": "Toca **Terminar la sesión**, elige tu esfuerzo (RPE) y cómo te sentiste, y toca **Guardar y continuar**."
+        }
+      ],
+      "consejos": [
+        "Si sales a mitad de la sesión, queda en curso y el cronómetro sigue. Retómala desde **Entrenar → Continuar**.",
+        "Tus próximas sesiones están en **Mi Calendario**."
+      ]
+    },
+    {
+      "id": "ver-evaluaciones",
+      "rol": "deportista",
+      "icono": "assessment",
+      "titulo": "Ver tus evaluaciones y descargar tu informe",
+      "resumen": "Consulta los resultados que registró tu entrenador y descárgalos en PDF.",
+      "minutos": 2,
+      "ruta": "/my-evaluations",
+      "pasos": [
+        {
+          "titulo": "Abre Mis evaluaciones",
+          "texto": "En el menú toca **Mis evaluaciones**."
+        },
+        {
+          "titulo": "Filtra por tipo",
+          "texto": "Elige **Todas**, **Fuerza**, **Dirección** o **SAREMAS+**. En **Mi rendimiento** ves tu evolución en el tiempo."
+        },
+        {
+          "titulo": "Revisa el historial",
+          "texto": "En **Historial** toca una evaluación para ver su detalle."
+        },
+        {
+          "titulo": "Descarga tu informe",
+          "texto": "Toca **Descargar mi informe en PDF** y luego **Abrir PDF** o **Compartir**."
+        }
+      ],
+      "consejos": [
+        "Las evaluaciones las crea y registra tu entrenador; aquí consultas los resultados."
+      ]
+    },
+    {
+      "id": "mis-boccias",
+      "rol": "deportista",
+      "icono": "sports_baseball",
+      "titulo": "Registrar y calibrar tus bolas",
+      "resumen": "Lleva la ficha de cada bola y mide cuánto corre en cada piso.",
+      "minutos": 4,
+      "ruta": "/boccia-balls",
+      "pasos": [
+        {
+          "titulo": "Abre Mis boccias",
+          "texto": "En el menú toca **Mis boccias**."
+        },
+        {
+          "titulo": "Agrega una bola",
+          "texto": "Toca **Nueva bola**. Elige el color (roja o azul), un nombre o apodo, la marca, la dureza y el peso en gramos. Toca **Guardar**."
+        },
+        {
+          "titulo": "Mide en un piso",
+          "texto": "En la bola, registra una medición: el piso, la altura en la rampa y hasta dónde llegó."
+        },
+        {
+          "titulo": "Compara",
+          "texto": "Con al menos 2 mediciones por bola en un piso verás cuánto corren. Mide en otros pisos para comparar en **Cómo corren según el piso**."
+        }
+      ]
+    },
+    {
+      "id": "mis-logros",
+      "rol": "deportista",
+      "icono": "emoji_events",
+      "titulo": "Registrar tus logros",
+      "resumen": "Agrega tus torneos y medallas a tu palmarés.",
+      "minutos": 2,
+      "ruta": "/achievements",
+      "pasos": [
+        {
+          "titulo": "Abre Mis logros",
+          "texto": "En el menú toca **Mis logros**."
+        },
+        {
+          "titulo": "Agrega un logro",
+          "texto": "Toca **Agregar logro**. Escribe el torneo, la fecha, la ciudad, el nivel y el resultado o puesto."
+        },
+        {
+          "titulo": "Elige el equipo",
+          "texto": "Indica la categoría, la modalidad y con qué equipo o club competiste. Toca **Guardar**."
+        }
+      ],
+      "consejos": [
+        "Tus logros son tuyos: se suman los de todos tus equipos y clubes, y te siguen si cambias de equipo."
+      ]
+    }
+  ],
+  "preguntas": [
+    {
+      "pregunta": "¿Cómo cambio mi contraseña?",
+      "respuesta": "En **Mi perfil → Cambiar contraseña**. Si la olvidaste, usa **Recuperar contraseña** en la pantalla de inicio de sesión: te llega un código a tu correo."
+    },
+    {
+      "pregunta": "¿Por qué no veo un equipo o sus datos?",
+      "respuesta": "Revisa el equipo seleccionado en la parte superior: la app muestra la información del equipo activo."
+    },
+    {
+      "pregunta": "¿Por qué una función aparece bloqueada?",
+      "respuesta": "Depende de tu plan. En **Mi perfil → Mi plan** ves las funcionalidades incluidas."
+    },
+    {
+      "pregunta": "¿Cómo cambio entre entrenador y deportista?",
+      "respuesta": "Si tu cuenta tiene varios roles, en **Mi perfil → Rol activo** eliges con cuál usar la app."
+    },
+    {
+      "pregunta": "¿Cómo activo el desbloqueo con huella?",
+      "respuesta": "En el celular, en **Mi perfil → Preferencias y seguridad**, activa el desbloqueo con huella o rostro."
+    },
+    {
+      "pregunta": "¿Cómo elimino mi cuenta?",
+      "respuesta": "En **Mi perfil → Privacidad y seguridad → Eliminar mi cuenta**. Esta acción no se puede deshacer."
+    }
+  ]
+}

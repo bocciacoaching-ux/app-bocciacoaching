@@ -76,6 +76,9 @@ flutter:
     - assets/data/test.force.json
     - assets/data/test.direction.json
     - assets/animations/splash_animation.json
+    # Guías de uso (contenido, ilustraciones y marcas): ver tool/help/.
+    - assets/help/
+    - assets/help/img/
 
 flutter_launcher_icons:
   android: true
