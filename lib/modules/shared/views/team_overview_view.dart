@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/reports/team_overview.dart';
 import '../../../core/services/stats_report_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/app_notice.dart';
 import '../widgets/stats_layout.dart';
 
 /// Estadísticas › Resumen: vista transversal del equipo. Cruza entrenamiento
@@ -26,6 +27,9 @@ class TeamOverviewView extends StatefulWidget {
 class _TeamOverviewViewState extends State<TeamOverviewView> {
   final _service = StatsReportService();
   int _days = 90;
+
+  /// Rango personalizado; si está, manda sobre [_days].
+  DateTimeRange? _range;
   TeamOverview? _data;
   bool _loading = true;
   bool _failed = false;
@@ -50,13 +54,13 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
   }
 
   Future<void> _load() async {
-    final days = _days, team = widget.teamId;
+    final days = _days, range = _range, team = widget.teamId;
     setState(() {
       _loading = true;
       _failed = false;
     });
-    final data = await _service.fetchTeamOverview(team, days);
-    if (!mounted || days != _days || team != widget.teamId) return;
+    final data = await _service.fetchTeamOverview(team, days, from: range?.start, to: range?.end);
+    if (!mounted || days != _days || range != _range || team != widget.teamId) return;
     setState(() {
       _data = data ?? _data;
       _failed = data == null;
@@ -102,10 +106,13 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
   Widget _periods() {
     Widget chip(String label, int days) => ChoiceChip(
           label: Text(label),
-          selected: _days == days,
+          selected: _range == null && _days == days,
           onSelected: (_) {
-            if (_days == days) return;
-            setState(() => _days = days);
+            if (_range == null && _days == days) return;
+            setState(() {
+              _days = days;
+              _range = null;
+            });
             _load();
           },
         );
@@ -114,6 +121,18 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
       chip('3 meses', 90),
       chip('6 meses', 180),
       chip('12 meses', 365),
+      DateRangeChip(
+        from: _range?.start,
+        to: _range?.end,
+        onChanged: (r) {
+          if (r.duration.inDays > 730) {
+            AppNotice.warning(context, 'El rango puede ser de hasta 2 años.');
+            return;
+          }
+          setState(() => _range = r);
+          _load();
+        },
+      ),
     ]);
   }
 
@@ -135,7 +154,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     if (now == null || before == null) return (null, 0);
     final d = now - before;
     final tone = d > 0.05 ? 1 : (d < -0.05 ? -1 : 0);
-    return ('${d >= 0 ? '▲' : '▼'} ${_n(d.abs())} $unit vs período anterior', tone);
+    return ('${d >= 0 ? '▲' : '▼'} ${_n(d.abs())} $unit vs anterior', tone);
   }
 
   List<StatsKpi> _kpis(OverviewKpis k) {

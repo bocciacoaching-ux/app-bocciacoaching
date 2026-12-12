@@ -116,8 +116,8 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
     final selected = options.any((o) => o.id == _filter.athleteId) ? _filter.athleteId : null;
     Widget period(String label, int? months) => ChoiceChip(
           label: Text(label),
-          selected: _filter.months == months,
-          onSelected: (_) => setState(() => _filter = _filter.copyWith(months: months)),
+          selected: !_filter.isRange && _filter.months == months,
+          onSelected: (_) => setState(() => _filter = _filter.withMonths(months)),
         );
 
     return Wrap(
@@ -149,6 +149,12 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
         period('6 meses', 6),
         period('12 meses', 12),
         period('Todo', null),
+        DateRangeChip(
+          from: _filter.from,
+          to: _filter.to,
+          firstDate: a.all.isEmpty ? null : a.all.first.date,
+          onChanged: (r) => setState(() => _filter = _filter.withRange(r.start, r.end)),
+        ),
         if (a.hasHands)
           ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 150, maxWidth: 190),

@@ -139,14 +139,35 @@ class StrengthFilter {
   /// 'derecha' | 'izquierda' | null = ambas.
   final String? hand;
 
-  const StrengthFilter({this.athleteId, this.months = 12, this.hand});
+  /// Rango de fechas personalizado (incluye ambos días). Si está, manda sobre [months].
+  final DateTime? from;
+  final DateTime? to;
 
-  StrengthFilter copyWith({Object? athleteId = _k, Object? months = _k, Object? hand = _k}) =>
+  const StrengthFilter({this.athleteId, this.months = 12, this.hand, this.from, this.to});
+
+  bool get isRange => from != null && to != null;
+
+  StrengthFilter copyWith({
+    Object? athleteId = _k,
+    Object? months = _k,
+    Object? hand = _k,
+    Object? from = _k,
+    Object? to = _k,
+  }) =>
       StrengthFilter(
         athleteId: athleteId == _k ? this.athleteId : athleteId as String?,
         months: months == _k ? this.months : months as int?,
         hand: hand == _k ? this.hand : hand as String?,
+        from: from == _k ? this.from : from as DateTime?,
+        to: to == _k ? this.to : to as DateTime?,
       );
+
+  /// Período fijo (3, 6, 12 meses o todo): quita el rango.
+  StrengthFilter withMonths(int? m) => StrengthFilter(athleteId: athleteId, months: m, hand: hand);
+
+  /// Rango personalizado.
+  StrengthFilter withRange(DateTime a, DateTime b) =>
+      StrengthFilter(athleteId: athleteId, months: null, hand: hand, from: a, to: b);
   static const _k = Object();
 }
 
@@ -196,19 +217,28 @@ class StrengthAnalytics {
   final DateTime today;
 
   /// Evaluaciones que pasan el filtro, en orden de fecha, con solo los lanzamientos de la mano elegida.
-  late final List<StrengthEval> evals = _apply(filter, from: _from, to: null);
+  late final List<StrengthEval> evals = _apply(filter, from: _from, to: _toExclusive);
 
-  /// Período anterior de igual duración (para comparar), solo cuando hay período.
+  /// Período anterior de igual duración (para comparar), solo cuando hay período o rango.
   late final List<StrengthEval> previous = () {
     final from = _from;
-    return from == null ? const <StrengthEval>[] : _apply(filter, from: _shift(from, -filter.months!), to: from);
+    if (from == null) return const <StrengthEval>[];
+    if (filter.isRange) {
+      final days = _toExclusive!.difference(from).inDays;
+      return _apply(filter, from: from.subtract(Duration(days: days)), to: from);
+    }
+    return _apply(filter, from: _shift(from, -filter.months!), to: from);
   }();
 
   StrengthAnalytics(List<StrengthEval> evals, this.filter, {DateTime? today})
       : all = [...evals]..sort((a, b) => a.date.compareTo(b.date)),
         today = today ?? DateTime.now();
 
-  DateTime? get _from => filter.months == null ? null : _shift(_day(today), -filter.months!);
+  DateTime? get _from => filter.isRange
+      ? _day(filter.from!)
+      : (filter.months == null ? null : _shift(_day(today), -filter.months!));
+
+  DateTime? get _toExclusive => filter.isRange ? _day(filter.to!).add(const Duration(days: 1)) : null;
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
   static DateTime _shift(DateTime d, int months) {
@@ -405,7 +435,7 @@ class StrengthAnalytics {
       String? vs(double? now, double? before) {
         if (now == null || before == null) return null;
         final d = now - before;
-        return '${_arrow(d)} ${pts(d.abs())} vs período anterior';
+        return '${_arrow(d)} ${pts(d.abs())} vs ${filter.isRange ? 'rango' : 'período'} anterior';
       }
 
       out.add(StrengthKpi('Efectividad (puntos)', pct(t.effectiveness),
