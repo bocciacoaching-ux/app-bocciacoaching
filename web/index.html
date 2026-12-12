@@ -1,62 +1,122 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
+  <!-- La reemplaza `flutter build web --base-href`; debe empezar y terminar con "/". -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <!-- Flutter pone su propio viewport al arrancar; este sirve para la pantalla de carga. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- iOS meta tags & icons -->
+  <title>Boccia Coaching · Entrenamiento y planificación de boccia</title>
+  <meta name="description" content="Plataforma para entrenadores y atletas de boccia: planifica sesiones y macrociclos, evalúa fuerza y dirección, y sigue las estadísticas y el progreso de tu equipo.">
+  <meta name="application-name" content="Boccia Coaching">
+  <link rel="canonical" href="https://app-bocciacoaching.onrender.com/">
+
+  <!-- Vista previa al compartir el enlace (WhatsApp, redes, correo). -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Boccia Coaching">
+  <meta property="og:title" content="Boccia Coaching · Entrenamiento y planificación de boccia">
+  <meta property="og:description" content="Planifica sesiones y macrociclos, evalúa a tus atletas y sigue el progreso de tu equipo de boccia.">
+  <meta property="og:url" content="https://app-bocciacoaching.onrender.com/">
+  <meta property="og:image" content="https://app-bocciacoaching.onrender.com/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo de Boccia Coaching sobre fondo azul">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Datos estructurados para buscadores (no se ejecutan: la CSP no los bloquea). -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Boccia Coaching",
+    "url": "https://app-bocciacoaching.onrender.com/",
+    "description": "Plataforma para entrenadores y atletas de boccia: planificación de sesiones y macrociclos, evaluaciones de fuerza y dirección, estadísticas de juego y seguimiento del equipo.",
+    "applicationCategory": "SportsApplication",
+    "operatingSystem": "Web, Android, iOS",
+    "inLanguage": "es",
+    "image": "https://app-bocciacoaching.onrender.com/img/og-image.png"
+  }
+  </script>
+
+  <!-- Color de la barra del navegador y de la app instalada. -->
+  <meta name="theme-color" content="#477D9E">
+  <meta name="color-scheme" content="light">
+
+  <!-- iOS -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="boccia_coaching_app">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Boccia Coaching">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
 
-  <!-- Google Sign-In: requerido por google_sign_in_web para inicializar el
-       flujo de Google Identity Services en la app web. Debe coincidir con
-       el clientId/serverClientId usado en GoogleAuthService. -->
+  <!-- Google Sign-In: requerido por google_sign_in_web. Debe coincidir con el clientId
+       usado en GoogleAuthService. -->
   <meta name="google-signin-client_id" content="492594867983-ggod61bakp64jgolr1o3mokmc3rlnqci.apps.googleusercontent.com">
 
-  <title>boccia_coaching_app</title>
-  <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="img/isologo-h-crema.svg" as="image" fetchpriority="high">
+
+  <style>
+    /* Pantalla de carga: se ve mientras baja la app (varios MB) y la quita boot.js
+       cuando Flutter dibuja su primer cuadro. Mismo fondo que el splash de la app. */
+    html, body { margin: 0; height: 100%; background: #477D9E; }
+    #boot {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 20px;
+      padding: 24px;
+      text-align: center;
+      color: #F2F7ED;
+      background: #477D9E;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      transition: opacity 0.3s ease-out;
+    }
+    #boot.done { opacity: 0; pointer-events: none; }
+    #boot img { width: min(240px, 60vw); height: auto; }
+    #boot h1 {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+    #boot p { margin: 0; max-width: 32ch; font-size: 1rem; line-height: 1.5; opacity: 0.9; text-wrap: balance; }
+    #boot .bar {
+      width: 140px; height: 4px; overflow: hidden;
+      border-radius: 2px; background: rgba(242, 247, 237, 0.25);
+    }
+    #boot .bar::after {
+      content: ""; display: block; width: 40%; height: 100%;
+      border-radius: inherit; background: #F2F7ED;
+      animation: boot-slide 1.2s ease-in-out infinite;
+    }
+    #boot .slow { display: none; font-size: 0.875rem; }
+    #boot.slow .slow { display: block; }
+    @keyframes boot-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-reduced-motion: reduce) {
+      #boot { transition: none; }
+      #boot .bar::after { width: 100%; animation: none; opacity: 0.6; }
+    }
+  </style>
 </head>
 <body>
-  <script>
-    // La app ya no usa service worker: se desinstala el de versiones anteriores
-    // y se borran sus cachés para que nadie se quede con una versión vieja.
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function (regs) {
-        regs.forEach(function (r) {
-          // Se conserva el de las notificaciones push (Firebase Cloud Messaging).
-          var w = r.active || r.waiting || r.installing;
-          if (w && w.scriptURL.indexOf('firebase-messaging-sw.js') !== -1) return;
-          r.unregister();
-        });
-      });
-    }
-    if (window.caches) {
-      caches.keys().then(function (keys) {
-        keys.forEach(function (k) { caches.delete(k); });
-      });
-    }
-  </script>
+  <main id="boot" role="status" aria-live="polite">
+    <img src="img/isologo-h-crema.svg" alt="Boccia Coaching" width="241" height="83">
+    <h1>Boccia Coaching</h1>
+    <p>Planifica sesiones, evalúa a tus atletas y sigue el progreso de tu equipo de boccia.</p>
+    <div class="bar" aria-hidden="true"></div>
+    <p class="slow">La carga está tardando más de lo normal. Revisa tu conexión y recarga la página.</p>
+    <noscript><p>Boccia Coaching necesita JavaScript activado para funcionar.</p></noscript>
+  </main>
+
+  <!-- Pantalla de carga y limpieza del service worker anterior (archivo aparte: la CSP no
+       permite scripts en línea). -->
+  <script src="boot.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
