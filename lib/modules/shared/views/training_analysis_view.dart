@@ -1,0 +1,600 @@
+import 'dart:math' as math;
+
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/training_indicators.dart';
+import '../widgets/stats_layout.dart';
+
+/// Estadísticas › Entrenamiento: análisis de los ejercicios según su montaje
+/// (distancia, metros, cajón, mano, color, modalidad, diagonal), el momento de la
+/// sesión, las metas de las series, la validación del entrenador, el esfuerzo y
+/// el día de la semana.
+class TrainingAnalysisView extends StatelessWidget {
+  final TrainingIndicators data;
+  const TrainingAnalysisView({super.key, required this.data});
+
+  static const _red = Color(0xFFD03B3B);
+  static const _yellow = Color(0xFFE8B13D);
+  static const _rangeColors = {
+    'corta': AppColors.distanceShort,
+    'media': AppColors.distanceMedium,
+    'larga': AppColors.distanceLong,
+  };
+
+  static String _n(double v, [int dec = 0]) => v.toStringAsFixed(dec).replaceAll('.', ',');
+  static String _thousands(int v) {
+    final s = v.toString();
+    final b = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
+      b.write(s[i]);
+    }
+    return b.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = data.analysis;
+    final insights = a.insights();
+    final cells = <StatsCell>[
+      if (insights.isNotEmpty)
+        StatsCell.wide(StatsCard(
+          title: 'Hallazgos',
+          subtitle: 'Calculados con los ejercicios del período',
+          child: _Insights(insights),
+        )),
+      if (a.byRange.isNotEmpty)
+        StatsCell(3, StatsCard(
+          title: 'Por distancia',
+          subtitle: '% de aciertos y lanzamientos por rango',
+          child: _PctBars(
+            groups: a.byRange,
+            colorOf: (g) => _rangeColors[g.key] ?? AppColors.primary,
+            labelOf: (g) => '${g.label} (${_thousands(g.v.done)})',
+          ),
+        )),
+      if (a.byMeters.length >= 2)
+        StatsCell(3, StatsCard(
+          title: 'Por metros',
+          subtitle: '% de aciertos según la distancia en metros',
+          child: _MetersLine(a.byMeters),
+        )),
+      if (a.byBox.isNotEmpty)
+        StatsCell(2, StatsCard(
+          title: 'Por cajón',
+          subtitle: '% de aciertos desde cada cajón',
+          child: _Court(a.byBox),
+        )),
+      if (a.byHand.isNotEmpty || a.byColor.isNotEmpty || a.byModality.isNotEmpty || a.byDiagonal.isNotEmpty)
+        StatsCell(4, StatsCard(
+          title: 'Comparativos',
+          subtitle: '% de aciertos según el montaje del ejercicio',
+          child: _Comparatives(a),
+        )),
+      if (a.bySessionMoment.any((g) => g.v.effectiveness != null))
+        StatsCell(2, StatsCard(
+          title: 'Dentro de la sesión',
+          subtitle: '% de aciertos según el momento de la sesión',
+          child: _PctBars(
+            groups: a.bySessionMoment,
+            colorOf: (_) => AppColors.primary,
+            labelOf: (g) => g.label,
+            height: 170,
+          ),
+        )),
+      if (a.validatedSets > 0)
+        StatsCell(2, StatsCard(
+          title: 'Atleta vs entrenador',
+          subtitle: 'Aciertos que registra el atleta y los que valida el entrenador',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _PctBars(
+              groups: [
+                TrainingGroup('atleta', 'Atleta',
+                    TrainingVolume(scored: a.validatedThrows, hits: a.validatedAthleteHits,
+                        effectiveness: a.validatedAthleteHits * 100 / a.validatedThrows)),
+                TrainingGroup('entrenador', 'Entrenador',
+                    TrainingVolume(scored: a.validatedThrows, hits: a.validatedCoachHits,
+                        effectiveness: a.validatedCoachHits * 100 / a.validatedThrows)),
+              ],
+              colorOf: (g) => g.key == 'atleta' ? AppColors.primary : AppColors.warning,
+              labelOf: (g) => g.label,
+              height: 150,
+            ),
+            Text('En ${a.validatedSets} series con las dos marcas.',
+                style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+          ]),
+        )),
+      if (a.goals > 0)
+        StatsCell(2, StatsCard(
+          title: 'Objetivos de las series',
+          subtitle: 'Series con meta de aciertos (${a.goals})',
+          child: _PctBars(
+            groups: [
+              TrainingGroup('meta', 'Llegó a la meta', TrainingVolume(effectiveness: a.goalsReached * 100 / a.goals, hits: a.goalsReached)),
+              TrainingGroup('minimo', 'Mínimo', TrainingVolume(effectiveness: a.goalsMinimum * 100 / a.goals, hits: a.goalsMinimum)),
+              TrainingGroup('no', 'No llegó', TrainingVolume(effectiveness: a.goalsMissed * 100 / a.goals, hits: a.goalsMissed)),
+            ],
+            colorOf: (g) => switch (g.key) { 'meta' => AppColors.success, 'minimo' => _yellow, _ => _red },
+            labelOf: (g) => g.label,
+            tooltipOf: (g) => '${g.label}\n${g.v.hits} series',
+            height: 170,
+          ),
+        )),
+      if (a.rpeWeeks.length >= 2)
+        StatsCell(3, StatsCard(
+          title: 'Esfuerzo y fatiga',
+          subtitle: 'RPE planificado y percibido · fatiga al iniciar y al terminar (0-10)',
+          child: _RpeLines(a.rpeWeeks),
+        )),
+      if (a.byWeekday.isNotEmpty)
+        StatsCell(3, StatsCard(
+          title: 'Por día de la semana',
+          subtitle: '% de aciertos y sesiones hechas por día',
+          child: _PctBars(
+            groups: a.byWeekday,
+            colorOf: (_) => AppColors.primary,
+            labelOf: (g) => '${g.label} (${g.sessions})',
+          ),
+        )),
+    ];
+    if (cells.isEmpty) return const SizedBox.shrink();
+    return Padding(padding: const EdgeInsets.only(top: 12), child: StatsGrid(cells));
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// Piezas
+// ═══════════════════════════════════════════════════════════════════
+
+const _axis = TextStyle(fontSize: 10, color: AppColors.textSecondary);
+
+class _Insights extends StatelessWidget {
+  final List<String> items;
+  const _Insights(this.items);
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final s in items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 2, right: 8),
+                  child: Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.warning),
+                ),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(children: [
+                      for (final (i, part) in s.split('**').indexed)
+                        if (part.isNotEmpty)
+                          TextSpan(text: part, style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w700) : null),
+                    ]),
+                    style: const TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.textPrimary),
+                  ),
+                ),
+              ]),
+            ),
+        ],
+      );
+}
+
+/// Barras de % de aciertos por grupo, con tooltip de aciertos y lanzamientos.
+class _PctBars extends StatelessWidget {
+  final List<TrainingGroup> groups;
+  final Color Function(TrainingGroup) colorOf;
+  final String Function(TrainingGroup) labelOf;
+  final String Function(TrainingGroup)? tooltipOf;
+  final double height;
+
+  const _PctBars({
+    required this.groups,
+    required this.colorOf,
+    required this.labelOf,
+    this.tooltipOf,
+    this.height = 190,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final slot = (c.maxWidth - 40) / math.max(1, groups.length);
+      final barW = (slot * 0.55).clamp(10.0, 56.0);
+      return SizedBox(
+        height: height,
+        child: BarChart(
+          BarChartData(
+            maxY: 100,
+            minY: 0,
+            alignment: BarChartAlignment.spaceAround,
+            gridData: FlGridData(
+              drawVerticalLine: false,
+              horizontalInterval: 25,
+              getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+            ),
+            borderData: FlBorderData(show: false),
+            titlesData: FlTitlesData(
+              topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              leftTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 36,
+                  interval: 25,
+                  getTitlesWidget: (v, m) => Text('${v.toInt()}%', style: _axis),
+                ),
+              ),
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 28,
+                  getTitlesWidget: (v, m) {
+                    final i = v.toInt();
+                    if (i < 0 || i >= groups.length) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: SizedBox(
+                        width: slot,
+                        child: Text(labelOf(groups[i]),
+                            textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: _axis),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            barTouchData: BarTouchData(
+              touchTooltipData: BarTouchTooltipData(
+                fitInsideHorizontally: true,
+                fitInsideVertically: true,
+                getTooltipItem: (group, gi, rod, ri) {
+                  final g = groups[group.x];
+                  final text = tooltipOf?.call(g) ??
+                      '${g.label}\n${(g.v.effectiveness ?? 0).toStringAsFixed(1).replaceAll('.', ',')} % · '
+                          '${g.v.hits} de ${g.v.scored} aciertos';
+                  return BarTooltipItem(text, const TextStyle(color: Colors.white, fontSize: 11.5));
+                },
+              ),
+            ),
+            barGroups: [
+              for (final (i, g) in groups.indexed)
+                BarChartGroupData(x: i, barRods: [
+                  BarChartRodData(
+                    toY: (g.v.effectiveness ?? 0).clamp(0, 100).toDouble(),
+                    width: barW,
+                    color: colorOf(g),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                  ),
+                ]),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+}
+
+class _MetersLine extends StatelessWidget {
+  final List<TrainingGroup> meters;
+  const _MetersLine(this.meters);
+
+  @override
+  Widget build(BuildContext context) {
+    final step = math.max(1, (meters.length / 8).ceil());
+    return SizedBox(
+      height: 190,
+      child: LineChart(
+        LineChartData(
+          minY: 0,
+          maxY: 100,
+          minX: 0,
+          maxX: (meters.length - 1).toDouble(),
+          gridData: FlGridData(
+            drawVerticalLine: false,
+            horizontalInterval: 25,
+            getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+          ),
+          borderData: FlBorderData(show: false),
+          titlesData: FlTitlesData(
+            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 36,
+                interval: 25,
+                getTitlesWidget: (v, m) => Text('${v.toInt()}%', style: _axis),
+              ),
+            ),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                interval: 1,
+                reservedSize: 24,
+                getTitlesWidget: (v, m) {
+                  final i = v.round();
+                  if (v != i.toDouble() || i < 0 || i >= meters.length || i % step != 0) return const SizedBox.shrink();
+                  return Padding(padding: const EdgeInsets.only(top: 6), child: Text(meters[i].label, style: _axis));
+                },
+              ),
+            ),
+          ),
+          lineTouchData: LineTouchData(
+            touchTooltipData: LineTouchTooltipData(
+              fitInsideHorizontally: true,
+              fitInsideVertically: true,
+              getTooltipItems: (spots) => [
+                for (final s in spots)
+                  () {
+                    final g = meters[s.x.round()];
+                    return LineTooltipItem(
+                      '${g.label}\n${s.y.toStringAsFixed(1).replaceAll('.', ',')} % · ${g.v.hits} de ${g.v.scored}',
+                      const TextStyle(color: Colors.white, fontSize: 11.5),
+                    );
+                  }(),
+              ],
+            ),
+          ),
+          lineBarsData: [
+            LineChartBarData(
+              spots: [
+                for (final (i, g) in meters.indexed)
+                  g.v.effectiveness == null ? FlSpot.nullSpot : FlSpot(i.toDouble(), g.v.effectiveness!.clamp(0, 100).toDouble()),
+              ],
+              isCurved: true,
+              preventCurveOverShooting: true,
+              color: AppColors.success,
+              barWidth: 2.5,
+              belowBarData: BarAreaData(show: true, color: AppColors.success.withValues(alpha: 0.08)),
+              dotData: FlDotData(
+                show: true,
+                getDotPainter: (spot, p, bar, i) => FlDotCirclePainter(
+                  radius: 3.2,
+                  color: AppColors.surface,
+                  strokeWidth: 2,
+                  strokeColor: AppColors.success,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Los 6 cajones de la cancha con su % de aciertos.
+class _Court extends StatelessWidget {
+  final List<TrainingGroup> boxes;
+  const _Court(this.boxes);
+
+  static Color _bg(double? v) => v == null
+      ? AppColors.neutral8
+      : HSLColor.fromAHSL(1, (v * 1.2).clamp(0, 120).toDouble(), 0.55, 0.86 - v * 0.0015).toColor();
+
+  @override
+  Widget build(BuildContext context) {
+    final byKey = {for (final b in boxes) b.key: b};
+    return Column(children: [
+      Row(children: [
+        for (var i = 1; i <= 6; i++) ...[
+          if (i > 1) const SizedBox(width: 4),
+          Expanded(
+            child: Tooltip(
+              message: byKey['$i'] == null
+                  ? 'Cajón $i: sin ejercicios'
+                  : 'Cajón $i: ${byKey['$i']!.v.hits} de ${byKey['$i']!.v.scored} aciertos',
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+                decoration: BoxDecoration(color: _bg(byKey['$i']?.v.effectiveness), borderRadius: BorderRadius.circular(8)),
+                child: Column(children: [
+                  Text('$i', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  FittedBox(
+                    child: Text(
+                      byKey['$i']?.v.effectiveness == null
+                          ? '–'
+                          : '${byKey['$i']!.v.effectiveness!.toStringAsFixed(0)}%',
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  FittedBox(
+                    child: Text(byKey['$i'] == null ? '' : '${byKey['$i']!.v.done} lanz.',
+                        style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ],
+      ]),
+      // Campo de juego (vista superior) con la V de la zona de lanzamiento.
+      Container(
+        height: 110,
+        margin: const EdgeInsets.only(top: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFAFBFC),
+          border: const Border(
+            left: BorderSide(color: Color(0xFFC9D3DC), width: 2),
+            right: BorderSide(color: Color(0xFFC9D3DC), width: 2),
+            bottom: BorderSide(color: Color(0xFFC9D3DC), width: 2),
+          ),
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
+        ),
+        alignment: Alignment.center,
+        child: const Text('V', style: TextStyle(fontSize: 40, color: Color(0xFFC9D3DC))),
+      ),
+    ]);
+  }
+}
+
+class _Comparatives extends StatelessWidget {
+  final TrainingAnalysis a;
+  const _Comparatives(this.a);
+
+  static const _colors = {
+    'derecha': AppColors.primary,
+    'izquierda': AppColors.warning,
+    'mixta': AppColors.accent5,
+    'roja': Color(0xFFC0392B),
+    'azul': Color(0xFF2E86C1),
+    'individual': AppColors.primary,
+    'pares': AppColors.accent5,
+    'equipos': AppColors.accent6,
+    'propia': AppColors.success,
+    'contraria': Color(0xFFE8B13D),
+  };
+
+  Widget _group(String title, List<TrainingGroup> groups) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 2),
+            child: Text(title.toUpperCase(),
+                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary, letterSpacing: 0.3)),
+          ),
+          for (final g in groups)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                SizedBox(width: 84, child: Text(g.label, style: const TextStyle(fontSize: 13))),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: ((g.v.effectiveness ?? 0) / 100).clamp(0, 1).toDouble(),
+                      minHeight: 11,
+                      color: _colors[g.key] ?? AppColors.primary,
+                      backgroundColor: AppColors.neutral8,
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 50,
+                  child: Text(g.v.effectiveness == null ? '–' : '${g.v.effectiveness!.toStringAsFixed(0)} %',
+                      textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                ),
+                SizedBox(
+                  width: 70,
+                  child: Text('${g.v.done} lanz.',
+                      textAlign: TextAlign.right, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                ),
+              ]),
+            ),
+        ],
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final blocks = [
+      if (a.byHand.isNotEmpty) _group('Mano', a.byHand),
+      if (a.byColor.isNotEmpty) _group('Color de bola', a.byColor),
+      if (a.byModality.isNotEmpty) _group('Modalidad', a.byModality),
+      if (a.byDiagonal.isNotEmpty) _group('Diagonal', a.byDiagonal),
+    ];
+    return LayoutBuilder(builder: (context, c) {
+      if (c.maxWidth < 560) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: blocks);
+      final left = <Widget>[], right = <Widget>[];
+      for (final (i, b) in blocks.indexed) {
+        (i.isEven ? left : right).add(b);
+      }
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: left)),
+        const SizedBox(width: 24),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: right)),
+      ]);
+    });
+  }
+}
+
+class _RpeLines extends StatelessWidget {
+  final List<TrainingRpeWeek> weeks;
+  const _RpeLines(this.weeks);
+
+  @override
+  Widget build(BuildContext context) {
+    final series = <(String, Color, List<double?>, bool)>[
+      ('RPE planificado', AppColors.neutral5, [for (final w in weeks) w.plannedRpe], true),
+      ('RPE percibido', AppColors.warning, [for (final w in weeks) w.reportedRpe], false),
+      ('Fatiga al iniciar', AppColors.accent5, [for (final w in weeks) w.startFatigue], false),
+      ('Fatiga al terminar', const Color(0xFFD03B3B), [for (final w in weeks) w.endFatigue], false),
+    ].where((s) => s.$3.any((v) => v != null)).toList();
+    final step = math.max(1, (weeks.length / 6).ceil());
+    String label(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(
+        height: 200,
+        child: LineChart(
+          LineChartData(
+            minY: 0,
+            maxY: 10,
+            minX: 0,
+            maxX: (weeks.length - 1).toDouble(),
+            gridData: FlGridData(
+              drawVerticalLine: false,
+              horizontalInterval: 2.5,
+              getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+            ),
+            borderData: FlBorderData(show: false),
+            titlesData: FlTitlesData(
+              topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              leftTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 28,
+                  interval: 2.5,
+                  getTitlesWidget: (v, m) => Text(v.toStringAsFixed(v % 1 == 0 ? 0 : 1).replaceAll('.', ','), style: _axis),
+                ),
+              ),
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  interval: 1,
+                  reservedSize: 24,
+                  getTitlesWidget: (v, m) {
+                    final i = v.round();
+                    if (v != i.toDouble() || i < 0 || i >= weeks.length || i % step != 0) return const SizedBox.shrink();
+                    return Padding(
+                        padding: const EdgeInsets.only(top: 6), child: Text(label(weeks[i].weekStart), style: _axis));
+                  },
+                ),
+              ),
+            ),
+            lineTouchData: LineTouchData(
+              touchTooltipData: LineTouchTooltipData(
+                fitInsideHorizontally: true,
+                fitInsideVertically: true,
+                getTooltipItems: (spots) => [
+                  for (final s in spots)
+                    LineTooltipItem(
+                      '${s.barIndex == 0 ? 'Semana del ${label(weeks[s.x.round()].weekStart)}\n' : ''}'
+                      '${series[s.barIndex].$1}: ${s.y.toStringAsFixed(1).replaceAll('.', ',')}',
+                      const TextStyle(color: Colors.white, fontSize: 11),
+                    ),
+                ],
+              ),
+            ),
+            lineBarsData: [
+              for (final s in series)
+                LineChartBarData(
+                  spots: [
+                    for (final (i, v) in s.$3.indexed) v == null ? FlSpot.nullSpot : FlSpot(i.toDouble(), v.clamp(0, 10).toDouble()),
+                  ],
+                  isCurved: true,
+                  preventCurveOverShooting: true,
+                  color: s.$2,
+                  barWidth: 2.3,
+                  dashArray: s.$4 ? const [5, 4] : null,
+                  dotData: FlDotData(show: weeks.length <= 16),
+                ),
+            ],
+          ),
+        ),
+      ),
+      StatsLegend([for (final s in series) (s.$1, s.$2)]),
+    ]);
+  }
+}

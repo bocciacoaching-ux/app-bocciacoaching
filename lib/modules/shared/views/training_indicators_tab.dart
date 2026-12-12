@@ -9,6 +9,7 @@ import '../../../core/reports/training_excel_export.dart';
 import '../../../core/services/signature_service.dart';
 import '../../../core/services/training_indicators_service.dart';
 import '../../../core/theme/app_colors.dart';
+import 'training_analysis_view.dart';
 import '../../../data/models/training_indicators.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/charts/live_stats_widgets.dart';
@@ -405,9 +406,48 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               value: d.avgRpe == null ? '–' : d.avgRpe!.toStringAsFixed(1),
               color: const Color(0xFFDA821E),
               icon: Icons.local_fire_department_outlined,
-              caption: 'promedio reportado (1-10)',
+              caption: d.analysis.avgPlannedRpe == null
+                  ? 'promedio reportado (1-10)'
+                  : 'planificado ${d.analysis.avgPlannedRpe!.toStringAsFixed(1)}',
+            ),
+            KpiTile(
+              label: 'Horas',
+              value: '${(d.analysis.minutes / 60).toStringAsFixed(d.analysis.minutes >= 600 ? 0 : 1)} h',
+              color: AppColors.primary,
+              icon: Icons.schedule_rounded,
+              caption: d.sessionsDone == 0
+                  ? 'sin sesiones hechas'
+                  : '${(d.analysis.minutes / d.sessionsDone).round()} min por sesión',
+            ),
+            KpiTile(
+              label: 'Carga semanal',
+              value: d.analysis.weeklyLoad == null ? '–' : '${d.analysis.weeklyLoad!.round()} UA',
+              color: const Color(0xFF6366F1),
+              icon: Icons.trending_up_rounded,
+              caption: 'por atleta (RPE × min)',
+            ),
+            KpiTile(
+              label: 'Objetivos de series',
+              value: d.analysis.goals == 0 ? '–' : '${(d.analysis.goalsReached * 100 / d.analysis.goals).round()} %',
+              color: AppColors.success,
+              icon: Icons.flag_outlined,
+              ring: d.analysis.goals == 0 ? null : d.analysis.goalsReached / d.analysis.goals,
+              caption: d.analysis.goals == 0 ? 'sin series con meta' : 'de ${d.analysis.goals} series llegaron a la meta',
+            ),
+            KpiTile(
+              label: 'Validación',
+              value: d.analysis.validationGap == null
+                  ? '–'
+                  : '${d.analysis.validationGap! > 0 ? '+' : ''}${d.analysis.validationGap!.toStringAsFixed(1)} pts',
+              color: const Color(0xFFD03B3B),
+              icon: Icons.fact_check_outlined,
+              caption: d.analysis.validatedSets == 0
+                  ? 'sin series validadas'
+                  : 'atleta vs entrenador (${d.analysis.validatedSets} series)',
             ),
           ]),
+          // Análisis por montaje, momento de la sesión, metas, esfuerzo y día.
+          TrainingAnalysisView(data: d),
           const SizedBox(height: 8),
           LiveSection(
             title: 'Componentes técnicos',
