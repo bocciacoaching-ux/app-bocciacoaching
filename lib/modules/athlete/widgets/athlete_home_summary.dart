@@ -5,13 +5,16 @@ import '../../../core/reports/athlete_home.dart';
 import '../../../core/reports/strength_analytics.dart';
 import '../../../core/services/achievement_service.dart';
 import '../../../core/services/stats_report_service.dart';
+import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/achievement.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../shared/views/strength_analytics_view.dart';
 import '../../shared/widgets/stats_layout.dart';
+import '../../wellness/wellness_navigation.dart';
 import '../views/training_player_screen.dart';
 import 'training_streak_card.dart';
+import 'wellness_panel.dart';
 
 /// Inicio del atleta: "Hoy", nivel y racha, indicadores, su semana, su bienestar,
 /// su progreso en las pruebas, su perfil de fuerza, próximas sesiones, logros y un
@@ -75,6 +78,11 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
 
   static String _n(double v, [int dec = 1]) => v.toStringAsFixed(dec).replaceAll('.', ',');
 
+  static DateTime _todayDate() {
+    final n = DateTime.now();
+    return DateTime(n.year, n.month, n.day);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = _summary;
@@ -99,20 +107,14 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
         if (s != null) StatsKpiGrid(_kpis(s)),
         const SizedBox(height: 12),
         StatsGrid([
-          if (s != null) ...[
-            StatsCell(3, StatsCard(
+          if (s != null)
+            StatsCell(s.tests.any((t) => t.points.isNotEmpty) ? 3 : 6, StatsCard(
               title: 'Mi semana',
               subtitle: 'Sesiones de lunes a domingo',
               child: _Week(summary: s),
             )),
-            StatsCell(3, StatsCard(
-              title: 'Mi bienestar',
-              subtitle: 'Últimos 14 días',
-              child: _WellnessStrip(summary: s),
-            )),
-          ],
           if (s != null && s.tests.any((t) => t.points.isNotEmpty))
-            StatsCell(hasStrength ? 3 : 6, StatsCard(
+            StatsCell(3, StatsCard(
               title: 'Mi progreso',
               subtitle: 'Resultado de cada prueba en el tiempo',
               child: StatsDateLines(
@@ -123,6 +125,8 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
                 ],
               ),
             )),
+          if (s != null)
+            StatsCell.wide(WellnessPanel(entries: s.wellness, today: s.today ?? _todayDate())),
           if (hasStrength)
             StatsCell(3, StatsCard(
               title: 'Mi perfil de fuerza',
@@ -139,11 +143,11 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
                 ],
               ),
             )),
-          StatsCell(2, widget.upcoming),
+          StatsCell(3, widget.upcoming),
           if (_achievements != null && _achievements!.items.isNotEmpty)
-            StatsCell(2, StatsCard(title: 'Mis logros', child: _Achievements(_achievements!))),
+            StatsCell(3, StatsCard(title: 'Mis logros', child: _Achievements(_achievements!))),
           if (tip != null)
-            StatsCell(2, Container(
+            StatsCell(3, Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: const Color(0xFFEAF2F7),
@@ -324,6 +328,24 @@ class _TodayCard extends StatelessWidget {
                     style: const TextStyle(color: Color(0xFFDCE9F1), fontSize: 12.5)),
               ),
           ],
+          if (wellness == null) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Colors.white70),
+              ),
+              onPressed: () async {
+                await Navigator.of(context).pushNamed(
+                  AppRoutes.wellnessQuestionnaire,
+                  arguments: const WellnessQuestionnaireArgs.self(),
+                );
+                await onChanged();
+              },
+              icon: const Icon(Icons.favorite_outline_rounded, size: 18),
+              label: const Text('Responder bienestar de hoy'),
+            ),
+          ],
           if (wellness != null || event != null) ...[
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 6, children: [
@@ -347,7 +369,7 @@ class _TodayCard extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// Semana y bienestar
+// Semana
 // ═══════════════════════════════════════════════════════════════════
 
 class _Week extends StatelessWidget {
@@ -414,74 +436,6 @@ class _Week extends StatelessWidget {
           Text(mark, style: TextStyle(fontSize: 11.5, color: fg)),
         ]),
       ),
-    );
-  }
-}
-
-class _WellnessStrip extends StatelessWidget {
-  final AthleteHomeSummary summary;
-  const _WellnessStrip({required this.summary});
-
-  static Color _color(String? level, double score) => switch (level) {
-        'Green' => AppColors.success,
-        'Yellow' => const Color(0xFFE8B13D),
-        'Red' => const Color(0xFFD03B3B),
-        _ => score >= 3.5 ? AppColors.success : (score >= 2.5 ? const Color(0xFFE8B13D) : const Color(0xFFD03B3B)),
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    final today = summary.today ?? DateTime.now();
-    final byDay = {for (final w in summary.wellness) w.date: w};
-    final days = [for (var i = 13; i >= 0; i--) DateTime(today.year, today.month, today.day).subtract(Duration(days: i))];
-    final answered = days.where(byDay.containsKey).length;
-    if (answered == 0) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
-        child: Text('Aún no has respondido el cuestionario de bienestar en estos días.',
-            style: TextStyle(color: AppColors.textSecondary)),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          height: 76,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (final (i, d) in days.indexed) ...[
-                if (i > 0) const SizedBox(width: 4),
-                Expanded(
-                  child: Tooltip(
-                    message: byDay[d] == null
-                        ? '${d.day}/${d.month}: sin respuesta'
-                        : '${d.day}/${d.month}: ${byDay[d]!.score.toStringAsFixed(1).replaceAll('.', ',')} / 5',
-                    child: Container(
-                      height: byDay[d] == null ? 6 : (byDay[d]!.score.clamp(0.5, 5) * 14).toDouble(),
-                      decoration: BoxDecoration(
-                        color: byDay[d] == null ? AppColors.neutral8 : _color(byDay[d]!.level, byDay[d]!.score),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Promedio ${summary.wellnessAverage?.toStringAsFixed(1).replaceAll('.', ',') ?? '–'} / 5 · '
-          'respondiste $answered de 14 días',
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-        ),
-        StatsLegend(const [
-          ('Óptimo', AppColors.success),
-          ('Precaución', Color(0xFFE8B13D)),
-          ('Riesgo', Color(0xFFD03B3B)),
-        ]),
-      ],
     );
   }
 }

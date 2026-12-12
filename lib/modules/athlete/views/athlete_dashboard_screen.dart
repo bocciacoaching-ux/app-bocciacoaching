@@ -20,7 +20,6 @@ import '../../../data/providers/onboarding_provider.dart';
 import '../../onboarding/views/onboarding_intro_screen.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/adaptive_layout.dart';
-import '../../wellness/widgets/wellness_today_card.dart';
 import '../widgets/athlete_home_summary.dart';
 
 import '../../../shared/widgets/notification_ui.dart';
@@ -181,8 +180,6 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 8),
-            // Semaforo del cuestionario de bienestar de hoy.
-            const WellnessTodayCard(),
             _isNewUser ? _buildEmptyStateContent() : _buildContent(),
           ],
         ),
