@@ -147,10 +147,18 @@ extension PlayAdapt on PlayScript {
     for (final t in out.throws) {
       final wasOwn = t.color == fromColor;
       t.color = col(t.color);
-      final p = map(t.to);
+      var p = map(t.to);
+      if (t.out) p = PlayHit.edgeOf(p);
       t
         ..toX = p.dx
         ..toY = p.dy;
+      final land = t.land;
+      if (land != null) {
+        final l = map(land);
+        t
+          ..landX = l.dx
+          ..landY = l.dy;
+      }
       final via = t.via;
       if (via != null) {
         final v = map(via);

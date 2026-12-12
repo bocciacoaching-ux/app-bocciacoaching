@@ -167,6 +167,23 @@ abstract final class BocciaCourt {
   static const forbiddenColor = Color(0xFFC62828);
   static const arrowColor = Color(0xFF2F5E7E);
   static const textColor = Color(0xFF1F2A33);
+  static const measureColor = Color(0xFF6A1B9A);
+  static const tapeColor = Color(0xFFE0A100);
+  static const landColor = Color(0xFF37474F);
+
+  /// Marca de pique de una bola aérea: una cruz pequeña dentro de un círculo.
+  static void paintLanding(Canvas canvas, double k, Offset at, {Color color = landColor, double opacity = 1}) {
+    final c = at * k;
+    final r = math.max(0.16 * k, 6.0);
+    final p = Paint()
+      ..color = color.withValues(alpha: 0.75 * opacity)
+      ..strokeWidth = 1.6
+      ..style = PaintingStyle.stroke;
+    canvas.drawCircle(c, r, p);
+    final x = r * 0.55;
+    canvas.drawLine(c - Offset(x, x), c + Offset(x, x), p);
+    canvas.drawLine(c - Offset(x, -x), c + Offset(x, -x), p);
+  }
 
   static void _dashedCircle(Canvas canvas, Offset c, double r, Color color) {
     final path = Path()..addOval(Rect.fromCircle(center: c, radius: r));
@@ -200,7 +217,7 @@ abstract final class BocciaCourt {
     tp.paint(canvas, o);
   }
 
-  /// Elemento de la jugada: 'cono' en [at], 'obstaculo' o 'flecha' de [at] a [end], 'zona' o
+  /// Elemento de la jugada: 'cono' en [at], 'obstaculo', 'flecha', 'medida' o 'linea' de [at] a [end], 'zona' o
   /// 'prohibida' de radio [radius] (m) o 'texto' ([label] en [at]). [label] en las demás se
   /// escribe al lado.
   static void paintElement(Canvas canvas, double k, String type, Offset at,
@@ -258,6 +275,40 @@ abstract final class BocciaCourt {
           ..strokeWidth = math.max(0.14 * k, 5)
           ..strokeCap = StrokeCap.round);
         if ((label ?? '').isNotEmpty) _text(canvas, label!, (c.dy < e.dy ? c : e) - Offset(0, fs + 4), obstacleColor, fs);
+      case 'medida':
+        // Regla: línea con topes en las puntas y la distancia en el medio.
+        final e = (end ?? at + const Offset(1, 0)) * k;
+        final d = e - c;
+        if (d.distance > 2) {
+          final u = d / d.distance;
+          final n = Offset(-u.dy, u.dx);
+          final p = Paint()
+            ..color = measureColor
+            ..strokeWidth = 1.8
+            ..strokeCap = StrokeCap.round;
+          canvas.drawLine(c, e, p);
+          for (final q in [c, e]) {
+            canvas.drawLine(q - n * 6, q + n * 6, p);
+          }
+          _text(canvas, (label ?? '').isEmpty ? 'Medida' : label!, (c + e) / 2 - n * (fs + 2), measureColor, fs,
+              boxed: true);
+        }
+      case 'linea':
+        // Cinta en el piso: línea gruesa punteada, con su nombre al lado.
+        final e = (end ?? at + const Offset(1, 0)) * k;
+        final d = e - c;
+        if (d.distance > 2) {
+          final u = d / d.distance;
+          final n = Offset(-u.dy, u.dx);
+          final p = Paint()
+            ..color = tapeColor
+            ..strokeWidth = math.max(0.06 * k, 3)
+            ..strokeCap = StrokeCap.butt;
+          for (var t = 0.0; t < d.distance; t += 14) {
+            canvas.drawLine(c + u * t, c + u * math.min(t + 9, d.distance), p);
+          }
+          if ((label ?? '').isNotEmpty) _text(canvas, label!, (c + e) / 2 + n * (fs + 2), tapeColor.withValues(alpha: 1), fs);
+        }
       case 'zona':
         final r = radius * k;
         canvas.drawCircle(c, r, Paint()..color = zoneColor.withValues(alpha: 0.10));
