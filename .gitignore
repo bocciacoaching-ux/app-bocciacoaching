@@ -119,3 +119,4 @@ app.*.symbols
 !/dev/ci/**/Gemfile.lock
 # Respaldos locales: nunca al repositorio (pueden tener secretos).
 _to_delete/
+tool/help/out/
