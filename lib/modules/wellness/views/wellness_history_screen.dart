@@ -11,7 +11,8 @@ import '../wellness_navigation.dart';
 import '../wellness_followup.dart';
 import '../widgets/follow_up_widgets.dart';
 import '../widgets/readiness_style.dart';
-import '../widgets/wellness_history_chart.dart';
+import '../../../core/reports/athlete_home.dart';
+import '../../athlete/widgets/wellness_panel.dart';
 
 /// Historial de bienestar de un atleta (`GET /athletes/{id}/wellness`).
 /// Sin argumentos muestra el del usuario actual (claim `sub` o perfil).
@@ -71,7 +72,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
   Widget build(BuildContext context) {
     final name = widget.args?.athleteName ?? _history?.athleteName;
     return AppScaffold(
-      maxContentWidth: AppContentWidth.medium,
+      maxContentWidth: AppContentWidth.wide,
       backgroundColor: AppColors.background,
       drawer: _isOwn
           ? const AppDrawer(activeRoute: AppDrawerRoute.bienestar)
@@ -91,6 +92,37 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
         ),
       ),
     );
+  }
+
+  static DateTime _today() {
+    final n = DateTime.now();
+    return DateTime(n.year, n.month, n.day);
+  }
+
+  /// Registros del historial en el formato del panel (un registro por día).
+  static List<HomeWellness> _entries(WellnessHistory h) {
+    final byDay = <DateTime, HomeWellness>{};
+    for (final r in h.records) {
+      final d = r.assessmentDate ?? r.createdAt;
+      if (d == null || r.scaleVersion != 2) continue;
+      final day = DateTime(d.year, d.month, d.day);
+      byDay[day] = HomeWellness(
+        day,
+        r.averageScore,
+        switch (r.readinessLevel) {
+          ReadinessLevel.green => 'Green',
+          ReadinessLevel.yellow => 'Yellow',
+          ReadinessLevel.red => 'Red',
+          _ => null,
+        },
+        sleep: r.sleep,
+        fatigue: r.fatigue,
+        musclePain: r.musclePain,
+        stress: r.stress,
+        mood: r.mood,
+      );
+    }
+    return byDay.values.toList()..sort((a, b) => a.date.compareTo(b.date));
   }
 
   Widget _buildBody() {
@@ -126,17 +158,8 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
-        _Summary(history: history),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.neutral8),
-          ),
-          child: WellnessHistoryChart(records: history.records),
-        ),
+        // Análisis del bienestar: 14, 30 o 90 días, dimensiones y tendencia.
+        WellnessPanel(entries: _entries(history), today: _today()),
         const SizedBox(height: 16),
         if (history.records.isEmpty)
           const Padding(
@@ -154,69 +177,6 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
             const SizedBox(height: 8),
           ],
       ],
-    );
-  }
-}
-
-class _Summary extends StatelessWidget {
-  final WellnessHistory history;
-  const _Summary({required this.history});
-
-  @override
-  Widget build(BuildContext context) {
-    Widget counter(String label, int value, Color color) => Expanded(
-          child: Semantics(
-            label: '$label: $value días',
-            excludeSemantics: true,
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                children: [
-                  Text('$value',
-                      style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
-                          color: color)),
-                  Text(label,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
-                ],
-              ),
-            ),
-          ),
-        );
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Promedio del total: ${history.averageTotalScore.toStringAsFixed(1)}'
-            ' · ${history.totalRecords} registros',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              counter('Verde', history.greenDays, ReadinessStyle.green),
-              const SizedBox(width: 8),
-              counter('Amarillo', history.yellowDays, ReadinessStyle.amber),
-              const SizedBox(width: 8),
-              counter('Rojo', history.redDays, ReadinessStyle.red),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

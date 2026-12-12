@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../data/models/wellness.dart';
+import '../reports/team_wellness.dart';
 import '../constants/api_endpoints.dart';
 import '../constants/app_config.dart';
 import '../errors/wellness_exceptions.dart';
@@ -127,6 +128,15 @@ class WellnessService {
         ApiEndpoints.teamWellnessSummary(teamId),
         query: date == null ? null : {'date': WellnessDates.formatDay(date)},
         parse: (d) => TeamWellnessSummary.fromJson(_map(d)),
+      );
+
+  /// GET /teams/{teamId}/wellness/history?days=&to= — registros del equipo (entrenador).
+  Future<TeamWellnessHistory> getTeamHistory(String teamId, {int days = 30, DateTime? to}) =>
+      _request(
+        'GET',
+        ApiEndpoints.teamWellnessHistory(teamId),
+        query: {'days': '$days', if (to != null) 'to': WellnessDates.formatDay(to)},
+        parse: (d) => TeamWellnessHistory.fromJson(_map(d)),
       );
 
   // ── Infraestructura ──────────────────────────────────────────────────

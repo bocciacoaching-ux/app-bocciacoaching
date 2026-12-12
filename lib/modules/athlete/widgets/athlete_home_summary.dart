@@ -14,7 +14,6 @@ import '../../shared/widgets/stats_layout.dart';
 import '../../wellness/wellness_navigation.dart';
 import '../views/training_player_screen.dart';
 import 'training_streak_card.dart';
-import 'wellness_panel.dart';
 
 /// Inicio del atleta: "Hoy", nivel y racha, indicadores, su semana, su bienestar,
 /// su progreso en las pruebas, su perfil de fuerza, próximas sesiones, logros y un
@@ -78,10 +77,6 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
 
   static String _n(double v, [int dec = 1]) => v.toStringAsFixed(dec).replaceAll('.', ',');
 
-  static DateTime _todayDate() {
-    final n = DateTime.now();
-    return DateTime(n.year, n.month, n.day);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -125,8 +120,6 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
                 ],
               ),
             )),
-          if (s != null)
-            StatsCell.wide(WellnessPanel(entries: s.wellness, today: s.today ?? _todayDate())),
           if (hasStrength)
             StatsCell(3, StatsCard(
               title: 'Mi perfil de fuerza',
