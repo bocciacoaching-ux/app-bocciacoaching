@@ -6,6 +6,8 @@ import '../constants/app_config.dart';
 import '../network/http_logger.dart';
 import '../reports/stats_report_models.dart';
 import '../reports/strength_analytics.dart';
+import '../reports/team_overview.dart';
+import 'time_zone_service.dart';
 
 /// Reune en un solo informe todas las estadisticas que expone la API para un
 /// equipo o un atleta. Cada llamada es independiente: si una falla, el resto
@@ -127,6 +129,22 @@ class StatsReportService {
       lastSaremas: details[1] as SaremasEvaluationStats?,
       warnings: warnings,
     );
+  }
+
+  /// Resumen transversal del equipo (entrenamiento, bienestar y pruebas) en los
+  /// últimos [days] días: 30, 90, 180 o 365. `null` si no se pudo cargar.
+  Future<TeamOverview?> fetchTeamOverview(String teamId, int days) async {
+    try {
+      final res = await HttpLogger.get(_uri('v1/teams/$teamId/overview', {'days': '$days'}),
+          headers: {'X-Time-Zone': TimeZoneService.instance.timeZone}, showErrorNotices: false);
+      if (res.statusCode != 200 || res.body.isEmpty) return null;
+      final decoded = jsonDecode(res.body);
+      final data = decoded is Map ? decoded['data'] : null;
+      return data is Map ? TeamOverview.fromJson(Map<String, dynamic>.from(data)) : null;
+    } catch (e) {
+      debugPrint('[StatsReport] overview -> $e');
+      return null;
+    }
   }
 
   /// Evaluaciones de fuerza terminadas del equipo con cada lanzamiento (para el
