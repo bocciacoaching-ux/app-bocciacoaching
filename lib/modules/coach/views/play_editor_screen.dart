@@ -863,7 +863,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
                 'Pica a ${_m(t.land!.dx - 2.5)} de la línea y rueda hasta el final. Si en ese tramo choca bolas, agrégalas abajo.',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
           ),
       ],
       _label('Fuerza'),

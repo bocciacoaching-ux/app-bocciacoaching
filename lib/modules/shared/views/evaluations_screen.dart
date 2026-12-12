@@ -754,7 +754,7 @@ class _ImportCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.neutral8),
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
@@ -765,22 +765,22 @@ class _ImportCard extends StatelessWidget {
                   color: AppColors.primary.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.upload_file_rounded, color: AppColors.primary),
+                child: Icon(Icons.upload_file_rounded, color: AppColors.primary),
               ),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Importar evaluaciones de fuerza',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.black)),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textStrong)),
                     SizedBox(height: 3),
                     Text('Sube los Excel de las pruebas hechas a mano para sumarlas al histórico del atleta.',
                         style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.3)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
             ],
           ),
         ),

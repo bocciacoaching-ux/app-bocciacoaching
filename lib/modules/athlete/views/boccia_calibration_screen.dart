@@ -539,7 +539,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             contentPadding: EdgeInsets.zero,
             value: isOut,
             onChanged: (v) => set(() => isOut = v),
-            secondary: Icon(Icons.logout_rounded, color: isOut ? AppColors.error : AppColors.neutral5),
+            secondary: Icon(Icons.logout_rounded, color: isOut ? AppColors.error : AppColors.iconMuted),
             title: const Text('Bola fuera', style: TextStyle(fontWeight: FontWeight.w700)),
             subtitle: const Text(
               'Se salió de la cancha. No cuenta para estimar alturas, pero marca desde qué altura se sale.',
@@ -1504,14 +1504,14 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                   padding: const EdgeInsets.only(bottom: AppSpace.s2),
                   child: Row(children: [
                     Icon(p.isOut ? Icons.logout_rounded : Icons.straighten_rounded,
-                        size: 15, color: p.isOut ? AppColors.error : AppColors.neutral5),
+                        size: 15, color: p.isOut ? AppColors.error : AppColors.iconMuted),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text.rich(
                         TextSpan(children: [
                           TextSpan(text: 'Soltada a ${fmtCm(p.heightCm)} → '),
                           if (p.isOut) ...[
-                            const TextSpan(
+                            TextSpan(
                                 text: 'bola fuera',
                                 style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700)),
                             if (p.distanceCm > 0) TextSpan(text: ' (llegó a ${fmtCm(p.distanceCm)})'),
@@ -1527,7 +1527,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                         iconSize: 17,
                         visualDensity: VisualDensity.compact,
                         onPressed: () => _pointForm(b, point: p),
-                        icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
+                        icon: Icon(Icons.edit_outlined, color: AppColors.primary),
                       ),
                     if (!_readOnly)
                       IconButton(

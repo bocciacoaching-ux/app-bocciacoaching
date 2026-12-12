@@ -294,7 +294,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                   padding: const EdgeInsets.only(top: 12),
                   child: _tutorialCard(
                     icon: g.icon,
-                    iconColor: AppColors.accent4,
+                    iconColor: AppColors.chart4,
                     title: g.title,
                     duration: '${g.minutes} min',
                     onTap: () =>
@@ -307,7 +307,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
       const SizedBox(height: 12),
       _tutorialCard(
         icon: Icons.picture_as_pdf_outlined,
-        iconColor: AppColors.accent5,
+        iconColor: AppColors.chart2,
         title: 'Manual de usuario completo (PDF)',
         duration: 'Abrir',
         onTap: _openManual,
