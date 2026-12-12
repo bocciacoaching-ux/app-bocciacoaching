@@ -17,6 +17,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/team_end_drawer.dart';
 import '../../../shared/widgets/team_selector_chip.dart';
+import 'strength_analytics_view.dart';
 import 'strength_evaluations_view.dart';
 import 'training_indicators_tab.dart';
 import '../../../core/services/signature_service.dart';
@@ -716,91 +717,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       );
     }
 
-    final s = r.strength;
-    final a = s.averages;
     return Column(
       children: [
         toggle,
-        Expanded(
-          child: _scroll([
-            if (s.isEmpty)
-              const _EmptyState(
-                icon: Icons.fitness_center_outlined,
-                message: 'No hay resultados de la prueba de fuerza para este '
-                    'equipo.',
-                compact: true,
-              )
-            else ...[
-              _KpiGrid(children: [
-                _Kpi('Efectividad', pct(a.effectiveness),
-                    Icons.check_circle_outline,
-                    color: AppColors.success),
-                _Kpi('Precisión', pct(a.accuracy), Icons.gps_fixed,
-                    color: AppColors.primary),
-                _Kpi('Efectivos (prom.)', num1(a.effectiveThrows),
-                    Icons.thumb_up_alt_outlined),
-                _Kpi('Fallidos (prom.)', num1(a.failedThrows),
-                    Icons.close_rounded,
-                    color: AppColors.error),
-                _Kpi('Atletas', '${s.athletes.length}', Icons.groups_outlined),
-              ]),
-              _SectionCard(
-                title: 'Rendimiento por distancia',
-                subtitle: 'Promedio del equipo',
-                child: _DistanceChart(
-                  effectiveness: a.effectivenessByDistance,
-                  accuracy: a.accuracyByDistance,
-                ),
-              ),
-              _SectionCard(
-                title: 'Ranking por efectividad',
-                child: _HBarList(items: [
-                  for (final at in s.athletes)
-                    _BarItem(at.athleteName, at.effectiveness, 100,
-                        pct(at.effectiveness), AppColors.primary,
-                        onTap: () => _goToAthlete(at.athleteId, at.athleteName)),
-                ]),
-              ),
-              _SectionCard(
-                title: 'Ranking por precisión',
-                child: _HBarList(items: [
-                  for (final at in [...s.athletes]
-                    ..sort((x, y) => y.accuracy.compareTo(x.accuracy)))
-                    _BarItem(at.athleteName, at.accuracy, 100,
-                        pct(at.accuracy), AppColors.distanceMedium),
-                ]),
-              ),
-              _SectionCard(
-                title: 'Detalle por atleta',
-                child: _DataTableCard(
-                  headers: const [
-                    'Atleta',
-                    'Efectividad',
-                    'Precisión',
-                    'Efectivos',
-                    'Fallidos',
-                    'Corta',
-                    'Media',
-                    'Larga',
-                  ],
-                  rows: [
-                    for (final at in s.athletes)
-                      [
-                        at.athleteName,
-                        pct(at.effectiveness),
-                        pct(at.accuracy),
-                        '${at.effectiveThrows}',
-                        '${at.failedThrows}',
-                        pct(at.effectivenessByDistance.short, decimals: 0),
-                        pct(at.effectivenessByDistance.medium, decimals: 0),
-                        pct(at.effectivenessByDistance.long, decimals: 0),
-                      ],
-                  ],
-                ),
-              ),
-            ],
-          ]),
-        ),
+        // Análisis con cada lanzamiento: filtros por atleta, período y mano.
+        Expanded(child: StrengthAnalyticsView(teamId: r.teamId)),
       ],
     );
   }
