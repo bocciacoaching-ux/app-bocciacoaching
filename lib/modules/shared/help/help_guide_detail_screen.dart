@@ -36,9 +36,9 @@ class _HelpGuideDetailScreenState extends State<HelpGuideDetailScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
-        shadowColor: AppColors.neutral8,
+        shadowColor: AppColors.border,
         title: Text(g.title,
-            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 17)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 17)),
       ),
       bottomNavigationBar: _NavBar(
         current: _current,
@@ -76,7 +76,7 @@ class _HelpGuideDetailScreenState extends State<HelpGuideDetailScreen> {
                 ),
                 const SizedBox(height: 14),
                 _StepTile(step: g.steps[_current], state: 0, onTap: () {}),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 10, bottom: 8),
                   child: Text('Todos los pasos',
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary)),
@@ -98,23 +98,23 @@ class _Intro extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(guide.summary, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary, height: 1.4)),
+        Text(guide.summary, style: TextStyle(fontSize: 14, color: AppColors.textPrimary, height: 1.4)),
         const SizedBox(height: 6),
         Text('${guide.steps.length} pasos · unos ${guide.minutes} min',
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
         if (guide.before != null) ...[
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.accent2x10,
+              color: AppColors.chart5Bg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.accent2.withAlpha(90)),
+              border: Border.all(color: AppColors.chart5.withAlpha(90)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.warning),
+                Icon(Icons.info_outline_rounded, size: 18, color: AppColors.warning),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text.rich(
@@ -122,7 +122,7 @@ class _Intro extends StatelessWidget {
                       const TextSpan(text: 'Antes de empezar: ', style: TextStyle(fontWeight: FontWeight.w700)),
                       ...helpRichText(guide.before!),
                     ]),
-                    style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.4),
+                    style: TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.4),
                   ),
                 ),
               ],
@@ -149,7 +149,7 @@ class _Illustration extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.neutral7, width: 1.5),
+            border: Border.all(color: AppColors.border, width: 1.5),
             boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 4))],
           ),
           child: ClipRRect(
@@ -232,9 +232,9 @@ class _HighlightState extends State<_Highlight> with SingleTickerProviderStateMi
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.accent2, width: 2.5),
+                border: Border.all(color: AppColors.chart5, width: 2.5),
                 boxShadow: [
-                  BoxShadow(color: AppColors.accent2.withAlpha((60 + 80 * _pulse.value).round()), blurRadius: 10),
+                  BoxShadow(color: AppColors.chart5.withAlpha((60 + 80 * _pulse.value).round()), blurRadius: 10),
                 ],
               ),
             ),
@@ -247,9 +247,9 @@ class _HighlightState extends State<_Highlight> with SingleTickerProviderStateMi
               height: 20,
               padding: const EdgeInsets.symmetric(horizontal: 5),
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: AppColors.accent2, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.chart5, borderRadius: BorderRadius.circular(10)),
               child: Text('${widget.number}',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.black)),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.textStrong)),
             ),
           ),
         ],
@@ -315,7 +315,7 @@ class _StepTile extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: active ? AppColors.primary : AppColors.neutral8, width: active ? 1.5 : 1),
+                border: Border.all(color: active ? AppColors.primary : AppColors.border, width: active ? 1.5 : 1),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,7 +326,7 @@ class _StepTile extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: active || done ? AppColors.primary : AppColors.neutral8,
+                      color: active || done ? AppColors.primaryFill : AppColors.surfaceVariant,
                     ),
                     child: done
                         ? const Icon(Icons.check_rounded, size: 16, color: AppColors.white)
@@ -345,7 +345,7 @@ class _StepTile extends StatelessWidget {
                             style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
-                                color: active ? AppColors.textPrimary : AppColors.neutral3)),
+                                color: active ? AppColors.textPrimary : AppColors.textSecondary)),
                         AnimatedSize(
                           duration: const Duration(milliseconds: 200),
                           alignment: Alignment.topLeft,
@@ -354,7 +354,7 @@ class _StepTile extends StatelessWidget {
                                   padding: const EdgeInsets.only(top: 4),
                                   child: Text.rich(
                                     TextSpan(children: helpRichText(step.text)),
-                                    style: const TextStyle(fontSize: 13.5, color: AppColors.textPrimary, height: 1.45),
+                                    style: TextStyle(fontSize: 13.5, color: AppColors.textPrimary, height: 1.45),
                                   ),
                                 )
                               : const SizedBox(width: double.infinity),
@@ -387,7 +387,7 @@ class _Tips extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(children: [
+            Row(children: [
               Icon(Icons.lightbulb_outline_rounded, size: 18, color: AppColors.primary),
               SizedBox(width: 6),
               Text('Consejos', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
@@ -397,7 +397,7 @@ class _Tips extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text.rich(
                   TextSpan(children: [const TextSpan(text: '•  '), ...helpRichText(t)]),
-                  style: const TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.4),
+                  style: TextStyle(fontSize: 13, color: AppColors.textPrimary, height: 1.4),
                 ),
               ),
           ],
@@ -437,26 +437,26 @@ class _NavBar extends StatelessWidget {
                   Expanded(
                     child: Text('Paso ${current + 1} de $total',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
                   ),
                   if (!last)
                     FilledButton.icon(
                       onPressed: onNext,
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
                       icon: const Icon(Icons.chevron_right_rounded),
                       label: const Text('Siguiente'),
                     )
                   else if (route != null)
                     FilledButton.icon(
                       onPressed: () => Get.toNamed(route!),
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
                       icon: const Icon(Icons.open_in_new_rounded, size: 18),
                       label: const Text('Ir a la pantalla'),
                     )
                   else
                     FilledButton.icon(
                       onPressed: () => Navigator.of(context).pop(),
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.primaryFill),
                       icon: const Icon(Icons.check_rounded, size: 18),
                       label: const Text('Terminé'),
                     ),

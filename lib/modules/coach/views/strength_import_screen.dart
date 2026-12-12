@@ -233,8 +233,8 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
-        shadowColor: AppColors.neutral8,
-        title: const Text('Importar evaluaciones de fuerza',
+        shadowColor: AppColors.border,
+        title: Text('Importar evaluaciones de fuerza',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 17)),
       ),
       bottomNavigationBar: _rows.isEmpty
@@ -242,9 +242,9 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
           : SafeArea(
               child: Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.surface,
-                  border: Border(top: BorderSide(color: AppColors.neutral8)),
+                  border: Border(top: BorderSide(color: AppColors.border)),
                 ),
                 child: Row(
                   children: [
@@ -255,7 +255,7 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
                             : missingDate > 0
                                 ? 'Falta la fecha en $missingDate archivo${missingDate == 1 ? '' : 's'}.'
                                 : '$ready listo${ready == 1 ? '' : 's'} para importar',
-                        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -287,12 +287,12 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
           _Section(
             title: '1. Atleta',
             child: team == null
-                ? const Text('Selecciona un equipo primero.',
+                ? Text('Selecciona un equipo primero.',
                     style: TextStyle(color: AppColors.textSecondary))
                 : teams.isMembersLoading && athletes.isEmpty
                     ? const LinearProgressIndicator()
                     : athletes.isEmpty
-                        ? const Text('Este equipo no tiene atletas.',
+                        ? Text('Este equipo no tiene atletas.',
                             style: TextStyle(color: AppColors.textSecondary))
                         : Wrap(
                             spacing: 12,
@@ -393,7 +393,7 @@ class _Section extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -402,7 +402,7 @@ class _Section extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(title,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textPrimary)),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textPrimary)),
               ),
               if (trailing != null) trailing!,
             ],
@@ -445,7 +445,7 @@ class _FileTile extends StatelessWidget {
             ? AppColors.error
             : row.status == _RowStatus.repetido
                 ? AppColors.warning
-                : AppColors.neutral8;
+                : AppColors.surfaceVariant;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -468,7 +468,7 @@ class _FileTile extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(row.fileName,
-                      style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                       overflow: TextOverflow.ellipsis),
                 ),
                 if (s != null) ...[
@@ -496,9 +496,9 @@ class _FileTile extends StatelessWidget {
                         label: Text(row.date == null ? 'Indicar fecha' : _day(row.date)),
                       ),
                       if (done)
-                        const _Status(icon: Icons.check_circle_rounded, text: 'Guardada', color: AppColors.success)
+                        _Status(icon: Icons.check_circle_rounded, text: 'Guardada', color: AppColors.success)
                       else if (row.status == _RowStatus.guardando)
-                        const _Status(icon: Icons.sync_rounded, text: 'Guardando…', color: AppColors.textSecondary),
+                        _Status(icon: Icons.sync_rounded, text: 'Guardando…', color: AppColors.textSecondary),
                     ],
                   ),
                 ],
@@ -533,7 +533,7 @@ class _FileTile extends StatelessWidget {
             IconButton(
               tooltip: 'Quitar',
               onPressed: busy ? null : onRemove,
-              icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.neutral5),
+              icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
             ),
         ],
       ),

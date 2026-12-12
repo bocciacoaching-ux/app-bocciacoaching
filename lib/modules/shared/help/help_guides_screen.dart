@@ -48,8 +48,8 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
-        shadowColor: AppColors.neutral8,
-        title: const Text('Guías de uso',
+        shadowColor: AppColors.border,
+        title: Text('Guías de uso',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 17)),
       ),
       body: FutureBuilder<HelpContent>(
@@ -74,7 +74,7 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
           return ListView(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.of(context).padding.bottom),
             children: [
-              const Text(
+              Text(
                 'Cada guía es una tarea de principio a fin, con sus pasos en orden.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
@@ -120,9 +120,9 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
                   fillColor: AppColors.surface,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.neutral7)),
+                      borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.border)),
                   enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.neutral7)),
+                      borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.border)),
                 ),
               ),
               const SizedBox(height: 8),
@@ -157,7 +157,7 @@ class _Header extends StatelessWidget {
         child: Semantics(
           header: true,
           child: Text(text,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textPrimary)),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textPrimary)),
         ),
       );
 }
@@ -190,8 +190,8 @@ class _GuideCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = switch (guide.role) {
       HelpRole.entrenador => AppColors.primary,
-      HelpRole.deportista => AppColors.accent5,
-      HelpRole.todos => AppColors.accent4,
+      HelpRole.deportista => AppColors.chart2,
+      HelpRole.todos => AppColors.chart4,
     };
     return Material(
       color: AppColors.surface,
@@ -203,7 +203,7 @@ class _GuideCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.neutral8),
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,19 +221,19 @@ class _GuideCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(guide.title,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary)),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary)),
                     const SizedBox(height: 3),
                     Text(guide.summary,
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.35)),
+                        style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.35)),
                     const SizedBox(height: 8),
                     Text('${guide.steps.length} pasos · ${guide.minutes} min',
                         style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color)),
                   ],
                 ),
               ),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 12),
-                child: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.neutral5),
+                child: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.iconMuted),
               ),
             ],
           ),
@@ -256,9 +256,9 @@ class _Message extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 36, color: AppColors.neutral5),
+            Icon(icon, size: 36, color: AppColors.iconMuted),
             const SizedBox(height: 10),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+            Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             if (action != null) ...[
               const SizedBox(height: 12),
               FilledButton(onPressed: onAction, child: Text(action!)),
