@@ -309,4 +309,6 @@ abstract final class ApiEndpoints {
   /// GET con `?date=yyyy-MM-dd` opcional (por defecto, hoy).
   static String teamWellnessSummary(String teamId) =>
       '/v1/teams/$teamId/wellness/summary';
+  static String teamWellnessHistory(String teamId) =>
+      '/v1/teams/$teamId/wellness/history';
 }
