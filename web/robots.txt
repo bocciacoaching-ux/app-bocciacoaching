@@ -1,0 +1,6 @@
+# La app es pública solo en su página de inicio; el resto pide sesión y vuelve al login.
+# No se bloquean JS ni CSS: los buscadores los necesitan para ver la página.
+User-agent: *
+Allow: /
+
+Sitemap: https://app-bocciacoaching.onrender.com/sitemap.xml
