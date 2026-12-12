@@ -14,6 +14,7 @@ import '../../../data/providers/saremas_provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../athlete/views/athlete_evaluations_screen.dart';
+import '../../coach/views/strength_import_screen.dart';
 import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/feature_lock.dart';
@@ -561,6 +562,14 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                 ),
               ),
               _cards(),
+              const SizedBox(height: 14),
+              FeatureLocked(
+                featureKey: FeatureKeys.coachEvalStrength,
+                child: _ImportCard(
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const StrengthImportScreen())),
+                ),
+              ),
               const SizedBox(height: 18),
               const InfoCard.info(
                 title: 'Sobre las evaluaciones',
@@ -744,6 +753,58 @@ class _Header extends StatelessWidget {
                 color: AppColors.white, size: 32),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Acceso a la importación de evaluaciones de fuerza hechas a mano (Excel).
+class _ImportCard extends StatelessWidget {
+  final VoidCallback onTap;
+  const _ImportCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.neutral8),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.upload_file_rounded, color: AppColors.primary),
+              ),
+              const SizedBox(width: 14),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Importar evaluaciones de fuerza',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.black)),
+                    SizedBox(height: 3),
+                    Text('Sube los Excel de las pruebas hechas a mano para sumarlas al histórico del atleta.',
+                        style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.3)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+            ],
+          ),
+        ),
       ),
     );
   }

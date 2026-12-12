@@ -35,6 +35,43 @@ class AssessStrengthService {
     }
   }
 
+  /// POST /api/AssessStrength/Import — carga una evaluación hecha a mano (Excel).
+  /// Devuelve (ok, mensaje). El mensaje viene de la API cuando la rechaza.
+  Future<(bool, String)> importEvaluation({
+    required String teamId,
+    required String athleteId,
+    required DateTime evaluationDate,
+    required List<Map<String, dynamic>> throws,
+    String? hand,
+    String? fileName,
+  }) async {
+    try {
+      final d = evaluationDate;
+      final day = '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      final response = await HttpLogger.post(
+        Uri.parse('$_base/AssessStrength/Import'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'teamId': teamId,
+          'athleteId': athleteId,
+          'evaluationDate': day,
+          if (hand != null) 'hand': hand,
+          if (fileName != null) 'fileName': fileName,
+          'throws': throws,
+        }),
+      );
+      final body = response.body.isEmpty ? null : jsonDecode(response.body);
+      final message = body is Map ? (body['message'] as String?) : null;
+      if (response.statusCode == 200 && body is Map && body['success'] == true) {
+        return (true, message ?? 'Evaluación importada');
+      }
+      if (response.statusCode == 403) return (false, 'No tienes permiso para este equipo.');
+      return (false, message ?? 'No se pudo importar la evaluación.');
+    } catch (_) {
+      return (false, 'No se pudo conectar. Revisa tu conexión e intenta de nuevo.');
+    }
+  }
+
   // POST /api/AssessStrength/AthletesToEvaluated
   Future<List<dynamic>?> addAthleteToEvaluation({
     required String coachId,

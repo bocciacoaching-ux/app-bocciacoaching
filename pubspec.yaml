@@ -24,6 +24,8 @@ dependencies:
   flutter_secure_storage: ^10.0.0
   get: ^4.7.3
   excel: ^4.0.6
+  # Elegir los Excel de evaluaciones hechas a mano para importarlos (web, móvil y escritorio).
+  file_selector: ^1.0.3
   path_provider: ^2.1.5
   share_plus: ^12.0.1
   open_filex: ^4.7.0
