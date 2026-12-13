@@ -14,7 +14,7 @@ abstract final class TeamWellnessStyle {
   static final green = AppColors.success;
   static const yellow = Color(0xFFE8B13D);
   static const red = Color(0xFFD03B3B);
-  static const empty = Color(0xFFEEF0F3);
+  static Color get empty => AppColors.surfaceVariant;
 
   static final dimColors = {
     WellnessDimension.sleep: AppColors.chart3,
