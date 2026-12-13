@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/training_indicators.dart';
 import '../widgets/stats_layout.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Estadísticas › Entrenamiento: análisis de los ejercicios según su montaje
 /// (distancia, metros, cajón, mano, color, modalidad, diagonal), el momento de la
@@ -17,7 +18,7 @@ class TrainingAnalysisView extends StatelessWidget {
 
   static const _red = Color(0xFFD03B3B);
   static const _yellow = Color(0xFFE8B13D);
-  static const _rangeColors = {
+  static final _rangeColors = {
     'corta': AppColors.distanceShort,
     'media': AppColors.distanceMedium,
     'larga': AppColors.distanceLong,
@@ -103,7 +104,7 @@ class TrainingAnalysisView extends StatelessWidget {
               height: 150,
             ),
             Text('En ${a.validatedSets} series con las dos marcas.',
-                style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         )),
       if (a.goals > 0)
@@ -140,7 +141,7 @@ class TrainingAnalysisView extends StatelessWidget {
         )),
     ];
     if (cells.isEmpty) return const SizedBox.shrink();
-    return Padding(padding: const EdgeInsets.only(top: 12), child: StatsGrid(cells));
+    return Padding(padding: const EdgeInsets.only(top: AppSpace.s12), child: StatsGrid(cells));
   }
 }
 
@@ -148,7 +149,7 @@ class TrainingAnalysisView extends StatelessWidget {
 // Piezas
 // ═══════════════════════════════════════════════════════════════════
 
-const _axis = TextStyle(fontSize: 10, color: AppColors.textSecondary);
+final _axis = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
 
 class _Insights extends StatelessWidget {
   final List<String> items;
@@ -160,10 +161,10 @@ class _Insights extends StatelessWidget {
         children: [
           for (final s in items)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: AppSpace.s8),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 2, right: 8),
+                Padding(
+                  padding: EdgeInsets.only(top: AppSpace.s2, right: AppSpace.s8),
                   child: Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.warning),
                 ),
                 Expanded(
@@ -173,7 +174,7 @@ class _Insights extends StatelessWidget {
                         if (part.isNotEmpty)
                           TextSpan(text: part, style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w700) : null),
                     ]),
-                    style: const TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: AppType.bodySm, height: 1.35, color: AppColors.textPrimary),
                   ),
                 ),
               ]),
@@ -213,7 +214,7 @@ class _PctBars extends StatelessWidget {
             gridData: FlGridData(
               drawVerticalLine: false,
               horizontalInterval: 25,
-              getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+              getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
             ),
             borderData: FlBorderData(show: false),
             titlesData: FlTitlesData(
@@ -235,7 +236,7 @@ class _PctBars extends StatelessWidget {
                     final i = v.toInt();
                     if (i < 0 || i >= groups.length) return const SizedBox.shrink();
                     return Padding(
-                      padding: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.only(top: AppSpace.s6),
                       child: SizedBox(
                         width: slot,
                         child: Text(labelOf(groups[i]),
@@ -255,7 +256,7 @@ class _PctBars extends StatelessWidget {
                   final text = tooltipOf?.call(g) ??
                       '${g.label}\n${(g.v.effectiveness ?? 0).toStringAsFixed(1).replaceAll('.', ',')} % · '
                           '${g.v.hits} de ${g.v.scored} aciertos';
-                  return BarTooltipItem(text, const TextStyle(color: Colors.white, fontSize: 11.5));
+                  return BarTooltipItem(text, const TextStyle(color: Colors.white, fontSize: AppType.caption));
                 },
               ),
             ),
@@ -295,7 +296,7 @@ class _MetersLine extends StatelessWidget {
           gridData: FlGridData(
             drawVerticalLine: false,
             horizontalInterval: 25,
-            getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+            getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
@@ -317,7 +318,7 @@ class _MetersLine extends StatelessWidget {
                 getTitlesWidget: (v, m) {
                   final i = v.round();
                   if (v != i.toDouble() || i < 0 || i >= meters.length || i % step != 0) return const SizedBox.shrink();
-                  return Padding(padding: const EdgeInsets.only(top: 6), child: Text(meters[i].label, style: _axis));
+                  return Padding(padding: const EdgeInsets.only(top: AppSpace.s6), child: Text(meters[i].label, style: _axis));
                 },
               ),
             ),
@@ -332,7 +333,7 @@ class _MetersLine extends StatelessWidget {
                     final g = meters[s.x.round()];
                     return LineTooltipItem(
                       '${g.label}\n${s.y.toStringAsFixed(1).replaceAll('.', ',')} % · ${g.v.hits} de ${g.v.scored}',
-                      const TextStyle(color: Colors.white, fontSize: 11.5),
+                      const TextStyle(color: Colors.white, fontSize: AppType.caption),
                     );
                   }(),
               ],
@@ -372,7 +373,7 @@ class _Court extends StatelessWidget {
   const _Court(this.boxes);
 
   static Color _bg(double? v) => v == null
-      ? AppColors.neutral8
+      ? AppColors.surfaceVariant
       : HSLColor.fromAHSL(1, (v * 1.2).clamp(0, 120).toDouble(), 0.55, 0.86 - v * 0.0015).toColor();
 
   @override
@@ -381,28 +382,28 @@ class _Court extends StatelessWidget {
     return Column(children: [
       Row(children: [
         for (var i = 1; i <= 6; i++) ...[
-          if (i > 1) const SizedBox(width: 4),
+          if (i > 1) const SizedBox(width: AppSpace.s4),
           Expanded(
             child: Tooltip(
               message: byKey['$i'] == null
                   ? 'Cajón $i: sin ejercicios'
                   : 'Cajón $i: ${byKey['$i']!.v.hits} de ${byKey['$i']!.v.scored} aciertos',
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s2),
                 decoration: BoxDecoration(color: _bg(byKey['$i']?.v.effectiveness), borderRadius: BorderRadius.circular(8)),
                 child: Column(children: [
-                  Text('$i', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  Text('$i', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   FittedBox(
                     child: Text(
                       byKey['$i']?.v.effectiveness == null
                           ? '–'
                           : '${byKey['$i']!.v.effectiveness!.toStringAsFixed(0)}%',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold),
                     ),
                   ),
                   FittedBox(
                     child: Text(byKey['$i'] == null ? '' : '${byKey['$i']!.v.done} lanz.',
-                        style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   ),
                 ]),
               ),
@@ -413,7 +414,7 @@ class _Court extends StatelessWidget {
       // Campo de juego (vista superior) con la V de la zona de lanzamiento.
       Container(
         height: 110,
-        margin: const EdgeInsets.only(top: 4),
+        margin: const EdgeInsets.only(top: AppSpace.s4),
         decoration: BoxDecoration(
           color: const Color(0xFFFAFBFC),
           border: const Border(
@@ -434,15 +435,15 @@ class _Comparatives extends StatelessWidget {
   final TrainingAnalysis a;
   const _Comparatives(this.a);
 
-  static const _colors = {
+  static final _colors = {
     'derecha': AppColors.primary,
     'izquierda': AppColors.warning,
-    'mixta': AppColors.accent5,
+    'mixta': AppColors.chart2,
     'roja': Color(0xFFC0392B),
     'azul': Color(0xFF2E86C1),
     'individual': AppColors.primary,
-    'pares': AppColors.accent5,
-    'equipos': AppColors.accent6,
+    'pares': AppColors.chart2,
+    'equipos': AppColors.chart3,
     'propia': AppColors.success,
     'contraria': Color(0xFFE8B13D),
   };
@@ -451,15 +452,15 @@ class _Comparatives extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 2),
+            padding: const EdgeInsets.only(top: AppSpace.s8, bottom: AppSpace.s2),
             child: Text(title.toUpperCase(),
-                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary, letterSpacing: 0.3)),
+                style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary, letterSpacing: 0.3)),
           ),
           for (final g in groups)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
               child: Row(children: [
-                SizedBox(width: 84, child: Text(g.label, style: const TextStyle(fontSize: 13))),
+                SizedBox(width: 84, child: Text(g.label, style: const TextStyle(fontSize: AppType.bodySm))),
                 Expanded(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(6),
@@ -467,19 +468,19 @@ class _Comparatives extends StatelessWidget {
                       value: ((g.v.effectiveness ?? 0) / 100).clamp(0, 1).toDouble(),
                       minHeight: 11,
                       color: _colors[g.key] ?? AppColors.primary,
-                      backgroundColor: AppColors.neutral8,
+                      backgroundColor: AppColors.surfaceVariant,
                     ),
                   ),
                 ),
                 SizedBox(
                   width: 50,
                   child: Text(g.v.effectiveness == null ? '–' : '${g.v.effectiveness!.toStringAsFixed(0)} %',
-                      textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                      textAlign: TextAlign.right, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
                 ),
                 SizedBox(
                   width: 70,
                   child: Text('${g.v.done} lanz.',
-                      textAlign: TextAlign.right, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                      textAlign: TextAlign.right, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ),
               ]),
             ),
@@ -502,7 +503,7 @@ class _Comparatives extends StatelessWidget {
       }
       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: left)),
-        const SizedBox(width: 24),
+        const SizedBox(width: AppSpace.s24),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: right)),
       ]);
     });
@@ -516,9 +517,9 @@ class _RpeLines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final series = <(String, Color, List<double?>, bool)>[
-      ('RPE planificado', AppColors.neutral5, [for (final w in weeks) w.plannedRpe], true),
+      ('RPE planificado', AppColors.iconMuted, [for (final w in weeks) w.plannedRpe], true),
       ('RPE percibido', AppColors.warning, [for (final w in weeks) w.reportedRpe], false),
-      ('Fatiga al iniciar', AppColors.accent5, [for (final w in weeks) w.startFatigue], false),
+      ('Fatiga al iniciar', AppColors.chart2, [for (final w in weeks) w.startFatigue], false),
       ('Fatiga al terminar', const Color(0xFFD03B3B), [for (final w in weeks) w.endFatigue], false),
     ].where((s) => s.$3.any((v) => v != null)).toList();
     final step = math.max(1, (weeks.length / 6).ceil());
@@ -535,7 +536,7 @@ class _RpeLines extends StatelessWidget {
             gridData: FlGridData(
               drawVerticalLine: false,
               horizontalInterval: 2.5,
-              getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+              getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
             ),
             borderData: FlBorderData(show: false),
             titlesData: FlTitlesData(
@@ -558,7 +559,7 @@ class _RpeLines extends StatelessWidget {
                     final i = v.round();
                     if (v != i.toDouble() || i < 0 || i >= weeks.length || i % step != 0) return const SizedBox.shrink();
                     return Padding(
-                        padding: const EdgeInsets.only(top: 6), child: Text(label(weeks[i].weekStart), style: _axis));
+                        padding: const EdgeInsets.only(top: AppSpace.s6), child: Text(label(weeks[i].weekStart), style: _axis));
                   },
                 ),
               ),
@@ -572,7 +573,7 @@ class _RpeLines extends StatelessWidget {
                     LineTooltipItem(
                       '${s.barIndex == 0 ? 'Semana del ${label(weeks[s.x.round()].weekStart)}\n' : ''}'
                       '${series[s.barIndex].$1}: ${s.y.toStringAsFixed(1).replaceAll('.', ',')}',
-                      const TextStyle(color: Colors.white, fontSize: 11),
+                      const TextStyle(color: Colors.white, fontSize: AppType.caption),
                     ),
                 ],
               ),

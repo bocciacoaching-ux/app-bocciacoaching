@@ -408,7 +408,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             KpiTile(
               label: 'Carga semanal',
               value: d.analysis.weeklyLoad == null ? '–' : '${d.analysis.weeklyLoad!.round()} UA',
-              color: const Color(0xFF6366F1),
+              color: AppColors.chart3,
               icon: Icons.trending_up_rounded,
               caption: 'por atleta (RPE × min)',
             ),
@@ -434,7 +434,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
           ]),
           // Análisis por montaje, momento de la sesión, metas, esfuerzo y día.
           TrainingAnalysisView(data: d),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           LiveSection(
             title: 'Componentes técnicos',
             icon: Icons.category_outlined,

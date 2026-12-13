@@ -180,7 +180,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             _isNewUser ? _buildEmptyStateContent() : _buildContent(),
           ],
         ),
@@ -222,7 +222,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         // ── Hoy, racha, indicadores, semana, bienestar, progreso, perfil de fuerza,
         //    próximas sesiones, logros y consejo ──
         AthleteHomeSummarySection(upcoming: _buildUpcomingSessionsSection()),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
       ],
     );
   }

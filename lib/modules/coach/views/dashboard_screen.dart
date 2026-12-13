@@ -26,6 +26,7 @@ import 'quizzes_screen.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 // Widget para el logo BOCCIA COACHING
 class BocciaLogo extends StatelessWidget {
   final double size;
@@ -742,20 +743,8 @@ class _DashboardScreenState extends State<DashboardScreen>
       scrollDirection: Axis.horizontal,
       child: Row(children: [
         for (final (i, a) in actions.indexed) ...[
-          if (i > 0) const SizedBox(width: 8),
-          OutlinedButton.icon(
-            onPressed: a.$3,
-            icon: Icon(a.$1, size: 18),
-            label: Text(a.$2),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(48, 44),
-              foregroundColor: const Color(0xFF2F5D78),
-              backgroundColor: AppColors.surface,
-              side: const BorderSide(color: AppColors.neutral8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-            ),
-          ),
+          if (i > 0) const SizedBox(width: AppSpace.s8),
+          AppButton.secondary(onPressed: a.$3, icon: Icon(a.$1, size: 18), size: AppButtonSize.sm, color: const Color(0xFF2F5D78), child: Text(a.$2)),
         ],
       ]),
     );

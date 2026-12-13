@@ -534,7 +534,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               ),
             ),
           ]),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             value: isOut,
@@ -543,7 +543,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             title: const Text('Bola fuera', style: TextStyle(fontWeight: FontWeight.w700)),
             subtitle: const Text(
               'Se salió de la cancha. No cuenta para estimar alturas, pero marca desde qué altura se sale.',
-              style: TextStyle(fontSize: 12),
+              style: TextStyle(fontSize: AppType.label),
             ),
           ),
         ];
@@ -568,7 +568,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s16 + MediaQuery.viewInsetsOf(ctx).bottom),
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
                 Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1505,7 +1505,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                   child: Row(children: [
                     Icon(p.isOut ? Icons.logout_rounded : Icons.straighten_rounded,
                         size: 15, color: p.isOut ? AppColors.error : AppColors.iconMuted),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpace.s6),
                     Expanded(
                       child: Text.rich(
                         TextSpan(children: [
@@ -1518,7 +1518,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                           ] else
                             TextSpan(text: 'llegó a ${fmtCm(p.distanceCm)}'),
                         ]),
-                        style: const TextStyle(fontSize: 12.5),
+                        style: const TextStyle(fontSize: AppType.label),
                       ),
                     ),
                     if (!_readOnly)

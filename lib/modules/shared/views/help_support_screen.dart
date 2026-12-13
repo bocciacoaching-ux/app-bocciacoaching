@@ -205,13 +205,13 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
 
               // ── Tutoriales ───────────────────────────────────────────
               _sectionTitle('Tutoriales y guías'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               ..._guidesSection(),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Preguntas frecuentes ─────────────────────────────────
               _sectionTitle('Preguntas frecuentes'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               FutureBuilder<HelpContent>(
                 future: _help,
                 builder: (context, snap) => Column(
@@ -221,7 +221,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                   ],
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Versión de la app ────────────────────────────────────
               Center(
@@ -291,7 +291,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             for (final id in featured)
               if (content.byId(id) case final g?)
                 Padding(
-                  padding: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.only(top: AppSpace.s12),
                   child: _tutorialCard(
                     icon: g.icon,
                     iconColor: AppColors.chart4,
@@ -304,7 +304,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           ]);
         },
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.s12),
       _tutorialCard(
         icon: Icons.picture_as_pdf_outlined,
         iconColor: AppColors.chart2,

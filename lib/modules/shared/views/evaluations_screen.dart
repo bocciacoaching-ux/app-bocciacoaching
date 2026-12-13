@@ -541,7 +541,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                 ),
               ),
               _cards(),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s12),
               FeatureLocked(
                 featureKey: FeatureKeys.coachEvalStrength,
                 child: _ImportCard(
@@ -549,7 +549,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                       builder: (_) => const StrengthImportScreen())),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: AppSpace.s16),
               const InfoCard.info(
                 title: 'Sobre las evaluaciones',
                 message:
@@ -751,7 +751,7 @@ class _ImportCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.border),
@@ -767,16 +767,16 @@ class _ImportCard extends StatelessWidget {
                 ),
                 child: Icon(Icons.upload_file_rounded, color: AppColors.primary),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Importar evaluaciones de fuerza',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textStrong)),
-                    SizedBox(height: 3),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body, color: AppColors.textStrong)),
+                    SizedBox(height: AppSpace.s2),
                     Text('Sube los Excel de las pruebas hechas a mano para sumarlas al histórico del atleta.',
-                        style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.3)),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.3)),
                   ],
                 ),
               ),

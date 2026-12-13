@@ -10,6 +10,8 @@ import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/info_card.dart';
 import '../services/strength_sheet_import.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 enum _RowStatus { listo, error, repetido, guardando, guardado, rechazado }
 
@@ -235,13 +237,13 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
         title: Text('Importar evaluaciones de fuerza',
-            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 17)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
       ),
       bottomNavigationBar: _rows.isEmpty
           ? null
           : SafeArea(
               child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   border: Border(top: BorderSide(color: AppColors.border)),
@@ -255,25 +257,21 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
                             : missingDate > 0
                                 ? 'Falta la fecha en $missingDate archivo${missingDate == 1 ? '' : 's'}.'
                                 : '$ready listo${ready == 1 ? '' : 's'} para importar',
-                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    FilledButton.icon(
-                      onPressed: _saving || _athleteId == null || ready == 0 ? null : _import,
-                      icon: _saving
+                    const SizedBox(width: AppSpace.s12),
+                    AppButton.primary(onPressed: _saving || _athleteId == null || ready == 0 ? null : _import, icon: _saving
                           ? const SizedBox(
                               width: 16, height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                          : const Icon(Icons.cloud_upload_outlined, size: 18),
-                      label: Text(ready <= 1 ? 'Importar' : 'Importar $ready'),
-                    ),
+                          : const Icon(Icons.cloud_upload_outlined, size: 18), child: Text(ready <= 1 ? 'Importar' : 'Importar $ready')),
                   ],
                 ),
               ),
             ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24),
         children: [
           const InfoCard.info(
             title: 'Pruebas hechas a mano',
@@ -283,7 +281,7 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
                 'posición de la bola, así que esas evaluaciones no aparecen en el mapa de la cancha.',
             margin: EdgeInsets.zero,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           _Section(
             title: '1. Atleta',
             child: team == null
@@ -295,8 +293,8 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
                         ? Text('Este equipo no tiene atletas.',
                             style: TextStyle(color: AppColors.textSecondary))
                         : Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
+                            spacing: AppSpace.s12,
+                            runSpacing: AppSpace.s12,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               ConstrainedBox(
@@ -335,22 +333,18 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
                             ],
                           ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpace.s12),
           _Section(
             title: '2. Archivos',
-            trailing: OutlinedButton.icon(
-              onPressed: _picking || _saving ? null : _pickFiles,
-              icon: _picking
+            trailing: AppButton.secondary(onPressed: _picking || _saving ? null : _pickFiles, icon: _picking
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.upload_file_rounded, size: 18),
-              label: Text(_rows.isEmpty ? 'Elegir archivos' : 'Agregar más'),
-            ),
+                  : const Icon(Icons.upload_file_rounded, size: 18), child: Text(_rows.isEmpty ? 'Elegir archivos' : 'Agregar más')),
             child: _rows.isEmpty
-                ? const Text(
+                ? Text(
                     'Puedes elegir varios a la vez, del formato actual (36 lanzamientos) o del '
                     'anterior (34). La fecha se toma del nombre del archivo (31_07_26 → '
                     '31/07/2026) o de la hoja DATOS, y puedes cambiarla.',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.35))
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm, height: 1.35))
                 : Column(
                     children: [
                       for (final r in _rows)
@@ -389,7 +383,7 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -402,12 +396,12 @@ class _Section extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(title,
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textPrimary)),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body, color: AppColors.textPrimary)),
               ),
               if (trailing != null) trailing!,
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           child,
         ],
       ),
@@ -448,8 +442,8 @@ class _FileTile extends StatelessWidget {
                 : AppColors.surfaceVariant;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(4, 8, 8, 10),
+      margin: const EdgeInsets.only(bottom: AppSpace.s8),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s8, AppSpace.s8, AppSpace.s8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color, width: done || bad ? 1.4 : 1),
@@ -466,35 +460,27 @@ class _FileTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.only(top: AppSpace.s12),
                   child: Text(row.fileName,
                       style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                       overflow: TextOverflow.ellipsis),
                 ),
                 if (s != null) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   Text(
                     '${s.hits} aciertos de ${s.count} (${s.accuracy.toStringAsFixed(1)} %) · '
                     '${s.points} de ${s.maxPoints} puntos (${s.effectiveness.toStringAsFixed(1)} %)'
                     '${s.hasDeviation ? ' · con desviación' : ''}'
                     '${s.isPreviousFormat ? ' · formato anterior' : ''}',
-                    style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
+                    spacing: AppSpace.s8,
+                    runSpacing: AppSpace.s6,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      OutlinedButton.icon(
-                        onPressed: done || busy ? null : onDate,
-                        style: OutlinedButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
-                          foregroundColor: row.date == null ? AppColors.error : null,
-                        ),
-                        icon: const Icon(Icons.event_rounded, size: 16),
-                        label: Text(row.date == null ? 'Indicar fecha' : _day(row.date)),
-                      ),
+                      AppButton.secondary(onPressed: done || busy ? null : onDate, icon: const Icon(Icons.event_rounded, size: 16), size: AppButtonSize.sm, color: row.date == null ? AppColors.error : null, child: Text(row.date == null ? 'Indicar fecha' : _day(row.date))),
                       if (done)
                         _Status(icon: Icons.check_circle_rounded, text: 'Guardada', color: AppColors.success)
                       else if (row.status == _RowStatus.guardando)
@@ -503,27 +489,27 @@ class _FileTile extends StatelessWidget {
                   ),
                 ],
                 if (s?.athleteName != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.s6),
                   Text(
                     otherAthlete
                         ? 'El archivo es de ${s!.athleteName}, no del atleta elegido.'
                         : 'Atleta en el archivo: ${s!.athleteName}',
                     style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppType.label,
                         color: otherAthlete ? AppColors.warning : AppColors.textSecondary,
                         fontWeight: otherAthlete ? FontWeight.w600 : FontWeight.normal),
                   ),
                 ],
                 if (s != null && s.dateSource == 'datos' && !done && row.date == s.proposedDate) ...[
-                  const SizedBox(height: 4),
-                  const Text('Fecha tomada de la hoja DATOS: revísala.',
-                      style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                  const SizedBox(height: AppSpace.s4),
+                  Text('Fecha tomada de la hoja DATOS: revísala.',
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ],
                 if (row.message != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.s6),
                   Text(row.message!,
                       style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppType.label,
                           color: row.status == _RowStatus.repetido ? AppColors.warning : AppColors.error)),
                 ],
               ],
@@ -552,8 +538,8 @@ class _Status extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 16, color: color),
-          const SizedBox(width: 4),
-          Text(text, style: TextStyle(fontSize: 12.5, color: color, fontWeight: FontWeight.w600)),
+          const SizedBox(width: AppSpace.s4),
+          Text(text, style: TextStyle(fontSize: AppType.label, color: color, fontWeight: FontWeight.w600)),
         ],
       );
 }

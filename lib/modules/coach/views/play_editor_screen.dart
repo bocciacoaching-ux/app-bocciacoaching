@@ -827,7 +827,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
       ]),
       if (t.kind == 'aerea') ...[
         _label('Cómo cae'),
-        Wrap(spacing: 6, runSpacing: 6, children: [
+        Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           ChoiceChip(
             label: const Text('Queda donde cae'),
             selected: t.land == null,
@@ -860,14 +860,14 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         ]),
         if (t.land != null)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: AppSpace.s4),
             child: Text(
                 'Pica a ${_m(t.land!.dx - 2.5)} de la línea y rueda hasta el final. Si en ese tramo choca bolas, agrégalas abajo.',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ),
       ],
       _label('Fuerza'),
-      Wrap(spacing: 6, runSpacing: 6, children: [
+      Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
         for (final f in PlayScript.forces)
           ChoiceChip(
             label: Text(PlayScript.forceLabels[f]!),
@@ -1014,7 +1014,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         Row(children: [
           Expanded(
               child: Text(t.out ? 'Sale de la cancha' : 'A ${_m(t.toX - 2.5)} de la línea de lanzamiento',
-                  style: const TextStyle(fontSize: 13))),
+                  style: const TextStyle(fontSize: AppType.bodySm))),
           FilterChip(
             visualDensity: VisualDensity.compact,
             avatar: const Icon(Icons.logout_rounded, size: 16),

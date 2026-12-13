@@ -248,7 +248,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       // Sin IntrinsicHeight: los gráficos no informan su altura intrínseca.
       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (var i = 0; i < list.length; i++) ...[
-          if (i > 0) const SizedBox(width: 16),
+          if (i > 0) const SizedBox(width: AppSpace.s16),
           Expanded(flex: list[i].$1, child: list[i].$2!),
         ],
       ]);
@@ -257,13 +257,13 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     return LayoutBuilder(builder: (context, c) {
       final top = <Widget>[
         _header(h, dash),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpace.s12),
         // Atletas entrenando en este momento (solo aparece si hay alguno).
         LiveNowBanner(onOpen: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings)),
         _kpis(h, overview, dash),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpace.s12),
         widget.quickActions,
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
       ];
 
       // ── Computador: tablero.
@@ -276,9 +276,9 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
             roster,
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _planningSection(h)),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpace.s16),
               Expanded(child: _eventsSection(h)),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpace.s16),
               Expanded(child: _evaluationsSection(h)),
             ]),
           ], gap: 16),
@@ -295,7 +295,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
             roster,
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _planningSection(h)),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpace.s16),
               Expanded(child: _eventsSection(h)),
             ]),
             _evaluationsSection(h),
@@ -394,7 +394,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       ),
       CoachKpi(
         Icons.insights_rounded,
-        AppColors.accent6,
+        AppColors.chart3,
         'Rendimiento medio',
         perf.overall == null ? '—' : '${perf.overall!.toStringAsFixed(1).replaceAll('.', ',')} %',
         [

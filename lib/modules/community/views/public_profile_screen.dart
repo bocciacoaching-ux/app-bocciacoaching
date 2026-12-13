@@ -259,7 +259,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
             )
           : null,
       body: _error != null && p == null
-          ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!, textAlign: TextAlign.center)))
+          ? Center(child: Padding(padding: const EdgeInsets.all(AppSpace.s24), child: Text(_error!, textAlign: TextAlign.center)))
           : p == null || _tabController == null
               ? const Center(child: CircularProgressIndicator())
               : NestedScrollView(
@@ -289,7 +289,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
         labelColor: AppColors.textPrimary,
         unselectedLabelColor: AppColors.textSecondary,
         indicatorColor: AppColors.primary,
-        labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+        labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm),
         tabs: [
           if (_withAbout) const Tab(text: 'Perfil'),
           const Tab(text: 'Publicaciones'),
@@ -315,11 +315,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
     final follow = p.isMe
         ? (_about == null
             ? null
-            : OutlinedButton.icon(
-                onPressed: _editAbout,
-                icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Editar perfil'),
-              ))
+            : AppButton.secondary(onPressed: _editAbout, icon: const Icon(Icons.edit_outlined, size: 18), child: const Text('Editar perfil')))
         : p.blocked
             ? AppButton.secondary(onPressed: _busy ? null : _unblock, icon: const Icon(Icons.block_rounded, size: 18), child: const Text('Desbloquear'))
             : _busy
@@ -337,15 +333,15 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
               verified: a.verified,
               sealSize: 18,
               textAlign: wide ? TextAlign.start : TextAlign.center,
-              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+              style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800)),
           if (_about?.intro?.headline != null)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: AppSpace.s2),
               child: Text(_about!.intro!.headline!,
                   textAlign: wide ? TextAlign.start : TextAlign.center,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+                  style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
             ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           Wrap(
             alignment: wide ? WrapAlignment.start : WrapAlignment.center,
             spacing: AppSpace.s6,

@@ -7,19 +7,20 @@ import '../../../core/reports/athlete_home.dart';
 import '../../../core/reports/team_wellness.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../shared/widgets/stats_layout.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Colores y formatos compartidos por las tarjetas del bienestar del equipo.
 abstract final class TeamWellnessStyle {
-  static const green = AppColors.success;
+  static final green = AppColors.success;
   static const yellow = Color(0xFFE8B13D);
   static const red = Color(0xFFD03B3B);
   static const empty = Color(0xFFEEF0F3);
 
-  static const dimColors = {
-    WellnessDimension.sleep: AppColors.accent6,
+  static final dimColors = {
+    WellnessDimension.sleep: AppColors.chart3,
     WellnessDimension.fatigue: AppColors.warning,
     WellnessDimension.musclePain: Color(0xFFC0392B),
-    WellnessDimension.stress: AppColors.accent5,
+    WellnessDimension.stress: AppColors.chart2,
     WellnessDimension.mood: Color(0xFF2E86C1),
   };
 
@@ -27,7 +28,7 @@ abstract final class TeamWellnessStyle {
         'Green' => green,
         'Yellow' => yellow,
         'Red' => red,
-        _ => AppColors.neutral5,
+        _ => AppColors.iconMuted,
       };
 
   static String levelName(String? level) => switch (level) {
@@ -41,7 +42,7 @@ abstract final class TeamWellnessStyle {
   static String day(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
   static const weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
-  static const legend = [
+  static final legend = [
     ('Óptimo', green),
     ('Precaución', yellow),
     ('Riesgo', red),
@@ -64,7 +65,7 @@ class TeamWellnessHeatmap extends StatelessWidget {
   Widget build(BuildContext context) {
     final cols = analytics.days(14);
     final rows = analytics.heatmap(14);
-    const head = TextStyle(fontSize: 10.5, color: AppColors.textSecondary, height: 1.2);
+    final head = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.2);
 
     Widget cell(HomeWellness? w, DateTime d, String name) {
       final color = w == null ? TeamWellnessStyle.empty : TeamWellnessStyle.levelColor(w.level);
@@ -80,15 +81,15 @@ class TeamWellnessHeatmap extends StatelessWidget {
           child: Container(
             width: _cellW,
             height: _cellH,
-            margin: const EdgeInsets.all(_gap / 2),
+            margin: const EdgeInsets.all(_gap / AppSpace.s2),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6)),
             child: Text(text,
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: AppType.caption,
                   fontWeight: FontWeight.w600,
                   color: w == null
-                      ? AppColors.neutral5
+                      ? AppColors.textSecondary
                       : (w.level == 'Yellow' ? Colors.black87 : Colors.white),
                 )),
           ),
@@ -107,9 +108,9 @@ class TeamWellnessHeatmap extends StatelessWidget {
               child: Text('${TeamWellnessStyle.weekdays[d.weekday - 1]}\n${d.day}',
                   textAlign: TextAlign.center, style: head),
             ),
-          const SizedBox(width: 48, child: Text('Prom.', textAlign: TextAlign.center, style: head)),
+          SizedBox(width: 48, child: Text('Prom.', textAlign: TextAlign.center, style: head)),
         ]),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         for (final r in rows)
           Row(children: [
             SizedBox(
@@ -118,11 +119,11 @@ class TeamWellnessHeatmap extends StatelessWidget {
                 onTap: () => onAthlete(r.athlete),
                 borderRadius: BorderRadius.circular(6),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s2),
                   child: Text(r.athlete.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, color: AppColors.primary, fontWeight: FontWeight.w500)),
+                      style: TextStyle(fontSize: AppType.bodySm, color: AppColors.primary, fontWeight: FontWeight.w500)),
                 ),
               ),
             ),
@@ -131,7 +132,7 @@ class TeamWellnessHeatmap extends StatelessWidget {
               width: 48,
               child: Text(r.average == null ? '-' : TeamWellnessStyle.n(r.average!),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.black)),
+                  style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
             ),
           ]),
       ],
@@ -147,8 +148,8 @@ class TeamWellnessHeatmap extends StatelessWidget {
             const StatsMessage(icon: Icons.groups_outlined, text: 'El equipo no tiene atletas activos.')
           else
             SingleChildScrollView(scrollDirection: Axis.horizontal, child: table),
-          const SizedBox(height: 8),
-          const StatsLegend(TeamWellnessStyle.legend),
+          const SizedBox(height: AppSpace.s8),
+          StatsLegend(TeamWellnessStyle.legend),
         ],
       ),
     );
@@ -160,7 +161,7 @@ class TeamWellnessTrend extends StatelessWidget {
   final TeamWellnessAnalytics analytics;
   const TeamWellnessTrend({required this.analytics, super.key});
 
-  static const _axis = TextStyle(fontSize: 10, color: AppColors.textSecondary);
+  static final _axis = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +174,7 @@ class TeamWellnessTrend extends StatelessWidget {
       if (v != i.toDouble() || i < 0 || i > last) return const SizedBox.shrink();
       if (i != last && (i % 7 != 0 || last - i < 4)) return const SizedBox.shrink();
       return Padding(
-          padding: const EdgeInsets.only(top: 6), child: Text(TeamWellnessStyle.day(days[i].date), style: _axis));
+          padding: const EdgeInsets.only(top: AppSpace.s6), child: Text(TeamWellnessStyle.day(days[i].date), style: _axis));
     }
 
     final spots = [
@@ -193,7 +194,7 @@ class TeamWellnessTrend extends StatelessWidget {
       gridData: FlGridData(
         drawVerticalLine: false,
         horizontalInterval: 1,
-        getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+        getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
       ),
       borderData: FlBorderData(show: false),
       titlesData: FlTitlesData(
@@ -218,7 +219,7 @@ class TeamWellnessTrend extends StatelessWidget {
               LineTooltipItem(
                 '${TeamWellnessStyle.day(days[s.x.round()].date)}\nEquipo: ${TeamWellnessStyle.n(s.y)} · '
                 '${days[s.x.round()].responseRate.round()} % respondió',
-                const TextStyle(color: Colors.white, fontSize: 11.5),
+                const TextStyle(color: Colors.white, fontSize: AppType.caption),
               ),
           ],
         ),
@@ -262,7 +263,7 @@ class TeamWellnessTrend extends StatelessWidget {
           fitInsideVertically: true,
           getTooltipItem: (g, gi, r, ri) => BarTooltipItem(
             '${TeamWellnessStyle.day(days[g.x].date)}: ${r.toY.round()} % respondió',
-            const TextStyle(color: Colors.white, fontSize: 11.5),
+            const TextStyle(color: Colors.white, fontSize: AppType.caption),
           ),
         ),
       ),
@@ -288,10 +289,10 @@ class TeamWellnessTrend extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(height: 200, child: average),
-                const SizedBox(height: 14),
-                const Text('% de atletas que respondieron',
-                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.s12),
+                Text('% de atletas que respondieron',
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                const SizedBox(height: AppSpace.s6),
                 SizedBox(height: 56, child: rate),
               ],
             ),
@@ -314,28 +315,28 @@ class TeamWellnessAlerts extends StatelessWidget {
           ? const StatsMessage(icon: Icons.verified_outlined, text: 'Nadie necesita atención especial por ahora.')
           : Column(children: [
               for (final (i, a) in alerts.take(8).indexed) ...[
-                if (i > 0) const Divider(height: 1, color: AppColors.neutral9),
+                if (i > 0) Divider(height: 1, color: AppColors.background),
                 InkWell(
                   onTap: () => onAthlete(a.athlete),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Padding(
-                        padding: const EdgeInsets.only(top: 3),
+                        padding: const EdgeInsets.only(top: AppSpace.s2),
                         child: Icon(
                           a.severity >= 2 ? Icons.error_rounded : Icons.warning_amber_rounded,
                           size: 16,
                           color: a.severity >= 2 ? TeamWellnessStyle.red : const Color(0xFFB7860B),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AppSpace.s8),
                       Expanded(
                         child: Text.rich(
                           TextSpan(children: [
                             TextSpan(text: '${a.athlete.name} ', style: const TextStyle(fontWeight: FontWeight.w700)),
                             TextSpan(text: a.text),
                           ]),
-                          style: const TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.textPrimary),
+                          style: TextStyle(fontSize: AppType.bodySm, height: 1.35, color: AppColors.textPrimary),
                         ),
                       ),
                     ]),
@@ -363,11 +364,11 @@ class TeamWellnessDimensions extends StatelessWidget {
           : Column(children: [
               for (final d in dimensions)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
                   child: Row(children: [
                     SizedBox(
                       width: 116,
-                      child: Text(d.dimension.label, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary)),
+                      child: Text(d.dimension.label, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary)),
                     ),
                     Expanded(
                       child: ClipRRect(
@@ -376,7 +377,7 @@ class TeamWellnessDimensions extends StatelessWidget {
                           value: d.value == null ? 0 : (d.value! / 5).clamp(0.0, 1.0),
                           minHeight: 10,
                           color: TeamWellnessStyle.dimColors[d.dimension],
-                          backgroundColor: AppColors.neutral8,
+                          backgroundColor: AppColors.surfaceVariant,
                         ),
                       ),
                     ),
@@ -384,7 +385,7 @@ class TeamWellnessDimensions extends StatelessWidget {
                       width: 44,
                       child: Text(d.value == null ? '-' : TeamWellnessStyle.n(d.value!),
                           textAlign: TextAlign.right,
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.black)),
+                          style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
                     ),
                     SizedBox(width: 64, child: _Delta(d.diff)),
                   ]),
@@ -406,7 +407,7 @@ class _Delta extends StatelessWidget {
     final color = flat ? AppColors.textSecondary : (d > 0 ? AppColors.success : AppColors.error);
     final arrow = flat ? '=' : (d > 0 ? '▲' : '▼');
     return Text('$arrow ${TeamWellnessStyle.n(d.abs())}',
-        textAlign: TextAlign.right, style: TextStyle(fontSize: 12, color: color));
+        textAlign: TextAlign.right, style: TextStyle(fontSize: AppType.label, color: color));
   }
 }
 
