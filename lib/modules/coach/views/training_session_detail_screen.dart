@@ -21,6 +21,7 @@ import 'micro_planner_screen.dart';
 import '../widgets/macrocycle_style.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../widgets/session_schedule_sheet.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
 /// Abre el detalle de una sesión sin perder la pantalla de origen: en
@@ -86,6 +87,26 @@ class _TrainingSessionDetailScreenState
                         size: 18, color: AppColors.primary),
                     SizedBox(width: 8),
                     Text('Editar en el planificador'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'copy',
+                child: Row(
+                  children: [
+                    Icon(Icons.copy_all_rounded, size: 18, color: AppColors.primary),
+                    SizedBox(width: 8),
+                    Text('Copiar a otro día'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'move',
+                child: Row(
+                  children: [
+                    Icon(Icons.event_repeat_rounded, size: 18, color: AppColors.primary),
+                    SizedBox(width: 8),
+                    Text('Mover a otra fecha'),
                   ],
                 ),
               ),
@@ -1294,6 +1315,19 @@ class _TrainingSessionDetailScreenState
           ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar(
               'La sesión ya empezó: no se puede editar.', type: NoticeType.warning));
         }
+        break;
+      case 'copy':
+        showSessionScheduleSheet(context, session.trainingSessionId!, SessionScheduleMode.copy);
+        break;
+      case 'move':
+        if (!_isScheduled(session)) {
+          ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar(
+              'La sesión ya empezó: no se puede mover. Puedes copiarla a otro día.', type: NoticeType.warning));
+          break;
+        }
+        showSessionScheduleSheet(context, session.trainingSessionId!, SessionScheduleMode.move).then((moved) {
+          if (moved && mounted) provider.loadFullSession(session.trainingSessionId!);
+        });
         break;
       case 'delete':
         _confirmDeleteSession(session, provider);

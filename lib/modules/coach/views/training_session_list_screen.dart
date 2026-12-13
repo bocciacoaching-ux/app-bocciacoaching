@@ -8,6 +8,7 @@ import '../../../data/models/training_session.dart';
 import '../../../data/providers/training_session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
+import '../widgets/session_schedule_sheet.dart';
 import 'micro_planner_screen.dart';
 import 'training_session_detail_screen.dart';
 import '../../../shared/widgets/master_detail.dart';
@@ -376,19 +377,31 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                 _openDetail(s.trainingSessionId);
               case 'edit':
                 _editData(s.trainingSessionId);
+              case 'copy':
+                _schedule(s.trainingSessionId, SessionScheduleMode.copy);
+              case 'move':
+                _schedule(s.trainingSessionId, SessionScheduleMode.move);
               case 'delete':
                 _delete(s);
             }
           },
-          itemBuilder: (_) => const [
-            PopupMenuItem(
+          itemBuilder: (_) => [
+            const PopupMenuItem(
                 value: 'open',
                 child: ListTile(
                     dense: true, leading: Icon(Icons.edit_note_rounded), title: Text('Ver y editar tandas'))),
-            PopupMenuItem(
+            const PopupMenuItem(
                 value: 'edit',
                 child: ListTile(dense: true, leading: Icon(Icons.tune_rounded), title: Text('Cambiar día y duración'))),
-            PopupMenuItem(
+            const PopupMenuItem(
+                value: 'copy',
+                child: ListTile(dense: true, leading: Icon(Icons.copy_all_rounded), title: Text('Copiar a otro día'))),
+            if ((s.status ?? 'programada').toLowerCase() == 'programada')
+              const PopupMenuItem(
+                  value: 'move',
+                  child: ListTile(
+                      dense: true, leading: Icon(Icons.event_repeat_rounded), title: Text('Mover a otra fecha'))),
+            const PopupMenuItem(
                 value: 'delete',
                 child: ListTile(
                     dense: true,
@@ -485,6 +498,11 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
     _md
         .open(context, (_) => TrainingSessionDetailScreen(sessionId: sessionId), key: sessionId)
         .then((_) => _reload());
+  }
+
+  Future<void> _schedule(String sessionId, SessionScheduleMode mode) async {
+    final changed = await showSessionScheduleSheet(context, sessionId, mode);
+    if (changed && mounted) _reload();
   }
 
   Future<void> _editData(String sessionId) async {
