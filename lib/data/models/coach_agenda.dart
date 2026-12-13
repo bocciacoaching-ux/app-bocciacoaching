@@ -108,6 +108,12 @@ class AgendaSession {
   /// Hora programada ("HH:mm"); puede haber varias sesiones el mismo día.
   final String? scheduledTime;
 
+  /// Lanzamientos de las tandas ya hechas.
+  final int doneThrows;
+
+  /// Bloques en orden con sus lanzamientos (barra de reparto).
+  final List<AgendaBlock> blocks;
+
   const AgendaSession({
     required this.id,
     required this.microcycleId,
@@ -125,7 +131,12 @@ class AgendaSession {
     required this.parts,
     required this.hasTheory,
     this.scheduledTime,
+    this.doneThrows = 0,
+    this.blocks = const [],
   });
+
+  /// Aún no se inicia: se puede mover de día.
+  bool get canMove => !isDone && !inProgress && !cancelled;
 
   String get statusKey => status.trim().toLowerCase();
   bool get isDone => statusKey == 'terminada' || statusKey == 'finalizada';
@@ -157,7 +168,20 @@ class AgendaSession {
         parts: _i(j['parts']),
         hasTheory: j['hasTheory'] == true,
         scheduledTime: (j['scheduledTime']?.toString() ?? '').isEmpty ? null : j['scheduledTime'].toString(),
+        doneThrows: _i(j['doneThrows']),
+        blocks: [
+          for (final b in (j['blocks'] as List? ?? const []).whereType<Map>())
+            AgendaBlock(_s(b['name']), _i(b['throws']), isTheory: b['isTheory'] == true),
+        ],
       );
+}
+
+/// Bloque de una sesión en la agenda.
+class AgendaBlock {
+  final String name;
+  final int throws;
+  final bool isTheory;
+  const AgendaBlock(this.name, this.throws, {this.isTheory = false});
 }
 
 class AgendaMicro {
