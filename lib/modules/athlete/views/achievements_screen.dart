@@ -381,14 +381,15 @@ class _AchievementCard extends StatelessWidget {
                     ],
                   ),
                 ],
-                if ((a.coachName ?? '').isNotEmpty) ...[
+                if (a.coachNames.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       const Icon(Icons.sports_outlined, size: 16, color: AppColors.neutral4),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: Text('Entrenador: ${a.coachName}',
+                        child: Text(
+                            '${a.coachNames.length == 1 ? 'Entrenador' : 'Entrenadores'}: ${a.coachNames.join(', ')}',
                             style: const TextStyle(color: AppColors.neutral3, fontSize: 12.5)),
                       ),
                     ],
@@ -433,7 +434,9 @@ class _AchievementEditorState extends State<_AchievementEditor> {
   late Medal _medal;
   String? _category;
   String? _modality;
-  late String _coachChoice;
+  /// Entrenadores de la app marcados (ids) y los escritos a mano (sin cuenta).
+  final Set<String> _coaches = {};
+  final List<String> _freeCoaches = [];
   late String _teamChoice;
   bool _saving = false;
   String? _error;
@@ -452,17 +455,22 @@ class _AchievementEditorState extends State<_AchievementEditor> {
     _medal = a?.medal ?? Medal.oro;
     _category = kBocciaCategories.contains(a?.category) ? a?.category : null;
     _modality = kAchievementModalities.containsKey(a?.modality) ? a?.modality : null;
-    final known = a?.coachId != null && widget.coaches.any((c) => c.id == a!.coachId);
-    if (known) {
-      _coachChoice = a!.coachId!;
-      _coachName = TextEditingController();
-    } else if ((a?.coachName ?? '').isNotEmpty) {
-      _coachChoice = _other;
-      _coachName = TextEditingController(text: a!.coachName);
-    } else {
+    _coachName = TextEditingController();
+    final refs = a == null
+        ? const <AchievementCoachRef>[]
+        : a.coaches.isNotEmpty
+            ? a.coaches
+            : [if ((a.coachName ?? '').isNotEmpty || a.coachId != null) AchievementCoachRef(id: a.coachId, name: a.coachName ?? '')];
+    for (final r in refs) {
+      if (r.id != null && widget.coaches.any((c) => c.id == r.id)) {
+        _coaches.add(r.id!);
+      } else if (r.name.trim().isNotEmpty) {
+        _freeCoaches.add(r.name.trim());
+      }
+    }
+    if (a == null) {
       final current = widget.coaches.where((c) => c.current).toList();
-      _coachChoice = a == null && current.length == 1 ? current.first.id : _none;
-      _coachName = TextEditingController();
+      if (current.length == 1) _coaches.add(current.first.id);
     }
 
     // Equipo o club: de la lista (actual o de logros anteriores) o escrito.
@@ -507,16 +515,132 @@ class _AchievementEditorState extends State<_AchievementEditor> {
     if (d != null) setState(() => _date = d);
   }
 
+  /// Pasa el nombre escrito a la lista de entrenadores sin cuenta.
+  void _addFreeCoach() {
+    final name = _coachName.text.trim();
+    if (name.length < 3) return;
+    final exists = _freeCoaches.any((n) => n.toLowerCase() == name.toLowerCase()) ||
+        widget.coaches.any((c) => c.name.toLowerCase() == name.toLowerCase() && _coaches.contains(c.id));
+    setState(() {
+      if (!exists) _freeCoaches.add(name);
+      _coachName.clear();
+    });
+  }
+
+  /// Entrenadores de la app agrupados por equipo; los de logros anteriores al final.
+  List<(String, List<AchievementCoach>)> get _coachGroups {
+    final groups = <String, List<AchievementCoach>>{};
+    for (final c in widget.coaches.where((c) => c.current)) {
+      (groups[(c.teamName ?? '').trim().isEmpty ? 'Mis equipos' : c.teamName!.trim()] ??= []).add(c);
+    }
+    final past = widget.coaches.where((c) => !c.current).toList();
+    return [
+      for (final e in groups.entries) (e.key, e.value),
+      if (past.isNotEmpty) ('De logros anteriores', past),
+    ];
+  }
+
+  Widget _coachSelector() {
+    Widget tile(AchievementCoach c) {
+      final on = _coaches.contains(c.id);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Material(
+          color: on ? AppColors.primary10 : AppColors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: on ? AppColors.primary : AppColors.neutral8),
+          ),
+          child: CheckboxListTile(
+            value: on,
+            onChanged: (v) => setState(() => v == true ? _coaches.add(c.id) : _coaches.remove(c.id)),
+            dense: true,
+            activeColor: AppColors.primary,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            secondary: CircleAvatar(
+              radius: 17,
+              backgroundColor: AppColors.primary20,
+              backgroundImage: (c.image ?? '').startsWith('http') ? NetworkImage(c.image!) : null,
+              child: (c.image ?? '').startsWith('http')
+                  ? null
+                  : Text(_initials(c.name), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+            ),
+            title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: c.current || (c.teamName ?? '').isEmpty ? null : Text('${c.teamName} · anterior'),
+          ),
+        ),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Padding(
+        padding: EdgeInsets.only(bottom: 8),
+        child: Text(
+          'Marca a todos los que te acompañaron: selección, región y club. El logro les llega y cada '
+          'entrenador decide si lo muestra en su perfil de la comunidad.',
+          style: TextStyle(fontSize: 12, color: AppColors.neutral4),
+        ),
+      ),
+      for (final (group, coaches) in _coachGroups) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 6, bottom: 6),
+          child: Text(group.toUpperCase(),
+              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.neutral4, letterSpacing: 0.3)),
+        ),
+        for (final c in coaches) tile(c),
+      ],
+      if (widget.coaches.isEmpty)
+        const Padding(
+          padding: EdgeInsets.only(bottom: 6),
+          child: Text('Cuando pertenezcas a un equipo, podrás elegir a tus entrenadores de la lista.',
+              style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
+        ),
+      if (_freeCoaches.isNotEmpty) ...[
+        const Padding(
+          padding: EdgeInsets.only(top: 6, bottom: 6),
+          child: Text('SIN CUENTA EN LA APP',
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.neutral4, letterSpacing: 0.3)),
+        ),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final n in _freeCoaches)
+            InputChip(label: Text(n), onDeleted: () => setState(() => _freeCoaches.remove(n))),
+        ]),
+      ],
+      const SizedBox(height: 8),
+      TextFormField(
+        controller: _coachName,
+        textCapitalization: TextCapitalization.words,
+        maxLength: 150,
+        onFieldSubmitted: (_) => _addFreeCoach(),
+        decoration: _dec('Agregar entrenador por nombre', icon: Icons.person_add_alt_outlined, hint: 'Si no está en la app').copyWith(
+          counterText: '',
+          suffixIcon: IconButton(
+            tooltip: 'Agregar',
+            icon: const Icon(Icons.add_circle_outline_rounded),
+            onPressed: _addFreeCoach,
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  static String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    return (parts.first[0] + (parts.length > 1 ? parts[1][0] : '')).toUpperCase();
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    String? coachId;
-    String? coachName;
-    if (_coachChoice == _other) {
-      coachName = _coachName.text.trim().isEmpty ? null : _coachName.text.trim();
-    } else if (_coachChoice != _none) {
-      final c = widget.coaches.firstWhere((c) => c.id == _coachChoice);
-      coachId = c.id;
-      coachName = c.name;
+    _addFreeCoach();
+    final coaches = <AchievementCoachRef>[
+      for (final c in widget.coaches)
+        if (_coaches.contains(c.id)) AchievementCoachRef(id: c.id, name: c.name, teamName: c.teamName),
+      for (final n in _freeCoaches) AchievementCoachRef(name: n),
+    ];
+    if (coaches.length > 8) {
+      setState(() => _error = 'Puedes marcar máximo 8 entrenadores por logro.');
+      return;
     }
     String? teamId;
     String? teamName;
@@ -542,8 +666,9 @@ class _AchievementEditorState extends State<_AchievementEditor> {
       modality: _modality,
       medal: _medal,
       position: int.tryParse(_position.text.trim()),
-      coachId: coachId,
-      coachName: coachName,
+      coachId: coaches.isEmpty ? null : coaches.first.id,
+      coachName: coaches.isEmpty ? null : coaches.first.name,
+      coaches: coaches,
       teamId: teamId,
       teamName: teamName,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
@@ -782,46 +907,8 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                     child: Text('El logro es tuyo: se sigue viendo aunque cambies de equipo.',
                         style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
                   ),
-                  _label('Entrenador a cargo'),
-                  DropdownButtonFormField<String>(
-                    initialValue: _coachChoice,
-                    isExpanded: true,
-                    decoration: _dec('¿Quién te acompañó en este logro?', icon: Icons.sports_outlined),
-                    items: [
-                      const DropdownMenuItem(value: _none, child: Text('Sin entrenador')),
-                      for (final c in widget.coaches)
-                        DropdownMenuItem(
-                          value: c.id,
-                          child: Text(
-                            [
-                              c.name,
-                              if ((c.teamName ?? '').isNotEmpty) c.teamName!,
-                              if (!c.current) 'anterior',
-                            ].join(' · '),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      const DropdownMenuItem(value: _other, child: Text('Otro entrenador…')),
-                    ],
-                    onChanged: (v) => setState(() => _coachChoice = v ?? _none),
-                  ),
-                  if (_coachChoice == _other) ...[
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _coachName,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: _dec('Nombre del entrenador', icon: Icons.person_outline_rounded,
-                          hint: 'Si no está en la app'),
-                      validator: (v) =>
-                          _coachChoice == _other && (v ?? '').trim().length < 3 ? 'Escribe el nombre' : null,
-                    ),
-                  ],
-                  if (widget.coaches.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 6),
-                      child: Text('Cuando pertenezcas a un equipo, podrás elegir a tu entrenador de la lista.',
-                          style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
-                    ),
+                  _label('Entrenadores que comparten este logro'),
+                  _coachSelector(),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _notes,

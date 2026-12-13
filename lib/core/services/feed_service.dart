@@ -260,6 +260,20 @@ class FeedService {
         'No se pudo guardar.',
       );
 
+  Future<FeedResult<CommunityAbout>> setAthletesVisibility(ProfileVisibility v) => _call(
+        () => HttpLogger.put(Uri.parse('$_base/me/about/athletes'),
+            headers: _json, body: jsonEncode({'visibility': v.key}), showErrorNotices: false),
+        (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar.',
+      );
+
+  Future<FeedResult<CommunityAbout>> showAthleteAchievement(String achievementId, bool show) => _call(
+        () => HttpLogger.put(Uri.parse('$_base/me/about/athletes/$achievementId'),
+            headers: _json, body: jsonEncode({'show': show}), showErrorNotices: false),
+        (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar.',
+      );
+
   Future<FeedResult<CommunityAbout>> deleteItem(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/me/about/items/$id'), showErrorNotices: false),
         (d) => CommunityAbout.fromJson(d as Map<String, dynamic>),

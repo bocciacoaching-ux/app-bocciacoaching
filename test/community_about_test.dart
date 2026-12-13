@@ -40,4 +40,49 @@ void main() {
     expect(e.toJson()['category'], isNull);
     expect(e.toJson()['visibility'], 'private');
   });
+
+  test('logros de sus deportistas: medallero, detalle y ocultos', () {
+    final a = CommunityAbout.fromJson({
+      'isMe': true,
+      'athletes': {
+        'visibility': 'followers',
+        'gold': 1,
+        'tournaments': 1,
+        'items': [
+          {
+            'achievementId': 'x',
+            'athleteId': 'c',
+            'athleteName': 'Cristian A.',
+            'tournament': 'Copa Andina',
+            'eventDate': '2026-12-10T00:00:00',
+            'level': 'internacional',
+            'medal': 'oro',
+            'category': 'BC2',
+            'modality': 'individual',
+            'location': 'Lima',
+            'teamName': 'Selección Colombia',
+            'otherCoaches': ['Laura M.'],
+          },
+          {'achievementId': 'y', 'athleteName': 'Kevin', 'tournament': 'Abierto', 'medal': 'bronce', 'hidden': true},
+        ],
+      },
+    });
+    final g = a.athletes!;
+    expect(g.visibility, ProfileVisibility.followers);
+    expect(g.items.first.medalEmoji, '🥇');
+    expect(g.items.first.levelLabel, 'Internacional');
+    expect(g.items.first.detail, 'BC2 individual · Lima · dic 2026 · con Selección Colombia');
+    expect(g.items.first.otherCoaches, ['Laura M.']);
+    expect(g.items.last.hidden, isTrue);
+    expect(a.hasContent, isTrue);
+
+    final onlyHidden = CommunityAbout.fromJson({
+      'athletes': {
+        'items': [
+          {'achievementId': 'y', 'tournament': 'Abierto', 'hidden': true},
+        ],
+      },
+    });
+    expect(onlyHidden.hasContent, isFalse);
+  });
 }

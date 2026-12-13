@@ -46,7 +46,14 @@ class CommunityAboutView extends StatelessWidget {
 
   /// Solo para el dueño: abre la edición.
   final VoidCallback? onEdit;
-  const CommunityAboutView({required this.about, this.onEdit, super.key});
+
+  /// Solo para el dueño: muestra u oculta en su perfil un logro de sus deportistas.
+  final Future<void> Function(CommunityAthleteAchievement item, bool show)? onToggleAthlete;
+
+  /// Abre el perfil de un deportista.
+  final void Function(String athleteId)? onAthlete;
+
+  const CommunityAboutView({required this.about, this.onEdit, this.onToggleAthlete, this.onAthlete, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +61,7 @@ class CommunityAboutView extends StatelessWidget {
     final intro = about.intro;
     final showIntro = intro != null && !intro.isEmpty;
 
-    if (!about.hasContent) {
+    if (!about.hasContent && (about.athletes?.items.isEmpty ?? true)) {
       return ListView(padding: const EdgeInsets.all(24), children: [
         const SizedBox(height: 24),
         const Icon(Icons.badge_outlined, size: 44, color: AppColors.neutral5),
@@ -106,6 +113,15 @@ class CommunityAboutView extends StatelessWidget {
             ]),
           );
 
+    final athletes = about.athletes == null || about.athletes!.items.isEmpty
+        ? null
+        : _AthletesCard(
+            data: about.athletes!,
+            isMe: about.isMe,
+            onToggle: onToggleAthlete,
+            onAthlete: onAthlete,
+          );
+
     return LayoutBuilder(builder: (context, c) {
       final wide = c.maxWidth >= 900;
       final right = [achievements, experience].whereType<Widget>().toList();
@@ -113,13 +129,14 @@ class CommunityAboutView extends StatelessWidget {
             for (final (i, w) in items.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
           ]);
       return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 96), children: [
+        if (athletes != null) ...[athletes, const SizedBox(height: 12)],
         if (wide && bio != null && right.isNotEmpty)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(flex: 10, child: bio),
             const SizedBox(width: 12),
             Expanded(flex: 13, child: column(right)),
           ])
-        else
+        else if (bio != null || right.isNotEmpty)
           column([if (bio != null) bio, ...right]),
         if (onEdit != null) ...[
           const SizedBox(height: 14),
@@ -289,6 +306,150 @@ class _ExperienceTile extends StatelessWidget {
           ),
         ),
       ]),
+    );
+  }
+}
+
+
+/// "Logros de mis deportistas": medallero y lista de logros en los que lo marcaron.
+class _AthletesCard extends StatefulWidget {
+  final CommunityAthleteAchievements data;
+  final bool isMe;
+  final Future<void> Function(CommunityAthleteAchievement item, bool show)? onToggle;
+  final void Function(String athleteId)? onAthlete;
+  const _AthletesCard({required this.data, required this.isMe, this.onToggle, this.onAthlete});
+
+  @override
+  State<_AthletesCard> createState() => _AthletesCardState();
+}
+
+class _AthletesCardState extends State<_AthletesCard> {
+  static const _preview = 5;
+  bool _all = false;
+  final Set<String> _busy = {};
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.data;
+    final items = _all ? d.items : d.items.take(_preview).toList();
+
+    Widget tally(String emoji, int n, String label) => Expanded(
+          child: Semantics(
+            label: '$n $label',
+            excludeSemantics: true,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
+              child: Column(children: [
+                Text(emoji.isEmpty ? '$n' : '$emoji $n',
+                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              ]),
+            ),
+          ),
+        );
+
+    return _Card(
+      title: 'Logros de mis deportistas',
+      icon: Icons.military_tech_outlined,
+      badge: widget.isMe && d.visibility != null ? VisibilityPill(d.visibility!) : null,
+      trailing: widget.isMe ? null : 'registrados por sus deportistas',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(
+          widget.isMe
+              ? 'Logros en los que tus deportistas te marcaron como entrenador. Tú decides cuáles se muestran.'
+              : 'Medallas y torneos en los que sus deportistas lo marcaron como entrenador',
+          style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 10),
+        Row(children: [
+          tally('🥇', d.gold, 'Oro'),
+          const SizedBox(width: 8),
+          tally('🥈', d.silver, 'Plata'),
+          const SizedBox(width: 8),
+          tally('🥉', d.bronze, 'Bronce'),
+          const SizedBox(width: 8),
+          tally('', d.tournaments, 'Torneos'),
+        ]),
+        const SizedBox(height: 8),
+        for (final (i, a) in items.indexed) ...[
+          if (i > 0) const Divider(height: 1, color: AppColors.neutral9),
+          _row(a),
+        ],
+        if (d.items.length > _preview)
+          Center(
+            child: TextButton(
+              onPressed: () => setState(() => _all = !_all),
+              child: Text(_all ? 'Ver menos' : 'Ver los ${d.items.length} logros'),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _row(CommunityAthleteAchievement a) {
+    final busy = _busy.contains(a.id);
+    final detail = a.detail;
+    final also = widget.isMe && a.otherCoaches.isNotEmpty ? 'También: ${a.otherCoaches.join(', ')}' : null;
+    return Opacity(
+      opacity: a.hidden ? 0.55 : 1,
+      child: InkWell(
+        onTap: widget.onAthlete == null || a.athleteId.isEmpty ? null : () => widget.onAthlete!(a.athleteId),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          child: Row(children: [
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: switch (a.medal) {
+                  'oro' => const Color(0xFFFFF4CC),
+                  'plata' => const Color(0xFFEEF0F3),
+                  'bronce' => const Color(0xFFF8E2D2),
+                  _ => const Color(0xFFE6EEF4),
+                },
+              ),
+              child: Text(a.medalEmoji, style: const TextStyle(fontSize: 17)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${a.athleteName} · ${a.tournament}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                if (detail.isNotEmpty)
+                  Text(detail, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                if (also != null) Text(also, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(color: const Color(0xFFE6EEF4), borderRadius: BorderRadius.circular(10)),
+              child: Text(a.levelLabel, style: const TextStyle(fontSize: 11.5, color: Color(0xFF2F5D78))),
+            ),
+            if (widget.isMe && widget.onToggle != null)
+              busy
+                  ? const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                    )
+                  : IconButton(
+                      tooltip: a.hidden ? 'Mostrar en mi perfil' : 'Ocultar de mi perfil',
+                      icon: Icon(a.hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                          color: a.hidden ? AppColors.error : AppColors.primary),
+                      onPressed: () async {
+                        setState(() => _busy.add(a.id));
+                        await widget.onToggle!(a, a.hidden);
+                        if (mounted) setState(() => _busy.remove(a.id));
+                      },
+                    ),
+          ]),
+        ),
+      ),
     );
   }
 }
