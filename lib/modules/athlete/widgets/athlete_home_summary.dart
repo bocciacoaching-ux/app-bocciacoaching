@@ -147,7 +147,7 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
               decoration: BoxDecoration(
                 color: AppColors.primaryContainer,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFC9DCE8)),
+                border: Border.all(color: AppColors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,7 +306,7 @@ class _TodayCard extends StatelessWidget {
             if (!session.isDone) ...[
               const SizedBox(height: AppSpace.s8),
               FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: AppColors.surface, foregroundColor: const Color(0xFF2F5D78)),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.surface, foregroundColor: AppColors.primary),
                 onPressed: () async {
                   await Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => TrainingPlayerScreen(sessionId: session.id)));
@@ -396,11 +396,11 @@ class _Week extends StatelessWidget {
 
   Widget _day(HomeDay d, int i, bool isToday) {
     final (bg, fg, mark) = switch (d.status) {
-      'done' => (const Color(0xFFDDF2E3), const Color(0xFF16692B), '✓'),
-      'missed' => (const Color(0xFFFBE0E0), const Color(0xFF9B2222), '✗'),
-      'partial' => (const Color(0xFFFFF0D6), const Color(0xFF8A5A14), '½'),
-      'pending' => (const Color(0xFFE6EEF4), const Color(0xFF2F5D78), isToday ? 'Hoy' : '•'),
-      _ => (const Color(0xFFF4F6F9), AppColors.textSecondary, isToday ? 'Hoy' : '–'),
+      'done' => (AppColors.successContainer, AppColors.success, '✓'),
+      'missed' => (AppColors.errorContainer, AppColors.error, '✗'),
+      'partial' => (AppColors.warningContainer, AppColors.warning, '½'),
+      'pending' => (AppColors.primaryContainer, AppColors.onPrimaryContainer, isToday ? 'Hoy' : '•'),
+      _ => (AppColors.surfaceVariant, AppColors.textSecondary, isToday ? 'Hoy' : '–'),
     };
     return Tooltip(
       message: switch (d.status) {
