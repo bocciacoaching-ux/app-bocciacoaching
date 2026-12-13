@@ -22,6 +22,11 @@ import '../../../core/features/feature_guard.dart';
 import '../../../data/providers/feature_provider.dart';
 import 'training_session_detail_screen.dart' show openSessionDetail;
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/reports/training_week.dart';
+import '../../../core/services/session_schedule_service.dart';
+import '../../../data/providers/wellness_provider.dart';
+import '../widgets/session_schedule_sheet.dart';
+import '../widgets/training_week_board.dart';
 
 /// Entrenamiento del entrenador:
 /// - **Atletas**: la semana de cada atleta en una fila (L-D) para ver de un
@@ -55,6 +60,15 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   CoachAgenda? _week;
   bool _loadingWeek = true;
   String? _weekError;
+
+  /// Tablero de la semana (por día) o la vista por atleta.
+  bool _board = true;
+
+  /// Filtro del tablero: null = todos; "cat:BC2" o "ath:{id}".
+  String? _filter;
+
+  /// Semáforo de bienestar de hoy por atleta (equipo seleccionado).
+  Map<String, String?> _wellnessToday = const {};
 
   // Calendario del entrenador.
   late DateTime _month;
@@ -105,6 +119,23 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         _weekError = r.error;
       }
     });
+    _loadWellness();
+  }
+
+  Future<void> _loadWellness() async {
+    final teamId = _teamId;
+    if (teamId == null) return;
+    try {
+      final h = await context.read<WellnessProvider>().service.getTeamHistory(teamId, days: 7);
+      if (!mounted) return;
+      final today = dayOnly(DateTime.now());
+      setState(() => _wellnessToday = {
+            for (final e in h.byAthlete.entries)
+              e.key: e.value.where((w) => _sameDay(w.date, today)).firstOrNull?.level,
+          });
+    } catch (_) {
+      // Sin bienestar: las tarjetas muestran el punto gris.
+    }
   }
 
   /// Carga la cuadrícula del mes (de lunes a domingo, 6 semanas).
@@ -149,7 +180,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      maxContentWidth: AppContentWidth.medium,
+      maxContentWidth: AppContentWidth.wide,
       key: _scaffoldKey,
       backgroundColor: AppColors.background,
       drawer: const AppDrawer(activeRoute: AppDrawerRoute.entrenamiento),
@@ -172,7 +203,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           indicatorColor: AppColors.primary,
           labelStyle: const TextStyle(fontWeight: FontWeight.w800),
           tabs: const [
-            Tab(icon: Icon(Icons.view_week_rounded, size: 20), text: 'Atletas'),
+            Tab(icon: Icon(Icons.view_week_rounded, size: 20), text: 'Semana'),
             Tab(icon: Icon(Icons.calendar_month_rounded, size: 20), text: 'Mi calendario'),
           ],
         ),
@@ -237,8 +268,12 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       children: [
         _weekHeader(weekEnd, programmed, done, withWeek, ids.length),
         const SizedBox(height: 10),
-        _statusLegend(),
-        const SizedBox(height: 12),
+        _viewBar(sessions),
+        const SizedBox(height: 10),
+        if (_board && !_loadingWeek && _weekError == null && week != null && ids.isNotEmpty)
+          ..._boardView(week, athletes)
+        else ...[
+        if (!_board) ...[_statusLegend(), const SizedBox(height: 12)],
         if ((macros.isLoading && macros.macrocycles.isEmpty) || _loadingWeek)
           const Padding(
             padding: EdgeInsets.all(40),
@@ -250,8 +285,221 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           _emptyAthletes()
         else
           for (final id in ids) _athleteWeekCard(id, athletes[id]!, week!, sessions.where((s) => s.athleteId == id).toList()),
+        ],
       ],
     );
+  }
+
+  // ── Tablero de la semana ─────────────────────────────────────────
+
+  Widget _viewBar(List<AgendaSession> sessions) {
+    final live = sessions.where((s) => s.inProgress).length;
+    return Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      SegmentedButton<bool>(
+        segments: const [
+          ButtonSegment(value: true, icon: Icon(Icons.view_column_rounded, size: 18), label: Text('Tablero')),
+          ButtonSegment(value: false, icon: Icon(Icons.people_alt_outlined, size: 18), label: Text('Por atleta')),
+        ],
+        selected: {_board},
+        showSelectedIcon: false,
+        style: const ButtonStyle(visualDensity: VisualDensity.compact),
+        onSelectionChanged: (v) => setState(() => _board = v.first),
+      ),
+      if (live > 0)
+        ActionChip(
+          avatar: const Icon(Icons.circle, size: 10, color: AppColors.error),
+          backgroundColor: AppColors.error.withValues(alpha: 0.1),
+          side: BorderSide.none,
+          label: Text('$live ${live == 1 ? 'entrenando' : 'entrenando'} ahora',
+              style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w700)),
+          onPressed: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings),
+        ),
+    ]);
+  }
+
+  List<Widget> _boardView(CoachAgenda week, Map<String, String> athletes) {
+    final members = context.watch<TeamProvider>().members;
+    final categories = <String, String>{
+      for (final m in members)
+        if ((m.category ?? '').trim().isNotEmpty && athletes.containsKey(m.userId)) m.userId: m.category!.trim().toUpperCase(),
+    };
+    final cats = categories.values.toSet().toList()..sort();
+    final withSessions = athletes.keys.where((id) => week.sessions.any((s) => s.athleteId == id)).toList()
+      ..sort((a, b) => athletes[a]!.toLowerCase().compareTo(athletes[b]!.toLowerCase()));
+
+    Set<String>? ids;
+    final f = _filter;
+    if (f != null && f.startsWith('cat:')) {
+      ids = {for (final e in categories.entries) if (e.value == f.substring(4)) e.key};
+    } else if (f != null && f.startsWith('ath:')) {
+      ids = {f.substring(4)};
+    }
+    final tw = TrainingWeek(_weekStart, week.sessions).only(ids);
+    final wide = MediaQuery.sizeOf(context).width >= 700;
+
+    Widget chip(String? key, String label) => Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: ChoiceChip(
+            label: Text(label),
+            selected: _filter == key,
+            onSelected: (_) => setState(() => _filter = key),
+          ),
+        );
+
+    return [
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(children: [
+          chip(null, 'Todos (${athletes.length})'),
+          for (final c in cats) chip('cat:$c', c),
+          for (final id in withSessions) chip('ath:$id', athletes[id]!.split(' ').take(2).join(' ')),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      if (wide) ...[
+        TrainingWeekLoad(loads: tw.loads, today: tw.today),
+        const SizedBox(height: 10),
+      ],
+      TrainingWeekBoard(
+        week: tw,
+        wellness: _wellnessToday,
+        onOpen: (s) => _openSession(s.id),
+        onOptions: _sessionOptions,
+        onDrop: _dropSession,
+        onCreate: (day) => _createOn(day, ids),
+      ),
+      if (wide) ...[
+        const SizedBox(height: 8),
+        const Text(
+          'Arrastra una sesión a otro día para moverla (solo si no se ha iniciado). Con Alt presionada se copia.',
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+      ],
+    ];
+  }
+
+  static const _weekdayNames = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+
+  Future<void> _dropSession(AgendaSession s, DateTime day, bool copy) async {
+    final label = '${_weekdayNames[day.weekday - 1]} ${day.day}';
+    if (!copy && !s.canMove) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('La sesión ya se inició'),
+          content: Text('No se puede mover. ¿Quieres copiarla al $label?'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Copiar')),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+      copy = true;
+    }
+    final svc = SessionScheduleService.instance;
+    final String? error;
+    if (copy) {
+      final r = await svc.copy(s.id, date: day, athleteIds: [s.athleteId]);
+      error = r.error;
+    } else {
+      final r = await svc.move(s.id, date: day);
+      error = r.error;
+    }
+    if (!mounted) return;
+    if (error != null) {
+      showMacroSnack(context, error, error: true);
+    } else {
+      showMacroSnack(context, '${s.athleteName}: sesión ${copy ? 'copiada' : 'movida'} al $label.', success: true);
+      _refreshAll();
+    }
+  }
+
+  Future<void> _sessionOptions(AgendaSession s) async {
+    final action = await showAppModal<String>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: AppColors.surface,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text('${s.athleteName}${s.scheduledTime == null ? '' : ' · ${s.scheduledTime}'}',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.open_in_new_rounded),
+            title: const Text('Ver la sesión'),
+            onTap: () => Navigator.pop(ctx, 'open'),
+          ),
+          if (s.canMove)
+            ListTile(
+              leading: const Icon(Icons.event_repeat_rounded),
+              title: const Text('Mover a otra fecha'),
+              onTap: () => Navigator.pop(ctx, 'move'),
+            ),
+          ListTile(
+            leading: const Icon(Icons.copy_all_rounded),
+            title: const Text('Copiar a otro día'),
+            onTap: () => Navigator.pop(ctx, 'copy'),
+          ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (action == null || !mounted) return;
+    if (action == 'open') return _openSession(s.id);
+    final changed = await showSessionScheduleSheet(
+        context, s.id, action == 'move' ? SessionScheduleMode.move : SessionScheduleMode.copy);
+    if (changed && mounted) _refreshAll();
+  }
+
+  /// "+ Sesión" en un día: el atleta con semana planificada ese día (o elegirlo).
+  Future<void> _createOn(DateTime day, Set<String>? ids) async {
+    final micros = (_week?.microcycles ?? const <AgendaMicro>[])
+        .where((m) => m.contains(day) && (ids == null || ids.contains(m.athleteId)))
+        .toList()
+      ..sort((a, b) => a.athleteName.toLowerCase().compareTo(b.athleteName.toLowerCase()));
+    if (micros.isEmpty) {
+      showMacroSnack(context, 'Ningún atleta tiene una semana planificada ese día.', error: true);
+      return;
+    }
+    var micro = micros.first;
+    if (micros.length > 1) {
+      final picked = await showAppModal<AgendaMicro>(
+        context: context,
+        showDragHandle: true,
+        backgroundColor: AppColors.surface,
+        builder: (ctx) => SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text('Nueva sesión el ${_weekdayNames[day.weekday - 1]} ${day.day}: ¿para quién?',
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            ),
+            Flexible(
+              child: ListView(shrinkWrap: true, children: [
+                for (final m in micros)
+                  ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: AppColors.primary10,
+                      child: Text(_initials(m.athleteName),
+                          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 12)),
+                    ),
+                    title: Text(m.athleteName),
+                    subtitle: Text('${m.macrocycleName} · Semana ${m.number}'),
+                    onTap: () => Navigator.pop(ctx, m),
+                  ),
+              ]),
+            ),
+            const SizedBox(height: 8),
+          ]),
+        ),
+      );
+      if (picked == null || !mounted) return;
+      micro = picked;
+    }
+    await _createSession(micro, day.weekday - 1);
   }
 
   Widget _weekHeader(DateTime weekEnd, int programmed, int done, int withWeek, int athletes) {
