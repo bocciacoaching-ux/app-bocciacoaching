@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/services/feed_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/community_about.dart';
+import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/community_about_view.dart';
 import '../widgets/feed_widgets.dart';
@@ -157,12 +159,24 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
           final intro = _introCard();
           final achievements = _itemsCard('achievement');
           final experience = _itemsCard('experience');
+          // Solo entrenadores (o quien ya fue marcado en un logro).
+          final showAthletes = (context.read<SessionProvider>().session?.isCoach ?? false) ||
+              (_about.athletes?.items.isNotEmpty ?? false);
+          final athletes = showAthletes ? _athletesCard() : const SizedBox.shrink();
           return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
             if (c.maxWidth >= 900)
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: intro),
                 const SizedBox(width: 12),
-                Expanded(child: Column(children: [achievements, const SizedBox(height: 12), experience])),
+                Expanded(
+                  child: Column(children: [
+                    achievements,
+                    const SizedBox(height: 12),
+                    experience,
+                    const SizedBox(height: 12),
+                    athletes,
+                  ]),
+                ),
               ])
             else ...[
               intro,
@@ -170,6 +184,8 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
               achievements,
               const SizedBox(height: 12),
               experience,
+              const SizedBox(height: 12),
+              athletes,
             ],
           ]);
         }),
@@ -257,6 +273,44 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
           ),
         ],
       );
+
+  Future<void> _setAthletesVisibility(ProfileVisibility v) async {
+    final r = await _svc.setAthletesVisibility(v);
+    if (!mounted) return;
+    if (!r.ok) return feedSnack(context, r.error!, error: true);
+    setState(() => _about = r.data!);
+  }
+
+  Widget _athletesCard() {
+    final a = _about.athletes;
+    final count = a?.items.length ?? 0;
+    final hidden = a?.items.where((i) => i.hidden).length ?? 0;
+    return _card(
+      title: 'Logros de mis deportistas',
+      subtitle: count == 0
+          ? 'Aparecen cuando tus deportistas te marcan como entrenador en un logro.'
+          : '$count ${count == 1 ? 'logro' : 'logros'} en los que te marcaron'
+              '${hidden > 0 ? ' · $hidden ${hidden == 1 ? 'oculto' : 'ocultos'}' : ''}. '
+              'Para ocultar uno, toca el ojo en la pestaña Perfil.',
+      icon: Icons.military_tech_outlined,
+      children: [
+        const Text('Quién ve esta sección', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SegmentedButton<ProfileVisibility>(
+            showSelectedIcon: false,
+            segments: [
+              for (final v in ProfileVisibility.values)
+                ButtonSegment(value: v, label: Text(v.label), tooltip: v.description),
+            ],
+            selected: {a?.visibility ?? ProfileVisibility.public},
+            onSelectionChanged: (s) => _setAthletesVisibility(s.first),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _itemsCard(String kind) {
     final achievements = kind == 'achievement';

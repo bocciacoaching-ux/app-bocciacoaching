@@ -165,6 +165,119 @@ class CommunityItem {
   }
 }
 
+/// Un logro de un deportista en el que marcó al entrenador.
+class CommunityAthleteAchievement {
+  final String id;
+  final String athleteId;
+  final String athleteName;
+  final String? athleteImage;
+  final String tournament;
+  final DateTime? date;
+
+  /// local | regional | nacional | internacional.
+  final String level;
+
+  /// oro | plata | bronce | participacion.
+  final String medal;
+  final int? position;
+  final String? category, modality, location, teamName;
+  final List<String> otherCoaches;
+
+  /// Solo para el dueño: lo ocultó de su perfil.
+  final bool hidden;
+
+  const CommunityAthleteAchievement({
+    required this.id,
+    required this.athleteId,
+    required this.athleteName,
+    this.athleteImage,
+    required this.tournament,
+    this.date,
+    this.level = 'local',
+    this.medal = 'participacion',
+    this.position,
+    this.category,
+    this.modality,
+    this.location,
+    this.teamName,
+    this.otherCoaches = const [],
+    this.hidden = false,
+  });
+
+  factory CommunityAthleteAchievement.fromJson(Map<String, dynamic> j) => CommunityAthleteAchievement(
+        id: '${j['achievementId'] ?? ''}',
+        athleteId: '${j['athleteId'] ?? ''}',
+        athleteName: _sn(j['athleteName']) ?? 'Deportista',
+        athleteImage: _sn(j['athleteImage']),
+        tournament: _sn(j['tournament']) ?? '',
+        date: DateTime.tryParse('${j['eventDate'] ?? ''}'),
+        level: _sn(j['level']) ?? 'local',
+        medal: _sn(j['medal']) ?? 'participacion',
+        position: _in(j['position']),
+        category: _sn(j['category']),
+        modality: _sn(j['modality']),
+        location: _sn(j['location']),
+        teamName: _sn(j['teamName']),
+        otherCoaches: j['otherCoaches'] is List ? [for (final n in j['otherCoaches'] as List) '$n'] : const [],
+        hidden: j['hidden'] == true,
+      );
+
+  String get medalEmoji => switch (medal) {
+        'oro' => '🥇',
+        'plata' => '🥈',
+        'bronce' => '🥉',
+        _ => '🏅',
+      };
+
+  String get levelLabel => switch (level) {
+        'internacional' => 'Internacional',
+        'nacional' => 'Nacional',
+        'regional' => 'Regional',
+        _ => 'Local',
+      };
+
+  static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  /// "BC2 individual · Lima · dic 2026 · con Selección Colombia".
+  String get detail => [
+        [category, modality].whereType<String>().join(' '),
+        if (position != null) '$position.º puesto',
+        location,
+        if (date != null) '${_months[date!.month - 1]} ${date!.year}',
+        if (teamName != null) 'con $teamName',
+      ].whereType<String>().where((t) => t.trim().isNotEmpty).join(' · ');
+}
+
+class CommunityAthleteAchievements {
+  /// Solo llega para el dueño.
+  final ProfileVisibility? visibility;
+  final int gold, silver, bronze, tournaments;
+  final List<CommunityAthleteAchievement> items;
+
+  const CommunityAthleteAchievements({
+    this.visibility,
+    this.gold = 0,
+    this.silver = 0,
+    this.bronze = 0,
+    this.tournaments = 0,
+    this.items = const [],
+  });
+
+  factory CommunityAthleteAchievements.fromJson(Map<String, dynamic> j) => CommunityAthleteAchievements(
+        visibility: j['visibility'] == null ? null : ProfileVisibility.parse(j['visibility']),
+        gold: _in(j['gold']) ?? 0,
+        silver: _in(j['silver']) ?? 0,
+        bronze: _in(j['bronze']) ?? 0,
+        tournaments: _in(j['tournaments']) ?? 0,
+        items: j['items'] is List
+            ? (j['items'] as List)
+                .whereType<Map>()
+                .map((e) => CommunityAthleteAchievement.fromJson(Map<String, dynamic>.from(e)))
+                .toList()
+            : const [],
+      );
+}
+
 class CommunityAbout {
   final bool isMe;
 
@@ -173,7 +286,24 @@ class CommunityAbout {
   final List<CommunityItem> achievements;
   final List<CommunityItem> experience;
 
-  const CommunityAbout({this.isMe = false, this.intro, this.achievements = const [], this.experience = const []});
+  /// Logros de sus deportistas; null si no hay o el lector no puede verlos.
+  final CommunityAthleteAchievements? athletes;
+
+  const CommunityAbout({
+    this.isMe = false,
+    this.intro,
+    this.achievements = const [],
+    this.experience = const [],
+    this.athletes,
+  });
+
+  CommunityAbout copyWith({CommunityAthleteAchievements? athletes}) => CommunityAbout(
+        isMe: isMe,
+        intro: intro,
+        achievements: achievements,
+        experience: experience,
+        athletes: athletes ?? this.athletes,
+      );
 
   factory CommunityAbout.fromJson(Map<String, dynamic> j) {
     List<CommunityItem> items(Object? v) => v is List
@@ -184,9 +314,16 @@ class CommunityAbout {
       intro: j['intro'] is Map ? CommunityIntro.fromJson(Map<String, dynamic>.from(j['intro'] as Map)) : null,
       achievements: items(j['achievements']),
       experience: items(j['experience']),
+      athletes: j['athletes'] is Map
+          ? CommunityAthleteAchievements.fromJson(Map<String, dynamic>.from(j['athletes'] as Map))
+          : null,
     );
   }
 
   /// Hay algo que mostrar en la pestaña Perfil.
-  bool get hasContent => !(intro?.isEmpty ?? true) || achievements.isNotEmpty || experience.isNotEmpty;
+  bool get hasContent =>
+      !(intro?.isEmpty ?? true) ||
+      achievements.isNotEmpty ||
+      experience.isNotEmpty ||
+      (athletes?.items.any((a) => !a.hidden) ?? false);
 }

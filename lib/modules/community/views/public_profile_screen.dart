@@ -110,6 +110,14 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
     if (_tabs.index == _tab(2)) _loadList(false);
   }
 
+  Future<void> _toggleAthleteAchievement(CommunityAthleteAchievement item, bool show) async {
+    final r = await _svc.showAthleteAchievement(item.id, show);
+    if (!mounted) return;
+    if (!r.ok) return feedSnack(context, r.error!, error: true);
+    setState(() => _about = r.data);
+    feedSnack(context, show ? 'Ahora se muestra en tu perfil.' : 'Ya no se muestra en tu perfil.');
+  }
+
   Future<void> _editAbout() async {
     final about = _about;
     if (about == null) return;
@@ -247,7 +255,13 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                   ],
                   body: TabBarView(controller: _tabs, children: [
                     if (_withAbout)
-                      CommunityAboutView(about: _about ?? const CommunityAbout(), onEdit: p.isMe ? _editAbout : null),
+                      CommunityAboutView(
+                        about: _about ?? const CommunityAbout(),
+                        onEdit: p.isMe ? _editAbout : null,
+                        onToggleAthlete: p.isMe ? _toggleAthleteAchievement : null,
+                        onAthlete: (id) => Navigator.of(context)
+                            .push(MaterialPageRoute(builder: (_) => PublicProfileScreen(userId: id))),
+                      ),
                     _postsTab(),
                     _peopleTab(_followers, 'Aún no tiene seguidores.'),
                     _peopleTab(_followingList, 'Aún no sigue a nadie.'),

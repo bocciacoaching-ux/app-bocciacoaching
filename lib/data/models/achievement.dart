@@ -65,6 +65,10 @@ class Achievement {
   final String? teamName;
   final String? notes;
 
+  /// Entrenadores que comparten el logro (selección, región y club). El primero
+  /// también va en [coachId]/[coachName] por compatibilidad.
+  final List<AchievementCoachRef> coaches;
+
   const Achievement({
     this.id,
     required this.tournament,
@@ -83,7 +87,13 @@ class Achievement {
     this.teamId,
     this.teamName,
     this.notes,
+    this.coaches = const [],
   });
+
+  /// Nombres de los entrenadores (o el único de logros antiguos).
+  List<String> get coachNames => coaches.isNotEmpty
+      ? coaches.map((c) => c.name).toList()
+      : [if ((coachName ?? '').isNotEmpty) coachName!];
 
   String get resultLabel {
     final parts = <String>[
@@ -111,6 +121,12 @@ class Achievement {
         teamId: j['teamId']?.toString(),
         teamName: j['teamName']?.toString(),
         notes: j['notes']?.toString(),
+        coaches: j['coaches'] is List
+            ? (j['coaches'] as List)
+                .whereType<Map>()
+                .map((e) => AchievementCoachRef.fromJson(Map<String, dynamic>.from(e)))
+                .toList()
+            : const [],
       );
 
   Map<String, dynamic> toJson() => {
@@ -129,7 +145,32 @@ class Achievement {
         'teamId': teamId,
         'teamName': teamName,
         'notes': notes,
+        'coaches': [for (final c in coaches) c.toJson()],
       };
+}
+
+/// Entrenador marcado en un logro: de la app ([id]) o solo su nombre.
+class AchievementCoachRef {
+  final String? id;
+  final String name;
+  final String? image;
+
+  /// Equipo por el que se le reconoce (club, región o selección).
+  final String? teamName;
+
+  const AchievementCoachRef({this.id, required this.name, this.image, this.teamName});
+
+  factory AchievementCoachRef.fromJson(Map<String, dynamic> j) {
+    final id = j['coachId']?.toString();
+    return AchievementCoachRef(
+      id: id == null || id.isEmpty ? null : id,
+      name: (j['name'] ?? '').toString(),
+      image: j['image']?.toString(),
+      teamName: j['teamName']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {'coachId': id, 'name': name, 'teamName': teamName};
 }
 
 /// Logros de un atleta con su medallero.
