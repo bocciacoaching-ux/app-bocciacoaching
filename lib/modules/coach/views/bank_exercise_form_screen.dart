@@ -30,12 +30,8 @@ class BankExerciseFormScreen extends StatefulWidget {
 }
 
 class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
-  static const components = {
-    'propulsion': 'Propulsión',
-    'saremas': 'SAREMAS+',
-    '2x1': '2x1',
-    'escenarios': 'Escenarios de juego',
-  };
+  /// Bloques del banco: los del Modelo COA y los propios del entrenador.
+  List<BankBlock> _blocks = ExerciseBankService.instance.cachedBlocks ?? BankBlock.standard;
 
   final _name = TextEditingController();
   final _code = TextEditingController();
@@ -76,7 +72,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
       _code.text = widget.copyOf != null ? '' : e.code;
       _objective.text = e.objective ?? '';
       _description.text = e.description ?? '';
-      _component = components.containsKey(e.componentKey) ? e.componentKey : 'propulsion';
+      _component = e.componentKey.isEmpty ? 'propulsion' : e.componentKey;
       _method = widget.copyOf != null && e.method == 'coa' ? 'coa' : e.method;
       _level = e.level;
       _modalities.addAll(e.modalities);
@@ -90,14 +86,67 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
       _teamId = e.teamId;
       _play = PlayScript.tryParse(e.playJson) ?? PlayScript();
       _playDesc.text = _play.description ?? '';
-    } else if (widget.componentKey != null && components.containsKey(widget.componentKey)) {
+    } else if ((widget.componentKey ?? '').isNotEmpty) {
       _component = widget.componentKey!;
     }
+    _loadBlocks();
     if (_teamId == null) {
       try {
         _teamId = context.read<TeamProvider>().selectedTeam?.teamId;
       } catch (_) {}
     }
+  }
+
+  Future<void> _loadBlocks() async {
+    final r = await ExerciseBankService.instance.blocks();
+    if (!mounted || !r.ok) return;
+    setState(() {
+      _blocks = r.data!;
+      // Copia de un ejercicio en un bloque de otro entrenador: va a Propulsión.
+      if (!_blocks.any((b) => b.key == _component) && !_editing) _component = 'propulsion';
+    });
+  }
+
+  String get _componentName =>
+      _blocks.where((b) => b.key == _component).firstOrNull?.name ??
+      (widget.exercise ?? widget.copyOf)?.componentName ??
+      'Propulsión';
+
+  Future<void> _newBlock() async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Nuevo bloque de entrenamiento'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Solo tú lo ves. En el planificador se vuelve un bloque de la sesión con este nombre.',
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: controller,
+            autofocus: true,
+            maxLength: 40,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: _dec('Nombre del bloque', hint: 'Ej.: Fuerza explosiva'),
+            onSubmitted: (v) => Navigator.pop(ctx, v),
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Crear')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (name == null || name.trim().isEmpty || !mounted) return;
+    final r = await ExerciseBankService.instance.createBlock(name.trim());
+    if (!mounted) return;
+    if (!r.ok) return showMacroSnack(context, r.error!, error: true);
+    setState(() {
+      _blocks = [..._blocks, r.data!];
+      _component = r.data!.key;
+    });
+    ExerciseBankService.instance.cachedBlocks = _blocks;
   }
 
   @override
@@ -121,7 +170,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
     final draft = BankExercise(
       id: widget.exercise?.id ?? '',
       componentKey: _component,
-      componentName: components[_component]!,
+      componentName: _componentName,
       code: _code.text.trim(),
       name: _name.text.trim(),
       objective: _text(_objective),
@@ -238,6 +287,12 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
         isDense: true,
       );
 
+  /// Escritorio: dos columnas (datos a la izquierda, jugada a la derecha con su propio scroll).
+  static const double _twoColumns = 1000;
+
+  /// Tablet: una columna con secciones lado a lado.
+  static const double _pairs = 700;
+
   @override
   Widget build(BuildContext context) {
     List<Team> teams = const [];
@@ -253,296 +308,411 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
         title: Text(_editing ? 'Editar ejercicio' : 'Nuevo ejercicio',
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-            children: [
-              MacroCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _name,
-                        maxLength: 80,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: _dec('Nombre', hint: 'Ej.: Escalera de distancias'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    SizedBox(
-                      width: 96,
-                      child: TextField(
-                        controller: _code,
-                        maxLength: 10,
-                        decoration: _dec('Código', hint: 'Auto'),
-                      ),
-                    ),
-                  ]),
-                  _label('Bloque / componente'),
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    for (final e in components.entries)
-                      ChoiceChip(
-                        label: Text(e.value),
-                        selected: _component == e.key,
-                        onSelected: (_) => setState(() => _component = e.key),
-                      ),
-                  ]),
-                  const SizedBox(height: 14),
-                  TextField(
-                    controller: _objective,
-                    maxLength: 500,
-                    maxLines: 2,
-                    minLines: 1,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: _dec('Objetivo: qué gana el atleta'),
-                  ),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: _description,
-                    maxLength: 2000,
-                    maxLines: 5,
-                    minLines: 2,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: _dec('Cómo se hace (opcional)', hint: 'Consignas, variantes, progresión…'),
-                  ),
-                  _label('Método o estilo'),
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    for (final e in BankExercise.methodLabels.entries)
-                      ChoiceChip(
-                        label: Text(e.value),
-                        selected: _method == e.key,
-                        onSelected: (_) => setState(() => _method = e.key),
-                      ),
-                  ]),
-                ]),
-              ),
-              const SizedBox(height: 12),
-              // Jugada: descripción → borrador con IA → corrección en la cancha.
-              MacroCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [
-                    const Expanded(
-                      child: Text('Jugada', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-                    ),
-                    if (_fromAi)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(9)),
-                        child: const Text('Borrador IA',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary)),
-                      ),
-                  ]),
-                  const Text('Describe cómo se comportan las bochas; la IA arma un borrador y lo corriges en la cancha.',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: _playDesc,
-                    maxLength: 2000,
-                    maxLines: 6,
-                    minLines: 3,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: _dec('Describe la jugada',
-                        hint: 'Ej.: La blanca a 6,5 m cerca de la banda; la azul tapa 1 m delante; la roja entra aérea y queda pegada a la blanca.'),
-                  ),
-                  Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    FilledButton.icon(
-                      onPressed: _drafting ? null : _draftPlay,
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.accent6),
-                      icon: _drafting
-                          ? const SizedBox(
-                              width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                          : const Icon(Icons.auto_awesome_rounded, size: 18),
-                      label: Text(_drafting ? 'Generando…' : 'Generar animación'),
-                    ),
-                    if (!_play.isEmpty)
-                      TextButton(
-                        onPressed: () => setState(() {
-                          _play.balls.clear();
-                          _play.throws.clear();
-                          _play.elements.clear();
-                          _fromAi = false;
-                          _playKey = UniqueKey();
-                        }),
-                        child: const Text('Quitar jugada'),
-                      ),
-                  ]),
-                  const SizedBox(height: 12),
-                  if (!_play.isEmpty) ...[
-                    // Vista previa: la animación que verá el atleta.
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 260),
-                      child: BocciaShotAnimation(
-                        key: _playKey,
-                        code: null,
-                        name: '',
-                        partName: '',
-                        setup: _setup,
-                        ownDiagonal: false,
-                        script: _play,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    for (var i = 0; i < _play.throws.length; i++)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text('${i + 1}. ${describeThrow(_play, i)}', style: const TextStyle(fontSize: 12.5)),
-                      ),
-                    const SizedBox(height: 8),
-                  ],
-                  OutlinedButton.icon(
-                    onPressed: _openPlayEditor,
-                    icon: const Icon(Icons.sports_handball_outlined, size: 18),
-                    label: Text(_play.isEmpty ? 'Armar la jugada en la cancha' : 'Editar la jugada en la cancha'),
-                  ),
-                  if (_fromAi)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8),
-                      child: Text('Revisa el borrador: si algo no quedó como lo describiste, mueve la bola o edita el paso.',
-                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                    ),
-                ]),
-              ),
-              const SizedBox(height: 12),
-              MacroCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Text('Para quién', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-                  _label('Modalidad (vacío = todas)'),
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    for (final m in SectionSetup.modalities)
-                      FilterChip(
-                        label: Text(SectionSetup.modalityLabel(m)),
-                        selected: _modalities.contains(m),
-                        onSelected: (v) => setState(() => v ? _modalities.add(m) : _modalities.remove(m)),
-                      ),
-                  ]),
-                  _label('Categoría (vacío = todas)'),
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    for (final c in const ['BC1', 'BC2', 'BC3', 'BC4'])
-                      FilterChip(
-                        label: Text(c),
-                        selected: _categories.contains(c),
-                        onSelected: (v) => setState(() => v ? _categories.add(c) : _categories.remove(c)),
-                      ),
-                  ]),
-                  _label('Nivel'),
-                  SegmentedButton<String>(
-                    segments: [
-                      for (final e in BankExercise.levelLabels.entries) ButtonSegment(value: e.key, label: Text(e.value)),
-                    ],
-                    selected: {_level},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (v) => setState(() => _level = v.first),
-                  ),
-                ]),
-              ),
-              const SizedBox(height: 12),
-              MacroCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Text('Valores por defecto', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-                  const Text('Se usan al agregarlo a un día; en el planificador se pueden cambiar.',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                  _label('Meta'),
-                  SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment(value: 'volumen', label: Text('Volumen')),
-                      ButtonSegment(value: 'aciertos', label: Text('Solo aciertos')),
-                    ],
-                    selected: {_goal},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (v) => setState(() => _goal = v.first),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _throws,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        decoration: _dec(_goal == 'aciertos' ? 'Tope de lanzamientos' : 'Lanzamientos'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    if (_goal == 'volumen') ...[
-                      Expanded(
-                        child: TextField(
-                          controller: _perSet,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                          decoration: _dec('Por tanda', hint: 'Del equipo'),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                    Expanded(
-                      child: TextField(
-                        controller: _hits,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        decoration: _dec(_goal == 'aciertos' ? 'Aciertos pedidos' : 'Aciertos mín./tanda'),
-                      ),
-                    ),
-                  ]),
-                  _label('Montaje en la cancha'),
-                  if (!_setup.isEmpty) ...[SectionSetupChips(setup: _setup, dense: false), const SizedBox(height: 8)],
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: OutlinedButton.icon(
-                      onPressed: _editSetup,
-                      icon: const Icon(Icons.tune_rounded, size: 18),
-                      label: Text(_setup.isEmpty ? 'Definir modalidad, cajón y blanca' : 'Cambiar montaje'),
-                    ),
-                  ),
-                ]),
-              ),
-              const SizedBox(height: 12),
-              MacroCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Text('Quién lo ve', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-                  const SizedBox(height: 8),
-                  SegmentedButton<String>(
-                    segments: [
-                      for (final e in BankExercise.visibilityLabels.entries) ButtonSegment(value: e.key, label: Text(e.value)),
-                    ],
-                    selected: {_visibility},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (v) => setState(() => _visibility = v.first),
-                  ),
-                  if (_visibility == 'equipo' && teams.isNotEmpty) ...[
+      bottomNavigationBar: _saveBar(),
+      body: LayoutBuilder(builder: (context, c) {
+        final w = c.maxWidth;
+        if (w >= _twoColumns) {
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1360),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  flex: 23,
+                  child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 6, 24), children: [
+                    _generalCard(pairs: true),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      initialValue: teams.any((t) => t.teamId == _teamId) ? _teamId : teams.first.teamId,
-                      decoration: _dec('Equipo'),
-                      items: [for (final t in teams) DropdownMenuItem(value: t.teamId, child: Text(t.nameTeam))],
-                      onChanged: (v) => setState(() => _teamId = v),
-                    ),
-                  ],
-                  const SizedBox(height: 6),
-                  Text(
-                    switch (_visibility) {
-                      'equipo' => 'Lo ven los entrenadores del equipo elegido.',
-                      'publico' => 'Lo ven todos los entrenadores de la app.',
-                      _ => 'Solo tú lo ves.',
-                    },
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                  ),
-                ]),
-              ),
-              const SizedBox(height: 18),
-              FilledButton.icon(
+                    _pair(_audienceCard(), _visibilityCard(teams)),
+                    const SizedBox(height: 12),
+                    _defaultsCard(pairs: true),
+                  ]),
+                ),
+                Expanded(
+                  flex: 20,
+                  child: ListView(padding: const EdgeInsets.fromLTRB(6, 12, 16, 24), children: [
+                    _playCard(courtHeight: 340),
+                  ]),
+                ),
+              ]),
+            ),
+          );
+        }
+        final pairs = w >= _pairs;
+        return Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: pairs ? 980 : 720),
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+              _generalCard(pairs: pairs),
+              const SizedBox(height: 12),
+              if (pairs) _pair(_audienceCard(), _visibilityCard(teams)) else ...[
+                _audienceCard(),
+                const SizedBox(height: 12),
+              ],
+              if (pairs) const SizedBox(height: 12),
+              _defaultsCard(pairs: pairs),
+              const SizedBox(height: 12),
+              _playCard(courtHeight: pairs ? 300 : 260),
+              if (!pairs) ...[
+                const SizedBox(height: 12),
+                _visibilityCard(teams),
+              ],
+            ]),
+          ),
+        );
+      }),
+    );
+  }
+
+  /// Dos tarjetas lado a lado.
+  Widget _pair(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: a),
+        const SizedBox(width: 12),
+        Expanded(child: b),
+      ]);
+
+  Widget _title(String text) => Text(text, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5));
+
+  Widget _saveBar() => Material(
+        color: AppColors.white,
+        elevation: 6,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            child: LayoutBuilder(builder: (context, c) {
+              final save = FilledButton.icon(
                 onPressed: _saving ? null : _save,
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size.fromHeight(48)),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(48, 48)),
                 icon: _saving
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
+                    ? const SizedBox(
+                        width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
                     : const Icon(Icons.save_outlined, size: 20),
                 label: Text(_editing ? 'Guardar cambios' : 'Guardar en el banco'),
-              ),
-            ],
+              );
+              final cancel = TextButton(
+                onPressed: _saving ? null : () => Navigator.of(context).maybePop(),
+                child: const Text('Cancelar'),
+              );
+              if (c.maxWidth < _pairs) {
+                return Row(children: [cancel, const SizedBox(width: 8), Expanded(child: save)]);
+              }
+              return Row(children: [
+                const Expanded(
+                  child: Text('Se guarda en tu banco de ejercicios',
+                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                ),
+                cancel,
+                const SizedBox(width: 8),
+                save,
+              ]);
+            }),
           ),
         ),
+      );
+
+  Widget _generalCard({required bool pairs}) {
+    final objective = TextField(
+      controller: _objective,
+      maxLength: 500,
+      maxLines: pairs ? 4 : 2,
+      minLines: pairs ? 3 : 1,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: _dec('Objetivo: qué gana el atleta'),
+    );
+    final description = TextField(
+      controller: _description,
+      maxLength: 2000,
+      maxLines: pairs ? 6 : 5,
+      minLines: pairs ? 3 : 2,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: _dec('Cómo se hace (opcional)', hint: 'Consignas, variantes, progresión…'),
+    );
+    return MacroCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _title('Datos del ejercicio'),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(
+            child: TextField(
+              controller: _name,
+              maxLength: 80,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: _dec('Nombre', hint: 'Ej.: Escalera de distancias'),
+            ),
+          ),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: pairs ? 130 : 96,
+            child: TextField(
+              controller: _code,
+              maxLength: 10,
+              decoration: _dec('Código', hint: 'Auto'),
+            ),
+          ),
+        ]),
+        _label('Bloque de entrenamiento'),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final b in _blocks)
+            ChoiceChip(
+              avatar: b.isCustom ? const Icon(Icons.dashboard_customize_outlined, size: 16) : null,
+              label: Text(b.name),
+              selected: _component == b.key,
+              onSelected: (_) => setState(() => _component = b.key),
+            ),
+          if (!_blocks.any((b) => b.key == _component))
+            ChoiceChip(label: Text(_componentName), selected: true, onSelected: (_) {}),
+          ActionChip(
+            avatar: const Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
+            label: const Text('Nuevo bloque'),
+            onPressed: _newBlock,
+          ),
+        ]),
+        const SizedBox(height: 14),
+        if (pairs)
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: objective),
+            const SizedBox(width: 12),
+            Expanded(child: description),
+          ])
+        else ...[
+          objective,
+          const SizedBox(height: 6),
+          description,
+        ],
+        _label('Método o estilo'),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final e in BankExercise.methodLabels.entries)
+            ChoiceChip(
+              label: Text(e.value),
+              selected: _method == e.key,
+              onSelected: (_) => setState(() => _method = e.key),
+            ),
+        ]),
+      ]),
+    );
+  }
+
+  // Jugada: descripción → borrador con IA → corrección en la cancha.
+  Widget _playCard({required double courtHeight}) => MacroCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: _title('Jugada')),
+            if (_fromAi)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(9)),
+                child: const Text('Borrador IA',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary)),
+              ),
+          ]),
+          const Text('Describe cómo se comportan las bochas; la IA arma un borrador y lo corriges en la cancha.',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _playDesc,
+            maxLength: 2000,
+            maxLines: 6,
+            minLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: _dec('Describe la jugada',
+                hint: 'Ej.: La blanca a 6,5 m cerca de la banda; la azul tapa 1 m delante; la roja entra aérea y queda pegada a la blanca.'),
+          ),
+          Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            FilledButton.icon(
+              onPressed: _drafting ? null : _draftPlay,
+              style: FilledButton.styleFrom(backgroundColor: AppColors.accent6),
+              icon: _drafting
+                  ? const SizedBox(
+                      width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
+                  : const Icon(Icons.auto_awesome_rounded, size: 18),
+              label: Text(_drafting ? 'Generando…' : 'Generar animación'),
+            ),
+            if (!_play.isEmpty)
+              TextButton(
+                onPressed: () => setState(() {
+                  _play.balls.clear();
+                  _play.throws.clear();
+                  _play.elements.clear();
+                  _fromAi = false;
+                  _playKey = UniqueKey();
+                }),
+                child: const Text('Quitar jugada'),
+              ),
+          ]),
+          const SizedBox(height: 12),
+          if (!_play.isEmpty) ...[
+            // Vista previa: la animación que verá el atleta.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: courtHeight),
+              child: BocciaShotAnimation(
+                key: _playKey,
+                code: null,
+                name: '',
+                partName: '',
+                setup: _setup,
+                ownDiagonal: false,
+                script: _play,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (var i = 0; i < _play.throws.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('${i + 1}. ${describeThrow(_play, i)}', style: const TextStyle(fontSize: 12.5)),
+              ),
+            const SizedBox(height: 8),
+          ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: _openPlayEditor,
+              icon: const Icon(Icons.sports_handball_outlined, size: 18),
+              label: Text(_play.isEmpty ? 'Armar la jugada en la cancha' : 'Editar la jugada en la cancha'),
+            ),
+          ),
+          if (_fromAi)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('Revisa el borrador: si algo no quedó como lo describiste, mueve la bola o edita el paso.',
+                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            ),
+        ]),
+      );
+
+  Widget _audienceCard() => MacroCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _title('Para quién'),
+          _label('Modalidad (vacío = todas)'),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final m in SectionSetup.modalities)
+              FilterChip(
+                label: Text(SectionSetup.modalityLabel(m)),
+                selected: _modalities.contains(m),
+                onSelected: (v) => setState(() => v ? _modalities.add(m) : _modalities.remove(m)),
+              ),
+          ]),
+          _label('Categoría (vacío = todas)'),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final c in const ['BC1', 'BC2', 'BC3', 'BC4'])
+              FilterChip(
+                label: Text(c),
+                selected: _categories.contains(c),
+                onSelected: (v) => setState(() => v ? _categories.add(c) : _categories.remove(c)),
+              ),
+          ]),
+          _label('Nivel'),
+          SegmentedButton<String>(
+            segments: [
+              for (final e in BankExercise.levelLabels.entries) ButtonSegment(value: e.key, label: Text(e.value)),
+            ],
+            selected: {_level},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => setState(() => _level = v.first),
+          ),
+        ]),
+      );
+
+  Widget _visibilityCard(List<Team> teams) => MacroCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _title('Quién lo ve'),
+          const SizedBox(height: 8),
+          SegmentedButton<String>(
+            segments: [
+              for (final e in BankExercise.visibilityLabels.entries) ButtonSegment(value: e.key, label: Text(e.value)),
+            ],
+            selected: {_visibility},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => setState(() => _visibility = v.first),
+          ),
+          if (_visibility == 'equipo' && teams.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: teams.any((t) => t.teamId == _teamId) ? _teamId : teams.first.teamId,
+              decoration: _dec('Equipo'),
+              items: [for (final t in teams) DropdownMenuItem(value: t.teamId, child: Text(t.nameTeam))],
+              onChanged: (v) => setState(() => _teamId = v),
+            ),
+          ],
+          const SizedBox(height: 6),
+          Text(
+            switch (_visibility) {
+              'equipo' => 'Lo ven los entrenadores del equipo elegido.',
+              'publico' => 'Lo ven todos los entrenadores de la app.',
+              _ => 'Solo tú lo ves.',
+            },
+            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          ),
+        ]),
+      );
+
+  Widget _defaultsCard({required bool pairs}) {
+    final goal = SegmentedButton<String>(
+      segments: const [
+        ButtonSegment(value: 'volumen', label: Text('Volumen')),
+        ButtonSegment(value: 'aciertos', label: Text('Solo aciertos')),
+      ],
+      selected: {_goal},
+      showSelectedIcon: false,
+      onSelectionChanged: (v) => setState(() => _goal = v.first),
+    );
+    final numbers = Row(children: [
+      Expanded(
+        child: TextField(
+          controller: _throws,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: _dec(_goal == 'aciertos' ? 'Tope de lanzamientos' : 'Lanzamientos'),
+        ),
       ),
+      const SizedBox(width: 10),
+      if (_goal == 'volumen') ...[
+        Expanded(
+          child: TextField(
+            controller: _perSet,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: _dec('Por tanda', hint: 'Del equipo'),
+          ),
+        ),
+        const SizedBox(width: 10),
+      ],
+      Expanded(
+        child: TextField(
+          controller: _hits,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: _dec(_goal == 'aciertos' ? 'Aciertos pedidos' : 'Aciertos mín./tanda'),
+        ),
+      ),
+    ]);
+    return MacroCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _title('Valores por defecto'),
+        const Text('Se usan al agregarlo a un día; en el planificador se pueden cambiar.',
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        _label('Meta'),
+        if (pairs)
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Expanded(flex: 2, child: goal),
+            const SizedBox(width: 12),
+            Expanded(flex: 3, child: numbers),
+          ])
+        else ...[
+          goal,
+          const SizedBox(height: 12),
+          numbers,
+        ],
+        _label('Montaje en la cancha'),
+        if (!_setup.isEmpty) ...[SectionSetupChips(setup: _setup, dense: false), const SizedBox(height: 8)],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: _editSetup,
+            icon: const Icon(Icons.tune_rounded, size: 18),
+            label: Text(_setup.isEmpty ? 'Definir modalidad, cajón y blanca' : 'Cambiar montaje'),
+          ),
+        ),
+      ]),
     );
   }
 }
