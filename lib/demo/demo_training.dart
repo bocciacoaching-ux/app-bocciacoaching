@@ -26,6 +26,11 @@ const _distKeys = ['fisicaGeneral', 'fisicaEspecial', 'tecnica', 'tactica', 'teo
 extension _DemoTraining on _DemoStore {
   Map<String, _Handler> trainingRoutes() => {
         'GET /v1/me/training/streak': (req, body, m) => trainingStreak(_me),
+        'GET /v1/me/home-summary': (req, body, m) => athleteHomeSummary(_me),
+        'GET /v1/teams/([^/]+)/wellness/history': (req, body, m) => teamWellnessHistory(m.group(1)!, req.url),
+        'GET /v1/feed/users/([^/]+)/about': (req, body, m) => {'userId': m.group(1), 'isMe': m.group(1) == _me, 'intro': null, 'achievements': <Object>[], 'experience': <Object>[]},
+        'GET /v1/feed/me/about': (req, body, m) => {'userId': _me, 'isMe': true, 'intro': null, 'achievements': <Object>[], 'experience': <Object>[]},
+        'GET /v1/feed/me/about/athletes': (req, body, m) => <Object>[],
         'GET /v1/me/training/sessions/([^/]+)': (req, body, m) =>
             _player(m.group(1)!) ?? _wNotFound('No se encontró la sesión.'),
         'POST /v1/me/training/sessions/([^/]+)/start': (req, body, m) {
@@ -389,6 +394,145 @@ extension _DemoTraining on _DemoStore {
             'average': _r2(c.value.reduce((a, b) => a + b) / c.value.length),
             'throws': c.value.length,
           },
+      ],
+    };
+  }
+}
+
+/// Inicio del atleta (`GET /v1/me/home-summary`) y historial de bienestar del
+/// equipo (`GET /v1/teams/{id}/wellness/history`) armados con los datos del demo.
+extension _DemoHome on _DemoStore {
+  String _ymd(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  Map<String, dynamic> athleteHomeSummary(String aid) {
+    final all = _mySessions(aid);
+    final today = _day(_now);
+    DateTime dateOf(Map<String, dynamic> s) => _day(DateTime.parse(s['startTime'] as String));
+    Map<String, dynamic> home((Map<String, dynamic>, Map<String, dynamic>, Map<String, dynamic>) t) {
+      final c = _card(t);
+      final st = DateTime.parse(t.$1['startTime'] as String);
+      return {
+        ...c,
+        'parts': c['sections'],
+        'scheduledTime': '${st.hour.toString().padLeft(2, '0')}:${st.minute.toString().padLeft(2, '0')}',
+        'status': '${t.$1['status']}'.toLowerCase() == 'terminada' ? 'terminada' : '${t.$1['status']}'.toLowerCase(),
+      };
+    }
+
+    final weekStart = today.subtract(Duration(days: today.weekday - 1));
+    final week = <Map<String, dynamic>>[];
+    var weekLoad = 0;
+    for (var i = 0; i < 7; i++) {
+      final d = weekStart.add(Duration(days: i));
+      final ss = all.where((t) => dateOf(t.$1) == d).toList();
+      final done = ss.where((t) => _isDone(t.$1['status'])).length;
+      weekLoad += ss.where((t) => _isDone(t.$1['status'])).fold<int>(0, (n, t) => n + ((t.$1['maxThrows'] as num?)?.toInt() ?? 0));
+      week.add({
+        'date': _ymd(d),
+        'status': ss.isEmpty
+            ? 'rest'
+            : done == ss.length
+                ? 'done'
+                : done > 0
+                    ? 'partial'
+                    : (d.isBefore(today) ? 'missed' : 'pending'),
+        'sessions': ss.length,
+        'done': done,
+      });
+    }
+    final monthStart = DateTime(today.year, today.month);
+    final month = all.where((t) => !dateOf(t.$1).isBefore(monthStart) && !dateOf(t.$1).isAfter(today)).toList();
+    final monthDone = month.where((t) => _isDone(t.$1['status'])).length;
+
+    final recs = wellness.where((w) => w['athleteId'] == aid).toList()
+      ..sort((a, b) => (a['assessmentDate'] as String).compareTo(b['assessmentDate'] as String));
+    final last = recs.length > 14 ? recs.sublist(recs.length - 14) : recs;
+    final avg = last.isEmpty ? null : last.map((w) => (w['averageScore'] as num).toDouble()).reduce((a, b) => a + b) / last.length;
+
+    List<Map<String, dynamic>> pts(List<double> v) => [
+          for (var i = 0; i < v.length; i++)
+            {'date': _ymd(today.subtract(Duration(days: 30 * (v.length - 1 - i) + 5))), 'value': v[i]},
+        ];
+    Map<String, dynamic> test(String key, String label, List<double> v) => {
+          'key': key,
+          'label': label,
+          'last': v.last,
+          'previous': v[v.length - 2],
+          'lastDate': _ymd(today.subtract(const Duration(days: 5))),
+          'points': pts(v),
+        };
+
+    Map<String, dynamic>? next;
+    for (final x in macrocycles.where((x) => x['athleteId'] == aid)) {
+      for (final e in (x['events'] as List? ?? const []).cast<Map<String, dynamic>>()) {
+        final s = _day(DateTime.parse(e['startDate'] as String));
+        if (s.isBefore(today)) continue;
+        if (next == null || s.isBefore(DateTime.parse(next['startDate'] as String))) {
+          next = {...e, 'startDate': _ymd(s), 'daysLeft': s.difference(today).inDays};
+        }
+      }
+    }
+    return {
+      'today': _ymd(today),
+      'todaySessions': all.where((t) => dateOf(t.$1) == today).map(home).toList(),
+      'week': week,
+      'weekLoad': weekLoad,
+      'weekRpe': 6.4,
+      'weekPlannedRpe': 7.0,
+      'monthCompliance': month.isEmpty ? null : (monthDone * 100 / month.length).roundToDouble(),
+      'monthDone': monthDone,
+      'monthDue': month.length,
+      'wellnessAverage': avg == null ? null : (avg * 10).round() / 10,
+      'wellness': [
+        for (final w in last)
+          {
+            'date': (w['assessmentDate'] as String).substring(0, 10),
+            'score': w['averageScore'],
+            'level': w['readinessLevel'],
+            'sleep': w['sleep'],
+            'fatigue': w['fatigue'],
+            'musclePain': w['musclePain'],
+            'stress': w['stress'],
+            'mood': w['mood'],
+          },
+      ],
+      'tests': [
+        test('strength', 'Fuerza', [61.0, 63.5, 64.2, 67.9]),
+        test('direction', 'Dirección', [52.0, 55.1, 54.0, 58.3]),
+        test('saremas', 'SAREMAS+', [70.0, 72.5, 74.1, 76.0]),
+      ],
+      'nextEvent': next,
+    };
+  }
+
+  Map<String, dynamic> teamWellnessHistory(String teamId, Uri url) {
+    final days = int.tryParse(url.queryParameters['days'] ?? '') ?? 30;
+    final to = DateTime.tryParse(url.queryParameters['to'] ?? '') ?? _day(_now);
+    final from = to.subtract(Duration(days: days - 1));
+    final ids = members[teamId] ?? const <String>[];
+    return {
+      'from': _ymd(from),
+      'to': _ymd(to),
+      'athletes': [for (final id in ids) {'athleteId': id, 'athleteName': nameOf(id)}],
+      'records': [
+        for (final w in wellness)
+          if (ids.contains(w['athleteId']))
+            if (() {
+              final d = DateTime.parse((w['assessmentDate'] as String).substring(0, 10));
+              return !d.isBefore(from) && !d.isAfter(to);
+            }())
+              {
+                'date': (w['assessmentDate'] as String).substring(0, 10),
+                'athleteId': w['athleteId'],
+                'averageScore': w['averageScore'],
+                'readinessLevel': w['readinessLevel'],
+                'sleep': w['sleep'],
+                'fatigue': w['fatigue'],
+                'musclePain': w['musclePain'],
+                'stress': w['stress'],
+                'mood': w['mood'],
+              },
       ],
     };
   }
