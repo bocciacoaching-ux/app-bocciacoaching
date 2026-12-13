@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/exercise_bank_service.dart';
@@ -60,19 +61,20 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
   /// Ejercicios agregados en esta visita (para el resumen al volver).
   int _added = 0;
 
-  static const components = {
-    'propulsion': 'Propulsión',
-    'saremas': 'SAREMAS+',
-    '2x1': '2x1',
-    'escenarios': 'Escenarios',
-  };
+  /// Bloques: los del Modelo COA y los propios del entrenador.
+  List<BankBlock> _blocks = ExerciseBankService.instance.cachedBlocks ?? BankBlock.standard;
+
+  Map<String, String> get components => {for (final b in _blocks) b.key: b.name};
+
+  /// Ejercicio que se está moviendo de bloque.
+  String? _moving;
 
   static Color colorOf(String key) => switch (key) {
         'propulsion' => AppColors.primary,
         'saremas' => AppColors.accent6,
         '2x1' => AppColors.accent5,
         'escenarios' => AppColors.accent2,
-        _ => AppColors.neutral4,
+        _ => key.startsWith('blk-') ? AppColors.accent3 : AppColors.neutral4,
       };
 
   /// Animación de cómo se hace el ejercicio (la misma que ve el atleta).
@@ -112,6 +114,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
   }
 
   Future<void> _load() async {
+    _loadBlocks();
     final r = await _service.list();
     if (!mounted) return;
     setState(() {
@@ -123,6 +126,164 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         _error = r.error;
       }
     });
+  }
+
+  Future<void> _loadBlocks() async {
+    final r = await _service.blocks();
+    if (mounted && r.ok) setState(() => _blocks = r.data!);
+  }
+
+  // ── Bloques propios ───────────────────────────────────────────────
+
+  Future<String?> _askBlockName({String? initial, required String title}) async {
+    final controller = TextEditingController(text: initial);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Solo tú ves tus bloques. En el planificador se vuelven un bloque de la sesión con este nombre.',
+              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: controller,
+            autofocus: true,
+            maxLength: 40,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: 'Nombre del bloque',
+              hintText: 'Ej.: Fuerza explosiva',
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onSubmitted: (v) => Navigator.pop(ctx, v),
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Guardar')),
+        ],
+      ),
+    );
+    controller.dispose();
+    final t = name?.trim() ?? '';
+    return t.isEmpty ? null : t;
+  }
+
+  Future<void> _newBlock() async {
+    final name = await _askBlockName(title: 'Nuevo bloque de entrenamiento');
+    if (name == null || !mounted) return;
+    final r = await _service.createBlock(name);
+    if (!mounted) return;
+    if (!r.ok) return showMacroSnack(context, r.error!, error: true);
+    setState(() => _blocks = [..._blocks, r.data!]);
+    _service.cachedBlocks = _blocks;
+    showMacroSnack(context, 'Bloque "${r.data!.name}" creado. Arrastra ejercicios tuyos a él.', success: true);
+  }
+
+  Future<void> _renameBlock(BankBlock b) async {
+    final name = await _askBlockName(initial: b.name, title: 'Renombrar bloque');
+    if (name == null || name == b.name || !mounted) return;
+    final r = await _service.renameBlock(b.id!, name);
+    if (!mounted) return;
+    if (!r.ok) return showMacroSnack(context, r.error!, error: true);
+    setState(() {
+      _blocks = [for (final x in _blocks) x.key == b.key ? r.data! : x];
+      _all = [for (final e in _all) e.componentKey == b.key ? e.withBlock(b.key, r.data!.name) : e];
+    });
+    _service.cachedBlocks = _blocks;
+  }
+
+  Future<void> _deleteBlock(BankBlock b) async {
+    final count = _all.where((e) => e.componentKey == b.key).length;
+    if (count > 0) {
+      return showMacroSnack(context,
+          'El bloque tiene $count ${count == 1 ? 'ejercicio' : 'ejercicios'}: muévelos a otro bloque antes de borrarlo.',
+          error: true);
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Borrar bloque'),
+        content: Text('¿Borrar el bloque "${b.name}"?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('Borrar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final r = await _service.deleteBlock(b.id!);
+    if (!mounted) return;
+    if (!r.ok) return showMacroSnack(context, r.error!, error: true);
+    setState(() => _blocks = _blocks.where((x) => x.key != b.key).toList());
+    _service.cachedBlocks = _blocks;
+  }
+
+  /// Cambia un ejercicio propio de bloque (al soltarlo en otra columna o desde su detalle).
+  Future<void> _moveTo(BankExercise e, BankBlock b) async {
+    if (!e.isMine || e.componentKey == b.key) return;
+    final before = _all;
+    setState(() {
+      _moving = e.id;
+      _all = [for (final x in _all) x.id == e.id ? x.withBlock(b.key, b.name) : x];
+    });
+    final r = await _service.move(e.id, b.key);
+    if (!mounted) return;
+    setState(() {
+      _moving = null;
+      if (r.ok) {
+        _all = [for (final x in _all) x.id == e.id ? r.data! : x];
+      } else {
+        _all = before;
+      }
+    });
+    if (!r.ok) {
+      showMacroSnack(context, r.error!, error: true);
+    } else {
+      showMacroSnack(context, '${e.name} pasó a ${b.name}.', success: true);
+      _loadBlocks();
+    }
+  }
+
+  Future<void> _askMove(BankExercise e) async {
+    final target = await showAppModal<BankBlock>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: AppColors.surface,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text('Mover "${e.name}" a…', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          ),
+          for (final b in _blocks)
+            ListTile(
+              leading: Container(width: 12, height: 12, decoration: BoxDecoration(color: colorOf(b.key), shape: BoxShape.circle)),
+              title: Text(b.name),
+              trailing: b.key == e.componentKey ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+              enabled: b.key != e.componentKey,
+              onTap: () => Navigator.pop(ctx, b),
+            ),
+          ListTile(
+            leading: const Icon(Icons.add_rounded, color: AppColors.primary),
+            title: const Text('Nuevo bloque…'),
+            onTap: () => Navigator.pop(ctx, const BankBlock(key: '', name: '')),
+          ),
+        ]),
+      ),
+    );
+    if (target == null || !mounted) return;
+    if (target.key.isEmpty) {
+      final count = _blocks.length;
+      await _newBlock();
+      if (mounted && _blocks.length > count) await _moveTo(e, _blocks.last);
+      return;
+    }
+    await _moveTo(e, target);
   }
 
   List<BankExercise> get _filtered {
@@ -341,6 +502,11 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
                 if (e.isMine) ...[
                   OutlinedButton.icon(
+                    onPressed: () => Navigator.pop(ctx, 'move'),
+                    icon: const Icon(Icons.drive_file_move_outline, size: 18),
+                    label: const Text('Mover de bloque'),
+                  ),
+                  OutlinedButton.icon(
                     onPressed: () => Navigator.pop(ctx, 'edit'),
                     icon: const Icon(Icons.edit_outlined, size: 18),
                     label: const Text('Editar'),
@@ -369,6 +535,8 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         await _askAdd(e);
       case 'edit':
         await _openForm(exercise: e);
+      case 'move':
+        await _askMove(e);
       case 'delete':
         await _delete(e);
       case 'copy':
@@ -559,7 +727,27 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
       onTap: () => _showDetail(e),
       onAdd: widget.picking && !draggable ? () => _askAdd(e) : null,
     );
-    if (!draggable) return card;
+    final shown = _moving == e.id ? Opacity(opacity: 0.5, child: card) : card;
+    if (!draggable) return shown;
+    final feedback = Material(
+      color: Colors.transparent,
+      child: Transform.rotate(
+        angle: -0.05,
+        child: SizedBox(
+          width: 260,
+          child: _ExerciseCard(exercise: e, color: colorOf(e.componentKey), compact: true, elevated: true),
+        ),
+      ),
+    );
+    if (_touch) {
+      return LongPressDraggable<BankExercise>(
+        data: e,
+        onDragStarted: () => setState(() => _hovering = false),
+        feedback: feedback,
+        childWhenDragging: Opacity(opacity: 0.35, child: card),
+        child: shown,
+      );
+    }
     return Draggable<BankExercise>(
       data: e,
       onDragStarted: () => setState(() => _hovering = false),
@@ -574,54 +762,126 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         ),
       ),
       childWhenDragging: Opacity(opacity: 0.35, child: card),
-      child: MouseRegion(cursor: SystemMouseCursors.grab, child: card),
+      child: MouseRegion(cursor: SystemMouseCursors.grab, child: shown),
     );
   }
 
+  /// Arrastrar en pantallas táctiles: se mantiene presionado para no chocar con el scroll.
+  static bool get _touch =>
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+
   Widget _board(List<BankExercise> list, {required bool draggable}) {
+    final known = {for (final b in _blocks) b.key};
+    final others = list.where((e) => !known.contains(e.componentKey)).toList();
     return LayoutBuilder(builder: (context, box) {
-      final narrow = box.maxWidth < 4 * 250 + 40;
-      Widget column(String key, String name) {
-        final items = list.where((e) => e.componentKey == key).toList();
-        final color = colorOf(key);
-        return Container(
-          width: narrow ? 270 : null,
-          margin: const EdgeInsets.only(right: 10),
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: AppColors.neutral8.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(14)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-              const SizedBox(width: 8),
-              Expanded(child: Text(name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5))),
-              Text('${items.length}', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      final count = _blocks.length + (others.isEmpty ? 0 : 1) + 1;
+      final narrow = box.maxWidth < count * 250 + 40;
+
+      Widget header(String name, Color color, int n, {BankBlock? block}) => Row(children: [
+            Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(name,
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+            ),
+            Text('$n', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            if (block != null) ...[
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Nuevo en $name',
                 onPressed: () {
-                  _component = key;
+                  _component = block.key;
                   _openForm();
                 },
                 icon: const Icon(Icons.add_rounded, size: 18),
               ),
-            ]),
-            Expanded(
-              child: ListView.separated(
-                itemCount: items.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (_, i) => _wrapCard(items[i], draggable: draggable, compact: true, preview: true),
+              if (block.isCustom)
+                PopupMenuButton<String>(
+                  tooltip: 'Opciones del bloque',
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(Icons.more_vert_rounded, size: 18),
+                  onSelected: (v) => v == 'rename' ? _renameBlock(block) : _deleteBlock(block),
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(value: 'rename', child: Text('Renombrar')),
+                    PopupMenuItem(value: 'delete', child: Text('Borrar bloque', style: TextStyle(color: AppColors.error))),
+                  ],
+                ),
+            ],
+          ]);
+
+      Widget column(BankBlock? block, String name, List<BankExercise> items) {
+        final color = block == null ? AppColors.neutral4 : colorOf(block.key);
+        Widget body(bool hovering) => AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              width: narrow ? 270 : null,
+              margin: const EdgeInsets.only(right: 10),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: hovering ? color.withValues(alpha: 0.16) : AppColors.neutral8.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: hovering ? color : Colors.transparent, width: 2),
               ),
-            ),
-          ]),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                header(name, color, items.length, block: block),
+                if (block == null)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 6),
+                    child: Text('De bloques de otros entrenadores', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  ),
+                Expanded(
+                  child: items.isEmpty
+                      ? Center(
+                          child: Text(
+                            hovering ? 'Suelta aquí' : 'Arrastra aquí ejercicios tuyos',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          ),
+                        )
+                      : ListView.separated(
+                          itemCount: items.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 8),
+                          itemBuilder: (_, i) => _wrapCard(items[i],
+                              draggable: draggable || items[i].isMine, compact: true, preview: true),
+                        ),
+                ),
+              ]),
+            );
+        if (block == null) return body(false);
+        return DragTarget<BankExercise>(
+          onWillAcceptWithDetails: (d) => d.data.isMine && d.data.componentKey != block.key,
+          onAcceptWithDetails: (d) => _moveTo(d.data, block),
+          builder: (context, candidate, _) => body(candidate.isNotEmpty),
         );
       }
 
-      final cols = [for (final e in components.entries) column(e.key, e.value)];
+      final add = Container(
+        width: narrow ? 200 : null,
+        margin: const EdgeInsets.only(right: 10),
+        child: OutlinedButton.icon(
+          onPressed: _newBlock,
+          style: OutlinedButton.styleFrom(
+            alignment: Alignment.topCenter,
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            side: const BorderSide(color: AppColors.neutral6, style: BorderStyle.solid),
+          ),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Nuevo bloque'),
+        ),
+      );
+
+      final cols = <Widget>[
+        for (final b in _blocks) column(b, b.name, list.where((e) => e.componentKey == b.key).toList()),
+        if (others.isNotEmpty) column(null, 'Otros bloques', others),
+      ];
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 6, 6, 12),
         child: narrow
-            ? ListView(scrollDirection: Axis.horizontal, children: cols)
-            : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final c in cols) Expanded(child: c)]),
+            ? ListView(scrollDirection: Axis.horizontal, children: [...cols, add])
+            : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (final c in cols) Expanded(child: c),
+                SizedBox(width: 150, child: add),
+              ]),
       );
     });
   }

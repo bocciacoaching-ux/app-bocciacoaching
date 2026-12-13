@@ -61,6 +61,49 @@ class ExerciseBankService {
         'No se pudo generar la jugada.',
       );
 
+  // ── Bloques: los del Modelo COA y los propios (solo los ve quien los crea) ──
+
+  /// Copia en memoria de los últimos bloques.
+  List<BankBlock>? cachedBlocks;
+
+  Future<MicroPlanResult<List<BankBlock>>> blocks() async {
+    final r = await _call(
+      () => HttpLogger.get(Uri.parse('$_base/blocks'), showErrorNotices: false),
+      (d) => (d as List).whereType<Map<String, dynamic>>().map(BankBlock.fromJson).toList(),
+      'No se pudieron cargar los bloques.',
+    );
+    if (r.ok) cachedBlocks = r.data;
+    return r;
+  }
+
+  Future<MicroPlanResult<BankBlock>> createBlock(String name) => _call(
+        () => HttpLogger.post(Uri.parse('$_base/blocks'),
+            headers: _json, showErrorNotices: false, body: jsonEncode({'name': name})),
+        (d) => BankBlock.fromJson(d as Map<String, dynamic>),
+        'No se pudo crear el bloque.',
+      );
+
+  Future<MicroPlanResult<BankBlock>> renameBlock(String id, String name) => _call(
+        () => HttpLogger.put(Uri.parse('$_base/blocks/$id'),
+            headers: _json, showErrorNotices: false, body: jsonEncode({'name': name})),
+        (d) => BankBlock.fromJson(d as Map<String, dynamic>),
+        'No se pudo renombrar el bloque.',
+      );
+
+  Future<MicroPlanResult<bool>> deleteBlock(String id) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/blocks/$id'), headers: _json, showErrorNotices: false),
+        (_) => true,
+        'No se pudo borrar el bloque.',
+      );
+
+  /// Cambia un ejercicio propio de bloque.
+  Future<MicroPlanResult<BankExercise>> move(String id, String componentKey) => _call(
+        () => HttpLogger.put(Uri.parse('$_base/$id/block'),
+            headers: _json, showErrorNotices: false, body: jsonEncode({'componentKey': componentKey})),
+        (d) => BankExercise.fromJson(d as Map<String, dynamic>),
+        'No se pudo mover el ejercicio.',
+      );
+
   Future<MicroPlanResult<bool>> delete(String id) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/$id'), headers: _json, showErrorNotices: false),
         (_) => true,

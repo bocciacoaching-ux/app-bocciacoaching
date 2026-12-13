@@ -72,6 +72,34 @@ class BankExercise {
 
   bool get isOpenGoal => goalMode == 'aciertos' && (targetHits ?? 0) > 0;
 
+  /// El mismo ejercicio en otro bloque.
+  BankExercise withBlock(String key, String name) => BankExercise(
+        id: id,
+        componentKey: key,
+        componentName: name,
+        code: code,
+        name: this.name,
+        objective: objective,
+        description: description,
+        method: method,
+        modalities: modalities,
+        categories: categories,
+        level: level,
+        defaultThrows: defaultThrows,
+        throwsPerSet: throwsPerSet,
+        goalMode: goalMode,
+        minHitsPerSet: minHitsPerSet,
+        targetHits: targetHits,
+        setup: setup,
+        visibility: visibility,
+        teamId: teamId,
+        teamName: teamName,
+        author: author,
+        isBase: isBase,
+        isMine: isMine,
+        playJson: playJson,
+      );
+
   /// Lanzamientos con que se agrega a un día.
   int get suggestedThrows => defaultThrows ?? (componentKey == '2x1' ? 20 : 10);
 
@@ -164,4 +192,34 @@ class BankExercise {
         'teamId': teamId,
         'playJson': playJson,
       };
+}
+
+/// Bloque del banco: uno del Modelo COA (Propulsión, SAREMAS+, 2x1, Escenarios) o uno propio.
+class BankBlock {
+  /// Null en los del Modelo COA.
+  final String? id;
+  final String key;
+  final String name;
+  final bool isCustom;
+
+  /// Ejercicios propios en el bloque (solo en los propios).
+  final int exercises;
+
+  const BankBlock({this.id, required this.key, required this.name, this.isCustom = false, this.exercises = 0});
+
+  factory BankBlock.fromJson(Map<String, dynamic> j) => BankBlock(
+        id: j['id']?.toString(),
+        key: (j['key'] ?? '').toString(),
+        name: (j['name'] ?? '').toString(),
+        isCustom: j['isCustom'] == true,
+        exercises: (j['exercises'] as num?)?.toInt() ?? 0,
+      );
+
+  /// Los cuatro del Modelo COA, para cuando aún no llega la lista del servidor.
+  static const standard = [
+    BankBlock(key: 'propulsion', name: 'Propulsión'),
+    BankBlock(key: 'saremas', name: 'SAREMAS+'),
+    BankBlock(key: '2x1', name: '2x1'),
+    BankBlock(key: 'escenarios', name: 'Escenarios de juego'),
+  ];
 }
