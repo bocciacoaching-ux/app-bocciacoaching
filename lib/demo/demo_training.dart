@@ -27,6 +27,8 @@ extension _DemoTraining on _DemoStore {
   Map<String, _Handler> trainingRoutes() => {
         'GET /v1/me/training/streak': (req, body, m) => trainingStreak(_me),
         'GET /v1/me/home-summary': (req, body, m) => athleteHomeSummary(_me),
+        'GET /v1/teams/([^/]+)/overview': (req, body, m) => teamOverview(m.group(1)!, req.url),
+        'GET /v1/teams/([^/]+)/strength-throws': (req, body, m) => <Object>[],
         'GET /v1/teams/([^/]+)/wellness/history': (req, body, m) => teamWellnessHistory(m.group(1)!, req.url),
         'GET /v1/feed/users/([^/]+)/about': (req, body, m) => {'userId': m.group(1), 'isMe': m.group(1) == _me, 'intro': null, 'achievements': <Object>[], 'experience': <Object>[]},
         'GET /v1/feed/me/about': (req, body, m) => {'userId': _me, 'isMe': true, 'intro': null, 'achievements': <Object>[], 'experience': <Object>[]},
@@ -450,18 +452,6 @@ extension _DemoHome on _DemoStore {
     final last = recs.length > 14 ? recs.sublist(recs.length - 14) : recs;
     final avg = last.isEmpty ? null : last.map((w) => (w['averageScore'] as num).toDouble()).reduce((a, b) => a + b) / last.length;
 
-    List<Map<String, dynamic>> pts(List<double> v) => [
-          for (var i = 0; i < v.length; i++)
-            {'date': _ymd(today.subtract(Duration(days: 30 * (v.length - 1 - i) + 5))), 'value': v[i]},
-        ];
-    Map<String, dynamic> test(String key, String label, List<double> v) => {
-          'key': key,
-          'label': label,
-          'last': v.last,
-          'previous': v[v.length - 2],
-          'lastDate': _ymd(today.subtract(const Duration(days: 5))),
-          'points': pts(v),
-        };
 
     Map<String, dynamic>? next;
     for (final x in macrocycles.where((x) => x['athleteId'] == aid)) {
@@ -498,11 +488,203 @@ extension _DemoHome on _DemoStore {
           },
       ],
       'tests': [
-        test('strength', 'Fuerza', [61.0, 63.5, 64.2, 67.9]),
-        test('direction', 'Dirección', [52.0, 55.1, 54.0, 58.3]),
-        test('saremas', 'SAREMAS+', [70.0, 72.5, 74.1, 76.0]),
+        for (final e in _athleteSeries(aid).entries)
+          {
+            'key': e.key,
+            'label': const {'fuerza': 'Fuerza', 'direccion': 'Dirección', 'saremas': 'SAREMAS+'}[e.key],
+            'last': e.value.isEmpty ? null : e.value.last.$2,
+            'previous': e.value.length < 2 ? null : e.value[e.value.length - 2].$2,
+            'lastDate': e.value.isEmpty ? null : _ymd(e.value.last.$1),
+            'points': [for (final p in e.value) {'date': _ymd(p.$1), 'value': p.$2}],
+          },
       ],
       'nextEvent': next,
+    };
+  }
+
+  String? _teamOf(String aid) {
+    for (final e in members.entries) {
+      if (e.value.contains(aid)) return e.key;
+    }
+    return null;
+  }
+
+  /// Resultados del atleta por prueba (fuerza, dirección, SAREMAS+), del más viejo al más nuevo.
+  Map<String, List<(DateTime, double)>> _athleteSeries(String aid) {
+    final team = _teamOf(aid);
+    final out = <String, List<(DateTime, double)>>{'fuerza': [], 'direccion': [], 'saremas': []};
+    if (team == null) return out;
+    DateTime d(Map<String, dynamic> e) => DateTime.parse(e['evaluationDate'] as String);
+    for (final e in strengthForTeam(team)) {
+      if (effOf(e, aid) case final v?) out['fuerza']!.add((d(e), v));
+    }
+    for (final e in direction.where((e) => e['teamId'] == team)) {
+      if (dirEffOf(e, aid) case final v?) out['direccion']!.add((d(e), v));
+    }
+    for (final e in saremas.where((e) => e['teamId'] == team)) {
+      if (sarTotalOf(e, aid) case final v?) out['saremas']!.add((d(e), _r1(v / 140 * 100)));
+    }
+    for (final l in out.values) {
+      l.sort((a, b) => a.$1.compareTo(b.$1));
+    }
+    return out;
+  }
+
+  /// Estadísticas › Resumen (`GET /v1/teams/{id}/overview`).
+  Object teamOverview(String teamId, Uri url) {
+    if (teamById(teamId) == null) {
+      return _Status(404, {'success': false, 'message': 'No se encontró el equipo.', 'data': null});
+    }
+    final today = _day(_now);
+    final qFrom = DateTime.tryParse(url.queryParameters['from'] ?? '');
+    final qTo = DateTime.tryParse(url.queryParameters['to'] ?? '');
+    final days = qFrom != null && qTo != null
+        ? qTo.difference(qFrom).inDays + 1
+        : (int.tryParse(url.queryParameters['days'] ?? '') ?? 90);
+    final to = qTo ?? today;
+    final from = qFrom ?? to.subtract(Duration(days: days - 1));
+    bool inRange(DateTime d) => !d.isBefore(from) && !d.isAfter(to);
+    final ids = members[teamId] ?? const <String>[];
+    double? avg(Iterable<double?> v) {
+      final l = v.whereType<double>().toList();
+      return l.isEmpty ? null : _r1(l.reduce((a, b) => a + b) / l.length);
+    }
+
+    final rows = <Map<String, dynamic>>[];
+    final alerts = <Map<String, dynamic>>[];
+    final improved = <Map<String, dynamic>>[];
+    final recent = <Map<String, dynamic>>[];
+    var done = 0, missed = 0, minutes = 0, throws = 0;
+    for (final id in ids) {
+      final ss = _mySessions(id).where((t) => inRange(_day(DateTime.parse(t.$1['startTime'] as String)))).toList();
+      final past = ss.where((t) => !_day(DateTime.parse(t.$1['startTime'] as String)).isAfter(today)).toList();
+      final dn = past.where((t) => _isDone(t.$1['status'])).toList();
+      done += dn.length;
+      missed += past.length - dn.length;
+      minutes += dn.fold<int>(0, (n, t) => n + ((t.$1['duration'] as num?)?.toInt() ?? 0));
+      throws += dn.fold<int>(0, (n, t) => n + ((t.$1['maxThrows'] as num?)?.toInt() ?? 0));
+      final w7 = wellness.where((w) =>
+          w['athleteId'] == id && today.difference(DateTime.parse((w['assessmentDate'] as String).substring(0, 10))).inDays < 7);
+      final red7 = w7.where((w) => w['readinessLevel'] == 'Red').length;
+      final ser = _athleteSeries(id);
+      double? lastOf(String k) => ser[k]!.isEmpty ? null : ser[k]!.last.$2;
+      double? deltaOf(String k) => ser[k]!.length < 2 ? null : _r1(ser[k]!.last.$2 - ser[k]![ser[k]!.length - 2].$2);
+      final lastEval = [for (final l in ser.values) if (l.isNotEmpty) l.last.$1]..sort();
+      rows.add({
+        'athleteId': id,
+        'name': nameOf(id),
+        'compliance': past.isEmpty ? null : _r1(dn.length * 100 / past.length),
+        'acwr': 1.05,
+        'wellness7': avg(w7.map((w) => (w['averageScore'] as num).toDouble())),
+        'strength': lastOf('fuerza'),
+        'direction': lastOf('direccion'),
+        'saremas': lastOf('saremas'),
+        'sessionsDone': dn.length,
+        'sessionsDue': past.length,
+        'wellnessRed7': red7,
+        'lastEvaluation': lastEval.isEmpty ? null : _ymd(lastEval.last),
+      });
+      if (red7 >= 2) {
+        alerts.add({'level': 'red', 'athleteId': id, 'athleteName': nameOf(id), 'message': 'En riesgo $red7 de los últimos 7 días.'});
+      }
+      improved.add({'athleteId': id, 'name': nameOf(id), 'strength': deltaOf('fuerza'), 'direction': deltaOf('direccion'), 'saremas': deltaOf('saremas')});
+      for (final e in ser.entries) {
+        for (final p in e.value.where((p) => inRange(_day(p.$1)))) {
+          recent.add({'date': _ymd(p.$1), 'athleteId': id, 'athleteName': nameOf(id), 'test': e.key, 'value': p.$2});
+        }
+      }
+    }
+    recent.sort((a, b) => (b['date'] as String).compareTo(a['date'] as String));
+
+    // Semanas del rango.
+    final buckets = <Map<String, dynamic>>[];
+    var ws = from.subtract(Duration(days: from.weekday - 1));
+    while (!ws.isAfter(to)) {
+      final we = ws.add(const Duration(days: 7));
+      var bd = 0, bm = 0, bt = 0;
+      for (final id in ids) {
+        for (final t in _mySessions(id)) {
+          final d = _day(DateTime.parse(t.$1['startTime'] as String));
+          if (d.isBefore(ws) || !d.isBefore(we) || d.isAfter(today)) continue;
+          if (_isDone(t.$1['status'])) {
+            bd++;
+            bt += (t.$1['maxThrows'] as num?)?.toInt() ?? 0;
+          } else {
+            bm++;
+          }
+        }
+      }
+      final ww = wellness.where((w) {
+        final d = DateTime.parse((w['assessmentDate'] as String).substring(0, 10));
+        return ids.contains(w['athleteId']) && !d.isBefore(ws) && d.isBefore(we);
+      }).toList();
+      int lv(String l) => ww.where((w) => w['readinessLevel'] == l).length;
+      buckets.add({
+        'start': _ymd(ws),
+        'label': '${ws.day}/${ws.month}',
+        'sessionsDone': bd,
+        'sessionsMissed': bm,
+        'wellnessGreen': lv('Green'),
+        'wellnessYellow': lv('Yellow'),
+        'wellnessRed': lv('Red'),
+        'loadPerAthlete': ids.isEmpty ? null : _r1(bt * 6.5 / ids.length),
+        'wellnessResponse': ids.isEmpty ? null : _r1(ww.length * 100 / (ids.length * 7)),
+        'rpePlanned': 7.0,
+        'rpeReported': 6.4,
+        'trainingHits': null,
+      });
+      ws = we;
+    }
+
+    // Meses con evaluaciones.
+    const mes = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    final months = <Map<String, dynamic>>[];
+    for (var m = DateTime(from.year, from.month); !m.isAfter(to); m = DateTime(m.year, m.month + 1)) {
+      final vals = <String, List<double>>{'fuerza': [], 'direccion': [], 'saremas': []};
+      for (final id in ids) {
+        for (final e in _athleteSeries(id).entries) {
+          for (final p in e.value) {
+            if (p.$1.year == m.year && p.$1.month == m.month) vals[e.key]!.add(p.$2);
+          }
+        }
+      }
+      months.add({
+        'label': '${mes[m.month - 1]} ${m.year % 100}',
+        'strength': avg(vals['fuerza']!),
+        'direction': avg(vals['direccion']!),
+        'saremas': avg(vals['saremas']!),
+        'strengthCount': vals['fuerza']!.length,
+        'directionCount': vals['direccion']!.length,
+        'saremasCount': vals['saremas']!.length,
+      });
+    }
+    final active = rows.where((r) => (r['sessionsDone'] as int) > 0).length;
+    final wAll = wellness.where((w) =>
+        ids.contains(w['athleteId']) && inRange(DateTime.parse((w['assessmentDate'] as String).substring(0, 10))));
+    return {
+      'days': days,
+      'bucketUnit': 'semana',
+      'kpis': {
+        'athletes': ids.length,
+        'activeAthletes': active,
+        'sessionsDone': done,
+        'sessionsMissed': missed,
+        'compliance': done + missed == 0 ? null : _r1(done * 100 / (done + missed)),
+        'compliancePrevious': null,
+        'hours': _r1(minutes / 60),
+        'weeklyLoad': buckets.isEmpty ? null : _r1(throws * 6.5 / buckets.length / (ids.isEmpty ? 1 : ids.length)),
+        'wellness': avg(wAll.map((w) => (w['averageScore'] as num).toDouble())),
+        'wellnessResponse': ids.isEmpty ? null : _r1(wAll.length * 100 / (ids.length * days)),
+        'strength': avg(rows.map((r) => r['strength'] as double?)),
+        'direction': avg(rows.map((r) => r['direction'] as double?)),
+        'saremas': avg(rows.map((r) => r['saremas'] as double?)),
+      },
+      'alerts': alerts,
+      'athletes': rows,
+      'buckets': buckets,
+      'months': months,
+      'improved': improved,
+      'recent': recent.take(10).toList(),
     };
   }
 
