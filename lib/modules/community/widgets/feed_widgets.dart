@@ -774,6 +774,14 @@ class _FeedPostCardState extends State<FeedPostCard> {
     }
   }
 
+  /// Botones de la barra de acciones: poco relleno para que «Comentar» y
+  /// «Compartir» quepan en una línea en móvil.
+  ButtonStyle _actionStyle(Color fg) => TextButton.styleFrom(
+        foregroundColor: fg,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
+        minimumSize: const Size(0, 44),
+      );
+
   @override
   Widget build(BuildContext context) {
     // Los enlaces de YouTube se muestran como video (se reproduce aquí mismo).
@@ -941,14 +949,16 @@ class _FeedPostCardState extends State<FeedPostCard> {
             ),
           )
         else
-          Row(children: [
+          LayoutBuilder(builder: (context, box) {
+            // En pantallas angostas «Compartir» queda solo con el ícono para
+            // que «Reaccionar» y «Comentar» no se partan en dos líneas.
+            final compact = box.maxWidth < 360;
+            return Row(children: [
             Expanded(
               child: TextButton.icon(
                 onPressed: p.hidden ? null : () => setState(() => _picking = true),
                 onLongPress: p.hidden ? null : _quickToggle,
-                style: TextButton.styleFrom(
-                  foregroundColor: p.myReaction != null ? AppColors.error : AppColors.textSecondary,
-                ),
+                style: _actionStyle(p.myReaction != null ? AppColors.error : AppColors.textSecondary),
                 icon: p.myReaction != null
                     ? Text(p.myReaction!.emoji, style: const TextStyle(fontSize: AppType.bodyLg))
                     : const Icon(Icons.favorite_border_rounded, size: 18),
@@ -959,19 +969,26 @@ class _FeedPostCardState extends State<FeedPostCard> {
             Expanded(
               child: TextButton.icon(
                 onPressed: p.hidden ? null : (widget.onComment ?? _openDetail),
-                style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+                style: _actionStyle(AppColors.textSecondary),
                 icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
                 label: const Text('Comentar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
               ),
             ),
-            Expanded(
-              child: TextButton.icon(
+            if (compact)
+              IconButton(
+                tooltip: 'Compartir',
                 onPressed: _share,
-                style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-                icon: const Icon(Icons.ios_share_rounded, size: 17),
-                label: const Text('Compartir', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
+                icon: Icon(Icons.ios_share_rounded, size: 19, color: AppColors.textSecondary),
+              )
+            else
+              Expanded(
+                child: TextButton.icon(
+                  onPressed: _share,
+                  style: _actionStyle(AppColors.textSecondary),
+                  icon: const Icon(Icons.ios_share_rounded, size: 17),
+                  label: const Text('Compartir', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
+                ),
               ),
-            ),
             if (!p.hidden)
               IconButton(
                 tooltip: p.saved ? 'Quitar de guardados' : 'Guardar',
@@ -982,7 +999,8 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   color: p.saved ? AppColors.primary : AppColors.textSecondary,
                 ),
               ),
-          ]),
+          ]);
+          }),
       ]),
     );
     if (!widget.card) return Container(color: AppColors.surface, child: content);
