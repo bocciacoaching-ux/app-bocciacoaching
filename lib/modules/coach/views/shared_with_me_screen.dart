@@ -1,0 +1,545 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/services/data_share_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../data/models/data_share.dart';
+import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/user_avatar.dart';
+import '../../shared/views/my_shared_info_screen.dart';
+import '../../shared/widgets/data_share_sheet.dart';
+
+/// Entrenador: atletas de otros equipos que le compartieron información
+/// (con su aprobación). Todo en solo lectura.
+class SharedWithMeScreen extends StatefulWidget {
+  const SharedWithMeScreen({super.key});
+
+  @override
+  State<SharedWithMeScreen> createState() => _SharedWithMeScreenState();
+}
+
+class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
+  List<SharedAthlete>? _items;
+  String? _error;
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final r = await DataShareService.instance.sharedWithMe();
+    if (!mounted) return;
+    setState(() {
+      _items = r.data ?? _items;
+      _error = r.ok ? null : r.error;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _query.trim().toLowerCase();
+    final items = _items?.where((a) => q.isEmpty || a.athlete.name.toLowerCase().contains(q)).toList();
+    return AppScaffold(
+      maxContentWidth: AppContentWidth.medium,
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        title: const Text('Compartido conmigo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: 'Lo que has compartido',
+            icon: const Icon(Icons.outbox_outlined),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => const MySharedInfoScreen()))
+                .then((_) => _load()),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
+              child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(Icons.handshake_outlined, color: AppColors.primary),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Atletas de otros equipos que aprobaron que veas su información. Es solo lectura y el atleta puede quitar el acceso cuando quiera.',
+                    style: TextStyle(fontSize: 13, height: 1.35),
+                  ),
+                ),
+              ]),
+            ),
+            if ((_items?.length ?? 0) > 6) ...[
+              const SizedBox(height: 12),
+              TextField(
+                onChanged: (v) => setState(() => _query = v),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                  hintText: 'Buscar atleta',
+                  isDense: true,
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            if (items == null && _error == null)
+              const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+            else if (items == null)
+              Text(_error!, style: const TextStyle(color: AppColors.textSecondary))
+            else if (items.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.neutral8),
+                ),
+                child: const Text(
+                  'Todavía nadie ha compartido información contigo. Puedes pedirla desde el perfil de un atleta en la comunidad.',
+                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                ),
+              )
+            else
+              LayoutBuilder(builder: (context, c) {
+                final cols = c.maxWidth >= 720 ? 2 : 1;
+                final w = (c.maxWidth - (cols - 1) * 12) / cols;
+                return Wrap(spacing: 12, runSpacing: 12, children: [
+                  for (final a in items) SizedBox(width: w, child: _card(a)),
+                ]);
+              }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _card(SharedAthlete a) => Material(
+        color: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: AppColors.neutral8),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: (_) => SharedAthleteScreen(athleteId: a.athlete.id, name: a.athlete.name)))
+              .then((_) => _load()),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(children: [
+              UserAvatar(image: a.athlete.image, name: a.athlete.name, radius: 24),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(a.athlete.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                  const SizedBox(height: 2),
+                  Text(a.scopesLine, style: const TextStyle(fontSize: 12.5, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Compartido por ${a.sharedBy.join(', ')} · ${a.until == null ? 'sin vencimiento' : 'hasta el ${shareDate(a.until!)}'}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ]),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// Información compartida de un atleta, por pestañas (solo lectura).
+class SharedAthleteScreen extends StatefulWidget {
+  final String athleteId;
+  final String name;
+  const SharedAthleteScreen({super.key, required this.athleteId, required this.name});
+
+  @override
+  State<SharedAthleteScreen> createState() => _SharedAthleteScreenState();
+}
+
+class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
+  SharedAthlete? _data;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final r = await DataShareService.instance.sharedAthlete(widget.athleteId);
+    if (!mounted) return;
+    setState(() {
+      _data = r.data ?? _data;
+      _error = r.ok ? null : r.error;
+    });
+  }
+
+  Future<void> _askMore() async {
+    final have = _data?.scopes ?? const [];
+    final missing = ShareScope.values.where((s) => !have.contains(s)).toList();
+    await showDataShareSheet(context,
+        athleteId: widget.athleteId,
+        athleteName: widget.name,
+        mode: DataShareMode.request,
+        initialScopes: missing.isEmpty ? null : missing);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = _data;
+    final scopes = d?.scopes ?? const <ShareScope>[];
+    final appBarTitle = Text(widget.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18));
+    if (d == null || scopes.isEmpty) {
+      return AppScaffold(
+        maxContentWidth: AppContentWidth.medium,
+        backgroundColor: AppColors.background,
+        appBar: AppBar(backgroundColor: AppColors.white, elevation: 0, title: appBarTitle, centerTitle: true),
+        body: Center(
+          child: _error == null && d == null
+              ? const CircularProgressIndicator()
+              : Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(_error ?? 'Ya no tienes acceso a la información de este atleta.', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+                ),
+        ),
+      );
+    }
+    return DefaultTabController(
+      length: scopes.length,
+      child: AppScaffold(
+        maxContentWidth: AppContentWidth.medium,
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.white,
+          elevation: 0,
+          title: appBarTitle,
+          centerTitle: true,
+          actions: [
+            TextButton.icon(
+              onPressed: _askMore,
+              icon: const Icon(Icons.add_moderator_outlined, size: 18),
+              label: const Text('Pedir más'),
+            ),
+          ],
+          bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            labelColor: AppColors.primary,
+            indicatorColor: AppColors.primary,
+            unselectedLabelColor: AppColors.neutral4,
+            tabs: [for (final s in scopes) Tab(text: s.label)],
+          ),
+        ),
+        body: Column(children: [
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(12)),
+            child: Row(children: [
+              const Icon(Icons.visibility_outlined, size: 18, color: AppColors.warning),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Solo lectura · compartido por ${d.sharedBy.join(', ')}'
+                  '${d.until == null ? '' : ' · hasta el ${shareDate(d.until!)}'}',
+                  style: const TextStyle(fontSize: 12.5),
+                ),
+              ),
+            ]),
+          ),
+          Expanded(
+            child: TabBarView(children: [
+              for (final s in scopes)
+                RefreshIndicator(
+                  onRefresh: _load,
+                  child: switch (s) {
+                    ShareScope.evaluations => _evaluations(d),
+                    ShareScope.wellness => _wellness(d.wellness ?? const []),
+                    ShareScope.training => _training(d.training ?? const []),
+                    ShareScope.achievements => _achievements(d),
+                  },
+                ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _list(List<Widget> children, {String? empty}) => ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        children: children.isEmpty
+            ? [
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(empty ?? 'Sin datos todavía.',
+                      textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+                ),
+              ]
+            : children,
+      );
+
+  Widget _box({required Widget child, VoidCallback? onTap}) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Material(
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.neutral8)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Padding(padding: const EdgeInsets.all(14), child: child),
+          ),
+        ),
+      );
+
+  static Color _pctColor(double? p) => p == null
+      ? AppColors.neutral5
+      : p >= 70
+          ? AppColors.success
+          : p >= 50
+              ? AppColors.warning
+              : AppColors.error;
+
+  Widget _evaluations(SharedAthlete d) {
+    final list = d.evaluations ?? const <ShareEvaluation>[];
+    return _list(
+      [
+        if (d.onlyItems)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: Text('Solo las evaluaciones que eligieron compartir contigo.',
+                style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+          ),
+        for (final e in list)
+          _box(
+            onTap: () => _openEvaluation(e),
+            child: Row(children: [
+              Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _pctColor(e.percent).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(e.percent == null ? '—' : '${e.percent!.toStringAsFixed(0)}%',
+                    style: TextStyle(fontWeight: FontWeight.w800, color: _pctColor(e.percent))),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${e.kindLabel} · ${shareDate(e.date)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(
+                    [if (e.teamName != null) e.teamName!, '${e.throws} lanzamientos', '${e.points} pts'].join(' · '),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ]),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+            ]),
+          ),
+      ],
+      empty: 'No hay evaluaciones para mostrar.',
+    );
+  }
+
+  Future<void> _openEvaluation(ShareEvaluation e) async {
+    final r = await DataShareService.instance.sharedEvaluation(widget.athleteId, e);
+    if (!mounted) return;
+    final data = r.data;
+    if (data == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.error ?? 'No se pudo abrir.')));
+      return;
+    }
+    final (summary, throws) = data;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 620),
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.7,
+        maxChildSize: 0.95,
+        builder: (_, controller) => ListView(
+          controller: controller,
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          children: [
+            Text('${summary.kindLabel} · ${shareDate(summary.date)}',
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text(
+              [
+                if (summary.teamName != null) summary.teamName!,
+                '${summary.points} pts en ${summary.throws} lanzamientos',
+                if (summary.percent != null) '${summary.percent!.toStringAsFixed(1)} %',
+              ].join(' · '),
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            for (final t in throws)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(
+                  radius: 15,
+                  backgroundColor: AppColors.primary10,
+                  child: Text('${t.order}', style: const TextStyle(fontSize: 12, color: AppColors.primary)),
+                ),
+                title: Text([
+                  if (t.box != null) 'Cajón ${t.box}',
+                  if (t.distance != null) '${t.distance!.toStringAsFixed(1)} m',
+                  if (t.component != null) t.component!,
+                  if (t.diagonal != null) t.diagonal!,
+                ].join(' · ')),
+                subtitle: t.observations == null ? null : Text(t.observations!),
+                trailing: Text(t.score == null ? '—' : t.score!.toStringAsFixed(t.score! % 1 == 0 ? 0 : 1),
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _wellness(List<ShareWellness> list) {
+    Color c(String? r) => switch ((r ?? '').toLowerCase()) {
+          'green' => AppColors.success,
+          'yellow' => AppColors.warning,
+          'red' => AppColors.error,
+          _ => AppColors.neutral5,
+        };
+    final avg = list.isEmpty ? null : list.take(7).map((w) => w.average).reduce((a, b) => a + b) / list.take(7).length;
+    return _list(
+      [
+        if (avg != null)
+          _box(
+            child: Row(children: [
+              const Icon(Icons.favorite_rounded, color: AppColors.primary),
+              const SizedBox(width: 10),
+              Expanded(child: Text('Promedio de los últimos ${list.take(7).length} registros', style: const TextStyle(fontSize: 13))),
+              Text('${avg.toStringAsFixed(1)} / 5', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            ]),
+          ),
+        for (final w in list)
+          _box(
+            child: Row(children: [
+              Container(width: 10, height: 10, decoration: BoxDecoration(color: c(w.readiness), shape: BoxShape.circle)),
+              const SizedBox(width: 10),
+              SizedBox(width: 96, child: Text(shareDate(w.date), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
+              Expanded(
+                child: Text('Sueño ${w.sleep} · Fatiga ${w.fatigue} · Dolor ${w.musclePain} · Estrés ${w.stress} · Ánimo ${w.mood}',
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              ),
+              Text(w.average.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w800)),
+            ]),
+          ),
+      ],
+      empty: 'No hay registros de bienestar en los últimos 6 meses.',
+    );
+  }
+
+  Widget _training(List<ShareTraining> list) {
+    final done = list.where((t) => t.done).length;
+    return _list(
+      [
+        if (list.isNotEmpty)
+          _box(
+            child: Row(children: [
+              const Icon(Icons.fitness_center_rounded, color: AppColors.primary),
+              const SizedBox(width: 10),
+              Expanded(child: Text('$done de ${list.length} sesiones terminadas (6 meses)', style: const TextStyle(fontSize: 13))),
+            ]),
+          ),
+        for (final t in list)
+          _box(
+            child: Row(children: [
+              Icon(t.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                  color: t.done ? AppColors.success : AppColors.neutral6, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${shareDate(t.date)} · ${t.duration} min', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                  if (t.blocks.isNotEmpty)
+                    Text(t.blocks.join(' · '),
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                ]),
+              ),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text('${t.doneThrows}/${t.throws}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                if (t.athleteRpe != null)
+                  Text('RPE ${t.athleteRpe}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+              ]),
+            ]),
+          ),
+      ],
+      empty: 'No hay sesiones en los últimos 6 meses.',
+    );
+  }
+
+  Widget _achievements(SharedAthlete d) {
+    final p = d.profile;
+    Color medal(String m) => switch (m.toLowerCase()) {
+          'oro' || 'gold' => const Color(0xFFD4A017),
+          'plata' || 'silver' => const Color(0xFF9AA4AE),
+          'bronce' || 'bronze' => const Color(0xFFB0703C),
+          _ => AppColors.neutral5,
+        };
+    return _list(
+      [
+        if (p != null)
+          _box(
+            child: Wrap(spacing: 18, runSpacing: 10, children: [
+              for (final (label, value) in [
+                ('Clasificación', p.category),
+                ('Club', p.club),
+                ('Mano dominante', p.dominantHand),
+                ('País', p.country),
+              ])
+                if (value != null)
+                  Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                    Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ]),
+            ]),
+          ),
+        for (final a in d.achievements ?? const <ShareAchievement>[])
+          _box(
+            child: Row(children: [
+              Icon(Icons.emoji_events_rounded, color: medal(a.medal)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(a.tournament, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(
+                    [a.level, shareDate(a.date), if (a.category != null) a.category!, if (a.location != null) a.location!].join(' · '),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ]),
+              ),
+              Text(a.position != null ? '${a.position}.º' : a.medal, style: const TextStyle(fontWeight: FontWeight.w700)),
+            ]),
+          ),
+      ],
+      empty: 'Sin logros registrados.',
+    );
+  }
+}

@@ -39,6 +39,8 @@ import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import '../../coach/views/verification_endorsements_screen.dart';
 import 'profile_verification_screen.dart';
+import 'my_shared_info_screen.dart';
+import '../../coach/views/shared_with_me_screen.dart';
 /// "Mi perfil": la misma pantalla para entrenador y deportista, con el
 /// encabezado de marca, el plan, el rol activo y la configuración de la
 /// cuenta agrupada por secciones.
@@ -227,6 +229,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   trailing: const VerifiedSeal(size: 20),
                   onTap: () => Navigator.of(context)
                       .push(MaterialPageRoute(builder: (_) => const ProfileVerificationScreen())),
+                ),
+                _Tile(
+                  icon: Icons.handshake_outlined,
+                  title: isAthlete ? 'Mi información compartida' : 'Compartido conmigo',
+                  subtitle: isAthlete
+                      ? 'Aprueba o quita lo que ven entrenadores de otros equipos'
+                      : 'Atletas de otros equipos que te compartieron su información',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => isAthlete ? const MySharedInfoScreen() : const SharedWithMeScreen())),
                 ),
                 if (!isAthlete)
                   _Tile(

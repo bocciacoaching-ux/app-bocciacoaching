@@ -22,6 +22,7 @@ import '../../../shared/widgets/verified_badge.dart';
 import '../../../shared/widgets/athlete_sizes_card.dart';
 import '../../../data/models/athlete_sizes.dart';
 import '../../../core/services/availability_service.dart';
+import '../../shared/widgets/data_share_sheet.dart';
 import '../../athlete/views/availability_screen.dart' show AvailabilityWeekStrip;
 
 // ---------------------------------------------------------------------------
@@ -302,6 +303,14 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
         icon: const Icon(Icons.arrow_back_ios_new_rounded,
             color: AppColors.white, size: 20),
       ),
+      actions: [
+        IconButton(
+          tooltip: 'Compartir información con otro entrenador',
+          onPressed: () => showDataShareSheet(context,
+              athleteId: athlete.id, athleteName: athlete.name, mode: DataShareMode.coachShare),
+          icon: const Icon(Icons.share_outlined, color: AppColors.white, size: 21),
+        ),
+      ],
       title: Builder(builder: (context) {
         // El nombre en la barra solo aparece cuando el encabezado está colapsado.
         final settings = context
