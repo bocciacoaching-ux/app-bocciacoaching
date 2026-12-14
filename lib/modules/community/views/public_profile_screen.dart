@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../data/providers/session_provider.dart';
+import '../../shared/widgets/data_share_sheet.dart';
 
 import '../../../core/services/feed_service.dart';
 import '../../../data/models/community_about.dart';
@@ -218,6 +221,15 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
         centerTitle: true,
         actions: [
+          // Un entrenador puede pedirle a un atleta que comparta su información.
+          if (p != null && !p.isMe && !p.blocked && p.author.role == 'athlete' &&
+              context.watch<SessionProvider>().session?.isCoach == true)
+            IconButton(
+              tooltip: 'Pedir información',
+              icon: const Icon(Icons.add_moderator_outlined, color: AppColors.neutral3),
+              onPressed: () => showDataShareSheet(context,
+                  athleteId: p.author.userId, athleteName: p.author.name, mode: DataShareMode.request),
+            ),
           if (p != null && !p.isMe && (p.blocked || p.canBlock))
             PopupMenuButton<String>(
               tooltip: 'Opciones',

@@ -24,6 +24,8 @@ import '../../modules/coach/views/double_load_screen.dart';
 import '../../modules/coach/views/micro_planner_screen.dart';
 import '../../modules/community/views/post_detail_screen.dart';
 import '../../modules/community/views/public_profile_screen.dart';
+import '../../modules/coach/views/shared_with_me_screen.dart';
+import '../../modules/shared/views/my_shared_info_screen.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // ESTILO POR TIPO
@@ -559,6 +561,14 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
       if (coach) return (c) => _pushPage(c, const DoubleLoadScreen());
     case 'micro-plan':
       if (id.isNotEmpty && coach) return (c) => _pushPage(c, MicroPlannerScreen(microcycleId: id));
+    case 'data-share':
+      // Atleta: aprobar o quitar. Entrenador: lo que le compartieron o lo que envió.
+      if (athlete) return (c) => _pushPage(c, const MySharedInfoScreen());
+      if (coach) {
+        final title = (n.title ?? '').toLowerCase();
+        final sent = title.contains('solicitud');
+        return (c) => _pushPage(c, sent ? const MySharedInfoScreen() : const SharedWithMeScreen());
+      }
     case 'verification-endorsements':
       if (coach) return (c) => _pushPage(c, const VerificationEndorsementsScreen());
   }

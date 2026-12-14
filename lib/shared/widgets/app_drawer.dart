@@ -12,6 +12,7 @@ import 'app_scaffold.dart' show AppDrawerScope, AppScaffold;
 import 'user_avatar.dart';
 import '../../modules/coach/views/double_load_screen.dart';
 import '../../modules/coach/views/exercise_bank_screen.dart';
+import '../../modules/coach/views/shared_with_me_screen.dart';
 
 /// Rutas que tienen entrada en el menú lateral.
 enum AppDrawerRoute {
@@ -438,6 +439,19 @@ class AppDrawer extends StatelessWidget {
                               _close(context);
                               nav.push(MaterialPageRoute(
                                   builder: (_) => const DoubleLoadScreen()));
+                            },
+                          ),
+                          _item(
+                            context,
+                            icon: Icons.handshake_outlined,
+                            activeIcon: Icons.handshake,
+                            label: 'Compartido conmigo',
+                            active: false,
+                            onTap: () {
+                              final nav = Navigator.of(context);
+                              _close(context);
+                              nav.push(MaterialPageRoute(
+                                  builder: (_) => const SharedWithMeScreen()));
                             },
                           ),
                         ],
