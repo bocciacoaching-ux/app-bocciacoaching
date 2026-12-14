@@ -12,6 +12,10 @@ part 'demo_planning.dart';
 part 'demo_training.dart';
 part 'demo_notifications.dart';
 part 'demo_oscar_new.dart';
+part 'demo_ej_banco.dart';
+part 'demo_ej_comunidad.dart';
+part 'demo_ej_logrosboccias.dart';
+part 'demo_ej_vivodispo.dart';
 
 class DemoUser {
   final String id, email, password, firstName, lastName, rolId, role;
@@ -172,6 +176,10 @@ class MockApiClient extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     await Future<void>.delayed(const Duration(milliseconds: 150));
+    // Consultas largas (p. ej. el chat del macrociclo con ?wait=): esperar un
+    // rato en vez de responder al instante para no consultar en bucle.
+    final wait = int.tryParse(request.url.queryParameters['wait'] ?? '') ?? 0;
+    if (wait > 0) await Future<void>.delayed(Duration(seconds: wait.clamp(1, 5)));
     final bytes = await request.finalize().toBytes();
     Map<String, dynamic>? body;
     try {
