@@ -403,7 +403,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
                   value: 'move',
                   child: ListTile(
                       dense: true, leading: Icon(Icons.event_repeat_rounded), title: Text('Mover a otra fecha'))),
-            const PopupMenuItem(
+            PopupMenuItem(
                 value: 'delete',
                 child: ListTile(
                     dense: true,

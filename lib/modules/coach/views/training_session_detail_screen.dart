@@ -92,22 +92,22 @@ class _TrainingSessionDetailScreenState
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'copy',
                 child: Row(
                   children: [
                     Icon(Icons.copy_all_rounded, size: 18, color: AppColors.primary),
-                    SizedBox(width: 8),
+                    SizedBox(width: AppSpace.s8),
                     Text('Copiar a otro día'),
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'move',
                 child: Row(
                   children: [
                     Icon(Icons.event_repeat_rounded, size: 18, color: AppColors.primary),
-                    SizedBox(width: 8),
+                    SizedBox(width: AppSpace.s8),
                     Text('Mover a otra fecha'),
                   ],
                 ),

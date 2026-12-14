@@ -73,10 +73,10 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
 
   static Color colorOf(String key) => switch (key) {
         'propulsion' => AppColors.primary,
-        'saremas' => AppColors.accent6,
-        '2x1' => AppColors.accent5,
-        'escenarios' => AppColors.accent2,
-        _ => key.startsWith('blk-') ? AppColors.accent3 : AppColors.neutral4,
+        'saremas' => AppColors.chart3,
+        '2x1' => AppColors.chart2,
+        'escenarios' => AppColors.chart5,
+        _ => key.startsWith('blk-') ? AppColors.chart6 : AppColors.iconMuted,
       };
 
   /// Animación de cómo se hace el ejercicio (la misma que ve el atleta).
@@ -144,9 +144,9 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(title),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Solo tú ves tus bloques. En el planificador se vuelven un bloque de la sesión con este nombre.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-          const SizedBox(height: 12),
+          Text('Solo tú ves tus bloques. En el planificador se vuelven un bloque de la sesión con este nombre.',
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s12),
           TextField(
             controller: controller,
             autofocus: true,
@@ -162,7 +162,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Guardar')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Guardar')),
         ],
       ),
     );
@@ -209,11 +209,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         content: Text('¿Borrar el bloque "${b.name}"?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Borrar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
         ],
       ),
     );
@@ -259,19 +255,19 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text('Mover "${e.name}" a…', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s8),
+            child: Text('Mover "${e.name}" a…', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
           ),
           for (final b in _blocks)
             ListTile(
               leading: Container(width: 12, height: 12, decoration: BoxDecoration(color: colorOf(b.key), shape: BoxShape.circle)),
               title: Text(b.name),
-              trailing: b.key == e.componentKey ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+              trailing: b.key == e.componentKey ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
               enabled: b.key != e.componentKey,
               onTap: () => Navigator.pop(ctx, b),
             ),
           ListTile(
-            leading: const Icon(Icons.add_rounded, color: AppColors.primary),
+            leading: Icon(Icons.add_rounded, color: AppColors.primary),
             title: const Text('Nuevo bloque…'),
             onTap: () => Navigator.pop(ctx, const BankBlock(key: '', name: '')),
           ),
@@ -490,22 +486,9 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               const SizedBox(height: AppSpace.s8),
               Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, alignment: WrapAlignment.center, children: [
                 if (e.isMine) ...[
-                  OutlinedButton.icon(
-                    onPressed: () => Navigator.pop(ctx, 'move'),
-                    icon: const Icon(Icons.drive_file_move_outline, size: 18),
-                    label: const Text('Mover de bloque'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => Navigator.pop(ctx, 'edit'),
-                    icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: const Text('Editar'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => Navigator.pop(ctx, 'delete'),
-                    style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                    label: const Text('Borrar'),
-                  ),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'move'), icon: const Icon(Icons.drive_file_move_outline, size: 18), child: const Text('Mover de bloque')),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'edit'), icon: const Icon(Icons.edit_outlined, size: 18), child: const Text('Editar')),
+                  AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'delete'), icon: const Icon(Icons.delete_outline_rounded, size: 18), color: AppColors.error, child: const Text('Borrar')),
                 ] else
                   AppButton.secondary(onPressed: () => Navigator.pop(ctx, 'copy'), icon: const Icon(Icons.copy_rounded, size: 18), child: const Text('Copiar como mío')),
               ]),
@@ -755,12 +738,12 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
 
       Widget header(String name, Color color, int n, {BankBlock? block}) => Row(children: [
             Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(name,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
             ),
-            Text('$n', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text('$n', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             if (block != null) ...[
               IconButton(
                 visualDensity: VisualDensity.compact,
@@ -777,7 +760,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                   padding: EdgeInsets.zero,
                   icon: const Icon(Icons.more_vert_rounded, size: 18),
                   onSelected: (v) => v == 'rename' ? _renameBlock(block) : _deleteBlock(block),
-                  itemBuilder: (_) => const [
+                  itemBuilder: (_) => [
                     PopupMenuItem(value: 'rename', child: Text('Renombrar')),
                     PopupMenuItem(value: 'delete', child: Text('Borrar bloque', style: TextStyle(color: AppColors.error))),
                   ],
@@ -786,23 +769,23 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           ]);
 
       Widget column(BankBlock? block, String name, List<BankExercise> items) {
-        final color = block == null ? AppColors.neutral4 : colorOf(block.key);
+        final color = block == null ? AppColors.iconMuted : colorOf(block.key);
         Widget body(bool hovering) => AnimatedContainer(
               duration: const Duration(milliseconds: 150),
               width: narrow ? 270 : null,
-              margin: const EdgeInsets.only(right: 10),
-              padding: const EdgeInsets.all(10),
+              margin: const EdgeInsets.only(right: AppSpace.s8),
+              padding: const EdgeInsets.all(AppSpace.s8),
               decoration: BoxDecoration(
-                color: hovering ? color.withValues(alpha: 0.16) : AppColors.neutral8.withValues(alpha: 0.6),
+                color: hovering ? color.withValues(alpha: 0.16) : AppColors.surfaceVariant.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: hovering ? color : Colors.transparent, width: 2),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 header(name, color, items.length, block: block),
                 if (block == null)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 6),
-                    child: Text('De bloques de otros entrenadores', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  Padding(
+                    padding: EdgeInsets.only(bottom: AppSpace.s6),
+                    child: Text('De bloques de otros entrenadores', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   ),
                 Expanded(
                   child: items.isEmpty
@@ -810,12 +793,12 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                           child: Text(
                             hovering ? 'Suelta aquí' : 'Arrastra aquí ejercicios tuyos',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                           ),
                         )
                       : ListView.separated(
                           itemCount: items.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 8),
+                          separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
                           itemBuilder: (_, i) => _wrapCard(items[i],
                               draggable: draggable || items[i].isMine, compact: true, preview: true),
                         ),
@@ -832,14 +815,14 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
 
       final add = Container(
         width: narrow ? 200 : null,
-        margin: const EdgeInsets.only(right: 10),
+        margin: const EdgeInsets.only(right: AppSpace.s8),
         child: OutlinedButton.icon(
           onPressed: _newBlock,
           style: OutlinedButton.styleFrom(
             alignment: Alignment.topCenter,
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            side: const BorderSide(color: AppColors.neutral6, style: BorderStyle.solid),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s16, horizontal: AppSpace.s12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            side: BorderSide(color: AppColors.borderStrong, style: BorderStyle.solid),
           ),
           icon: const Icon(Icons.add_rounded),
           label: const Text('Nuevo bloque'),
