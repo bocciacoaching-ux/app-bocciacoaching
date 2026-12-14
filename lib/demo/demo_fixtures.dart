@@ -88,6 +88,9 @@ class _DemoStore {
   final saremas = <Map<String, dynamic>>[];
   final macrocycles = <Map<String, dynamic>>[];
   final sessions = <String, Map<String, dynamic>>{};
+
+  /// Bloques propios del banco de ejercicios.
+  final bankBlocks = <Map<String, dynamic>>[];
   final notifications = <Map<String, dynamic>>[];
   final profileEdits = <String, Map<String, dynamic>>{};
 
