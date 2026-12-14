@@ -33,6 +33,28 @@ extension _DemoTraining on _DemoStore {
         'GET /v1/feed/users/([^/]+)/about': (req, body, m) => {'userId': m.group(1), 'isMe': m.group(1) == _me, 'intro': null, 'achievements': <Object>[], 'experience': <Object>[]},
         'GET /v1/feed/me/about': (req, body, m) => {'userId': _me, 'isMe': true, 'intro': null, 'achievements': <Object>[], 'experience': <Object>[]},
         'GET /v1/feed/me/about/athletes': (req, body, m) => <Object>[],
+        'GET /v1/coach/training/sessions/([^/]+)/schedule-options': (req, body, m) =>
+            scheduleOptions(m.group(1)!) ?? _wNotFound('No se encontró la sesión.'),
+        'POST /v1/coach/training/sessions/([^/]+)/copy': (req, body, m) =>
+            copySession(m.group(1)!, body) ?? _wNotFound('No se encontró la sesión.'),
+        'POST /v1/coach/training/sessions/([^/]+)/move': (req, body, m) =>
+            moveSession(m.group(1)!, body) ?? _wNotFound('No se encontró la sesión.'),
+        'GET /v1/exercise-bank/blocks': (req, body, m) => bankBlocks,
+        'POST /v1/exercise-bank/blocks': (req, body, m) {
+          final b = {...?body, 'id': _newId('b10cb10c')};
+          bankBlocks.add(b);
+          return b;
+        },
+        'PUT /v1/exercise-bank/blocks/([^/]+)': (req, body, m) {
+          final i = bankBlocks.indexWhere((b) => b['id'] == m.group(1));
+          if (i >= 0) bankBlocks[i] = {...bankBlocks[i], ...?body, 'id': m.group(1)};
+          return i >= 0 ? bankBlocks[i] : null;
+        },
+        'DELETE /v1/exercise-bank/blocks/([^/]+)': (req, body, m) {
+          bankBlocks.removeWhere((b) => b['id'] == m.group(1));
+          return true;
+        },
+        'PUT /v1/exercise-bank/([^/]+)/block': (req, body, m) => true,
         'GET /v1/me/training/sessions/([^/]+)': (req, body, m) =>
             _player(m.group(1)!) ?? _wNotFound('No se encontró la sesión.'),
         'POST /v1/me/training/sessions/([^/]+)/start': (req, body, m) {
@@ -718,4 +740,137 @@ extension _DemoHome on _DemoStore {
       ],
     };
   }
+}
+
+/// Copiar y mover sesiones del entrenador (tablero de la semana).
+extension _DemoSchedule on _DemoStore {
+  static const _dows = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'];
+
+  DateTime _d0(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// Macrociclo y microciclo de una sesión.
+  (Map<String, dynamic>, Map<String, dynamic>)? _microOf(String microId) {
+    for (final mc in macrocycles) {
+      for (final mi in (mc['microcycles'] as List? ?? const []).cast<Map<String, dynamic>>()) {
+        if (mi['microcycleId'] == microId) return (mc, mi);
+      }
+    }
+    return null;
+  }
+
+  /// Microciclo del atleta que cubre la fecha.
+  Map<String, dynamic>? _microAt(String athleteId, DateTime day) {
+    for (final mc in macrocycles.where((mc) => mc['athleteId'] == athleteId)) {
+      for (final mi in (mc['microcycles'] as List? ?? const []).cast<Map<String, dynamic>>()) {
+        final a = _d0(DateTime.parse(mi['startDate'] as String));
+        final b = _d0(DateTime.parse(mi['endDate'] as String));
+        if (!day.isBefore(a) && !day.isAfter(b)) return mi;
+      }
+    }
+    return null;
+  }
+
+  (DateTime, DateTime)? _rangeOf(String athleteId, DateTime today) {
+    DateTime? to;
+    for (final mc in macrocycles.where((mc) => mc['athleteId'] == athleteId)) {
+      for (final mi in (mc['microcycles'] as List? ?? const []).cast<Map<String, dynamic>>()) {
+        final b = _d0(DateTime.parse(mi['endDate'] as String));
+        if (to == null || b.isAfter(to)) to = b;
+      }
+    }
+    return to == null || to.isBefore(today) ? null : (today, to);
+  }
+
+  Map<String, dynamic>? scheduleOptions(String id) {
+    final s = sessions[id];
+    if (s == null) return null;
+    final owner = _microOf(s['microcycleId'] as String);
+    final aid = owner?.$1['athleteId'] as String? ?? '';
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final team = members.values.firstWhere((l) => l.contains(aid), orElse: () => [aid]);
+    final st = DateTime.parse(s['startTime'] as String);
+    return {
+      'trainingSessionId': id,
+      'date': _SessionDay.of(st),
+      'scheduledTime': '${st.hour.toString().padLeft(2, '0')}:${st.minute.toString().padLeft(2, '0')}',
+      'athleteId': aid,
+      'athleteName': owner?.$1['athleteName'] ?? 'Atleta',
+      'canMove': s['status'] == 'Programada',
+      'today': _SessionDay.of(today),
+      'athletes': [
+        for (final x in team)
+          if (_rangeOf(x, today) case final r?)
+            {'athleteId': x, 'name': nameOf(x), 'from': _SessionDay.of(r.$1), 'to': _SessionDay.of(r.$2)},
+      ],
+    };
+  }
+
+  DateTime _at(Map<String, dynamic>? body, DateTime fallback) {
+    final d = DateTime.parse('${body?['date']}');
+    final t = '${body?['scheduledTime'] ?? ''}'.split(':');
+    final h = t.length == 2 ? int.tryParse(t[0]) : null;
+    final mi = t.length == 2 ? int.tryParse(t[1]) : null;
+    return DateTime(d.year, d.month, d.day, h ?? fallback.hour, mi ?? fallback.minute);
+  }
+
+  void _place(Map<String, dynamic> s, String microId, DateTime st) {
+    final dur = (s['duration'] as num?)?.toInt() ?? 120;
+    s
+      ..['microcycleId'] = microId
+      ..['dayOfWeek'] = _dows[st.weekday - 1]
+      ..['startTime'] = st.toIso8601String()
+      ..['endTime'] = st.add(Duration(minutes: dur)).toIso8601String();
+  }
+
+  Map<String, dynamic>? copySession(String id, Map<String, dynamic>? body) {
+    final s = sessions[id];
+    if (s == null) return null;
+    final owner = _microOf(s['microcycleId'] as String);
+    final st = _at(body, DateTime.parse(s['startTime'] as String));
+    final ids = [for (final x in (body?['athleteIds'] as List? ?? const [])) '$x'];
+    final targets = ids.isEmpty ? [owner?.$1['athleteId'] as String? ?? ''] : ids;
+    final created = <String>[];
+    final skipped = <String>[];
+    for (final aid in targets) {
+      final micro = _microAt(aid, _d0(st));
+      if (micro == null) {
+        skipped.add(nameOf(aid));
+        continue;
+      }
+      final nid = _newId('c0de0000');
+      final copy = jsonDecode(jsonEncode(s)) as Map<String, dynamic>;
+      copy['trainingSessionId'] = nid;
+      copy['status'] = 'Programada';
+      for (final (pi, p) in (copy['parts'] as List? ?? const []).cast<Map<String, dynamic>>().indexed) {
+        final pid = '$nid-p$pi';
+        p['sessionPartId'] = pid;
+        p['trainingSessionId'] = nid;
+        for (final (si, sec) in (p['sections'] as List? ?? const []).cast<Map<String, dynamic>>().indexed) {
+          sec['sessionSectionId'] = '$pid-s$si';
+          sec['sessionPartId'] = pid;
+          sec['status'] = 'Programada';
+        }
+      }
+      _place(copy, micro['microcycleId'] as String, st);
+      sessions[nid] = copy;
+      created.add(nid);
+    }
+    return {'created': created, 'skipped': skipped};
+  }
+
+  Map<String, dynamic>? moveSession(String id, Map<String, dynamic>? body) {
+    final s = sessions[id];
+    if (s == null) return null;
+    final owner = _microOf(s['microcycleId'] as String);
+    final st = _at(body, DateTime.parse(s['startTime'] as String));
+    final micro = _microAt(owner?.$1['athleteId'] as String? ?? '', _d0(st));
+    _place(s, (micro?['microcycleId'] ?? s['microcycleId']) as String, st);
+    return {'trainingSessionId': id};
+  }
+}
+
+class _SessionDay {
+  static String of(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }
