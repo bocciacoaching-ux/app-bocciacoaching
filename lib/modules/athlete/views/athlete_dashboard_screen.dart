@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../shared/widgets/stats_layout.dart';
 import 'package:provider/provider.dart';
 import 'athlete_session_calendar_screen.dart';
+import '../../../shared/widgets/setup_progress_card.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/team_selector_chip.dart';
@@ -59,7 +60,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           teamProvider: context.read<TeamProvider>(),
           statsProvider: context.read<StatisticsProvider>(),
         );
-    return !context.read<OnboardingProvider>().isComplete(steps);
+    return context.read<OnboardingProvider>().showSetup(steps);
   }
 
 
@@ -638,12 +639,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         ),
         const SizedBox(height: AppSpace.s24),
 
-        // ── Onboarding progress ─────────────────────────────────────
-        _buildOnboardingProgress(),
-        const SizedBox(height: AppSpace.s24),
-
-        // ── Pasos para empezar ──────────────────────────────────────
-        _buildGettingStartedSteps(),
+        // ── Tu perfil: progreso de configuración ────────────────────
+        _buildSetupCard(),
         const SizedBox(height: AppSpace.s24),
 
         // ── Info card ───────────────────────────────────────────────
@@ -663,7 +660,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
   // ── Onboarding (atleta) ────────────────────────────────────────────────
 
-  Widget _buildOnboardingProgress() {
+  Widget _buildSetupCard() {
     final session = context.watch<SessionProvider>().session;
     if (session == null) return const SizedBox.shrink();
     final onboarding = context.watch<OnboardingProvider>();
@@ -672,246 +669,25 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       teamProvider: context.watch<TeamProvider>(),
       statsProvider: context.watch<StatisticsProvider>(),
     );
-    final completed = onboarding.completedCount(steps);
-    final total = steps.length;
-    final pct = total == 0 ? 0 : (completed / total * 100).round();
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.s20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary10,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(Icons.rocket_launch_rounded,
-                    color: AppColors.primary, size: 20),
-              ),
-              const SizedBox(width: AppSpace.s12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Tu progreso de configuración',
-                      style: TextStyle(
-                        fontSize: AppType.body,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textStrong,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpace.s2),
-                    Text(
-                      '$completed de $total pasos completados',
-                      style: TextStyle(
-                        fontSize: AppType.label,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-                decoration: BoxDecoration(
-                  color: AppColors.chart5Bg,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '$pct%',
-                  style: TextStyle(
-                    fontSize: AppType.label,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.chart5Text,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.s16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: total == 0 ? 0 : completed / total,
-              minHeight: 8,
-              backgroundColor: AppColors.surfaceVariant,
-              valueColor:
-                  AlwaysStoppedAnimation<Color>(AppColors.primary),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGettingStartedSteps() {
-    final session = context.watch<SessionProvider>().session;
-    if (session == null) return const SizedBox.shrink();
-    final onboarding = context.watch<OnboardingProvider>();
-    final steps = onboarding.stepsFor(
-      session: session,
-      teamProvider: context.watch<TeamProvider>(),
-      statsProvider: context.watch<StatisticsProvider>(),
-    );
-
-    final visualByStepId = <String, Map<String, dynamic>>{
-      'account': {
-        'icon': Icons.check_circle_rounded,
-        'color': AppColors.success,
-        'onTap': null,
-      },
-      'team': {
-        'icon': Icons.groups_2_outlined,
-        'color': AppColors.primary,
-        'onTap': () => Navigator.of(context).pushNamed('/notifications'),
-      },
-      'profile': {
-        'icon': Icons.person_outline,
-        'color': AppColors.primary70,
-        'onTap': () => Navigator.of(context).pushNamed('/profile'),
-      },
-      'evaluation': {
-        'icon': Icons.assignment_outlined,
-        'color': AppColors.info,
-        'onTap': () => Navigator.of(context).pushNamed('/my-evaluations'),
-      },
-    };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader('Primeros Pasos'),
-        const SizedBox(height: AppSpace.s12),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadow.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              for (int i = 0; i < steps.length; i++) ...[
-                _onboardingStepTile(
-                  steps[i],
-                  visual: visualByStepId[steps[i].id] ?? const {},
-                ),
-                if (i < steps.length - 1)
-                  Divider(color: AppColors.border, height: 1, indent: 68),
-              ],
-            ],
-          ),
+    if (!onboarding.isComplete(steps)) onboarding.markSetupStarted();
+    return SetupProgressCard(
+      steps: steps,
+      actions: {
+        'account': const SetupStepAction(Icons.check_circle_rounded),
+        'profile': SetupStepAction(
+          Icons.person_outline,
+          () => Navigator.of(context).pushNamed('/profile'),
         ),
-      ],
-    );
-  }
-
-  Widget _onboardingStepTile(
-    OnboardingStep step, {
-    required Map<String, dynamic> visual,
-  }) {
-    final completed = step.completed;
-    final color = (visual['color'] as Color?) ?? AppColors.primary;
-    final icon = (visual['icon'] as IconData?) ?? Icons.circle_outlined;
-    final onTap = visual['onTap'] as VoidCallback?;
-
-    return InkWell(
-      onTap: completed ? null : onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: completed
-                    ? AppColors.successBg
-                    : color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                icon,
-                color: completed ? AppColors.success : color,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: AppSpace.s12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    step.title,
-                    style: TextStyle(
-                      fontSize: AppType.bodySm,
-                      fontWeight: FontWeight.w600,
-                      color: completed
-                          ? AppColors.textSecondary
-                          : AppColors.textPrimary,
-                      decoration:
-                          completed ? TextDecoration.lineThrough : null,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.s2),
-                  Text(
-                    step.subtitle,
-                    style: TextStyle(
-                      fontSize: AppType.label,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (completed)
-              Icon(Icons.check_circle_rounded,
-                  color: AppColors.success, size: 22)
-            else
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'Iniciar',
-                  style: TextStyle(
-                    fontSize: AppType.caption,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-              ),
-          ],
+        'team': SetupStepAction(
+          Icons.group_add_outlined,
+          () => Navigator.of(context).pushNamed('/notifications'),
         ),
-      ),
+      },
+      onClose: onboarding.closeSetup,
+      onGoToEvaluations: () {
+        onboarding.closeSetup();
+        Navigator.of(context).pushNamed('/my-evaluations');
+      },
     );
   }
 

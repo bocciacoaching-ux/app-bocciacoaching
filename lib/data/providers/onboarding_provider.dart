@@ -28,16 +28,26 @@ class OnboardingStep {
 class OnboardingProvider extends ChangeNotifier {
   static const _kIntroSeenPrefix = 'onboarding.introSeen.';
   static const _kRemindLaterPrefix = 'onboarding.remindLater.';
+  static const _kSetupStartedPrefix = 'onboarding.setupStarted.';
+  static const _kSetupClosedPrefix = 'onboarding.setupClosed.';
   static const _kEvalDone = 'onboarding.evaluationDone';
 
   bool _introSeen = false;
   bool _remindLater = false;
   bool _hasCompletedEvaluation = false;
+  bool _setupStarted = false;
+  bool _setupClosed = false;
   String? _userId;
 
   bool get introSeen => _introSeen;
   bool get remindLater => _remindLater;
   bool get hasCompletedEvaluation => _hasCompletedEvaluation;
+
+  /// El usuario vio la configuración de su cuenta sin terminar.
+  bool get setupStarted => _setupStarted;
+
+  /// El usuario cerró la tarjeta de felicitación al terminar la configuración.
+  bool get setupClosed => _setupClosed;
   String? get userId => _userId;
 
   /// Carga las banderas para el usuario indicado.
@@ -46,6 +56,8 @@ class OnboardingProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _introSeen = prefs.getBool('$_kIntroSeenPrefix$userId') ?? false;
     _remindLater = prefs.getBool('$_kRemindLaterPrefix$userId') ?? false;
+    _setupStarted = prefs.getBool('$_kSetupStartedPrefix$userId') ?? false;
+    _setupClosed = prefs.getBool('$_kSetupClosedPrefix$userId') ?? false;
     _hasCompletedEvaluation =
         prefs.getBool(_kEvalDone) ?? false;
     notifyListeners();
@@ -91,12 +103,43 @@ class OnboardingProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Recuerda que el usuario vio su configuración sin terminar, para
+  /// felicitarlo cuando la complete (a quien ya la tenía completa no se le
+  /// muestra la felicitación).
+  Future<void> markSetupStarted() async {
+    if (_setupStarted) return;
+    _setupStarted = true;
+    final id = _userId;
+    if (id != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('$_kSetupStartedPrefix$id', true);
+    }
+  }
+
+  /// Cierra la tarjeta de felicitación de la configuración completa.
+  Future<void> closeSetup() async {
+    _setupClosed = true;
+    final id = _userId;
+    if (id != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('$_kSetupClosedPrefix$id', true);
+    }
+    notifyListeners();
+  }
+
+  /// `true` mientras haya que mostrar la tarjeta «Tu perfil»: pasos sin
+  /// terminar, o recién terminados y sin cerrar la felicitación.
+  bool showSetup(List<OnboardingStep> steps) =>
+      !isComplete(steps) || (_setupStarted && !_setupClosed);
+
   /// Limpia el estado al cerrar sesión.
   void clear() {
     _userId = null;
     _introSeen = false;
     _remindLater = false;
     _hasCompletedEvaluation = false;
+    _setupStarted = false;
+    _setupClosed = false;
     notifyListeners();
   }
 
@@ -133,29 +176,29 @@ class OnboardingProvider extends ChangeNotifier {
     return [
       OnboardingStep(
         id: 'account',
-        title: 'Crear tu cuenta',
+        title: 'Crea tu cuenta',
         subtitle: 'Ya tienes tu perfil de coach activo',
         completed: true,
       ),
       OnboardingStep(
         id: 'team',
-        title: 'Configurar tu equipo',
+        title: 'Configura tu equipo',
         subtitle: hasTeam
-            ? 'Tu equipo ya está creado'
-            : 'Personaliza los datos del equipo',
+            ? 'Gestiona tu equipo desde el menú'
+            : 'Crea tu equipo y personaliza sus datos',
         completed: hasTeam,
       ),
       OnboardingStep(
         id: 'athletes',
-        title: 'Agregar atletas',
+        title: 'Agrega atletas',
         subtitle: hasAthletes
-            ? 'Ya tienes atletas registrados'
-            : 'Registra a tus atletas para evaluar',
+            ? 'Gestiona tus atletas desde el menú'
+            : 'Registra a tus atletas para evaluarlos',
         completed: hasAthletes,
       ),
       OnboardingStep(
         id: 'evaluation',
-        title: 'Realizar tu primera evaluación',
+        title: 'Realiza tu primera evaluación',
         subtitle: hasEvaluation
             ? 'Ya registraste tu primera evaluación'
             : 'Mide el rendimiento de tus atletas',
@@ -175,27 +218,27 @@ class OnboardingProvider extends ChangeNotifier {
             (session.country != null && session.country!.isNotEmpty);
     // Sin paso de evaluación: al atleta lo evalúa su entrenador.
     return [
-      OnboardingStep(
+      const OnboardingStep(
         id: 'account',
-        title: 'Crear tu cuenta',
-        subtitle: 'Tu perfil de deportista está activo',
+        title: 'Crea tu cuenta',
+        subtitle: 'Ya tienes tu perfil de deportista activo',
         completed: true,
-      ),
-      OnboardingStep(
-        id: 'team',
-        title: 'Únete a tu primer equipo',
-        subtitle: hasTeam
-            ? 'Ya formas parte de un equipo'
-            : 'Acepta la invitación de tu entrenador',
-        completed: hasTeam,
       ),
       OnboardingStep(
         id: 'profile',
         title: 'Completa tu perfil',
         subtitle: profileReady
             ? 'Tu información personal está lista'
-            : 'Añade tu foto y datos personales',
+            : 'Añade tu foto y tu información personal',
         completed: profileReady,
+      ),
+      OnboardingStep(
+        id: 'team',
+        title: 'Únete a tu primer equipo',
+        subtitle: hasTeam
+            ? 'Ya formas parte de un equipo'
+            : 'Responde a la invitación de tu entrenador',
+        completed: hasTeam,
       ),
     ];
   }
