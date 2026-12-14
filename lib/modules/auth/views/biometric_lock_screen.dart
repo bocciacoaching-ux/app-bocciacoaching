@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../core/services/auth_service.dart';
@@ -106,13 +107,11 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
               // Logo
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s40),
-                child: Image.asset(
-                  'assets/images/isologo-horizontal.png',
-                  semanticLabel: 'Boccia Coaching',
+                child: SvgPicture.asset(
+                  'assets/images/isologo-h-crema.svg',
+                  semanticsLabel: 'Boccia Coaching',
                   height: 80,
                   fit: BoxFit.contain,
-                  color: AppColors.white,
-                  colorBlendMode: BlendMode.srcIn,
                 ),
               ),
               const SizedBox(height: AppSpace.s48),

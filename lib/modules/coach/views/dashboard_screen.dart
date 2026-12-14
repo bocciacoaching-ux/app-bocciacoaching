@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../../core/services/planning_names_service.dart';
 import '../../shared/views/evaluations_screen.dart';
@@ -40,13 +41,15 @@ class BocciaLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // En modo oscuro va la versión crema oficial del logo.
+    if (AppColors.isDark) {
+      return SvgPicture.asset('assets/images/isologo-h-crema.svg',
+          semanticsLabel: 'Boccia Coaching', height: size, fit: BoxFit.contain);
+    }
     return Image.asset(
       'assets/images/isologo-horizontal.png',
       semanticLabel: 'Boccia Coaching',
       height: size,
-      // En modo oscuro el logo va en claro para que se lea sobre el fondo.
-      color: AppColors.isDark ? AppColors.textStrong : null,
-      colorBlendMode: BlendMode.srcIn,
       fit: BoxFit.contain,
     );
   }

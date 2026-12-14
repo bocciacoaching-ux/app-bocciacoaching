@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../../core/theme/app_colors.dart';
@@ -88,15 +89,15 @@ class AppDrawer extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Image.asset(
-                      'assets/images/isologo-horizontal.png',
-                      semanticLabel: 'Boccia Coaching',
-                      height: 40,
-                      // En modo oscuro el logo va en claro para que se lea sobre el fondo.
-                      color: AppColors.isDark ? AppColors.textStrong : null,
-                      colorBlendMode: BlendMode.srcIn,
-                      fit: BoxFit.contain,
+                    // En modo oscuro va la versión crema oficial del logo (pintar
+                    // el PNG de un solo color tapaba el rayo del isotipo).
+                    child: Align(
                       alignment: Alignment.centerLeft,
+                      child: AppColors.isDark
+                          ? SvgPicture.asset('assets/images/isologo-h-crema.svg',
+                              semanticsLabel: 'Boccia Coaching', height: 40, fit: BoxFit.contain)
+                          : Image.asset('assets/images/isologo-horizontal.png',
+                              semanticLabel: 'Boccia Coaching', height: 40, fit: BoxFit.contain),
                     ),
                   ),
                   if (!embedded)
