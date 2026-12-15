@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://app-bocciacoaching.onrender.com/sitemap.xml
+Sitemap: https://bocciacoaching.com/sitemap.xml

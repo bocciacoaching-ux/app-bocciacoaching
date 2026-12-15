@@ -18,7 +18,7 @@ abstract final class AppConstants {
   /// Manual de usuario en PDF (se genera con tool/help/manual_pdf.py y se publica
   /// con la app web, en web/manual/).
   static const String userManualUrl =
-      'https://app-bocciacoaching.onrender.com/manual/manual-boccia-coaching.pdf';
+      'https://bocciacoaching.com/manual/manual-boccia-coaching.pdf';
 
   // ── Roles (uuid) ─────────────────────────────────────────────────
   // NOTA: El backend usa GUIDs para los roles. Sustituye estos valores por
