@@ -42,6 +42,8 @@ import '../../coach/views/verification_endorsements_screen.dart';
 import 'profile_verification_screen.dart';
 import 'my_shared_info_screen.dart';
 import '../../coach/views/shared_with_me_screen.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// "Mi perfil": la misma pantalla para entrenador y deportista, con el
 /// encabezado de marca, el plan, el rol activo y la configuración de la
 /// cuenta agrupada por secciones.
@@ -132,7 +134,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _ => Icons.person_outline,
       };
 
-  static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  static final _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
   static String? _memberSince(String? createdAt) {
     final d = createdAt == null ? null : DateTime.tryParse(createdAt);
@@ -178,25 +180,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // Izquierda: quién soy, mi plan y mi rol. Derecha: ajustes de la cuenta.
             final left = <Widget>[
               _header(session),
-              const SizedBox(height: AppSpace.s24),
+              SizedBox(height: AppSpace.s24),
 
               // ── Plan ──
-              const _SectionTitle(title: 'Mi plan', icon: Icons.workspace_premium_outlined),
+              _SectionTitle(title: 'Mi plan', icon: Icons.workspace_premium_outlined),
               _planCard(context),
-              const SizedBox(height: AppSpace.s24),
+              SizedBox(height: AppSpace.s24),
 
               // ── Rol activo (solo si tiene varios) ──
               if (canSwitchRole) ...[
-                const _SectionTitle(
+                _SectionTitle(
                   title: 'Rol activo',
                   icon: Icons.swap_horiz_rounded,
                   subtitle: 'Tu cuenta tiene varios roles. Elige con cuál usar la app.',
                 ),
                 for (final rolId in availableRoleIds) ...[
                   _roleOption(rolId, isActive: rolId == session?.rolId, enabled: !_switchingRole),
-                  const SizedBox(height: AppSpace.s8),
+                  SizedBox(height: AppSpace.s8),
                 ],
-                const SizedBox(height: AppSpace.s12),
+                SizedBox(height: AppSpace.s12),
               ],
 
             ];
@@ -227,9 +229,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   icon: Icons.verified_outlined,
                   title: 'Verificar mi perfil',
                   subtitle: 'Demuestra que eres quien dices ser y muestra la insignia de verificado',
-                  trailing: const VerifiedSeal(size: 20),
+                  trailing: VerifiedSeal(size: 20),
                   onTap: () => Navigator.of(context)
-                      .push(MaterialPageRoute(builder: (_) => const ProfileVerificationScreen())),
+                      .push(MaterialPageRoute(builder: (_) => ProfileVerificationScreen())),
                 ),
                 _Tile(
                   icon: Icons.handshake_outlined,
@@ -238,7 +240,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ? 'Aprueba o quita lo que ven entrenadores de otros equipos'
                       : 'Atletas de otros equipos que te compartieron su información',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => isAthlete ? const MySharedInfoScreen() : const SharedWithMeScreen())),
+                      builder: (_) => isAthlete ? MySharedInfoScreen() : SharedWithMeScreen())),
                 ),
                 if (!isAthlete)
                   _Tile(
@@ -246,7 +248,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     title: 'Avales de tus atletas',
                     subtitle: 'Confirma a los atletas de tus equipos que se están verificando',
                     onTap: () => Navigator.of(context)
-                        .push(MaterialPageRoute(builder: (_) => const VerificationEndorsementsScreen())),
+                        .push(MaterialPageRoute(builder: (_) => VerificationEndorsementsScreen())),
                   ),
                 if (isAthlete)
                   _Tile(
@@ -259,7 +261,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _Tile(
                     icon: Icons.sports_baseball_outlined,
                     title: 'Mis boccias',
-                    subtitle: (session?.categories ?? const []).any((c) => c.toUpperCase().contains('BC3'))
+                    subtitle: (session?.categories ?? []).any((c) => c.toUpperCase().contains('BC3'))
                         ? 'Tus bolas, su calibración en la rampa y el PDF para competir'
                         : 'Marca, dureza y peso de tus bolas y tu rendimiento con cada cambio',
                     onTap: () => Get.toNamed(AppRoutes.bocciaBalls),
@@ -324,34 +326,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _Tile(
                   icon: Icons.notifications_outlined,
                   title: 'Notificaciones',
-                  onTap: () => _push(const NotificationSettingsScreen()),
+                  onTap: () => _push(NotificationSettingsScreen()),
                 ),
                 _Tile(
                   icon: Icons.privacy_tip_outlined,
                   title: 'Privacidad y seguridad',
-                  onTap: () => _push(const PrivacySecurityScreen()),
+                  onTap: () => _push(PrivacySecurityScreen()),
                 ),
               ]),
-              const SizedBox(height: AppSpace.s24),
+              SizedBox(height: AppSpace.s24),
 
               // ── Soporte ──
-              const _SectionTitle(title: 'Soporte', icon: Icons.support_agent_rounded),
+              _SectionTitle(title: 'Soporte', icon: Icons.support_agent_rounded),
               _Group(children: [
                 _Tile(
                   icon: Icons.help_outline_rounded,
                   title: 'Ayuda y soporte',
                   subtitle: 'Preguntas frecuentes y tickets de soporte',
-                  onTap: () => _push(const HelpSupportScreen()),
+                  onTap: () => _push(HelpSupportScreen()),
                 ),
               ]),
-              const SizedBox(height: AppSpace.s24),
+              SizedBox(height: AppSpace.s24),
 
               // ── Cerrar sesión ──
               SizedBox(
                 height: 50,
-                child: AppButton.secondary(onPressed: () => _showLogoutDialog(context), icon: const Icon(Icons.logout_rounded, size: 20), color: AppColors.error, child: const Text('Cerrar sesión')),
+                child: AppButton.secondary(onPressed: () => _showLogoutDialog(context), icon: Icon(Icons.logout_rounded, size: 20), color: AppColors.error, child: Text('Cerrar sesión')),
               ),
-              const SizedBox(height: AppSpace.s16),
+              SizedBox(height: AppSpace.s16),
               Center(
                 child: Text('Boccia Coaching · v${AppConstants.appVersion}',
                     style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
@@ -374,7 +376,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     width: 380,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: left),
                   ),
-                  const SizedBox(width: AppSpace.s24),
+                  SizedBox(width: AppSpace.s24),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: right),
                   ),
@@ -399,7 +401,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final rolId = session?.rolId ?? '';
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s20, AppSpace.s16),
+      padding: EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s20, AppSpace.s16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
@@ -411,7 +413,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           BoxShadow(
             color: AppColors.headerGradientTop.withValues(alpha: 0.25),
             blurRadius: 14,
-            offset: const Offset(0, 6),
+            offset: Offset(0, 6),
           ),
         ],
       ),
@@ -420,7 +422,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Row(
             children: [
               _buildAvatarWithCamera(session, session != null ? _initials(session) : '?'),
-              const SizedBox(width: AppSpace.s16),
+              SizedBox(width: AppSpace.s16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -429,21 +431,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       fullName.isEmpty ? 'Usuario' : fullName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.white, fontSize: AppType.title, fontWeight: FontWeight.bold, height: 1.2),
                     ),
                     if (email.isNotEmpty) ...[
-                      const SizedBox(height: AppSpace.s4),
+                      SizedBox(height: AppSpace.s4),
                       Text(email,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm)),
                     ],
-                    const SizedBox(height: AppSpace.s8),
+                    SizedBox(height: AppSpace.s8),
                     _HeaderChip(icon: _roleIcon(rolId), label: _roleLabel(rolId), highlight: true),
                     // Medallero del atleta: una medalla por tipo con el total dentro.
                     if ((session?.isAthlete ?? false) && (session?.userId ?? '').isNotEmpty) ...[
-                      const SizedBox(height: AppSpace.s8),
+                      SizedBox(height: AppSpace.s8),
                       AthleteMedals(athleteId: session!.userId, size: 28),
                     ],
                   ],
@@ -452,7 +454,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
           if (country.isNotEmpty || category.isNotEmpty || since != null || session?.age != null || session?.yearsInSport != null) ...[
-            const SizedBox(height: AppSpace.s12),
+            SizedBox(height: AppSpace.s12),
             Align(
               alignment: Alignment.centerLeft,
               child: Wrap(
@@ -479,7 +481,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ],
-          const SizedBox(height: AppSpace.s16),
+          SizedBox(height: AppSpace.s16),
           Row(
             children: [
               Expanded(
@@ -488,25 +490,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.surface,
                     foregroundColor: AppColors.primaryStrong,
-                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
+                    padding: EdgeInsets.symmetric(vertical: AppSpace.s12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body),
+                    textStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body),
                   ),
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text('Editar perfil'),
+                  icon: Icon(Icons.edit_outlined, size: 18),
+                  label: Text('Editar perfil'),
                 ),
               ),
-              const SizedBox(width: AppSpace.s8),
+              SizedBox(width: AppSpace.s8),
               IconButton.filled(
                 tooltip: 'Cambiar foto',
                 onPressed: _uploadingPhoto ? null : _onQuickPhotoTap,
                 style: IconButton.styleFrom(
                   backgroundColor: AppColors.onColorOverlay,
                   foregroundColor: AppColors.white,
-                  padding: const EdgeInsets.all(AppSpace.s12),
+                  padding: EdgeInsets.all(AppSpace.s12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.photo_camera_outlined),
+                icon: Icon(Icons.photo_camera_outlined),
               ),
             ],
           ),
@@ -517,7 +519,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _openEditProfile() async {
     final updated = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+      MaterialPageRoute(builder: (_) => EditProfileScreen()),
     );
     if (updated == true && mounted) setState(() {});
   }
@@ -540,7 +542,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return _Card(
       onTap: () {
-        features.load(maxAge: const Duration(seconds: 10));
+        features.load(maxAge: Duration(seconds: 10));
         showPlanFeaturesSheet(context);
       },
       child: Column(
@@ -557,18 +559,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.workspace_premium_rounded, color: AppColors.white, size: 24),
+                child: Icon(Icons.workspace_premium_rounded, color: AppColors.white, size: 24),
               ),
-              const SizedBox(width: AppSpace.s12),
+              SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       plan?.name ?? (features.loaded ? 'Sin plan' : 'Cargando…'),
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body),
                     ),
-                    const SizedBox(height: AppSpace.s2),
+                    SizedBox(height: AppSpace.s2),
                     Text(
                       features.loaded ? features.planValidityLabel : 'Consultando tu plan…',
                       style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label),
@@ -582,15 +584,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
           if (features.loaded && roleFeatures.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.s12),
+            SizedBox(height: AppSpace.s12),
             Row(children: [
               Text('Funcionalidades incluidas',
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               const Spacer(),
               Text('$enabled de ${roleFeatures.length}',
-                  style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.bold)),
+                  style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.bold)),
             ]),
-            const SizedBox(height: AppSpace.s6),
+            SizedBox(height: AppSpace.s6),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
@@ -624,13 +626,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             child: Icon(_roleIcon(rolId), color: isActive ? AppColors.white : AppColors.iconMuted),
           ),
-          const SizedBox(width: AppSpace.s12),
+          SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
-                const SizedBox(height: AppSpace.s2),
+                Text(label, style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+                SizedBox(height: AppSpace.s2),
                 Text(_roleDescription(rolId),
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ],
@@ -639,7 +641,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (isActive)
             _Pill(label: 'Activo', color: AppColors.primary)
           else if (_switchingRole)
-            const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+            SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
           else if (enabled)
             Text('Cambiar',
                 style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
@@ -705,7 +707,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Container(
                 width: 84,
                 height: 84,
-                padding: const EdgeInsets.all(AppSpace.s2),
+                padding: EdgeInsets.all(AppSpace.s2),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.white.withValues(alpha: 0.9),
@@ -728,9 +730,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             right: -2,
             child: Material(
               color: AppColors.secondary,
-              shape: const CircleBorder(side: BorderSide(color: AppColors.white, width: 2)),
+              shape: CircleBorder(side: BorderSide(color: AppColors.white, width: 2)),
               child: InkWell(
-                customBorder: const CircleBorder(),
+                customBorder: CircleBorder(),
                 onTap: _uploadingPhoto ? null : _onQuickPhotoTap,
                 child: SizedBox(
                   width: 30,
@@ -859,14 +861,14 @@ class _HeaderChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = highlight ? AppColors.headerGradientTop : AppColors.white;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
+      padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
       decoration: BoxDecoration(
         color: highlight ? AppColors.secondary : AppColors.onColorOverlay,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 14, color: fg),
-        const SizedBox(width: AppSpace.s6),
+        SizedBox(width: AppSpace.s6),
         Text(label, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: fg)),
       ]),
     );
@@ -882,7 +884,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: AppSpace.s2, bottom: AppSpace.s8),
+      padding: EdgeInsets.only(left: AppSpace.s2, bottom: AppSpace.s8),
       child: Row(
         children: [
           Container(
@@ -891,7 +893,7 @@ class _SectionTitle extends StatelessWidget {
             decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(9)),
             child: Icon(icon, size: 17, color: AppColors.primary),
           ),
-          const SizedBox(width: AppSpace.s8),
+          SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -925,7 +927,7 @@ class _Card extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(AppSpace.s16),
+          padding: EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: borderColor ?? AppColors.border, width: borderColor == null ? 1 : 1.5),
@@ -987,7 +989,7 @@ class _Tile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
+          padding: EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
           child: Row(
             children: [
               Container(
@@ -999,7 +1001,7 @@ class _Tile extends StatelessWidget {
                 ),
                 child: Icon(icon, color: color, size: 20),
               ),
-              const SizedBox(width: AppSpace.s12),
+              SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1007,13 +1009,13 @@ class _Tile extends StatelessWidget {
                     Text(title,
                         style: TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.body, color: AppColors.textPrimary)),
                     if (subtitle != null) ...[
-                      const SizedBox(height: AppSpace.s2),
+                      SizedBox(height: AppSpace.s2),
                       Text(subtitle!, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpace.s8),
+              SizedBox(width: AppSpace.s8),
               trailing ?? Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
             ],
           ),
@@ -1030,7 +1032,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
+        padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
         child: Text(label, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: color)),
       );

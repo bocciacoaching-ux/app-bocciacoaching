@@ -9,6 +9,8 @@ import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/data_share_sheet.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Atleta: solicitudes para compartir su información (aprobar o rechazar),
 /// accesos vigentes (quitar) e historial. Un entrenador ve aquí lo que envió.
@@ -66,11 +68,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
             : '${s.recipient.name} dejará de ver la información de ${s.athlete.name} de inmediato.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Volver')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: Text(s.pending ? 'Cancelar solicitud' : 'Quitar acceso'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text(s.pending ? 'Cancelar solicitud' : 'Quitar acceso')),
         ],
       ),
     );
@@ -93,16 +91,16 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text(athlete ? 'Mi información compartida' : 'Información compartida',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
       floatingActionButton: athlete
           ? FloatingActionButton.extended(
               onPressed: _shareNew,
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               foregroundColor: AppColors.white,
               icon: const Icon(Icons.add_rounded),
               label: const Text('Compartir con un entrenador'),
@@ -111,13 +109,13 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, 96),
           children: [
             _intro(athlete),
             if (d == null && _error == null)
-              const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+              const Padding(padding: EdgeInsets.all(AppSpace.s32), child: Center(child: CircularProgressIndicator()))
             else if (d == null)
-              Text(_error!, style: const TextStyle(color: AppColors.textSecondary))
+              Text(_error!, style: TextStyle(color: AppColors.textSecondary))
             else ...[
               if (athlete) ...[
                 _section('Por aprobar', d.pending.length, Icons.pending_actions_rounded),
@@ -146,54 +144,54 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
   }
 
   Widget _intro(bool athlete) => Container(
-        padding: const EdgeInsets.all(14),
-        margin: const EdgeInsets.only(bottom: 4),
+        padding: const EdgeInsets.all(AppSpace.s12),
+        margin: const EdgeInsets.only(bottom: AppSpace.s4),
         decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.verified_user_outlined, color: AppColors.primary),
-          const SizedBox(width: 10),
+          Icon(Icons.verified_user_outlined, color: AppColors.primary),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               athlete
                   ? 'Tú decides quién ve tu información. Un entrenador de otro equipo solo la ve si la apruebas, siempre en solo lectura, y puedes quitar el acceso cuando quieras.'
                   : 'Lo que compartes de tus atletas solo se ve cuando ellos lo aprueban.',
-              style: const TextStyle(fontSize: 13, height: 1.35, color: AppColors.textPrimary),
+              style: TextStyle(fontSize: AppType.bodySm, height: 1.35, color: AppColors.textPrimary),
             ),
           ),
         ]),
       );
 
   Widget _section(String t, int n, IconData icon) => Padding(
-        padding: const EdgeInsets.only(top: 20, bottom: 8),
+        padding: const EdgeInsets.only(top: AppSpace.s20, bottom: AppSpace.s8),
         child: Row(children: [
           Icon(icon, size: 18, color: AppColors.textSecondary),
-          const SizedBox(width: 6),
-          Text(t, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpace.s6),
+          Text(t, style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
+          const SizedBox(width: AppSpace.s6),
           if (n > 0)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-              decoration: BoxDecoration(color: AppColors.neutral8, borderRadius: BorderRadius.circular(10)),
-              child: Text('$n', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
+              decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(10)),
+              child: Text('$n', style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700)),
             ),
         ]),
       );
 
   Widget _empty(String t) => Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.neutral8),
+          border: Border.all(color: AppColors.border),
         ),
-        child: Text(t, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+        child: Text(t, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
       );
 
   (Color, Color) _statusColors(String status) => switch (status) {
         'approved' => (AppColors.success, AppColors.successBg),
         'pending' => (AppColors.warning, AppColors.warningBg),
         'rejected' || 'revoked' => (AppColors.error, AppColors.errorBg),
-        _ => (AppColors.neutral4, AppColors.neutral8),
+        _ => (AppColors.iconMuted, AppColors.surfaceVariant),
       };
 
   Widget _card(DataShare s, {required bool athlete}) {
@@ -204,51 +202,51 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
         : '${s.athlete.name} → ${s.recipient.name}';
     final person = athlete ? s.recipient : s.athlete;
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: AppSpace.s8),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: s.pending && s.canDecide ? AppColors.warning : AppColors.neutral8),
+        border: Border.all(color: s.pending && s.canDecide ? AppColors.warning : AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           UserAvatar(image: person.image, name: person.name, radius: 20),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(head, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+              Text(head, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body)),
               if (athlete && s.recipient.detail != null)
-                Text(s.recipient.detail!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                Text(s.recipient.detail!, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ]),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
             decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-            child: Text(s.statusLabel, style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w700)),
+            child: Text(s.statusLabel, style: TextStyle(color: fg, fontSize: AppType.caption, fontWeight: FontWeight.w700)),
           ),
         ]),
-        const SizedBox(height: 10),
-        Wrap(spacing: 6, runSpacing: 6, children: [
+        const SizedBox(height: AppSpace.s8),
+        Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           _pill(Icons.folder_shared_outlined, s.what),
           _pill(Icons.schedule_rounded,
               s.active && s.expiresAt != null ? 'Hasta el ${shareDate(s.expiresAt!)}' : s.durationLabel),
           _pill(Icons.visibility_outlined, 'Solo lectura'),
         ]),
         if (s.message != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
-            child: Text('“${s.message!}”', style: const TextStyle(fontSize: 13, fontStyle: FontStyle.italic)),
+            padding: const EdgeInsets.all(AppSpace.s8),
+            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+            child: Text('“${s.message!}”', style: const TextStyle(fontSize: AppType.bodySm, fontStyle: FontStyle.italic)),
           ),
         ],
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Row(children: [
           Expanded(
             child: Text('${s.requestedBy.name} · ${shareDate(s.createdAt)}',
-                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ),
           if (busy)
             const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
@@ -258,30 +256,22 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
               child: const Text('Rechazar'),
             ),
-            const SizedBox(width: 6),
-            FilledButton(
-              onPressed: () => _act(s, _service.approve, 'Aprobado. ${s.recipient.name} ya puede verlo.'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.success),
-              child: const Text('Aprobar'),
-            ),
+            const SizedBox(width: AppSpace.s6),
+            AppButton.primary(onPressed: () => _act(s, _service.approve, 'Aprobado. ${s.recipient.name} ya puede verlo.'), color: AppColors.successFill, child: const Text('Aprobar')),
           ] else if (s.canRevoke)
-            OutlinedButton(
-              onPressed: () => _revoke(s, athlete),
-              style: OutlinedButton.styleFrom(foregroundColor: AppColors.error, side: const BorderSide(color: AppColors.error)),
-              child: Text(s.pending ? 'Cancelar' : 'Quitar'),
-            ),
+            AppButton.secondary(onPressed: () => _revoke(s, athlete), color: AppColors.error, child: Text(s.pending ? 'Cancelar' : 'Quitar')),
         ]),
       ]),
     );
   }
 
   Widget _pill(IconData icon, String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(8)),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(8)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 14, color: AppColors.neutral4),
-          const SizedBox(width: 4),
-          Flexible(child: Text(text, style: const TextStyle(fontSize: 12, color: AppColors.textPrimary))),
+          Icon(icon, size: 14, color: AppColors.iconMuted),
+          const SizedBox(width: AppSpace.s4),
+          Flexible(child: Text(text, style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary))),
         ]),
       );
 }

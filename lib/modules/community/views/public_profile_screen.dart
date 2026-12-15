@@ -228,7 +228,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
               context.watch<SessionProvider>().session?.isCoach == true)
             IconButton(
               tooltip: 'Pedir información',
-              icon: const Icon(Icons.add_moderator_outlined, color: AppColors.neutral3),
+              icon: Icon(Icons.add_moderator_outlined, color: AppColors.textSecondary),
               onPressed: () => showDataShareSheet(context,
                   athleteId: p.author.userId, athleteName: p.author.name, mode: DataShareMode.request),
             ),

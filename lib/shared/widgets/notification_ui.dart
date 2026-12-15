@@ -26,6 +26,8 @@ import '../../modules/community/views/post_detail_screen.dart';
 import '../../modules/community/views/public_profile_screen.dart';
 import '../../modules/coach/views/shared_with_me_screen.dart';
 import '../../modules/shared/views/my_shared_info_screen.dart';
+import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // ESTILO POR TIPO
@@ -100,7 +102,7 @@ class _NotificationBellState extends State<NotificationBell> {
         IconButton(
           onPressed: widget.onPressed,
           icon: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
+            duration: Duration(milliseconds: 250),
             transitionBuilder: (child, a) => RotationTransition(
               turns: Tween(begin: -0.06, end: 0.0).animate(a),
               child: child,
@@ -120,12 +122,12 @@ class _NotificationBellState extends State<NotificationBell> {
             child: ExcludeSemantics(child: TweenAnimationBuilder<double>(
               key: ValueKey(count),
               tween: Tween(begin: 0.4, end: 1),
-              duration: const Duration(milliseconds: 380),
+              duration: Duration(milliseconds: 380),
               curve: Curves.elasticOut,
               builder: (_, v, child) => Transform.scale(scale: v, child: child),
               child: Container(
-                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
+                constraints: BoxConstraints(minWidth: 18, minHeight: 18),
+                padding: EdgeInsets.symmetric(horizontal: AppSpace.s4),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.errorFill,
@@ -134,7 +136,7 @@ class _NotificationBellState extends State<NotificationBell> {
                 ),
                 child: Text(
                   count > 9 ? '9+' : '$count',
-                  style: const TextStyle(color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w800, height: 1.1),
+                  style: TextStyle(color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w800, height: 1.1),
                 ),
               ),
             )),
@@ -212,13 +214,13 @@ class _NotificationCardState extends State<NotificationCard> {
     final unread = !n.isRead;
 
     final card = AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
+      duration: Duration(milliseconds: 250),
       decoration: BoxDecoration(
         color: unread ? Color.alphaBlend(color.withValues(alpha: 0.06), AppColors.surface) : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: unread ? color.withValues(alpha: 0.35) : AppColors.border),
         boxShadow: [
-          BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: unread ? 0.08 : 0.04), blurRadius: 12, offset: const Offset(0, 4)),
+          BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: unread ? 0.08 : 0.04), blurRadius: 12, offset: Offset(0, 4)),
         ],
       ),
       clipBehavior: Clip.antiAlias,
@@ -229,7 +231,7 @@ class _NotificationCardState extends State<NotificationCard> {
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               // Franja del color del tipo (solo si no está leída).
-              AnimatedContainer(duration: const Duration(milliseconds: 250), width: unread ? 4 : 0, color: color),
+              AnimatedContainer(duration: Duration(milliseconds: 250), width: unread ? 4 : 0, color: color),
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.all(widget.compact ? AppSpace.s12 : AppSpace.s12),
@@ -248,7 +250,7 @@ class _NotificationCardState extends State<NotificationCard> {
                         ),
                         child: Icon(NotificationStyle.icon(kind), color: color, size: widget.compact ? 19 : 22),
                       ),
-                      const SizedBox(width: AppSpace.s12),
+                      SizedBox(width: AppSpace.s12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
@@ -258,7 +260,7 @@ class _NotificationCardState extends State<NotificationCard> {
                             const Spacer(),
                             Text(n.timeAgo, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                             if (unread) ...[
-                              const SizedBox(width: AppSpace.s6),
+                              SizedBox(width: AppSpace.s6),
                               Container(
                                 width: 8,
                                 height: 8,
@@ -266,7 +268,7 @@ class _NotificationCardState extends State<NotificationCard> {
                               ),
                             ],
                           ]),
-                          const SizedBox(height: AppSpace.s4),
+                          SizedBox(height: AppSpace.s4),
                           if ((n.title ?? '').isNotEmpty) ...[
                             Text(
                               n.title!,
@@ -279,7 +281,7 @@ class _NotificationCardState extends State<NotificationCard> {
                                 height: 1.25,
                               ),
                             ),
-                            const SizedBox(height: AppSpace.s2),
+                            SizedBox(height: AppSpace.s2),
                           ],
                           Text(
                             n.message ?? '(Sin contenido)',
@@ -295,10 +297,10 @@ class _NotificationCardState extends State<NotificationCard> {
                             ),
                           ),
                           if ((n.senderName ?? '').isNotEmpty) ...[
-                            const SizedBox(height: AppSpace.s6),
+                            SizedBox(height: AppSpace.s6),
                             Row(children: [
                               Icon(Icons.person_outline_rounded, size: 13, color: AppColors.textSecondary),
-                              const SizedBox(width: AppSpace.s4),
+                              SizedBox(width: AppSpace.s4),
                               Flexible(
                                 child: VerifiedName(n.senderName!,
                                     verified: n.senderVerified,
@@ -309,7 +311,7 @@ class _NotificationCardState extends State<NotificationCard> {
                             ]),
                             // Invitación de alguien sin verificar: se avisa antes de aceptar.
                             if (_isInvitation && !n.senderVerified) ...[
-                              const SizedBox(height: AppSpace.s6),
+                              SizedBox(height: AppSpace.s6),
                               Row(children: [
                                 Icon(Icons.info_outline_rounded, size: 13, color: AppColors.warning),
                                 SizedBox(width: AppSpace.s4),
@@ -324,7 +326,7 @@ class _NotificationCardState extends State<NotificationCard> {
                       ),
                     ]),
                     if (_isInvitation) ...[
-                      const SizedBox(height: AppSpace.s12),
+                      SizedBox(height: AppSpace.s12),
                       _invitationActions(color),
                     ],
                   ]),
@@ -375,11 +377,11 @@ class _NotificationCardState extends State<NotificationCard> {
 
   Widget _swipeBg(Alignment align, Color bg, Color fg, IconData icon, String text) => Container(
         alignment: align,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
+        padding: EdgeInsets.symmetric(horizontal: AppSpace.s20),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, color: fg),
-          const SizedBox(width: AppSpace.s6),
+          SizedBox(width: AppSpace.s6),
           Text(text, style: TextStyle(color: fg, fontWeight: FontWeight.w700)),
         ]),
       );
@@ -389,11 +391,11 @@ class _NotificationCardState extends State<NotificationCard> {
       final ok = _invitation!;
       final c = ok ? AppColors.success : AppColors.iconMuted;
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
+        padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
         decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(ok ? Icons.check_circle_rounded : Icons.cancel_outlined, size: 16, color: c),
-          const SizedBox(width: AppSpace.s6),
+          SizedBox(width: AppSpace.s6),
           Text(ok ? 'Invitación aceptada' : 'Invitación rechazada',
               style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: c)),
         ]),
@@ -410,11 +412,11 @@ class _NotificationCardState extends State<NotificationCard> {
     }
     return Row(children: [
       Expanded(
-        child: AppButton.secondary(onPressed: _decline, icon: const Icon(Icons.close_rounded, size: 16), size: AppButtonSize.sm, color: AppColors.textSecondary, child: const Text('Rechazar')),
+        child: AppButton.secondary(onPressed: _decline, icon: Icon(Icons.close_rounded, size: 16), size: AppButtonSize.sm, color: AppColors.textSecondary, child: Text('Rechazar')),
       ),
-      const SizedBox(width: AppSpace.s8),
+      SizedBox(width: AppSpace.s8),
       Expanded(
-        child: AppButton.primary(onPressed: _accept, icon: const Icon(Icons.check_rounded, size: 16), size: AppButtonSize.sm, color: color, child: const Text('Aceptar')),
+        child: AppButton.primary(onPressed: _accept, icon: Icon(Icons.check_rounded, size: 16), size: AppButtonSize.sm, color: color, child: const Text('Aceptar')),
       ),
     ]);
   }
@@ -596,19 +598,19 @@ class NotificationGroupHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s12, AppSpace.s4, AppSpace.s8),
+        padding: EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s12, AppSpace.s4, AppSpace.s8),
         child: Row(children: [
           Text(label.toUpperCase(),
               style: TextStyle(
                   fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primaryStrong, letterSpacing: 0.8)),
-          const SizedBox(width: AppSpace.s8),
+          SizedBox(width: AppSpace.s8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
+            padding: EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
             decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(8)),
             child: Text('$count',
                 style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
           ),
-          const SizedBox(width: AppSpace.s8),
+          SizedBox(width: AppSpace.s8),
           Expanded(child: Divider(color: AppColors.border, height: 1)),
         ]),
       );
@@ -621,7 +623,7 @@ class NotificationEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s32, vertical: AppSpace.s32),
+        padding: EdgeInsets.symmetric(horizontal: AppSpace.s32, vertical: AppSpace.s32),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             width: 96,
@@ -636,10 +638,10 @@ class NotificationEmpty extends StatelessWidget {
             ),
             child: Icon(Icons.notifications_paused_rounded, size: 44, color: AppColors.primary),
           ),
-          const SizedBox(height: AppSpace.s16),
+          SizedBox(height: AppSpace.s16),
           Text(filtered ? 'Nada por aquí' : '¡Estás al día!',
               style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-          const SizedBox(height: AppSpace.s6),
+          SizedBox(height: AppSpace.s6),
           Text(
             filtered
                 ? 'No hay notificaciones con este filtro.'
@@ -672,13 +674,13 @@ class NotificationFilters extends StatelessWidget {
     Widget chip(String label, bool selected, VoidCallback onTap, {IconData? icon, Color? color}) {
       final c = color ?? AppColors.primary;
       return Padding(
-        padding: const EdgeInsets.only(right: AppSpace.s8),
+        padding: EdgeInsets.only(right: AppSpace.s8),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
+            duration: Duration(milliseconds: 200),
+            padding: EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
             decoration: BoxDecoration(
               color: selected ? c : AppColors.surface,
               borderRadius: BorderRadius.circular(20),
@@ -687,7 +689,7 @@ class NotificationFilters extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon != null) ...[
                 Icon(icon, size: 15, color: selected ? AppColors.white : c),
-                const SizedBox(width: AppSpace.s4),
+                SizedBox(width: AppSpace.s4),
               ],
               Text(label,
                   style: TextStyle(
@@ -703,7 +705,7 @@ class NotificationFilters extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
+      padding: EdgeInsets.symmetric(horizontal: AppSpace.s16),
       child: Row(children: [
         chip('Todas', kind == null && !unreadOnly, () => onChanged(null, false)),
         chip(unread > 0 ? 'No leídas ($unread)' : 'No leídas', unreadOnly, () => onChanged(kind, !unreadOnly),

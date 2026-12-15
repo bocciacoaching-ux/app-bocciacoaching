@@ -8,6 +8,8 @@ import '../../../data/models/data_share.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Quién abre el formulario.
 enum DataShareMode {
@@ -203,11 +205,11 @@ class _DataShareSheetState extends State<DataShareSheet> {
           Flexible(
             child: ListView(
               shrinkWrap: true,
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s8, AppSpace.s20, AppSpace.s12),
               children: [
-                Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                const SizedBox(height: 4),
-                Text(subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.35)),
+                Text(title, style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                const SizedBox(height: AppSpace.s4),
+                Text(subtitle, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.35)),
                 if (_needsRecipient) ...[
                   _label('¿Con quién?'),
                   _recipientPicker(),
@@ -215,7 +217,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
                 _label('¿Qué información?'),
                 if (widget.mode != DataShareMode.request)
                   _modeSwitch(),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s8),
                 if (_byItems) _itemsPicker() else ...[
                   _scopeChips(),
                   _label('¿Por cuánto tiempo?'),
@@ -237,38 +239,30 @@ class _DataShareSheetState extends State<DataShareSheet> {
                 ),
                 if (_error != null)
                   Container(
-                    margin: const EdgeInsets.only(top: 4),
-                    padding: const EdgeInsets.all(10),
+                    margin: const EdgeInsets.only(top: AppSpace.s4),
+                    padding: const EdgeInsets.all(AppSpace.s8),
                     decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(10)),
-                    child: Text(_error!, style: const TextStyle(color: AppColors.error, fontSize: 13)),
+                    child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
                   ),
               ],
             ),
           ),
           Container(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
-            decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.neutral8))),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s8, AppSpace.s20, AppSpace.s16),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
             child: Row(children: [
-              const Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.textSecondary),
-              const SizedBox(width: 6),
+              Icon(Icons.lock_outline_rounded, size: 16, color: AppColors.textSecondary),
+              const SizedBox(width: AppSpace.s6),
               Expanded(
                 child: Text(
                   widget.mode == DataShareMode.athlete ? 'Solo lectura · lo quitas cuando quieras' : 'Nada se comparte sin aprobación del atleta',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
               ),
-              const SizedBox(width: 8),
-              FilledButton.icon(
-                onPressed: _valid && !_sending ? _send : null,
-                icon: _sending
+              const SizedBox(width: AppSpace.s8),
+              AppButton.primary(onPressed: _valid && !_sending ? _send : null, icon: _sending
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                    : Icon(widget.mode == DataShareMode.athlete ? Icons.share_outlined : Icons.send_rounded, size: 18),
-                label: Text(button),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                ),
-              ),
+                    : Icon(widget.mode == DataShareMode.athlete ? Icons.share_outlined : Icons.send_rounded, size: 18), child: Text(button)),
             ]),
           ),
         ],
@@ -277,8 +271,8 @@ class _DataShareSheetState extends State<DataShareSheet> {
   }
 
   Widget _label(String t) => Padding(
-        padding: const EdgeInsets.only(top: 18, bottom: 8),
-        child: Text(t, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        padding: const EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s8),
+        child: Text(t, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
       );
 
   Widget _recipientPicker() {
@@ -294,31 +288,31 @@ class _DataShareSheetState extends State<DataShareSheet> {
           isDense: true,
           suffixIcon: _searching
               ? const Padding(
-                  padding: EdgeInsets.all(12),
+                  padding: EdgeInsets.all(AppSpace.s12),
                   child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
                 )
               : null,
         ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: AppSpace.s8),
       if (_found == null && (_coaches?.isNotEmpty ?? false))
         Padding(
-          padding: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsets.only(bottom: AppSpace.s4),
           child: Text(
             widget.mode == DataShareMode.athlete ? 'Tus entrenadores' : 'Otros entrenadores de $_first',
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
         ),
       if (list == null)
-        const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
+        const Padding(padding: EdgeInsets.all(AppSpace.s12), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
       else if (list.isEmpty)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
           child: Text(
             _found != null
                 ? 'No encontramos entrenadores con ese nombre.'
                 : '$_first no tiene otros entrenadores en sus equipos. Busca al entrenador por su nombre.',
-            style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
         )
       else
@@ -329,31 +323,31 @@ class _DataShareSheetState extends State<DataShareSheet> {
   Widget _coachTile(SharePerson c) {
     final selected = _recipient?.id == c.id;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppSpace.s6),
       child: Material(
         color: selected ? AppColors.primary10 : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: selected ? AppColors.primary : AppColors.neutral8, width: selected ? 1.5 : 1),
+          side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.5 : 1),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: () => setState(() => _recipient = selected ? null : c),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
             child: Row(children: [
               UserAvatar(image: c.image, name: c.name, radius: 18),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                  Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body)),
                   if (c.detail != null)
                     Text(c.detail!, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
               Icon(selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                  color: selected ? AppColors.primary : AppColors.neutral6),
+                  color: selected ? AppColors.primary : AppColors.iconMuted),
             ]),
           ),
         ),
@@ -381,27 +375,27 @@ class _DataShareSheetState extends State<DataShareSheet> {
     ShareScope.achievements: Icons.emoji_events_outlined,
   };
 
-  Widget _scopeChips() => Wrap(spacing: 8, runSpacing: 8, children: [
+  Widget _scopeChips() => Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
         for (final s in ShareScope.values)
           FilterChip(
-            avatar: Icon(_scopeIcons[s], size: 18, color: _scopes.contains(s) ? AppColors.primary : AppColors.neutral4),
+            avatar: Icon(_scopeIcons[s], size: 18, color: _scopes.contains(s) ? AppColors.primary : AppColors.iconMuted),
             label: Text(s.label),
             selected: _scopes.contains(s),
             showCheckmark: false,
             selectedColor: AppColors.primary10,
-            side: BorderSide(color: _scopes.contains(s) ? AppColors.primary : AppColors.neutral7),
+            side: BorderSide(color: _scopes.contains(s) ? AppColors.primary : AppColors.border),
             onSelected: (v) => setState(() => v ? _scopes.add(s) : _scopes.remove(s)),
           ),
       ]);
 
-  Widget _durationChips() => Wrap(spacing: 8, runSpacing: 8, children: [
+  Widget _durationChips() => Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
         for (final d in const [30, 90, 180, null])
           ChoiceChip(
             label: Text(d == null ? 'Hasta que se quite' : '$d días'),
             selected: _days == d,
             showCheckmark: false,
             selectedColor: AppColors.primary10,
-            side: BorderSide(color: _days == d ? AppColors.primary : AppColors.neutral7),
+            side: BorderSide(color: _days == d ? AppColors.primary : AppColors.border),
             onSelected: (_) => setState(() => _days = d),
           ),
       ]);
@@ -409,20 +403,20 @@ class _DataShareSheetState extends State<DataShareSheet> {
   Widget _itemsPicker() {
     final list = _evaluations;
     if (list == null) {
-      return const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+      return const Padding(padding: EdgeInsets.all(AppSpace.s16), child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
     }
     if (list.isEmpty) {
       return Text(
         widget.mode == DataShareMode.athlete
             ? 'Todavía no tienes evaluaciones para compartir.'
             : '$_first no tiene evaluaciones en tus equipos.',
-        style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
       );
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text('${_picked.length} de ${list.length} elegidas',
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-      const SizedBox(height: 6),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+      const SizedBox(height: AppSpace.s6),
       for (final e in list.take(60))
         CheckboxListTile(
           dense: true,
@@ -430,14 +424,14 @@ class _DataShareSheetState extends State<DataShareSheet> {
           controlAffinity: ListTileControlAffinity.leading,
           value: _picked.contains(e.key),
           onChanged: (v) => setState(() => v == true ? _picked.add(e.key) : _picked.remove(e.key)),
-          title: Text('${e.kindLabel} · ${shareDate(e.date)}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+          title: Text('${e.kindLabel} · ${shareDate(e.date)}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
           subtitle: Text(
             [
               if (e.teamName != null) e.teamName!,
               '${e.throws} lanzamientos',
               if (e.percent != null) '${e.percent!.toStringAsFixed(0)} %',
             ].join(' · '),
-            style: const TextStyle(fontSize: 12),
+            style: const TextStyle(fontSize: AppType.label),
           ),
         ),
     ]);
