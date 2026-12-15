@@ -276,21 +276,8 @@ class AppDrawer extends StatelessWidget {
                             }
                           },
                         ),
-                        _item(
-                          context,
-                          icon: Icons.accessibility_new_outlined,
-                          activeIcon: Icons.accessibility_new,
-                          label: 'Mapa corporal',
-                          featureKey:
-                              FeatureKeys.bodyMap(isAthlete: isAthlete),
-                          active: activeRoute == AppDrawerRoute.mapaCorporal,
-                          onTap: () {
-                            _close(context);
-                            if (activeRoute != AppDrawerRoute.mapaCorporal) {
-                              MenuNavigation.go(context, AppRoutes.bodyMap);
-                            }
-                          },
-                        ),
+                        // Mapa corporal: oculto del menú; se usa desde el
+                        // registro diario de bienestar.
                         // Bienestar: el atleta ve su historial; el
                         // entrenador, el resumen diario de su equipo.
                         _item(
