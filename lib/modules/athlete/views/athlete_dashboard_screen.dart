@@ -79,11 +79,19 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadTeams();
-      _loadAthleteDashboard();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       _loadAthleteSessions();
       maybeShowOnboardingIntro(context);
+      await Future.wait([_loadTeams(), _loadAthleteDashboard()]);
+      // Con los datos ya cargados se sabe si de verdad faltan pasos.
+      if (!mounted) return;
+      final session = context.read<SessionProvider>().session;
+      if (session == null) return;
+      await context.read<OnboardingProvider>().markSetupStartedIfPending(
+            session: session,
+            teamProvider: context.read<TeamProvider>(),
+            statsProvider: context.read<StatisticsProvider>(),
+          );
     });
   }
 
@@ -669,7 +677,6 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       teamProvider: context.watch<TeamProvider>(),
       statsProvider: context.watch<StatisticsProvider>(),
     );
-    if (!onboarding.isComplete(steps)) onboarding.markSetupStarted();
     return SetupProgressCard(
       steps: steps,
       actions: {

@@ -28,7 +28,7 @@ class OnboardingStep {
 class OnboardingProvider extends ChangeNotifier {
   static const _kIntroSeenPrefix = 'onboarding.introSeen.';
   static const _kRemindLaterPrefix = 'onboarding.remindLater.';
-  static const _kSetupStartedPrefix = 'onboarding.setupStarted.';
+  static const _kSetupStartedPrefix = 'onboarding.setupPending.';
   static const _kSetupClosedPrefix = 'onboarding.setupClosed.';
   static const _kEvalDone = 'onboarding.evaluationDone';
 
@@ -114,6 +114,18 @@ class OnboardingProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('$_kSetupStartedPrefix$id', true);
     }
+  }
+
+  /// Marca la configuración como «en curso» si faltan pasos. Llamar solo
+  /// cuando los datos de equipos y evaluaciones ya cargaron: mientras cargan
+  /// la cuenta parece incompleta y se felicitaría a quien ya la tenía lista.
+  Future<void> markSetupStartedIfPending({
+    required UserSession session,
+    required TeamProvider teamProvider,
+    required StatisticsProvider statsProvider,
+  }) async {
+    final steps = stepsFor(session: session, teamProvider: teamProvider, statsProvider: statsProvider);
+    if (!isComplete(steps)) await markSetupStarted();
   }
 
   /// Cierra la tarjeta de felicitación de la configuración completa.

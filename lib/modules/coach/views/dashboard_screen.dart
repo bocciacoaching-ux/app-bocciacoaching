@@ -215,6 +215,12 @@ class _DashboardScreenState extends State<DashboardScreen>
       final onboarding = context.read<OnboardingProvider>();
       await onboarding.loadFor(coachId);
       await onboarding.syncEvaluationFlagFrom(stats);
+      if (!mounted) return;
+      await onboarding.markSetupStartedIfPending(
+        session: session,
+        teamProvider: context.read<TeamProvider>(),
+        statsProvider: stats,
+      );
     }
   }
 
@@ -1130,7 +1136,6 @@ class _DashboardScreenState extends State<DashboardScreen>
       teamProvider: context.watch<TeamProvider>(),
       statsProvider: context.watch<StatisticsProvider>(),
     );
-    if (!onboarding.isComplete(steps)) onboarding.markSetupStarted();
     return SetupProgressCard(
       steps: steps,
       actions: {
