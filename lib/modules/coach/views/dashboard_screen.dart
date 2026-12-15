@@ -28,6 +28,8 @@ import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../shared/widgets/new_user_home.dart';
+import '../widgets/coach_dashboard_widgets.dart';
 // Widget para el logo BOCCIA COACHING
 class BocciaLogo extends StatelessWidget {
   final double size;
@@ -1092,37 +1094,46 @@ class _DashboardScreenState extends State<DashboardScreen>
   // ════════════════════════════════════════════════════════════════════════════
 
   Widget _buildEmptyStateContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: AppSpace.s8),
-        // ── Saludo ─────────────────────────────────────────────────
-        Text('¡Bienvenido a Boccia Coaching! 🎉',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold, color: AppColors.textStrong)),
-        const SizedBox(height: AppSpace.s4),
-        Text('Comienza a configurar tu equipo y tus evaluaciones',
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: AppColors.textSecondary)),
-        const SizedBox(height: AppSpace.s24),
-
-        // ── Tu perfil: progreso de configuración ────────────────────
-        _buildSetupCard(),
-        const SizedBox(height: AppSpace.s24),
-
-        // ── Empty stats placeholders ────────────────────────────────
-        _buildEmptyStatsGrid(),
-        const SizedBox(height: AppSpace.s24),
-
-        // ── CTA principal ───────────────────────────────────────────
-        _buildEmptyStateCTA(),
-        const SizedBox(height: AppSpace.s24),
-
-        // ── Tip informativo ─────────────────────────────────────────
-        _buildTipCard(),
-        const SizedBox(height: AppSpace.s24),
+    final session = context.watch<SessionProvider>().session;
+    final steps = session == null
+        ? const <OnboardingStep>[]
+        : context.watch<OnboardingProvider>().stepsFor(
+              session: session,
+              teamProvider: context.watch<TeamProvider>(),
+              statsProvider: context.watch<StatisticsProvider>(),
+            );
+    final pending = steps.where((s) => !s.completed).map((s) => s.id).toSet();
+    NewUserNextStep? next;
+    if (pending.contains('team')) {
+      next = NewUserNextStep(Icons.group_add_outlined, 'Crea tu primer equipo',
+          'Ponle nombre, bandera y categoría. Después podrás sumar a tus atletas.',
+          action: 'Crear equipo', onPressed: () => Navigator.of(context).pushNamed(AppRoutes.teamForm));
+    } else if (pending.contains('athletes')) {
+      next = NewUserNextStep(Icons.person_add_alt_1_outlined, 'Agrega a tus atletas',
+          'Regístralos o invítalos para poder evaluarlos y planificar sus entrenamientos.',
+          action: 'Agregar atletas',
+          onPressed: () => Navigator.of(context).pushNamed('/athletes', arguments: {
+                'teamName': _selectedTeam,
+                'teamFlag': _selectedFlag,
+                'teamSubtitle': _selectedSubtitle,
+              }));
+    } else if (pending.contains('evaluation')) {
+      next = NewUserNextStep(Icons.assignment_outlined, 'Haz tu primera evaluación',
+          'Con la primera evaluación empiezas a ver el rendimiento de tu equipo.',
+          action: 'Ir a evaluaciones', onPressed: () => setState(() => _selectedIndex = 1));
+    }
+    return NewUserHome(
+      firstName: session?.firstName ?? '',
+      setupCard: _buildSetupCard(),
+      nextStep: next,
+      tip: 'La evaluación de fuerza consiste en 36 tiros en 6 cajones y 3 distancias. '
+          'Así puedes analizar la efectividad, la precisión y la fatiga de cada atleta.',
+      previewKpis: [
+        CoachKpi(Icons.groups_rounded, AppColors.primary, 'Atletas', '$_totalAthletes',
+            _totalAthletes == 0 ? 'Todavía sin atletas' : 'En tu equipo'),
+        CoachKpi(Icons.assignment_turned_in_outlined, AppColors.chart3, 'Evaluaciones', '0', 'Últimos 30 días'),
+        CoachKpi(Icons.trending_up_rounded, AppColors.chart2, 'Rendimiento medio', '—', 'Tras la primera evaluación'),
+        CoachKpi(Icons.event_note_outlined, AppColors.chart6, 'Sesiones', '0', 'Esta semana'),
       ],
     );
   }
@@ -1165,257 +1176,6 @@ class _DashboardScreenState extends State<DashboardScreen>
         onboarding.closeSetup();
         setState(() => _selectedIndex = 1);
       },
-    );
-  }
-
-  Widget _buildEmptyStatsGrid() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader('Tu Resumen'),
-        const SizedBox(height: AppSpace.s12),
-        AdaptiveStatGrid(
-          itemHeight: 112,
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: AppSpace.s12,
-          crossAxisSpacing: AppSpace.s12,
-          childAspectRatio: 1.55,
-          children: [
-            _emptyStatCard(
-              icon: Icons.group_outlined,
-              label: 'Atletas',
-              value: '0',
-              color: AppColors.primary,
-              bgColor: AppColors.primary10,
-            ),
-            _emptyStatCard(
-              icon: Icons.assignment_outlined,
-              label: 'Evaluaciones',
-              value: '0',
-              color: AppColors.primary70,
-              bgColor: AppColors.primary20,
-            ),
-            _emptyStatCard(
-              icon: Icons.trending_up_rounded,
-              label: 'Efectividad',
-              value: '—',
-              color: AppColors.iconMuted,
-              bgColor: AppColors.background,
-            ),
-            _emptyStatCard(
-              icon: Icons.pending_actions_outlined,
-              label: 'Pendientes',
-              value: '0',
-              color: AppColors.iconMuted,
-              bgColor: AppColors.background,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _emptyStatCard({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-    required Color bgColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.s12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          // El bloque de texto se encoge si la tarjeta es más baja que su
-          // contenido (pantallas angostas / texto grande) en vez de desbordar.
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.bottomLeft,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: AppType.title,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.s2),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: AppType.caption,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyStateCTA() {
-    final teams = context.watch<TeamProvider>().teams;
-    final bool hasNoTeam = teams.isEmpty;
-
-    return GestureDetector(
-      onTap: () {
-        if (hasNoTeam) {
-          Navigator.of(context).pushNamed(AppRoutes.teamForm);
-        } else {
-          setState(() => _selectedIndex = 1);
-        }
-      },
-      child: Container(
-        padding: const EdgeInsets.all(AppSpace.s20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: hasNoTeam
-                ? [AppColors.chart5Fill, AppColors.chart5.withValues(alpha: 0.8)]
-                : [AppColors.primary, AppColors.primary80],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: hasNoTeam
-                  ? AppColors.chart5.withValues(alpha: 0.4)
-                  : AppColors.primary40,
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.onColorOverlay,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(
-                  hasNoTeam ? Icons.group_add_rounded : Icons.play_arrow_rounded,
-                  color: AppColors.white,
-                  size: 30),
-            ),
-            const SizedBox(width: AppSpace.s16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    hasNoTeam
-                        ? 'Crea tu primer equipo'
-                        : 'Comienza tu primera evaluación',
-                    style: const TextStyle(
-                      fontSize: AppType.bodyLg,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.s6),
-                  Text(
-                    hasNoTeam
-                        ? 'Registra tu equipo para empezar a gestionar tus atletas y evaluaciones'
-                        : 'Evalúa la fuerza y dirección de tus atletas con nuestro módulo especializado',
-                    style: TextStyle(
-                      fontSize: AppType.label,
-                      color: AppColors.white.withValues(alpha: 0.85),
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpace.s8),
-            const Icon(Icons.arrow_forward_ios_rounded,
-                color: AppColors.white, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTipCard() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.s16),
-      decoration: BoxDecoration(
-        color: AppColors.infoBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary20),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(Icons.lightbulb_outline_rounded,
-                color: AppColors.primary, size: 20),
-          ),
-          const SizedBox(width: AppSpace.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '💡 ¿Sabías que…?',
-                  style: TextStyle(
-                    fontSize: AppType.body,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textStrong,
-                  ),
-                ),
-                const SizedBox(height: AppSpace.s6),
-                Text(
-                  'La evaluación de fuerza consiste en 36 tiros distribuidos en 6 cajones '
-                  'con 3 distancias diferentes. Esto permite analizar la efectividad, '
-                  'precisión y fatiga de cada atleta.',
-                  style: TextStyle(
-                    fontSize: AppType.label,
-                    color: AppColors.textSecondary,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 

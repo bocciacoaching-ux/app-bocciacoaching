@@ -20,11 +20,12 @@ import '../../../data/providers/athlete_session_provider.dart';
 import '../../../data/providers/onboarding_provider.dart';
 import '../../onboarding/views/onboarding_intro_screen.dart';
 import '../../../shared/widgets/app_scaffold.dart';
-import '../../../shared/widgets/adaptive_layout.dart';
 import '../widgets/athlete_home_summary.dart';
 
 import '../../../shared/widgets/notification_ui.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../shared/widgets/new_user_home.dart';
+import '../../coach/widgets/coach_dashboard_widgets.dart';
 /// Dashboard específico para el rol de **atleta**.
 ///
 /// Tiene la misma estructura visual que [DashboardScreen] (coach) pero con:
@@ -626,42 +627,41 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
   // ════════════════════════════════════════════════════════════════════════════
 
   Widget _buildEmptyStateContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: AppSpace.s8),
-        Text(
-          '¡Bienvenido a Boccia Coaching! 🎉',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textStrong,
-              ),
-        ),
-        const SizedBox(height: AppSpace.s4),
-        Text(
-          'Comienza a configurar tu perfil y tus evaluaciones',
-          style: Theme.of(context)
-              .textTheme
-              .bodyMedium
-              ?.copyWith(color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: AppSpace.s24),
-
-        // ── Tu perfil: progreso de configuración ────────────────────
-        _buildSetupCard(),
-        const SizedBox(height: AppSpace.s24),
-
-        // ── Info card ───────────────────────────────────────────────
-        _buildWaitingCard(),
-        const SizedBox(height: AppSpace.s24),
-
-        // ── Empty stats ─────────────────────────────────────────────
-        _buildEmptyStatsGrid(),
-        const SizedBox(height: AppSpace.s24),
-
-        // ── Tip ─────────────────────────────────────────────────────
-        _buildTipCard(),
-        const SizedBox(height: AppSpace.s24),
+    final session = context.watch<SessionProvider>().session;
+    final steps = session == null
+        ? const <OnboardingStep>[]
+        : context.watch<OnboardingProvider>().stepsFor(
+              session: session,
+              teamProvider: context.watch<TeamProvider>(),
+              statsProvider: context.watch<StatisticsProvider>(),
+            );
+    final pending = steps.where((s) => !s.completed).map((s) => s.id).toSet();
+    final NewUserNextStep next;
+    if (pending.contains('team')) {
+      next = NewUserNextStep(Icons.group_add_outlined, 'Únete a un equipo',
+          'Cuando tu entrenador te invite, verás la invitación en tus notificaciones.',
+          action: 'Ver notificaciones', onPressed: () => Navigator.of(context).pushNamed('/notifications'));
+    } else if (pending.contains('profile')) {
+      next = NewUserNextStep(Icons.person_outline, 'Completa tu perfil',
+          'Añade tu foto y tus datos para que tu entrenador te conozca mejor.',
+          action: 'Ir a mi perfil', onPressed: () => Navigator.of(context).pushNamed('/profile'));
+    } else {
+      next = NewUserNextStep(Icons.sports_rounded, 'Listo para entrenar',
+          'Tu entrenador te asignará evaluaciones pronto. Mientras tanto, revisa tu perfil.',
+          action: 'Ver mi perfil', onPressed: () => Navigator.of(context).pushNamed('/profile'));
+    }
+    const later = 'Tras tu primera evaluación';
+    return NewUserHome(
+      firstName: session?.firstName ?? '',
+      setupCard: _buildSetupCard(),
+      nextStep: next,
+      tip: 'Desde el menú lateral puedes consultar tus estadísticas. '
+          'Allí verás tu progreso en cada tipo de evaluación.',
+      previewKpis: [
+        CoachKpi(Icons.event_available_outlined, AppColors.primary, 'Sesiones del mes', '0', 'Sin sesiones todavía'),
+        CoachKpi(Icons.fitness_center_rounded, AppColors.chart3, 'Fuerza', '—', later),
+        CoachKpi(Icons.explore_outlined, AppColors.chart2, 'Dirección', '—', later),
+        CoachKpi(Icons.insights_rounded, AppColors.chart6, 'SAREMAS+', '—', later),
       ],
     );
   }
@@ -695,224 +695,6 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         onboarding.closeSetup();
         Navigator.of(context).pushNamed('/my-evaluations');
       },
-    );
-  }
-
-  Widget _buildWaitingCard() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.s20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary10,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              Icons.sports_rounded,
-              color: AppColors.primary,
-              size: 28,
-            ),
-          ),
-          const SizedBox(width: AppSpace.s16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Listo para entrenar',
-                  style: TextStyle(
-                    fontSize: AppType.bodyLg,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textStrong,
-                  ),
-                ),
-                const SizedBox(height: AppSpace.s6),
-                Text(
-                  'Tu entrenador te asignará evaluaciones pronto. '
-                  'Mientras tanto, revisa tu perfil.',
-                  style: TextStyle(
-                    fontSize: AppType.label,
-                    color: AppColors.textSecondary,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyStatsGrid() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader('Tu Resumen'),
-        const SizedBox(height: AppSpace.s12),
-        AdaptiveStatGrid(
-          itemHeight: 122,
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: AppSpace.s12,
-          crossAxisSpacing: AppSpace.s12,
-          childAspectRatio: 1.3,
-          children: [
-            _emptyStatCard(
-              icon: Icons.assignment_outlined,
-              label: 'Evaluaciones',
-              value: '0',
-              color: AppColors.primary,
-              bgColor: AppColors.primary10,
-            ),
-            _emptyStatCard(
-              icon: Icons.trending_up_rounded,
-              label: 'Efectividad',
-              value: '—',
-              color: AppColors.iconMuted,
-              bgColor: AppColors.background,
-            ),
-            _emptyStatCard(
-              icon: Icons.fitness_center_rounded,
-              label: 'Sesiones',
-              value: '0',
-              color: AppColors.iconMuted,
-              bgColor: AppColors.background,
-            ),
-            _emptyStatCard(
-              icon: Icons.pending_actions_outlined,
-              label: 'Pendientes',
-              value: '0',
-              color: AppColors.iconMuted,
-              bgColor: AppColors.background,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _emptyStatCard({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-    required Color bgColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.s12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const Spacer(),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: AppType.title,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppSpace.s2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: AppType.caption,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTipCard() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.s16),
-      decoration: BoxDecoration(
-        color: AppColors.infoBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary20),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              Icons.lightbulb_outline_rounded,
-              color: AppColors.primary,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: AppSpace.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '💡 ¿Sabías que…?',
-                  style: TextStyle(
-                    fontSize: AppType.body,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textStrong,
-                  ),
-                ),
-                const SizedBox(height: AppSpace.s6),
-                Text(
-                  'Puedes consultar tus estadísticas detalladas desde '
-                  'el menú lateral o las acciones rápidas. Allí verás tu '
-                  'progreso en cada tipo de evaluación.',
-                  style: TextStyle(
-                    fontSize: AppType.label,
-                    color: AppColors.textSecondary,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 
