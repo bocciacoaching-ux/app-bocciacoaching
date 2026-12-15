@@ -81,7 +81,6 @@ class _WellnessPanelState extends State<WellnessPanel> {
               ),
               SegmentedButton<int>(
                 showSelectedIcon: false,
-                style: const ButtonStyle(visualDensity: VisualDensity.compact),
                 segments: const [
                   ButtonSegment(value: 14, label: Text('14 días')),
                   ButtonSegment(value: 30, label: Text('30 días')),

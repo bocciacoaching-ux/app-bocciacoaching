@@ -646,7 +646,6 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             ],
             selected: {view},
             showSelectedIcon: false,
-            style: const ButtonStyle(visualDensity: VisualDensity.compact),
             onSelectionChanged: (v) => setState(() => _view = v.first),
           ),
         ]),

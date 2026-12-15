@@ -147,7 +147,7 @@ class BrandDialog extends StatelessWidget {
                             style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800, color: Colors.white)),
                         const SizedBox(height: AppSpace.s2),
                         Text(subtitle,
-                            style: TextStyle(fontSize: AppType.label, height: 1.35, color: Colors.white.withValues(alpha: 0.85))),
+                            style: TextStyle(fontSize: AppType.label, height: 1.35, color: AppColors.onColorMuted)),
                       ],
                     ),
                   ),

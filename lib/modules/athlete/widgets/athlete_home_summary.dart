@@ -262,7 +262,7 @@ class _TodayCard extends StatelessWidget {
 
     Widget pill(String text) => Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(10)),
           child: Text(text, style: const TextStyle(color: Colors.white, fontSize: AppType.label)),
         );
 
@@ -271,7 +271,7 @@ class _TodayCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         gradient: LinearGradient(
-          colors: [AppColors.primary, Color(0xFF2F5D78)],
+          colors: [AppColors.primaryFill, Color(0xFF2F5D78)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -280,13 +280,13 @@ class _TodayCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Hoy · ${_days[now.weekday - 1]} ${now.day} de ${_months[now.month - 1]}',
-              style: const TextStyle(color: Color(0xFFDCE9F1), fontSize: AppType.bodySm)),
+              style: const TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm)),
           const SizedBox(height: AppSpace.s6),
           if (session == null) ...[
             const Text('Hoy no tienes sesión programada',
                 style: TextStyle(color: Colors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
             const SizedBox(height: AppSpace.s2),
-            const Text('Descansa y recupérate. 💤', style: TextStyle(color: Color(0xFFDCE9F1), fontSize: AppType.bodySm)),
+            const Text('Descansa y recupérate. 💤', style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm)),
           ] else ...[
             Text(
               '${session.isDone ? '✓ Sesión completada' : 'Sesión de hoy'} · ${session.duration} min'
@@ -301,7 +301,7 @@ class _TodayCard extends StatelessWidget {
                 if (session.parts > 0) '${session.parts} parte${session.parts == 1 ? '' : 's'}',
                 if (session.throws > 0) '${session.throws} lanzamientos',
               ].join(' · '),
-              style: const TextStyle(color: Color(0xFFDCE9F1), fontSize: AppType.bodySm),
+              style: const TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm),
             ),
             if (!session.isDone) ...[
               const SizedBox(height: AppSpace.s8),
@@ -320,7 +320,7 @@ class _TodayCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.s6),
                 child: Text('Tienes ${sessions.length} sesiones hoy.',
-                    style: const TextStyle(color: Color(0xFFDCE9F1), fontSize: AppType.label)),
+                    style: const TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
               ),
           ],
           if (wellness == null) ...[

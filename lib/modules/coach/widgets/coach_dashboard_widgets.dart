@@ -35,12 +35,12 @@ class CoachHero extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 220),
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
+              color: AppColors.onColorOverlay,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(e.type.toLowerCase().contains('compet') ? 'PRÓXIMA COMPETENCIA' : 'PRÓXIMO EVENTO',
-                  style: const TextStyle(fontSize: AppType.caption, letterSpacing: 0.4, color: Colors.white70)),
+                  style: const TextStyle(fontSize: AppType.caption, letterSpacing: 0.4, color: AppColors.onColorMuted)),
               const SizedBox(height: AppSpace.s2),
               Text(
                   e.daysLeft == 0
@@ -83,14 +83,14 @@ class CoachHero extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(greeting, style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold, color: Colors.white)),
               const SizedBox(height: AppSpace.s4),
-              Text(subtitle, style: const TextStyle(fontSize: AppType.bodySm, color: Colors.white70)),
+              Text(subtitle, style: const TextStyle(fontSize: AppType.bodySm, color: AppColors.onColorMuted)),
               const SizedBox(height: AppSpace.s8),
               Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
                 for (final c in chips)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.onColorOverlay,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(c, style: const TextStyle(fontSize: AppType.label, color: Colors.white)),
@@ -386,7 +386,9 @@ class CoachAttentionCard extends StatelessWidget {
                 if (i > 0) Divider(height: 1, color: AppColors.background),
                 InkWell(
                   onTap: () => onAthlete(a.athleteId),
-                  child: Padding(
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    alignment: Alignment.centerLeft,
                     padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Padding(
@@ -401,7 +403,7 @@ class CoachAttentionCard extends StatelessWidget {
                           color: a.level >= 2
                               ? TeamWellnessStyle.red
                               : a.level == 1
-                                  ? const Color(0xFFB7860B)
+                                  ? AppColors.warning
                                   : AppColors.success,
                         ),
                       ),

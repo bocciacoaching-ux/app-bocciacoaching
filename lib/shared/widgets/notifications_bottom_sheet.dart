@@ -106,7 +106,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
                   const Text('Notificaciones',
                       style: TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
                   Text(unread > 0 ? '$unread sin leer' : 'Estás al día',
-                      style: TextStyle(color: AppColors.white.withValues(alpha: 0.85), fontSize: AppType.label)),
+                      style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
                 ]),
               ),
               if (unread > 0)

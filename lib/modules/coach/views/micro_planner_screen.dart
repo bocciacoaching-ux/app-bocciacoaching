@@ -970,7 +970,6 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               ],
               selected: {_bySequence},
               showSelectedIcon: false,
-              style: const ButtonStyle(visualDensity: VisualDensity.compact),
               onSelectionChanged: (v) => setState(() => _bySequence = v.first),
             ),
           ]),

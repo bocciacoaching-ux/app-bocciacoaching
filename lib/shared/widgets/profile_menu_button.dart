@@ -208,11 +208,18 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
         ),
       ],
       // ── Avatar del botón (trigger) ───────────────────────────────
-      child: UserAvatar(
-        image: session?.image,
-        name: session?.fullName ?? '',
-        radius: 18,
-        fontSize: AppType.body,
+      // Área táctil de 44 px alrededor del avatar de 36.
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Center(
+          child: UserAvatar(
+            image: session?.image,
+            name: session?.fullName ?? '',
+            radius: 18,
+            fontSize: AppType.body,
+          ),
+        ),
       ),
     );
   }

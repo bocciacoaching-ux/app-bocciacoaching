@@ -304,7 +304,6 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         ],
         selected: {_board},
         showSelectedIcon: false,
-        style: const ButtonStyle(visualDensity: VisualDensity.compact),
         onSelectionChanged: (v) => setState(() => _board = v.first),
       ),
       if (live > 0)
@@ -532,7 +531,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           ),
           Expanded(
             child: Column(children: [
-              Text(isThisWeek ? 'Esta semana' : 'Semana', style: TextStyle(color: AppColors.white.withValues(alpha: 0.8), fontSize: AppType.label)),
+              Text(isThisWeek ? 'Esta semana' : 'Semana', style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
               Text(range, style: TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
             ]),
           ),

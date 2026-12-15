@@ -894,7 +894,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
         // Contadores
         if (p.reactionCount > 0 || p.commentCount > 0)
           Padding(
-            padding: const EdgeInsets.fromLTRB(0, AppSpace.s8, AppSpace.s8, 0),
+            padding: const EdgeInsets.fromLTRB(0, AppSpace.s2, AppSpace.s2, 0),
             child: Row(children: [
               if (top.isNotEmpty) ReactionStack(top),
               if (p.reactionCount > 0)
@@ -911,8 +911,18 @@ class _FeedPostCardState extends State<FeedPostCard> {
               if (p.commentCount > 0)
                 InkWell(
                   onTap: widget.onComment ?? _openDetail,
-                  child: Text('${p.commentCount} ${p.commentCount == 1 ? 'comentario' : 'comentarios'}',
-                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                  borderRadius: BorderRadius.circular(8),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text('${p.commentCount} ${p.commentCount == 1 ? 'comentario' : 'comentarios'}',
+                            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                      ),
+                    ),
+                  ),
                 ),
             ]),
           ),
@@ -965,7 +975,6 @@ class _FeedPostCardState extends State<FeedPostCard> {
             if (!p.hidden)
               IconButton(
                 tooltip: p.saved ? 'Quitar de guardados' : 'Guardar',
-                visualDensity: VisualDensity.compact,
                 onPressed: _toggleSave,
                 icon: Icon(
                   p.saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,

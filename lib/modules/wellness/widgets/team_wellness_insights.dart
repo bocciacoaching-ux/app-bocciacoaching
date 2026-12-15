@@ -118,7 +118,9 @@ class TeamWellnessHeatmap extends StatelessWidget {
               child: InkWell(
                 onTap: () => onAthlete(r.athlete),
                 borderRadius: BorderRadius.circular(6),
-                child: Padding(
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  alignment: Alignment.centerLeft,
                   padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s2),
                   child: Text(r.athlete.name,
                       maxLines: 1,
@@ -318,7 +320,9 @@ class TeamWellnessAlerts extends StatelessWidget {
                 if (i > 0) Divider(height: 1, color: AppColors.background),
                 InkWell(
                   onTap: () => onAthlete(a.athlete),
-                  child: Padding(
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    alignment: Alignment.centerLeft,
                     padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Padding(
@@ -326,7 +330,7 @@ class TeamWellnessAlerts extends StatelessWidget {
                         child: Icon(
                           a.severity >= 2 ? Icons.error_rounded : Icons.warning_amber_rounded,
                           size: 16,
-                          color: a.severity >= 2 ? TeamWellnessStyle.red : const Color(0xFFB7860B),
+                          color: a.severity >= 2 ? TeamWellnessStyle.red : AppColors.warning,
                         ),
                       ),
                       const SizedBox(width: AppSpace.s8),

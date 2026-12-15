@@ -1171,8 +1171,12 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         ),
         const Spacer(),
         if (actionLabel != null)
-          GestureDetector(
-            onTap: onAction,
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(44, 44),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
+            ),
             child: Text(
               actionLabel,
               style: TextStyle(

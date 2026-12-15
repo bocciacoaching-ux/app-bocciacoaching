@@ -59,7 +59,7 @@ class LiveStatsHeader extends StatelessWidget {
         Text(title, style: const TextStyle(color: AppColors.white, fontSize: AppType.bodyLg, fontWeight: FontWeight.w900)),
         if (subtitle != null) ...[
           const SizedBox(height: AppSpace.s2),
-          Text(subtitle!, style: TextStyle(color: AppColors.white.withValues(alpha: 0.8), fontSize: AppType.label)),
+          Text(subtitle!, style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
         ],
         const SizedBox(height: AppSpace.s12),
         ClipRRect(

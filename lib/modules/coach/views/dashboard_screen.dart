@@ -1090,7 +1090,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                   'Tienes $_pendingEvaluations evaluaciones por completar esta semana',
                   style: TextStyle(
                     fontSize: AppType.label,
-                    color: AppColors.white.withValues(alpha: 0.85),
+                    color: AppColors.onColorMuted,
                   ),
                 ),
               ],

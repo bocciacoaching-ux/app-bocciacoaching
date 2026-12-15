@@ -131,7 +131,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       : total == 0
                           ? 'Sin notificaciones por ahora'
                           : 'Todo leído · $total en total',
-                  style: TextStyle(color: AppColors.white.withValues(alpha: 0.85), fontSize: AppType.bodySm),
+                  style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm),
                 ),
               ]),
             ),

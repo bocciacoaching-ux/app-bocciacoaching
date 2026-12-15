@@ -1148,7 +1148,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                     setState(() => _tab = i);
                     if (i == 1 && _perf == null) _loadPerf();
                   },
-                  child: Padding(
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 44),
                     padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s8),
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Icon(icon, size: 17, color: _tab == i ? AppColors.primary : AppColors.textSecondary),

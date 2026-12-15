@@ -216,13 +216,11 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
       const SizedBox(width: AppSpace.s4),
       IconButton(
         tooltip: 'Anterior',
-        visualDensity: VisualDensity.compact,
         icon: const Icon(Icons.chevron_left_rounded),
         onPressed: () => _move(-1),
       ),
       IconButton(
         tooltip: 'Siguiente',
-        visualDensity: VisualDensity.compact,
         icon: const Icon(Icons.chevron_right_rounded),
         onPressed: () => _move(1),
       ),
@@ -246,7 +244,6 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
       selected: {_view!},
       showSelectedIcon: false,
       style: ButtonStyle(
-        visualDensity: VisualDensity.compact,
         backgroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? AppColors.primary10 : AppColors.surface),
         foregroundColor: WidgetStateProperty.resolveWith(
