@@ -131,6 +131,9 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       key: _scaffoldKey,
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        // Inicio: en escritorio el menú lateral es fijo; sin esto la barra
+        // muestra «volver» hacia la pantalla anterior al login.
+        automaticallyImplyLeading: !AppScaffold.usesPersistentDrawer(context),
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         title: TeamSelectorChip(
@@ -628,33 +631,10 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
   Widget _buildEmptyStateContent() {
     final session = context.watch<SessionProvider>().session;
-    final steps = session == null
-        ? const <OnboardingStep>[]
-        : context.watch<OnboardingProvider>().stepsFor(
-              session: session,
-              teamProvider: context.watch<TeamProvider>(),
-              statsProvider: context.watch<StatisticsProvider>(),
-            );
-    final pending = steps.where((s) => !s.completed).map((s) => s.id).toSet();
-    final NewUserNextStep next;
-    if (pending.contains('team')) {
-      next = NewUserNextStep(Icons.group_add_outlined, 'Únete a un equipo',
-          'Cuando tu entrenador te invite, verás la invitación en tus notificaciones.',
-          action: 'Ver notificaciones', onPressed: () => Navigator.of(context).pushNamed('/notifications'));
-    } else if (pending.contains('profile')) {
-      next = NewUserNextStep(Icons.person_outline, 'Completa tu perfil',
-          'Añade tu foto y tus datos para que tu entrenador te conozca mejor.',
-          action: 'Ir a mi perfil', onPressed: () => Navigator.of(context).pushNamed('/profile'));
-    } else {
-      next = NewUserNextStep(Icons.sports_rounded, 'Listo para entrenar',
-          'Tu entrenador te asignará evaluaciones pronto. Mientras tanto, revisa tu perfil.',
-          action: 'Ver mi perfil', onPressed: () => Navigator.of(context).pushNamed('/profile'));
-    }
     const later = 'Tras tu primera evaluación';
     return NewUserHome(
       firstName: session?.firstName ?? '',
       setupCard: _buildSetupCard(),
-      nextStep: next,
       tip: 'Desde el menú lateral puedes consultar tus estadísticas. '
           'Allí verás tu progreso en cada tipo de evaluación.',
       previewKpis: [

@@ -241,6 +241,9 @@ class _DashboardScreenState extends State<DashboardScreen>
       key: _scaffoldKey,
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        // Inicio: en escritorio el menú lateral es fijo; sin esto la barra
+        // muestra «volver» hacia la pantalla anterior al login.
+        automaticallyImplyLeading: !AppScaffold.usesPersistentDrawer(context),
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         title: TeamSelectorChip(
@@ -1095,37 +1098,9 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   Widget _buildEmptyStateContent() {
     final session = context.watch<SessionProvider>().session;
-    final steps = session == null
-        ? const <OnboardingStep>[]
-        : context.watch<OnboardingProvider>().stepsFor(
-              session: session,
-              teamProvider: context.watch<TeamProvider>(),
-              statsProvider: context.watch<StatisticsProvider>(),
-            );
-    final pending = steps.where((s) => !s.completed).map((s) => s.id).toSet();
-    NewUserNextStep? next;
-    if (pending.contains('team')) {
-      next = NewUserNextStep(Icons.group_add_outlined, 'Crea tu primer equipo',
-          'Ponle nombre, bandera y categoría. Después podrás sumar a tus atletas.',
-          action: 'Crear equipo', onPressed: () => Navigator.of(context).pushNamed(AppRoutes.teamForm));
-    } else if (pending.contains('athletes')) {
-      next = NewUserNextStep(Icons.person_add_alt_1_outlined, 'Agrega a tus atletas',
-          'Regístralos o invítalos para poder evaluarlos y planificar sus entrenamientos.',
-          action: 'Agregar atletas',
-          onPressed: () => Navigator.of(context).pushNamed('/athletes', arguments: {
-                'teamName': _selectedTeam,
-                'teamFlag': _selectedFlag,
-                'teamSubtitle': _selectedSubtitle,
-              }));
-    } else if (pending.contains('evaluation')) {
-      next = NewUserNextStep(Icons.assignment_outlined, 'Haz tu primera evaluación',
-          'Con la primera evaluación empiezas a ver el rendimiento de tu equipo.',
-          action: 'Ir a evaluaciones', onPressed: () => setState(() => _selectedIndex = 1));
-    }
     return NewUserHome(
       firstName: session?.firstName ?? '',
       setupCard: _buildSetupCard(),
-      nextStep: next,
       tip: 'La evaluación de fuerza consiste en 36 tiros en 6 cajones y 3 distancias. '
           'Así puedes analizar la efectividad, la precisión y la fatiga de cada atleta.',
       previewKpis: [
