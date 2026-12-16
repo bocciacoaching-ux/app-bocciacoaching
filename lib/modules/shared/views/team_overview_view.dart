@@ -35,12 +35,12 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
   bool _loading = true;
   bool _failed = false;
 
-  static final _strengthColor = AppColors.primary;
-  static final _directionColor = AppColors.chart2;
-  static final _saremasColor = AppColors.chart3;
-  static final _green = AppColors.success;
+  static Color get _strengthColor => AppColors.primary;
+  static Color get _directionColor => AppColors.chart2;
+  static Color get _saremasColor => AppColors.chart3;
+  static Color get _green => AppColors.success;
   static const _yellow = Color(0xFFE8B13D);
-  static const _red = Color(0xFFD03B3B);
+  static Color get _red => AppColors.teamRed;
 
   @override
   void initState() {
@@ -471,7 +471,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
 // Gráficos
 // ═══════════════════════════════════════════════════════════════════
 
-final _axis = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
 
 class _Series {
   final String name;

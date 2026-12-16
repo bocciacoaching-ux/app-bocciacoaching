@@ -437,7 +437,7 @@ class CoachSessionsChart extends StatelessWidget {
   final List<OverviewBucket> buckets;
   const CoachSessionsChart({required this.buckets, super.key});
 
-  static final _axis = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+  static TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
   static const _missed = Color(0xFFD03B3B);
 
   @override
@@ -531,10 +531,10 @@ class CoachPerformanceChart extends StatelessWidget {
   final List<OverviewMonth> months;
   const CoachPerformanceChart({required this.months, super.key});
 
-  static final _axis = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
-  static final strength = AppColors.warning;
-  static final direction = AppColors.primary;
-  static final saremas = AppColors.chart3;
+  static TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+  static Color get strength => AppColors.warning;
+  static Color get direction => AppColors.primary;
+  static Color get saremas => AppColors.chart3;
 
   @override
   Widget build(BuildContext context) {
@@ -641,8 +641,8 @@ class CoachRosterTable extends StatelessWidget {
   final VoidCallback onSeeAll;
   const CoachRosterTable({required this.rows, required this.onAthlete, required this.onSeeAll, super.key});
 
-  static final _head = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
-  static final _cell = TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary);
+  static TextStyle get _head => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+  static TextStyle get _cell => TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary);
 
   static Color _lightColor(int? light) => switch (light) {
         1 => TeamWellnessStyle.green,

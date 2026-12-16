@@ -425,7 +425,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               value: d.analysis.validationGap == null
                   ? '–'
                   : '${d.analysis.validationGap! > 0 ? '+' : ''}${d.analysis.validationGap!.toStringAsFixed(1)} pts',
-              color: const Color(0xFFD03B3B),
+              color: AppColors.teamRed,
               icon: Icons.fact_check_outlined,
               caption: d.analysis.validatedSets == 0
                   ? 'sin series validadas'

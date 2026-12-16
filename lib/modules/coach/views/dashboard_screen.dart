@@ -747,7 +747,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       child: Row(children: [
         for (final (i, a) in actions.indexed) ...[
           if (i > 0) const SizedBox(width: AppSpace.s8),
-          AppButton.secondary(onPressed: a.$3, icon: Icon(a.$1, size: 18), size: AppButtonSize.sm, color: const Color(0xFF2F5D78), child: Text(a.$2)),
+          AppButton.secondary(onPressed: a.$3, icon: Icon(a.$1, size: 18), size: AppButtonSize.sm, color: AppColors.primaryStrong, child: Text(a.$2)),
         ],
       ]),
     );

@@ -421,8 +421,8 @@ class _AthletesCardState extends State<_AthletesCard> {
             const SizedBox(width: AppSpace.s8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-              decoration: BoxDecoration(color: const Color(0xFFE6EEF4), borderRadius: BorderRadius.circular(10)),
-              child: Text(a.levelLabel, style: const TextStyle(fontSize: AppType.caption, color: Color(0xFF2F5D78))),
+              decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(10)),
+              child: Text(a.levelLabel, style: TextStyle(fontSize: AppType.caption, color: AppColors.primaryStrong)),
             ),
             if (widget.isMe && widget.onToggle != null)
               busy

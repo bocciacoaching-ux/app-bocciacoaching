@@ -29,7 +29,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
   bool _failed = false;
   StrengthFilter _filter = const StrengthFilter();
 
-  static final _palette = [
+  static get _palette => [
     AppColors.primary,
     AppColors.chart2,
     AppColors.chart3,
@@ -356,7 +356,7 @@ const _scoreColors = [
 
 Color _scoreColor(int s) => _scoreColors[s.clamp(0, 5)];
 
-final _axis = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
 
 Widget _txt(String s, {Color? color, bool bold = false}) => Text(s,
     style: TextStyle(

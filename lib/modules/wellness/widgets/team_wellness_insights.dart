@@ -11,12 +11,12 @@ import '../../../core/theme/app_dimens.dart';
 
 /// Colores y formatos compartidos por las tarjetas del bienestar del equipo.
 abstract final class TeamWellnessStyle {
-  static final green = AppColors.success;
+  static Color get green => AppColors.success;
   static const yellow = Color(0xFFE8B13D);
-  static const red = Color(0xFFD03B3B);
+  static Color get red => AppColors.teamRed;
   static Color get empty => AppColors.surfaceVariant;
 
-  static final dimColors = {
+  static get dimColors => {
     WellnessDimension.sleep: AppColors.chart3,
     WellnessDimension.fatigue: AppColors.warning,
     WellnessDimension.musclePain: Color(0xFFC0392B),
@@ -163,7 +163,7 @@ class TeamWellnessTrend extends StatelessWidget {
   final TeamWellnessAnalytics analytics;
   const TeamWellnessTrend({required this.analytics, super.key});
 
-  static final _axis = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+  static TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
 
   @override
   Widget build(BuildContext context) {

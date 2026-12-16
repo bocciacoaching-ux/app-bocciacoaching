@@ -46,7 +46,7 @@ class FeedTagTile extends StatelessWidget {
             ),
             if (dense && tag.week > 0)
               Text('+${tag.week}',
-                  style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: Color(0xFF2E8C7F)))
+                  style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.planRecovery))
             else if (!dense)
               Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
           ]),

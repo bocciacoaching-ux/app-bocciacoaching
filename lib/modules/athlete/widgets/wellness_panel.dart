@@ -23,12 +23,12 @@ class WellnessPanel extends StatefulWidget {
 class _WellnessPanelState extends State<WellnessPanel> {
   int _days = 30;
 
-  static final _green = AppColors.success;
+  static Color get _green => AppColors.success;
   static const _yellow = Color(0xFFE8B13D);
-  static const _red = Color(0xFFD03B3B);
-  static final _axis = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+  static Color get _red => AppColors.teamRed;
+  static TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
 
-  static final _dimColors = {
+  static get _dimColors => {
     WellnessDimension.sleep: AppColors.chart3,
     WellnessDimension.fatigue: AppColors.warning,
     WellnessDimension.musclePain: Color(0xFFC0392B),

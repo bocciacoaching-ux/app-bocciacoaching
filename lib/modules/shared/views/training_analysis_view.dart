@@ -16,9 +16,9 @@ class TrainingAnalysisView extends StatelessWidget {
   final TrainingIndicators data;
   const TrainingAnalysisView({super.key, required this.data});
 
-  static const _red = Color(0xFFD03B3B);
+  static Color get _red => AppColors.teamRed;
   static const _yellow = Color(0xFFE8B13D);
-  static final _rangeColors = {
+  static get _rangeColors => {
     'corta': AppColors.distanceShort,
     'media': AppColors.distanceMedium,
     'larga': AppColors.distanceLong,
@@ -149,7 +149,7 @@ class TrainingAnalysisView extends StatelessWidget {
 // Piezas
 // ═══════════════════════════════════════════════════════════════════
 
-final _axis = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
 
 class _Insights extends StatelessWidget {
   final List<String> items;
@@ -435,7 +435,7 @@ class _Comparatives extends StatelessWidget {
   final TrainingAnalysis a;
   const _Comparatives(this.a);
 
-  static final _colors = {
+  static get _colors => {
     'derecha': AppColors.primary,
     'izquierda': AppColors.warning,
     'mixta': AppColors.chart2,
@@ -520,7 +520,7 @@ class _RpeLines extends StatelessWidget {
       ('RPE planificado', AppColors.iconMuted, [for (final w in weeks) w.plannedRpe], true),
       ('RPE percibido', AppColors.warning, [for (final w in weeks) w.reportedRpe], false),
       ('Fatiga al iniciar', AppColors.chart2, [for (final w in weeks) w.startFatigue], false),
-      ('Fatiga al terminar', const Color(0xFFD03B3B), [for (final w in weeks) w.endFatigue], false),
+      ('Fatiga al terminar', AppColors.teamRed, [for (final w in weeks) w.endFatigue], false),
     ].where((s) => s.$3.any((v) => v != null)).toList();
     final step = math.max(1, (weeks.length / 6).ceil());
     String label(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
