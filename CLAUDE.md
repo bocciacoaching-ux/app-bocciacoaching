@@ -43,7 +43,7 @@
      quedarse con el lado de main: `python3 demo-tools/tema/takehead.py <archivo>`),
      y después `demo-tools/tema/aplicar_tema.sh pre-rebase` (tokens, nombres
      nuevos, botones con radio 12, limpieza de `const`, escalas y AppButton con
-     `escalas.py`/`botones.py` en los archivos nuevos).
+     `demo-tools/diseno/escalas.py` y `botones.py` en los archivos nuevos).
    - **Unificar colores con los tokens (pedido de Jesica):** cada color escrito
      a mano que Oscar agregue y que entre en un token que ya tenemos se cambia
      por ese token. `aplicar_tema.sh` lo hace con `unificar_hex.py` (cambia solo
