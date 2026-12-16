@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/services/register_draft.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/utils/navigation_helper.dart';
 import '../../../core/utils/validators.dart';
@@ -95,7 +96,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
     _animController.forward();
-    _loadInvite();
+    _restoreDraft().then((_) => _loadInvite());
 
     // Verificación automática al completar los 6 dígitos (una vez por código).
     _codeCtrl.addListener(() {
@@ -120,6 +121,22 @@ class _RegisterScreenState extends State<RegisterScreen>
     _codeFocus.dispose();
     _resendTimer?.cancel();
     super.dispose();
+  }
+
+  // ── Registro a medio camino ───────────────────────────────────────
+
+  /// Si ya se había enviado el código (y la app se recargó al ir al correo),
+  /// vuelve a "Verifica tu correo" con el mismo correo.
+  Future<void> _restoreDraft() async {
+    final d = await RegisterDraft.load();
+    if (d == null || !mounted || _step != 0) return;
+    TeamInvitationService.launchToken ??= d.inviteToken;
+    _emailCtrl.text = d.email;
+    if (d.role != null) _selectedRole = d.role;
+    final elapsed = DateTime.now().toUtc().difference(d.sentAt.toUtc()).inSeconds;
+    _goToStep(1);
+    if (elapsed < _resendCooldown) _startResendCooldown(_resendCooldown - elapsed);
+    _codeFocus.requestFocus();
   }
 
   // ── Invitación a un equipo ────────────────────────────────────────
@@ -211,9 +228,9 @@ class _RegisterScreenState extends State<RegisterScreen>
       (!_isAthlete || _selectedCategory != null) &&
       _acceptTerms;
 
-  void _startResendCooldown() {
+  void _startResendCooldown([int seconds = _resendCooldown]) {
     _resendTimer?.cancel();
-    setState(() => _resendSeconds = _resendCooldown);
+    setState(() => _resendSeconds = seconds);
     _resendTimer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted) {
         t.cancel();
@@ -297,6 +314,12 @@ class _RegisterScreenState extends State<RegisterScreen>
       _codeCtrl.clear();
       _lastVerifiedCode = '';
       _startResendCooldown();
+      unawaited(RegisterDraft.save(RegisterDraft(
+        email: email,
+        role: _selectedRole,
+        inviteToken: TeamInvitationService.launchToken,
+        sentAt: DateTime.now(),
+      )));
       if (!resend) _goToStep(1);
       _codeFocus.requestFocus();
       ScaffoldMessenger.of(context).showSnackBar(
@@ -349,6 +372,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
     if (ok) {
       _resendTimer?.cancel();
+      unawaited(RegisterDraft.clear());
       _goToStep(2);
     } else {
       setState(() => _errorMessage = apiMessage ??
@@ -970,9 +994,12 @@ class _RegisterScreenState extends State<RegisterScreen>
                     autofillHints: const [AutofillHints.oneTimeCode],
                     maxLength: _codeLength,
                     showCursor: false,
+                    cursorColor: Colors.transparent,
                     enableInteractiveSelection: true,
+                    // Texto invisible (se ve en las casillas). 16 px evita que
+                    // Safari en iPhone haga zoom al enfocar el campo.
                     style: const TextStyle(
-                        color: Colors.transparent, fontSize: 1),
+                        color: Colors.transparent, fontSize: 16, height: 1),
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(_codeLength),
@@ -982,9 +1009,19 @@ class _RegisterScreenState extends State<RegisterScreen>
                         setState(() => _errorMessage = null);
                       }
                     },
+                    // Sin fondo ni bordes: el tema de la app los pone a todos
+                    // los campos y aquí taparían las casillas del código.
                     decoration: const InputDecoration(
                       counterText: '',
+                      filled: false,
+                      fillColor: Colors.transparent,
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      isCollapsed: true,
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
@@ -1045,6 +1082,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         _buildNavButtons(
           onBack: () {
             _resendTimer?.cancel();
+            unawaited(RegisterDraft.clear());
             setState(() {
               _resendSeconds = 0;
               _errorMessage = null;
