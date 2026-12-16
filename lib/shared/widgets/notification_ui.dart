@@ -131,7 +131,7 @@ class _NotificationBellState extends State<NotificationBell> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.errorFill,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderRadius: BorderRadius.circular(9),
                   border: Border.all(color: AppColors.surface, width: 2),
                 ),
                 child: Text(
@@ -216,10 +216,14 @@ class _NotificationCardState extends State<NotificationCard> {
     final card = AnimatedContainer(
       duration: Duration(milliseconds: 250),
       decoration: BoxDecoration(
-        color: unread ? Color.alphaBlend(color.withValues(alpha: 0.06), AppColors.surface) : AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: unread ? color.withValues(alpha: 0.35) : AppColors.border),
-        boxShadow: AppShadow.sm,
+        // Mismo fondo y borde para todas: el color del tipo va solo en el
+        // ícono y en el punto de «nueva».
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: 0.04), blurRadius: 12, offset: Offset(0, 4)),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -228,8 +232,6 @@ class _NotificationCardState extends State<NotificationCard> {
           onTap: _isInvitation ? null : _open,
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              // Franja del color del tipo (solo si no está leída).
-              AnimatedContainer(duration: Duration(milliseconds: 250), width: unread ? 4 : 0, color: color),
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.all(widget.compact ? AppSpace.s12 : AppSpace.s12),
@@ -244,7 +246,7 @@ class _NotificationCardState extends State<NotificationCard> {
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
-                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(NotificationStyle.icon(kind), color: color, size: widget.compact ? 19 : 22),
                       ),
@@ -254,15 +256,18 @@ class _NotificationCardState extends State<NotificationCard> {
                           Row(children: [
                             Text(kind.label.toUpperCase(),
                                 style: TextStyle(
-                                    fontSize: AppType.caption, fontWeight: FontWeight.w800, color: color, letterSpacing: 0.6)),
+                                    fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.textSecondary, letterSpacing: 0.6)),
                             const Spacer(),
                             Text(n.timeAgo, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                             if (unread) ...[
                               SizedBox(width: AppSpace.s6),
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                              Semantics(
+                                label: 'Nueva',
+                                child: Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                                ),
                               ),
                             ],
                           ]),
@@ -376,7 +381,7 @@ class _NotificationCardState extends State<NotificationCard> {
   Widget _swipeBg(Alignment align, Color bg, Color fg, IconData icon, String text) => Container(
         alignment: align,
         padding: EdgeInsets.symmetric(horizontal: AppSpace.s20),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.lg)),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, color: fg),
           SizedBox(width: AppSpace.s6),
@@ -390,7 +395,7 @@ class _NotificationCardState extends State<NotificationCard> {
       final c = ok ? AppColors.success : AppColors.iconMuted;
       return Container(
         padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-        decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.md)),
+        decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(ok ? Icons.check_circle_rounded : Icons.cancel_outlined, size: 16, color: c),
           SizedBox(width: AppSpace.s6),
@@ -414,7 +419,7 @@ class _NotificationCardState extends State<NotificationCard> {
       ),
       SizedBox(width: AppSpace.s8),
       Expanded(
-        child: AppButton.primary(onPressed: _accept, icon: Icon(Icons.check_rounded, size: 16), size: AppButtonSize.sm, color: color, child: const Text('Aceptar')),
+        child: AppButton.primary(onPressed: _accept, icon: Icon(Icons.check_rounded, size: 16), size: AppButtonSize.sm, child: const Text('Aceptar')),
       ),
     ]);
   }
@@ -604,7 +609,7 @@ class NotificationGroupHeader extends StatelessWidget {
           SizedBox(width: AppSpace.s8),
           Container(
             padding: EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
-            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.sm)),
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(8)),
             child: Text('$count',
                 style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
           ),
@@ -671,18 +676,19 @@ class NotificationFilters extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget chip(String label, bool selected, VoidCallback onTap, {IconData? icon, Color? color}) {
       final c = color ?? AppColors.primary;
+      final fill = AppColors.primaryFill;
       return Padding(
         padding: EdgeInsets.only(right: AppSpace.s8),
         child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: AnimatedContainer(
             duration: Duration(milliseconds: 200),
             padding: EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
             decoration: BoxDecoration(
-              color: selected ? c : AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              border: Border.all(color: selected ? c : AppColors.border),
+              color: selected ? fill : AppColors.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: selected ? fill : AppColors.border),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon != null) ...[

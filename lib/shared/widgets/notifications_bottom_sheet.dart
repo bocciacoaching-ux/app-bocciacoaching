@@ -7,7 +7,6 @@ import '../../data/models/notification_message.dart';
 import '../../data/providers/notification_provider.dart';
 import '../../data/providers/session_provider.dart';
 import 'notification_ui.dart';
-import 'app_modal.dart';
 import '../../core/theme/app_dimens.dart';
 import 'app_button.dart';
 
@@ -42,10 +41,14 @@ void showNotificationsBottomSheet(BuildContext context) {
   if (session != null) {
     context.read<NotificationProvider>().fetchForUser(userId: session.userId, isCoach: session.isCoach);
   }
-  showAppModal(
+  // Sube desde abajo (no es un modal centrado): en tablet y escritorio queda
+  // abajo al centro con un ancho máximo.
+  showModalBottomSheet(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
+    constraints: const BoxConstraints(maxWidth: 600),
     builder: (_) => const _NotificationsBottomSheet(),
   );
 }
@@ -90,6 +93,12 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
             ),
           ),
           child: Column(children: [
+            Container(
+              width: 36,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: AppSpace.s8),
+              decoration: BoxDecoration(color: AppColors.onColorMuted.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(2)),
+            ),
             Row(children: [
               Container(
                 width: 40,
