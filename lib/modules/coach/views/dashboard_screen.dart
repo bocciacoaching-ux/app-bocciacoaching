@@ -237,7 +237,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         elevation: AppElevation.none,
         title: TeamSelectorChip(
           teamName: selectedName,
-          teamFlag: '',
+          teamFlag: selected?.flag ?? '',
           teamSubtitle: selectedCountry,
           teamImageUrl: selected?.image,
           onTap: () => _scaffoldKey.currentState?.openEndDrawer(),

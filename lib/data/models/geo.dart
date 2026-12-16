@@ -147,3 +147,11 @@ class GeoLocation {
   @override
   int get hashCode => Object.hash(countryCode, subdivisionCode, municipalityCode, city);
 }
+
+/// Bandera (emoji) de un código de país ISO de 2 letras, p. ej. `CO` → 🇨🇴.
+/// Devuelve `''` si el código no es válido.
+String flagFromCountryCode(String? code) {
+  final c = (code ?? '').trim().toUpperCase();
+  if (!RegExp(r'^[A-Z]{2}$').hasMatch(c)) return '';
+  return String.fromCharCodes(c.codeUnits.map((u) => 0x1F1E6 + u - 0x41));
+}

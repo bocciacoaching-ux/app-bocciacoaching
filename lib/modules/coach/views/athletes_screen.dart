@@ -446,7 +446,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
             ),
       title: TeamSelectorChip(
           teamName: _selectedTeam,
-          teamFlag: _selectedFlag,
+          teamFlag: selectedTeamModel?.flag ?? _selectedFlag,
           teamSubtitle: _selectedSubtitle,
           teamImageUrl: selectedTeamModel?.image,
           onTap: () => _scaffoldKey.currentState?.openEndDrawer(),

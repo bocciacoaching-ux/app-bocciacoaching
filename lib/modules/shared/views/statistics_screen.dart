@@ -474,7 +474,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm))
             : TeamSelectorChip(
                 teamName: selected?.nameTeam ?? 'Sin equipo',
-                teamFlag: '',
+                teamFlag: selected?.flag ?? '',
                 teamSubtitle: selected?.country ?? '',
                 teamImageUrl: selected?.image,
                 onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
