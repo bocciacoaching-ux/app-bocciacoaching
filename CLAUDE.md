@@ -42,8 +42,17 @@
      (`git tag -f pre-rebase demo-local`), hacer el rebase (en conflictos,
      quedarse con el lado de main: `python3 demo-tools/tema/takehead.py <archivo>`),
      y después `demo-tools/tema/aplicar_tema.sh pre-rebase` (tokens, nombres
-     nuevos, botones con radio 12 y limpieza de `const`). Revisar a mano los
-     colores sueltos que queden en pantallas nuevas y probar en claro y oscuro.
+     nuevos, botones con radio 12, limpieza de `const`, escalas y AppButton con
+     `escalas.py`/`botones.py` en los archivos nuevos).
+   - **Unificar colores con los tokens (pedido de Jesica):** cada color escrito
+     a mano que Oscar agregue y que entre en un token que ya tenemos se cambia
+     por ese token. `aplicar_tema.sh` lo hace con `unificar_hex.py` (cambia solo
+     lo que no rompe el modo oscuro; los degradados, los pares fondo/texto y las
+     constantes con nombre quedan listados en `build/unificar_hex.log`) y pasa a
+     getters los `final` con AppColors (`getters.py`). Revisar a mano los pares
+     y «parecidos» del log: si el par entra en tokens (p. ej. `chart2Bg` +
+     `chart2Text`, `successContainer` + `success`), cambiar los dos juntos.
+     Probar en claro y oscuro.
      Commitear como «Cambio tema: tokens en …» y contarle a Jesica qué pantallas
      se tokenizaron. Si alguno de esos cambios
    toca pantallas en las que estamos trabajando, decirle cuál es el cambio y
