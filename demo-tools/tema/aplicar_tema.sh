@@ -14,11 +14,16 @@ echo "archivos de main: $(wc -l < "$LIST")"
 python3 "$D/codemod_osc.py" "$LIST"      # blancos/primarios/estados de fondo y colores sueltos
 python3 "$D/rename.py" "$D"              # nombres viejos (neutral*, accent*, ...) -> tokens con significado
 python3 "$D/btnr.py"                     # botones con radio 12
+# colores escritos a mano que entran en un token que ya tenemos -> ese token
+mkdir -p build; python3 "$D/unificar_hex.py" "$LIST" | tee build/unificar_hex.log | grep -E "^[A-Z]"; echo "detalle: build/unificar_hex.log"
 ERR=$(mktemp)
 for i in 1 2 3 4 5 6 7 8; do             # quita 'const' donde ahora hay getters del tema
   dart analyze --format=machine lib 2>&1 | grep '^ERROR' > "$ERR" || true
   n=$(wc -l < "$ERR"); echo "errores: $n"; [ "$n" -eq 0 ] && break
   python3 "$D/deconst2.py" "$ERR" >/dev/null
 done
+# los 'final' que quedaron con AppColors pasan a getters (si no, no cambian al pasar a oscuro)
+python3 "$D/getters.py" | tail -1
+dart analyze --format=machine lib 2>&1 | grep '^ERROR' > "$ERR" || true
 git checkout -q -- analysis_options.yaml macos windows linux pubspec.lock 2>/dev/null || true
 [ -s "$ERR" ] && { echo "Quedan errores por resolver a mano:"; cut -d'|' -f3,4,5,8 "$ERR"; exit 1; } || echo "listo"
