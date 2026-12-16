@@ -9,6 +9,7 @@ import '../../data/providers/session_provider.dart';
 import 'notification_ui.dart';
 import '../../core/theme/app_dimens.dart';
 import 'app_button.dart';
+import 'app_filter_chip.dart';
 
 /// Modelo UI de notificación (compatibilidad con código anterior).
 class AppNotification {
@@ -113,7 +114,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('Notificaciones',
-                      style: TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
+                      style: TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.w700)),
                   Text(unread > 0 ? '$unread sin leer' : 'Estás al día',
                       style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
                 ]),
@@ -136,15 +137,16 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
         // ── Todas / No leídas ────────────────────────────────────────
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s4),
-          child: SegmentedButton<bool>(
-            segments: [
-              const ButtonSegment(value: false, label: Text('Todas')),
-              ButtonSegment(value: true, label: Text(unread > 0 ? 'No leídas ($unread)' : 'No leídas')),
-            ],
-            selected: {_unreadOnly},
-            showSelectedIcon: false,
-            onSelectionChanged: (v) => setState(() => _unreadOnly = v.first),
-          ),
+          child: Row(children: [
+            AppFilterChip(label: 'Todas', selected: !_unreadOnly, onSelected: () => setState(() => _unreadOnly = false)),
+            const SizedBox(width: AppSpace.s8),
+            AppFilterChip(
+              label: unread > 0 ? 'No leídas ($unread)' : 'No leídas',
+              icon: Icons.mark_email_unread_outlined,
+              selected: _unreadOnly,
+              onSelected: () => setState(() => _unreadOnly = true),
+            ),
+          ]),
         ),
 
         // ── Lista ────────────────────────────────────────────────────
