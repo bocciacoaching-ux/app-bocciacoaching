@@ -15,5 +15,7 @@ rm -rf canvaskit/skwasm* canvaskit/wimp* canvaskit/webparagraph flutter.js.map f
 sed -i 's#<base href="/">##; s|<title>boccia_coaching_app</title>|<title>Boccia Coaching Demo</title>\n  <style>html,body{margin:0;height:100%;background:#2f5470}</style>|' index.html
 python3 -c "
 import re;p='flutter_bootstrap.js';s=open(p).read();s=re.sub(r'_flutter\.loader\.load\((\{.*?\})?\);\s*$','_flutter.loader.load({config:{renderer:\"canvaskit\"}});\n',s,flags=re.S);open(p,'w').write(s)"
+# El demo no carga Microsoft Clarity: no debe grabar sesiones del demo en la cuenta real.
+sed -i '/clarity.js/d' index.html && rm -f clarity.js
 mv index.html app.html && cp "$REPO/demo-tools/viewer.html" index.html
 echo "paquete listo en $OUT ($(du -sh . | cut -f1))"
