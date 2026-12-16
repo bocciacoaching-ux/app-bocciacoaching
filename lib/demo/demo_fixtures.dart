@@ -157,6 +157,8 @@ class _DemoStore {
         'teams': false,
         'country': 'Colombia',
         'region': 'Antioquia',
+        'countryCode': 'CO',
+        'subdivisionCode': 'CO-ANT',
         'createdAt': '2026-01-10T09:00:00.000',
         'updatedAt': '2026-06-01T09:00:00.000',
       },
@@ -175,6 +177,8 @@ class _DemoStore {
         'teams': true,
         'country': 'Colombia',
         'region': 'Antioquia',
+        'countryCode': 'CO',
+        'subdivisionCode': 'CO-ANT',
         'createdAt': '2026-03-02T09:00:00.000',
         'updatedAt': '2026-03-02T09:00:00.000',
       },
@@ -1611,7 +1615,7 @@ class _DemoStore {
         'PUT /v1/teams/([^/]+)': (req, body, m) {
           final t = teamById(m.group(1)!);
           if (t != null && body != null) {
-            for (final k in ['image', 'bc1', 'bc2', 'bc3', 'bc4', 'country', 'region']) {
+            for (final k in ['image', 'bc1', 'bc2', 'bc3', 'bc4', 'country', 'region', 'countryCode', 'subdivisionCode', 'municipalityCode', 'city']) {
               if (body[k] != null) t[k] = body[k];
             }
             t['updatedAt'] = _iso(_now);
@@ -1631,6 +1635,8 @@ class _DemoStore {
               k: body?[k] ?? false,
             'country': body?['country'],
             'region': body?['region'],
+            for (final k in ['countryCode', 'subdivisionCode', 'municipalityCode', 'city'])
+              k: body?[k],
             'createdAt': _iso(_now),
             'updatedAt': _iso(_now),
           });
