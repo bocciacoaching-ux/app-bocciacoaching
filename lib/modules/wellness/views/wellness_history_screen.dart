@@ -16,6 +16,7 @@ import '../../../core/reports/athlete_home.dart';
 import '../../athlete/widgets/wellness_panel.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/feature_tour.dart';
 
 /// Historial de bienestar de un atleta (`GET /athletes/{id}/wellness`).
 /// Sin argumentos muestra el del usuario actual (claim `sub` o perfil).
@@ -34,6 +35,49 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
   late final String? _athleteId;
 
   bool get _isOwn => widget.args == null;
+
+  // ── Recorrido de la pantalla (solo en «Mi bienestar» del atleta) ─────
+  final _scroll = ScrollController();
+  final _kRange = GlobalKey();
+  final _kSummary = GlobalKey();
+  final _kDims = GlobalKey();
+  final _kRecords = GlobalKey();
+  static const _tourId = 'atleta_bienestar';
+
+  List<TourStep> _tourSteps() => [
+        TourStep(
+          target: _kRange,
+          title: 'Elige el periodo',
+          body: 'Mira tu bienestar de los últimos 14, 30 o 90 días.',
+        ),
+        TourStep(
+          target: _kSummary,
+          title: 'Cómo estás',
+          body: 'Tu último registro comparado con tu semana anterior y cuántos días estuviste bien, regular o mal.',
+        ),
+        TourStep(
+          target: _kDims,
+          title: 'Por dimensión',
+          body: 'Sueño, fatiga, dolor muscular, estrés y ánimo por separado, para ver qué te está afectando.',
+        ),
+        TourStep(
+          target: _kRecords,
+          title: 'Tus registros',
+          body: 'Cada cuestionario que respondiste. Toca uno para ver el resultado de ese día.',
+        ),
+        const TourStep(
+          title: '¿Dónde respondo el cuestionario?',
+          body: 'El cuestionario diario lo respondes desde Inicio. Tus respuestas aparecen aquí.',
+        ),
+      ];
+
+  void _startTour() => FeatureTour.start(context, id: _tourId, steps: _tourSteps(), scroll: _scroll);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -87,11 +131,22 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
           _isOwn ? 'bn.miBienestar'.tr : 'bn.bienestarDe'.trParams({'nombre': name ?? ''}),
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
+        actions: [
+          if (_isOwn && _history != null) FeatureTourButton(onPressed: _startTour),
+        ],
       ),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _load,
-          child: _buildBody(),
+          child: _isOwn
+              ? FeatureTourAutoStart(
+                  id: _tourId,
+                  ready: _history != null,
+                  steps: _tourSteps,
+                  scroll: _scroll,
+                  child: _buildBody(),
+                )
+              : _buildBody(),
         ),
       ),
     );
@@ -152,10 +207,17 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
     }
 
     return ListView(
+      controller: _scroll,
       padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
       children: [
         // Análisis del bienestar: 14, 30 o 90 días, dimensiones y tendencia.
-        WellnessPanel(entries: _entries(history), today: _today()),
+        WellnessPanel(
+          entries: _entries(history),
+          today: _today(),
+          rangeKey: _kRange,
+          summaryKey: _kSummary,
+          dimensionsKey: _kDims,
+        ),
         SizedBox(height: AppSpace.s16),
         if (history.records.isEmpty)
           Padding(
@@ -165,8 +227,9 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
                 style: TextStyle(color: AppColors.textSecondary)),
           )
         else
-          for (final record in history.records) ...[
+          for (final (i, record) in history.records.indexed) ...[
             _RecordTile(
+              key: i == 0 ? _kRecords : null,
               record: record,
               onTap: () => WellnessNavigation.openResult(context, record),
             ),
@@ -180,7 +243,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
 class _RecordTile extends StatelessWidget {
   final WellnessAssessment record;
   final VoidCallback onTap;
-  const _RecordTile({required this.record, required this.onTap});
+  const _RecordTile({super.key, required this.record, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

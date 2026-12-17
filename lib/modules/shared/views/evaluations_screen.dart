@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../shared/widgets/feature_tour.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/features/feature_keys.dart';
@@ -177,9 +178,49 @@ class EvaluationsBody extends StatefulWidget {
 
   @override
   State<EvaluationsBody> createState() => _EvaluationsBodyState();
+
+  /// Abre el recorrido de la pantalla del cuerpo con esta clave (para el «?»
+  /// de la barra de la pantalla que lo contiene).
+  static void startTourOf(GlobalKey key) => (key.currentState as _EvaluationsBodyState?)?.startTour();
 }
 
 class _EvaluationsBodyState extends State<EvaluationsBody> {
+  // Recorrido de la pantalla («dónde está cada cosa»).
+  final _scroll = ScrollController();
+  final _kHeader = GlobalKey();
+  final _kCards = GlobalKey();
+  final _kImport = GlobalKey();
+
+  List<TourStep> _tourSteps() => [
+        TourStep(
+          target: _kHeader,
+          title: 'Equipo y pendientes',
+          body: 'Las evaluaciones son del equipo activo. Aquí ves si quedó alguna sin terminar.',
+        ),
+        TourStep(
+          target: _kCards,
+          title: 'Elige la evaluación',
+          body: 'Fuerza, Dirección o SAREMAS+. Si una quedó a medias, la continúas o la cancelas desde su tarjeta.',
+        ),
+        TourStep(
+          target: _kImport,
+          title: '¿Hiciste pruebas en papel?',
+          body: 'Sube los Excel de fuerza para sumarlos al historial de cada atleta.',
+        ),
+        const TourStep(
+          title: '¿Dónde veo los resultados?',
+          body: 'En Estadísticas: pestañas Fuerza, Dirección y SAREMAS+, o Atleta para ver a uno en detalle.',
+        ),
+      ];
+
+  void startTour() => FeatureTour.start(context, id: 'coach_evaluaciones', steps: _tourSteps(), scroll: _scroll);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   final Map<_EvalKind, _Pending?> _pending = {};
   final Set<_EvalKind> _checking = {};
   String? _checkedTeamId;
@@ -515,15 +556,22 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
       top: false,
       bottom: false,
       child: ResponsiveUtils.constrainedContainer(
-        child: RefreshIndicator(
+        child: FeatureTourAutoStart(
+          id: 'coach_evaluaciones',
+          ready: _initialCheckDone,
+          steps: _tourSteps,
+          scroll: _scroll,
+          child: RefreshIndicator(
           color: AppColors.primary,
           onRefresh: _refreshAll,
           child: ListView(
+            controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
                 AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
             children: [
               _Header(
+                key: _kHeader,
                 teamName: team?.nameTeam,
                 pendingCount: pendingCount,
                 checking: !_initialCheckDone,
@@ -540,9 +588,10 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                   ),
                 ),
               ),
-              _cards(),
+              KeyedSubtree(key: _kCards, child: _cards()),
               const SizedBox(height: AppSpace.s12),
               FeatureLocked(
+                key: _kImport,
                 featureKey: FeatureKeys.coachEvalStrength,
                 child: _ImportCard(
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
@@ -557,6 +606,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -640,6 +690,7 @@ class _Header extends StatelessWidget {
   final bool checking;
 
   const _Header({
+    super.key,
     required this.teamName,
     required this.pendingCount,
     required this.checking,
@@ -1114,6 +1165,8 @@ class EvaluationsScreen extends StatefulWidget {
 }
 
 class _EvaluationsScreenState extends State<EvaluationsScreen> {
+  final _body = GlobalKey<_EvaluationsBodyState>();
+
   @override
   Widget build(BuildContext context) {
     // El atleta no crea evaluaciones: ve sus resultados.
@@ -1126,8 +1179,12 @@ class _EvaluationsScreenState extends State<EvaluationsScreen> {
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textStrong,
         elevation: AppElevation.none,
+        actions: [
+          FeatureTourButton(onPressed: () => _body.currentState?.startTour()),
+          const SizedBox(width: AppSpace.s8),
+        ],
       ),
-      body: const EvaluationsBody(),
+      body: EvaluationsBody(key: _body),
     );
   }
 }

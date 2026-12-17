@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../../core/services/planning_names_service.dart';
 import '../../shared/views/evaluations_screen.dart';
+import '../../../shared/widgets/feature_tour.dart';
 import '../../../shared/widgets/setup_progress_card.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
@@ -73,6 +74,7 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   // 0 = Inicio (Dashboard), 1 = Entrenamiento (Evaluaciones)
   int _selectedIndex = 0;
+  final _evaluationsKey = GlobalKey();
 
   // Helpers para obtener datos del equipo seleccionado desde el provider.
   String get _selectedTeam =>
@@ -269,6 +271,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                 },
         ),
         actions: [
+          if (_selectedIndex == 1)
+            FeatureTourButton(onPressed: () => EvaluationsBody.startTourOf(_evaluationsKey)),
           _buildNotificationButton(),
           const ProfileMenuButton(),
           const SizedBox(width: AppSpace.s8),
@@ -295,7 +299,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         top: false,
         bottom: false,
         child: _selectedIndex == 1
-            ? const EvaluationsBody()
+            ? EvaluationsBody(key: _evaluationsKey)
             : _buildMobileLayout(),
       ),
     );
