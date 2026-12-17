@@ -332,10 +332,10 @@ class _WellnessPanelState extends State<WellnessPanel> {
                           ? LineTooltipItem(
                               '${label(line[s.x.round()].$1)}\n${_n(s.y)} · '
                               '${levelName(WellnessPeriod.levelOf(line[s.x.round()].$2!))}',
-                              const TextStyle(color: Colors.white, fontSize: AppType.caption),
+                              const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                             )
                           : LineTooltipItem('Promedio 7 días: ${_n(s.y)}',
-                              const TextStyle(color: Colors.white70, fontSize: AppType.caption)),
+                              const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white70, fontSize: AppType.caption)),
                   ],
                 ),
               ),
@@ -493,7 +493,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                       LineTooltipItem(
                         '${s.barIndex == 0 ? '${_days <= 14 ? '' : 'Semana del '}${series[s.x.round()].$1}\n' : ''}'
                         '${WellnessDimension.values[s.barIndex].label}: ${_n(s.y)}',
-                        TextStyle(color: Colors.white, fontSize: AppType.caption),
+                        TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                       ),
                   ],
                 ),

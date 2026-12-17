@@ -1391,7 +1391,7 @@ class _DistanceChart extends StatelessWidget {
                   getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
                     '${ri == 0 ? 'Efectividad' : 'Precisión'}\n'
                     '${rod.toY.toStringAsFixed(1)}%',
-                    const TextStyle(color: Colors.white, fontSize: AppType.label),
+                    const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.label),
                   ),
                 ),
               ),
@@ -1525,7 +1525,7 @@ class _LineChartCard extends StatelessWidget {
                       LineTooltipItem(
                         '${series[s.barIndex].name}: '
                         '${s.y.toStringAsFixed(1)}$suffix',
-                        const TextStyle(color: Colors.white, fontSize: AppType.label),
+                        const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.label),
                       ),
                   ],
                 ),

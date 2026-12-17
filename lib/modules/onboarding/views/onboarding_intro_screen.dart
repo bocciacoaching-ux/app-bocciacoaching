@@ -668,7 +668,7 @@ class _Header extends StatelessWidget {
                 onPressed: showClose ? onClose : null,
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.white,
-                  textStyle: const TextStyle(
+                  textStyle: const TextStyle(fontFamily: AppType.fontFamily, 
                       fontSize: AppType.body, fontWeight: FontWeight.w600),
                 ),
                 child: const Text(

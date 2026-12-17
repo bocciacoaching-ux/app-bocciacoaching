@@ -18,6 +18,7 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppTheme.registerFontLicense();
     // Se vuelve a armar el tema cuando la persona cambia claro/oscuro.
     return ListenableBuilder(
       listenable: ThemeController.instance,

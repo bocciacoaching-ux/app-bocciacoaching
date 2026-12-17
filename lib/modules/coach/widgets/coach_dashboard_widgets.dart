@@ -495,7 +495,7 @@ class CoachSessionsChart extends StatelessWidget {
                       fitInsideVertically: true,
                       getTooltipItem: (g, gi, r, ri) => BarTooltipItem(
                         '${b[g.x].label}\n${b[g.x].sessionsDone} terminadas · ${b[g.x].sessionsMissed} perdidas',
-                        const TextStyle(color: Colors.white, fontSize: AppType.caption),
+                        const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                       ),
                     ),
                   ),
@@ -604,7 +604,7 @@ class CoachPerformanceChart extends StatelessWidget {
                 getTooltipItems: (spots) => [
                   for (final s in spots)
                     LineTooltipItem('${series[s.barIndex].$1}: ${_n1(s.y)} %',
-                        TextStyle(color: Colors.white, fontSize: AppType.caption, fontWeight: s.barIndex == 0 ? FontWeight.w600 : null)),
+                        TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption, fontWeight: s.barIndex == 0 ? FontWeight.w600 : null)),
                 ],
               ),
             ),

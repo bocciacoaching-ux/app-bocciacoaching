@@ -165,7 +165,7 @@ class _NoticeCard extends StatelessWidget {
                         ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
                         onAction!();
                       },
-                      style: TextButton.styleFrom(foregroundColor: c, textStyle: const TextStyle(fontWeight: FontWeight.w800)),
+                      style: TextButton.styleFrom(foregroundColor: c, textStyle: const TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w800)),
                       child: Text(actionLabel!),
                     ),
                   ),

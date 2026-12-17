@@ -282,7 +282,7 @@ class ForceTargetPainter extends CustomPainter {
     void drawText(String text, Offset offset, double fontSize, Color color, {FontWeight weight = FontWeight.bold}) {
       textPainter.text = TextSpan(
         text: text,
-        style: TextStyle(color: color, fontSize: fontSize, fontWeight: weight),
+        style: TextStyle(fontFamily: AppType.fontFamily, color: color, fontSize: fontSize, fontWeight: weight),
       );
       textPainter.layout();
       textPainter.paint(
@@ -294,7 +294,7 @@ class ForceTargetPainter extends CustomPainter {
     void drawRotatedText(String text, Offset offset, double fontSize, Color color, double angle) {
       textPainter.text = TextSpan(
         text: text,
-        style: TextStyle(color: color, fontSize: fontSize, fontWeight: FontWeight.bold, letterSpacing: 1.5),
+        style: TextStyle(fontFamily: AppType.fontFamily, color: color, fontSize: fontSize, fontWeight: FontWeight.bold, letterSpacing: 1.5),
       );
       textPainter.layout();
       canvas.save();

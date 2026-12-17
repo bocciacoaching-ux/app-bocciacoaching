@@ -3,7 +3,7 @@ import 'package:boccia_coaching_app/core/theme/app_dimens.dart';
 
 /// Estilos de texto centralizados de la aplicación.
 abstract final class AppTextStyles {
-  static const String _fontFamily = 'Roboto';
+  static const String _fontFamily = AppType.fontFamily;
 
   // ── Headlines ────────────────────────────────────────────────────
   static const TextStyle headlineLarge = TextStyle(

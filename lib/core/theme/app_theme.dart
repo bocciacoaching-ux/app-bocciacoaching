@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 import 'app_dimens.dart';
@@ -48,8 +50,26 @@ abstract final class AppTheme {
         surfaceTint: Colors.transparent,
       );
 
+  /// Fuente de la app, incluida en assets/fonts/inter (igual en iOS,
+  /// Android y web).
+  static const fontFamily = AppType.fontFamily;
+
+  static bool _fontLicenseAdded = false;
+
+  /// Agrega la licencia de Inter (SIL OFL) a la lista de licencias de la app,
+  /// como pide la licencia de la fuente.
+  static void registerFontLicense() {
+    if (_fontLicenseAdded) return;
+    _fontLicenseAdded = true;
+    LicenseRegistry.addLicense(() async* {
+      final text = await rootBundle.loadString('assets/fonts/inter/LICENSE.txt');
+      yield LicenseEntryWithLineBreaks(const ['Inter'], text);
+    });
+  }
+
   static ThemeData get current => ThemeData(
         useMaterial3: true,
+        fontFamily: fontFamily,
         brightness: AppColors.isDark ? Brightness.dark : Brightness.light,
         colorScheme: _scheme,
         scaffoldBackgroundColor: AppColors.surface,

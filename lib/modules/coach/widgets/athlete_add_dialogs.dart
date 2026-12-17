@@ -269,7 +269,7 @@ ButtonStyle get _primaryStyle => FilledButton.styleFrom(
       minimumSize: const Size(0, 46),
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-      textStyle: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700),
+      textStyle: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.body, fontWeight: FontWeight.w700),
     );
 
 ButtonStyle get _secondaryStyle => TextButton.styleFrom(

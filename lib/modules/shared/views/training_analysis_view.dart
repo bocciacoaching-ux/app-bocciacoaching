@@ -256,7 +256,7 @@ class _PctBars extends StatelessWidget {
                   final text = tooltipOf?.call(g) ??
                       '${g.label}\n${(g.v.effectiveness ?? 0).toStringAsFixed(1).replaceAll('.', ',')} % · '
                           '${g.v.hits} de ${g.v.scored} aciertos';
-                  return BarTooltipItem(text, const TextStyle(color: Colors.white, fontSize: AppType.caption));
+                  return BarTooltipItem(text, const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption));
                 },
               ),
             ),
@@ -333,7 +333,7 @@ class _MetersLine extends StatelessWidget {
                     final g = meters[s.x.round()];
                     return LineTooltipItem(
                       '${g.label}\n${s.y.toStringAsFixed(1).replaceAll('.', ',')} % · ${g.v.hits} de ${g.v.scored}',
-                      const TextStyle(color: Colors.white, fontSize: AppType.caption),
+                      const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                     );
                   }(),
               ],
@@ -573,7 +573,7 @@ class _RpeLines extends StatelessWidget {
                     LineTooltipItem(
                       '${s.barIndex == 0 ? 'Semana del ${label(weeks[s.x.round()].weekStart)}\n' : ''}'
                       '${series[s.barIndex].$1}: ${s.y.toStringAsFixed(1).replaceAll('.', ',')}',
-                      const TextStyle(color: Colors.white, fontSize: AppType.caption),
+                      const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                     ),
                 ],
               ),

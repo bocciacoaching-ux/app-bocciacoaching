@@ -188,7 +188,7 @@ class SectionSetupEditor extends StatelessWidget {
         const SizedBox(height: AppSpace.s6),
         Text(
           'Distancias más débiles: ${profile!.weakest.map((m) => '${SectionSetup.metersLabel(m)} (${profile!.at(m)?.percent.round() ?? '—'} %)').join(' · ')}',
-          style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
+          style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary),
         ),
       ],
       const SizedBox(height: AppSpace.s16),
@@ -295,7 +295,7 @@ class CourtPicker extends StatelessWidget {
         Row(children: [
           Expanded(
             child: Text('La diagonal es el recorrido real del cajón a la blanca: define la fuerza.',
-                style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
           ),
           if (v.hasJack)
             TextButton(
@@ -322,8 +322,8 @@ class _CourtStat extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
           decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Column(children: [
-            Text(value, style: TextStyle(fontWeight: FontWeight.w900, fontSize: AppType.body, color: color)),
-            Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+            Text(value, style: TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w900, fontSize: AppType.body, color: color)),
+            Text(label, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
         ),
       );
@@ -341,7 +341,7 @@ class _SetupCourtPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(color: color, fontSize: (k * 0.24).clamp(9.0, 11.5), fontWeight: FontWeight.w800),
+        style: TextStyle(fontFamily: AppType.fontFamily, color: color, fontSize: (k * 0.24).clamp(9.0, 11.5), fontWeight: FontWeight.w800),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -464,7 +464,7 @@ class MetersField extends StatelessWidget {
           ),
         );
     return Row(children: [
-      Text('Metros', style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
+      Text('Metros', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, color: AppColors.textSecondary)),
       const SizedBox(width: AppSpace.s8),
       btn(Icons.remove_rounded, v == null || v <= min ? null : () => onChanged(((v - 0.5).clamp(min, max) * 10).round() / 10)),
       InkWell(
@@ -479,7 +479,7 @@ class MetersField extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Text(v == null ? 'Sin definir' : SectionSetup.metersLabel(v),
-              style: TextStyle(
+              style: TextStyle(fontFamily: AppType.fontFamily, 
                 fontWeight: FontWeight.w800,
                 fontSize: AppType.bodySm,
                 color: v == null ? AppColors.textSecondary : AppColors.primary,
@@ -538,14 +538,14 @@ class _Label extends StatelessWidget {
         child: Row(children: [
           Icon(icon, size: 16, color: AppColors.primary),
           const SizedBox(width: AppSpace.s6),
-          Text(text, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+          Text(text, style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
           if (hint != null) ...[
             const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(hint!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                  style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
             ),
           ],
         ]),
@@ -591,7 +591,7 @@ class _BoxStrip extends StatelessWidget {
                         border: Border.all(color: isSel ? color : (enabled ? AppColors.border : Colors.transparent)),
                       ),
                       child: Text('$b',
-                          style: TextStyle(
+                          style: TextStyle(fontFamily: AppType.fontFamily, 
                             fontSize: AppType.bodyLg,
                             fontWeight: FontWeight.bold,
                             color: isSel ? AppColors.white : (enabled ? AppColors.textPrimary : AppColors.iconMuted),
@@ -622,7 +622,7 @@ class _HandSplitEditor extends StatelessWidget {
         Icon(Icons.back_hand_outlined, size: 16, color: AppColors.primary),
         const SizedBox(width: AppSpace.s6),
         const Expanded(
-          child: Text('Volumen por mano', style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+          child: Text('Volumen por mano', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
         ),
         Switch(
           value: r != null,
@@ -640,7 +640,7 @@ class _HandSplitEditor extends StatelessWidget {
             ),
         ]),
         Row(children: [
-          Text('Izq', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          Text('Izq', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
           Expanded(
             child: Slider(
               value: r.toDouble(),
@@ -651,7 +651,7 @@ class _HandSplitEditor extends StatelessWidget {
               onChanged: (v) => onChanged(value.copyWith(rightHandPercent: v.round())),
             ),
           ),
-          Text('Der', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          Text('Der', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
         ]),
         Row(children: [
           Expanded(child: _HandBox(label: 'Mano derecha', percent: r, throws: right, showThrows: throws > 0)),
@@ -660,7 +660,7 @@ class _HandSplitEditor extends StatelessWidget {
         ]),
       ] else
         Text('Sin reparto: el atleta lanza con su mano habitual.',
-            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+            style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
     ]);
   }
 }
@@ -677,9 +677,9 @@ class _HandBox extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
         decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
           Text(showThrows ? '$percent % · $throws lanz.' : '$percent %',
-              style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.primary)),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.primary)),
         ]),
       );
 }
@@ -707,9 +707,9 @@ Future<SectionSetup?> showSectionSetupSheet(
           child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s16 + MediaQuery.of(ctx).viewInsets.bottom),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(title, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
+              Text(title, style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
               if (throws > 0)
-                Text('$throws lanzamientos', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                Text('$throws lanzamientos', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s16),
               SectionSetupEditor(
                 value: current,
@@ -722,7 +722,7 @@ Future<SectionSetup?> showSectionSetupSheet(
                 const _Label('Así ve el atleta la jugada con este montaje', Icons.play_circle_outline_rounded),
                 Text(
                   'La jugada se acomoda al cajón, al color, a la blanca o la distancia y al lado de la cancha (propia o contraria).',
-                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+                  style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: AppSpace.s8),
                 BocciaShotAnimation(
@@ -782,7 +782,7 @@ class SectionSetupChips extends StatelessWidget {
             leading,
             const SizedBox(width: AppSpace.s4),
             Text(text,
-                style: TextStyle(fontSize: fs, fontWeight: FontWeight.w600, color: onDark ?? AppColors.textPrimary)),
+                style: TextStyle(fontFamily: AppType.fontFamily, fontSize: fs, fontWeight: FontWeight.w600, color: onDark ?? AppColors.textPrimary)),
           ]),
         );
     Icon icon(IconData i) => Icon(i, size: fs + 2, color: onDark ?? AppColors.iconMuted);
@@ -844,7 +844,7 @@ class EffectivenessBadge extends StatelessWidget {
             Icon(Icons.insights_rounded, size: large ? 16 : 13, color: color),
             const SizedBox(width: AppSpace.s2),
             Text(text,
-                style: TextStyle(fontSize: large ? 13.5 : 11.5, fontWeight: FontWeight.w700, color: color)),
+                style: TextStyle(fontFamily: AppType.fontFamily, fontSize: large ? 13.5 : 11.5, fontWeight: FontWeight.w700, color: color)),
           ]),
         ),
       ),
@@ -911,11 +911,11 @@ class _EffectivenessContent extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('EFECTIVIDAD ACTUAL',
-                style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: AppColors.textSecondary)),
+                style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s2),
-            Text(title, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
+            Text(title, style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
             if ((data?.athleteName ?? '').isNotEmpty)
-              Text(data!.athleteName, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+              Text(data!.athleteName, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
         IconButton(tooltip: 'Cerrar',
@@ -948,7 +948,7 @@ class _EffectivenessContent extends StatelessWidget {
                   strokeCap: StrokeCap.round,
                 ),
               ),
-              Text(_pct(main), style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold, color: color)),
+              Text(_pct(main), style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.title, fontWeight: FontWeight.bold, color: color)),
             ]),
           ),
           const SizedBox(width: AppSpace.s16),
@@ -958,23 +958,23 @@ class _EffectivenessContent extends StatelessWidget {
                 atDistance != null
                     ? 'En distancia ${SectionSetup.distanceLabel(distance).toLowerCase()}'
                     : 'Efectividad general',
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w600),
               ),
               if (atDistance != null && it.percent != null)
                 Text('General: ${_pct(it.percent!)}',
-                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                    style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
               if (it.change != null) ...[
                 const SizedBox(height: AppSpace.s4),
                 _ChangeChip(change: it.change!),
               ],
               const SizedBox(height: AppSpace.s4),
-              Text(_levelText(main), style: TextStyle(fontSize: AppType.label, color: color, fontWeight: FontWeight.w600)),
+              Text(_levelText(main), style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: color, fontWeight: FontWeight.w600)),
             ]),
           ),
         ]),
         if (it.hasDistances) ...[
           const SizedBox(height: AppSpace.s16),
-          const Text('Por distancia', style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+          const Text('Por distancia', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.s6),
           for (final d in SectionSetup.distances)
             if (it.atDistance(d) != null)
@@ -987,7 +987,7 @@ class _EffectivenessContent extends StatelessWidget {
         if (it.items.isNotEmpty) ...[
           const SizedBox(height: AppSpace.s16),
           Text(it.componentKey == 'propulsion' ? 'Se calcula con' : 'Gestos evaluados',
-              style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+              style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.s6),
           for (final g in it.items)
             _Bar(label: g.throws > 0 ? '${g.name} (${g.throws} lanz.)' : g.name, percent: g.percent),
@@ -999,13 +999,13 @@ class _EffectivenessContent extends StatelessWidget {
           Expanded(
             child: Text(
               [it.source, if (it.lastDate != null) _date(it.lastDate!)].where((s) => s.isNotEmpty).join(' · '),
-              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ),
         ]),
         if (it.note != null) ...[
           const SizedBox(height: AppSpace.s6),
-          Text(it.note!, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
+          Text(it.note!, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
         ],
       ],
       const SizedBox(height: AppSpace.s8),
@@ -1050,7 +1050,7 @@ class _Empty extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.info_outline_rounded, size: 18, color: AppColors.iconMuted),
           const SizedBox(width: AppSpace.s8),
-          Expanded(child: Text(text, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))),
+          Expanded(child: Text(text, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary))),
         ]),
       );
 }
@@ -1065,7 +1065,7 @@ class _Overview extends StatelessWidget {
     final areas = [data.strength, data.direction, data.saremas].whereType<EffectivenessArea>().toList();
     if (areas.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Últimas evaluaciones', style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+      const Text('Últimas evaluaciones', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
       const SizedBox(height: AppSpace.s6),
       for (final a in areas) _Bar(label: a.name, percent: a.percent),
     ]);
@@ -1085,7 +1085,7 @@ class _ChangeChip extends StatelessWidget {
           size: 16, color: c),
       const SizedBox(width: AppSpace.s4),
       Text('${up ? '+' : ''}${change.toStringAsFixed(1)} pts vs. evaluación anterior',
-          style: TextStyle(fontSize: AppType.label, color: c, fontWeight: FontWeight.w600)),
+          style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: c, fontWeight: FontWeight.w600)),
     ]);
   }
 }
@@ -1107,7 +1107,7 @@ class _Bar extends StatelessWidget {
           child: Text(label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: AppType.label, fontWeight: highlight ? FontWeight.bold : FontWeight.normal)),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: highlight ? FontWeight.bold : FontWeight.normal)),
         ),
         Expanded(
           child: ClipRRect(
@@ -1124,7 +1124,7 @@ class _Bar extends StatelessWidget {
           width: 48,
           child: Text(_pct(percent),
               textAlign: TextAlign.right,
-              style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: color)),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: FontWeight.w700, color: color)),
         ),
       ]),
     );

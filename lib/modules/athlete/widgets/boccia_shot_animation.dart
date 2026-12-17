@@ -129,7 +129,7 @@ class _BocciaShotAnimationState extends State<BocciaShotAnimation> with SingleTi
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
             ),
             if (_play.success != null)
               Padding(
@@ -139,7 +139,7 @@ class _BocciaShotAnimationState extends State<BocciaShotAnimation> with SingleTi
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: AppType.label, color: Color(0xFF2E7D32), fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: Color(0xFF2E7D32), fontWeight: FontWeight.w800),
                 ),
               ),
           ],
@@ -621,7 +621,7 @@ class _CourtPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: '35 × 35 cm',
-          style: TextStyle(color: _line, fontSize: (k * 0.26).clamp(7.0, 11.0), fontWeight: FontWeight.w700),
+          style: TextStyle(fontFamily: AppType.fontFamily, color: _line, fontSize: (k * 0.26).clamp(7.0, 11.0), fontWeight: FontWeight.w700),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

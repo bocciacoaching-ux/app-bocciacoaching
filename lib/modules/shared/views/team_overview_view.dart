@@ -549,7 +549,7 @@ class _CatLines extends StatelessWidget {
                         LineTooltipItem(
                           '${s.barIndex == 0 ? '${labels[s.x.round().clamp(0, labels.length - 1)]}\n' : ''}'
                           '${shown[s.barIndex].name}: ${s.y.toStringAsFixed(s.y >= 100 ? 0 : 1).replaceAll('.', ',')}$suffix',
-                          const TextStyle(color: Colors.white, fontSize: AppType.caption),
+                          const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                         ),
                     ],
                   ),
@@ -664,7 +664,7 @@ class _Stacked extends StatelessWidget {
                           if (k.values[i] > 0) '${k.name}: ${k.values[i].toInt()}',
                         if (extra != null && extra![i] != null) extra![i]!,
                       ];
-                      return BarTooltipItem(lines.join('\n'), const TextStyle(color: Colors.white, fontSize: AppType.caption));
+                      return BarTooltipItem(lines.join('\n'), const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption));
                     },
                   ),
                 ),

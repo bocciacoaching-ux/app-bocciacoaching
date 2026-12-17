@@ -53,13 +53,13 @@ class LiveStatsHeader extends StatelessWidget {
           const _LivePill(),
           const Spacer(),
           Text('$done / $total',
-              style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
+              style: const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
         ]),
         const SizedBox(height: AppSpace.s8),
-        Text(title, style: const TextStyle(color: AppColors.white, fontSize: AppType.bodyLg, fontWeight: FontWeight.w900)),
+        Text(title, style: const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontSize: AppType.bodyLg, fontWeight: FontWeight.w900)),
         if (subtitle != null) ...[
           const SizedBox(height: AppSpace.s2),
-          Text(subtitle!, style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
+          Text(subtitle!, style: TextStyle(fontFamily: AppType.fontFamily, color: AppColors.onColorMuted, fontSize: AppType.label)),
         ],
         const SizedBox(height: AppSpace.s12),
         ClipRRect(
@@ -109,7 +109,7 @@ class _LivePillState extends State<_LivePill> with SingleTickerProviderStateMixi
         ),
         const SizedBox(width: AppSpace.s6),
         const Text('EN VIVO',
-            style: TextStyle(color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
+            style: TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
       ]),
     );
   }
@@ -172,14 +172,14 @@ class KpiTile extends StatelessWidget {
             Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
             const SizedBox(height: 1),
-            Text(value, style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+            Text(value, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
             if (caption != null)
               Text(caption!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                  style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
         ),
       ]),
@@ -234,13 +234,13 @@ class LiveSection extends StatelessWidget {
           Icon(icon, size: 17, color: AppColors.primary),
           const SizedBox(width: AppSpace.s6),
           Expanded(
-            child: Text(title, style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+            child: Text(title, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.body, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
           ),
           if (trailing != null) trailing!,
         ]),
         if (caption != null) ...[
           const SizedBox(height: AppSpace.s2),
-          Text(caption!, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.3)),
+          Text(caption!, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.3)),
         ],
         const SizedBox(height: AppSpace.s12),
         child,
@@ -260,7 +260,7 @@ class LiveEmpty extends StatelessWidget {
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(Icons.hourglass_empty_rounded, size: 16, color: AppColors.iconMuted),
           const SizedBox(width: AppSpace.s6),
-          Flexible(child: Text(text, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label))),
+          Flexible(child: Text(text, style: TextStyle(fontFamily: AppType.fontFamily, color: AppColors.textSecondary, fontSize: AppType.label))),
         ]),
       );
 }
@@ -287,9 +287,9 @@ class LiveBarRow extends StatelessWidget {
             child: Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           ),
-          Text(value, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: color)),
+          Text(value, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: FontWeight.w800, color: color)),
         ]),
         const SizedBox(height: AppSpace.s4),
         ClipRRect(
@@ -303,7 +303,7 @@ class LiveBarRow extends StatelessWidget {
         ),
         if (caption != null) ...[
           const SizedBox(height: AppSpace.s2),
-          Text(caption!, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+          Text(caption!, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
         ],
       ]),
     );
@@ -360,7 +360,7 @@ class AverageBarChart extends StatelessWidget {
                 interval: 1,
                 reservedSize: 22,
                 getTitlesWidget: (v, _) => Text('${v.toInt()}',
-                    style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                    style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -375,7 +375,7 @@ class AverageBarChart extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(top: AppSpace.s4),
                     child: Text(labels[i],
-                        style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                        style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
                   );
                 },
               ),
@@ -391,7 +391,7 @@ class AverageBarChart extends StatelessWidget {
                 final c = counts == null ? '' : ' · ${counts![i]} lanz.';
                 return BarTooltipItem(
                   '${labels[i]}\n${avg.toStringAsFixed(1)} / 5$c',
-                  const TextStyle(color: AppColors.white, fontWeight: FontWeight.w700, fontSize: AppType.caption),
+                  const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w700, fontSize: AppType.caption),
                 );
               },
             ),
@@ -454,7 +454,7 @@ class BlockTrendChart extends StatelessWidget {
                 showTitles: true,
                 interval: 1,
                 reservedSize: 22,
-                getTitlesWidget: (v, _) => Text('${v.toInt()}', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                getTitlesWidget: (v, _) => Text('${v.toInt()}', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -465,7 +465,7 @@ class BlockTrendChart extends StatelessWidget {
                 getTitlesWidget: (v, _) => Padding(
                   padding: const EdgeInsets.only(top: AppSpace.s4),
                   child: Text('$prefix${v.toInt() + 1}',
-                      style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+                      style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
                 ),
               ),
             ),
@@ -480,7 +480,7 @@ class BlockTrendChart extends StatelessWidget {
                 label: HorizontalLineLabel(
                   show: true,
                   alignment: Alignment.topRight,
-                  style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w700),
                   labelResolver: (l) => 'Prom. ${l.y.toStringAsFixed(1)}',
                 ),
               ),
@@ -491,7 +491,7 @@ class BlockTrendChart extends StatelessWidget {
               getTooltipItems: (spots) => [
                 for (final s in spots)
                   LineTooltipItem('$prefix${s.x.toInt() + 1}: ${s.y.toStringAsFixed(1)} / 5',
-                      const TextStyle(color: AppColors.white, fontWeight: FontWeight.w700, fontSize: AppType.caption)),
+                      const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w700, fontSize: AppType.caption)),
               ],
             ),
           ),
@@ -546,7 +546,7 @@ class ScoreDistributionChart extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
                 child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                   Text(counts[i] == 0 ? '' : '${counts[i]}',
-                      style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: scoreColor(i))),
+                      style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, fontWeight: FontWeight.w800, color: scoreColor(i))),
                   const SizedBox(height: AppSpace.s2),
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 350),
@@ -572,11 +572,11 @@ class ScoreDistributionChart extends StatelessWidget {
                 height: 22,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: scoreColor(i), shape: BoxShape.circle),
-                child: Text('$i', style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w900, fontSize: AppType.caption)),
+                child: Text('$i', style: const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w900, fontSize: AppType.caption)),
               ),
               const SizedBox(height: AppSpace.s2),
               Text(total == 0 ? '—' : '${(100 * counts[i] / total).round()}%',
-                  style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                  style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
             ]),
           ),
       ]),
@@ -659,7 +659,7 @@ class _BiasText extends StatelessWidget {
           child: Text(
             'Tendencia · ${parts.join(' · ')}'
             '${vertical ? '' : ' · Fallos: $left izq. / $right der.'}',
-            style: TextStyle(fontSize: AppType.caption, color: AppColors.primaryStrong, fontWeight: FontWeight.w600),
+            style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.primaryStrong, fontWeight: FontWeight.w600),
           ),
         ),
       ]),
@@ -759,7 +759,7 @@ class _DirectionScatterPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: '${_scores[i]}',
-          style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: scoreColor(_scores[i])),
+          style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, fontWeight: FontWeight.w800, color: scoreColor(_scores[i])),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -801,7 +801,7 @@ class RecentScoresStrip extends StatelessWidget {
               ),
               child: i < recent.length
                   ? Text('${recent[i]}',
-                      style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w900, fontSize: AppType.label))
+                      style: const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w900, fontSize: AppType.label))
                   : null,
             ),
           ),

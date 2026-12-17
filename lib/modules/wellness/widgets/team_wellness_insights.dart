@@ -223,7 +223,7 @@ class TeamWellnessTrend extends StatelessWidget {
               LineTooltipItem(
                 '${TeamWellnessStyle.day(days[s.x.round()].date)}\nEquipo: ${TeamWellnessStyle.n(s.y)} · '
                 '${days[s.x.round()].responseRate.round()} % respondió',
-                const TextStyle(color: Colors.white, fontSize: AppType.caption),
+                const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
               ),
           ],
         ),
@@ -267,7 +267,7 @@ class TeamWellnessTrend extends StatelessWidget {
           fitInsideVertically: true,
           getTooltipItem: (g, gi, r, ri) => BarTooltipItem(
             '${TeamWellnessStyle.day(days[g.x].date)}: ${r.toY.round()} % respondió',
-            const TextStyle(color: Colors.white, fontSize: AppType.caption),
+            const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
           ),
         ),
       ),

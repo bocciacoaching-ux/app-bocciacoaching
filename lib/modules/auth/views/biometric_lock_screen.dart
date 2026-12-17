@@ -221,7 +221,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
-                    textStyle: const TextStyle(
+                    textStyle: const TextStyle(fontFamily: AppType.fontFamily, 
                       fontSize: AppType.bodyLg,
                       fontWeight: FontWeight.w600,
                     ),

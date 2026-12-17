@@ -127,7 +127,7 @@ class _LevelCard extends StatelessWidget {
                       border: Border.all(color: AppColors.white, width: 2),
                     ),
                     child: Text('$level',
-                        style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w900, fontSize: AppType.body)),
+                        style: const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w900, fontSize: AppType.body)),
                   ),
                 ),
                 if (selected)
@@ -142,7 +142,7 @@ class _LevelCard extends StatelessWidget {
                 text,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: TextStyle(fontFamily: AppType.fontFamily, 
                   fontSize: AppType.label,
                   height: 1.25,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -174,17 +174,17 @@ Future<void> showSaremasLevelDetail(
         CircleAvatar(
           radius: 16,
           backgroundColor: color,
-          child: Text('$level', style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w900)),
+          child: Text('$level', style: const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w900)),
         ),
         const SizedBox(width: AppSpace.s8),
-        Expanded(child: Text(component, style: const TextStyle(fontWeight: FontWeight.w800))),
+        Expanded(child: Text(component, style: const TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w800))),
       ]),
       content: SizedBox(
         width: 460,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SaremasLevelAnimation(component: component, diagonal: diagonal, level: level),
           const SizedBox(height: AppSpace.s12),
-          Text(text, style: const TextStyle(fontSize: AppType.body, height: 1.35)),
+          Text(text, style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.body, height: 1.35)),
           const SizedBox(height: AppSpace.s8),
           const _Legend(),
         ]),
@@ -210,7 +210,7 @@ class _Legend extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpace.s4),
-          Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]);
     return Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s4, children: [
       dot(AppColors.white, 'Blanca', border: true),
@@ -220,7 +220,7 @@ class _Legend extends StatelessWidget {
       dot(_blue, 'Azul: lado contrario'),
       Text('La otra bola de color es del rival. La roja hace la salida a su lado y el rival lanza '
           'desde el box contrario: la línea discontinua es lo que ve desde ahí y la raya verde indica que está bloqueado.',
-          style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+          style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
     ]);
   }
 }
@@ -596,7 +596,7 @@ class _ScenePainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: '35 cm',
-          style: TextStyle(fontSize: math.max(7, 0.07 * s), fontWeight: FontWeight.w700, color: const Color(0xFF545D69)),
+          style: TextStyle(fontFamily: AppType.fontFamily, fontSize: math.max(7, 0.07 * s), fontWeight: FontWeight.w700, color: const Color(0xFF545D69)),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -686,7 +686,7 @@ class _ScenePainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: 'Box rival',
-          style: TextStyle(fontSize: math.max(8, 0.075 * s), fontWeight: FontWeight.w800, color: rival),
+          style: TextStyle(fontFamily: AppType.fontFamily, fontSize: math.max(8, 0.075 * s), fontWeight: FontWeight.w800, color: rival),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

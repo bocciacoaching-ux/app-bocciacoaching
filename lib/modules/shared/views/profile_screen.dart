@@ -486,7 +486,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     foregroundColor: AppColors.primaryStrong,
                     padding: EdgeInsets.symmetric(vertical: AppSpace.s12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-                    textStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body),
+                    textStyle: TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w700, fontSize: AppType.body),
                   ),
                   icon: Icon(Icons.edit_outlined, size: 18),
                   label: Text('Editar perfil'),

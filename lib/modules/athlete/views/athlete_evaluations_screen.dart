@@ -946,7 +946,7 @@ class _TimeLineChart extends StatelessWidget {
                     for (final s in spots)
                       LineTooltipItem(
                         '${series[s.barIndex].name}: ${s.y.toStringAsFixed(1)}%',
-                        const TextStyle(color: Colors.white, fontSize: AppType.label),
+                        const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.label),
                       ),
                   ],
                 ),
@@ -1057,7 +1057,7 @@ class _DistanceBars extends StatelessWidget {
                 touchTooltipData: BarTouchTooltipData(
                   getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
                     '${ri == 0 ? firstName : secondName}\n${rod.toY.toStringAsFixed(1)}%',
-                    const TextStyle(color: Colors.white, fontSize: AppType.label),
+                    const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.label),
                   ),
                 ),
               ),

@@ -7,6 +7,11 @@ library;
 
 /// Escala de tamaños de texto (px lógicos). 11 es el mínimo legible.
 abstract final class AppType {
+  /// Fuente de la app (incluida en assets/fonts/inter). Los textos que se
+  /// dibujan a mano (gráficos, canchas) la piden explícitamente porque no
+  /// heredan el tema.
+  static const fontFamily = 'Inter';
+
   /// Notas al pie, ejes de gráficos, insignias.
   static const double caption = 11;
 

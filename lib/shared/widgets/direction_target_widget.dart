@@ -204,7 +204,7 @@ class DirectionCourtPainter extends CustomPainter {
             score >= 4 ? AppColors.white : const Color(0xFF555555);
         tp.text = TextSpan(
           text: '$score',
-          style: TextStyle(
+          style: TextStyle(fontFamily: AppType.fontFamily, 
             color: labelColor,
             fontSize: w * 0.045,
             fontWeight: FontWeight.bold,
@@ -230,7 +230,7 @@ class DirectionCourtPainter extends CustomPainter {
       canvas.rotate(-pi / 2);
       tp.text = TextSpan(
         text: text,
-        style: TextStyle(
+        style: TextStyle(fontFamily: AppType.fontFamily, 
           color: AppColors.white,
           fontSize: fontSize,
           fontWeight: FontWeight.bold,
@@ -295,7 +295,7 @@ class DirectionCourtPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
+        style: TextStyle(fontFamily: AppType.fontFamily, 
           color: color,
           fontSize: totalWidth * 0.031,
           fontWeight: FontWeight.bold,
@@ -376,7 +376,7 @@ class DirectionCourtPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: '5',
-        style: TextStyle(
+        style: TextStyle(fontFamily: AppType.fontFamily, 
           color: AppColors.white,
           fontSize: radius * 0.9,
           fontWeight: FontWeight.bold,

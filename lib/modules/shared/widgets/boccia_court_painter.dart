@@ -408,7 +408,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
                         Icon(Icons.zoom_out_map_rounded, size: 16, color: AppColors.primary),
                         SizedBox(width: AppSpace.s6),
                         Text('Ver toda la cancha',
-                            style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                            style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primary)),
                       ],
                     ),
                   ),
@@ -429,7 +429,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
           Flexible(
             child: Text(
               'Pellizca para hacer zoom · Toca para colocar o mover',
-              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -508,7 +508,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: AppType.caption, fontWeight: current ? FontWeight.w800 : FontWeight.w600, color: color),
+                  style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, fontWeight: current ? FontWeight.w800 : FontWeight.w600, color: color),
                 ),
               ],
             ),
@@ -609,11 +609,11 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
                 Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                    style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
                 const SizedBox(height: AppSpace.s2),
                 Text(
                   cm < 100 ? '${cm.toStringAsFixed(1)} cm' : '${meters.toStringAsFixed(2)} m',
-                  style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
+                  style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
                 ),
               ],
             ),
@@ -665,7 +665,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
           Expanded(
             child: Text(
               text,
-              style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.primaryStrong),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.primaryStrong),
             ),
           ),
         ],
@@ -794,7 +794,7 @@ class _BocciaCourtPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: '$boxNumber',
-          style: TextStyle(
+          style: TextStyle(fontFamily: AppType.fontFamily, 
             color: isHighlighted
                 ? teamBallColor
                 : AppColors.primaryStrong,
@@ -896,7 +896,7 @@ class _BocciaCourtPainter extends CustomPainter {
         final tp = TextPainter(
           text: TextSpan(
             text: label,
-            style: TextStyle(fontSize: AppType.caption / zoom, fontWeight: FontWeight.w700, color: color),
+            style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption / zoom, fontWeight: FontWeight.w700, color: color),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -1057,7 +1057,7 @@ class _BocciaCourtPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
+        style: TextStyle(fontFamily: AppType.fontFamily, 
           color: color,
           fontSize: AppType.label / zoom,
           fontWeight: FontWeight.bold,
@@ -1118,7 +1118,7 @@ class _BocciaCourtPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: label,
-        style: TextStyle(
+        style: TextStyle(fontFamily: AppType.fontFamily, 
           color: labelColor,
           fontSize: (radius * 1.1).clamp(8, 14).toDouble(),
           fontWeight: FontWeight.bold,
@@ -1134,7 +1134,7 @@ class _BocciaCourtPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
+        style: TextStyle(fontFamily: AppType.fontFamily, 
           color: AppColors.textSecondary,
           fontSize: (courtSize.width * 0.035).clamp(8, 13).toDouble() / zoom,
         ),

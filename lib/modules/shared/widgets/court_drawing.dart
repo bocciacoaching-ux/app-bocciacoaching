@@ -73,7 +73,7 @@ abstract final class BocciaCourt {
       final tp = TextPainter(
         text: TextSpan(
           text: '$i',
-          style: TextStyle(
+          style: TextStyle(fontFamily: AppType.fontFamily, 
             color: i == box ? (highlight ?? AppColors.primary) : (enabled ? lines : lines.withValues(alpha: 0.4)),
             fontSize: (k * 0.42).clamp(8.0, 14.0),
             fontWeight: FontWeight.w800,
@@ -110,7 +110,7 @@ abstract final class BocciaCourt {
         final tp = TextPainter(
           text: TextSpan(
             text: '$m m',
-            style: TextStyle(color: lines, fontSize: (k * 0.26).clamp(8.0, 10.5), fontWeight: FontWeight.w700),
+            style: TextStyle(fontFamily: AppType.fontFamily, color: lines, fontSize: (k * 0.26).clamp(8.0, 10.5), fontWeight: FontWeight.w700),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -201,7 +201,7 @@ abstract final class BocciaCourt {
 
   static void _text(Canvas canvas, String text, Offset center, Color color, double size, {bool boxed = false}) {
     final tp = TextPainter(
-      text: TextSpan(text: text, style: TextStyle(color: color, fontSize: size, fontWeight: FontWeight.w800)),
+      text: TextSpan(text: text, style: TextStyle(fontFamily: AppType.fontFamily, color: color, fontSize: size, fontWeight: FontWeight.w800)),
       textDirection: TextDirection.ltr,
       maxLines: 2,
     )..layout(maxWidth: 160);

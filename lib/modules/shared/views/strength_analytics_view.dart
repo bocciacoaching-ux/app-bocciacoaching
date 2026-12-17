@@ -496,7 +496,7 @@ class StatsDateLines extends StatelessWidget {
                         '${withData[s.barIndex].name}\n'
                         '${StrengthAnalytics.fullDate(DateTime.fromMillisecondsSinceEpoch((s.x * Duration.millisecondsPerDay).round()))}: '
                         '${StrengthAnalytics.pct(s.y)}',
-                        const TextStyle(color: Colors.white, fontSize: AppType.caption),
+                        const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                       ),
                   ],
                 ),
@@ -612,7 +612,7 @@ class _Bars extends StatelessWidget {
                 fitInsideHorizontally: true,
                 fitInsideVertically: true,
                 getTooltipItem: (group, gi, rod, ri) =>
-                    BarTooltipItem(tooltip(group.x), const TextStyle(color: Colors.white, fontSize: AppType.caption)),
+                    BarTooltipItem(tooltip(group.x), const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption)),
               ),
             ),
             barGroups: [
