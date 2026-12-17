@@ -23,8 +23,10 @@ class ResponsiveAuthLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isDesktop = screenWidth >= 800;
+    // Mitad y mitad solo en escritorio; en iPad (también horizontal) y móvil,
+    // el diseño vertical con el logo arriba y el formulario abajo.
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isDesktop = screenWidth >= 1200;
 
     if (isDesktop) {
       return _buildDesktopLayout(context);
@@ -108,7 +110,14 @@ class ResponsiveAuthLayout extends StatelessWidget {
           topRight: Radius.circular(AppRadius.xl),
         ),
       ),
-      child: content,
+      // En iPad el formulario no se estira: ancho de lectura, centrado.
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: content,
+        ),
+      ),
     );
 
     if (fadeIn != null && slideUp != null) {
