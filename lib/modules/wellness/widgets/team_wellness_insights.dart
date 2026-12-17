@@ -14,7 +14,7 @@ abstract final class TeamWellnessStyle {
   static Color get green => AppColors.success;
   static const yellow = Color(0xFFE8B13D);
   static Color get red => AppColors.teamRed;
-  static Color get empty => AppColors.surfaceVariant;
+  static Color get empty => AppColors.border;
 
   static get dimColors => {
     WellnessDimension.sleep: AppColors.chart3,
@@ -42,11 +42,11 @@ abstract final class TeamWellnessStyle {
   static String day(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
   static const weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
-  static final legend = [
+  static List<(String, Color)> get legend => [
     ('Óptimo', green),
     ('Precaución', yellow),
     ('Riesgo', red),
-    ('Sin respuesta', empty),
+    ('Sin respuesta', AppColors.borderStrong),
   ];
 }
 
@@ -56,10 +56,10 @@ class TeamWellnessHeatmap extends StatelessWidget {
   final void Function(TeamWellnessAthlete athlete) onAthlete;
   const TeamWellnessHeatmap({required this.analytics, required this.onAthlete, super.key});
 
-  static const _cellW = 40.0;
-  static const _cellH = 32.0;
-  static const _nameW = 128.0;
-  static const _gap = 3.0;
+  static final _cellW = 40.0;
+  static final _cellH = 32.0;
+  static final _nameW = 128.0;
+  static final _gap = 3.0;
 
   @override
   Widget build(BuildContext context) {
@@ -81,9 +81,11 @@ class TeamWellnessHeatmap extends StatelessWidget {
           child: Container(
             width: _cellW,
             height: _cellH,
-            margin: const EdgeInsets.all(_gap / AppSpace.s2),
+            margin: EdgeInsets.all(_gap / AppSpace.s2),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.sm)),
+            decoration: BoxDecoration(
+                color: w != null && w.level != 'Yellow' ? AppColors.fillOf(color) : color,
+                borderRadius: BorderRadius.circular(AppRadius.sm)),
             child: Text(text,
                 style: TextStyle(
                   fontSize: AppType.caption,
@@ -101,7 +103,7 @@ class TeamWellnessHeatmap extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
-          const SizedBox(width: _nameW),
+          SizedBox(width: _nameW),
           for (final d in cols)
             SizedBox(
               width: _cellW + _gap,

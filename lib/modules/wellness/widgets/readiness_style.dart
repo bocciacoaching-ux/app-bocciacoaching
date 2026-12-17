@@ -23,6 +23,10 @@ class ReadinessStyle {
     this.semanticLabel,
   );
 
+  /// Fondo sólido para poner [onColor] encima: con texto blanco usa la
+  /// versión de relleno (oscura en los dos temas) para que se lea en oscuro.
+  Color get fill => onColor == Colors.white ? AppColors.fillOf(color) : color;
+
   static Color get green => AppColors.readinessGreen;
   static Color get amber => AppColors.readinessAmber;
   static Color get red => AppColors.readinessRed;
@@ -91,7 +95,7 @@ class ReadinessChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
         decoration: BoxDecoration(
-          color: hasLevel ? style.color : AppColors.surfaceVariant,
+          color: hasLevel ? style.fill : AppColors.surfaceVariant,
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
         child: Row(

@@ -343,7 +343,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
           bold: true,
           fg: MacroStyle.micro(w.type),
           bg: MacroStyle.micro(w.type).withValues(alpha: 0.14)),
-      cell(_hPeak, text: peak ? '▲' : '', fg: const Color(0xFFC0392B), bg: peak ? const Color(0xFFFADBD8) : null),
+      cell(_hPeak, text: peak ? '▲' : '', fg: AppColors.error, bg: peak ? AppColors.errorContainer : null),
       cell(_hSection, bg: AppColors.onColorMuted),
       cell(_hLoad,
           child: Padding(

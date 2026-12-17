@@ -21,6 +21,9 @@ abstract final class AppTheme {
         onPrimaryContainer: AppColors.textStrong,
         secondary: AppColors.secondary,
         onSecondary: AppColors.textStrong,
+        // Segmentos y filtros seleccionados: fondo suave con texto legible en claro y oscuro.
+        secondaryContainer: AppColors.primaryContainer,
+        onSecondaryContainer: AppColors.onPrimaryContainer,
         tertiary: AppColors.chart3,
         onTertiary: AppColors.onColor,
         error: AppColors.errorFill,

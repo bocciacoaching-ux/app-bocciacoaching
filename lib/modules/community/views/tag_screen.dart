@@ -190,8 +190,8 @@ class _TagScreenState extends State<TagScreen> {
                 width: 46,
                 height: 46,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: const Color(0xFFE6F1FC), borderRadius: BorderRadius.circular(AppRadius.md)),
-                child: const Text('#', style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w900, color: feedLinkColor)),
+                decoration: BoxDecoration(color: AppColors.teamBlueBg, borderRadius: BorderRadius.circular(AppRadius.md)),
+                child: Text('#', style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w900, color: feedLinkColor)),
               ),
               const SizedBox(width: AppSpace.s12),
               Flexible(

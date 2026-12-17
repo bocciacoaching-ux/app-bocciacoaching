@@ -12,8 +12,8 @@ import 'feed_widgets.dart';
 import '../../../core/theme/app_dimens.dart';
 
 /// Color de las menciones (@) y etiquetas (#).
-const Color feedLinkColor = Color(0xFF1D6FC2);
-const TextStyle _linkStyle = TextStyle(color: feedLinkColor, fontWeight: FontWeight.w700);
+Color get feedLinkColor => AppColors.teamBlue;
+TextStyle get _linkStyle => TextStyle(color: feedLinkColor, fontWeight: FontWeight.w700);
 
 /// Texto de una publicación o comentario: las menciones abren el perfil y
 /// las etiquetas, sus publicaciones.

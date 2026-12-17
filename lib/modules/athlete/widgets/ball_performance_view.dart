@@ -18,8 +18,8 @@ const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 
 /// "18 nov".
 String ballDay(DateTime d) => '${d.day} ${_months[d.month - 1]}';
 
-const _red = Color(0xFFC0392B);
-const _blue = Color(0xFF2E6DA4);
+Color get _red => AppColors.teamRed;
+Color get _blue => AppColors.teamBlue;
 
 /// Rendimiento en evaluaciones con cada juego de bolas: avisos, gráfica con
 /// los cambios marcados y los periodos entre cambios.
@@ -149,8 +149,8 @@ class _InsightCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, border, fg, icon) = switch (insight.kind) {
-      'baja' => (const Color(0xFFFDF1E7), const Color(0xFFF3CFAE), const Color(0xFF5A3414), Icons.warning_amber_rounded),
-      'sube' => (const Color(0xFFEAF5EE), const Color(0xFFBFE0CB), const Color(0xFF1E4D2E), Icons.trending_up_rounded),
+      'baja' => (AppColors.warningContainer, AppColors.warning.withValues(alpha: 0.35), AppColors.onTint(AppColors.warning), Icons.warning_amber_rounded),
+      'sube' => (AppColors.successContainer, AppColors.success.withValues(alpha: 0.35), AppColors.onTint(AppColors.success), Icons.trending_up_rounded),
       _ => (AppColors.background, AppColors.surfaceVariant, AppColors.textSecondary, Icons.event_note_outlined),
     };
     return Container(
@@ -209,14 +209,14 @@ class _PeriodCard extends StatelessWidget {
               if (ins.isNotEmpty) ...[
                 TextSpan(
                     text: '${ins.length == 1 ? 'Entró' : 'Entraron'} ${names(ins)}',
-                    style: const TextStyle(color: Color(0xFF1B7A3A), fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w700)),
                 TextSpan(text: details(ins)),
               ],
               if (ins.isNotEmpty && outs.isNotEmpty) const TextSpan(text: ' · '),
               if (outs.isNotEmpty) ...[
                 TextSpan(
                     text: '${outs.length == 1 ? 'Salió' : 'Salieron'} ${names(outs)}',
-                    style: const TextStyle(color: Color(0xFFB23A2E), fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700)),
                 TextSpan(text: details(outs)),
               ],
             ]),
@@ -274,7 +274,7 @@ class _AreaCell extends StatelessWidget {
     final c = a.change;
     final changeColor = c == null || c.abs() < 1
         ? AppColors.iconMuted
-        : (c < 0 ? const Color(0xFFB23A2E) : const Color(0xFF1B7A3A));
+        : (c < 0 ? AppColors.error : AppColors.success);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
       decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.sm)),
@@ -416,7 +416,7 @@ class _ChartPainter extends CustomPainter {
     final p = g.plot;
     // Cuadrícula recesiva y eje Y.
     final grid = Paint()
-      ..color = const Color(0xFFEEF1F4)
+      ..color = AppColors.border
       ..strokeWidth = 1;
     for (var v = g.minY; v <= g.maxY + 0.1; v += 10) {
       canvas.drawLine(Offset(p.left, g.y(v)), Offset(p.right, g.y(v)), grid);
@@ -495,9 +495,9 @@ class _ChartPainter extends CustomPainter {
       var top = o.dy + 10;
       if (top + h > size.height) top = o.dy - 10 - h;
       final r = RRect.fromRectAndRadius(Rect.fromLTWH(left, top, w, h), const Radius.circular(8));
-      canvas.drawRRect(r, Paint()..color = Colors.white);
+      canvas.drawRRect(r, Paint()..color = AppColors.surface);
       canvas.drawRRect(r, Paint()
-        ..color = const Color(0xFFD5DCE2)
+        ..color = AppColors.border
         ..style = PaintingStyle.stroke);
       t1.paint(canvas, Offset(left + 8, top + 5));
       t2.paint(canvas, Offset(left + 8, top + 21));

@@ -282,7 +282,7 @@ class CoachTodayCard extends StatelessWidget {
                 ('Óptimo ${w.green}', TeamWellnessStyle.green),
                 ('Precaución ${w.yellow}', TeamWellnessStyle.yellow),
                 ('Riesgo ${w.red}', TeamWellnessStyle.red),
-                ('Sin responder ${w.pending}', AppColors.surfaceVariant),
+                ('Sin responder ${w.pending}', AppColors.borderStrong),
               ]),
             ]),
           ),
@@ -312,7 +312,7 @@ class CoachTodayCard extends StatelessWidget {
     final (label, color) = _status(s);
     final today = dashboard.todayOf(s.athleteId);
     final pill = today == null
-        ? ('Sin responder', AppColors.iconMuted)
+        ? ('Sin responder', AppColors.textSecondary)
         : ('${TeamWellnessStyle.levelName(today.level)} ${_n1(today.score)}', TeamWellnessStyle.levelColor(today.level));
     final detail = [s.macrocycleName, if (s.duration > 0) '${s.duration} min'].where((t) => t.isNotEmpty).join(' · ');
 
@@ -700,7 +700,7 @@ class CoachRosterTable extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: today == null
-              ? _Pill('Sin responder', AppColors.iconMuted)
+              ? _Pill('Sin responder', AppColors.textSecondary)
               : _Pill(TeamWellnessStyle.levelName(today.level), TeamWellnessStyle.levelColor(today.level)),
         ),
         r.compliance == null

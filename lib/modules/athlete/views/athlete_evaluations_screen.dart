@@ -365,9 +365,9 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           fontWeight: FontWeight.w600,
           color: selected ? AppColors.white : AppColors.textPrimary,
         ),
-        selectedColor: color,
+        selectedColor: AppColors.fillOf(color),
         backgroundColor: AppColors.surface,
-        side: BorderSide(color: selected ? color : AppColors.border),
+        side: BorderSide(color: selected ? AppColors.fillOf(color) : AppColors.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
       );
     }

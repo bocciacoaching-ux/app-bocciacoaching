@@ -819,7 +819,7 @@ class _EventBlock extends StatelessWidget {
     final inProgress = s.statusKey == 'en_proceso';
     final color = event.color;
     return Material(
-      color: done ? color.withValues(alpha: 0.12) : color.withValues(alpha: 0.9),
+      color: done ? color.withValues(alpha: 0.12) : AppColors.fillOf(color),
       borderRadius: BorderRadius.circular(AppRadius.sm),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -894,7 +894,7 @@ class _MonthChip extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 1),
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
         decoration: BoxDecoration(
-          color: solid ? color : (done ? color.withValues(alpha: 0.10) : Colors.transparent),
+          color: solid ? AppColors.fillOf(color) : (done ? color.withValues(alpha: 0.10) : Colors.transparent),
           borderRadius: BorderRadius.circular(AppRadius.xs),
         ),
         child: Row(children: [

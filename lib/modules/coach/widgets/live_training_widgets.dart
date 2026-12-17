@@ -46,7 +46,7 @@ Color rpeColor(int? v) {
 
 Color stateColor(LiveState s) => switch (s) {
       LiveState.inProgress => AppColors.inProgress,
-      LiveState.scheduled => AppColors.iconMuted,
+      LiveState.scheduled => AppColors.textSecondary,
       LiveState.finished => AppColors.primary,
     };
 

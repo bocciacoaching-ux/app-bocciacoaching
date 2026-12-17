@@ -245,7 +245,7 @@ class _Header extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpace.s20),
         decoration: BoxDecoration(
-          color: legacy ? AppColors.surfaceVariant : style.color,
+          color: legacy ? AppColors.surfaceVariant : style.fill,
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: ExcludeSemantics(

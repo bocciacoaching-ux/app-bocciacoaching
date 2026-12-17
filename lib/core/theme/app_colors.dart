@@ -301,6 +301,16 @@ abstract final class AppColors {
     if (c == readinessAmber) return readinessAmberFill;
     if (c == readinessRed) return readinessRedFill;
     if (c == streakFlame) return streakFlameFill;
+    if (c == teamRed) return teamRedFill;
+    if (c == chart2) return chart2Fill;
+    if (c == chart3) return chart3Fill;
+    if (c == chart4) return chart4Fill;
+    if (c == chart5) return chart5Fill;
+    if (c == chart6) return chart6Fill;
+    if (c == teamBlue) return teamBlueFill;
+    if (c == medalGold) return medalGoldFill;
+    if (c == medalSilver) return medalSilverFill;
+    if (c == medalBronze) return medalBronzeFill;
     if (c == planCompetition) return planCompetitionFill;
     if (c == planRecovery) return planRecoveryFill;
     return c;

@@ -289,7 +289,7 @@ class MedalBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = medal.color;
+    final c = AppColors.fillOf(medal.color);
     return Container(
       width: size,
       height: size,
@@ -538,7 +538,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
       return Padding(
         padding: const EdgeInsets.only(bottom: AppSpace.s6),
         child: Material(
-          color: on ? AppColors.primary10 : AppColors.white,
+          color: on ? AppColors.primary10 : AppColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
             side: BorderSide(color: on ? AppColors.primary : AppColors.border),

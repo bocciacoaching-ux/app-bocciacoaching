@@ -27,11 +27,11 @@ class AudienceChip extends StatelessWidget {
   const AudienceChip(this.audience, this.label, {super.key});
 
   static (IconData, Color, Color) style(FeedAudience a) => switch (a) {
-        FeedAudience.global => (Icons.public, const Color(0xFFE6F1FC), const Color(0xFF1D6FC2)),
-        FeedAudience.national => (Icons.flag_outlined, const Color(0xFFEDE9F6), const Color(0xFF4B3C77)),
-        FeedAudience.regional => (Icons.place_outlined, const Color(0xFFFDF1E7), const Color(0xFF9A4E12)),
-        FeedAudience.team => (Icons.groups_outlined, const Color(0xFFE6F4F1), const Color(0xFF1D5B53)),
-        FeedAudience.followers => (Icons.person_outline, const Color(0xFFF0F3F6), const Color(0xFF44525E)),
+        FeedAudience.global => (Icons.public, AppColors.teamBlueBg, AppColors.teamBlue),
+        FeedAudience.national => (Icons.flag_outlined, AppColors.chart3Bg, AppColors.chart3Text),
+        FeedAudience.regional => (Icons.place_outlined, AppColors.warningContainer, AppColors.warning),
+        FeedAudience.team => (Icons.groups_outlined, AppColors.chart2Bg, AppColors.chart2Text),
+        FeedAudience.followers => (Icons.person_outline, AppColors.surfaceVariant, AppColors.textSecondary),
       };
 
   @override
@@ -947,7 +947,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 onPressed: p.hidden ? null : () => setState(() => _picking = true),
                 onLongPress: p.hidden ? null : _quickToggle,
                 style: TextButton.styleFrom(
-                  foregroundColor: p.myReaction != null ? const Color(0xFFC0392B) : AppColors.textSecondary,
+                  foregroundColor: p.myReaction != null ? AppColors.error : AppColors.textSecondary,
                 ),
                 icon: p.myReaction != null
                     ? Text(p.myReaction!.emoji, style: const TextStyle(fontSize: AppType.bodyLg))

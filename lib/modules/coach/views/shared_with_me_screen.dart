@@ -499,9 +499,9 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
   Widget _achievements(SharedAthlete d) {
     final p = d.profile;
     Color medal(String m) => switch (m.toLowerCase()) {
-          'oro' || 'gold' => const Color(0xFFD4A017),
-          'plata' || 'silver' => const Color(0xFF9AA4AE),
-          'bronce' || 'bronze' => const Color(0xFFB0703C),
+          'oro' || 'gold' => AppColors.medalGold,
+          'plata' || 'silver' => AppColors.medalSilver,
+          'bronce' || 'bronze' => AppColors.medalBronze,
           _ => AppColors.iconMuted,
         };
     return _list(

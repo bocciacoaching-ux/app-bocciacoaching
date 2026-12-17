@@ -22,11 +22,11 @@ import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 
 /// Colores reales de juego.
-const _red = Color(0xFFC0392B);
+Color get _red => AppColors.teamRed;
 
 /// Marcas con licencia de World Boccia.
-const _licensedColor = Color(0xFF2E8C7F);
-const _blue = Color(0xFF2E6DA4);
+Color get _licensedColor => AppColors.chart2Text;
+Color get _blue => AppColors.teamBlue;
 
 Color ballColor(BocciaBall b) => b.isRed ? _red : _blue;
 
@@ -220,7 +220,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
 
     List<Widget> fields(BuildContext ctx, StateSetter set) => [
           SegmentedButton<bool>(
-            segments: const [
+            segments: [
               ButtonSegment(value: true, icon: Icon(Icons.circle, color: _red, size: 16), label: Text('Roja')),
               ButtonSegment(value: false, icon: Icon(Icons.circle, color: _blue, size: 16), label: Text('Azul')),
             ],
@@ -257,7 +257,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             ),
           ]),
           Row(children: [
-            const Icon(Icons.verified_outlined, size: 15, color: _licensedColor),
+            Icon(Icons.verified_outlined, size: 15, color: _licensedColor),
             const SizedBox(width: AppSpace.s4),
             Expanded(
               child: Text('Marcas con licencia World Boccia $ballLicensePeriod',
@@ -1224,8 +1224,8 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         message: 'Fabricante con licencia de World Boccia $ballLicensePeriod: válida en torneos internacionales',
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
-          decoration: BoxDecoration(color: const Color(0x1A2E8C7F), borderRadius: BorderRadius.circular(AppRadius.sm)),
-          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+          decoration: BoxDecoration(color: AppColors.chart2Bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.verified_rounded, size: 11, color: _licensedColor),
             SizedBox(width: AppSpace.s2),
             Text('Licencia WB',
@@ -1681,8 +1681,13 @@ const List<Color> _hardnessFill = [
   Color(0xFF5E44A0),
 ];
 
-Color hardnessColor(BallHardness h) => _hardnessFill[h.index];
-Color hardnessInk(BallHardness h) => h.index >= 3 ? Colors.white : const Color(0xFF2E2152);
+/// En oscuro la escala va de un morado tenue (blanda) a uno intenso (dura),
+/// para no poner fondos claros sobre la página oscura.
+Color hardnessColor(BallHardness h) => AppColors.isDark
+    ? const Color(0xFF8D74C9).withValues(alpha: 0.18 + 0.16 * h.index)
+    : _hardnessFill[h.index];
+Color hardnessInk(BallHardness h) =>
+    AppColors.isDark ? (h.index >= 3 ? Colors.white : const Color(0xFFD9D0EE)) : (h.index >= 3 ? Colors.white : const Color(0xFF2E2152));
 
 /// "Dureza media" con el tono de su nivel.
 class HardnessChip extends StatelessWidget {
@@ -1712,11 +1717,11 @@ class _HardnessOption extends StatelessWidget {
         button: true,
         label: 'Dureza ${hardness.label}',
         child: Material(
-          color: selected ? const Color(0xFFF3EFFB) : AppColors.surface,
+          color: selected ? (AppColors.isDark ? const Color(0xFF8D74C9).withValues(alpha: 0.22) : const Color(0xFFF3EFFB)) : AppColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
             side: BorderSide(
-              color: selected ? const Color(0xFF5E44A0) : AppColors.border,
+              color: selected ? (AppColors.isDark ? const Color(0xFFB9A9DF) : const Color(0xFF5E44A0)) : AppColors.border,
               width: selected ? 2 : 1.2,
             ),
           ),
@@ -1744,7 +1749,7 @@ class _HardnessOption extends StatelessWidget {
                     style: TextStyle(
                       fontSize: AppType.caption,
                       fontWeight: FontWeight.w700,
-                      color: selected ? const Color(0xFF2E2152) : AppColors.textSecondary,
+                      color: selected ? (AppColors.isDark ? const Color(0xFFD9D0EE) : const Color(0xFF2E2152)) : AppColors.textSecondary,
                     )),
               ]),
             ),

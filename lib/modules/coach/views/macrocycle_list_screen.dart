@@ -355,7 +355,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                 style: TextStyle(
                     fontSize: AppType.label,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primaryStrong)),
+                    color: AppColors.onSecondary)),
           ),
           const SizedBox(width: AppSpace.s8),
           Expanded(

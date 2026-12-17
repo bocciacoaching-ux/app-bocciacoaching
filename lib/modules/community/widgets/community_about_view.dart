@@ -7,10 +7,10 @@ import '../../../shared/widgets/app_button.dart';
 
 /// Colores de cada visibilidad (fondo, texto).
 (Color, Color) visibilityColors(ProfileVisibility v) => switch (v) {
-      ProfileVisibility.public => (const Color(0xFFDDF2E3), const Color(0xFF16692B)),
-      ProfileVisibility.followers => (const Color(0xFFE6EEF4), const Color(0xFF2F5D78)),
-      ProfileVisibility.team => (const Color(0xFFEAE6FA), const Color(0xFF4B3FB0)),
-      ProfileVisibility.private => (const Color(0xFFFBE0E0), const Color(0xFF9B2222)),
+      ProfileVisibility.public => (AppColors.successContainer, AppColors.success),
+      ProfileVisibility.followers => (AppColors.primaryContainer, AppColors.onPrimaryContainer),
+      ProfileVisibility.team => (AppColors.chart3Bg, AppColors.chart3Text),
+      ProfileVisibility.private => (AppColors.errorContainer, AppColors.error),
     };
 
 /// Etiqueta con la visibilidad (solo la ve el dueño).
@@ -34,12 +34,12 @@ class VisibilityPill extends StatelessWidget {
 }
 
 Color achievementBackground(AchievementCategory c) => switch (c) {
-      AchievementCategory.gold => const Color(0xFFFFF4CC),
-      AchievementCategory.silver => const Color(0xFFEEF0F3),
-      AchievementCategory.bronze => const Color(0xFFF8E2D2),
-      AchievementCategory.title => const Color(0xFFFFF0D6),
-      AchievementCategory.certification => const Color(0xFFE6EEF4),
-      AchievementCategory.award => const Color(0xFFEAE6FA),
+      AchievementCategory.gold => AppColors.tint(AppColors.medalGold),
+      AchievementCategory.silver => AppColors.tint(AppColors.medalSilver),
+      AchievementCategory.bronze => AppColors.tint(AppColors.medalBronze),
+      AchievementCategory.title => AppColors.warningContainer,
+      AchievementCategory.certification => AppColors.primaryContainer,
+      AchievementCategory.award => AppColors.chart3Bg,
     };
 
 /// Pestaña "Perfil": sobre mí, logros y experiencia.
@@ -398,10 +398,10 @@ class _AthletesCardState extends State<_AthletesCard> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: switch (a.medal) {
-                  'oro' => const Color(0xFFFFF4CC),
-                  'plata' => const Color(0xFFEEF0F3),
-                  'bronce' => const Color(0xFFF8E2D2),
-                  _ => const Color(0xFFE6EEF4),
+                  'oro' => AppColors.tint(AppColors.medalGold),
+                  'plata' => AppColors.tint(AppColors.medalSilver),
+                  'bronce' => AppColors.tint(AppColors.medalBronze),
+                  _ => AppColors.primaryContainer,
                 },
               ),
               child: Text(a.medalEmoji, style: const TextStyle(fontSize: AppType.bodyLg)),

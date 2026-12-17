@@ -859,7 +859,7 @@ class _AthleteCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: _dotColor(athlete.status),
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.white, width: 2),
+                          border: Border.all(color: AppColors.surface, width: 2),
                         ),
                       ),
                     ),
@@ -975,7 +975,7 @@ class _AthleteListRow extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: _statusDotColor(athlete.status),
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.white, width: 1.5),
+                          border: Border.all(color: AppColors.surface, width: 1.5),
                         ),
                       ),
                     ),
@@ -1241,8 +1241,8 @@ class _MiniAvatarStack extends StatelessWidget {
               height: size,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.white, width: 1.5),
-                color: AppColors.primary10,
+                border: Border.all(color: AppColors.surface, width: 1.5),
+                color: AppColors.primaryContainer,
               ),
               child: UserAvatar(
                 image: m.image,
@@ -1250,8 +1250,8 @@ class _MiniAvatarStack extends StatelessWidget {
                 radius: (size - 3) / 2,
                 fontSize: AppType.caption,
                 maxInitials: 1,
-                backgroundColor: AppColors.primary10,
-                foregroundColor: AppColors.primary,
+                backgroundColor: AppColors.primaryContainer,
+                foregroundColor: AppColors.onPrimaryContainer,
               ),
             ),
           );

@@ -407,7 +407,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                         style: TextStyle(
                           fontSize: AppType.label,
                           fontWeight: FontWeight.w700,
-                          color: c.myReaction != null ? const Color(0xFFC0392B) : AppColors.textSecondary,
+                          color: c.myReaction != null ? AppColors.error : AppColors.textSecondary,
                         ),
                       ),
                     ),

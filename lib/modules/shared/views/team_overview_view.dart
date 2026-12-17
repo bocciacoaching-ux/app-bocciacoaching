@@ -361,10 +361,10 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
 
   static Widget _pill(String text, int? light) {
     final (bg, fg) = switch (light) {
-      1 => (const Color(0xFFDDF2E3), const Color(0xFF16692B)),
-      0 => (const Color(0xFFFFF0D6), const Color(0xFF8A5A14)),
-      -1 => (const Color(0xFFFBE0E0), const Color(0xFF9B2222)),
-      _ => (const Color(0xFFEEF0F3), AppColors.textSecondary),
+      1 => (AppColors.successContainer, AppColors.success),
+      0 => (AppColors.warningContainer, AppColors.warning),
+      -1 => (AppColors.errorContainer, AppColors.error),
+      _ => (AppColors.surfaceVariant, AppColors.textSecondary),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
@@ -385,7 +385,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SizedBox(
-          width: math.max(c.maxWidth, 780),
+          width: math.max(c.maxWidth, 1000),
           child: StatsTable(
             headers: const [
               'Atleta',

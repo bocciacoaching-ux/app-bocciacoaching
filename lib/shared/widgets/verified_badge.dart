@@ -6,8 +6,8 @@ import '../../core/theme/app_dimens.dart';
 import 'app_button.dart';
 
 /// Azul de la insignia de verificado (distinto del color primario de la app).
-const Color kVerifiedBlue = Color(0xFF1D6FC2);
-const Color kVerifiedBg = Color(0xFFE6F1FC);
+Color get kVerifiedBlue => AppColors.teamBlue;
+Color get kVerifiedBg => AppColors.teamBlueBg;
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -80,7 +80,7 @@ class VerifiedBadge extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const VerifiedSeal(size: 15),
               const SizedBox(width: AppSpace.s4),
-              Text(label, style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: kVerifiedBlue)),
+              Text(label, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: kVerifiedBlue)),
             ]),
           ),
         ),

@@ -402,7 +402,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
             if (sessions.isEmpty && !hovering)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: AppSpace.s16),
-                child: Text('Descanso', textAlign: TextAlign.center, style: TextStyle(fontSize: AppType.label, color: AppColors.textDisabled)),
+                child: Text('Descanso', textAlign: TextAlign.center, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ),
             if (!past)
               TextButton.icon(
@@ -514,7 +514,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
       if (sessions.isEmpty)
         Padding(
           padding: EdgeInsets.symmetric(vertical: AppSpace.s16),
-          child: Text('Descanso', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textDisabled)),
+          child: Text('Descanso', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
         ),
       for (final s in sessions)
         Padding(

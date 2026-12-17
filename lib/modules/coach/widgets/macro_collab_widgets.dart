@@ -19,10 +19,10 @@ class TeamLevelChip extends StatelessWidget {
   const TeamLevelChip(this.level, {super.key});
 
   static (Color, Color) colors(String? level) => switch (level) {
-        'liga' => (const Color(0xFFE6F4F1), const Color(0xFF1D5B53)),
-        'regional' => (const Color(0xFFFDF1E7), const Color(0xFF9A4E12)),
-        'federacion' => (const Color(0xFFEDE9F6), const Color(0xFF4B3C77)),
-        _ => (const Color(0xFFEEF1F4), const Color(0xFF44525E)),
+        'liga' => (AppColors.chart2Bg, AppColors.chart2Text),
+        'regional' => (AppColors.warningContainer, AppColors.warning),
+        'federacion' => (AppColors.chart3Bg, AppColors.chart3Text),
+        _ => (AppColors.surfaceVariant, AppColors.textSecondary),
       };
 
   @override
@@ -198,17 +198,17 @@ Future<bool> _askReasonAndSend(
             if (current != null)
               Container(
                 padding: const EdgeInsets.all(AppSpace.s8),
-                decoration: BoxDecoration(color: const Color(0xFFFDECEA), borderRadius: BorderRadius.circular(AppRadius.sm)),
+                decoration: BoxDecoration(color: AppColors.errorContainer, borderRadius: BorderRadius.circular(AppRadius.sm)),
                 child: Text(current,
-                    style: const TextStyle(
-                        fontSize: AppType.label, color: Color(0xFF8A2A20), decoration: TextDecoration.lineThrough)),
+                    style: TextStyle(
+                        fontSize: AppType.label, color: AppColors.error, decoration: TextDecoration.lineThrough)),
               ),
             const SizedBox(height: AppSpace.s6),
             Container(
               padding: const EdgeInsets.all(AppSpace.s8),
-              decoration: BoxDecoration(color: const Color(0xFFEAF5EE), borderRadius: BorderRadius.circular(AppRadius.sm)),
+              decoration: BoxDecoration(color: AppColors.successContainer, borderRadius: BorderRadius.circular(AppRadius.sm)),
               child: Text(proposed,
-                  style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: Color(0xFF1E4D2E))),
+                  style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.success)),
             ),
             const SizedBox(height: AppSpace.s12),
             TextField(

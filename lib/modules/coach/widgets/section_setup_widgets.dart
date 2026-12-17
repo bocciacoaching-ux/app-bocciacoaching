@@ -578,7 +578,7 @@ class _BoxStrip extends StatelessWidget {
                 final enabled = valid.contains(b);
                 final isSel = selected == b;
                 return Material(
-                  color: isSel ? color : (enabled ? AppColors.white : AppColors.surfaceVariant),
+                  color: isSel ? color : (enabled ? AppColors.surface : AppColors.surfaceVariant),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(AppRadius.sm),

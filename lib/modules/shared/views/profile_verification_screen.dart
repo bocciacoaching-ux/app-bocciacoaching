@@ -296,7 +296,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           ),
           if (v.isCoach) ...[
             const SizedBox(height: AppSpace.s8),
-            const Text('Ya puedes avalar a los atletas de tus equipos que te lo pidan.',
+            Text('Ya puedes avalar a los atletas de tus equipos que te lo pidan.',
                 style: TextStyle(fontSize: AppType.label, color: kVerifiedBlue, fontWeight: FontWeight.w700)),
           ],
         ]),
@@ -566,7 +566,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
               ),
               picked != null
                   ? Text('✓ Listo', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w800, fontSize: AppType.label))
-                  : const Text('Subir', style: TextStyle(color: kVerifiedBlue, fontWeight: FontWeight.w800, fontSize: AppType.label)),
+                  : Text('Subir', style: TextStyle(color: kVerifiedBlue, fontWeight: FontWeight.w800, fontSize: AppType.label)),
             ]),
           ),
         ),
