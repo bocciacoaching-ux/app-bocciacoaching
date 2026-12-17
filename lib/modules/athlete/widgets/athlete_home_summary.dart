@@ -96,26 +96,26 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // En escritorio la racha va dentro del encabezado, donde el coach ve
-        // los días para la competencia; en iPad y móvil, como tarjeta aparte.
-        LayoutBuilder(builder: (context, c) => c.maxWidth >= 1000
+        // En tablet y escritorio la racha va dentro del encabezado, donde el
+        // coach ve los días para la competencia; en móvil, como tarjeta aparte.
+        LayoutBuilder(builder: (context, c) => c.maxWidth >= 600
             ? _TodayCard(summary: s, onChanged: _refresh, trailing: const TrainingStreakCard(inHeader: true))
             : StatsGrid([
                 StatsCell(4, _TodayCard(summary: s, onChanged: _refresh)),
                 const StatsCell(2, TrainingStreakCard()),
               ])),
         const SizedBox(height: AppSpace.s12),
-        if (s != null) StatsKpiGrid(_kpis(s)),
+        // Los 4 indicadores en una sola fila desde tablet.
+        if (s != null) StatsKpiGrid(_kpis(s), columns: (w) => w >= 600 ? 4 : 2),
         const SizedBox(height: AppSpace.s12),
-        StatsGrid([
-          if (s != null)
-            StatsCell(s.tests.any((t) => t.points.isNotEmpty) ? 3 : 6, StatsCard(
+        LayoutBuilder(builder: (context, c) {
+          final hasProgress = s != null && s.tests.any((t) => t.points.isNotEmpty);
+          final Widget? week = s == null ? null : StatsCard(
               title: 'Mi semana',
               subtitle: 'Sesiones de lunes a domingo',
               child: _Week(summary: s),
-            )),
-          if (s != null && s.tests.any((t) => t.points.isNotEmpty))
-            StatsCell(3, StatsCard(
+            );
+          final Widget? progress = !hasProgress ? null : StatsCard(
               title: 'Mi progreso',
               subtitle: 'Resultado de cada prueba en el tiempo',
               child: StatsDateLines(
@@ -125,9 +125,8 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
                     if (t.points.isNotEmpty) StatsDateSeries(t.label, _testColor(t.key), t.points),
                 ],
               ),
-            )),
-          if (hasStrength)
-            StatsCell(3, StatsCard(
+            );
+          final Widget? strengthCard = !hasStrength ? null : StatsCard(
               title: 'Mi perfil de fuerza',
               subtitle: '% de aciertos en cada distancia '
                   '(${strength.evals.length} prueba${strength.evals.length == 1 ? '' : 's'})',
@@ -141,12 +140,11 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
                   ],
                 ],
               ),
-            )),
-          StatsCell(3, widget.upcoming),
-          if (_achievements != null && _achievements!.items.isNotEmpty)
-            StatsCell(3, StatsCard(title: 'Mis logros', child: _Achievements(_achievements!))),
-          if (tip != null)
-            StatsCell(3, Container(
+            );
+          final Widget? achievements = _achievements != null && _achievements!.items.isNotEmpty
+              ? StatsCard(title: 'Mis logros', child: _Achievements(_achievements!))
+              : null;
+          final Widget? tipCard = tip == null ? null : Container(
               padding: const EdgeInsets.all(AppSpace.s16),
               decoration: BoxDecoration(
                 color: AppColors.primaryContainer,
@@ -165,8 +163,27 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
                   _Rich(tip),
                 ],
               ),
-            )),
-        ]),
+            );
+          // Móvil: una columna en el orden de siempre.
+          if (c.maxWidth < 680) {
+            return StatsGrid([
+              for (final w in [week, progress, strengthCard, widget.upcoming, achievements, tipCard])
+                if (w != null) StatsCell(6, w),
+            ]);
+          }
+          // Tablet y escritorio: filas de dos tarjetas parecidas, con la misma
+          // altura; si falta la pareja, la tarjeta ocupa todo el ancho.
+          final pairs = [
+            [week, widget.upcoming],
+            [progress, strengthCard],
+            [achievements, tipCard],
+          ];
+          return StatsGrid(equalHeight: true, [
+            for (final pair in pairs)
+              for (final w in pair.whereType<Widget>())
+                StatsCell(pair.whereType<Widget>().length == 2 ? 3 : 6, w),
+          ]);
+        }),
       ],
     );
   }
