@@ -141,7 +141,11 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           teamFlag: selected?.flag ?? '',
           teamSubtitle: selectedCountry,
           teamImageUrl: selected?.image,
-          onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+          // Sin equipo: la invitación del entrenador llega a notificaciones.
+          emptyAction: 'Unirte a un equipo',
+          onTap: selected != null
+              ? () => _scaffoldKey.currentState?.openEndDrawer()
+              : () => Navigator.of(context).pushNamed('/notifications'),
         ),
         actions: [
           _buildNotificationButton(),

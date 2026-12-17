@@ -251,7 +251,19 @@ class _DashboardScreenState extends State<DashboardScreen>
           teamFlag: selected?.flag ?? '',
           teamSubtitle: selectedCountry,
           teamImageUrl: selected?.image,
-          onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+          // Sin equipo: lleva directo a crearlo.
+          emptyAction: 'Crear equipo',
+          onTap: selected != null
+              ? () => _scaffoldKey.currentState?.openEndDrawer()
+              : () async {
+                  final created = await Navigator.of(context).pushNamed(AppRoutes.teamForm);
+                  if (created == true && mounted) {
+                    final session = context.read<SessionProvider>().session;
+                    if (session != null) {
+                      context.read<TeamProvider>().fetchTeams(session.userId);
+                    }
+                  }
+                },
         ),
         actions: [
           _buildNotificationButton(),

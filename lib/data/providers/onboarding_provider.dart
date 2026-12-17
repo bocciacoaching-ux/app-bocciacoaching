@@ -194,10 +194,10 @@ class OnboardingProvider extends ChangeNotifier {
       ),
       OnboardingStep(
         id: 'team',
-        title: 'Configura tu equipo',
+        title: 'Crea tu equipo',
         subtitle: hasTeam
             ? 'Gestiona tu equipo desde el menú'
-            : 'Crea tu equipo y personaliza sus datos',
+            : 'Ponle nombre, bandera y categorías',
         completed: hasTeam,
       ),
       OnboardingStep(

@@ -84,7 +84,8 @@ class CoachHero extends StatelessWidget {
               Text(greeting, style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold, color: Colors.white)),
               const SizedBox(height: AppSpace.s4),
               Text(subtitle, style: const TextStyle(fontSize: AppType.bodySm, color: AppColors.onColorMuted)),
-              const SizedBox(height: AppSpace.s8),
+              if (chips.isNotEmpty) const SizedBox(height: AppSpace.s8),
+              if (chips.isNotEmpty)
               Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
                 for (final c in chips)
                   Container(

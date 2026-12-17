@@ -38,7 +38,8 @@ class NewUserHome extends StatelessWidget {
     final hero = CoachHero(
       greeting: name.isEmpty ? '¡Bienvenido a Boccia Coaching!' : '¡Hola, $name!',
       subtitle: 'Bienvenido a Boccia Coaching · ${_today()}',
-      chips: const ['Cuenta nueva', 'Configúrala en pocos pasos'],
+      // Sin etiquetas: «Tu perfil» ya muestra el progreso de la cuenta.
+      chips: const [],
     );
     final tipCard = _TipCard(tip);
     Widget preview(int Function(double) columns) =>

@@ -21,6 +21,11 @@ class TeamSelectorChip extends StatelessWidget {
   final String? teamImageUrl;
   final VoidCallback onTap;
 
+  /// Acción a mostrar cuando el usuario todavía no tiene equipo, p. ej.
+  /// «Crear equipo» (coach) o «Unirte a un equipo» (atleta). Si es `null`,
+  /// se muestra «Sin equipo» como nombre.
+  final String? emptyAction;
+
   const TeamSelectorChip({
     super.key,
     required this.teamName,
@@ -28,7 +33,10 @@ class TeamSelectorChip extends StatelessWidget {
     required this.teamSubtitle,
     required this.onTap,
     this.teamImageUrl,
+    this.emptyAction,
   });
+
+  bool get _noTeam => teamName.trim().isEmpty || teamName == 'Sin equipo';
 
   static const double _avatarSize = 32;
 
@@ -39,6 +47,12 @@ class TeamSelectorChip extends StatelessWidget {
     // quede demasiado ancho en escritorio.
     const maxChipWidth = 320.0;
     final subtitle = teamSubtitle.isNotEmpty ? ', $teamSubtitle' : '';
+    final empty = _noTeam && emptyAction != null;
+    final overline = empty ? 'Sin equipo' : 'Equipo activo';
+    final title = empty ? emptyAction! : teamName;
+    final semantics = empty
+        ? 'Sin equipo. $emptyAction'
+        : 'Equipo activo: $teamName$subtitle. Cambiar equipo';
 
     // Botón accesible: se anuncia como «Equipo activo: X, país. Cambiar
     // equipo»,
@@ -48,7 +62,7 @@ class TeamSelectorChip extends StatelessWidget {
     final chip = Semantics(
       container: true,
       button: true,
-      label: 'Equipo activo: $teamName$subtitle. Cambiar equipo',
+      label: semantics,
       excludeSemantics: true,
       // Con poco espacio (móvil con varias acciones en la barra) se ocultan la
       // bandera y «Equipo activo» para que entre el nombre del equipo.
@@ -85,7 +99,7 @@ class TeamSelectorChip extends StatelessWidget {
                       children: [
                         // En compacto, solo el nombre (hasta dos líneas).
                         if (!compact) Text(
-                          'Equipo activo',
+                          overline,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -95,7 +109,7 @@ class TeamSelectorChip extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          teamName,
+                          title,
                           maxLines: compact ? 2 : 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -108,12 +122,16 @@ class TeamSelectorChip extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: AppSpace.s4),
-                  Icon(
-                    Icons.expand_more_rounded,
-                    color: AppColors.textSecondary,
-                    size: 20,
-                  ),
+                  // Sin equipo es una acción directa, no un desplegable.
+                  if (!empty) ...[
+                    const SizedBox(width: AppSpace.s4),
+                    Icon(
+                      Icons.expand_more_rounded,
+                      color: AppColors.textSecondary,
+                      size: 20,
+                    ),
+                  ] else
+                    const SizedBox(width: AppSpace.s6),
                 ],
               ),
             ),
@@ -132,6 +150,11 @@ class TeamSelectorChip extends StatelessWidget {
   }
 
   Widget _buildAvatar() {
+    if (_noTeam && emptyAction != null) {
+      return _placeholder(
+        child: Icon(Icons.add_rounded, color: AppColors.primary, size: 20),
+      );
+    }
     if (teamImageUrl != null && teamImageUrl!.isNotEmpty) {
       return AppImage(
         source: teamImageUrl,

@@ -15,8 +15,9 @@ class SetupStepAction {
 /// Tarjeta «Tu perfil» con el progreso de configuración de la cuenta de un
 /// usuario nuevo (diseño de Figma «Tu perfil»).
 ///
-/// - El color del avance cambia con el porcentaje: amarillo, celeste,
-///   turquesa y verde al completar.
+/// - El avance usa el color de la marca (verde al completar) y dice
+///   «1 de 4 pasos».
+/// - El primer paso pendiente se resalta con fondo suave y «Empezar».
 /// - Al tocar el encabezado se pliega o despliega la lista de pasos.
 ///   (Sin flecha, como en el diseño; el lector de pantalla lo anuncia.)
 /// - Al completar todos los pasos muestra la felicitación con «Cerrar» e
@@ -49,17 +50,15 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
     final total = widget.steps.length;
     final done = widget.steps.where((s) => s.completed).length;
     final ratio = total == 0 ? 0.0 : done / total;
-    final pct = (ratio * 100).round();
     final complete = total > 0 && done == total;
+    // Primer paso pendiente: se resalta como el siguiente a hacer.
+    final nextId = widget.steps.where((s) => !s.completed).firstOrNull?.id;
 
-    // Amarillo → celeste → turquesa → verde según el avance.
+    // Color de la marca mientras se avanza; verde al completar. (Antes el
+    // amarillo de los primeros pasos se leía como una advertencia.)
     final (Color bar, Color chipBg, Color chipText) = complete
         ? (AppColors.success, AppColors.successBg, AppColors.success)
-        : ratio < 0.5
-            ? (AppColors.chart5, AppColors.chart5Bg, AppColors.chart5Text)
-            : ratio < 0.75
-                ? (AppColors.chart6, AppColors.chart6Bg, AppColors.chart6Text)
-                : (AppColors.chart2, AppColors.chart2Bg, AppColors.chart2Text);
+        : (AppColors.primary, AppColors.primary10, AppColors.primary);
 
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,7 +73,8 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s4),
               decoration: BoxDecoration(color: chipBg, borderRadius: BorderRadius.circular(24)),
-              child: Text('$pct% | $done/$total pasos completados',
+              child: Text('$done de $total pasos',
+                  semanticsLabel: '$done de $total pasos completados',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600, height: 20 / 14, color: chipText)),
             ),
@@ -134,7 +134,10 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
                       : Padding(
                           padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
                           child: Column(children: [
-                            for (var i = 0; i < widget.steps.length; i++) _step(widget.steps[i], last: i == widget.steps.length - 1),
+                            for (var i = 0; i < widget.steps.length; i++)
+                              _step(widget.steps[i],
+                                  last: i == widget.steps.length - 1,
+                                  next: widget.steps[i].id == nextId),
                           ]),
                         ),
             ),
@@ -144,51 +147,74 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
     );
   }
 
-  Widget _tile(IconData icon, {required bool done}) => Container(
+  Widget _tile(IconData icon, {required bool done, bool onHighlight = false}) => Container(
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: done ? AppColors.successBg : AppColors.primary10,
+          // Sobre el fondo resaltado, el ícono va en blanco/superficie.
+          color: done ? AppColors.successBg : (onHighlight ? AppColors.surface : AppColors.primary10),
           borderRadius: BorderRadius.circular(6),
         ),
         child: Icon(done ? Icons.check_circle_rounded : icon, size: 24, color: done ? AppColors.success : AppColors.primary),
       );
 
-  Widget _step(OnboardingStep step, {required bool last}) {
+  Widget _step(OnboardingStep step, {required bool last, required bool next}) {
     final action = widget.actions[step.id];
     final onTap = step.id == 'account' ? null : action?.onTap;
+    final highlight = next && onTap != null;
+    final texts = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(step.title,
+          style: TextStyle(
+            fontSize: AppType.bodyLg,
+            fontWeight: FontWeight.w600,
+            height: 24 / 16,
+            color: AppColors.textStrong,
+            decoration: step.completed ? TextDecoration.lineThrough : null,
+            decorationColor: AppColors.textStrong,
+          )),
+      Text(step.subtitle, style: TextStyle(fontSize: AppType.body, height: 20 / 14, color: AppColors.textPrimary)),
+    ]);
+    final start = AppButton.primary(size: AppButtonSize.sm, onPressed: onTap, child: const Text('Empezar'));
+
     return Semantics(
-      label: step.completed ? 'Paso completado' : 'Paso pendiente',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(6),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
-          decoration: BoxDecoration(
-            border: last ? null : Border(bottom: BorderSide(color: AppColors.primary20)),
-          ),
-          child: Row(children: [
-            _tile(action?.icon ?? Icons.circle_outlined, done: step.completed),
-            const SizedBox(width: AppSpace.s12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(step.title,
-                    style: TextStyle(
-                      fontSize: AppType.bodyLg,
-                      fontWeight: FontWeight.w600,
-                      height: 24 / 16,
-                      color: AppColors.textStrong,
-                      decoration: step.completed ? TextDecoration.lineThrough : null,
-                      decorationColor: AppColors.textStrong,
-                    )),
-                Text(step.subtitle, style: TextStyle(fontSize: AppType.body, height: 20 / 14, color: AppColors.textPrimary)),
-              ]),
+      label: step.completed ? 'Paso completado' : (highlight ? 'Siguiente paso' : 'Paso pendiente'),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: highlight ? AppSpace.s4 : 0),
+        child: Material(
+          color: highlight ? AppColors.primary10 : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              padding: highlight
+                  ? const EdgeInsets.all(AppSpace.s12)
+                  : const EdgeInsets.symmetric(vertical: AppSpace.s8),
+              decoration: BoxDecoration(
+                border: last || highlight || next ? null : Border(bottom: BorderSide(color: AppColors.primary20)),
+              ),
+              child: LayoutBuilder(builder: (context, c) {
+                // Con poco ancho, «Empezar» va debajo del texto.
+                final narrow = c.maxWidth < 360;
+                final row = Row(children: [
+                  _tile(action?.icon ?? Icons.circle_outlined, done: step.completed, onHighlight: highlight),
+                  const SizedBox(width: AppSpace.s12),
+                  Expanded(child: texts),
+                  if (highlight && !narrow) ...[const SizedBox(width: AppSpace.s12), start],
+                  if (!highlight && onTap != null) ...[
+                    const SizedBox(width: AppSpace.s8),
+                    Icon(Icons.chevron_right_rounded, size: 22, color: AppColors.primary),
+                  ],
+                ]);
+                if (!(highlight && narrow)) return row;
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  row,
+                  const SizedBox(height: AppSpace.s12),
+                  Padding(padding: const EdgeInsets.only(left: 38 + AppSpace.s12), child: Align(alignment: Alignment.centerLeft, child: start)),
+                ]);
+              }),
             ),
-            if (onTap != null) ...[
-              const SizedBox(width: AppSpace.s8),
-              Icon(Icons.arrow_forward_ios_rounded, size: 16, color: AppColors.primary),
-            ],
-          ]),
+          ),
         ),
       ),
     );
