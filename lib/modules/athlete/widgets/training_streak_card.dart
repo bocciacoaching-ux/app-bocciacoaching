@@ -102,17 +102,26 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
         label: 'Racha: ${s.currentStreak} ${s.currentStreak == 1 ? 'sesión seguida' : 'sesiones seguidas'}. ${s.message}. $action',
         excludeSemantics: true,
         child: Material(
-          color: AppColors.onColorOverlay,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.circular(AppRadius.md),
             onTap: _go,
-            child: Container(
+            child: Ink(
+              // Mismos colores que la tarjeta de móvil: naranja con racha, azul sin ella.
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: s.currentStreak > 0
+                      ? [AppColors.streakFlameFill, AppColors.streakFlameFill]
+                      : [AppColors.primaryStrong, AppColors.headerGradientBottom],
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Container(
               constraints: const BoxConstraints(minWidth: 220, maxWidth: 300),
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 const Text('RACHA DE ENTRENAMIENTO',
-                    style: TextStyle(fontSize: AppType.caption, letterSpacing: 0.4, color: AppColors.onColorMuted)),
+                    style: TextStyle(fontSize: AppType.caption, letterSpacing: 0.4, color: Colors.white)),
                 const SizedBox(height: AppSpace.s2),
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.local_fire_department_rounded, color: Colors.white, size: 26),
@@ -124,13 +133,18 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: AppType.label, color: Colors.white)),
-                const SizedBox(height: AppSpace.s4),
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(action,
-                      style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: Colors.white)),
-                  const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 18),
-                ]),
+                const SizedBox(height: AppSpace.s8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md)),
+                  child: Text(action,
+                      style: TextStyle(
+                          fontSize: AppType.label,
+                          color: s.currentStreak > 0 ? _flame : AppColors.primaryStrong,
+                          fontWeight: FontWeight.w900)),
+                ),
               ]),
+            ),
             ),
           ),
         ),
