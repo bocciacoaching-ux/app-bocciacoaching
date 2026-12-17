@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/feature_tour.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/reports/report_file_saver.dart';
@@ -41,6 +42,68 @@ class StatisticsScreen extends StatefulWidget {
 
 class _StatisticsScreenState extends State<StatisticsScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  // Recorrido de la pantalla («dónde está cada cosa»).
+  final _kTeam = GlobalKey();
+  final _kTabs = GlobalKey();
+  final _kPdf = GlobalKey();
+  final _kIndicators = GlobalKey();
+  final _kAthleteKpis = GlobalKey();
+  final _kEvolution = GlobalKey();
+  final _athleteScroll = ScrollController();
+
+  List<TourStep> _tourSteps(bool isAthlete) => isAthlete
+      ? [
+          TourStep(
+            target: _kIndicators,
+            title: 'Tus indicadores de entrenamiento',
+            body: 'Efectividad y volumen por componente técnico, con informes de cada sesión.',
+          ),
+          TourStep(
+            target: _kAthleteKpis,
+            title: 'Tus números',
+            body: 'Cuántas evaluaciones hiciste y tus últimos resultados de fuerza, dirección y SAREMAS+.',
+          ),
+          TourStep(
+            target: _kEvolution,
+            title: 'Tu evolución',
+            body: 'Gráficos de cada prueba en el tiempo. Más abajo están dirección y SAREMAS+.',
+          ),
+          TourStep(
+            target: _kPdf,
+            title: 'Tu informe en PDF',
+            body: 'Descarga tus estadísticas para guardarlas o compartirlas.',
+          ),
+        ]
+      : [
+          TourStep(
+            target: _kTeam,
+            title: 'Equipo activo',
+            body: 'Todo lo que ves es de este equipo. Tócalo para cambiar de equipo.',
+          ),
+          TourStep(
+            target: _kTabs,
+            title: 'Pestañas',
+            body: 'Resumen del equipo, cada evaluación (Fuerza, Dirección, SAREMAS+), Atleta para ver a uno en '
+                'detalle y Entrenamiento para carga y sesiones.',
+          ),
+          TourStep(
+            target: _kPdf,
+            title: 'Informe en PDF',
+            body: 'Genera un informe con membrete eligiendo las secciones que quieres incluir.',
+          ),
+        ];
+
+  void _startTour(bool isAthlete) => FeatureTour.start(context,
+      id: isAthlete ? 'athlete_estadisticas' : 'coach_estadisticas',
+      steps: _tourSteps(isAthlete),
+      scroll: isAthlete ? _athleteScroll : null);
+
+  @override
+  void dispose() {
+    _athleteScroll.dispose();
+    super.dispose();
+  }
   final StatsReportService _service = StatsReportService();
 
   // Informe del equipo.
@@ -450,6 +513,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     }
 
     final exportButton = IconButton(
+      key: _kPdf,
       tooltip: 'Exportar PDF',
       onPressed: _exporting ? null : _exportPdf,
       icon: _exporting
@@ -473,16 +537,23 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 style: TextStyle(
                     color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm))
             : TeamSelectorChip(
+                chipKey: _kTeam,
                 teamName: selected?.nameTeam ?? 'Sin equipo',
                 teamFlag: selected?.flag ?? '',
                 teamSubtitle: selected?.country ?? '',
                 teamImageUrl: selected?.image,
                 onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
               ),
-        actions: [exportButton, const ProfileMenuButton(), const SizedBox(width: AppSpace.s8)],
+        actions: [
+          FeatureTourButton(onPressed: () => _startTour(isAthlete)),
+          exportButton,
+          const ProfileMenuButton(),
+          const SizedBox(width: AppSpace.s8),
+        ],
         bottom: isAthlete
             ? null
             : TabBar(
+                key: _kTabs,
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
                 labelColor: AppColors.primary,
@@ -513,7 +584,15 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         top: false,
         bottom: false,
         child: ResponsiveUtils.constrainedContainer(
-          child: isAthlete ? _athleteSelfBody() : _coachBody(selected == null),
+          child: FeatureTourAutoStart(
+            // La clave cambia con el rol para no mezclar los recorridos.
+            key: ValueKey(isAthlete),
+            id: isAthlete ? 'athlete_estadisticas' : 'coach_estadisticas',
+            ready: isAthlete ? _athlete != null : _report != null,
+            steps: () => _tourSteps(isAthlete),
+            scroll: isAthlete ? _athleteScroll : null,
+            child: isAthlete ? _athleteSelfBody() : _coachBody(selected == null),
+          ),
         ),
       ),
     );
@@ -928,6 +1007,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       onRefresh: () => _loadAthlete(
           session?.userId ?? _athleteId ?? '', session?.fullName ?? ''),
       child: ListView(
+        controller: _athleteScroll,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24 + bottom),
         children: _athleteContent(_athlete!),
@@ -937,12 +1017,15 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   List<Widget> _athleteContent(AthleteReport a) {
     final d = a.dashboard;
+    // Las claves del recorrido solo van en «Mis estadísticas» del atleta.
+    final self = context.read<SessionProvider>().session?.isAthlete ?? false;
     return [
       _AthleteHeader(name: a.athleteName, dashboard: d),
       const SizedBox(height: AppSpace.s12),
       // Indicadores de entrenamiento del propio atleta (por componente técnico).
-      if (context.read<SessionProvider>().session?.isAthlete ?? false)
+      if (self)
         Padding(
+          key: _kIndicators,
           padding: const EdgeInsets.only(bottom: AppSpace.s12),
           child: Card(
             elevation: AppElevation.none,
@@ -971,7 +1054,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ),
           ),
         ),
-      _KpiGrid(children: [
+      KeyedSubtree(key: self ? _kAthleteKpis : null, child: _KpiGrid(children: [
         _Kpi('Eval. fuerza', '${d.strengthEvaluations}',
             Icons.fitness_center_outlined),
         _Kpi('Última fuerza', pct(d.strengthLastScore), Icons.bolt_outlined,
@@ -990,7 +1073,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             color: AppColors.distanceLong),
         _Kpi('Promedio SAREMAS+', num1(d.saremasAverageScore),
             Icons.insights_outlined),
-      ]),
+      ])),
       if (a.lastStrength != null)
         _SectionCard(
           title: 'Último resultado de fuerza por distancia',
@@ -1000,6 +1083,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ),
         ),
       _SectionCard(
+        key: self ? _kEvolution : null,
         title: 'Evolución en la prueba de fuerza',
         subtitle: a.strengthHistory.length >= 2
             ? 'Variación de efectividad: '
@@ -1192,7 +1276,7 @@ class _SectionCard extends StatelessWidget {
   final String? subtitle;
   final Widget child;
 
-  const _SectionCard({required this.title, this.subtitle, required this.child});
+  const _SectionCard({super.key, required this.title, this.subtitle, required this.child});
 
   @override
   Widget build(BuildContext context) {

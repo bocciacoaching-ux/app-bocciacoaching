@@ -19,6 +19,7 @@ import '../../coach/widgets/macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/feature_tour.dart';
 
 /// "Mis evaluaciones" del atleta: solo lectura.
 ///
@@ -164,19 +165,72 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
   // BUILD
   // ══════════════════════════════════════════════════════════════════
 
+  // ── Recorrido de la pantalla ────────────────────────────────────────
+  final _scroll = ScrollController();
+  final _kFilter = GlobalKey();
+  final _kKpis = GlobalKey();
+  final _kChart = GlobalKey();
+  final _kHistory = GlobalKey();
+  final _kPdf = GlobalKey();
+  static const _tourId = 'atleta_evaluaciones';
+
+  List<TourStep> _tourSteps() => [
+        TourStep(
+          target: _kFilter,
+          title: 'Filtra por prueba',
+          body: 'Mira todas tus evaluaciones juntas o solo fuerza, dirección o SAREMAS+.',
+        ),
+        TourStep(
+          target: _kKpis,
+          title: 'Tus resultados clave',
+          body: 'Tu último resultado y tu promedio en cada prueba, de un vistazo.',
+        ),
+        TourStep(
+          target: _kChart,
+          title: 'Mi rendimiento',
+          body: 'Cómo cambian tus resultados con el tiempo. Debajo hay gráficos con más detalle.',
+        ),
+        TourStep(
+          target: _kHistory,
+          title: 'Historial',
+          body: 'Cada evaluación que registró tu entrenador. Toca una para ver el detalle.',
+        ),
+        TourStep(
+          target: _kPdf,
+          title: 'Tu informe en PDF',
+          body: 'Descarga tus evaluaciones para guardarlas o compartirlas.',
+        ),
+      ];
+
+  void _startTour() => FeatureTour.start(context, id: _tourId, steps: _tourSteps(), scroll: _scroll);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final body = RefreshIndicator(
+    final list = RefreshIndicator(
       color: AppColors.primary,
       onRefresh: _load,
       child: ListView(
+        controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32 + MediaQuery.of(context).padding.bottom),
         children: _content(),
       ),
     );
 
-    if (widget.embedded) return body;
+    if (widget.embedded) return list;
+    final body = FeatureTourAutoStart(
+      id: _tourId,
+      ready: _data != null && !_data!.isEmpty,
+      steps: _tourSteps,
+      scroll: _scroll,
+      child: list,
+    );
 
     return AppScaffold(
       backgroundColor: AppColors.background,
@@ -186,6 +240,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         title: Text('Mis evaluaciones',
             style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
+          if (_data != null && !_data!.isEmpty) FeatureTourButton(onPressed: _startTour),
           IconButton(
             tooltip: 'Exportar PDF',
             onPressed: _exporting ? null : _exportPdf,
@@ -253,19 +308,26 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
               'verás aquí tus resultados y tu evolución.',
         )
       else ...[
-        _filterBar(data),
+        KeyedSubtree(key: _kFilter, child: _filterBar(data)),
         const SizedBox(height: AppSpace.s16),
-        _kpis(data),
+        KeyedSubtree(key: _kKpis, child: _kpis(data)),
         const SizedBox(height: AppSpace.s20),
-        const MacroSectionTitle(
-          title: 'Mi rendimiento',
-          icon: Icons.show_chart_rounded,
-          subtitle: 'Evolución de tus resultados en el tiempo',
+        Column(
+          key: _kChart,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const MacroSectionTitle(
+              title: 'Mi rendimiento',
+              icon: Icons.show_chart_rounded,
+              subtitle: 'Evolución de tus resultados en el tiempo',
+            ),
+            MacroCard(child: _performanceChart(data)),
+          ],
         ),
-        MacroCard(child: _performanceChart(data)),
         ..._detailCharts(data),
         const SizedBox(height: AppSpace.s20),
         MacroSectionTitle(
+          key: _kHistory,
           title: 'Historial',
           icon: Icons.history_rounded,
           subtitle: '${_visible(data).length} evaluaciones · toca una para ver el detalle',
@@ -296,6 +358,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       bottom: Align(
         alignment: Alignment.centerLeft,
         child: TextButton.icon(
+          key: _kPdf,
           onPressed: _exporting || data.isEmpty ? null : _exportPdf,
           style: TextButton.styleFrom(
             foregroundColor: AppColors.white,

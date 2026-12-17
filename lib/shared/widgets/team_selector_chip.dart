@@ -21,12 +21,16 @@ class TeamSelectorChip extends StatelessWidget {
   final String? teamImageUrl;
   final VoidCallback onTap;
 
+  /// Clave del chip en sí (sin el espacio que lo alinea), para el recorrido.
+  final Key? chipKey;
+
   /// Acción a mostrar cuando el usuario todavía no tiene equipo, p. ej.
   /// «Crear equipo» (coach) o «Unirte a un equipo» (atleta). Si es `null`,
   /// se muestra «Sin equipo» como nombre.
   final String? emptyAction;
 
   const TeamSelectorChip({
+    this.chipKey,
     super.key,
     required this.teamName,
     required this.teamFlag,
@@ -60,6 +64,7 @@ class TeamSelectorChip extends StatelessWidget {
     // container: el AppBar envuelve el título en un encabezado; sin esto el
     // chip se funde con él y se anuncia como título, no como botón.
     final chip = Semantics(
+      key: chipKey,
       container: true,
       button: true,
       label: semantics,
