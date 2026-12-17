@@ -120,7 +120,11 @@ class AppButton extends StatelessWidget {
     switch (v) {
       case AppButtonVariant.primary:
       case AppButtonVariant.danger:
-        final fill = color ?? (v == AppButtonVariant.danger ? AppColors.errorFill : AppColors.primaryFill);
+        // Con texto blanco encima: siempre la versión de relleno del color, que
+        // en oscuro no se aclara (p. ej. el rojo de «Eliminar» o «Cerrar sesión»).
+        final fill = color != null
+            ? AppColors.fillOf(color)
+            : (v == AppButtonVariant.danger ? AppColors.errorFill : AppColors.primaryFill);
         return base.merge(FilledButton.styleFrom(
           backgroundColor: fill,
           foregroundColor: AppColors.onColor,
