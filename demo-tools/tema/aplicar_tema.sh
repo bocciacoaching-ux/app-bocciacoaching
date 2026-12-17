@@ -14,6 +14,7 @@ echo "archivos de main: $(wc -l < "$LIST")"
 python3 "$D/codemod_osc.py" "$LIST"      # blancos/primarios/estados de fondo y colores sueltos
 python3 "$D/rename.py" "$D"              # nombres viejos (neutral*, accent*, ...) -> tokens con significado
 python3 "$D/btnr.py"                     # botones con radio 12
+python3 "$D/../diseno/formas.py" $(cat "$LIST")   # radios, sombras y elevación -> AppRadius/AppShadow/AppElevation
 # colores escritos a mano que entran en un token que ya tenemos -> ese token
 mkdir -p build; python3 "$D/unificar_hex.py" "$LIST" | tee build/unificar_hex.log | grep -E "^[A-Z]"; echo "detalle: build/unificar_hex.log"
 ERR=$(mktemp)
