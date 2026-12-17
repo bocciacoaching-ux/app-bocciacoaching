@@ -1067,7 +1067,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           child: Text(_firstName(s.athleteName),
               maxLines: 1,
               overflow: TextOverflow.clip,
-              style: TextStyle(fontSize: AppType.caption, color: Color.lerp(c, Colors.black, 0.35), fontWeight: FontWeight.w800, height: 1.45)),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.onTint(c), fontWeight: FontWeight.w800, height: 1.45)),
         ),
       ),
     );

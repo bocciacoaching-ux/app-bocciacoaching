@@ -155,7 +155,7 @@ class TrainingSessionCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.14),
+                  color: AppColors.tint(statusColor),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
@@ -163,7 +163,7 @@ class TrainingSessionCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: AppType.caption,
                     fontWeight: FontWeight.w700,
-                    color: Color.lerp(statusColor, Colors.black, 0.3),
+                    color: AppColors.onTint(statusColor, 0.3),
                   ),
                 ),
               ),

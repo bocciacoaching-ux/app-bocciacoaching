@@ -640,7 +640,7 @@ class _Block extends StatelessWidget {
                 style: TextStyle(
                   fontSize: AppType.caption,
                   fontWeight: FontWeight.w700,
-                  color: filled ? Colors.white : Color.lerp(color, Colors.black, 0.25),
+                  color: filled ? Colors.white : AppColors.onTint(color, 0.25),
                 ),
               ),
             ),

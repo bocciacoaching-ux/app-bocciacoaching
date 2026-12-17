@@ -120,6 +120,14 @@ abstract final class AppColors {
   /// Sombras y velos (siempre negro, con transparencia).
   static const Color shadow = Color(0xFF000000);
 
+  /// Fondo teñido de un color (pastillas, etiquetas de estado).
+  static Color tint(Color c) => c.withValues(alpha: isDark ? 0.20 : 0.14);
+
+  /// Texto de un color sobre su propio fondo teñido ([tint]): en claro se
+  /// oscurece y en oscuro se aclara, para que se lea en los dos modos.
+  static Color onTint(Color c, [double amount = 0.35]) =>
+      Color.lerp(c, isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000), amount)!;
+
   /// Sombra según el nivel: en oscuro va más fuerte, porque el negro casi
   /// no se nota sobre el azul oscuro.
   static Color shadowOf(double lightAlpha, double darkAlpha) =>

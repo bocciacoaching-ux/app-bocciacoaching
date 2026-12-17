@@ -201,7 +201,7 @@ class _AlertRow extends StatelessWidget {
                 const SizedBox(width: AppSpace.s4),
                 Expanded(
                   child: Text(alert.suggestion!,
-                      style: TextStyle(fontSize: AppType.label, color: Color.lerp(color, Colors.black, 0.25), height: 1.3)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.onTint(color, 0.25), height: 1.3)),
                 ),
               ]),
             ],

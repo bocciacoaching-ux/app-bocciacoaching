@@ -355,12 +355,12 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppRadius.md)),
+        decoration: BoxDecoration(color: AppColors.tint(color), borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Text(text,
             style: TextStyle(
               fontSize: AppType.label,
               fontWeight: FontWeight.w600,
-              color: Color.lerp(color, Colors.black, 0.35),
+              color: AppColors.onTint(color),
             )),
       );
 }
