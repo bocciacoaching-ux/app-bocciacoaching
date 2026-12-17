@@ -92,7 +92,7 @@ class TrainingSessionCard extends StatelessWidget {
         color: AppColors.surface,
         elevation: elevated ? 8 : 0,
         shadowColor: Colors.black26,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -138,7 +138,7 @@ class TrainingSessionCard extends StatelessWidget {
                       if (!b.isTheory && b.throws > 0) '${b.name}: ${b.throws}',
                   ].join('\n'),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                     child: SizedBox(
                       height: large ? 8 : 6,
                       child: Row(children: [
@@ -156,7 +156,7 @@ class TrainingSessionCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
                   s.inProgress && s.throws > 0 ? '$statusLabel · ${(s.doneThrows * 100 / s.throws).round()} %' : statusLabel,
@@ -191,13 +191,13 @@ class TrainingWeekLoad extends StatelessWidget {
     Widget bar(int v, Color c) => Container(
           width: 12,
           height: v == 0 ? 0 : 4 + 60.0 * v / maxV,
-          decoration: BoxDecoration(color: c, borderRadius: const BorderRadius.vertical(top: Radius.circular(4))),
+          decoration: BoxDecoration(color: c, borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs))),
         );
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -262,7 +262,7 @@ class _Legend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.xs))),
         const SizedBox(width: AppSpace.s4),
         Text(text, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ]);
@@ -360,7 +360,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
                 : isToday
                     ? AppColors.primary10
                     : AppColors.surfaceVariant.withValues(alpha: 0.7),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: hovering ? AppColors.success : (isToday ? AppColors.primary : Colors.transparent),
               width: 2,
@@ -388,7 +388,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
                 margin: const EdgeInsets.only(bottom: AppSpace.s8),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: AppColors.success, width: 1.5),
                 ),
                 child: Text(
@@ -410,7 +410,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     side: BorderSide(color: AppColors.border),
                   ),
                 ),
@@ -464,14 +464,14 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
           Expanded(
             child: Material(
               color: _sameDay(d, _selected) ? AppColors.primary : AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 onTap: () => setState(() => _selected = d),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
                       color: _sameDay(d, widget.week.today) ? AppColors.primary : AppColors.surfaceVariant,
                     ),
@@ -536,7 +536,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -547,7 +547,7 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
             ]),
             const SizedBox(height: AppSpace.s8),
             ClipRRect(
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
               child: LinearProgressIndicator(
                 value: (load.done / load.planned).clamp(0.0, 1.0),
                 minHeight: 10,

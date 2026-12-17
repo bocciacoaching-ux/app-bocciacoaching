@@ -118,7 +118,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(widget.pickMode ? 'Elige un cuestionario' : 'Entrenamiento teórico',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
@@ -191,7 +191,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
               height: 46,
               decoration: BoxDecoration(
                 gradient: LinearGradient(colors: [AppColors.chart4Fill, AppColors.chart3Fill]),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: const Icon(Icons.auto_awesome_rounded, color: AppColors.white),
             ),

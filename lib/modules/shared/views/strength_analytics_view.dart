@@ -622,7 +622,7 @@ class _Bars extends StatelessWidget {
                     toY: values[i].clamp(0, maxY).toDouble(),
                     color: colors[i % colors.length],
                     width: barW,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                   ),
                 ]),
             ],

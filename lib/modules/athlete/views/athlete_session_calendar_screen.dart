@@ -190,7 +190,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text('Mi Calendario',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.titleSm, color: AppColors.textStrong)),
         actions: const [ProfileMenuButton(), SizedBox(width: AppSpace.s8)],
@@ -467,7 +467,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                 margin: const EdgeInsets.only(top: AppSpace.s6),
                 width: 16,
                 height: 16,
-                decoration: BoxDecoration(color: e.color, borderRadius: BorderRadius.circular(4)),
+                decoration: BoxDecoration(color: e.color, borderRadius: BorderRadius.circular(AppRadius.xs)),
               ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
@@ -820,7 +820,7 @@ class _EventBlock extends StatelessWidget {
     final color = event.color;
     return Material(
       color: done ? color.withValues(alpha: 0.12) : color.withValues(alpha: 0.9),
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -888,14 +888,14 @@ class _MonthChip extends StatelessWidget {
     final solid = filled && !done;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(AppRadius.xs),
       child: Container(
         height: 19,
         margin: const EdgeInsets.only(bottom: 1),
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
         decoration: BoxDecoration(
           color: solid ? color : (done ? color.withValues(alpha: 0.10) : Colors.transparent),
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(AppRadius.xs),
         ),
         child: Row(children: [
           if (!solid) ...[
@@ -934,7 +934,7 @@ class _AgendaCard extends StatelessWidget {
     final done = s.isCompleted;
     return Material(
       color: done ? event.color.withValues(alpha: 0.08) : event.color.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -964,7 +964,7 @@ class _AgendaCard extends StatelessWidget {
             const SizedBox(width: AppSpace.s8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-              decoration: BoxDecoration(color: status.$2.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: status.$2.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Text(status.$1, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: status.$2)),
             ),
           ]),

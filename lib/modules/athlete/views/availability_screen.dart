@@ -107,7 +107,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
       drawer: const AppDrawer(activeRoute: AppDrawerRoute.disponibilidad),
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         leading: Navigator.of(context).canPop() && !AppScaffold.usesPersistentDrawer(context)
             ? IconButton(tooltip: 'Volver',
                 icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
@@ -165,7 +165,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                       hintText: 'Ej.: los martes salgo de clase a las 4 p. m.; el sábado solo hasta mediodía.',
                       filled: true,
                       fillColor: AppColors.surface,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                     ),
                   ),
                   const SizedBox(height: AppSpace.s8),
@@ -186,7 +186,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.primary10,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.event_available_outlined, color: AppColors.primary),
@@ -218,7 +218,7 @@ class _DayCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s8, AppSpace.s12),
       decoration: BoxDecoration(
         color: d.available ? AppColors.surface : AppColors.background,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: d.available ? AppColors.primary.withValues(alpha: 0.35) : AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -312,7 +312,7 @@ class AvailabilityWeekStrip extends StatelessWidget {
                 height: 58,
                 decoration: BoxDecoration(
                   color: d.available ? AppColors.primaryFill : AppColors.background,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: d.available ? AppColors.primary : AppColors.border),
                 ),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [

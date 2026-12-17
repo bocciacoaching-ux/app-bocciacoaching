@@ -35,7 +35,7 @@ class CoachOnlyView extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         automaticallyImplyLeading: canPop,
         title: Text('Evaluaciones',
             style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
@@ -53,7 +53,7 @@ class CoachOnlyView extends StatelessWidget {
                   height: 72,
                   decoration: BoxDecoration(
                     color: AppColors.primary10,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                   ),
                   child: Icon(Icons.lock_person_outlined, color: AppColors.primary, size: 34),
                 ),

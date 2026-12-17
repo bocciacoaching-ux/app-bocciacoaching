@@ -251,7 +251,7 @@ class _WellnessQuestionnaireScreenState
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           automaticallyImplyLeading: !_args.mandatory,
           title: Text(title,
               style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -351,7 +351,7 @@ class _WellnessQuestionnaireScreenState
               disabledBackgroundColor: AppColors.border,
               disabledForegroundColor: AppColors.borderStrong.withAlpha(0xB3),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
             child: _submitting
                 ? const SizedBox(
@@ -390,7 +390,7 @@ class _WellnessQuestionnaireScreenState
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -412,7 +412,7 @@ class _WellnessQuestionnaireScreenState
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: TextField(
@@ -451,7 +451,7 @@ class _ProgressHeader extends StatelessWidget {
                   fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
           const SizedBox(height: AppSpace.s6),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: total == 0 ? 0 : answered / total,
               minHeight: 8,
@@ -480,7 +480,7 @@ class _InfoBanner extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(

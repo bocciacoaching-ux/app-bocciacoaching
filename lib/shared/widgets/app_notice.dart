@@ -85,7 +85,7 @@ abstract final class AppNotice {
     final handler = onAction ?? action?.onPressed;
     return SnackBar(
       backgroundColor: Colors.transparent,
-      elevation: 0,
+      elevation: AppElevation.none,
       padding: EdgeInsets.zero,
       behavior: SnackBarBehavior.floating,
       margin: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s16),
@@ -124,11 +124,9 @@ class _NoticeCard extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(color: c.withValues(alpha: 0.25)),
-              boxShadow: [
-                BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 8)),
-              ],
+              boxShadow: AppShadow.lg,
             ),
             clipBehavior: Clip.antiAlias,
             child: IntrinsicHeight(

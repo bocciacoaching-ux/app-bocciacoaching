@@ -254,7 +254,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
         isDense: true,
         filled: true,
         fillColor: AppColors.surface,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       ),
       items: [
         const DropdownMenuItem<String?>(value: null, child: Text('Todo el equipo')),
@@ -619,13 +619,13 @@ class _ComponentCard extends StatelessWidget {
     final eff = comp.v.effectiveness;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: selected ? color.withValues(alpha: 0.08) : AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: selected ? color : AppColors.border, width: selected ? 1.8 : 1),
         ),
         child: Column(
@@ -635,7 +635,7 @@ class _ComponentCard extends StatelessWidget {
               Container(
                 width: 34,
                 height: 34,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppRadius.sm)),
                 child: Icon(TrainingComponentStyle.icon(comp.key), color: color, size: 19),
               ),
               const SizedBox(width: AppSpace.s8),
@@ -650,7 +650,7 @@ class _ComponentCard extends StatelessWidget {
             Text('efectividad', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s8),
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
               child: LinearProgressIndicator(
                 value: ((comp.v.compliance ?? 0) / 100).clamp(0, 1).toDouble(),
                 minHeight: 6,
@@ -682,7 +682,7 @@ class _AthleteRow extends StatelessWidget {
     final eff = row.v.effectiveness;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s4),
         child: Row(
@@ -740,7 +740,7 @@ class _MiniChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(6)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Text(text, style: TextStyle(fontSize: AppType.caption, color: color, fontWeight: FontWeight.w700)),
       );
 }

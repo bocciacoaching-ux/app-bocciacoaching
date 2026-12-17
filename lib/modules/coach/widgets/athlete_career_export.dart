@@ -164,7 +164,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
             if (_error != null) ...[
               Container(
                 padding: const EdgeInsets.all(AppSpace.s12),
-                decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Row(children: [
                   Icon(Icons.error_outline_rounded, color: AppColors.error, size: 20),
                   const SizedBox(width: AppSpace.s8),
@@ -210,7 +210,7 @@ class _CareerExportDialogState extends State<_CareerExportDialog> {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
               minimumSize: const Size(0, 46),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
             child: const Text('Cancelar'),
           ),
@@ -308,22 +308,22 @@ class _FormatOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: selected ? AppColors.primary10 : AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
             ),
             child: Row(children: [
               Container(
                 width: 42,
                 height: 42,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Icon(icon, color: color),
               ),
               const SizedBox(width: AppSpace.s12),

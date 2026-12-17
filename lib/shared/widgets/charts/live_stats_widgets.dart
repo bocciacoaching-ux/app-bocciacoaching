@@ -46,7 +46,7 @@ class LiveStatsHeader extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -63,7 +63,7 @@ class LiveStatsHeader extends StatelessWidget {
         ],
         const SizedBox(height: AppSpace.s12),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
@@ -97,7 +97,7 @@ class _LivePillState extends State<_LivePill> with SingleTickerProviderStateMixi
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-      decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         FadeTransition(
           opacity: Tween(begin: 0.35, end: 1.0).animate(_c),
@@ -142,7 +142,7 @@ class KpiTile extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(children: [
@@ -151,7 +151,7 @@ class KpiTile extends StatelessWidget {
           height: 40,
           child: ring == null
               ? Container(
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11)),
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
                   child: Icon(icon, color: color, size: 20),
                 )
               : Stack(alignment: Alignment.center, children: [
@@ -225,9 +225,9 @@ class LiveSection extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
-        boxShadow: [BoxShadow(color: AppColors.shadow.withValues(alpha: 0.03), blurRadius: 8, offset: const Offset(0, 2))],
+        boxShadow: AppShadow.sm,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -281,7 +281,7 @@ class LiveBarRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Container(width: 9, height: 9, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+          Container(width: 9, height: 9, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.xs))),
           const SizedBox(width: AppSpace.s6),
           Expanded(
             child: Text(label,
@@ -293,7 +293,7 @@ class LiveBarRow extends StatelessWidget {
         ]),
         const SizedBox(height: AppSpace.s4),
         ClipRRect(
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(AppRadius.xs),
           child: LinearProgressIndicator(
             value: fraction.clamp(0.0, 1.0),
             minHeight: 7,
@@ -405,7 +405,7 @@ class AverageBarChart extends StatelessWidget {
                   color: averages[i] == null
                       ? Colors.transparent
                       : (colors != null ? colors![i] : averageColor(averages[i]!)),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                   backDrawRodData: BackgroundBarChartRodData(show: true, toY: 5, color: AppColors.background),
                 ),
               ]),
@@ -554,7 +554,7 @@ class ScoreDistributionChart extends StatelessWidget {
                     height: maxC == 0 ? 4 : math.max(4, 82 * counts[i] / maxC),
                     decoration: BoxDecoration(
                       color: counts[i] == 0 ? AppColors.surfaceVariant : scoreColor(i),
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                     ),
                   ),
                 ]),
@@ -651,7 +651,7 @@ class _BiasText extends StatelessWidget {
     final right = points.where((p) => p.score < 5 && p.x > 50).length;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
-      decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(children: [
         Icon(Icons.my_location_rounded, size: 16, color: AppColors.primary),
         const SizedBox(width: AppSpace.s8),
@@ -796,7 +796,7 @@ class RecentScoresStrip extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: i < recent.length ? scoreColor(recent[i]) : AppColors.background,
-                borderRadius: BorderRadius.circular(7),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 border: i == recent.length - 1 ? Border.all(color: AppColors.headerGradientTop, width: 2) : null,
               ),
               child: i < recent.length

@@ -190,13 +190,7 @@ abstract final class MacroStyle {
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  static final cardShadow = [
-    BoxShadow(
-      color: Color.fromRGBO(0, 0, 0, 0.04),
-      blurRadius: 8,
-      offset: Offset(0, 2),
-    ),
-  ];
+  static List<BoxShadow> get cardShadow => AppShadow.sm;
 }
 
 enum MacroStatus {
@@ -246,14 +240,8 @@ class MacroHeader extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppShadow.glow(AppColors.headerGradientTop),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -291,7 +279,7 @@ class MacroHeader extends StatelessWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   color: AppColors.onColorOverlay,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Icon(icon, color: AppColors.white, size: 28),
               ),
@@ -333,7 +321,7 @@ class MacroHeaderChip extends StatelessWidget {
         color: highlight
             ? AppColors.secondary
             : AppColors.onColorOverlay,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -374,7 +362,7 @@ class MacroSectionTitle extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(icon, size: 18, color: AppColors.primary),
           ),
@@ -432,13 +420,13 @@ class MacroCard extends StatelessWidget {
       padding: margin,
       child: Material(
         color: selected ? AppColors.primary10 : AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
               boxShadow: MacroStyle.cardShadow,
             ),
@@ -471,7 +459,7 @@ class MacroTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -579,7 +567,7 @@ class MacroPeriodBar extends StatelessWidget {
                 width: 3,
                 decoration: BoxDecoration(
                   color: AppColors.textStrong,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   border: Border.all(color: AppColors.white, width: 0.5),
                 ),
               ),
@@ -614,7 +602,7 @@ class MacroPeriodLegend extends StatelessWidget {
                 height: 10,
                 decoration: BoxDecoration(
                   color: MacroStyle.period(t),
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                 ),
               ),
               const SizedBox(width: AppSpace.s4),

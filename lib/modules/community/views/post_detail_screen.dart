@@ -204,7 +204,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       context: context,
       showDragHandle: true,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           for (final o in _commentOptions(c))
@@ -284,7 +284,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           leading: BackButton(onPressed: _close),
           title: const Text('Publicación', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
           centerTitle: true,
@@ -347,7 +347,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
             excludeSemantics: true,
             child: InkWell(
               onTap: () => openFeedProfile(context, c.author.userId),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadius.xl),
               child: FeedAvatar(c.author, radius: reply ? 13 : 16),
             ),
           ),
@@ -358,7 +358,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
               onLongPress: () => _commentSheet(c),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s8),
-                decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s2, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     VerifiedName(c.author.name,
@@ -395,7 +395,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 padding: const EdgeInsets.only(left: AppSpace.s4, top: AppSpace.s2),
                 child: Row(children: [
                   InkWell(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     onTap: (_post?.hidden ?? false) ? null : () => setState(() => _pickingComment = c.id),
                     onLongPress: (_post?.hidden ?? false)
                         ? null
@@ -414,7 +414,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   ),
                   if (!(_post?.hidden ?? false))
                     InkWell(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                       onTap: () => _reply(c),
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s4),
@@ -513,7 +513,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                   filled: true,
                   fillColor: AppColors.background,
                   contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.xl), borderSide: BorderSide.none),
                 ),
               ),
             ),

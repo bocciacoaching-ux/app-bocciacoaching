@@ -82,7 +82,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         leading: IconButton(
           tooltip: widget.modal ? 'Cerrar' : 'Volver',
@@ -109,7 +109,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
               padding: const EdgeInsets.all(AppSpace.s12),
               decoration: BoxDecoration(
                 color: AppColors.primary10,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,7 +232,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
                 padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(
                   color: AppColors.errorBg,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Row(
                   children: [
@@ -278,15 +278,15 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
         fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.all(AppSpace.s12),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: AppColors.borderStrong),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: AppColors.borderStrong),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: AppColors.primary, width: 1.5),
         ),
       );

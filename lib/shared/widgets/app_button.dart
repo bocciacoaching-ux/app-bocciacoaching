@@ -113,7 +113,7 @@ class AppButton extends StatelessWidget {
       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: md ? AppSpace.s16 : AppSpace.s12)),
       // 16 solo en los botones a todo el ancho; en filas y tarjetas, 14 para que el texto entre.
       textStyle: WidgetStatePropertyAll(TextStyle(fontSize: md && expand ? AppType.bodyLg : AppType.body, fontWeight: FontWeight.w600)),
-      shape: const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12)))),
+      shape: const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)))),
       iconSize: WidgetStatePropertyAll(md ? 20 : 18),
       elevation: const WidgetStatePropertyAll(0),
     );

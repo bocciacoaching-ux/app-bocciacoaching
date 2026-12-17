@@ -24,7 +24,7 @@ class ThemeModeSelector extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpace.s2),
             decoration: BoxDecoration(
               color: AppColors.surfaceVariant,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(
               children: [
@@ -54,11 +54,11 @@ class _Option extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: selected ? AppColors.surface : Colors.transparent,
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         elevation: selected ? 1 : 0,
         shadowColor: AppColors.shadow.withValues(alpha: 0.3),
         child: InkWell(
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           onTap: () => ThemeController.instance.setMode(mode),
           child: SizedBox(
             height: 48,

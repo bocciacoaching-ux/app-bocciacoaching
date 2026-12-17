@@ -36,7 +36,7 @@ class CoachHero extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.onColorOverlay,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(e.type.toLowerCase().contains('compet') ? 'PRÓXIMA COMPETENCIA' : 'PRÓXIMO EVENTO',
@@ -65,7 +65,7 @@ class CoachHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         gradient: LinearGradient(
           colors: [Color(0xFF2F5D78), AppColors.primaryFill],
           begin: Alignment.topLeft,
@@ -91,7 +91,7 @@ class CoachHero extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                     decoration: BoxDecoration(
                       color: AppColors.onColorOverlay,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Text(c, style: const TextStyle(fontSize: AppType.label, color: Colors.white)),
                   ),
@@ -151,7 +151,7 @@ class _KpiTile extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -159,7 +159,7 @@ class _KpiTile extends StatelessWidget {
             Container(
               width: 26,
               height: 26,
-              decoration: BoxDecoration(color: k.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(color: k.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.sm)),
               child: Icon(k.icon, size: 15, color: k.color),
             ),
             const SizedBox(width: AppSpace.s8),
@@ -261,10 +261,10 @@ class CoachTodayCard extends StatelessWidget {
         if (w.available) ...[
           InkWell(
             onTap: onOpenWellness,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: SizedBox(
                   height: 10,
                   child: w.total == 0
@@ -355,7 +355,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Text(text,
             style: TextStyle(
               fontSize: AppType.label,
@@ -505,7 +505,7 @@ class CoachSessionsChart extends StatelessWidget {
                         BarChartRodData(
                           toY: (x.sessionsDone + x.sessionsMissed).toDouble(),
                           width: 18,
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                           rodStackItems: [
                             BarChartRodStackItem(0, x.sessionsDone.toDouble(), AppColors.primary),
                             if (x.sessionsMissed > 0)
@@ -693,7 +693,7 @@ class CoachRosterTable extends StatelessWidget {
               margin: const EdgeInsets.only(right: AppSpace.s2),
               decoration: BoxDecoration(
                 color: w == null ? TeamWellnessStyle.empty : TeamWellnessStyle.levelColor(w.level),
-                borderRadius: BorderRadius.circular(3.5),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
               ),
             ),
         ]),
@@ -708,7 +708,7 @@ class CoachRosterTable extends StatelessWidget {
             : Row(children: [
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                     child: LinearProgressIndicator(
                       value: (r.compliance! / 100).clamp(0.0, 1.0),
                       minHeight: 8,

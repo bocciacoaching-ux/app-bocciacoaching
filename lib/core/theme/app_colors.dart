@@ -120,6 +120,11 @@ abstract final class AppColors {
   /// Sombras y velos (siempre negro, con transparencia).
   static const Color shadow = Color(0xFF000000);
 
+  /// Sombra según el nivel: en oscuro va más fuerte, porque el negro casi
+  /// no se nota sobre el azul oscuro.
+  static Color shadowOf(double lightAlpha, double darkAlpha) =>
+      shadow.withValues(alpha: isDark ? darkAlpha : lightAlpha);
+
   // ──────────────────────────────────────────────────────────────────
   // Estados
   // ──────────────────────────────────────────────────────────────────
@@ -292,4 +297,31 @@ abstract final class AppColors {
     if (c == planRecovery) return planRecoveryFill;
     return c;
   }
+}
+
+/// Escala de sombras. Las tarjetas no llevan sombra (se separan con
+/// [AppColors.border]); la sombra es para lo que flota sobre el contenido.
+abstract final class AppShadow {
+  /// Sin sombra.
+  static const List<BoxShadow> none = [];
+
+  /// Apenas levantado: tarjetas destacadas, elementos al pasar el mouse.
+  static List<BoxShadow> get sm => [
+        BoxShadow(color: AppColors.shadowOf(0.06, 0.30), offset: const Offset(0, 1), blurRadius: 3),
+      ];
+
+  /// Flota sobre el contenido: menús, selectores, paneles anclados.
+  static List<BoxShadow> get md => [
+        BoxShadow(color: AppColors.shadowOf(0.10, 0.40), offset: const Offset(0, 4), blurRadius: 12),
+      ];
+
+  /// Brillo de color bajo los encabezados con degradado de la marca.
+  static List<BoxShadow> glow(Color color) => [
+        BoxShadow(color: color.withValues(alpha: 0.25), offset: const Offset(0, 6), blurRadius: 14),
+      ];
+
+  /// Encima de todo: diálogos, hojas y elementos que se arrastran.
+  static List<BoxShadow> get lg => [
+        BoxShadow(color: AppColors.shadowOf(0.16, 0.50), offset: const Offset(0, 12), blurRadius: 32),
+      ];
 }

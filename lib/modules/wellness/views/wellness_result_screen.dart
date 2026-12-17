@@ -109,7 +109,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           automaticallyImplyLeading: !widget.args.fromSubmission,
           title: Text(
             a.athleteName != null && !WellnessNavigation.isAthlete(context)
@@ -246,7 +246,7 @@ class _Header extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s20),
         decoration: BoxDecoration(
           color: legacy ? AppColors.surfaceVariant : style.color,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: ExcludeSemantics(
           child: Column(
@@ -306,7 +306,7 @@ class _Header extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSpace.s8),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -351,7 +351,7 @@ class _AlertCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: AppColors.warningContainer,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.readinessAmber, width: 1.5),
           ),
           child: Row(
@@ -397,7 +397,7 @@ class _Section extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -459,7 +459,7 @@ class _ActionList extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: (highlightColor ?? AppColors.error)
                       .withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(
                       color: highlightColor ?? AppColors.error, width: 1.5),
                 ),
@@ -574,7 +574,7 @@ class _AnswerRow extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Text(valueText,
                   style: TextStyle(

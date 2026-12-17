@@ -197,7 +197,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         leadingWidth: 96,
         leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
         title: Text(_editing ? 'Editar publicación' : 'Nueva publicación',
@@ -283,7 +283,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               children: [
                 for (var i = 0; i < _images.length; i++)
                   Stack(fit: StackFit.expand, children: [
-                    ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(_images[i].bytes, fit: BoxFit.cover, semanticLabel: 'Imagen ${i + 1} adjunta')),
+                    ClipRRect(borderRadius: BorderRadius.circular(AppRadius.md), child: Image.memory(_images[i].bytes, fit: BoxFit.cover, semanticLabel: 'Imagen ${i + 1} adjunta')),
                     Positioned(
                       top: 6,
                       right: 6,
@@ -336,7 +336,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               initialValue: _teamId,
               decoration: InputDecoration(
                 labelText: 'Equipo',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
               ),
               items: [
                 for (final t in _options!.teams)
@@ -363,7 +363,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.s8),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: enabled
             ? () => setState(() {
                   _audience = a;
@@ -376,7 +376,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
             decoration: BoxDecoration(
               color: selected ? AppColors.primaryContainer : AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1.5),
             ),
             child: Row(children: [

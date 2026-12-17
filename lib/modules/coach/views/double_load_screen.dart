@@ -67,7 +67,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: const Text('Autorizar doble carga'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${r.requesterName} (${r.requesterTeamName}) podrá programar a ${r.athleteName} el ${_date(r.date)}.'),
@@ -79,7 +79,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
             decoration: InputDecoration(
               labelText: 'Indicaciones (opcional)',
               hintText: 'Ej.: solo técnica suave, máximo 150 lanzamientos',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
           ),
         ]),
@@ -120,7 +120,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
               onChanged: (_) => setSheet(() {}),
               decoration: InputDecoration(
                 labelText: 'Motivo (obligatorio, le llega a ${r.requesterName.split(' ').first})',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
               ),
             ),
             Row(children: [
@@ -186,7 +186,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           centerTitle: true,
           title: Column(children: [
             const Text('Doble carga', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
@@ -204,7 +204,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                     const SizedBox(width: AppSpace.s6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
-                      decoration: BoxDecoration(color: AppColors.errorFill, borderRadius: BorderRadius.circular(9)),
+                      decoration: BoxDecoration(color: AppColors.errorFill, borderRadius: BorderRadius.circular(AppRadius.sm)),
                       child: Text('$pending',
                           style: const TextStyle(color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w700)),
                     ),
@@ -286,7 +286,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
 
   Widget _infoNote(String text) => Container(
         padding: const EdgeInsets.all(AppSpace.s12),
-        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.shield_outlined, size: 18, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
@@ -303,7 +303,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Text(label, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: color)),
     );
   }
@@ -314,14 +314,14 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
     final sub = incoming ? r.requesterTeamName : 'Selección';
     return Card(
       margin: const EdgeInsets.only(top: AppSpace.s8),
-      elevation: 0,
+      elevation: AppElevation.none,
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         side: BorderSide(color: AppColors.border),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: incoming ? null : () => _openWeek(r),
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s12),
@@ -342,7 +342,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
                         decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(7)),
+                            color: AppColors.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.sm)),
                         child: Text(r.levelLabel,
                             style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
                       ),
@@ -355,7 +355,7 @@ class _DoubleLoadScreenState extends State<DoubleLoadScreen> {
             const SizedBox(height: AppSpace.s8),
             Container(
               padding: const EdgeInsets.all(AppSpace.s8),
-              decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Row(children: [
                 Icon(Icons.event_rounded, size: 18, color: AppColors.error),
                 const SizedBox(width: AppSpace.s8),

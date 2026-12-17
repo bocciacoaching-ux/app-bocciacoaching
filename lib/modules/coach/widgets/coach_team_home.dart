@@ -490,7 +490,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: m.progress,
               minHeight: 6,
@@ -547,7 +547,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           Container(
             width: 50,
             padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Column(children: [
               Text(start == null ? '—' : '${start.day}',
                   style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: color)),
@@ -645,7 +645,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
             Row(children: [
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   child: LinearProgressIndicator(
                     value: a.progress,
                     minHeight: 6,
@@ -697,7 +697,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     return Container(
       width: 38,
       height: 38,
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Icon(_kindIcon(kind), color: color, size: 20),
     );
   }
@@ -715,7 +715,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(11)),
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(icon, color: AppColors.primary, size: 20),
           ),
           const SizedBox(width: AppSpace.s12),

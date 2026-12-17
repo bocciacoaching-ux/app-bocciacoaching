@@ -188,7 +188,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       drawer: AppDrawer(activeRoute: AppDrawerRoute.entrenamiento),
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : IconButton(tooltip: 'Abrir menú',
@@ -517,7 +517,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(children: [
         Row(children: [
@@ -551,7 +551,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           MacroHeaderChip(icon: Icons.check_circle_outline_rounded, label: '$done realizadas'),
           if (!isThisWeek)
             InkWell(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadius.xl),
               onTap: () {
                 final t = dayOnly(DateTime.now());
                 setState(() => _weekStart = t.subtract(Duration(days: t.weekday - 1)));
@@ -574,7 +574,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             width: 12,
             height: 12,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
               border: Border.all(color: AppColors.borderStrong, style: BorderStyle.solid),
             ),
           ),
@@ -584,7 +584,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       ]);
 
   Widget _legendDot(Color c, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 12, height: 12, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3))),
+        Container(width: 12, height: 12, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(AppRadius.xs))),
         SizedBox(width: AppSpace.s4),
         Text(text, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ]);
@@ -696,7 +696,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               : '${_dayNames[i]}: ${info!.$1}${s.duration > 0 ? ' · ${s.duration} min' : ''}'
                   '${s.scheduledTime == null ? '' : ' · ${s.scheduledTime}'} · mantén presionado para agregar otra',
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: many
             ? () => _daySessionsSheet(micro, i, daySessions)
             : s != null
@@ -709,13 +709,13 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           height: 58,
           foregroundDecoration: unavailable && s == null
               ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: AppColors.warning.withValues(alpha: 0.6)),
                 )
               : null,
           decoration: BoxDecoration(
             color: color ?? (inMicro ? (unavailable ? AppColors.background : AppColors.surface) : AppColors.background),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: today ? AppColors.headerGradientTop : (color ?? (inMicro ? AppColors.border : AppColors.surfaceVariant)),
               width: today ? 2 : 1,
@@ -756,11 +756,11 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   }
 
   Widget _miniAction(IconData icon, String label, VoidCallback onTap) => InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-          decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.xl)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 15, color: AppColors.primary),
             SizedBox(width: AppSpace.s4),
@@ -948,7 +948,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           avatar: Container(
             width: 18,
             height: 12,
-            decoration: BoxDecoration(color: AppColors.headerGradientTop, borderRadius: BorderRadius.circular(3)),
+            decoration: BoxDecoration(color: AppColors.headerGradientTop, borderRadius: BorderRadius.circular(AppRadius.xs)),
           ),
           label: Text('Mis actividades (${_monthAgenda?.activities.length ?? 0})'),
           selected: _showActivities,
@@ -969,7 +969,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
@@ -1048,7 +1048,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   Widget _barActivity(CoachActivity a) => Container(
         height: 14,
         padding: EdgeInsets.symmetric(horizontal: AppSpace.s2),
-        decoration: BoxDecoration(color: a.type.color, borderRadius: BorderRadius.circular(3)),
+        decoration: BoxDecoration(color: a.type.color, borderRadius: BorderRadius.circular(AppRadius.xs)),
         child: Text(a.title,
             maxLines: 1,
             overflow: TextOverflow.clip,
@@ -1093,7 +1093,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           padding: EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
           child: Text('Nada programado este día. Mantén presionado un día del calendario para crear una actividad.',
@@ -1132,9 +1132,9 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       padding: EdgeInsets.only(bottom: AppSpace.s8),
       child: Material(
         color: c,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: () => _editActivity(a),
           child: Padding(
             padding: EdgeInsets.all(AppSpace.s12),
@@ -1142,7 +1142,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Icon(a.type.icon, color: AppColors.white, size: 20),
               ),
               SizedBox(width: AppSpace.s12),
@@ -1170,7 +1170,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpace.s8),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: () => _openSession(s.id),
         child: HatchedBox(
           color: c,
@@ -1203,7 +1203,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(icon, size: 13, color: c),
                     SizedBox(width: AppSpace.s2),

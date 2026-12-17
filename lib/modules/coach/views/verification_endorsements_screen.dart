@@ -80,7 +80,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: const Text('Avales de tus atletas', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
@@ -93,7 +93,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
               Container(
                 padding: const EdgeInsets.all(AppSpace.s12),
                 margin: const EdgeInsets.only(bottom: AppSpace.s12),
-                decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Row(children: [
                   Icon(Icons.info_outline_rounded, color: AppColors.warning),
                   const SizedBox(width: AppSpace.s8),
@@ -120,7 +120,7 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
                 padding: const EdgeInsets.all(AppSpace.s16),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Row(children: [
@@ -153,8 +153,8 @@ class _VerificationEndorsementsScreenState extends State<VerificationEndorsement
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.primaryContainer,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF9CC3EC), width: 1.4),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.primary20, width: 1.4),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('${r.athleteName} te pidió un aval', style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),

@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Widget que dibuja el componente de evaluación de control de dirección.
 ///
@@ -90,17 +91,11 @@ class DirectionTargetWidgetState extends State<DirectionTargetWidget> {
           width: widget.size,
           height: height,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadow.withValues(alpha: 0.12),
-                blurRadius: 12,
-                spreadRadius: 2,
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            boxShadow: AppShadow.md,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: CustomPaint(
               size: Size(widget.size, height),
               painter: DirectionCourtPainter(selection: selection),

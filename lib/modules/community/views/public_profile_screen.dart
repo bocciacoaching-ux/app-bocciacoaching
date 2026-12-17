@@ -218,7 +218,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(p?.isMe == true ? 'Mis publicaciones' : 'Perfil',
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
@@ -300,7 +300,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
 
   Widget _stat(int n, String label, int tab) => InkWell(
         onTap: () => _tabs.animateTo(_tab(tab)),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
           child: Column(children: [

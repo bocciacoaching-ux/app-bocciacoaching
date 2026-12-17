@@ -161,7 +161,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
                         horizontal: AppSpace.s12, vertical: AppSpace.s12),
                     decoration: BoxDecoration(
                       color: Colors.white.withAlpha(25),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(
                           color: Colors.white.withAlpha(77)),
                     ),
@@ -219,7 +219,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
                       vertical: AppSpace.s12,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     textStyle: const TextStyle(
                       fontSize: AppType.bodyLg,

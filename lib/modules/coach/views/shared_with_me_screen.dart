@@ -47,7 +47,7 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: const Text('Compartido conmigo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
         actions: [
@@ -67,7 +67,7 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(AppSpace.s12),
-              decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(Icons.handshake_outlined, color: AppColors.primary),
                 SizedBox(width: AppSpace.s8),
@@ -89,7 +89,7 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
                   isDense: true,
                   filled: true,
                   fillColor: AppColors.surface,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                 ),
               ),
             ],
@@ -103,7 +103,7 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
                 padding: const EdgeInsets.all(AppSpace.s16),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Text(
@@ -128,11 +128,11 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
   Widget _card(SharedAthlete a) => Material(
         color: AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           side: BorderSide(color: AppColors.border),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: () => Navigator.of(context)
               .push(MaterialPageRoute<void>(builder: (_) => SharedAthleteScreen(athleteId: a.athlete.id, name: a.athlete.name)))
               .then((_) => _load()),
@@ -210,7 +210,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
       return AppScaffold(
         maxContentWidth: AppContentWidth.medium,
         backgroundColor: AppColors.background,
-        appBar: AppBar(backgroundColor: AppColors.surface, elevation: 0, title: appBarTitle, centerTitle: true),
+        appBar: AppBar(backgroundColor: AppColors.surface, elevation: AppElevation.none, title: appBarTitle, centerTitle: true),
         body: Center(
           child: _error == null && d == null
               ? const CircularProgressIndicator()
@@ -228,7 +228,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           title: appBarTitle,
           centerTitle: true,
           actions: [
@@ -252,7 +252,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
             width: double.infinity,
             margin: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, 0),
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
-            decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Row(children: [
               Icon(Icons.visibility_outlined, size: 18, color: AppColors.warning),
               const SizedBox(width: AppSpace.s8),
@@ -302,9 +302,9 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
         child: Material(
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14), side: BorderSide(color: AppColors.border)),
+              borderRadius: BorderRadius.circular(AppRadius.md), side: BorderSide(color: AppColors.border)),
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             onTap: onTap,
             child: Padding(padding: const EdgeInsets.all(AppSpace.s12), child: child),
           ),
@@ -339,7 +339,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: _pctColor(e.percent).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Text(e.percent == null ? '—' : '${e.percent!.toStringAsFixed(0)}%',
                     style: TextStyle(fontWeight: FontWeight.w800, color: _pctColor(e.percent))),

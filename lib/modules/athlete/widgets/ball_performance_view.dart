@@ -115,7 +115,7 @@ class _Box extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border),
         ),
         child: child,
@@ -136,7 +136,7 @@ class _Legend extends StatelessWidget {
               Container(width: 4, height: 3, margin: const EdgeInsets.only(right: AppSpace.s2), color: color),
           ])
         else
-          Container(width: 14, height: 3, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+          Container(width: 14, height: 3, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.xs))),
         const SizedBox(width: AppSpace.s4),
         Text(label, style: const TextStyle(fontSize: AppType.caption)),
       ]);
@@ -155,7 +155,7 @@ class _InsightCard extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.all(AppSpace.s12),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14), border: Border.all(color: border)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: border)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 19, color: fg),
         const SizedBox(width: AppSpace.s8),
@@ -194,7 +194,7 @@ class _PeriodCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: p.current ? AppColors.primary : AppColors.border, width: p.current ? 1.5 : 1),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -232,7 +232,7 @@ class _PeriodCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
                   decoration: BoxDecoration(
                     color: (b.isRed ? _red : _blue).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Container(
@@ -277,7 +277,7 @@ class _AreaCell extends StatelessWidget {
         : (c < 0 ? const Color(0xFFB23A2E) : const Color(0xFF1B7A3A));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(9)),
+      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
             maxLines: 1,

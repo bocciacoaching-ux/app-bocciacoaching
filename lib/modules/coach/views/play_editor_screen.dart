@@ -947,7 +947,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
             padding: const EdgeInsets.fromLTRB(AppSpace.s8, AppSpace.s6, AppSpace.s4, AppSpace.s8),
             decoration: BoxDecoration(
               border: Border.all(color: AppColors.border),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
@@ -1170,14 +1170,14 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         padding: const EdgeInsets.only(top: AppSpace.s6),
         child: Material(
           color: on ? AppColors.primary.withValues(alpha: 0.08) : AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             onTap: () => _pickTool(t),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: on ? AppColors.primary : AppColors.border, width: on ? 2 : 1),
               ),
               child: Row(children: [
@@ -1224,7 +1224,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         padding: padding,
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.border),
         ),
         child: child,
@@ -1349,14 +1349,14 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
   Widget _stepTile(String n, String title, String body,
           {Color? dot, bool selected = false, VoidCallback? onTap, VoidCallback? onEdit}) =>
       InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: onTap,
         child: Container(
           margin: const EdgeInsets.only(top: AppSpace.s8),
           padding: const EdgeInsets.all(AppSpace.s8),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1414,7 +1414,7 @@ class _PlayEditorScreenState extends State<PlayEditorScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           centerTitle: true,
           title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
           actions: [

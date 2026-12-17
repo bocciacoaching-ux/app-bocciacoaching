@@ -191,7 +191,7 @@ class InfoCard extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: style.background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: style.foreground.withAlpha(40), width: 1),
       ),
       child: Row(
@@ -236,7 +236,7 @@ class InfoCard extends StatelessWidget {
                           vertical: AppSpace.s8,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                       ),
                       child: Text(

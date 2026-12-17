@@ -57,7 +57,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -133,7 +133,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
-                      decoration: BoxDecoration(color: AppColors.primaryContainer, borderRadius: BorderRadius.circular(12)),
+                      decoration: BoxDecoration(color: AppColors.primaryContainer, borderRadius: BorderRadius.circular(AppRadius.md)),
                       child: Text.rich(tip, style: TextStyle(fontSize: AppType.bodySm, height: 1.4, color: AppColors.textPrimary)),
                     ),
                   ],
@@ -171,7 +171,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
     Widget mini(String label, String value, String suffix) => Expanded(
           child: Container(
             padding: const EdgeInsets.all(AppSpace.s8),
-            decoration: BoxDecoration(color: AppColors.primaryContainer, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: AppColors.primaryContainer, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s2),
@@ -190,7 +190,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
       children: [
         Container(
           padding: const EdgeInsets.all(AppSpace.s12),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(children: [
             SizedBox(
               width: 88,
@@ -219,7 +219,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                 const SizedBox(height: AppSpace.s4),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(AppRadius.md)),
                   child: Text(levelName(level), style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: color)),
                 ),
                 if (diff != null) ...[
@@ -250,7 +250,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
         Text('Días por estado', style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
         const SizedBox(height: AppSpace.s8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(7),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           child: SizedBox(
             height: 12,
             child: Row(children: [seg(dist.green, _green), seg(dist.yellow, _yellow), seg(dist.red, _red)]),
@@ -397,7 +397,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                 SizedBox(width: 112, child: Text(d.label, style: const TextStyle(fontSize: AppType.bodySm))),
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: LinearProgressIndicator(
                       value: v == null ? 0 : (v / 5).clamp(0, 1).toDouble(),
                       minHeight: 10,

@@ -177,7 +177,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
     final value = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: Text('Bola ${ball + 1} · ${_phaseNames[phase]}'),
         content: TextField(
           controller: ctrl,
@@ -186,7 +186,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
           decoration: InputDecoration(
             labelText: 'Segundos',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           ),
         ),
         actions: [
@@ -259,7 +259,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: const Text('Cálculo del VPM', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: _loading
@@ -352,7 +352,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
           ]),
           const SizedBox(height: AppSpace.s12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: Row(children: [
               for (final (i, v) in [setup, gesture, collect].indexed)
                 if (v > 0)
@@ -404,7 +404,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
           padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             color: (_running ? color : AppColors.iconMuted).withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: (_running ? color : AppColors.border).withValues(alpha: 0.5)),
           ),
           child: Column(children: [
@@ -576,7 +576,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
         const SizedBox(height: AppSpace.s8),
         Container(
           padding: const EdgeInsets.all(AppSpace.s12),
-          decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
               'Minutos para lanzar: ${throwMinutes < 0 ? 0 : throwMinutes} min',

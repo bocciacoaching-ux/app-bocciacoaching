@@ -183,14 +183,8 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
         padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.surfaceVariant,
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: AppShadow.sm,
         ),
         child: Row(
           children: [
@@ -200,7 +194,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               height: 44,
               decoration: BoxDecoration(
                 color: AppColors.primary10,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Icon(
                 Icons.assessment_outlined,
@@ -263,7 +257,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
               decoration: BoxDecoration(
                 color: stateBgColor,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppRadius.xl),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -455,14 +449,8 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
       padding: const EdgeInsets.all(AppSpace.s20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.border,
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -474,7 +462,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(Icons.assessment_rounded,
                     color: AppColors.primary, size: 24),
@@ -519,7 +507,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                     const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                 decoration: BoxDecoration(
                   color: stateBgColor,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -653,14 +641,8 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
       margin: const EdgeInsets.only(bottom: AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.border,
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -674,7 +656,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
               ),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
             ),
             child: Row(
               children: [
@@ -706,7 +688,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                       const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                   decoration: BoxDecoration(
                     color: AppColors.primary20,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Text(
                     '$totalThrows tiros',
@@ -814,7 +796,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
         children: [
@@ -868,7 +850,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
         children: [
@@ -899,7 +881,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
           ),
           const SizedBox(height: AppSpace.s12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: effectivePercent,
               minHeight: 8,
@@ -968,7 +950,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -998,7 +980,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
                   color: bgColor,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Text(
                   '$hits/$throws aciertos',
@@ -1027,7 +1009,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               ),
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   child: LinearProgressIndicator(
                     value: effectiveness / 100,
                     minHeight: 6,
@@ -1067,7 +1049,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               ),
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   child: LinearProgressIndicator(
                     value: accuracy / 100,
                     minHeight: 6,
@@ -1140,14 +1122,8 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             margin: const EdgeInsets.only(bottom: AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.surfaceVariant,
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              boxShadow: AppShadow.sm,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1185,7 +1161,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                             horizontal: AppSpace.s8, vertical: AppSpace.s2),
                         decoration: BoxDecoration(
                           color: AppColors.primary10,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Text(
                           '${entry.value.length} tiros',
@@ -1234,7 +1210,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
         TableRow(
           decoration: BoxDecoration(
             color: AppColors.primary10,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           children: const [
             _TableHeader('Cajón'),
@@ -1288,7 +1264,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               height: 72,
               decoration: BoxDecoration(
                 color: AppColors.primary10,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppRadius.xl),
               ),
               child: Icon(
                 Icons.bar_chart_outlined,
@@ -1335,7 +1311,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               height: 64,
               decoration: BoxDecoration(
                 color: AppColors.errorBg,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
               child: Icon(
                 Icons.error_outline_rounded,

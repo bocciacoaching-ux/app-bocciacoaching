@@ -159,7 +159,7 @@ class _Hero extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: st.background,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
               color: st.blocked
                   ? st.color
@@ -403,7 +403,7 @@ class _RecommendationsState extends State<_Recommendations> {
                     height: 32,
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: ExcludeSemantics(
                         child: Icon(icon, size: 18, color: color)),
@@ -461,7 +461,7 @@ class _Details extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
@@ -528,7 +528,7 @@ class _Card extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(

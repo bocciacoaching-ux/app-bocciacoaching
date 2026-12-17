@@ -49,7 +49,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         centerTitle: false,
         leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
@@ -177,7 +177,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
                     const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
                 ),
                 child: Text(
                   '${teams.length}',
@@ -292,7 +292,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -371,7 +371,7 @@ class _TeamsScreenState extends State<TeamsScreen> {
       padding: const EdgeInsets.symmetric(vertical: AppSpace.s48, horizontal: AppSpace.s24),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(
           color: AppColors.surfaceVariant,
           width: 1.5,
@@ -440,19 +440,11 @@ class _TeamCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: isSelected
               ? Border.all(color: AppColors.primary, width: 2)
               : Border.all(color: AppColors.border, width: 1),
-          boxShadow: [
-            BoxShadow(
-              color: isSelected
-                  ? AppColors.primary.withAlpha(20)
-                  : const Color.fromRGBO(0, 0, 0, 0.04),
-              blurRadius: isSelected ? 12 : 6,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          boxShadow: AppShadow.sm,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -480,7 +472,7 @@ class _TeamCard extends StatelessWidget {
         source: team.image,
         width: 52,
         height: 52,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         fallback: _fallback(),
       );
     }
@@ -495,7 +487,7 @@ class _TeamCard extends StatelessWidget {
       height: 52,
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Center(
         child: Text(
@@ -575,7 +567,7 @@ class _TeamCard extends StatelessWidget {
                 const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
             decoration: BoxDecoration(
               color: AppColors.background,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -612,7 +604,7 @@ class _CategoryChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
       ),
       child: Text(
         label,
@@ -650,15 +642,9 @@ class _AdminCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border, width: 1),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.03),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadow.sm,
         ),
         child: Row(
           children: [
@@ -667,7 +653,7 @@ class _AdminCard extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 color: AppColors.primary10,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Center(
                 child: Icon(icon, color: AppColors.primary, size: 22),

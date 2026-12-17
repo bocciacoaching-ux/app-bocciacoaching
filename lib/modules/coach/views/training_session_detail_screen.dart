@@ -66,7 +66,7 @@ class _TrainingSessionDetailScreenState
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
@@ -221,7 +221,7 @@ class _TrainingSessionDetailScreenState
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -279,9 +279,9 @@ class _TrainingSessionDetailScreenState
         padding: const EdgeInsets.only(bottom: AppSpace.s16),
         child: Material(
           color: AppColors.inProgressBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => LiveTrainingScreen(sessionId: widget.sessionId),
             )),
@@ -445,7 +445,7 @@ class _TrainingSessionDetailScreenState
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(Icons.lock_outline_rounded, size: 18, color: color),
@@ -490,7 +490,7 @@ class _TrainingSessionDetailScreenState
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -502,7 +502,7 @@ class _TrainingSessionDetailScreenState
                 padding: const EdgeInsets.all(AppSpace.s8),
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(
                   Icons.fitness_center,
@@ -529,7 +529,7 @@ class _TrainingSessionDetailScreenState
                     const SizedBox(height: AppSpace.s6),
                     // Hora programada (un atleta puede tener varias sesiones el mismo día).
                     InkWell(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                       onTap: _isFinished(session) ? null : () => _editTime(session),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(Icons.schedule_rounded, size: 15, color: AppColors.primary),
@@ -589,7 +589,7 @@ class _TrainingSessionDetailScreenState
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -616,7 +616,7 @@ class _TrainingSessionDetailScreenState
           ),
           const SizedBox(height: AppSpace.s12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 10,
@@ -675,7 +675,7 @@ class _TrainingSessionDetailScreenState
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -714,7 +714,7 @@ class _TrainingSessionDetailScreenState
                     color: isSelected
                         ? color.withValues(alpha: 0.15)
                         : AppColors.background,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                     border: Border.all(
                       color: isSelected ? color : AppColors.border,
                       width: isSelected ? 1.5 : 1,
@@ -750,7 +750,7 @@ class _TrainingSessionDetailScreenState
         itemBuilder: (context, index) {
           final url = session.photoEvidences[index];
           return ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             child: Container(
               width: 120,
               height: 120,
@@ -782,7 +782,7 @@ class _TrainingSessionDetailScreenState
       padding: const EdgeInsets.all(AppSpace.s24),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Center(
@@ -854,7 +854,7 @@ class _TrainingSessionDetailScreenState
           leading: Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(_componentIcon(key), color: color, size: 19),
           ),
           title: Text(part.name ?? 'Bloque',
@@ -893,7 +893,7 @@ class _TrainingSessionDetailScreenState
           width: 46,
           padding: const EdgeInsets.symmetric(vertical: AppSpace.s2),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.sm)),
           child: Text(e.code.isEmpty ? '•' : e.code,
               style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: color)),
         ),
@@ -926,7 +926,7 @@ class _TrainingSessionDetailScreenState
                     child: Container(
                       height: 6,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
                         color: e.isDone(e.sets[i])
                             ? color
                             : e.isSkipped(e.sets[i])
@@ -981,7 +981,7 @@ class _TrainingSessionDetailScreenState
         Container(
           width: 36,
           height: 36,
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Icon(Icons.menu_book_rounded, color: color, size: 19),
         ),
         const SizedBox(width: AppSpace.s12),
@@ -1041,7 +1041,7 @@ class _TrainingSessionDetailScreenState
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1084,7 +1084,7 @@ class _TrainingSessionDetailScreenState
                         context: context,
                         builder: (ctx) => Dialog(
                           clipBehavior: Clip.antiAlias,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
                           child: AppImage(
                             source: part.photoEvidence!,
                             width: 520,
@@ -1096,7 +1096,7 @@ class _TrainingSessionDetailScreenState
                         ),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         child: AppImage(
                           source: part.photoEvidence!,
                           semanticLabel: 'Ver foto de evidencia',
@@ -1115,7 +1115,7 @@ class _TrainingSessionDetailScreenState
                     Container(
                       width: 56,
                       height: 56,
-                      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
                       child: Icon(Icons.view_agenda_outlined, color: AppColors.iconMuted),
                     ),
                   const SizedBox(width: AppSpace.s12),
@@ -1160,7 +1160,7 @@ class _TrainingSessionDetailScreenState
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(AppSpace.s12),
-            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Text('“${session.athleteFeedback}”',
                 style: AppTextStyles.bodyMedium.copyWith(fontStyle: FontStyle.italic)),
           ),
@@ -1176,7 +1176,7 @@ class _TrainingSessionDetailScreenState
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: Text(title),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           TextField(
@@ -1274,7 +1274,7 @@ class _TrainingSessionDetailScreenState
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1342,7 +1342,7 @@ class _TrainingSessionDetailScreenState
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: const Text('Eliminar sesión'),
         content: const Text(
             '¿Estás seguro de que deseas eliminar esta sesión de entrenamiento?'),

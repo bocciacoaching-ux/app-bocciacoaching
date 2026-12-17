@@ -16,7 +16,7 @@ class FeedTagTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
         onTap: onTap ?? () => openFeedTag(context, tag.tag),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: dense ? AppSpace.s6 : AppSpace.s8, horizontal: AppSpace.s4),
           child: Row(children: [
@@ -25,7 +25,7 @@ class FeedTagTile extends StatelessWidget {
                 width: 38,
                 height: 38,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: const Color(0xFFE6F1FC), borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: const Color(0xFFE6F1FC), borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: const Text('#', style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900, color: feedLinkColor)),
               ),
               const SizedBox(width: AppSpace.s12),
@@ -68,7 +68,7 @@ class TrendingTagsCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

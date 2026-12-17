@@ -150,7 +150,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: const Text('Buscar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
       ),
@@ -184,7 +184,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
               isDense: true,
               filled: true,
               fillColor: AppColors.background,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.xl), borderSide: BorderSide.none),
             ),
           ),
         ),
@@ -243,7 +243,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(children: [
@@ -480,10 +480,10 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
                   fontSize: AppType.caption, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
         );
     return Material(
-      elevation: 10,
+      elevation: AppElevation.lg,
       color: AppColors.surface,
       shadowColor: const Color(0x55000000),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 440),
@@ -578,9 +578,9 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
               filled: true,
               fillColor: AppColors.background,
               contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.xl), borderSide: BorderSide.none),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppRadius.xl),
                 borderSide: BorderSide(color: AppColors.primary, width: 1.5),
               ),
             ),

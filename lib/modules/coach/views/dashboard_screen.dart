@@ -234,7 +234,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: TeamSelectorChip(
           teamName: selectedName,
           teamFlag: '',
@@ -427,14 +427,8 @@ class _DashboardScreenState extends State<DashboardScreen>
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -446,7 +440,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             height: 36,
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(icon, color: color, size: 20),
           ),
@@ -482,14 +476,8 @@ class _DashboardScreenState extends State<DashboardScreen>
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -501,7 +489,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             height: 36,
             decoration: BoxDecoration(
               color: AppColors.secondary20,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: const Padding(
               padding: EdgeInsets.all(AppSpace.s8),
@@ -514,7 +502,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             height: 16,
             decoration: BoxDecoration(
               color: AppColors.textSecondary.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
           ),
           const SizedBox(height: AppSpace.s4),
@@ -543,14 +531,8 @@ class _DashboardScreenState extends State<DashboardScreen>
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -564,7 +546,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 height: 36,
                 decoration: BoxDecoration(
                   color: bgColor.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(icon, color: color.withValues(alpha: 0.4), size: 20),
               ),
@@ -684,14 +666,14 @@ class _DashboardScreenState extends State<DashboardScreen>
         const SizedBox(height: AppSpace.s12),
         // Entrenamiento teórico: cuestionarios del reglamento World Boccia.
         InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: () => FeatureGate.run(context, FeatureKeys.coachTheory,
               () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QuizzesScreen()))),
           child: Container(
             padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: AppColors.border),
             ),
             child: Row(children: [
@@ -700,7 +682,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 height: 42,
                 decoration: BoxDecoration(
                   color: AppColors.chart4.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(Icons.menu_book_rounded, color: AppColors.chart4),
               ),
@@ -766,15 +748,9 @@ class _DashboardScreenState extends State<DashboardScreen>
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s16, horizontal: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadow.withValues(alpha: 0.03),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadow.sm,
         ),
         child: Column(
           children: [
@@ -783,7 +759,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               height: 44,
               decoration: BoxDecoration(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Icon(icon, color: color, size: 22),
             ),
@@ -824,14 +800,8 @@ class _DashboardScreenState extends State<DashboardScreen>
           padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadow.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: AppShadow.sm,
           ),
           child: Column(
             children: [
@@ -864,7 +834,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           height: 24,
           decoration: BoxDecoration(
             color: rank == 1 ? AppColors.chart5Bg : AppColors.background,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Center(
             child: Text(
@@ -944,7 +914,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             SizedBox(
               width: 50,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
                 child: LinearProgressIndicator(
                   value: effectiveness / 100,
                   minHeight: 4,
@@ -968,14 +938,8 @@ class _DashboardScreenState extends State<DashboardScreen>
         Container(
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadow.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: AppShadow.sm,
           ),
           child: Column(
             children: [
@@ -1005,7 +969,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             height: 40,
             decoration: BoxDecoration(
               color: (activity['color'] as Color).withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(
               activity['icon'] as IconData,
@@ -1058,7 +1022,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
@@ -1067,7 +1031,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             height: 48,
             decoration: BoxDecoration(
               color: AppColors.onColorOverlay,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: const Icon(Icons.calendar_today_rounded,
                 color: AppColors.white, size: 22),
@@ -1101,7 +1065,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Text(
               'Ver',

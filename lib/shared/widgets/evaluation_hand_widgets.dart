@@ -34,14 +34,14 @@ class EvaluationHandSelector extends StatelessWidget {
       final color = setup.isBoth ? AppColors.chart2 : handColor(setup.hand);
       return Expanded(
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: enabled ? () => onChanged(setup) : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(vertical: AppSpace.s12, horizontal: AppSpace.s8),
             decoration: BoxDecoration(
               color: selected ? color.withValues(alpha: 0.12) : AppColors.background,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: selected ? color : AppColors.border, width: selected ? 2 : 1),
             ),
             child: Column(children: [
@@ -78,7 +78,7 @@ class EvaluationHandSelector extends StatelessWidget {
         const SizedBox(height: AppSpace.s8),
         Container(
           padding: const EdgeInsets.all(AppSpace.s8),
-          decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.info_outline, size: 18, color: AppColors.primary),
             const SizedBox(width: AppSpace.s8),
@@ -123,7 +123,7 @@ class CurrentHandBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Row(children: [
@@ -224,7 +224,7 @@ class HandComparisonCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -260,7 +260,7 @@ class HandComparisonCard extends StatelessWidget {
     Widget bar(double? v, Color color) => Row(children: [
           Expanded(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
               child: LinearProgressIndicator(
                 value: v == null ? 0 : (v / 100).clamp(0.0, 1.0),
                 minHeight: 8,

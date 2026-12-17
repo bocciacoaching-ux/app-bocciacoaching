@@ -21,7 +21,7 @@ abstract final class SupportFlow {
       builder: (_) => Dialog(
         insetPadding: EdgeInsets.symmetric(horizontal: narrow ? AppSpace.s12 : AppSpace.s24, vertical: AppSpace.s24),
         backgroundColor: AppColors.background,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 640, maxHeight: size.height * 0.9),

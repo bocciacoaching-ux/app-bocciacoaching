@@ -210,7 +210,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           hintText: hint,
           suffixText: suffix,
           isDense: true,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         );
 
     Widget sectionLabel(String t) => Padding(
@@ -286,7 +286,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             Container(
               margin: const EdgeInsets.only(top: AppSpace.s8),
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
-              decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(Icons.info_outline_rounded, size: 16, color: AppColors.warning),
                 SizedBox(width: AppSpace.s8),
@@ -358,7 +358,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: AppColors.surface,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, set) => Padding(
             padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s16 + MediaQuery.viewInsetsOf(ctx).bottom),
@@ -382,7 +382,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, set) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
             title: Text(title),
             content: SizedBox(
               width: 480,
@@ -405,7 +405,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: Text('¿Eliminar "${ball.name}"?'),
         content: Text(ball.points.isEmpty
             ? (ball.selected
@@ -515,7 +515,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                   labelText: 'Altura en la rampa',
                   hintText: 'Ej.: 45',
                   suffixText: 'cm',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                 ),
               ),
             ),
@@ -528,7 +528,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                   labelText: isOut ? 'Hasta dónde llegó (opcional)' : 'Hasta dónde llegó',
                   hintText: 'Ej.: 450',
                   suffixText: 'cm',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                 ),
                 onSubmitted: (_) => save(ctx, set),
               ),
@@ -562,7 +562,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: AppColors.surface,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, set) => Padding(
             padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s16 + MediaQuery.viewInsetsOf(ctx).bottom),
@@ -589,7 +589,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, set) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
             title: Text(point == null ? 'Medición de "${ball.name}"' : 'Editar medición de "${ball.name}"'),
             content: SizedBox(
               width: 440,
@@ -678,7 +678,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       child: Material(
         color: selected ? c.withValues(alpha: 0.12) : AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           side: BorderSide(color: selected ? c : AppColors.border, width: selected ? 2 : 1.2),
         ),
         clipBehavior: Clip.antiAlias,
@@ -734,7 +734,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     final c = floorColor(_floor);
     return Container(
       padding: const EdgeInsets.all(AppSpace.s12),
-      decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(Icons.info_outline_rounded, size: 18, color: c),
         const SizedBox(width: AppSpace.s8),
@@ -805,7 +805,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -825,7 +825,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               Expanded(
                 child: Container(
                   height: 10,
-                  decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(5)),
+                  decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.xs)),
                   alignment: Alignment.centerLeft,
                   child: values[f] == null || maxV <= 0
                       ? null
@@ -834,7 +834,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               color: floorColor(f),
-                              borderRadius: const BorderRadius.horizontal(right: Radius.circular(5)),
+                              borderRadius: const BorderRadius.horizontal(right: Radius.circular(AppRadius.xs)),
                             ),
                           ),
                         ),
@@ -895,7 +895,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -943,7 +943,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       drawer: _readOnly ? null : const AppDrawer(activeRoute: AppDrawerRoute.boccias),
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         // Opción del menú: sin salto de "atrás". Si se llegó empujando la
         // pantalla (perfil o modo entrenador), sí se puede volver.
         leading: _readOnly || Navigator.of(context).canPop() && !AppScaffold.usesPersistentDrawer(context)
@@ -1129,7 +1129,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
     ];
     return Container(
       padding: const EdgeInsets.all(AppSpace.s2),
-      decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(children: [
         for (final (i, (icon, text)) in items.indexed)
           Expanded(
@@ -1139,9 +1139,9 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
               child: Material(
                 color: _tab == i ? AppColors.surface : Colors.transparent,
                 elevation: _tab == i ? 1 : 0,
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   onTap: () {
                     if (_tab == i) return;
                     HapticFeedback.selectionClick();
@@ -1176,7 +1176,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
 
   Widget _specsBand() => Container(
         padding: const EdgeInsets.all(AppSpace.s12),
-        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
@@ -1214,7 +1214,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
 
   Widget _specChip(String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
-        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(6)),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Text(text,
             style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
       );
@@ -1224,7 +1224,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
         message: 'Fabricante con licencia de World Boccia $ballLicensePeriod: válida en torneos internacionales',
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
-          decoration: BoxDecoration(color: const Color(0x1A2E8C7F), borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(color: const Color(0x1A2E8C7F), borderRadius: BorderRadius.circular(AppRadius.sm)),
           child: const Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.verified_rounded, size: 11, color: _licensedColor),
             SizedBox(width: AppSpace.s2),
@@ -1323,7 +1323,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
           padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
           child: Text(
@@ -1350,7 +1350,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
                   color: n > 0 ? c.withValues(alpha: 0.13) : AppColors.surface,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   border: Border.all(
                     color: cur ? c : (n > 0 ? Colors.transparent : AppColors.border),
                     width: cur ? 1.4 : 1,
@@ -1362,7 +1362,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                     height: 8,
                     decoration: BoxDecoration(
                       color: n > 0 ? c : AppColors.border,
-                      borderRadius: BorderRadius.circular(2.5),
+                      borderRadius: BorderRadius.circular(AppRadius.xs),
                     ),
                   ),
                   const SizedBox(width: AppSpace.s4),
@@ -1403,7 +1403,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
       margin: const EdgeInsets.only(bottom: AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: b.selected ? color.withValues(alpha: 0.55) : AppColors.border, width: b.selected ? 1.5 : 1),
       ),
       child: Theme(
@@ -1427,7 +1427,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             if (_recentlyIn(b))
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
-                decoration: BoxDecoration(color: AppColors.warningContainer, borderRadius: BorderRadius.circular(6)),
+                decoration: BoxDecoration(color: AppColors.warningContainer, borderRadius: BorderRadius.circular(AppRadius.sm)),
                 child: Text('Entró ${ballDay(b.inGameSince!)}',
                     style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.warning)),
               ),
@@ -1480,7 +1480,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
             if (missingHere)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
-                decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Row(children: [
                   Icon(Icons.warning_amber_rounded, size: 17, color: AppColors.warning),
                   const SizedBox(width: AppSpace.s8),
@@ -1558,7 +1558,7 @@ class _BocciaCalibrationScreenState extends State<BocciaCalibrationScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                       decoration: BoxDecoration(
                         color: e.extrapolated ? AppColors.background : color.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: Text('${fmtCm(e.distanceCm)} → ${fmtCm(e.heightCm)}${e.extrapolated ? ' *' : ''}',
                           style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700)),
@@ -1692,7 +1692,7 @@ class HardnessChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
-        decoration: BoxDecoration(color: hardnessColor(hardness), borderRadius: BorderRadius.circular(6)),
+        decoration: BoxDecoration(color: hardnessColor(hardness), borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Text('Dureza ${hardness.label.toLowerCase()}',
             style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: hardnessInk(hardness))),
       );
@@ -1714,7 +1714,7 @@ class _HardnessOption extends StatelessWidget {
         child: Material(
           color: selected ? const Color(0xFFF3EFFB) : AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             side: BorderSide(
               color: selected ? const Color(0xFF5E44A0) : AppColors.border,
               width: selected ? 2 : 1.2,
@@ -1732,7 +1732,7 @@ class _HardnessOption extends StatelessWidget {
                     height: 6,
                     decoration: BoxDecoration(
                       color: hardnessColor(hardness),
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(AppRadius.xs),
                       border: hardness.index == 0 ? Border.all(color: const Color(0xFFD9D0EE)) : null,
                     ),
                   ),

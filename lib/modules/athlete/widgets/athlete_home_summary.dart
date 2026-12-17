@@ -146,7 +146,7 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
               padding: const EdgeInsets.all(AppSpace.s16),
               decoration: BoxDecoration(
                 color: AppColors.primaryContainer,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
                 border: Border.all(color: AppColors.border),
               ),
               child: Column(
@@ -262,14 +262,14 @@ class _TodayCard extends StatelessWidget {
 
     Widget pill(String text) => Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-          decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Text(text, style: const TextStyle(color: Colors.white, fontSize: AppType.label)),
         );
 
     return Container(
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         gradient: LinearGradient(
           colors: [AppColors.primaryFill, Color(0xFF2F5D78)],
           begin: Alignment.topLeft,
@@ -414,7 +414,7 @@ class _Week extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: isToday ? Border.all(color: AppColors.primary, width: 2) : null,
         ),
         child: Column(children: [
@@ -441,7 +441,7 @@ class _Achievements extends StatelessWidget {
     Widget medal(String label, int n, Color color) => Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Column(children: [
               Icon(Icons.emoji_events_rounded, color: color),
               Text('$n', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),

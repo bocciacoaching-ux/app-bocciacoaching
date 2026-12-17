@@ -14,7 +14,7 @@ InputDecoration _defaultDecoration(String label, IconData icon, {String? hint}) 
       labelText: label,
       hintText: hint,
       prefixIcon: Icon(icon, size: 20),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       isDense: true,
     );
 
@@ -494,7 +494,7 @@ class _GeoField extends StatelessWidget {
     final has = value != null && value!.isNotEmpty;
     return InkWell(
       onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InputDecorator(
         isEmpty: false,
         decoration: decoration.copyWith(
@@ -523,7 +523,7 @@ InputDecoration _searchDecoration(String hint) => InputDecoration(
       prefixIcon: const Icon(Icons.search_rounded),
       filled: true,
       fillColor: AppColors.background,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide.none),
       isDense: true,
     );
 
@@ -545,7 +545,7 @@ class _SheetFrame extends StatelessWidget {
           padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
           ),
           child: Column(
             children: [

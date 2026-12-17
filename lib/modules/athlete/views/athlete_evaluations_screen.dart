@@ -182,7 +182,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text('Mis evaluaciones',
             style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
@@ -300,7 +300,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           style: TextButton.styleFrom(
             foregroundColor: AppColors.white,
             backgroundColor: AppColors.onColorOverlay,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
           ),
           icon: const Icon(Icons.download_rounded, size: 18),
@@ -315,7 +315,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.infoBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
@@ -334,7 +334,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
 
   Widget _inlineWarning(String text) => Container(
         padding: const EdgeInsets.all(AppSpace.s8),
-        decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(children: [
           Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 18),
           const SizedBox(width: AppSpace.s8),
@@ -368,7 +368,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         selectedColor: color,
         backgroundColor: AppColors.surface,
         side: BorderSide(color: selected ? color : AppColors.border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
       );
     }
 
@@ -631,7 +631,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Icon(iconOf(e.kind), color: color),
                 ),
@@ -707,7 +707,7 @@ class _KpiTile extends StatelessWidget {
               height: 30,
               decoration: BoxDecoration(
                 color: data.color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Icon(data.icon, size: 17, color: data.color),
             ),
@@ -768,7 +768,7 @@ class _ResultCard extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(_AthleteEvaluationsScreenState.iconOf(result.kind), color: color, size: 22),
           ),
           const SizedBox(width: AppSpace.s12),
@@ -830,7 +830,7 @@ class _StateMessage extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.lg)),
             child: Icon(icon, color: AppColors.primary, size: 30),
           ),
           const SizedBox(height: AppSpace.s12),
@@ -1071,14 +1071,14 @@ class _DistanceBars extends StatelessWidget {
                         toY: first[k].clamp(0, 100).toDouble(),
                         color: color,
                         width: two ? 16 : 26,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                       ),
                       if (two)
                         BarChartRodData(
                           toY: second![k].clamp(0, 100).toDouble(),
                           color: AppColors.secondary,
                           width: 16,
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                         ),
                     ],
                   ),
@@ -1107,7 +1107,7 @@ class _DeviationRow extends StatelessWidget {
               Text(label, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s6),
               ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: SizedBox(
                   height: 12,
                   child: Stack(children: [
@@ -1163,7 +1163,7 @@ class _PercentRow extends StatelessWidget {
         ),
         Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: LinearProgressIndicator(
               value: max <= 0 ? 0 : (value / max).clamp(0.0, 1.0),
               minHeight: 10,

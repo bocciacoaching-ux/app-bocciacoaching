@@ -69,7 +69,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
@@ -135,7 +135,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: patternColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: patternColor.withValues(alpha: 0.4)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -229,7 +229,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
               Container(
                 width: 76,
                 padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
-                decoration: BoxDecoration(color: zoneColor(p).withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: zoneColor(p).withValues(alpha: 0.08), borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Column(children: [
                   Text('$p', style: TextStyle(fontWeight: FontWeight.w900, color: zoneColor(p))),
                   Icon(Icons.arrow_downward_rounded, size: 14, color: AppColors.iconMuted),
@@ -253,7 +253,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
       _ => AppColors.warning,
     };
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => IntensityCalibrationScreen.athlete(athleteId: a.athleteId, title: a.name),
       )),
@@ -274,7 +274,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
             child: Text(title, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: color)),
           ),
           Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
@@ -288,7 +288,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
     final date = d == null ? '' : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
     final gap = p.gap;
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       onTap: () => openSessionDetail(context, p.sessionId),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
@@ -329,7 +329,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
 
   Widget _pill(String t, Color c) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
-        decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
         child: Text(t, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: c)),
       );
 
@@ -338,7 +338,7 @@ class _IntensityCalibrationScreenState extends State<IntensityCalibrationScreen>
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

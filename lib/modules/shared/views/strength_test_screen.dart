@@ -179,7 +179,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
               padding: const EdgeInsets.all(AppSpace.s16),
               decoration: BoxDecoration(
                 color: AppColors.infoBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,7 +214,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
                       const SizedBox(width: AppSpace.s12),
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(AppRadius.xs),
                           child: LinearProgressIndicator(
                             value: (currentAthleteIndex + 1) / widget.athletes.length,
                             minHeight: 6,
@@ -289,15 +289,15 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
                 filled: true,
                 fillColor: AppColors.background,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   borderSide: BorderSide(color: AppColors.borderStrong),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   borderSide: BorderSide(color: AppColors.borderStrong),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   borderSide: BorderSide(
                     color: AppColors.primary,
                     width: 2,

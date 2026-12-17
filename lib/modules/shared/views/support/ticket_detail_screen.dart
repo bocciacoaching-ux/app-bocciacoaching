@@ -179,7 +179,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           scrolledUnderElevation: 1,
           automaticallyImplyLeading: false,
           leading: widget.embedded
@@ -296,10 +296,8 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.03), blurRadius: 6, offset: Offset(0, 2)),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,7 +364,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
   }) =>
       Container(
         padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s8, AppSpace.s8),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(
           children: [
             Icon(icon, color: color, size: 20),
@@ -386,9 +384,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
       padding: EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s8 + bottom),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        boxShadow: [
-          BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.06), blurRadius: 8, offset: Offset(0, -2)),
-        ],
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -429,7 +425,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     contentPadding:
                         const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
                       borderSide: BorderSide.none,
                     ),
                   ),
@@ -511,7 +507,7 @@ class _MessageBubble extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
             decoration: BoxDecoration(
               color: AppColors.surfaceVariant,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadius.xl),
             ),
             child: Text(
               '${message.body} · ${relativeTicketDate(message.createdAt)}',
@@ -551,17 +547,12 @@ class _MessageBubble extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: mine ? AppColors.primaryFill : AppColors.surface,
                   borderRadius: BorderRadius.only(
-                    topLeft: const Radius.circular(14),
-                    topRight: const Radius.circular(14),
+                    topLeft: const Radius.circular(AppRadius.md),
+                    topRight: const Radius.circular(AppRadius.md),
                     bottomLeft: Radius.circular(mine ? 14 : 4),
                     bottomRight: Radius.circular(mine ? 4 : 14),
                   ),
-                  boxShadow: const [
-                    BoxShadow(
-                        color: Color.fromRGBO(0, 0, 0, 0.04),
-                        blurRadius: 4,
-                        offset: Offset(0, 1)),
-                  ],
+                  boxShadow: AppShadow.sm,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

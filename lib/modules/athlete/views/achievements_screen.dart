@@ -92,7 +92,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       drawer: _isOwn ? const AppDrawer(activeRoute: AppDrawerRoute.logros) : null,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(
           _isOwn ? 'Mis logros' : 'Logros · ${name ?? ''}',
           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -540,7 +540,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
         child: Material(
           color: on ? AppColors.primary10 : AppColors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             side: BorderSide(color: on ? AppColors.primary : AppColors.border),
           ),
           child: CheckboxListTile(
@@ -548,7 +548,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
             onChanged: (v) => setState(() => v == true ? _coaches.add(c.id) : _coaches.remove(c.id)),
             dense: true,
             activeColor: AppColors.primary,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             secondary: CircleAvatar(
               radius: 17,
               backgroundColor: AppColors.primary20,
@@ -706,7 +706,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
         labelText: label,
         hintText: hint,
         prefixIcon: icon == null ? null : Icon(icon, size: 20),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         isDense: true,
       );
 
@@ -733,7 +733,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
           margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + AppSpace.s24),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
           ),
           child: Padding(
             padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -771,7 +771,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   pair(
                     InkWell(
                       onTap: _pickDate,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       child: InputDecorator(
                         decoration: _dec('Fecha', icon: Icons.event_outlined),
                         child: Text('${_date.day.toString().padLeft(2, '0')}/${_date.month.toString().padLeft(2, '0')}/${_date.year}'),
@@ -958,7 +958,7 @@ class _TeamTallyList extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: teams[i].isUnassigned ? AppColors.surfaceVariant : AppColors.primary10,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Icon(teams[i].isUnassigned ? Icons.help_outline_rounded : Icons.shield_outlined,
                       size: 20, color: teams[i].isUnassigned ? AppColors.iconMuted : AppColors.primary),

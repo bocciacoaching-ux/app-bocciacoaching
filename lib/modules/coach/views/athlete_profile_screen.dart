@@ -293,9 +293,9 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
       pinned: true,
       backgroundColor: AppColors.headerGradientTop,
       foregroundColor: AppColors.white,
-      elevation: 0,
+      elevation: AppElevation.none,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.xl)),
       ),
       clipBehavior: Clip.antiAlias,
       leading: IconButton(
@@ -521,7 +521,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
             height: 40,
             decoration: BoxDecoration(
               color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(item.icon, size: 20, color: AppColors.primary),
           ),
@@ -653,7 +653,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                 ),
                 const SizedBox(height: AppSpace.s8),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   child: LinearProgressIndicator(
                     value: ((s?.macrocycleProgress ?? 0) / 100).clamp(0.0, 1.0),
                     minHeight: 7,
@@ -817,15 +817,9 @@ class _Card extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadow.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadow.sm,
         ),
         child: child,
       );
@@ -855,15 +849,9 @@ class _StatTile extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadow.sm,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -879,7 +867,7 @@ class _StatTile extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: bg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Icon(icon, color: color, size: 22),
                 ),
@@ -952,7 +940,7 @@ class _HeaderChip extends StatelessWidget {
         color: highlight
             ? AppColors.secondary
             : AppColors.onColorOverlay,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

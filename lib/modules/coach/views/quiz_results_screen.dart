@@ -57,7 +57,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text('Resultados', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: ResponsiveUtils.constrainedContainer(
@@ -209,7 +209,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(a?.athleteName ?? 'Respuestas',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
@@ -270,7 +270,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
     final value = _points[x.itemId] ?? 0;
     return Container(
       padding: const EdgeInsets.all(AppSpace.s8),
-      decoration: BoxDecoration(color: AppColors.chart4.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: AppColors.chart4.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Icon(Icons.grading_rounded, size: 18, color: AppColors.chart4),

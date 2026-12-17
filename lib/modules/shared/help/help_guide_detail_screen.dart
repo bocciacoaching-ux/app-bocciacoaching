@@ -36,7 +36,7 @@ class _HelpGuideDetailScreenState extends State<HelpGuideDetailScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
         title: Text(g.title,
@@ -110,7 +110,7 @@ class _Intro extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.chart5Bg,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: AppColors.chart5.withAlpha(90)),
             ),
             child: Row(
@@ -150,12 +150,12 @@ class _Illustration extends StatelessWidget {
       child: ExcludeSemantics(
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: AppColors.border, width: 1.5),
-            boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, 4))],
+            boxShadow: AppShadow.md,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             child: AspectRatio(
               aspectRatio: guide.imageAspect,
               child: LayoutBuilder(builder: (context, c) {
@@ -233,7 +233,7 @@ class _HighlightState extends State<_Highlight> with SingleTickerProviderStateMi
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: AppColors.chart5, width: 2.5),
                 boxShadow: [
                   BoxShadow(color: AppColors.chart5.withAlpha((60 + 80 * _pulse.value).round()), blurRadius: 10),
@@ -249,7 +249,7 @@ class _HighlightState extends State<_Highlight> with SingleTickerProviderStateMi
               height: 20,
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: AppColors.chart5, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.chart5, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Text('${widget.number}',
                   style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.textStrong)),
             ),
@@ -308,15 +308,15 @@ class _StepTile extends StatelessWidget {
         label: 'Paso ${step.number}${done ? ', visto' : ''}',
         child: Material(
           color: active ? AppColors.surface : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             onTap: onTap,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.all(AppSpace.s12),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: active ? AppColors.primary : AppColors.border, width: active ? 1.5 : 1),
               ),
               child: Row(
@@ -385,7 +385,7 @@ class _Tips extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppSpace.s12),
       child: Container(
         padding: const EdgeInsets.all(AppSpace.s12),
-        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -420,7 +420,7 @@ class _NavBar extends StatelessWidget {
     final last = onNext == null;
     return Material(
       color: AppColors.surface,
-      elevation: 8,
+      elevation: AppElevation.lg,
       child: SafeArea(
         top: false,
         child: Padding(

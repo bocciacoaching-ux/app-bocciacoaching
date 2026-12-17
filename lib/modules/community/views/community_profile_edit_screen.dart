@@ -141,7 +141,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           title: const Text('Editar mi perfil', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
           actions: [
             TextButton(
@@ -196,7 +196,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -325,7 +325,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
           Container(
             margin: const EdgeInsets.only(bottom: AppSpace.s8),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: AppColors.background),
             ),
             child: ListTile(

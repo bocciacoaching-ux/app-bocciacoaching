@@ -312,7 +312,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
         resizeToAvoidBottomInset: true,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           leading: BackButton(onPressed: () => Navigator.of(context).pop(_changed)),
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(c?.name ?? 'Macro compartido', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
@@ -382,7 +382,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
       return Container(
         margin: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, 0),
         padding: const EdgeInsets.all(AppSpace.s12),
-        decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('${c.editor?.name ?? 'Quien edita'} te ofrece editar este macro.',
               style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -399,7 +399,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
       return Container(
         margin: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, 0),
         padding: const EdgeInsets.all(AppSpace.s8),
-        decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Text('Esperando que ${c.pendingEditor!.name} acepte editar el macro.',
             style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700)),
       );
@@ -478,8 +478,8 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                     color: bg,
                     border: mine ? null : Border.all(color: AppColors.border),
                     borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(14),
-                      topRight: const Radius.circular(14),
+                      topLeft: const Radius.circular(AppRadius.md),
+                      topRight: const Radius.circular(AppRadius.md),
                       bottomLeft: Radius.circular(mine ? 14 : 4),
                       bottomRight: Radius.circular(mine ? 4 : 14),
                     ),
@@ -532,7 +532,7 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
                   filled: true,
                   fillColor: AppColors.background,
                   contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.xl), borderSide: BorderSide.none),
                 ),
               ),
             ),
@@ -599,15 +599,15 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: r.pending ? const Color(0xFFF1D3A8) : AppColors.border),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: r.pending ? AppColors.warning.withAlpha(80) : AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         MacroCoachTile(
           r.requester,
           trailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-            decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(AppRadius.sm)),
             child: Text(statusText, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: statusFg)),
           ),
         ),
@@ -618,13 +618,13 @@ class _MacroCollabScreenState extends State<MacroCollabScreen> with SingleTicker
           Container(
             margin: const EdgeInsets.only(bottom: AppSpace.s4),
             padding: const EdgeInsets.all(AppSpace.s8),
-            decoration: BoxDecoration(color: const Color(0xFFFDECEA), borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: const Color(0xFFFDECEA), borderRadius: BorderRadius.circular(AppRadius.sm)),
             child: Text(r.currentValue!,
                 style: const TextStyle(fontSize: AppType.label, color: Color(0xFF8A2A20), decoration: TextDecoration.lineThrough)),
           ),
         Container(
           padding: const EdgeInsets.all(AppSpace.s8),
-          decoration: BoxDecoration(color: const Color(0xFFEAF5EE), borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(color: const Color(0xFFEAF5EE), borderRadius: BorderRadius.circular(AppRadius.sm)),
           child: Text(r.proposedValue,
               style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: Color(0xFF1E4D2E))),
         ),

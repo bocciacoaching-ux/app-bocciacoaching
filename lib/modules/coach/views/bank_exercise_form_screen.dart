@@ -285,7 +285,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
   InputDecoration _dec(String label, {String? hint}) => InputDecoration(
         labelText: label,
         hintText: hint,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         isDense: true,
       );
 
@@ -305,7 +305,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         centerTitle: true,
         title: Text(_editing ? 'Editar ejercicio' : 'Nuevo ejercicio',
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
@@ -375,7 +375,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
 
   Widget _saveBar() => Material(
         color: AppColors.surface,
-        elevation: 6,
+        elevation: AppElevation.lg,
         child: SafeArea(
           top: false,
           child: Padding(
@@ -497,7 +497,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(9)),
+                    color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.sm)),
                 child: Text('Borrador IA',
                     style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
               ),

@@ -101,7 +101,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       drawer: const AppDrawer(activeRoute: AppDrawerRoute.macrociclos),
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
@@ -212,7 +212,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.warningBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
@@ -415,7 +415,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                 height: 46,
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(Icons.calendar_month_rounded,
                     color: AppColors.primary, size: 24),
@@ -494,7 +494,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
                     decoration: BoxDecoration(
                       color: MacroStyle.event(nextEvent.type).withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Row(
                       children: [
@@ -530,7 +530,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -560,7 +560,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
     return PopupMenuButton<String>(
       tooltip: 'Opciones',
       icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       onSelected: (value) {
         switch (value) {
           case 'view':
@@ -625,7 +625,7 @@ class _MacrocycleListScreenState extends State<MacrocycleListScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 32),
         title: const Text('Eliminar macrociclo'),
         content: Text(

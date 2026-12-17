@@ -131,7 +131,7 @@ class _NotificationBellState extends State<NotificationBell> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.errorFill,
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   border: Border.all(color: AppColors.surface, width: 2),
                 ),
                 child: Text(
@@ -217,11 +217,9 @@ class _NotificationCardState extends State<NotificationCard> {
       duration: Duration(milliseconds: 250),
       decoration: BoxDecoration(
         color: unread ? Color.alphaBlend(color.withValues(alpha: 0.06), AppColors.surface) : AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: unread ? color.withValues(alpha: 0.35) : AppColors.border),
-        boxShadow: [
-          BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: unread ? 0.08 : 0.04), blurRadius: 12, offset: Offset(0, 4)),
-        ],
+        boxShadow: AppShadow.sm,
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -246,7 +244,7 @@ class _NotificationCardState extends State<NotificationCard> {
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Icon(NotificationStyle.icon(kind), color: color, size: widget.compact ? 19 : 22),
                       ),
@@ -378,7 +376,7 @@ class _NotificationCardState extends State<NotificationCard> {
   Widget _swipeBg(Alignment align, Color bg, Color fg, IconData icon, String text) => Container(
         alignment: align,
         padding: EdgeInsets.symmetric(horizontal: AppSpace.s20),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.lg)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, color: fg),
           SizedBox(width: AppSpace.s6),
@@ -392,7 +390,7 @@ class _NotificationCardState extends State<NotificationCard> {
       final c = ok ? AppColors.success : AppColors.iconMuted;
       return Container(
         padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-        decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(ok ? Icons.check_circle_rounded : Icons.cancel_outlined, size: 16, color: c),
           SizedBox(width: AppSpace.s6),
@@ -606,7 +604,7 @@ class NotificationGroupHeader extends StatelessWidget {
           SizedBox(width: AppSpace.s8),
           Container(
             padding: EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
-            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.sm)),
             child: Text('$count',
                 style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
           ),
@@ -676,14 +674,14 @@ class NotificationFilters extends StatelessWidget {
       return Padding(
         padding: EdgeInsets.only(right: AppSpace.s8),
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           onTap: onTap,
           child: AnimatedContainer(
             duration: Duration(milliseconds: 200),
             padding: EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
             decoration: BoxDecoration(
               color: selected ? c : AppColors.surface,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadius.xl),
               border: Border.all(color: selected ? c : AppColors.border),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [

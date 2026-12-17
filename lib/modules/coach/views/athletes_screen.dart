@@ -436,7 +436,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
     final selectedTeamModel = context.watch<TeamProvider>().selectedTeam;
     return AppBar(
       backgroundColor: AppColors.surface,
-      elevation: 0,
+      elevation: AppElevation.none,
       automaticallyImplyLeading: false,
       leading: AppScaffold.usesPersistentDrawer(context)
           ? null
@@ -484,15 +484,15 @@ class _AthletesScreenState extends State<AthletesScreen> {
                     fillColor: AppColors.background,
                     contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: AppSpace.s12),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(color: AppColors.primary),
                     ),
                   ),
@@ -503,7 +503,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
     return Container(
                 decoration: BoxDecoration(
                   color: AppColors.background,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Row(
@@ -589,7 +589,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 18, color: color),
@@ -640,7 +640,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
                 decoration: BoxDecoration(
                   color: AppColors.background,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -703,7 +703,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
         padding: const EdgeInsets.all(AppSpace.s8),
         decoration: BoxDecoration(
           color: active ? AppColors.primaryFill : Colors.transparent,
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Icon(icon, size: 20, color: active ? AppColors.onColor : AppColors.iconMuted,
             semanticLabel: mode == _ViewMode.cards ? 'Ver como tarjetas' : 'Ver como tabla'),
@@ -720,7 +720,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s4),
         decoration: BoxDecoration(
           color: active ? AppColors.primaryFill : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(
             color: active ? AppColors.primary : AppColors.border,
           ),
@@ -835,14 +835,8 @@ class _AthleteCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: selected ? AppColors.primary10 : AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.06),
-                blurRadius: 10,
-                offset: Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            boxShadow: AppShadow.sm,
           ),
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
           child: Stack(fit: StackFit.passthrough, children: [
@@ -962,14 +956,8 @@ class _AthleteListRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
           decoration: BoxDecoration(
             color: selected ? AppColors.primary10 : AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: const [
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.05),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: AppShadow.sm,
           ),
           child: Row(
             children: [
@@ -1100,7 +1088,7 @@ class _AthleteTableHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
         border: Border(
           top: BorderSide(color: AppColors.border),
           left: BorderSide(color: AppColors.border),
@@ -1128,7 +1116,7 @@ class _AthleteTableRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inactive = athlete.status == 'Inactivo';
-    final radius = last ? const BorderRadius.vertical(bottom: Radius.circular(14)) : BorderRadius.zero;
+    final radius = last ? const BorderRadius.vertical(bottom: Radius.circular(AppRadius.md)) : BorderRadius.zero;
     return Material(
       color: AppColors.surface,
       borderRadius: radius,
@@ -1286,7 +1274,7 @@ class _ClassBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
         classification,
@@ -1306,7 +1294,7 @@ class _StatusChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: _statusBg(status),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
         status,
@@ -1326,7 +1314,7 @@ class _ScoreChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: AppColors.chart5Bg,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1373,14 +1361,8 @@ class _SpeedDialOption extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withAlpha(30),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            boxShadow: AppShadow.sm,
           ),
           child: Text(
             label,
@@ -1398,7 +1380,7 @@ class _SpeedDialOption extends StatelessWidget {
           onPressed: onTap,
           backgroundColor: backgroundColor,
           foregroundColor: foregroundColor,
-          elevation: 4,
+          elevation: AppElevation.md,
           child: Icon(icon, size: 20),
         ),
       ],

@@ -376,7 +376,7 @@ Future<T?> openAdaptive<T>(
       return Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s32, vertical: AppSpace.s24),
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         child: SizedBox(
           width: maxWidth,
           height: height,

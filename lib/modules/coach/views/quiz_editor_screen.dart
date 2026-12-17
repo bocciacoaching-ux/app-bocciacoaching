@@ -148,7 +148,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           title: Text(widget.quizId == null ? 'Nuevo cuestionario' : 'Editar cuestionario',
               style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
           actions: [
@@ -269,7 +269,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
           padding: const EdgeInsets.all(AppSpace.s24),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(children: [
@@ -301,11 +301,11 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
       margin: const EdgeInsets.only(bottom: AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: () => _editItem(index),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpace.s6, AppSpace.s8, AppSpace.s8, AppSpace.s8),
@@ -367,7 +367,7 @@ class _QuizEditorScreenState extends State<QuizEditorScreen> {
   }
 
   Widget _pointsStepper(QuizItem it) => Container(
-        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Column(children: [
           InkWell(
             onTap: it.points >= 10 ? null : () => _touch(() => it.points += 0.5),
@@ -481,7 +481,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text('Banco de preguntas',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
@@ -604,7 +604,7 @@ class _QuestionBankScreenState extends State<QuestionBankScreen> {
           margin: const EdgeInsets.only(bottom: AppSpace.s8),
           decoration: BoxDecoration(
             color: picked ? AppColors.primary10 : AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: picked ? AppColors.primary : AppColors.border),
           ),
           child: Theme(
@@ -789,7 +789,7 @@ class _QuestionEditorScreenState extends State<QuestionEditorScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(widget.item == null ? 'Nueva pregunta' : 'Editar pregunta',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [

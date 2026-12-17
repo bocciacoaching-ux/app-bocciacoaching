@@ -81,7 +81,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
           : null,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(
           _isOwn ? 'Mi bienestar' : 'Bienestar · ${name ?? ''}',
           style: TextStyle(fontWeight: FontWeight.w600),
@@ -189,15 +189,15 @@ class _RecordTile extends StatelessWidget {
         : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: onTap,
         child: Container(
           constraints: BoxConstraints(minHeight: 56),
           padding: EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(

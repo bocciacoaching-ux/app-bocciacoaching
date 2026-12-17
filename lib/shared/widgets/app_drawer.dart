@@ -513,7 +513,7 @@ class AppDrawer extends StatelessWidget {
                   const ThemeModeSelector(),
                   SizedBox(height: AppSpace.s12),
                   InkWell(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     onTap: () {
                       _close(context);
                       Navigator.of(context).pushNamed('/profile');
@@ -621,7 +621,7 @@ class AppDrawer extends StatelessWidget {
         margin: EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s2),
         decoration: BoxDecoration(
           color: active ? AppColors.primary10 : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Row(
           children: [
@@ -632,8 +632,8 @@ class AppDrawer extends StatelessWidget {
               decoration: BoxDecoration(
                 color: active ? AppColors.primary : Colors.transparent,
                 borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(10),
-                  bottomLeft: Radius.circular(10),
+                  topLeft: Radius.circular(AppRadius.md),
+                  bottomLeft: Radius.circular(AppRadius.md),
                 ),
               ),
             ),
@@ -644,7 +644,7 @@ class AppDrawer extends StatelessWidget {
               height: 36,
               decoration: BoxDecoration(
                 color: active ? AppColors.primary20 : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Icon(displayIcon, color: iconColor, size: 20),
             ),
@@ -672,7 +672,7 @@ class AppDrawer extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
                   color: AppColors.chart5Bg,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
                 ),
                 child: Text(
                   badge,

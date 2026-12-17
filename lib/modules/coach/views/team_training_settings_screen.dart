@@ -136,7 +136,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text('Reglas de entrenamiento',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
@@ -210,7 +210,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
                 padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(
                   color: _lat == null ? AppColors.warningBg : AppColors.successBg,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Row(children: [
                   Icon(_lat == null ? Icons.location_off_outlined : Icons.my_location_rounded,
@@ -307,7 +307,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Icon(Icons.view_week_rounded, color: AppColors.primary),
               ),
               const SizedBox(width: AppSpace.s12),
@@ -370,7 +370,7 @@ class _TeamTrainingSettingsScreenState extends State<TeamTrainingSettingsScreen>
         Container(
           width: 40,
           height: 40,
-          decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Icon(icon, color: AppColors.primary),
         ),
         const SizedBox(width: AppSpace.s12),

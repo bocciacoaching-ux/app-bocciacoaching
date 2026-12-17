@@ -312,18 +312,12 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
         final courtSize = Size(constraints.maxWidth, constraints.maxHeight);
         return Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.headerGradientTop.withValues(alpha: 0.10),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: AppShadow.sm,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             child: GestureDetector(
               // El tap mueve el punto seleccionado, sin consumir pan/pinch
               onTapUp: (details) {
@@ -401,7 +395,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
               if (m.getMaxScaleOnAxis() <= 1.05) return const SizedBox.shrink();
               return Material(
                 color: AppColors.surface,
-                elevation: 3,
+                elevation: AppElevation.md,
                 shape: const StadiumBorder(),
                 child: InkWell(
                   customBorder: const StadiumBorder(),
@@ -483,14 +477,14 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
       final color = current ? AppColors.primary : AppColors.iconMuted;
       return Expanded(
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: editable ? () => setState(() => _selectedPoint = point) : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
             decoration: BoxDecoration(
               color: current ? AppColors.primary10 : AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: current ? AppColors.primary : AppColors.border, width: current ? 2 : 1),
             ),
             child: Column(
@@ -595,18 +589,16 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border(left: BorderSide(color: color, width: 4)),
-        boxShadow: [
-          BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2)),
-        ],
+        boxShadow: AppShadow.sm,
       ),
       child: Row(
         children: [
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(icon, color: color, size: 19),
           ),
           const SizedBox(width: AppSpace.s8),
@@ -659,7 +651,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [

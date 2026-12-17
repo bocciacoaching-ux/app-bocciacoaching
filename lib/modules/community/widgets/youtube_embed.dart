@@ -122,7 +122,7 @@ class _YouTubeEmbedState extends State<YouTubeEmbed> {
   Widget build(BuildContext context) {
     final controller = _controller;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: AspectRatio(
         aspectRatio: 16 / 9,
         child: controller != null
@@ -159,7 +159,7 @@ class _YouTubeEmbedState extends State<YouTubeEmbed> {
               child: Container(
                 width: 64,
                 height: 44,
-                decoration: BoxDecoration(color: const Color(0xFFFF0000), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: const Color(0xFFFF0000), borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 34),
               ),
             ),

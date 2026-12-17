@@ -123,23 +123,23 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
       contentPadding:
           const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.error, width: 1.5),
       ),
       suffixIcon: suffixIcon,
@@ -178,7 +178,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.errorBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border:
             Border.all(color: AppColors.error.withAlpha((0.35 * 255).round())),
       ),
@@ -212,7 +212,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.successBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(
             color: AppColors.success.withAlpha((0.35 * 255).round())),
       ),
@@ -276,7 +276,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
       // ── AppBar ──────────────────────────────────────────────────
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         centerTitle: true,
         title: Text(
           'Cambiar contraseña',
@@ -322,7 +322,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                     padding: const EdgeInsets.all(AppSpace.s16),
                     decoration: BoxDecoration(
                       color: AppColors.primary10,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(color: AppColors.primary30),
                     ),
                     child: Row(
@@ -332,7 +332,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                           height: 44,
                           decoration: BoxDecoration(
                             color: AppColors.primary20,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                           child: Icon(Icons.lock_reset_rounded,
                               color: AppColors.primary, size: 24),
@@ -374,9 +374,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
 
                   // ── Tarjeta del formulario ───────────────────────
                   Material(
-                    elevation: 3,
+                    elevation: AppElevation.md,
                     shadowColor: AppColors.primary20,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                     color: AppColors.surface,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s24, AppSpace.s20, AppSpace.s24),

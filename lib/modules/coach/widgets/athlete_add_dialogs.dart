@@ -62,21 +62,21 @@ InputDecoration _dec(String label, IconData icon, {String? hint, Widget? suffix,
       fillColor: AppColors.surface,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.primary, width: 1.6),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.error, width: 1.6),
       ),
     );
@@ -109,7 +109,7 @@ class BrandDialog extends StatelessWidget {
       backgroundColor: AppColors.background,
       surfaceTintColor: Colors.transparent,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 580, maxHeight: size.height * 0.92),
         child: Column(
@@ -133,7 +133,7 @@ class BrandDialog extends StatelessWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
                     ),
                     child: Icon(icon, color: Colors.white, size: 24),
@@ -196,7 +196,7 @@ class _TeamBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       decoration: BoxDecoration(
         color: has ? AppColors.primary10 : AppColors.warningBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(children: [
@@ -228,7 +228,7 @@ class _ErrorBanner extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.errorBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -268,7 +268,7 @@ ButtonStyle get _primaryStyle => FilledButton.styleFrom(
       disabledBackgroundColor: AppColors.actionPrimaryDisabled,
       minimumSize: const Size(0, 46),
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       textStyle: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700),
     );
 
@@ -276,7 +276,7 @@ ButtonStyle get _secondaryStyle => TextButton.styleFrom(
       foregroundColor: AppColors.textSecondary,
       minimumSize: const Size(0, 46),
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
     );
 
 Widget _spinner() => const SizedBox(
@@ -626,15 +626,15 @@ class _OptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s6, AppSpace.s8),
             constraints: const BoxConstraints(minHeight: 56),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: AppColors.border),
             ),
             child: Row(children: [
@@ -663,7 +663,7 @@ class _AccessRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
-        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(children: [
           Icon(icon, size: 18, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
@@ -981,7 +981,7 @@ class _HowItWorks extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.secondary10,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.secondary40),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

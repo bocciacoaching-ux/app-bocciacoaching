@@ -63,7 +63,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           ),
         ),
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
       body: SafeArea(
@@ -95,7 +95,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                   filled: true,
                   fillColor: AppColors.background,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     borderSide: BorderSide.none,
                   ),
                   prefixIcon: const Icon(Icons.edit_note),
@@ -137,7 +137,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                         labelStyle: TextStyle(color: AppColors.primary),
                         deleteIconColor: AppColors.primary,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                       ),
                     )
@@ -243,7 +243,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.warningBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.warning.withAlpha(80)),
         ),
         child: Row(
@@ -296,7 +296,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
             filled: true,
             fillColor: AppColors.background,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               borderSide: BorderSide.none,
             ),
           ),
@@ -306,8 +306,8 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
         return Align(
           alignment: Alignment.topLeft,
           child: Material(
-            elevation: 4,
-            borderRadius: BorderRadius.circular(12),
+            elevation: AppElevation.md,
+            borderRadius: BorderRadius.circular(AppRadius.md),
             color: AppColors.surface,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 220),
@@ -410,7 +410,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                 padding: const EdgeInsets.all(AppSpace.s6),
                 decoration: BoxDecoration(
                   color: AppColors.primaryFill,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: const Icon(
                   Icons.bar_chart_rounded,
@@ -424,7 +424,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           ),
         ],
         backgroundColor: AppColors.surface,
-        elevation: 0.5,
+        elevation: AppElevation.sm,
       ),
       body: SafeArea(
         top: false,
@@ -457,7 +457,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                         decoration: BoxDecoration(
                                           color: AppColors.textPrimary,
                                           borderRadius:
-                                              BorderRadius.circular(4),
+                                              BorderRadius.circular(AppRadius.xs),
                                         ),
                                         child: const Center(
                                           child: Text(
@@ -526,13 +526,13 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                   filled: true,
                                   fillColor: AppColors.surface,
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(AppRadius.md),
                                     borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(AppRadius.md),
                                     borderSide: BorderSide(
                                       color: AppColors.border,
                                     ),
@@ -595,15 +595,9 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppShadow.sm,
       ),
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       child: Row(
@@ -614,7 +608,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
               decoration: BoxDecoration(
                 color: AppColors.surfaceVariant,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Text(
                 'Zona ${config.boxNumber}',
@@ -634,7 +628,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
               decoration: BoxDecoration(
                 color: AppColors.surfaceVariant,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -742,7 +736,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primaryFill : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(
             color: isSelected ? AppColors.primary : AppColors.border,
             width: isSelected ? 2 : 1,
@@ -896,14 +890,14 @@ class _DeviationIndicator extends StatelessWidget {
           : AppColors.warning;
       return Expanded(
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: hasSelection ? () => onChanged(value) : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
             decoration: BoxDecoration(
               color: selected ? color.withValues(alpha: 0.14) : AppColors.surface,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(
                 color: selected ? color : AppColors.border,
                 width: selected ? 1.6 : 1,
@@ -953,7 +947,7 @@ class _DeviationIndicator extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
                   'automática',

@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 class ForceTargetWidget extends StatefulWidget {
   final void Function(double x, double y, int score)? onTargetTap;
@@ -138,10 +139,10 @@ class ForceTargetWidgetState extends State<ForceTargetWidget> {
           width: widget.size,
           height: widget.size,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: CustomPaint(
               size: Size(widget.size, widget.size),
               painter: ForceTargetPainter(selection: selection),

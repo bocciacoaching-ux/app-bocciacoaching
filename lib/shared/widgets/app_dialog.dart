@@ -338,14 +338,8 @@ class AppDialog extends StatelessWidget {
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(40),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                    boxShadow: AppShadow.lg,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

@@ -49,7 +49,7 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: _go,
         child: Ink(
           padding: const EdgeInsets.all(AppSpace.s16),
@@ -59,7 +59,7 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
                   ? [AppColors.streakFlameFill, AppColors.streakFlameFill]
                   : [AppColors.primaryStrong, AppColors.headerGradientBottom],
             ),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
           child: Row(children: [
             const Icon(Icons.local_fire_department_rounded, color: Colors.white, size: 40),
@@ -78,7 +78,7 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
             const SizedBox(width: AppSpace.s8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
-              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Text(
                 hasCurrent ? (s.current!.inProgress ? 'Continuar' : 'Entrenar') : 'Ver',
                 style: TextStyle(

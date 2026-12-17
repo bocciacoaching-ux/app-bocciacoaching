@@ -60,7 +60,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
@@ -182,7 +182,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
             SizedBox(width: 60, child: Text(label, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))),
             Expanded(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
                 child: LinearProgressIndicator(
                   value: v == null ? 0 : (v / max).clamp(0.0, 1.0),
                   minHeight: 10,
@@ -200,7 +200,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -243,7 +243,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border(left: BorderSide(color: color, width: 4)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -272,7 +272,7 @@ class _RatingComparisonScreenState extends State<RatingComparisonScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

@@ -48,7 +48,7 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
         title: Text('Guías de uso',
@@ -122,9 +122,9 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
                   fillColor: AppColors.surface,
                   contentPadding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.border)),
+                      borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide(color: AppColors.border)),
                   enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.border)),
+                      borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide(color: AppColors.border)),
                 ),
               ),
               const SizedBox(height: AppSpace.s8),
@@ -197,14 +197,14 @@ class _GuideCard extends StatelessWidget {
     };
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HelpGuideDetailScreen(guide: guide))),
         child: Container(
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
           child: Row(
@@ -214,7 +214,7 @@ class _GuideCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                    color: color.withAlpha((0.12 * 255).round()), borderRadius: BorderRadius.circular(10)),
+                    color: color.withAlpha((0.12 * 255).round()), borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Icon(guide.icon, color: color, size: 22),
               ),
               const SizedBox(width: AppSpace.s12),

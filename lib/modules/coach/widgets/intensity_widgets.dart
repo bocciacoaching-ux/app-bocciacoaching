@@ -74,7 +74,7 @@ class IntensityPicker extends StatelessWidget {
             Tooltip(
               message: rpeName(i),
               child: InkWell(
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 onTap: enabled ? () => onChanged(value == i ? null : i) : null,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 140),
@@ -83,7 +83,7 @@ class IntensityPicker extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: value == i ? zoneColor(i) : zoneColor(i).withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     border: Border.all(color: value == i ? zoneColor(i) : zoneColor(i).withValues(alpha: 0.25)),
                   ),
                   child: Text('$i',
@@ -103,7 +103,7 @@ class IntensityPicker extends StatelessWidget {
         const SizedBox(height: AppSpace.s8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
-          decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.tune_rounded, size: 16, color: AppColors.info),
             const SizedBox(width: AppSpace.s6),
@@ -129,7 +129,7 @@ Future<bool> showPlannedRpeSheet(
     isScrollControlled: true,
     backgroundColor: AppColors.surface,
     constraints: const BoxConstraints(maxWidth: 620),
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
     builder: (_) => _PlannedRpeSheet(sessionId: sessionId, current: current, athleteId: athleteId, athleteName: athleteName),
   );
   return saved ?? false;
@@ -237,7 +237,7 @@ class IntensityVs extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: dense ? AppSpace.s6 : AppSpace.s8, horizontal: AppSpace.s8),
             decoration: BoxDecoration(
               color: v == null ? AppColors.background : zoneColor(v).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
@@ -399,7 +399,7 @@ class ZoneComparison extends StatelessWidget {
           SizedBox(width: 72, child: Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary))),
           Expanded(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
               child: LinearProgressIndicator(
                 value: v == null ? 0 : (v / 10).clamp(0.0, 1.0),
                 minHeight: 12,
@@ -418,7 +418,7 @@ class ZoneComparison extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border(left: BorderSide(color: color, width: 4)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

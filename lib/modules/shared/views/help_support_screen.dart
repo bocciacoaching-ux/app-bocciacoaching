@@ -144,7 +144,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
         leading: IconButton(tooltip: 'Volver',
@@ -232,7 +232,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                       height: 48,
                       decoration: BoxDecoration(
                         color: AppColors.primary10,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       child: Icon(Icons.sports,
                           color: AppColors.primary, size: 26),
@@ -351,7 +351,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             height: 48,
             decoration: BoxDecoration(
               color: iconColor.withAlpha((0.12 * 255).round()),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Center(child: Icon(icon, color: iconColor, size: 22)),
           ),
@@ -402,7 +402,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             height: 48,
             decoration: BoxDecoration(
               color: iconColor.withAlpha((0.12 * 255).round()),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Center(child: Icon(icon, color: iconColor, size: 22)),
           ),
@@ -421,7 +421,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
             decoration: BoxDecoration(
               color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadius.xl),
             ),
             child: Text(
               duration,
@@ -567,21 +567,15 @@ class _AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
           padding: padding ?? const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: const [
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.03),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: AppShadow.sm,
           ),
           child: child,
         ),

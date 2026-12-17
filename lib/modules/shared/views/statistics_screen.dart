@@ -310,7 +310,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           padding: const EdgeInsets.all(AppSpace.s4),
                           decoration: BoxDecoration(
                             color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                             border: Border.all(color: AppColors.border),
                           ),
                           child: Image.memory(sig!, fit: BoxFit.contain, semanticLabel: 'Firma'),
@@ -467,7 +467,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: isAthlete
             ? Text('Mis estadísticas',
                 style: TextStyle(
@@ -945,9 +945,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s12),
           child: Card(
-            elevation: 0,
+            elevation: AppElevation.none,
             color: AppColors.primary10,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             child: ListTile(
               leading: Icon(Icons.fitness_center_rounded, color: AppColors.primary),
               title: const Text('Mis indicadores de entrenamiento', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -958,7 +958,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   backgroundColor: AppColors.background,
                   appBar: AppBar(
                     backgroundColor: AppColors.surface,
-                    elevation: 0,
+                    elevation: AppElevation.none,
                     title: const Text('Mis indicadores de entrenamiento'),
                   ),
                   body: TrainingIndicatorsTab(
@@ -1094,11 +1094,11 @@ InputDecoration _fieldDecoration(String label) => InputDecoration(
       fillColor: AppColors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.border),
       ),
     );
@@ -1122,7 +1122,7 @@ class _Kpi extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
@@ -1132,7 +1132,7 @@ class _Kpi extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(icon, color: color, size: 20),
           ),
@@ -1201,7 +1201,7 @@ class _SectionCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -1249,7 +1249,7 @@ class _HBarList extends StatelessWidget {
         for (final it in items)
           InkWell(
             onTap: it.onTap,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: Tooltip(
               message: '${it.label}: ${it.display}',
               child: Padding(
@@ -1266,7 +1266,7 @@ class _HBarList extends StatelessWidget {
                     ),
                     Expanded(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
                         child: Stack(
                           children: [
                             Container(height: 12, color: AppColors.background),
@@ -1315,7 +1315,7 @@ class _LegendDot extends StatelessWidget {
             width: 10,
             height: 10,
             decoration: BoxDecoration(
-                color: color, borderRadius: BorderRadius.circular(3)),
+                color: color, borderRadius: BorderRadius.circular(AppRadius.xs)),
           ),
           const SizedBox(width: AppSpace.s6),
           Text(label,
@@ -1406,14 +1406,14 @@ class _DistanceChart extends StatelessWidget {
                         color: AppColors.primary,
                         width: 18,
                         borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(4)),
+                            top: Radius.circular(AppRadius.xs)),
                       ),
                       BarChartRodData(
                         toY: accuracy.values[k].clamp(0, 100).toDouble(),
                         color: AppColors.secondary,
                         width: 18,
                         borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(4)),
+                            top: Radius.circular(AppRadius.xs)),
                       ),
                     ],
                   ),
@@ -1590,7 +1590,7 @@ class _DeviationBar extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.s8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           child: SizedBox(
             height: 16,
             child: total == 0
@@ -1737,7 +1737,7 @@ class _AthleteHeader extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Row(
         children: [
@@ -1769,7 +1769,7 @@ class _AthleteHeader extends StatelessWidget {
                 if (dashboard.macrocycleProgress != null) ...[
                   const SizedBox(height: AppSpace.s8),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                     child: LinearProgressIndicator(
                       value: progress.clamp(0.0, 1.0),
                       minHeight: 6,
@@ -1803,7 +1803,7 @@ class _InlineEmpty extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: AppColors.background,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Text(message,
             style: TextStyle(color: AppColors.textSecondary)),

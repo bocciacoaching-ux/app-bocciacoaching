@@ -59,7 +59,7 @@ class FeatureLockedView extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
         automaticallyImplyLeading: canPop,
       ),

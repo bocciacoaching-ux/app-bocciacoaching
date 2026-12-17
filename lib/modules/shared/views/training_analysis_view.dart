@@ -267,7 +267,7 @@ class _PctBars extends StatelessWidget {
                     toY: (g.v.effectiveness ?? 0).clamp(0, 100).toDouble(),
                     width: barW,
                     color: colorOf(g),
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                   ),
                 ]),
             ],
@@ -390,7 +390,7 @@ class _Court extends StatelessWidget {
                   : 'Cajón $i: ${byKey['$i']!.v.hits} de ${byKey['$i']!.v.scored} aciertos',
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s2),
-                decoration: BoxDecoration(color: _bg(byKey['$i']?.v.effectiveness), borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: _bg(byKey['$i']?.v.effectiveness), borderRadius: BorderRadius.circular(AppRadius.sm)),
                 child: Column(children: [
                   Text('$i', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   FittedBox(
@@ -422,7 +422,7 @@ class _Court extends StatelessWidget {
             right: BorderSide(color: Color(0xFFC9D3DC), width: 2),
             bottom: BorderSide(color: Color(0xFFC9D3DC), width: 2),
           ),
-          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadius.sm)),
         ),
         alignment: Alignment.center,
         child: const Text('V', style: TextStyle(fontSize: 40, color: Color(0xFFC9D3DC))),
@@ -463,7 +463,7 @@ class _Comparatives extends StatelessWidget {
                 SizedBox(width: 84, child: Text(g.label, style: const TextStyle(fontSize: AppType.bodySm))),
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: LinearProgressIndicator(
                       value: ((g.v.effectiveness ?? 0) / 100).clamp(0, 1).toDouble(),
                       minHeight: 11,

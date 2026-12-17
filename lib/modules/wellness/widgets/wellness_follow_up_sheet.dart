@@ -30,7 +30,7 @@ Future<WellnessFollowUp?> askWellnessFollowUp(
     backgroundColor: AppColors.background,
     constraints: const BoxConstraints(maxWidth: 640),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
     ),
     builder: (_) => WellnessFollowUpSheet(
       branches: branches,
@@ -262,15 +262,15 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 borderSide: BorderSide(color: AppColors.border),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 borderSide: BorderSide(color: AppColors.border),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 borderSide:
                     BorderSide(color: AppColors.primary, width: 1.5),
               ),
@@ -538,7 +538,7 @@ class _SectionCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -646,7 +646,7 @@ class _ChoiceTile extends StatelessWidget {
         child: Material(
           color: selected ? AppColors.primary10 : AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             side: BorderSide(
               color: selected ? AppColors.primary : AppColors.border,
               width: selected ? 1.5 : 1,
@@ -657,7 +657,7 @@ class _ChoiceTile extends StatelessWidget {
               HapticFeedback.selectionClick();
               onTap();
             },
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
@@ -787,7 +787,7 @@ class _EvaSlider extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: _thumb / AppSpace.s2 - AppSpace.s4),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(90),
+                          borderRadius: BorderRadius.circular(AppRadius.full),
                           child: SizedBox(
                             width: double.infinity,
                             height: _barHeight,
@@ -818,14 +818,7 @@ class _EvaSlider extends StatelessWidget {
                               shape: BoxShape.circle,
                               border: Border.all(
                                   color: colorFor(current), width: 2),
-                              boxShadow: [
-                                BoxShadow(
-                                  color:
-                                      AppColors.shadow.withValues(alpha: 0.18),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
+                              boxShadow: AppShadow.sm,
                             ),
                           ),
                         ),

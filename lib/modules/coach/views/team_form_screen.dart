@@ -234,7 +234,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           title: Text(
             _isEditing ? 'Editar equipo' : 'Nuevo equipo',
             style: const TextStyle(fontWeight: FontWeight.w600),
@@ -346,7 +346,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
 
   Widget _photo() {
     const size = 96.0;
-    final radius = BorderRadius.circular(22);
+    final radius = BorderRadius.circular(AppRadius.xl);
     final initials = _nameCtrl.text
         .trim()
         .split(RegExp(r'\s+'))
@@ -384,7 +384,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               decoration: BoxDecoration(
                 borderRadius: radius,
                 border: Border.all(color: Colors.white, width: 3),
-                boxShadow: [BoxShadow(color: AppColors.shadow.withAlpha(0x33), blurRadius: 10, offset: Offset(0, 4))],
+                boxShadow: AppShadow.sm,
               ),
               child: image,
             ),
@@ -429,13 +429,13 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         fillColor: AppColors.surface,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           borderSide: BorderSide(color: AppColors.primary, width: 1.6),
         ),
       );
@@ -594,7 +594,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.errorBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.error.withAlpha(76)),
         ),
         child: Row(
@@ -651,13 +651,13 @@ class _ToggleTile extends StatelessWidget {
       button: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: selected ? AppColors.primary10 : AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: border, width: selected ? 1.6 : 1),
           ),
           child: Row(
@@ -668,7 +668,7 @@ class _ToggleTile extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: selected ? AppColors.primaryFill : AppColors.background,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: icon != null
                     ? Icon(icon, size: 20, color: selected ? Colors.white : AppColors.iconMuted)

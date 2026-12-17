@@ -125,7 +125,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         leading: IconButton(tooltip: 'Volver',
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
@@ -348,14 +348,14 @@ class TicketSummaryCard extends StatelessWidget {
     final waitingForMe = ticket.status == 'EsperandoUsuario';
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             color: selected ? AppColors.primary10 : null,
             border: Border.all(
               color: selected
@@ -365,12 +365,7 @@ class TicketSummaryCard extends StatelessWidget {
                       : Colors.transparent,
               width: selected ? 1.6 : 1.2,
             ),
-            boxShadow: const [
-              BoxShadow(
-                  color: Color.fromRGBO(0, 0, 0, 0.03),
-                  blurRadius: 6,
-                  offset: Offset(0, 2)),
-            ],
+            boxShadow: AppShadow.sm,
           ),
           child: Row(
             children: [
@@ -379,7 +374,7 @@ class TicketSummaryCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(
                   TicketLabels.categoryIcons[ticket.category] ?? Icons.help_outline_rounded,

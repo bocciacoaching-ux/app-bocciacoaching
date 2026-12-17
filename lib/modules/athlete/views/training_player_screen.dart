@@ -401,7 +401,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
 
         final pct = used == 0 ? null : (hits * 100 / used).round();
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
           title: Text(s.codeAndName.$2, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w900)),
           content: SizedBox(
             width: 360,
@@ -427,7 +427,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.error.withValues(alpha: 0.12),
                           foregroundColor: AppColors.error,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                         ),
                         icon: const Icon(Icons.close_rounded),
                         label: const Text('Falló', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -443,7 +443,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                         style: FilledButton.styleFrom(
                           backgroundColor: _done.withValues(alpha: 0.14),
                           foregroundColor: _done,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                         ),
                         icon: const Icon(Icons.check_rounded),
                         label: const Text('Acierto', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -499,7 +499,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) {
         final pct = s.throws == 0 ? 0 : (value * 100 / s.throws).round();
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
           title: Text('¿Cuántos aciertos de ${s.throws}?', textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w900)),
           content: SizedBox(
@@ -541,7 +541,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   children: [
                     for (var i = 0; i <= s.throws; i++)
                       InkWell(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                         onTap: () => setLocal(() => value = i),
                         child: Container(
                           width: 36,
@@ -688,7 +688,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       isDismissible: false,
       enableDrag: false,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
       builder: (ctx) => StatefulBuilder(builder: (ctx, setSheet) {
         Future<void> addPhoto() async {
           final file = await _pickImage();
@@ -769,14 +769,14 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     child: Padding(
                       padding: EdgeInsets.only(right: i < AppSpace.s4 ? AppSpace.s6 : 0),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         onTap: () => setSheet(() => score = score == i ? null : i),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 150),
                           padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                           decoration: BoxDecoration(
                             color: score == i ? color.withValues(alpha: 0.14) : AppColors.background,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                             border: Border.all(color: score == i ? color : AppColors.border, width: score == i ? 1.6 : 1),
                           ),
                           child: Column(children: [
@@ -814,7 +814,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     source: block.photoUrl!,
                     width: 110,
                     height: 110,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     fallback: Container(
                       width: 110,
                       height: 110,
@@ -864,7 +864,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s2),
               child: InkWell(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 onTap: () => onChanged(i),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
@@ -872,7 +872,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: value == i ? _rpeColor(i) : _rpeColor(i).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Text('$i',
                       style: TextStyle(fontWeight: FontWeight.w900, color: value == i ? Colors.white : _rpeColor(i))),
@@ -1058,7 +1058,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: Text(title),
         content: Text(message),
         actions: [
@@ -1125,7 +1125,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         width: double.infinity,
         margin: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, 0),
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
-        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(children: [
           Icon(Icons.sports_rounded, size: 18, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
@@ -1240,7 +1240,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             Container(
               margin: const EdgeInsets.only(top: AppSpace.s8),
               padding: const EdgeInsets.all(AppSpace.s12),
-              decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Row(children: [
                 Icon(Icons.event_busy_rounded, color: AppColors.warning),
                 SizedBox(width: AppSpace.s8),
@@ -1257,7 +1257,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               padding: const EdgeInsets.all(AppSpace.s12),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
                 border: Border.all(color: _fatigue == null ? AppColors.warning.withValues(alpha: 0.5) : AppColors.border),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1312,7 +1312,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           const SizedBox(height: AppSpace.s12),
           Container(
             padding: const EdgeInsets.all(AppSpace.s12),
-            decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Row(children: [
               Icon(Icons.swipe_rounded, color: AppColors.primary),
               SizedBox(width: AppSpace.s8),
@@ -1360,7 +1360,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
 
   Widget _introPill(IconData icon, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
-        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.xl),
             border: Border.all(color: AppColors.border)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 16, color: AppColors.primary),
@@ -1389,7 +1389,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             ),
             Expanded(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(end: progress),
                   duration: const Duration(milliseconds: 350),
@@ -1406,7 +1406,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             const SizedBox(width: AppSpace.s8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: AppColors.border)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.timer_outlined, size: 16, color: AppColors.primary),
@@ -1481,7 +1481,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                         builder: (_, v, child) => Transform.scale(scale: v, child: child),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
-                          decoration: BoxDecoration(color: _flame, borderRadius: BorderRadius.circular(30),
+                          decoration: BoxDecoration(color: _flame, borderRadius: BorderRadius.circular(AppRadius.xl),
                               boxShadow: [BoxShadow(color: _flame.withValues(alpha: 0.4), blurRadius: 14)]),
                           child: Text(_toast!,
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: AppType.bodyLg)),
@@ -1545,7 +1545,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(
             color: right > 0
                 ? _done.withValues(alpha: right)
@@ -1554,7 +1554,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     : AppColors.surfaceVariant,
             width: 3,
           ),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 20, offset: const Offset(0, 8))],
+          boxShadow: AppShadow.lg,
         ),
         child: Stack(
           children: [
@@ -1565,7 +1565,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   Row(children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
-                      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+                      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
                       child: Text(s.partName,
                           style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
                     ),
@@ -1669,13 +1669,13 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         children: [
           for (var i = 1; i <= 5; i++)
             InkWell(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               onTap: () => onChanged(i),
               child: Container(
                 padding: const EdgeInsets.all(AppSpace.s6),
                 decoration: BoxDecoration(
                   color: value == i ? AppColors.primary10 : Colors.transparent,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: value == i ? AppColors.primary : Colors.transparent, width: 2),
                 ),
                 child: Text(const ['😫', '😴', '😐', '🙂', '😀'][i - 1], style: TextStyle(fontSize: value == i ? 30 : 25)),
@@ -1694,7 +1694,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         Container(
           margin: const EdgeInsets.only(bottom: AppSpace.s8),
           padding: const EdgeInsets.all(AppSpace.s8),
-          decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
             const SizedBox(width: AppSpace.s8),
@@ -1724,7 +1724,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s4, AppSpace.s4, AppSpace.s4),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border(left: BorderSide(color: _partColor(names[_order[i]] ?? ''), width: 4)),
           ),
           child: Row(children: [
@@ -1787,7 +1787,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
   Widget _pausedBanner() => Container(
         margin: const EdgeInsets.only(top: AppSpace.s8),
         padding: const EdgeInsets.all(AppSpace.s12),
-        decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(children: [
           Icon(Icons.pause_circle_filled_rounded, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
@@ -1806,7 +1806,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1827,7 +1827,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             ]),
             const SizedBox(height: AppSpace.s4),
             ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: LinearProgressIndicator(
                 value: (b.donePercent / 100).clamp(0.0, 1.0),
                 minHeight: 7,
@@ -1861,7 +1861,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         : 'Meta: ${s.minHits} de ${s.throws} aciertos';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-      decoration: BoxDecoration(color: _done.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: _done.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.flag_rounded, size: 15, color: _done),
         const SizedBox(width: AppSpace.s4),
@@ -1884,7 +1884,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             child: Container(
               height: 7,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
                 color: sets[i].id == s.id
                     ? color.withValues(alpha: 0.45)
                     : sets[i].isDone
@@ -1911,9 +1911,9 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(color: right > 0 ? _done.withValues(alpha: right) : AppColors.border, width: 3),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 20, offset: const Offset(0, 8))],
+          boxShadow: AppShadow.lg,
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s20),
@@ -1921,7 +1921,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             Row(children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
                 child: Text('Bloque teórico', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
               ),
               const Spacer(),
@@ -2007,7 +2007,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -2026,7 +2026,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
     final progress = s.minSeconds == 0 ? 1.0 : 1 - left / s.minSeconds;
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s8),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(ready ? Icons.check_circle_outline_rounded : Icons.hourglass_bottom_rounded, size: 16, color: color),
@@ -2039,7 +2039,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         ]),
         const SizedBox(height: AppSpace.s6),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           child: LinearProgressIndicator(
             value: progress.clamp(0.0, 1.0),
             minHeight: 5,
@@ -2059,7 +2059,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
             decoration: BoxDecoration(
               border: Border.all(color: color, width: 3),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               color: AppColors.surface,
             ),
             child: Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: AppType.title)),
@@ -2152,7 +2152,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   color: rules.requirePhotos
                       ? (_photosMissing ? AppColors.warningBg : AppColors.successBg)
                       : AppColors.background,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Text(
                   rules.requirePhotos ? 'Obligatorio: $_photoCount/${rules.minPhotos}' : 'Opcional',
@@ -2174,7 +2174,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     source: photo.url,
                     width: 96,
                     height: 96,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     fallback: Container(
                       width: 96,
                       height: 96,
@@ -2201,14 +2201,14 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 ]),
               if (_photoCount < 4)
                 InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   onTap: canAdd ? _addPhoto : null,
                   child: Container(
                     width: 96,
                     height: 96,
                     decoration: BoxDecoration(
                       color: AppColors.primary10,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
                     ),
                     child: _uploading
@@ -2238,14 +2238,14 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                     padding: const EdgeInsets.only(bottom: AppSpace.s8),
                     child: Material(
                       color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         onTap: () => _closeBlock(b),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                             border: Border.all(color: b.rpe == null ? AppColors.warning.withValues(alpha: 0.5) : AppColors.border),
                           ),
                           child: Row(children: [
@@ -2267,7 +2267,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                                 decoration: BoxDecoration(
                                   color: _rpeColor(b.rpe!).withValues(alpha: 0.14),
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(AppRadius.md),
                                 ),
                                 child: Text('RPE ${b.rpe}',
                                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.label, color: _rpeColor(b.rpe!))),
@@ -2301,7 +2301,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: AppSpace.s2),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       onTap: () => setState(() => _rpe = i),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
@@ -2309,7 +2309,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: _rpe == i ? _rpeColor(i) : _rpeColor(i).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Text('$i',
                             style: TextStyle(
@@ -2334,14 +2334,14 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
             Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
               for (var i = 1; i <= 5; i++)
                 InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                   onTap: () => setState(() => _satisfaction = i),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 150),
                     padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
                     decoration: BoxDecoration(
                       color: _satisfaction == i ? AppColors.primary10 : Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                       border: Border.all(color: _satisfaction == i ? AppColors.primary : Colors.transparent, width: 2),
                     ),
                     child: Column(children: [
@@ -2386,7 +2386,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
                 hintText: 'Comentario para tu entrenador (opcional): qué salió bien, molestias, dudas…',
                 filled: true,
                 fillColor: AppColors.surface,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
               ),
             ),
           ],
@@ -2508,7 +2508,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               padding: const EdgeInsets.all(AppSpace.s12),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
                 border: Border.all(color: AppColors.border),
               ),
               child: Column(children: [
@@ -2539,7 +2539,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
               padding: const EdgeInsets.all(AppSpace.s16),
               decoration: BoxDecoration(
                 gradient: LinearGradient(colors: [AppColors.ratingFill, _flame]),
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
               child: Row(children: [
                 TweenAnimationBuilder<int>(
@@ -2579,7 +2579,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           padding: const EdgeInsets.symmetric(vertical: AppSpace.s12, horizontal: AppSpace.s8),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: color.withValues(alpha: 0.35), width: 2),
           ),
           child: Column(children: [

@@ -92,7 +92,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(athlete ? 'Mi información compartida' : 'Información compartida',
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
@@ -146,7 +146,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
   Widget _intro(bool athlete) => Container(
         padding: const EdgeInsets.all(AppSpace.s12),
         margin: const EdgeInsets.only(bottom: AppSpace.s4),
-        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.verified_user_outlined, color: AppColors.primary),
           const SizedBox(width: AppSpace.s8),
@@ -171,7 +171,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
           if (n > 0)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
-              decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Text('$n', style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700)),
             ),
         ]),
@@ -181,7 +181,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border),
         ),
         child: Text(t, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
@@ -206,7 +206,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: s.pending && s.canDecide ? AppColors.warning : AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -222,7 +222,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.xl)),
             child: Text(s.statusLabel, style: TextStyle(color: fg, fontSize: AppType.caption, fontWeight: FontWeight.w700)),
           ),
         ]),
@@ -238,7 +238,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(AppSpace.s8),
-            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Text('“${s.message!}”', style: const TextStyle(fontSize: AppType.bodySm, fontStyle: FontStyle.italic)),
           ),
         ],
@@ -267,7 +267,7 @@ class _MySharedInfoScreenState extends State<MySharedInfoScreen> {
 
   Widget _pill(IconData icon, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 14, color: AppColors.iconMuted),
           const SizedBox(width: AppSpace.s4),

@@ -63,7 +63,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: const Text('Buscar personas', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
       ),
@@ -82,7 +82,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
               isDense: true,
               filled: true,
               fillColor: AppColors.background,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.xl), borderSide: BorderSide.none),
             ),
           ),
         ),

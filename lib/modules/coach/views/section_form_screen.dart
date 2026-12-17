@@ -136,7 +136,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
@@ -192,7 +192,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.primary20),
       ),
       child: Row(
@@ -288,14 +288,14 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
     }
     return Material(
       color: color.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: _effLoading ? null : _showEffectiveness,
         child: Container(
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: color.withValues(alpha: 0.35)),
           ),
           child: Row(children: [
@@ -328,7 +328,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
           child: SectionSetupEditor(
@@ -386,7 +386,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s12, horizontal: AppSpace.s12),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primaryFill : AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
             color: isSelected ? AppColors.primary : AppColors.border,
             width: isSelected ? 1.5 : 1,
@@ -472,7 +472,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.borderStrong),
         ),
         child: Row(
@@ -523,7 +523,7 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
                   color: isSelected
                       ? color.withValues(alpha: 0.15)
                       : AppColors.background,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
                   border: Border.all(
                     color: isSelected ? color : AppColors.border,
                     width: isSelected ? 1.5 : 1,
@@ -674,15 +674,15 @@ class _SectionFormScreenState extends State<SectionFormScreen> {
           ? Icon(prefixIcon, color: AppColors.primary, size: 20)
           : null,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       contentPadding:

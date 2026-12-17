@@ -112,7 +112,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text('Sesiones · Semana ${micro.number}',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
@@ -203,7 +203,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const SizedBox(height: AppSpace.s8),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: LinearProgressIndicator(
                       value: progress,
                       minHeight: 8,
@@ -304,13 +304,13 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
   }
 
   Widget _restTile(int i) => InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: () => _create(day: i),
         child: Container(
           height: 60,
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
             color: AppColors.background,
           ),
@@ -417,7 +417,7 @@ class _TrainingSessionListScreenState extends State<TrainingSessionListScreen> {
 
   Widget _stat(IconData icon, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.xl)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 13, color: AppColors.iconMuted),
           const SizedBox(width: AppSpace.s4),

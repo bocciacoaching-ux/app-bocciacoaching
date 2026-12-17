@@ -134,15 +134,15 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                     filled: true,
                     fillColor: AppColors.background,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       borderSide: BorderSide(
                         color: AppColors.primary,
                         width: 2,
@@ -170,7 +170,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                       color: isSelected ? AppColors.primary : AppColors.surfaceVariant,
                       width: isSelected ? 2 : 1,
                     ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
@@ -199,7 +199,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                             color: AppColors.primary,
                             width: 2,
                           ),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: isSelected
                             ? const Icon(

@@ -184,7 +184,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -574,19 +574,19 @@ class _RegisterScreenState extends State<RegisterScreen>
       fillColor: AppColors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.error),
       ),
       suffixIcon: suffixIcon,
@@ -707,7 +707,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: error ? AppColors.errorBg : AppColors.primary.withOpacity(0.08),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: color.withOpacity(0.3)),
         ),
         child: Row(
@@ -914,7 +914,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: _errorMessage != null
                   ? AppColors.error
@@ -1085,7 +1085,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                   margin: EdgeInsets.only(right: i < AppSpace.s2 ? AppSpace.s4 : 0),
                   decoration: BoxDecoration(
                     color: i < strength ? colors[strength] : AppColors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
                 ),
               );
@@ -1255,7 +1255,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         selected: selected,
         button: true,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: locked
               ? null
               : () => setState(() {
@@ -1269,7 +1269,7 @@ class _RegisterScreenState extends State<RegisterScreen>
               color: selected
                   ? AppColors.primary.withOpacity(0.08)
                   : AppColors.white,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(
                 color: selected ? AppColors.primary : AppColors.borderStrong,
                 width: selected ? 1.5 : 1,
@@ -1317,7 +1317,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (c) => SafeArea(
         child: ConstrainedBox(

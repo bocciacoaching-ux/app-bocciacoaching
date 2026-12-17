@@ -94,7 +94,7 @@ class _Completed extends StatelessWidget {
                 'Toca para ver el detalle.',
             excludeSemantics: true,
             child: InkWell(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               onTap: () => WellnessNavigation.openResult(context, assessment),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
@@ -168,7 +168,7 @@ class _CardFrame extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: IntrinsicHeight(

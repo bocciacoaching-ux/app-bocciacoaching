@@ -61,10 +61,10 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
       onSelected: _onSelected,
       onOpened: () => features.load(maxAge: const Duration(minutes: 1)),
       color: AppColors.surface,
-      elevation: 4,
+      elevation: AppElevation.md,
       shadowColor: AppColors.shadow.withValues(alpha: 0.10),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         side: BorderSide(color: AppColors.border),
       ),
       itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
@@ -123,7 +123,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
             decoration: BoxDecoration(
               color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Row(
               children: [
@@ -162,7 +162,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                 height: 32,
                 decoration: BoxDecoration(
                   color: AppColors.surfaceVariant,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Icon(Icons.person_outline, size: 18, color: AppColors.textPrimary),
               ),
@@ -190,7 +190,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                 height: 32,
                 decoration: BoxDecoration(
                   color: AppColors.errorBg,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Icon(Icons.logout, size: 18, color: AppColors.error),
               ),

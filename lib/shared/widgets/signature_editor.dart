@@ -174,7 +174,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                 padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Image.memory(_current!, fit: BoxFit.contain, semanticLabel: 'Firma guardada'),
@@ -265,11 +265,11 @@ class _SignaturePadState extends State<_SignaturePad> {
         height: 180,
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.primary40, width: 1.5),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           child: Stack(
             children: [
               Positioned(

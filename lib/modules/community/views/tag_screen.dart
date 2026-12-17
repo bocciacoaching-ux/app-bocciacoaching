@@ -105,7 +105,7 @@ class _TagScreenState extends State<TagScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text('#$name', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
       ),
@@ -176,7 +176,7 @@ class _TagScreenState extends State<TagScreen> {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.border),
         ),
         child: Wrap(
@@ -190,7 +190,7 @@ class _TagScreenState extends State<TagScreen> {
                 width: 46,
                 height: 46,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: const Color(0xFFE6F1FC), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: const Color(0xFFE6F1FC), borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: const Text('#', style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w900, color: feedLinkColor)),
               ),
               const SizedBox(width: AppSpace.s12),

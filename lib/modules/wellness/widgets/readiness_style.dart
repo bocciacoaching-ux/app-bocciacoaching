@@ -92,7 +92,7 @@ class ReadinessChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
         decoration: BoxDecoration(
           color: hasLevel ? style.color : AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

@@ -167,7 +167,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       drawer: const AppDrawer(activeRoute: AppDrawerRoute.comunidad),
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
@@ -304,7 +304,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(children: [
@@ -313,12 +313,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
         Expanded(
           child: InkWell(
             onTap: _compose,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
               decoration: BoxDecoration(
                 border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(AppRadius.xl),
               ),
               child: Text('¿Qué quieres compartir con la comunidad?',
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
@@ -349,7 +349,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               selectedColor: AppColors.primaryFill,
               backgroundColor: AppColors.surface,
               side: BorderSide(color: _filter == f ? AppColors.primary : AppColors.border),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
               labelStyle: TextStyle(
                 fontSize: AppType.label,
                 fontWeight: FontWeight.w700,
@@ -383,7 +383,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s8, AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -410,7 +410,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.border),
         ),
         child: Text(

@@ -320,7 +320,7 @@ class _CourtStat extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Column(children: [
             Text(value, style: TextStyle(fontWeight: FontWeight.w900, fontSize: AppType.body, color: color)),
             Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
@@ -468,7 +468,7 @@ class MetersField extends StatelessWidget {
       const SizedBox(width: AppSpace.s8),
       btn(Icons.remove_rounded, v == null || v <= min ? null : () => onChanged(((v - 0.5).clamp(min, max) * 10).round() / 10)),
       InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         onTap: () => _type(context),
         child: Container(
           constraints: const BoxConstraints(minWidth: 70),
@@ -476,7 +476,7 @@ class MetersField extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: v == null ? AppColors.background : AppColors.primary10,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Text(v == null ? 'Sin definir' : SectionSetup.metersLabel(v),
               style: TextStyle(
@@ -566,7 +566,7 @@ class _BoxStrip extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s6),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(children: [
@@ -579,15 +579,15 @@ class _BoxStrip extends StatelessWidget {
                 final isSel = selected == b;
                 return Material(
                   color: isSel ? color : (enabled ? AppColors.white : AppColors.surfaceVariant),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     onTap: enabled ? () => onTap(b) : null,
                     child: Container(
                       height: 44,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         border: Border.all(color: isSel ? color : (enabled ? AppColors.border : Colors.transparent)),
                       ),
                       child: Text('$b',
@@ -675,7 +675,7 @@ class _HandBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
-        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           Text(showThrows ? '$percent % · $throws lanz.' : '$percent %',
@@ -775,7 +775,7 @@ class SectionSetupChips extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: dense ? AppSpace.s6 : AppSpace.s8, vertical: dense ? AppSpace.s2 : AppSpace.s4),
           decoration: BoxDecoration(
             color: onDark != null ? Colors.white.withValues(alpha: 0.18) : AppColors.background,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             border: onDark != null ? null : Border.all(color: AppColors.border),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -831,13 +831,13 @@ class EffectivenessBadge extends StatelessWidget {
     return Tooltip(
       message: 'Efectividad actual del atleta',
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: large ? AppSpace.s12 : AppSpace.s6, vertical: large ? AppSpace.s6 : AppSpace.s2),
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             border: Border.all(color: color.withValues(alpha: 0.4)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -865,7 +865,7 @@ Future<void> showEffectivenessPopup(
   return showDialog<void>(
     context: context,
     builder: (ctx) => Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
       insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s20, vertical: AppSpace.s24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
@@ -1046,7 +1046,7 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(AppSpace.s12),
-        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.info_outline_rounded, size: 18, color: AppColors.iconMuted),
           const SizedBox(width: AppSpace.s8),
@@ -1111,7 +1111,7 @@ class _Bar extends StatelessWidget {
         ),
         Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: (percent / 100).clamp(0.0, 1.0),
               minHeight: highlight ? 10 : 7,

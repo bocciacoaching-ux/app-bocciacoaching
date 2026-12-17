@@ -214,7 +214,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
   Widget _pill(IconData icon, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
         decoration: BoxDecoration(
-            color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
+            color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.xl), border: Border.all(color: AppColors.border)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 16, color: AppColors.primary),
           const SizedBox(width: AppSpace.s6),
@@ -235,7 +235,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           IconButton(tooltip: 'Cerrar', icon: Icon(Icons.close_rounded, color: AppColors.iconMuted), onPressed: () => Navigator.maybePop(context)),
           Expanded(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: LinearProgressIndicator(
                 value: total == 0 ? 0 : answered / total,
                 minHeight: 10,
@@ -260,7 +260,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
             final current = i == _index;
             final done = _answered(q.items[i]);
             return InkWell(
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               onTap: () => _go(i),
               child: Container(
                 width: 34,
@@ -344,7 +344,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               hintText: 'Responde con tus palabras…',
               filled: true,
               fillColor: AppColors.surface,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
           )
         else if (item.type == QuestionType.trueFalse)
@@ -365,14 +365,14 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
     final isTrue = o.id == 'v';
     final c = AppColors.primaryFill;
     return InkWell(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       onTap: () => _toggle(item, o.id),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         height: 120,
         decoration: BoxDecoration(
           color: selected ? c : AppColors.surface,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: selected ? c : AppColors.border, width: 2),
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -390,14 +390,14 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: () => _toggle(item, o.id),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: selected ? AppColors.primary10 : AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1),
           ),
           child: Row(children: [
@@ -409,7 +409,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
               decoration: BoxDecoration(
                 color: selected ? AppColors.primaryFill : AppColors.background,
                 shape: multi ? BoxShape.rectangle : BoxShape.circle,
-                borderRadius: multi ? BorderRadius.circular(8) : null,
+                borderRadius: multi ? BorderRadius.circular(AppRadius.sm) : null,
               ),
               child: selected
                   ? const Icon(Icons.check_rounded, size: 18, color: AppColors.white)

@@ -74,7 +74,7 @@ class TeamEndDrawer extends StatelessWidget {
                     height: 36,
                     decoration: BoxDecoration(
                       color: AppColors.primary10,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Icon(
                       Icons.group_outlined,
@@ -247,7 +247,7 @@ class TeamEndDrawer extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: const Text(
           'Abandonar equipo',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.titleSm),
@@ -372,15 +372,9 @@ class _TeamItem extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
               decoration: BoxDecoration(
                 color: isSelected ? AppColors.surface : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: AppColors.primary10,
-                          blurRadius: 8,
-                          offset: Offset(0, 2),
-                        ),
-                      ]
+                    ? AppShadow.sm
                     : null,
               ),
               child: Row(
@@ -419,7 +413,7 @@ class _TeamItem extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                     decoration: BoxDecoration(
                       color: isSelected ? AppColors.primary10 : AppColors.background,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -454,7 +448,7 @@ class _TeamItem extends StatelessWidget {
                         height: 30,
                         decoration: BoxDecoration(
                           color: AppColors.primary10,
-                          borderRadius: BorderRadius.circular(7),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: Icon(
                           Icons.edit_outlined,
@@ -480,7 +474,7 @@ class _TeamItem extends StatelessWidget {
         source: team.image,
         width: 36,
         height: 36,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         fallback: _fallbackAvatar(),
       );
     }
@@ -496,7 +490,7 @@ class _TeamItem extends StatelessWidget {
       height: 36,
       decoration: BoxDecoration(
         color: isSelected ? AppColors.primary10 : AppColors.background,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Center(
         child: Text(
@@ -539,14 +533,8 @@ class _AdminItem extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.03),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: AppShadow.sm,
         ),
         child: Row(
           children: [
@@ -555,7 +543,7 @@ class _AdminItem extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Center(
                 child: Icon(icon, color: accentColor, size: 20),

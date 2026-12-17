@@ -37,7 +37,7 @@ Future<T?> showAppModal<T>({
         backgroundColor: backgroundColor == null || backgroundColor.a == 0 ? AppColors.surface : backgroundColor,
         surfaceTintColor: Colors.transparent,
         insetPadding: EdgeInsets.symmetric(horizontal: narrow ? AppSpace.s12 : AppSpace.s32, vertical: AppSpace.s24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: width, maxHeight: size.height * 0.88),

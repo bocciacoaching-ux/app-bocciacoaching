@@ -105,7 +105,7 @@ class LiveStateChip extends StatelessWidget {
     final label = idle ? 'Sin actividad' : state.label;
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s2, AppSpace.s8, AppSpace.s2),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (state == LiveState.inProgress && !idle)
           LivePulse(color: color, size: 7)
@@ -175,15 +175,15 @@ class LiveTrainingCard extends StatelessWidget {
     final since = s.minutesSinceActivity(now);
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(
               color: selected ? AppColors.primary : (s.live ? color.withValues(alpha: 0.45) : AppColors.surfaceVariant),
               width: selected ? 2 : 1,
@@ -229,7 +229,7 @@ class LiveTrainingCard extends StatelessWidget {
             if (s.state != LiveState.scheduled) ...[
               const SizedBox(height: AppSpace.s8),
               ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: LinearProgressIndicator(
                   value: s.progress,
                   minHeight: 8,
@@ -328,7 +328,7 @@ Future<LivePart?> showCoachRatingSheet(
     isScrollControlled: true,
     backgroundColor: AppColors.surface,
     constraints: const BoxConstraints(maxWidth: 640),
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
     builder: (_) => _RatingSheet(
       partId: partId,
       partName: partName,
@@ -447,14 +447,14 @@ class _RatingSheetState extends State<_RatingSheet> {
                 child: Padding(
                   padding: EdgeInsets.only(right: i < AppSpace.s4 ? AppSpace.s6 : 0),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     onTap: () => setState(() => _score = _score == i ? null : i),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
                       padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                       decoration: BoxDecoration(
                         color: _score == i ? color.withValues(alpha: 0.14) : AppColors.background,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         border: Border.all(color: _score == i ? color : AppColors.border, width: _score == i ? 1.6 : 1),
                       ),
                       child: Column(children: [
@@ -481,7 +481,7 @@ class _RatingSheetState extends State<_RatingSheet> {
             decoration: InputDecoration(
               labelText: 'Nota para el atleta (opcional)',
               hintText: 'Qué estuvo bien y qué corregir',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
           ),
           if (_error != null)
@@ -515,13 +515,13 @@ class _RatingSheetState extends State<_RatingSheet> {
         if (athlete != null)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.xl)),
             child: Text('Atleta: $athlete', style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700)),
           ),
       ]);
 
   Widget _pill(String text, {required bool selected, required Color color, required VoidCallback onTap}) => InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
@@ -530,7 +530,7 @@ class _RatingSheetState extends State<_RatingSheet> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? color : AppColors.background,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: selected ? color : AppColors.border),
           ),
           child: Text(text,
@@ -564,7 +564,7 @@ class RatingCompare extends StatelessWidget {
   Widget _row(String label, int? a, int? c, int max, String Function(int) text, Color Function(int?) colorOf) {
     Widget bar(int? v, Color color) => Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: v == null ? 0 : (v / max).clamp(0.0, 1.0),
               minHeight: 6,
@@ -791,7 +791,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -853,7 +853,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           const SizedBox(height: AppSpace.s8),
           // Barra segmentada por bloque.
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: SizedBox(
               height: 10,
               child: Row(children: [
@@ -907,12 +907,12 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: p.running ? color.withValues(alpha: 0.6) : AppColors.border, width: p.running ? 1.5 : 1),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: () => setState(() => open ? _open.remove(p.id) : _open.add(p.id)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s8, AppSpace.s8),
@@ -920,7 +920,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
               Container(
                 width: 34,
                 height: 34,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Icon(
                     p.isTheory
                         ? Icons.menu_book_rounded
@@ -1022,7 +1022,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
       context: context,
       builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           title: Text(x.name, maxLines: 2, overflow: TextOverflow.ellipsis),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('¿Cuántos aciertos contaste de ${x.throws} lanzamientos?',
@@ -1103,7 +1103,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
       decoration: BoxDecoration(
         color: x.current ? color.withValues(alpha: 0.08) : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(children: [
         Icon(icon, size: 18, color: c),
@@ -1141,7 +1141,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
       ]),
     );
     return canCount
-        ? InkWell(borderRadius: BorderRadius.circular(10), onTap: () => _countHits(x), child: row)
+        ? InkWell(borderRadius: BorderRadius.circular(AppRadius.md), onTap: () => _countHits(x), child: row)
         : row;
   }
 
@@ -1150,7 +1150,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           context: context,
           builder: (ctx) => Dialog(
             clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
             child: AppImage(
               source: url,
               width: 520,
@@ -1165,7 +1165,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
           semanticLabel: 'Ver foto de evidencia',
           width: 44,
           height: 44,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           fallback: const SizedBox(width: 44, height: 44, child: Icon(Icons.broken_image_outlined, size: 18)),
         ),
       );
@@ -1176,7 +1176,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
     if (d.athleteRpe == null && sat == null && d.athleteFeedback == null) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.all(AppSpace.s12),
-      decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('Al terminar, el atleta reportó', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
         const SizedBox(height: AppSpace.s8),
@@ -1200,7 +1200,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
     final w = Container(
       margin: const EdgeInsets.only(left: AppSpace.s4),
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: Text(text, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: color)),
     );
     return tooltip == null ? w : Tooltip(message: tooltip, child: w);
@@ -1210,7 +1210,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
         padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(children: [
@@ -1224,7 +1224,7 @@ class _LiveTrainingPanelState extends State<LiveTrainingPanel> with WidgetsBindi
 
   Widget _banner(IconData icon, Color color, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(children: [
           Icon(icon, size: 16, color: color),
           const SizedBox(width: AppSpace.s6),
@@ -1280,9 +1280,9 @@ class _LiveNowBannerState extends State<LiveNowBanner> {
       padding: const EdgeInsets.only(bottom: AppSpace.s16),
       child: Material(
         color: AppColors.inProgressBg,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: widget.onOpen,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),

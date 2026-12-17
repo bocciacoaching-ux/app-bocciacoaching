@@ -57,7 +57,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text('Entrenar',
             style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: const [ProfileMenuButton(), SizedBox(width: AppSpace.s8)],
@@ -161,10 +161,8 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: 0.25), blurRadius: 14, offset: const Offset(0, 6)),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        boxShadow: AppShadow.glow(AppColors.headerGradientTop),
       ),
       child: Column(
         children: [
@@ -280,7 +278,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             ]),
             const SizedBox(height: AppSpace.s8),
             ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: ratio),
                 duration: const Duration(milliseconds: 900),
@@ -330,7 +328,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         if (s.inProgress && s.sections > 0) ...[
           const SizedBox(height: AppSpace.s12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
@@ -360,7 +358,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           Container(
             width: 46,
             height: 46,
-            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(Icons.self_improvement_rounded, color: AppColors.primary),
           ),
           const SizedBox(width: AppSpace.s12),
@@ -389,7 +387,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         Container(
           width: 42,
           height: 42,
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Icon(s.isDone ? Icons.local_fire_department_rounded : Icons.event_rounded, color: s.isDone ? flame : color),
         ),
         const SizedBox(width: AppSpace.s12),
@@ -435,7 +433,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
 
   Widget _pill(IconData icon, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.xl)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 14, color: AppColors.iconMuted),
           const SizedBox(width: AppSpace.s4),

@@ -83,7 +83,7 @@ class TeamWellnessHeatmap extends StatelessWidget {
             height: _cellH,
             margin: const EdgeInsets.all(_gap / AppSpace.s2),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6)),
+            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.sm)),
             child: Text(text,
                 style: TextStyle(
                   fontSize: AppType.caption,
@@ -117,7 +117,7 @@ class TeamWellnessHeatmap extends StatelessWidget {
               width: _nameW,
               child: InkWell(
                 onTap: () => onAthlete(r.athlete),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 44),
                   alignment: Alignment.centerLeft,
@@ -276,7 +276,7 @@ class TeamWellnessTrend extends StatelessWidget {
               toY: d.responseRate,
               width: 6,
               color: AppColors.primary.withValues(alpha: 0.35),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
             ),
           ]),
       ],
@@ -376,7 +376,7 @@ class TeamWellnessDimensions extends StatelessWidget {
                     ),
                     Expanded(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         child: LinearProgressIndicator(
                           value: d.value == null ? 0 : (d.value! / 5).clamp(0.0, 1.0),
                           minHeight: 10,

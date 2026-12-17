@@ -57,7 +57,7 @@ class WellnessQuestionCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(
           color: hasError ? AppColors.error : AppColors.border,
           width: hasError ? 1.5 : 1,
@@ -286,7 +286,7 @@ class _HeatSlider extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(90),
+                    borderRadius: BorderRadius.circular(AppRadius.full),
                     child: SizedBox(
                       width: double.infinity,
                       height: _barHeight,
@@ -322,13 +322,7 @@ class _HeatSlider extends StatelessWidget {
                         color: AppColors.surface,
                         shape: BoxShape.circle,
                         border: Border.all(color: thumbBorder, width: 1.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.shadow.withValues(alpha: 0.18),
-                            blurRadius: 4,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
+                        boxShadow: AppShadow.sm,
                       ),
                     ),
                   ),

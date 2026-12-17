@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Dibujo de la cancha de boccia acostada, compartido por la animación que ve
 /// el atleta y la cancha del montaje que usa el entrenador: los dos ven lo mismo.
@@ -118,7 +119,7 @@ abstract final class BocciaCourt {
     }
   }
 
-  static RRect frame(Size size) => RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10));
+  static RRect frame(Size size) => RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(AppRadius.md));
 
   static void clip(Canvas canvas, Size size) {
     canvas.save();
@@ -207,7 +208,7 @@ abstract final class BocciaCourt {
     final o = center - Offset(tp.width / 2, tp.height / 2);
     if (boxed) {
       final r = RRect.fromRectAndRadius(
-          Rect.fromLTWH(o.dx - 6, o.dy - 3, tp.width + 12, tp.height + 6), const Radius.circular(6));
+          Rect.fromLTWH(o.dx - 6, o.dy - 3, tp.width + 12, tp.height + 6), const Radius.circular(AppRadius.sm));
       canvas.drawRRect(r, Paint()..color = Colors.white.withValues(alpha: 0.9));
       canvas.drawRRect(r, Paint()
         ..style = PaintingStyle.stroke

@@ -43,7 +43,7 @@ class AthleteSizesCard extends StatelessWidget {
           ? null
           : BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(color: AppColors.border),
             ),
       child: s.isEmpty
@@ -71,7 +71,7 @@ class AthleteSizesCard extends StatelessWidget {
                 const SizedBox(height: AppSpace.s8),
                 Container(
                   padding: const EdgeInsets.all(AppSpace.s8),
-                  decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Icon(Icons.notes_rounded, size: 16, color: AppColors.primary),
                     const SizedBox(width: AppSpace.s8),
@@ -95,12 +95,12 @@ class AthleteSizesCard extends StatelessWidget {
 
   Widget _tile(IconData icon, String label, String value) => Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
-        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(children: [
           Container(
             width: 34,
             height: 34,
-            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(9)),
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.sm)),
             child: Icon(icon, size: 18, color: AppColors.primary),
           ),
           const SizedBox(width: AppSpace.s8),

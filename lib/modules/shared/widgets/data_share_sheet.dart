@@ -233,7 +233,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
                     hintText: widget.mode == DataShareMode.request
                         ? 'Ej.: Estamos preparando la convocatoria y queremos ver sus pruebas de fuerza.'
                         : 'Ej.: Para que la selección vea cómo viene en el club.',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                     isDense: true,
                   ),
                 ),
@@ -241,7 +241,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
                   Container(
                     margin: const EdgeInsets.only(top: AppSpace.s4),
                     padding: const EdgeInsets.all(AppSpace.s8),
-                    decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(AppRadius.md)),
                     child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
                   ),
               ],
@@ -284,7 +284,7 @@ class _DataShareSheetState extends State<DataShareSheet> {
         decoration: InputDecoration(
           prefixIcon: const Icon(Icons.search_rounded, size: 20),
           hintText: 'Buscar otro entrenador por nombre o correo',
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           isDense: true,
           suffixIcon: _searching
               ? const Padding(
@@ -327,11 +327,11 @@ class _DataShareSheetState extends State<DataShareSheet> {
       child: Material(
         color: selected ? AppColors.primary10 : AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.5 : 1),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: () => setState(() => _recipient = selected ? null : c),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),

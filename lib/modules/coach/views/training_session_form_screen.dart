@@ -110,7 +110,7 @@ class _TrainingSessionFormScreenState
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).pop(),
@@ -159,7 +159,7 @@ class _TrainingSessionFormScreenState
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.primary20),
       ),
       child: Row(
@@ -212,7 +212,7 @@ class _TrainingSessionFormScreenState
                   color: isSelected
                       ? AppColors.primaryFill
                       : AppColors.surface,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(
                     color: isSelected
                         ? AppColors.primary
@@ -242,7 +242,7 @@ class _TrainingSessionFormScreenState
                       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4, vertical: 1),
                       decoration: BoxDecoration(
                         color: isSelected ? AppColors.surface : AppColors.primary10,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: Text('$existing',
                           style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
@@ -294,7 +294,7 @@ class _TrainingSessionFormScreenState
             padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.warning.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -396,7 +396,7 @@ class _TrainingSessionFormScreenState
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.borderStrong),
         ),
         child: Row(
@@ -430,7 +430,7 @@ class _TrainingSessionFormScreenState
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -497,7 +497,7 @@ class _TrainingSessionFormScreenState
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.chart2.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.chart2.withValues(alpha: 0.3)),
       ),
       child: Row(
@@ -560,7 +560,7 @@ class _TrainingSessionFormScreenState
       final go = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           icon: Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 32),
           title: const Text('Fuera de la disponibilidad del atleta'),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -663,15 +663,15 @@ class _TrainingSessionFormScreenState
           ? Icon(prefixIcon, color: AppColors.primary, size: 20)
           : null,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide:
             BorderSide(color: AppColors.primary, width: 1.5),
       ),

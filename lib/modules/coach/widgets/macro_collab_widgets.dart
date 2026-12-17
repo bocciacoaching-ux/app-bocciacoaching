@@ -30,7 +30,7 @@ class TeamLevelChip extends StatelessWidget {
     final (bg, fg) = colors(level);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: Text(teamLevelLabel(level), style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: fg)),
     );
   }
@@ -97,7 +97,7 @@ class MacroCollabCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: collab.canEdit ? AppColors.primaryContainer : AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: collab.canEdit ? AppColors.primary30 : AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -105,7 +105,7 @@ class MacroCollabCard extends StatelessWidget {
           Container(
             margin: const EdgeInsets.only(bottom: AppSpace.s8),
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.sm)),
             child: Text('Macro archivado: forma parte del historial del atleta.',
                 style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
           ),
@@ -114,7 +114,7 @@ class MacroCollabCard extends StatelessWidget {
             editor,
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-              decoration: BoxDecoration(color: AppColors.primaryFill, borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(color: AppColors.primaryFill, borderRadius: BorderRadius.circular(AppRadius.sm)),
               child: Text(collab.canEdit ? 'Tú editas' : 'Lo edita',
                   style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: Colors.white)),
             ),
@@ -139,7 +139,7 @@ class MacroCollabCard extends StatelessWidget {
             onPressed: onOpenRequests,
             style: collab.canEdit && collab.pendingRequests > 0
                 ? OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF1D6FC2), side: const BorderSide(color: Color(0xFF1D6FC2)))
+                    foregroundColor: AppColors.teamBlue, side: BorderSide(color: AppColors.teamBlue))
                 : null,
             icon: const Icon(Icons.rule_rounded, size: 18),
             label: Text('Solicitudes${collab.pendingRequests > 0 ? ' (${collab.pendingRequests})' : ''}'),
@@ -183,7 +183,7 @@ Future<bool> _askReasonAndSend(
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, set) => Padding(
         padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s16 + MediaQuery.viewInsetsOf(ctx).bottom),
@@ -198,7 +198,7 @@ Future<bool> _askReasonAndSend(
             if (current != null)
               Container(
                 padding: const EdgeInsets.all(AppSpace.s8),
-                decoration: BoxDecoration(color: const Color(0xFFFDECEA), borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: const Color(0xFFFDECEA), borderRadius: BorderRadius.circular(AppRadius.sm)),
                 child: Text(current,
                     style: const TextStyle(
                         fontSize: AppType.label, color: Color(0xFF8A2A20), decoration: TextDecoration.lineThrough)),
@@ -206,7 +206,7 @@ Future<bool> _askReasonAndSend(
             const SizedBox(height: AppSpace.s6),
             Container(
               padding: const EdgeInsets.all(AppSpace.s8),
-              decoration: BoxDecoration(color: const Color(0xFFEAF5EE), borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(color: const Color(0xFFEAF5EE), borderRadius: BorderRadius.circular(AppRadius.sm)),
               child: Text(proposed,
                   style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: Color(0xFF1E4D2E))),
             ),
@@ -220,7 +220,7 @@ Future<bool> _askReasonAndSend(
               decoration: InputDecoration(
                 labelText: 'Motivo',
                 hintText: 'Ej.: compite esa semana con el club y necesita llegar descansado.',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
               ),
             ),
             Text(

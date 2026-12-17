@@ -122,7 +122,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: TeamSelectorChip(
           teamName: selectedName,
           teamFlag: '',
@@ -238,14 +238,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,7 +249,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             height: 36,
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(icon, color: color, size: 20),
           ),
@@ -298,15 +292,9 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s16, horizontal: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadow.withValues(alpha: 0.03),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadow.sm,
         ),
         child: Column(
           children: [
@@ -315,7 +303,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               height: 44,
               decoration: BoxDecoration(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Icon(icon, color: color, size: 22),
             ),
@@ -365,7 +353,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             padding: const EdgeInsets.all(AppSpace.s20),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: AppColors.border),
             ),
             child: Row(
@@ -375,7 +363,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: AppColors.primary10,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Icon(
                     Icons.event_available_outlined,
@@ -414,14 +402,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           Container(
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.shadow.withValues(alpha: 0.04),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              boxShadow: AppShadow.sm,
             ),
             child: Column(
               children: [
@@ -463,7 +445,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           arguments: session.trainingSessionId,
         );
       },
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
         child: Row(
@@ -474,7 +456,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               height: 40,
               decoration: BoxDecoration(
                 color: AppColors.primary10,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Icon(
                 Icons.fitness_center_rounded,
@@ -512,7 +494,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
               decoration: BoxDecoration(
                 color: diff == 0 ? AppColors.primary10 : AppColors.background,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Text(
                 dateLabel,
@@ -563,7 +545,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         ),
         const SizedBox(height: AppSpace.s8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(AppRadius.xs),
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
@@ -588,7 +570,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             height: 40,
             decoration: BoxDecoration(
               color: (item['color'] as Color).withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(
               item['icon'] as IconData,

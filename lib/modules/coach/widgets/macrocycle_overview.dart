@@ -131,7 +131,7 @@ class _Kpi extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border),
           boxShadow: MacroStyle.cardShadow,
         ),
@@ -139,7 +139,7 @@ class _Kpi extends StatelessWidget {
           Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(icon, size: 20, color: color),
           ),
           const SizedBox(width: AppSpace.s8),
@@ -265,7 +265,7 @@ class _NowItem extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.07),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: color.withValues(alpha: 0.25)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -287,7 +287,7 @@ class _NowItem extends StatelessWidget {
           if (progress != null) ...[
             const SizedBox(height: AppSpace.s8),
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
               child: LinearProgressIndicator(
                 value: progress!.clamp(0.0, 1.0),
                 minHeight: 6,
@@ -312,7 +312,7 @@ class _NextEvent extends StatelessWidget {
       Container(
         width: 36,
         height: 36,
-        decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Icon(MacroStyle.eventIcon(event.type), size: 19, color: c),
       ),
       const SizedBox(width: AppSpace.s8),
@@ -388,7 +388,7 @@ class MacroDistributionStrip extends StatelessWidget {
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       ClipRRect(
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
         child: SizedBox(
           height: 12,
           child: Row(children: [
@@ -600,7 +600,7 @@ class MacroSeasonMap extends StatelessWidget {
           height: 10,
           decoration: BoxDecoration(
             color: ring ? Colors.transparent : c,
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             border: ring ? Border.all(color: c, width: 2) : null,
           ),
         ),
@@ -622,15 +622,15 @@ class _Block extends StatelessWidget {
         message: tooltip,
         child: Material(
           color: filled ? color : color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           child: InkWell(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             onTap: onTap,
             child: Container(
               alignment: Alignment.centerLeft,
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 border: filled ? null : Border(left: BorderSide(color: color, width: 3)),
               ),
               child: Text(
@@ -669,7 +669,7 @@ class _WeekCell extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: c.withValues(alpha: past ? 0.35 : 0.85),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             border: current ? Border.all(color: AppColors.primaryStrong, width: 2.5) : null,
             boxShadow: current
                 ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 6, offset: const Offset(0, 2))]
@@ -716,7 +716,7 @@ class MesoWeekStrip extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: MacroStyle.micro(weeks[i].type).withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(7),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 border: Border.all(
                   color: _contains(weeks[i].startDate, weeks[i].endDate, today)
                       ? AppColors.primaryStrong

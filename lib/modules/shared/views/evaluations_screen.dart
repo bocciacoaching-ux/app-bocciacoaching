@@ -388,7 +388,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
       context: context,
       builder: (ctx) => Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s24, vertical: AppSpace.s24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
@@ -415,7 +415,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                       height: 44,
                       decoration: BoxDecoration(
                         color: AppColors.onColorOverlay,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       child: const Icon(Icons.pending_actions_rounded,
                           color: AppColors.white),
@@ -658,14 +658,8 @@ class _Header extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppShadow.glow(AppColors.headerGradientTop),
       ),
       child: Row(
         children: [
@@ -726,7 +720,7 @@ class _Header extends StatelessWidget {
             height: 64,
             decoration: BoxDecoration(
               color: AppColors.onColorOverlay,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: const Icon(Icons.analytics_outlined,
                 color: AppColors.white, size: 32),
@@ -746,14 +740,14 @@ class _ImportCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: AppColors.border),
           ),
           child: Row(
@@ -763,7 +757,7 @@ class _ImportCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(Icons.upload_file_rounded, color: AppColors.primary),
               ),
@@ -808,7 +802,7 @@ class _HeaderChip extends StatelessWidget {
         color: highlight
             ? AppColors.secondary
             : AppColors.onColorOverlay,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -853,24 +847,18 @@ class _EvaluationCard extends StatelessWidget {
     final p = pending;
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: checking ? null : onTap,
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(
               color: p != null ? info.color.withValues(alpha: 0.45) : AppColors.surfaceVariant,
               width: p != null ? 1.5 : 1,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadow.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            boxShadow: AppShadow.sm,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -889,7 +877,7 @@ class _EvaluationCard extends StatelessWidget {
                           height: 52,
                           decoration: BoxDecoration(
                             color: info.bgColor,
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                           child: Icon(info.icon, color: info.color, size: 26),
                         ),
@@ -957,7 +945,7 @@ class _EvaluationCard extends StatelessWidget {
                                 horizontal: AppSpace.s8, vertical: AppSpace.s4),
                             decoration: BoxDecoration(
                               color: AppColors.background,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
                             child: Text(
                               h,
@@ -1014,7 +1002,7 @@ class _Tag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1058,7 +1046,7 @@ class _PendingSummary extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1088,7 +1076,7 @@ class _PendingSummary extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.s6),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: p.progress,
               minHeight: 7,
@@ -1140,7 +1128,7 @@ class _EvaluationsScreenState extends State<EvaluationsScreen> {
         title: const Text('Evaluaciones'),
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textStrong,
-        elevation: 0,
+        elevation: AppElevation.none,
       ),
       body: const EvaluationsBody(),
     );

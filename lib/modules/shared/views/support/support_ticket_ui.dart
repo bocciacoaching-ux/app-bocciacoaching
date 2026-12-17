@@ -96,7 +96,7 @@ class TicketStatusChip extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: dense ? AppSpace.s8 : AppSpace.s8, vertical: dense ? AppSpace.s2 : AppSpace.s4),
       decoration: BoxDecoration(
         color: c.bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Text(
         TicketLabels.status(status),
@@ -134,7 +134,7 @@ abstract final class TicketImagePicker {
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -274,7 +274,7 @@ class PendingImagesStrip extends StatelessWidget {
             GestureDetector(
               onTap: () => showTicketImageViewer(context, images[i].bytes, images[i].fileName),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 child: Image.memory(images[i].bytes,
                     width: size, height: size, fit: BoxFit.cover,
                     semanticLabel: 'Ver imagen ${images[i].fileName}'),
@@ -372,7 +372,7 @@ class _TicketAttachmentThumbState extends State<TicketAttachmentThumb> {
           child: GestureDetector(
             onTap: onTap,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               child: Container(
                 width: size,
                 height: size,

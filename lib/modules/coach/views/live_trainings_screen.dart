@@ -150,7 +150,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
       drawer: const AppDrawer(activeRoute: AppDrawerRoute.enVivo),
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
             : (Navigator.of(context).canPop()
@@ -286,7 +286,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
     Widget tile(String value, String label, Color color) => Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s8),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Column(children: [
               Text(value, style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w900, color: color)),
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppType.caption)),
@@ -305,7 +305,7 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
         const SizedBox(height: AppSpace.s8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
-          decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(children: [
             Icon(Icons.hourglass_bottom_rounded, size: 16, color: AppColors.warning),
             const SizedBox(width: AppSpace.s6),

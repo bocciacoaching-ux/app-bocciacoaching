@@ -31,7 +31,7 @@ class QuestionTypeTag extends StatelessWidget {
     final c = questionTypeColor(type);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-      decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(questionTypeIcon(type), size: 13, color: c),
         const SizedBox(width: AppSpace.s4),
@@ -53,7 +53,7 @@ class RuleRefTag extends StatelessWidget {
     final isRule = RegExp(r'^\d').hasMatch(r);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.menu_book_rounded, size: 13, color: AppColors.iconMuted),
         const SizedBox(width: AppSpace.s4),
@@ -154,7 +154,7 @@ class AnswerReviewCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: status.$1.withValues(alpha: 0.35)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -185,7 +185,7 @@ class AnswerReviewCard extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(AppSpace.s8),
-                    decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
                     child: Text(
                       (a.textAnswer ?? '').isEmpty ? '(Sin respuesta)' : a.textAnswer!,
                       style: TextStyle(
@@ -201,7 +201,7 @@ class AnswerReviewCard extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(AppSpace.s8),
-                    decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.primary),
@@ -267,7 +267,7 @@ class AnswerReviewCard extends StatelessWidget {
         if (selected)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.sm)),
             child: Text(selectedLabel, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: color)),
           ),
       ]),

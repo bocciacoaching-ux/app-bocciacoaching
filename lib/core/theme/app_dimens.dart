@@ -53,3 +53,38 @@ abstract final class AppSpace {
   static const double s48 = 48;
   static const double s64 = 64;
 }
+
+/// Escala de radios de esquina (px lógicos).
+abstract final class AppRadius {
+  /// Barras, indicadores y detalles finos.
+  static const double xs = 4;
+
+  /// Íconos en caja, insignias y miniaturas.
+  static const double sm = 8;
+
+  /// Botones, campos, chips cuadrados y tarjetas chicas.
+  static const double md = 12;
+
+  /// Tarjetas y paneles.
+  static const double lg = 16;
+
+  /// Hojas, encabezados grandes y diálogos.
+  static const double xl = 24;
+
+  /// Pastillas y círculos (se recorta a la mitad del alto).
+  static const double full = 999;
+}
+
+/// Niveles de elevación de Material (para `elevation:`).
+abstract final class AppElevation {
+  static const double none = 0;
+
+  /// Barras y elementos apenas levantados.
+  static const double sm = 1;
+
+  /// Menús, tarjetas flotantes y botones flotantes.
+  static const double md = 3;
+
+  /// Paneles flotantes, hojas y diálogos.
+  static const double lg = 8;
+}

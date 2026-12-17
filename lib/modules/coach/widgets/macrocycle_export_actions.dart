@@ -86,7 +86,7 @@ Future<void> exportMacrocycleToExcel(
     context: context,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
     ),
     builder: (ctx) => SafeArea(
       child: Padding(
@@ -103,7 +103,7 @@ Future<void> exportMacrocycleToExcel(
                   height: 48,
                   decoration: BoxDecoration(
                     color: AppColors.primary10,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Icon(Icons.table_view_rounded, color: AppColors.primary),
                 ),

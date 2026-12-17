@@ -71,9 +71,9 @@ class VerifiedBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: kVerifiedBg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           onTap: () => showVerifiedInfo(context, name: name, summary: summary, verifiedAt: verifiedAt),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s2, AppSpace.s8, AppSpace.s2),
@@ -96,7 +96,7 @@ Future<void> showVerifiedInfo(BuildContext context, {String? name, String? summa
     context: context,
     useSafeArea: true,
     backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
     builder: (ctx) => Padding(
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s16),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -121,7 +121,7 @@ Future<void> showVerifiedInfo(BuildContext context, {String? name, String? summa
         const SizedBox(height: AppSpace.s8),
         Container(
           padding: const EdgeInsets.all(AppSpace.s8),
-          decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Text(
             'La verificación confirma quién es, no su nivel deportivo. Si algo no cuadra, repórtalo desde Ayuda.',
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.35),

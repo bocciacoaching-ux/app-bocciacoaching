@@ -155,7 +155,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
             decoration: InputDecoration(
               labelText: 'Nombre del bloque',
               hintText: 'Ej.: Fuerza explosiva',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
             onSubmitted: (v) => Navigator.pop(ctx, v),
           ),
@@ -561,7 +561,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           centerTitle: true,
           title: Column(children: [
             const Text('Banco de ejercicios', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
@@ -623,8 +623,8 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 isDense: true,
                 filled: true,
                 fillColor: AppColors.surface,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.border)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.border)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide(color: AppColors.border)),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide(color: AppColors.border)),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(tooltip: 'Cerrar',
@@ -776,7 +776,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               padding: const EdgeInsets.all(AppSpace.s8),
               decoration: BoxDecoration(
                 color: hovering ? color.withValues(alpha: 0.16) : AppColors.surfaceVariant.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: hovering ? color : Colors.transparent, width: 2),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -820,7 +820,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
           style: OutlinedButton.styleFrom(
             alignment: Alignment.topCenter,
             padding: const EdgeInsets.symmetric(vertical: AppSpace.s16, horizontal: AppSpace.s12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             side: BorderSide(color: AppColors.borderStrong, style: BorderStyle.solid),
           ),
           icon: const Icon(Icons.add_rounded),
@@ -905,7 +905,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s8),
             ClipRRect(
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
               child: LinearProgressIndicator(
                 value: pct.clamp(0, 1).toDouble(),
                 minHeight: 8,
@@ -928,7 +928,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
                     margin: const EdgeInsets.only(top: AppSpace.s6),
                     padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(color: AppColors.border),
                     ),
                     child: Row(children: [
@@ -962,7 +962,7 @@ class _ExerciseBankScreenState extends State<ExerciseBankScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: _hovering ? AppColors.primary.withValues(alpha: 0.12) : AppColors.primary.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: AppColors.primary.withValues(alpha: _hovering ? 0.8 : 0.35), width: 2),
               ),
               child: Text(
@@ -989,7 +989,7 @@ class _CodeBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         constraints: BoxConstraints(minWidth: big ? 52 : 40),
         padding: EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: big ? AppSpace.s6 : AppSpace.s2),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(7)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Text(code,
             textAlign: TextAlign.center,
             style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: big ? 14 : 11.5)),
@@ -1009,7 +1009,7 @@ class _Tags extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
           decoration: BoxDecoration(
             color: (color ?? AppColors.iconMuted).withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(7),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Text(text, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: color ?? AppColors.textSecondary)),
         );
@@ -1063,14 +1063,14 @@ class _ExerciseCard extends StatelessWidget {
     return Material(
       color: AppColors.surface,
       elevation: elevated ? 10 : 0,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(AppSpace.s8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

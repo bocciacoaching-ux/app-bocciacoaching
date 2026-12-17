@@ -47,7 +47,7 @@ class TeamSelectorChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -101,7 +101,7 @@ class TeamSelectorChip extends StatelessWidget {
         source: teamImageUrl,
         width: _avatarSize,
         height: _avatarSize,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         fallback: _fallbackAvatar(),
         loading: _placeholder(
           child: SizedBox(
@@ -149,7 +149,7 @@ class TeamSelectorChip extends StatelessWidget {
       height: _avatarSize,
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       alignment: Alignment.center,
       child: child,

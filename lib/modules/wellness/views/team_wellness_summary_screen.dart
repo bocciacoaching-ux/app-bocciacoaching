@@ -145,7 +145,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
       drawer: AppDrawer(activeRoute: AppDrawerRoute.bienestar),
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text('Bienestar del equipo',
             style: TextStyle(fontWeight: FontWeight.w600)),
       ),
@@ -389,15 +389,15 @@ class _AssessmentTile extends StatelessWidget {
         detail.isNotEmpty && detail.first.flag == FollowUpFlag.red;
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
           constraints: BoxConstraints(minHeight: 56),
           padding: EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: redFlag ? ReadinessStyle.red : AppColors.surfaceVariant,
               width: redFlag ? 1.5 : 1,
@@ -526,7 +526,7 @@ class _PendingTile extends StatelessWidget {
       padding: EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Wrap(

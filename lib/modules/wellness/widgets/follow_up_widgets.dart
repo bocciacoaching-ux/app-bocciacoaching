@@ -63,7 +63,7 @@ class FollowUpAlertLine extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
         decoration: BoxDecoration(
           color: style.background,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           border: alert.flag == FollowUpFlag.red
               ? Border.all(color: style.color)
               : null,
@@ -158,7 +158,7 @@ class FollowUpSummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -227,7 +227,7 @@ class _FlagBanner extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: style.background,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: style.color, width: 1.5),
         ),
         child: Row(

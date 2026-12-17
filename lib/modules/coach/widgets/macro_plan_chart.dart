@@ -99,7 +99,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
         Container(
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
           clipBehavior: Clip.antiAlias,
@@ -193,7 +193,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
         label(name, _hDist,
             bold: false,
             fg: AppColors.textPrimary,
-            leading: Container(width: 9, height: 9, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)))),
+            leading: Container(width: 9, height: 9, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.xs)))),
       label('TOTAL', _hDist, bg: AppColors.headerGradientTop, fg: AppColors.white),
     ]);
   }
@@ -355,7 +355,7 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
                 child: Container(
                   decoration: BoxDecoration(
                     color: barColor,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                   ),
                 ),
               ),
@@ -406,14 +406,14 @@ class _MacroPlanChartState extends State<MacroPlanChart> {
     Widget chip(String code, String text, Color color) => Row(mainAxisSize: MainAxisSize.min, children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4, vertical: 1),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(4)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppRadius.xs)),
             child: Text(code, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: color)),
           ),
           const SizedBox(width: AppSpace.s4),
           Text(text, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]);
     Widget bar(String text, Color color) => Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+          Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.xs))),
           const SizedBox(width: AppSpace.s4),
           Text(text, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]);
@@ -591,14 +591,14 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
     final valid = _total == 100;
     final wide = MediaQuery.sizeOf(context).width >= 600;
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
       titlePadding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s20, AppSpace.s4),
       title: Row(children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
           decoration: BoxDecoration(
             color: MacroStyle.micro(_type).withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Text('S${w.number}',
               style: TextStyle(fontWeight: FontWeight.w800, color: MacroStyle.micro(_type), fontSize: AppType.body)),
@@ -656,7 +656,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
                 Container(
                   width: 10,
                   height: 10,
-                  decoration: BoxDecoration(color: MacroStyle.distribution[i].$2, borderRadius: BorderRadius.circular(3)),
+                  decoration: BoxDecoration(color: MacroStyle.distribution[i].$2, borderRadius: BorderRadius.circular(AppRadius.xs)),
                 ),
                 const SizedBox(width: AppSpace.s8),
                 SizedBox(
@@ -692,7 +692,7 @@ class _WeekLoadsDialogState extends State<_WeekLoadsDialog> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
               decoration: BoxDecoration(
                 color: valid ? AppColors.successBg : AppColors.errorBg,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Row(children: [
                 Expanded(

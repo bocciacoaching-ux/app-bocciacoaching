@@ -230,7 +230,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: const Text('Verificar perfil', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
@@ -266,7 +266,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: color ?? AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: border ?? AppColors.border),
         ),
         child: child,
@@ -397,7 +397,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         isDense: true,
         filled: true,
         fillColor: AppColors.surface,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       );
 
   List<Widget> _form(MyVerification v) {
@@ -501,11 +501,11 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         _slot('proof', 'Foto del soporte', proofs[_proof]?.$1 ?? 'Soporte', Icons.description_outlined),
       const SizedBox(height: AppSpace.s12),
       InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: () => setState(() => _consent = !_consent),
         child: Container(
           padding: const EdgeInsets.all(AppSpace.s8),
-          decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Checkbox(value: _consent, onChanged: (x) => setState(() => _consent = x ?? false)),
             const Expanded(
@@ -537,7 +537,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       child: Material(
         color: AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           side: BorderSide(color: picked != null ? AppColors.success : AppColors.borderStrong, width: 1.4),
         ),
         clipBehavior: Clip.antiAlias,
@@ -547,7 +547,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
             padding: const EdgeInsets.all(AppSpace.s8),
             child: Row(children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: Container(
                   width: 64,
                   height: 46,
@@ -582,7 +582,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       child: Material(
         color: on ? AppColors.primaryContainer : AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           side: BorderSide(color: on ? kVerifiedBlue : AppColors.border, width: on ? 2 : 1.2),
         ),
         clipBehavior: Clip.antiAlias,

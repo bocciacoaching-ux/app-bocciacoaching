@@ -91,7 +91,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: Text('Restablecer ${c.label}'),
         content: const Text(
             'Se borrarán tus porcentajes para este tipo de mesociclo. Sus semanas volverán a usar la distribución de su tipo de microciclo en los macrociclos nuevos.'),
@@ -134,7 +134,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
       final choice = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           icon: Icon(Icons.sync_alt_rounded, color: AppColors.primary, size: 30),
           title: const Text('¿Dónde aplicarla?'),
           content: Text(
@@ -213,7 +213,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           scrolledUnderElevation: 1,
           leading: IconButton(tooltip: 'Volver',
             icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
@@ -276,7 +276,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
             padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -321,7 +321,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
                 height: 40,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(Icons.view_week_rounded, color: color, size: 20),
               ),
@@ -354,7 +354,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
           const SizedBox(height: AppSpace.s12),
           // Vista previa
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: SizedBox(
               height: 14,
               child: Row(children: [
@@ -377,7 +377,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
             decoration: BoxDecoration(
               color: valid ? AppColors.successBg : AppColors.errorBg,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(children: [
               Icon(valid ? Icons.check_circle_outline_rounded : Icons.error_outline_rounded,
@@ -409,7 +409,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
           Container(
             width: 12,
             height: 12,
-            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
+            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.xs)),
           ),
           const SizedBox(width: AppSpace.s8),
           SizedBox(width: 104, child: Text(label, style: const TextStyle(fontSize: AppType.bodySm))),
@@ -476,7 +476,7 @@ class _MesocycleDistributionScreenState extends State<MesocycleDistributionScree
       padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
+        boxShadow: AppShadow.md,
       ),
       child: Row(
         children: [

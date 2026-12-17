@@ -330,7 +330,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     final color = a.level == 'red' ? _red : (a.level == 'green' ? _green : _yellow);
     return InkWell(
       onTap: a.athleteId.isEmpty ? null : () => widget.onAthleteTap(a.athleteId, a.athleteName),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
         child: Row(
@@ -368,7 +368,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Text(text, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: fg)),
     );
   }
@@ -675,7 +675,7 @@ class _Stacked extends StatelessWidget {
                         toY: totals[i],
                         width: barW,
                         color: Colors.transparent,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                         rodStackItems: () {
                           final items = <BarChartRodStackItem>[];
                           var y = 0.0;

@@ -166,7 +166,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final go = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 32),
         title: const Text('Fuera de la disponibilidad del atleta'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -232,7 +232,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final go = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.speed_rounded, color: AppColors.primary, size: 32),
         title: const Text('¿Qué intensidad esperas?'),
         content: Text(
@@ -352,7 +352,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final keep = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.warning_amber_rounded, color: AppColors.warning),
         title: const Text('El volumen del día viene del macrociclo'),
         content: Text(
@@ -376,7 +376,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     return Container(
       margin: const EdgeInsets.only(top: AppSpace.s6),
       padding: const EdgeInsets.fromLTRB(AppSpace.s8, AppSpace.s6, AppSpace.s4, AppSpace.s6),
-      decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(children: [
         Icon(Icons.warning_amber_rounded, size: 18, color: AppColors.warning),
         const SizedBox(width: AppSpace.s8),
@@ -415,7 +415,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.balance_rounded, color: AppColors.warning),
         title: Text('Cambiar "${s.name}"'),
         content: Text(
@@ -496,7 +496,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: const Text('Descartar cambios'),
         content: const Text('Se perderán los ajustes que hiciste en esta semana. ¿Continuar?'),
         actions: [
@@ -517,7 +517,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     return showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: Text(title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -534,7 +534,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)],
               decoration: InputDecoration(
                 labelText: label,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
               ),
             ),
           ],
@@ -683,7 +683,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(r.created > 0 ? Icons.check_circle_rounded : Icons.info_outline_rounded,
             color: r.created > 0 ? AppColors.success : AppColors.warning, size: 34),
         title: Text(r.created > 0 ? 'Semana planificada' : 'Sin sesiones nuevas'),
@@ -780,7 +780,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           scrolledUnderElevation: 1,
           title: Text(
             plan == null
@@ -794,7 +794,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             if (plan != null)
               PopupMenuButton<String>(
                 icon: Icon(Icons.more_vert_rounded, color: AppColors.primary),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                 onSelected: (v) {
                   switch (v) {
                     case 'type':
@@ -923,7 +923,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: AppColors.warning.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
           ),
           child: Row(children: [
@@ -1019,7 +1019,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: (type == MicrocycleType.competitivo ? AppColors.warning : AppColors.primary).withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border(
                 left: BorderSide(
                     color: type == MicrocycleType.competitivo ? AppColors.warning : AppColors.primary, width: 4)),
@@ -1224,7 +1224,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           // El atleta indicó que no puede entrenar este día.
           final unavailable = a != null && a.availability.isSet && !a.availability.day(_dayNumber(d.day)).available;
           return InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             onTap: () => setState(() => _dayIndex = i),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
@@ -1232,7 +1232,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
               padding: const EdgeInsets.symmetric(vertical: AppSpace.s6, horizontal: AppSpace.s6),
               decoration: BoxDecoration(
                 color: selected ? AppColors.primaryFill : AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: selected ? AppColors.primary : AppColors.border),
               ),
               // FittedBox: si el texto del sistema es más grande, el contenido se
@@ -1366,7 +1366,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 const SizedBox(height: AppSpace.s8),
                 Container(
                   padding: const EdgeInsets.all(AppSpace.s8),
-                  decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
                   child: Row(children: [
                     Icon(day.blocked ? Icons.event_busy_outlined : Icons.info_outline_rounded,
                         size: 18, color: AppColors.warning),
@@ -1457,7 +1457,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final result = await showDialog<(String?, String, int)>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: Text(askBlock ? 'Nuevo bloque' : 'Nuevo ejercicio'),
         content: SizedBox(
           width: 380,
@@ -1627,7 +1627,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           leading: Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(componentIcon(c.key), color: color, size: 19),
           ),
           title: Row(children: [
@@ -1719,7 +1719,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           width: 46,
           padding: const EdgeInsets.symmetric(vertical: AppSpace.s2),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.sm)),
           child: Text(s.code, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: color)),
         ),
         const SizedBox(width: AppSpace.s8),
@@ -1737,7 +1737,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             ]),
             const SizedBox(height: AppSpace.s2),
             InkWell(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               onTap: () => _editSetup(s),
               child: s.setup.isEmpty
                   ? Padding(
@@ -1785,11 +1785,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
   Widget _setsChip(MicroPlan plan, MicroPlanDay day, MicroPlanComponent c, MicroPlanSection s) {
     final sets = s.sets(plan.defaultThrowsPerSet, unit: c.isTwoByOne ? 2 : 1);
     return InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       onTap: () => _editSetSize(plan, day, c, s),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.view_week_rounded, size: 13, color: AppColors.primary),
           const SizedBox(width: AppSpace.s4),
@@ -1822,11 +1822,11 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             : 'Sin meta';
     final color = low ? AppColors.warning : (text == 'Sin meta' ? AppColors.textSecondary : AppColors.success);
     return InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       onTap: () => _editGoal(plan, c, s),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(low ? Icons.warning_amber_rounded : Icons.flag_rounded, size: 13, color: color),
           const SizedBox(width: AppSpace.s4),
@@ -1906,7 +1906,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppSpace.s8),
                     decoration: BoxDecoration(
-                        color: AppColors.warning.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(10)),
+                        color: AppColors.warning.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.md)),
                     child: Text(
                       'La meta está por debajo de su promedio (${(avg! * 100).round()} %). Para mantenerlo: '
                       '${(avg * size).ceil()} de $size; para subir 1–2 %: ${((avg + 0.02) * size).ceil().clamp(0, size)} de $size.',
@@ -1971,13 +1971,13 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             return Padding(
               padding: const EdgeInsets.only(top: AppSpace.s8),
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 onTap: () => setSheet(() => selected = size),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
                   decoration: BoxDecoration(
                     color: on ? AppColors.primary.withValues(alpha: 0.06) : null,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(color: on ? AppColors.primary : AppColors.border, width: on ? 2 : 1.5),
                   ),
                   child: Row(children: [
@@ -2009,7 +2009,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.s8),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     onTap: () async {
                       final v = await _askNumber(
                         title: 'Lanzamientos por tanda',
@@ -2022,7 +2022,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         border: Border.all(color: AppColors.border, width: 1.5),
                       ),
                       child: Row(children: [
@@ -2093,7 +2093,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           ),
         );
     return Container(
-      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         btn(Icons.remove_rounded, value > 0 ? () => onChanged(value - step < 0 ? 0 : value - step) : null),
         InkWell(
@@ -2172,7 +2172,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         ]),
         const SizedBox(height: AppSpace.s8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           child: SizedBox(
             height: 10,
             child: Row(children: [
@@ -2218,7 +2218,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.warning.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
         ),
         child: Row(children: [
@@ -2271,7 +2271,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
         const SizedBox(height: AppSpace.s8),
         for (final d in plan.doubleLoad)
           InkWell(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             onTap: () {
               final i = plan.days.indexWhere((x) => x.day == d.day);
               if (i >= 0) setState(() => _dayIndex = i);
@@ -2328,7 +2328,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withValues(alpha: 0.40)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -2403,12 +2403,12 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
             decoration: InputDecoration(
               labelText: '¿Qué quieres hacer ese día? (opcional)',
               hintText: day.throws > 0 ? '${day.throws} lanzamientos…' : 'Ej.: fogueo regional por la tarde',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
           ),
           Container(
             padding: const EdgeInsets.all(AppSpace.s8),
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.07), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Row(children: [
               Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
               SizedBox(width: AppSpace.s8),
@@ -2461,7 +2461,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
     final go = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.lock_rounded, color: AppColors.error, size: 32),
         title: const Text('Días con la Selección'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2630,7 +2630,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
+        boxShadow: AppShadow.md,
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (scheduled > 0)
@@ -2669,7 +2669,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
       padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
+        boxShadow: AppShadow.md,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

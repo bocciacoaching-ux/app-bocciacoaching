@@ -75,7 +75,7 @@ class _TeamMacrocycleListScreenState extends State<TeamMacrocycleListScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: const Text('Macrociclo general', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       floatingActionButton: team == null
@@ -132,7 +132,7 @@ class _TeamMacrocycleListScreenState extends State<TeamMacrocycleListScreen> {
                         Container(
                           width: 46,
                           height: 46,
-                          decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(12)),
+                          decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
                           child: Icon(Icons.calendar_view_month_rounded, color: AppColors.primary),
                         ),
                         const SizedBox(width: AppSpace.s12),
@@ -305,7 +305,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: const Text('Generar macrociclos individuales'),
         content: Text(
           'Se creará el macrociclo de cada uno de los ${_athletes.length} atletas con sus eventos. '
@@ -406,7 +406,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           title: Text(_id == null ? 'Nuevo macrociclo general' : 'Macrociclo general',
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
           actions: [
@@ -637,13 +637,13 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
   }
 
   Widget _dateTile(String label, DateTime d, VoidCallback onTap) => InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
           decoration: BoxDecoration(
             color: AppColors.background,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
           child: Row(children: [
@@ -759,7 +759,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
                 width: 64,
                 margin: const EdgeInsets.only(right: AppSpace.s4),
                 padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
-                decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.sm)),
                 child: Column(children: [
                   Text(_monthShort(month),
                       style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
@@ -833,7 +833,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
         Container(
           width: 52,
           padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Column(children: [
             Text('${e.startDate.day}', style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900, color: color)),
             Text(_monthShort(e.startDate), style: TextStyle(fontSize: AppType.caption, color: color, fontWeight: FontWeight.w600)),
@@ -1016,7 +1016,7 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
           }
 
           return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           title: Text(event == null ? 'Nuevo evento' : 'Editar evento'),
           content: SizedBox(
             width: 520,

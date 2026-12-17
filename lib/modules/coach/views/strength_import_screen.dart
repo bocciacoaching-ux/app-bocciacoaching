@@ -233,7 +233,7 @@ class _StrengthImportScreenState extends State<StrengthImportScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
         title: Text('Importar evaluaciones de fuerza',
@@ -386,7 +386,7 @@ class _Section extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -445,7 +445,7 @@ class _FileTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpace.s8),
       padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s8, AppSpace.s8, AppSpace.s8),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color, width: done || bad ? 1.4 : 1),
       ),
       child: Row(

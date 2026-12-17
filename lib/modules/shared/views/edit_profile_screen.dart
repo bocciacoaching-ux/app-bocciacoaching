@@ -348,23 +348,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       fillColor: AppColors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: AppColors.error, width: 1.5),
       ),
     );
@@ -420,7 +420,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
     DateTime clamp(DateTime d) => d.isBefore(first) ? first : (d.isAfter(last) ? last : d);
     return InkWell(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       onTap: () async {
         final picked = await showDatePicker(
           context: context,
@@ -512,7 +512,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.errorBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(
           color: AppColors.error.withAlpha((0.35 * 255).round()),
         ),
@@ -564,13 +564,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 shape: BoxShape.circle,
                 color: AppColors.secondary,
                 border: Border.all(color: AppColors.white.withValues(alpha: 0.9), width: 3),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color.fromRGBO(0, 0, 0, 0.08),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                boxShadow: AppShadow.md,
                 image: bgImage != null
                     ? DecorationImage(image: bgImage, fit: BoxFit.cover, onError: (_, __) {})
                     : null,
@@ -661,7 +655,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -671,7 +665,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             Container(
               width: 30,
               height: 30,
-              decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(9)),
+              decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.sm)),
               child: Icon(icon, size: 17, color: AppColors.primary),
             ),
             const SizedBox(width: AppSpace.s8),
@@ -695,14 +689,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        boxShadow: AppShadow.glow(AppColors.headerGradientTop),
       ),
       child: Column(
         children: [
@@ -719,7 +707,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.white,
               backgroundColor: AppColors.onColorOverlay,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
               textStyle: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600),
             ),
@@ -753,14 +741,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        boxShadow: AppShadow.glow(AppColors.headerGradientTop),
       ),
       child: Row(children: [
         _buildAvatar(session),
@@ -782,7 +764,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
                     decoration: BoxDecoration(
                       color: AppColors.onColorOverlay,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(icon, size: 15, color: AppColors.white),
@@ -802,7 +784,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.white,
               backgroundColor: AppColors.onColorOverlay,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
               textStyle: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600),
             ),
@@ -824,7 +806,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
+        boxShadow: AppShadow.md,
       ),
       child: ResponsiveUtils.constrainedContainer(
         maxWidth: AppContentWidth.wide,
@@ -865,7 +847,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         centerTitle: true,
         title: Text(

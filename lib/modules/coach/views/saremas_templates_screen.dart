@@ -94,7 +94,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text('Pruebas SAREMAS+',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
@@ -145,7 +145,7 @@ class _SaremasTemplatesScreenState extends State<SaremasTemplatesScreen> {
           const SizedBox(height: AppSpace.s12),
           Container(
             padding: const EdgeInsets.all(AppSpace.s12),
-            decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Text(_error!, style: TextStyle(color: AppColors.textPrimary)),
           ),
         ],
@@ -219,7 +219,7 @@ class SaremasPlanStrip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
           decoration: BoxDecoration(
             color: _diagColor(it.diagonal).withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             border: Border.all(color: _diagColor(it.diagonal).withValues(alpha: 0.45)),
           ),
           child: Text('${it.number}. ${it.component}',
@@ -399,7 +399,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           title: Text(widget.template.id == null ? 'Nueva prueba' : 'Editar prueba',
               style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
           actions: [
@@ -477,7 +477,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
                   padding: const EdgeInsets.all(AppSpace.s20),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Text('Agrega el primer componente técnico a evaluar.',
@@ -518,7 +518,7 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
       margin: EdgeInsets.only(bottom: AppSpace.s6, top: newBlock ? AppSpace.s8 : 0),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border(left: BorderSide(color: c, width: 4)),
       ),
       child: Row(children: [
@@ -553,11 +553,11 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
           ),
         ),
         InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: () => _toggleDiagonal(i),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-            decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Text(it.diagonal, style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.label)),
           ),
         ),
@@ -587,9 +587,9 @@ class _SaremasTemplateEditorScreenState extends State<SaremasTemplateEditorScree
       padding: const EdgeInsets.only(bottom: AppSpace.s6),
       child: Material(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: ListTile(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           leading: Icon(info.icon, color: AppColors.primary),
           title: Text(component, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text('$count ${count == 1 ? 'lanzamiento' : 'lanzamientos'} · ${own ? 'Niveles propios' : 'Niveles estándar'}'),
@@ -719,7 +719,7 @@ class _RubricEditorScreenState extends State<_RubricEditorScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text('Niveles · ${widget.component}',
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
@@ -780,7 +780,7 @@ class _RubricEditorScreenState extends State<_RubricEditorScreen> {
         padding: const EdgeInsets.all(AppSpace.s8),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border(left: BorderSide(color: color, width: 5)),
         ),
         child: wide

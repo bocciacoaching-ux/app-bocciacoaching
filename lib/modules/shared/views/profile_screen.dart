@@ -158,7 +158,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         centerTitle: true,
         title: Text('Mi perfil',
@@ -408,14 +408,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
-            blurRadius: 14,
-            offset: Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        boxShadow: AppShadow.glow(AppColors.headerGradientTop),
       ),
       child: Column(
         children: [
@@ -491,7 +485,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     backgroundColor: AppColors.surface,
                     foregroundColor: AppColors.primaryStrong,
                     padding: EdgeInsets.symmetric(vertical: AppSpace.s12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                     textStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body),
                   ),
                   icon: Icon(Icons.edit_outlined, size: 18),
@@ -506,7 +500,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   backgroundColor: AppColors.onColorOverlay,
                   foregroundColor: AppColors.white,
                   padding: EdgeInsets.all(AppSpace.s12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                 ),
                 icon: Icon(Icons.photo_camera_outlined),
               ),
@@ -557,7 +551,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   gradient: LinearGradient(
                     colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
                   ),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(Icons.workspace_premium_rounded, color: AppColors.white, size: 24),
               ),
@@ -594,7 +588,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ]),
             SizedBox(height: AppSpace.s6),
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
               child: LinearProgressIndicator(
                 value: ratio,
                 minHeight: 6,
@@ -622,7 +616,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             height: 42,
             decoration: BoxDecoration(
               color: isActive ? AppColors.primaryFill : AppColors.background,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(_roleIcon(rolId), color: isActive ? AppColors.white : AppColors.iconMuted),
           ),
@@ -864,7 +858,7 @@ class _HeaderChip extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
       decoration: BoxDecoration(
         color: highlight ? AppColors.secondary : AppColors.onColorOverlay,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 14, color: fg),
@@ -890,7 +884,7 @@ class _SectionTitle extends StatelessWidget {
           Container(
             width: 30,
             height: 30,
-            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(9)),
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.sm)),
             child: Icon(icon, size: 17, color: AppColors.primary),
           ),
           SizedBox(width: AppSpace.s8),
@@ -922,14 +916,14 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: borderColor ?? AppColors.border, width: borderColor == null ? 1 : 1.5),
           ),
           child: child,
@@ -949,7 +943,7 @@ class _Group extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
@@ -997,7 +991,7 @@ class _Tile extends StatelessWidget {
                 height: 38,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(icon, color: color, size: 20),
               ),
@@ -1033,7 +1027,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
         child: Text(label, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: color)),
       );
 }

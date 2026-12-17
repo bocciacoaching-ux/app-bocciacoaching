@@ -79,7 +79,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
         leading: IconButton(tooltip: 'Volver',
@@ -264,7 +264,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
@@ -273,7 +273,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
             height: 48,
             decoration: BoxDecoration(
               color: AppColors.white.withAlpha((0.2 * 255).round()),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: const Icon(Icons.shield_outlined,
                 color: AppColors.white, size: 26),
@@ -317,18 +317,12 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   }) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.03),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: AppShadow.sm,
         ),
         child: Row(
           children: [
@@ -337,7 +331,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               height: 44,
               decoration: BoxDecoration(
                 color: iconColor.withAlpha((0.12 * 255).round()),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Center(child: Icon(icon, color: iconColor, size: 20)),
             ),
@@ -380,21 +374,15 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   Widget _sessionCard(_SessionItem session) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: session.isCurrent
               ? Border.all(color: AppColors.primary, width: 1.5)
               : null,
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.03),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadow.sm,
         ),
         child: Row(
           children: [
@@ -405,7 +393,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                 color: session.isCurrent
                     ? AppColors.primary10
                     : AppColors.surfaceVariant,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Icon(
                 session.device.contains('iPhone') ||
@@ -442,7 +430,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                               horizontal: AppSpace.s6, vertical: AppSpace.s2),
                           decoration: BoxDecoration(
                             color: AppColors.primary10,
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: Text(
                             'Actual',
@@ -487,21 +475,15 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   }) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
           padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: const [
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.03),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: AppShadow.sm,
           ),
           child: Row(
             children: [
@@ -510,7 +492,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                 height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child:
                     Center(child: Icon(icon, color: AppColors.primary, size: 20)),
@@ -542,10 +524,10 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   }) {
     return Material(
       color: AppColors.errorBg,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
           child: Row(
@@ -618,7 +600,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
     showDialog(
       context: ctx,
       builder: (dCtx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: Text('Eliminar cuenta',
             style: TextStyle(
                 fontWeight: FontWeight.bold, color: AppColors.error)),

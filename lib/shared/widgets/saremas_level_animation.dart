@@ -99,16 +99,16 @@ class _LevelCard extends StatelessWidget {
       opacity: dimmed ? 0.55 : 1,
       child: Material(
         color: selected ? color.withValues(alpha: 0.10) : AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: onTap,
           onLongPress: () => showSaremasLevelDetail(context, component: component, diagonal: diagonal, level: level, text: text),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.all(AppSpace.s8),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: selected ? color : AppColors.border, width: selected ? 2.5 : 1),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -273,7 +273,7 @@ class _SaremasLevelAnimationState extends State<SaremasLevelAnimation> with Sing
     return AspectRatio(
       aspectRatio: _W / _H,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: RepaintBoundary(
           child: AnimatedBuilder(
             animation: _c,

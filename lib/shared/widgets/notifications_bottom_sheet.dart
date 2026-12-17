@@ -75,7 +75,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.82),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -96,7 +96,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
                 height: 40,
                 decoration: BoxDecoration(
                   color: AppColors.onColorOverlay,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: const Icon(Icons.notifications_rounded, color: AppColors.white),
               ),

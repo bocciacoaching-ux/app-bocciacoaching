@@ -355,7 +355,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
               width: double.infinity,
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
               ),
               padding: EdgeInsets.fromLTRB(
                 hPad,
@@ -802,7 +802,7 @@ class _ChecklistRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
         decoration: BoxDecoration(
           color: isNext ? AppColors.primary10 : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
             color: isNext ? AppColors.primary30 : AppColors.surfaceVariant,
           ),
@@ -883,7 +883,7 @@ class _BulletRow extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(bullet.icon, color: AppColors.primary, size: 20),
           ),
@@ -1024,7 +1024,7 @@ class _DotsIndicator extends StatelessWidget {
               decoration: BoxDecoration(
                 // neutral6 (#A5ABB3) en vez de neutral7: visible sobre blanco.
                 color: active ? AppColors.primary : AppColors.iconMuted,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
             );
           }),
@@ -1187,13 +1187,7 @@ class _SlideVisual extends StatelessWidget {
               radius: 0.9,
               colors: [Color.lerp(color, Colors.white, 0.45)!, color],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadow.withValues(alpha: 0.25),
-                blurRadius: size * 0.25,
-                offset: Offset(0, size * 0.10),
-              ),
-            ],
+            boxShadow: AppShadow.sm,
           ),
         ),
       ),
@@ -1211,13 +1205,7 @@ class _SlideVisual extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadow.withValues(alpha: 0.18),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          boxShadow: AppShadow.lg,
         ),
         child: Icon(icon, color: AppColors.primary, size: size * 0.5),
       ),
@@ -1233,7 +1221,7 @@ class _SlideVisual extends StatelessWidget {
             EdgeInsets.symmetric(horizontal: s * 0.035, vertical: s * 0.022),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(100),
+          borderRadius: BorderRadius.circular(AppRadius.full),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1264,13 +1252,7 @@ class _SlideVisual extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(s * 0.03),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadow.withValues(alpha: 0.15),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          boxShadow: AppShadow.md,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1300,7 +1282,7 @@ class _SlideVisual extends StatelessWidget {
             ),
             SizedBox(height: s * 0.018),
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               child: LinearProgressIndicator(
                 value: value,
                 minHeight: s * 0.016,

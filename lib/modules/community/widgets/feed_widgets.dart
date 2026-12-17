@@ -39,7 +39,7 @@ class AudienceChip extends StatelessWidget {
     final (icon, bg, fg) = style(audience);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 11.5, color: fg),
         const SizedBox(width: AppSpace.s2),
@@ -217,7 +217,7 @@ class FeedGallery extends StatelessWidget {
     }
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
-      child: ClipRRect(borderRadius: BorderRadius.circular(12), child: body),
+      child: ClipRRect(borderRadius: BorderRadius.circular(AppRadius.md), child: body),
     );
   }
 }
@@ -245,9 +245,9 @@ class InlineReactionPicker extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4, vertical: AppSpace.s2),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(color: AppColors.border),
-          boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2))],
+          boxShadow: AppShadow.md,
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Flexible(
@@ -258,12 +258,12 @@ class InlineReactionPicker extends StatelessWidget {
                   Tooltip(
                     message: r == current ? 'Quitar ${r.label}' : r.label,
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
                       onTap: () => onPick(r == current ? null : r),
                       child: Container(
                         padding: EdgeInsets.symmetric(horizontal: dense ? AppSpace.s4 : AppSpace.s6, vertical: dense ? AppSpace.s2 : AppSpace.s4),
                         decoration: r == current
-                            ? BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(20))
+                            ? BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.xl))
                             : null,
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                           Text(r.emoji, style: TextStyle(fontSize: dense ? 19 : 24)),
@@ -398,7 +398,7 @@ class _ReportFormState extends State<_ReportForm> {
             Container(
               margin: const EdgeInsets.only(top: AppSpace.s12),
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
-              decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Text(widget.quote!.trim(),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
@@ -409,13 +409,13 @@ class _ReportFormState extends State<_ReportForm> {
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.s8),
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 onTap: () => setState(() => _reason = r.$1),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
                   decoration: BoxDecoration(
                     color: _reason == r.$1 ? AppColors.primaryContainer : AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
                       color: _reason == r.$1 ? AppColors.primary : AppColors.surfaceVariant,
                       width: _reason == r.$1 ? 2 : 1.5,
@@ -438,7 +438,7 @@ class _ReportFormState extends State<_ReportForm> {
               hintText: 'Detalles (opcional)',
               counterText: '',
               isDense: true,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
           ),
           if (widget.blockName != null)
@@ -473,7 +473,7 @@ Future<_ReportChoice?> _askReport(BuildContext context, _ReportForm form) {
       isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
       builder: (ctx) => SafeArea(
         child: Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom), child: form),
       ),
@@ -483,7 +483,7 @@ Future<_ReportChoice?> _askReport(BuildContext context, _ReportForm form) {
     context: context,
     builder: (_) => Dialog(
       backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: form),
     ),
   );
@@ -792,7 +792,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
             excludeSemantics: true,
             child: InkWell(
               onTap: () => openFeedProfile(context, p.author.userId),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppRadius.xl),
               child: FeedAvatar(p.author),
             ),
           ),
@@ -853,7 +853,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
           Container(
             margin: const EdgeInsets.only(top: AppSpace.s8, right: AppSpace.s8),
             padding: const EdgeInsets.all(AppSpace.s8),
-            decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Text(
               'Oculta por moderación: solo tú la ves.${p.hiddenReason != null ? ' Motivo: ${p.hiddenReason}' : ''}',
               style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700),
@@ -911,7 +911,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
               if (p.commentCount > 0)
                 InkWell(
                   onTap: widget.onComment ?? _openDetail,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 44),
                     child: Padding(
@@ -990,7 +990,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
       margin: const EdgeInsets.only(bottom: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
       child: content,

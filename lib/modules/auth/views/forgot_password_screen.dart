@@ -325,15 +325,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                   fillColor: AppColors.surface,
                   contentPadding: EdgeInsets.zero,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     borderSide: BorderSide(color: AppColors.borderStrong),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     borderSide: BorderSide(color: AppColors.borderStrong),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     borderSide: BorderSide(color: AppColors.primary, width: 2),
                   ),
                 ),
@@ -449,7 +449,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       hintText: hint,
       filled: true,
       fillColor: AppColors.surface,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.borderStrong)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide(color: AppColors.borderStrong)),
       suffixIcon: suffixIcon,
     );
   }
@@ -464,7 +464,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   Widget _errorBanner(String message) {
     return Container(
       padding: const EdgeInsets.all(AppSpace.s12),
-      decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: AppColors.errorBg, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Text(message, style: TextStyle(color: AppColors.error, fontSize: AppType.body)),
     );
   }

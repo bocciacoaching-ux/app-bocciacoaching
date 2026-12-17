@@ -113,7 +113,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         leading: IconButton(tooltip: 'Volver',
           icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
@@ -144,7 +144,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                 subtitle: 'Paso ${_currentStep + 1} de 4 · ${const ['Datos', 'Fechas', 'Eventos', 'Vista previa'][_currentStep]}',
                 icon: Icons.edit_calendar_outlined,
                 bottom: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   child: LinearProgressIndicator(
                     value: (_currentStep + 1) / 4,
                     minHeight: 6,
@@ -319,7 +319,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             padding: const EdgeInsets.all(AppSpace.s16),
             decoration: BoxDecoration(
               color: AppColors.warningBg,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
             ),
             child: Row(
@@ -455,7 +455,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: AppColors.background,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,12 +490,12 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.background,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
             color: date != null ? AppColors.primary : AppColors.border,
           ),
@@ -552,7 +552,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.infoBg,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
@@ -620,7 +620,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             padding: const EdgeInsets.all(AppSpace.s20),
             decoration: BoxDecoration(
               color: AppColors.background,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Center(
               child: Column(
@@ -656,7 +656,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
@@ -666,7 +666,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             height: 48,
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
           ),
           const SizedBox(width: AppSpace.s12),
@@ -681,7 +681,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
                           horizontal: AppSpace.s8, vertical: AppSpace.s2),
                       decoration: BoxDecoration(
                         color: color.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: Text(
                         event.type.label,
@@ -789,7 +789,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
 
           return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
           title: Text(editing == null ? 'Agregar evento' : 'Editar evento'),
           content: SingleChildScrollView(
@@ -947,12 +947,12 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.background,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(
@@ -1007,7 +1007,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
         padding: const EdgeInsets.all(AppSpace.s20),
         decoration: BoxDecoration(
           color: AppColors.background,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Center(
           child: Text(
@@ -1034,8 +1034,8 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
           padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.primary20),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1068,7 +1068,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.infoBg,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(children: [
               Icon(Icons.tune_rounded, color: AppColors.info, size: 18),
@@ -1097,7 +1097,7 @@ class _MacrocycleBuilderScreenState extends State<MacrocycleBuilderScreen> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
             decoration: BoxDecoration(
               color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
             ),
             child: Row(children: [

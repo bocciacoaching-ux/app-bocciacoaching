@@ -152,7 +152,7 @@ class _NotificationSettingsScreenState
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
         shadowColor: AppColors.border,
         leading: IconButton(tooltip: 'Volver',
@@ -392,18 +392,12 @@ class _NotificationSettingsScreenState
   }) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.03),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: AppShadow.sm,
         ),
         child: Row(
           children: [
@@ -412,7 +406,7 @@ class _NotificationSettingsScreenState
               height: 44,
               decoration: BoxDecoration(
                 color: iconColor.withAlpha((0.12 * 255).round()),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Center(child: Icon(icon, color: iconColor, size: 20)),
             ),
@@ -456,14 +450,8 @@ class _NotificationSettingsScreenState
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.03),
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(children: children),
     );
@@ -486,7 +474,7 @@ class _NotificationSettingsScreenState
             height: 36,
             decoration: BoxDecoration(
               color: iconColor.withAlpha((0.12 * 255).round()),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Center(child: Icon(icon, color: iconColor, size: 18)),
           ),
@@ -537,19 +525,13 @@ class _NotificationSettingsScreenState
   Widget _quietHoursCard() {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.primary20),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.03),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadow.sm,
         ),
         child: Row(
           children: [
@@ -576,7 +558,7 @@ class _NotificationSettingsScreenState
                           horizontal: AppSpace.s12, vertical: AppSpace.s8),
                       decoration: BoxDecoration(
                         color: AppColors.primary10,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: Text(
                         _formatTime(_quietStart),
@@ -621,7 +603,7 @@ class _NotificationSettingsScreenState
                           horizontal: AppSpace.s12, vertical: AppSpace.s8),
                       decoration: BoxDecoration(
                         color: AppColors.primary10,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: Text(
                         _formatTime(_quietEnd),

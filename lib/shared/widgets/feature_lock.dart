@@ -47,7 +47,7 @@ class FeatureLockIcon extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s4),
       decoration: BoxDecoration(
         color: AppColors.chart5Bg,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Icon(Icons.lock_rounded, size: size, color: AppColors.chart5),
     );
@@ -84,10 +84,8 @@ class FeatureLocked extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(color: AppColors.shadow.withAlpha(0x22), blurRadius: 8),
-                ],
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                boxShadow: AppShadow.sm,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -124,7 +122,7 @@ class _UpgradeSheet extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       padding: EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s12, AppSpace.s24, AppSpace.s24 + bottom),
       child: Center(
@@ -211,7 +209,7 @@ class _PlanFeaturesSheet extends StatelessWidget {
           BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       padding: EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s12, AppSpace.s20, AppSpace.s16 + bottom),
       child: Column(

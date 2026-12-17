@@ -169,7 +169,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
               selectedColor: AppColors.primaryFill,
               backgroundColor: AppColors.primary10,
               side: BorderSide.none,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
               labelStyle: TextStyle(
                 fontSize: AppType.label,
                 fontWeight: FontWeight.w700,
@@ -235,7 +235,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       final go = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           title: const Text('Sin distribución definida'),
           content: const Text(
               'Aún no has definido los porcentajes por tipo de mesociclo. ¿Quieres definirlos ahora?'),
@@ -251,7 +251,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(Icons.tune_rounded, color: AppColors.primary, size: 30),
         title: const Text('Aplicar distribución por mesociclo'),
         content: Text(
@@ -284,7 +284,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         icon: Icon(toBlocks ? Icons.view_week_rounded : Icons.timeline_rounded,
             color: AppColors.primary, size: 30),
         title: Text(toBlocks ? 'Replanificar por bloques' : 'Cambiar a modelo clásico'),
@@ -387,7 +387,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: const Text('Cambios sin guardar'),
         content: const Text('¿Quieres guardar los cambios antes de salir?'),
         actions: [
@@ -449,7 +449,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
   PreferredSizeWidget _appBar() {
     return AppBar(
       backgroundColor: AppColors.surface,
-      elevation: 0,
+      elevation: AppElevation.none,
       scrolledUnderElevation: 1,
       leading: IconButton(tooltip: 'Volver',
         icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textSecondary),
@@ -488,7 +488,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           PopupMenuButton<String>(
             tooltip: 'Exportar y distribución',
             icon: Icon(Icons.more_vert_rounded, color: AppColors.primary),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             onSelected: (v) {
               switch (v) {
                 case 'meso':
@@ -570,7 +570,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.08), blurRadius: 10, offset: Offset(0, -2))],
+        boxShadow: AppShadow.md,
       ),
       child: Row(
         children: [
@@ -812,7 +812,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           Row(children: [
             Expanded(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: LinearProgressIndicator(
                   value: MacroStyle.progress(m),
                   minHeight: 8,
@@ -839,7 +839,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(
@@ -861,7 +861,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       padding: const EdgeInsets.all(AppSpace.s20),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Text(message,
@@ -890,7 +890,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           Container(
             width: 6,
             height: 44,
-            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
+            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.xs)),
           ),
           const SizedBox(width: AppSpace.s12),
           Expanded(
@@ -919,7 +919,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           title: const Text('Editar etapa'),
           content: SingleChildScrollView(
             child: Column(
@@ -997,7 +997,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             height: 44,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(MacroStyle.eventIcon(event.type), color: color, size: 22),
           ),
@@ -1073,7 +1073,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           title: Text(isNew ? 'Agregar evento' : 'Editar evento'),
           content: SingleChildScrollView(
             child: Column(
@@ -1206,12 +1206,12 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
   Widget _dateButton(String label, DateTime? date, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.background,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: date != null ? AppColors.primary : AppColors.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1245,7 +1245,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           title: const Text('Datos del macrociclo'),
           content: SingleChildScrollView(
             child: Column(
@@ -1357,7 +1357,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
             height: 42,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             alignment: Alignment.center,
             child: Text('M${meso.number}',
@@ -1432,7 +1432,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(AppRadius.xs),
           child: SizedBox(
             height: 10,
             child: Row(children: [
@@ -1470,7 +1470,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           title: Text('Editar ${meso.name}'),
           content: SingleChildScrollView(
             child: Column(
@@ -1564,7 +1564,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
         boxShadow: MacroStyle.cardShadow,
       ),
@@ -1605,12 +1605,12 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                 DataCell(
                   InkWell(
                     onTap: _isEditing ? () => _microDialog(mi, entry.key) : null,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                       decoration: BoxDecoration(
                         color: color.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppRadius.xl),
                         border: _isEditing ? Border.all(color: color.withValues(alpha: 0.6)) : null,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1700,7 +1700,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           // Cómo se leen los volúmenes: minutos o lanzamientos.
           Container(
             padding: const EdgeInsets.all(AppSpace.s8),
-            decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primary),
               const SizedBox(width: AppSpace.s8),
@@ -1742,7 +1742,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
                   decoration: BoxDecoration(
                     color: MacroStyle.distribution[i].$2.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Container(
@@ -1750,7 +1750,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                       height: 10,
                       decoration: BoxDecoration(
                         color: MacroStyle.distribution[i].$2,
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
                       ),
                     ),
                     const SizedBox(width: AppSpace.s6),
@@ -1788,7 +1788,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                         '${_volume(i, MacroStyle.distributionValues(mi.trainingDistribution)[i]) == null ? '' : ' · ${_volume(i, MacroStyle.distributionValues(mi.trainingDistribution)[i])}'}',
                     ].join('\n'),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(AppRadius.xs),
                       child: SizedBox(
                         height: 16,
                         child: Row(children: [

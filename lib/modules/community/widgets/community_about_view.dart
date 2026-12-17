@@ -26,7 +26,7 @@ class VisibilityPill extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Text(visibility.label, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: fg)),
       ),
     );
@@ -159,7 +159,7 @@ class _Card extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -200,7 +200,7 @@ class _BioCard extends StatelessWidget {
             for (final (emoji, text) in facts)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-                decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Text('$emoji  $text', style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary)),
               ),
           ]),
@@ -222,7 +222,7 @@ class _AchievementTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpace.s8),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.background),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -332,7 +332,7 @@ class _AthletesCardState extends State<_AthletesCard> {
             excludeSemantics: true,
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
-              decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Column(children: [
                 Text(emoji.isEmpty ? '$n' : '$emoji $n',
                     style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
@@ -421,7 +421,7 @@ class _AthletesCardState extends State<_AthletesCard> {
             const SizedBox(width: AppSpace.s8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
-              decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Text(a.levelLabel, style: TextStyle(fontSize: AppType.caption, color: AppColors.primaryStrong)),
             ),
             if (widget.isMe && widget.onToggle != null)

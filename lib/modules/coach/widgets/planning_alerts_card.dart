@@ -68,7 +68,7 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
           Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(icon, color: color, size: 21),
           ),
           const SizedBox(width: AppSpace.s8),
@@ -152,7 +152,7 @@ class _ReadinessBadge extends StatelessWidget {
       message: 'Bienestar (McLean) $when: ${readiness.totalScore}/25',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.favorite_rounded, size: 14, color: color),
           const SizedBox(width: AppSpace.s4),
@@ -176,7 +176,7 @@ class _AlertRow extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.s8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border(left: BorderSide(color: color, width: 3)),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

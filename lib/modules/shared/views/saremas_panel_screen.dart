@@ -106,7 +106,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           ),
         ),
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
       body: SafeArea(
@@ -146,7 +146,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   filled: true,
                   fillColor: AppColors.background,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     borderSide: BorderSide.none,
                   ),
                   prefixIcon: const Icon(Icons.edit_note),
@@ -189,7 +189,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                             TextStyle(color: AppColors.primary),
                         deleteIconColor: AppColors.primary,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                       ),
                     )
@@ -300,7 +300,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.warningBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.warning.withAlpha(80)),
         ),
         child: Row(
@@ -352,7 +352,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             filled: true,
             fillColor: AppColors.background,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               borderSide: BorderSide.none,
             ),
           ),
@@ -362,8 +362,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         return Align(
           alignment: Alignment.topLeft,
           child: Material(
-            elevation: 4,
-            borderRadius: BorderRadius.circular(12),
+            elevation: AppElevation.md,
+            borderRadius: BorderRadius.circular(AppRadius.md),
             color: AppColors.surface,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 220),
@@ -509,7 +509,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           ],
         ),
         backgroundColor: AppColors.surface,
-        elevation: 0.5,
+        elevation: AppElevation.sm,
         iconTheme: IconThemeData(color: AppColors.textPrimary),
         actions: [
           Padding(
@@ -535,7 +535,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 padding: const EdgeInsets.all(AppSpace.s6),
                 decoration: BoxDecoration(
                   color: AppColors.primaryFill,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: const Icon(
                   Icons.bar_chart_rounded,
@@ -601,7 +601,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                       const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                   decoration: BoxDecoration(
                     color: diagonalColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Text(
                     'Bloque ${provider.currentBlock} de ${provider.blockCount}',
@@ -674,7 +674,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                           decoration: BoxDecoration(
                             color: saremasLevelColor(provider.currentScore!),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                           child: Text(
                             'Puntaje ${provider.currentScore}',
@@ -764,15 +764,15 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                       filled: true,
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         borderSide: BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         borderSide: BorderSide(color: AppColors.border),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                         borderSide:
                             BorderSide(color: AppColors.primary, width: 1.5),
                       ),
@@ -806,7 +806,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
@@ -873,10 +873,10 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 ? AppColors.success.withValues(alpha: 0.1)
                 : AppColors.infoBg,
             foregroundColor: hasData ? AppColors.success : AppColors.primary,
-            elevation: 0,
+            elevation: AppElevation.none,
             padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               side: BorderSide(
                 color: hasData
                     ? AppColors.success.withValues(alpha: 0.3)
@@ -891,7 +891,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
             ),
             child: Row(
@@ -901,7 +901,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   height: 40,
                   decoration: BoxDecoration(
                     color: AppColors.success.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Icon(
                     Icons.straighten,
@@ -1009,7 +1009,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           backgroundColor: AppColors.background,
           surfaceTintColor: Colors.transparent,
           clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 1200, maxHeight: screen.height * 0.94),
             child: Column(
@@ -1033,7 +1033,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         height: 42,
                         decoration: BoxDecoration(
                           color: AppColors.onColorOverlay,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: const Icon(Icons.my_location_rounded, color: AppColors.white),
                       ),
@@ -1131,7 +1131,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: AppColors.onColorOverlay,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1198,7 +1198,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primaryFill : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(
             color: isSelected ? AppColors.primary : AppColors.border,
             width: isSelected ? 2 : 1,
@@ -1287,7 +1287,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           ),
         ),
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
       body: SafeArea(
@@ -1334,15 +1334,9 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 padding: const EdgeInsets.all(AppSpace.s20),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                   border: Border.all(color: AppColors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.shadow.withValues(alpha: 0.05),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+                  boxShadow: AppShadow.sm,
                 ),
                 child: Column(
                   children: [
@@ -1475,7 +1469,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(
                 color: (d['color'] as Color).withValues(alpha: 0.3),
               ),
@@ -1487,7 +1481,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   height: 40,
                   decoration: BoxDecoration(
                     color: d['color'] as Color,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
                 ),
                 const SizedBox(width: AppSpace.s12),

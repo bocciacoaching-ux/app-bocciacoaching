@@ -21,7 +21,7 @@ class PendingEvaluationsCard extends StatelessWidget {
     double progress = evaluation.completedThrows / evaluation.totalShots;
 
     return Card(
-      elevation: 4,
+      elevation: AppElevation.md,
       margin: const EdgeInsets.all(AppSpace.s16),
       child: Padding(
         padding: const EdgeInsets.all(AppSpace.s16),
