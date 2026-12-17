@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'athlete_session_calendar_screen.dart';
-import '../../../shared/widgets/notifications_bottom_sheet.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/team_selector_chip.dart';
@@ -170,7 +169,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
   // ════════════════════════════════════════════════════════════════════════════
 
   Widget _buildNotificationButton() =>
-      NotificationBell(onPressed: () => showNotificationsBottomSheet(context));
+      NotificationBell();
 
   Widget _buildMobileLayout() {
     final bottomPadding = MediaQuery.of(context).padding.bottom;

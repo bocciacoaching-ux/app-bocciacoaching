@@ -29,6 +29,7 @@ import '../../modules/shared/views/my_shared_info_screen.dart';
 import '../../core/theme/app_dimens.dart';
 import 'app_button.dart';
 import 'app_filter_chip.dart';
+import 'notifications_bottom_sheet.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // ESTILO POR TIPO
@@ -109,9 +110,11 @@ class NotificationIconTile extends StatelessWidget {
 /// Campana de los tableros: carga las notificaciones al aparecer, las refresca
 /// cada minuto y muestra el número real de no leídas.
 class NotificationBell extends StatefulWidget {
-  final VoidCallback onPressed;
+  /// Si es `null`, abre la vista rápida de notificaciones anclada a la
+  /// campana (panel flotante en iPad/escritorio, hoja desde abajo en móvil).
+  final VoidCallback? onPressed;
   final Color color;
-  NotificationBell({super.key, required this.onPressed, Color? color}) : color = color ?? AppColors.textSecondary;
+  NotificationBell({super.key, this.onPressed, Color? color}) : color = color ?? AppColors.textSecondary;
 
   @override
   State<NotificationBell> createState() => _NotificationBellState();
@@ -140,7 +143,7 @@ class _NotificationBellState extends State<NotificationBell> {
       excludeFromSemantics: true,
       child: Stack(clipBehavior: Clip.none, children: [
         IconButton(
-          onPressed: widget.onPressed,
+          onPressed: widget.onPressed ?? () => showNotificationsBottomSheet(context, anchor: context),
           icon: AnimatedSwitcher(
             duration: Duration(milliseconds: 250),
             transitionBuilder: (child, a) => RotationTransition(
