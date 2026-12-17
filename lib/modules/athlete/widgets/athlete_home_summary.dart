@@ -96,10 +96,14 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        StatsGrid([
-          StatsCell(4, _TodayCard(summary: s, onChanged: _refresh)),
-          const StatsCell(2, TrainingStreakCard()),
-        ]),
+        // En escritorio la racha va dentro del encabezado, donde el coach ve
+        // los días para la competencia; en iPad y móvil, como tarjeta aparte.
+        LayoutBuilder(builder: (context, c) => c.maxWidth >= 1000
+            ? _TodayCard(summary: s, onChanged: _refresh, trailing: const TrainingStreakCard(inHeader: true))
+            : StatsGrid([
+                StatsCell(4, _TodayCard(summary: s, onChanged: _refresh)),
+                const StatsCell(2, TrainingStreakCard()),
+              ])),
         const SizedBox(height: AppSpace.s12),
         if (s != null) StatsKpiGrid(_kpis(s)),
         const SizedBox(height: AppSpace.s12),
@@ -246,7 +250,10 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
 class _TodayCard extends StatelessWidget {
   final AthleteHomeSummary? summary;
   final Future<void> Function() onChanged;
-  const _TodayCard({required this.summary, required this.onChanged});
+
+  /// Recuadro a la derecha del encabezado (la racha, en escritorio).
+  final Widget? trailing;
+  const _TodayCard({required this.summary, required this.onChanged, this.trailing});
 
   static const _months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
       'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -276,7 +283,19 @@ class _TodayCard extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
       ),
-      child: Column(
+      child: trailing == null
+          ? _info(context, now, sessions, session, wellness, event, pill)
+          : Row(children: [
+              Expanded(child: _info(context, now, sessions, session, wellness, event, pill)),
+              const SizedBox(width: AppSpace.s16),
+              trailing!,
+            ]),
+    );
+  }
+
+  Widget _info(BuildContext context, DateTime now, List<HomeSession> sessions, HomeSession? session,
+      HomeWellness? wellness, HomeEvent? event, Widget Function(String) pill) {
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Hoy · ${_days[now.weekday - 1]} ${now.day} de ${_months[now.month - 1]}',
@@ -349,8 +368,7 @@ class _TodayCard extends StatelessWidget {
             ]),
           ],
         ],
-      ),
-    );
+      );
   }
 }
 
