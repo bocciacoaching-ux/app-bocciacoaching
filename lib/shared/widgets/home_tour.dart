@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/features/feature_keys.dart';
 import 'feature_tour.dart';
 
 /// Marcas de las partes del inicio que señala el recorrido de bienvenida.
@@ -60,21 +61,33 @@ abstract final class HomeTourSteps {
     return name.isEmpty ? '¡Hola!' : '¡Hola, $name!';
   }
 
-  /// Último paso: el menú (fijo en iPad horizontal y escritorio, o detrás de
-  /// ☰ en móvil) y el botón «?».
-  static TourStep _menu(HomeTourKeys k, bool persistentMenu) => persistentMenu
-      ? TourStep(
-          target: k.menu,
-          title: 'El menú',
-          body: 'Desde aquí vas a todas las secciones. En cada pantalla, el botón ? te muestra su recorrido; '
-              'este lo vuelves a ver con el ? de Inicio.',
-        )
-      : const TourStep(
-          icon: Icons.menu_rounded,
-          title: 'El menú y la ayuda',
-          body: 'Toca ☰ arriba a la izquierda para ir a todas las secciones. En cada pantalla, el botón ? te '
-              'muestra su recorrido; este lo vuelves a ver con el ? de Inicio.',
-        );
+  /// Cierre: la barra de arriba y el menú. Con el menú fijo (iPad horizontal y
+  /// escritorio) son dos pasos; en móvil el ☰ está en la barra y va en uno.
+  static List<TourStep> _end(HomeTourKeys k, bool persistentMenu, {required bool coach}) {
+    final team = coach ? 'cambias de equipo' : 'ves tu equipo';
+    if (!persistentMenu) {
+      return [
+        TourStep(
+          target: k.bar,
+          title: 'Menú, equipo y avisos',
+          body: '☰ abre el menú con todas las secciones. Arriba también $team, ves tus notificaciones y entras '
+              'a tu perfil. Toca ? para volver a ver este recorrido.',
+        ),
+      ];
+    }
+    return [
+      TourStep(
+        target: k.bar,
+        title: 'Equipo, avisos y perfil',
+        body: 'Arriba $team, ves tus notificaciones y entras a tu perfil.',
+      ),
+      TourStep(
+        target: k.menu,
+        title: 'El menú',
+        body: 'Desde aquí vas a todas las secciones. Toca ? para volver a ver este recorrido.',
+      ),
+    ];
+  }
 
   static List<TourStep> coach(HomeTourKeys k, {required String firstName, required bool persistentMenu}) => [
         TourStep(
@@ -91,7 +104,7 @@ abstract final class HomeTourSteps {
         TourStep(
           target: k.live,
           title: 'Entrenando ahora',
-          body: 'Aparece cuando algún atleta está entrenando. Tócalo para seguir la sesión en vivo.',
+          body: 'Cuando alguien entrena, aparece aquí. Tócalo para seguir la sesión en vivo.',
         ),
         TourStep(
           target: k.kpis,
@@ -106,36 +119,24 @@ abstract final class HomeTourSteps {
         ),
         TourStep(
           target: k.today,
+          also: [k.attention],
           title: 'Hoy en el equipo',
-          body: 'Cómo respondió el equipo el cuestionario de bienestar y qué sesiones hay programadas hoy.',
-        ),
-        TourStep(
-          target: k.attention,
-          title: 'Requieren atención',
-          body: 'Los atletas que conviene revisar: bienestar bajo, carga alta, sesiones perdidas o evaluaciones '
-              'pendientes. Toca uno para ver su detalle.',
+          body: 'Cómo respondió el equipo el bienestar, las sesiones de hoy y los atletas que conviene revisar '
+              '(bienestar bajo, carga alta o sesiones perdidas). Toca uno para ver su detalle.',
         ),
         TourStep(
           target: k.charts,
+          also: [k.roster],
           title: 'Cómo viene el equipo',
-          body: 'Las sesiones terminadas y perdidas de cada semana, y la evolución del rendimiento en cada prueba.',
-        ),
-        TourStep(
-          target: k.roster,
-          title: 'Estado de los deportistas',
-          body: 'Cada atleta con su bienestar, cumplimiento, carga y última evaluación. Toca uno para ver su ficha.',
+          body: 'Las sesiones y el rendimiento de las últimas semanas, y el estado de cada deportista. Toca uno '
+              'para ver su ficha.',
         ),
         TourStep(
           target: k.upcoming,
           title: 'Lo que viene',
           body: 'La planificación en curso, los próximos eventos y las evaluaciones del equipo.',
         ),
-        TourStep(
-          target: k.bar,
-          title: 'Equipo, avisos y perfil',
-          body: 'Arriba cambias de equipo, ves tus notificaciones y entras a tu perfil.',
-        ),
-        _menu(k, persistentMenu),
+        ..._end(k, persistentMenu, coach: true),
       ];
 
   static List<TourStep> athlete(HomeTourKeys k, {required String firstName, required bool persistentMenu}) => [
@@ -168,6 +169,7 @@ abstract final class HomeTourSteps {
         ),
         TourStep(
           target: k.sessions,
+          feature: FeatureKeys.athleteCalendar,
           title: 'Próximas sesiones',
           body: 'Lo que viene en tu calendario. Toca una para ver el detalle.',
         ),
@@ -178,15 +180,11 @@ abstract final class HomeTourSteps {
         ),
         TourStep(
           target: k.achievements,
+          feature: FeatureKeys.athleteAchievements,
           title: 'Mis logros',
-          body: 'Tus medallas y torneos.',
+          body: 'Tus medallas y torneos. Agrega cada resultado desde Mis logros.',
         ),
-        TourStep(
-          target: k.bar,
-          title: 'Equipo, avisos y perfil',
-          body: 'Arriba ves tu equipo, tus notificaciones y entras a tu perfil.',
-        ),
-        _menu(k, persistentMenu),
+        ..._end(k, persistentMenu, coach: false),
       ];
 
   static List<TourStep> newUser(HomeTourKeys k,
@@ -223,6 +221,18 @@ abstract final class HomeTourSteps {
               : 'Cuando tu entrenador te invite, la invitación te llega a las notificaciones. Después verás tu '
                   'equipo aquí.',
         ),
-        _menu(k, persistentMenu),
+        if (persistentMenu)
+          TourStep(
+            target: k.menu,
+            title: 'El menú',
+            body: 'Desde aquí vas a todas las secciones. Toca ? para volver a ver este recorrido.',
+          )
+        else
+          const TourStep(
+            icon: Icons.menu_rounded,
+            title: 'El menú',
+            body: 'Toca ☰ arriba a la izquierda para ir a todas las secciones. Toca ? para volver a ver este '
+                'recorrido.',
+          ),
       ];
 }
