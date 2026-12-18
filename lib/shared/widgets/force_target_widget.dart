@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 class ForceTargetWidget extends StatefulWidget {
   final void Function(double x, double y, int score)? onTargetTap;
@@ -138,10 +139,10 @@ class ForceTargetWidgetState extends State<ForceTargetWidget> {
           width: widget.size,
           height: widget.size,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: CustomPaint(
               size: Size(widget.size, widget.size),
               painter: ForceTargetPainter(selection: selection),
@@ -281,7 +282,7 @@ class ForceTargetPainter extends CustomPainter {
     void drawText(String text, Offset offset, double fontSize, Color color, {FontWeight weight = FontWeight.bold}) {
       textPainter.text = TextSpan(
         text: text,
-        style: TextStyle(color: color, fontSize: fontSize, fontWeight: weight),
+        style: TextStyle(fontFamily: AppType.fontFamily, color: color, fontSize: fontSize, fontWeight: weight),
       );
       textPainter.layout();
       textPainter.paint(
@@ -293,7 +294,7 @@ class ForceTargetPainter extends CustomPainter {
     void drawRotatedText(String text, Offset offset, double fontSize, Color color, double angle) {
       textPainter.text = TextSpan(
         text: text,
-        style: TextStyle(color: color, fontSize: fontSize, fontWeight: FontWeight.bold, letterSpacing: 1.5),
+        style: TextStyle(fontFamily: AppType.fontFamily, color: color, fontSize: fontSize, fontWeight: FontWeight.bold, letterSpacing: 1.5),
       );
       textPainter.layout();
       canvas.save();
@@ -352,7 +353,7 @@ class ForceTargetPainter extends CustomPainter {
       Offset(ballX + 1.5, ballY + 1.5),
       ballRadius,
       Paint()
-        ..color = AppColors.black.withValues(alpha: 0.25)
+        ..color = AppColors.shadow.withValues(alpha: 0.25)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
     );
 

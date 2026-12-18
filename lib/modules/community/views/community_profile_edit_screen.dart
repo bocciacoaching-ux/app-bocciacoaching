@@ -9,6 +9,8 @@ import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/community_about_view.dart';
 import '../widgets/feed_widgets.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Edición del perfil propio de la comunidad: presentación, logros y experiencia,
 /// cada parte con quién puede verla. Devuelve el perfil actualizado al cerrar.
@@ -99,11 +101,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
         content: Text('¿Eliminar "${item.title}" de tu perfil?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Eliminar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(c, true), child: const Text('Eliminar')),
         ],
       ),
     );
@@ -142,9 +140,9 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
         maxContentWidth: AppContentWidth.wide,
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.white,
-          elevation: 0,
-          title: const Text('Editar mi perfil', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+          backgroundColor: AppColors.surface,
+          elevation: AppElevation.none,
+          title: const Text('Editar mi perfil', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
           actions: [
             TextButton(
               onPressed: _saving || !_dirty ? null : _saveIntro,
@@ -152,7 +150,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Text('Guardar'),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
           ],
         ),
         body: LayoutBuilder(builder: (context, c) {
@@ -163,28 +161,28 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
           final showAthletes = (context.read<SessionProvider>().session?.isCoach ?? false) ||
               (_about.athletes?.items.isNotEmpty ?? false);
           final athletes = showAthletes ? _athletesCard() : const SizedBox.shrink();
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 40), children: [
+          return ListView(padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s40), children: [
             if (c.maxWidth >= 900)
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: intro),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Column(children: [
                     achievements,
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.s12),
                     experience,
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.s12),
                     athletes,
                   ]),
                 ),
               ])
             else ...[
               intro,
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               achievements,
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               experience,
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               athletes,
             ],
           ]);
@@ -195,20 +193,20 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
 
   Widget _card({required String title, required String subtitle, IconData? icon, required List<Widget> children}) =>
       Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.neutral8),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            if (icon != null) ...[Icon(icon, size: 18, color: AppColors.primary), const SizedBox(width: 8)],
-            Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            if (icon != null) ...[Icon(icon, size: 18, color: AppColors.primary), const SizedBox(width: AppSpace.s8)],
+            Text(title, style: const TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700)),
           ]),
-          const SizedBox(height: 2),
-          Text(subtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s2),
+          Text(subtitle, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s12),
           ...children,
         ]),
       );
@@ -216,7 +214,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
   Widget _field(TextEditingController c, String label,
           {int maxLength = 120, int maxLines = 1, TextInputType? keyboard, List<TextInputFormatter>? formatters}) =>
       Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.only(bottom: AppSpace.s8),
         child: TextField(
           controller: c,
           maxLength: maxLength,
@@ -249,13 +247,13 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
               for (var i = 0; i < fields.length; i += 2)
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(child: fields[i]),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpace.s8),
                   Expanded(child: fields[i + 1]),
                 ]),
             ]);
           }),
-          const Text('Quién ve la presentación', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-          const SizedBox(height: 6),
+          Text('Quién ve la presentación', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s6),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SegmentedButton<ProfileVisibility>(
@@ -294,8 +292,8 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
               'Para ocultar uno, toca el ojo en la pestaña Perfil.',
       icon: Icons.military_tech_outlined,
       children: [
-        const Text('Quién ve esta sección', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-        const SizedBox(height: 6),
+        Text('Quién ve esta sección', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+        const SizedBox(height: AppSpace.s6),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: SegmentedButton<ProfileVisibility>(
@@ -325,23 +323,23 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
       children: [
         for (final item in items)
           Container(
-            margin: const EdgeInsets.only(bottom: 8),
+            margin: const EdgeInsets.only(bottom: AppSpace.s8),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.neutral9),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.background),
             ),
             child: ListTile(
-              contentPadding: const EdgeInsets.only(left: 12, right: 4),
-              leading: Text(achievements ? item.category.emoji : '💼', style: const TextStyle(fontSize: 20)),
-              title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-              subtitle: Text(item.subtitle(thisYear), style: const TextStyle(fontSize: 12)),
+              contentPadding: const EdgeInsets.only(left: AppSpace.s12, right: AppSpace.s4),
+              leading: Text(achievements ? item.category.emoji : '💼', style: const TextStyle(fontSize: AppType.title)),
+              title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body)),
+              subtitle: Text(item.subtitle(thisYear), style: const TextStyle(fontSize: AppType.label)),
               onTap: () => _editItem(kind, item),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 VisibilityPill(item.visibility ?? ProfileVisibility.public),
                 PopupMenuButton<String>(
                   tooltip: 'Opciones',
                   onSelected: (v) => v == 'edit' ? _editItem(kind, item) : _deleteItem(item),
-                  itemBuilder: (_) => const [
+                  itemBuilder: (_) => [
                     PopupMenuItem(value: 'edit', child: Text('Editar')),
                     PopupMenuItem(value: 'delete', child: Text('Eliminar', style: TextStyle(color: AppColors.error))),
                   ],
@@ -349,12 +347,7 @@ class _CommunityProfileEditScreenState extends State<CommunityProfileEditScreen>
               ]),
             ),
           ),
-        OutlinedButton.icon(
-          onPressed: () => _editItem(kind),
-          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 46)),
-          icon: const Icon(Icons.add_rounded),
-          label: Text(achievements ? 'Agregar logro' : 'Agregar experiencia'),
-        ),
+        AppButton.secondary(onPressed: () => _editItem(kind), icon: const Icon(Icons.add_rounded), child: Text(achievements ? 'Agregar logro' : 'Agregar experiencia')),
       ],
     );
   }
@@ -369,7 +362,7 @@ Future<CommunityItem?> showCommunityItemEditor(BuildContext context, {required S
     return showDialog<CommunityItem>(
       context: context,
       builder: (_) => Dialog(
-        insetPadding: const EdgeInsets.all(24),
+        insetPadding: const EdgeInsets.all(AppSpace.s24),
         child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: form),
       ),
     );
@@ -444,7 +437,7 @@ class _ItemFormState extends State<_ItemForm> {
   }
 
   Widget _f(TextEditingController c, String label, {int max = 150, bool number = false, int lines = 1}) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.only(bottom: AppSpace.s8),
         child: TextField(
           controller: c,
           maxLength: max,
@@ -459,17 +452,17 @@ class _ItemFormState extends State<_ItemForm> {
   Widget build(BuildContext context) {
     final editing = widget.item != null;
     Widget pair(Widget a, Widget b) =>
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const SizedBox(width: 10), Expanded(child: b)]);
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: a), const SizedBox(width: AppSpace.s8), Expanded(child: b)]);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Text(
           _achievement ? (editing ? 'Editar logro' : 'Nuevo logro') : (editing ? 'Editar experiencia' : 'Nueva experiencia'),
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w700),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpace.s12),
         if (_achievement) ...[
-          Wrap(spacing: 8, runSpacing: 8, children: [
+          Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
             for (final c in AchievementCategory.values)
               ChoiceChip(
                 label: Text('${c.emoji} ${c.label}'),
@@ -477,7 +470,7 @@ class _ItemFormState extends State<_ItemForm> {
                 onSelected: (_) => setState(() => _category = c),
               ),
           ]),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpace.s12),
           _f(_title, 'Logro (ej. Campeón nacional BC2)'),
           pair(_f(_org, 'Evento u organización'), _f(_start, 'Año', max: 4, number: true)),
           pair(_f(_place, 'Lugar', max: 120), _f(_desc, 'Deportista o detalle (opcional)', max: 500)),
@@ -487,8 +480,8 @@ class _ItemFormState extends State<_ItemForm> {
           pair(
             _f(_start, 'Año de inicio', max: 4, number: true),
             _current
-                ? const Padding(
-                    padding: EdgeInsets.only(top: 16),
+                ? Padding(
+                    padding: EdgeInsets.only(top: AppSpace.s16),
                     child: Text('Hasta hoy', style: TextStyle(color: AppColors.textSecondary)),
                   )
                 : _f(_end, 'Año de fin', max: 4, number: true),
@@ -502,7 +495,7 @@ class _ItemFormState extends State<_ItemForm> {
           ),
           _f(_desc, 'Descripción (opcional)', max: 500, lines: 3),
         ],
-        const Text('Quién puede verlo', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+        const Text('Quién puede verlo', style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
         for (final v in ProfileVisibility.values)
           RadioListTile<ProfileVisibility>(
             contentPadding: EdgeInsets.zero,
@@ -510,22 +503,18 @@ class _ItemFormState extends State<_ItemForm> {
             groupValue: _visibility,
             onChanged: (x) => setState(() => _visibility = x ?? _visibility),
             title: Text(v.label),
-            subtitle: Text(v.description, style: const TextStyle(fontSize: 12)),
+            subtitle: Text(v.description, style: const TextStyle(fontSize: AppType.label)),
           ),
         if (_error != null)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(_error!, style: const TextStyle(color: AppColors.error)),
+            padding: const EdgeInsets.only(top: AppSpace.s6),
+            child: Text(_error!, style: TextStyle(color: AppColors.error)),
           ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
           TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
-          const SizedBox(width: 8),
-          FilledButton(
-            onPressed: _submit,
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(48, 44)),
-            child: const Text('Guardar'),
-          ),
+          const SizedBox(width: AppSpace.s8),
+          AppButton.primary(onPressed: _submit, size: AppButtonSize.sm, child: const Text('Guardar')),
         ]),
       ]),
     );

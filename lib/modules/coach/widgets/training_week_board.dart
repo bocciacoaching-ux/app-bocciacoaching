@@ -5,19 +5,21 @@ import 'package:flutter/services.dart';
 import '../../../core/reports/training_week.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/coach_agenda.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 const _weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const _weekdaysLong = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
 /// Color de cada bloque en la barra de reparto.
 Color trainingBlockColor(AgendaBlock b) {
-  if (b.isTheory) return AppColors.accent4;
+  if (b.isTheory) return AppColors.chart4;
   return switch (TrainingWeek.blockKind(b.name)) {
     'propulsion' => AppColors.primary,
-    'saremas' => AppColors.accent6,
-    '2x1' => AppColors.accent5,
+    'saremas' => AppColors.chart3,
+    '2x1' => AppColors.chart2,
     'escenarios' => AppColors.warning,
-    _ => AppColors.accent3,
+    _ => AppColors.chart6,
   };
 }
 
@@ -25,7 +27,7 @@ Color _wellnessColor(String? level) => switch (level) {
       'Green' => AppColors.success,
       'Yellow' => const Color(0xFFE8B13D),
       'Red' => AppColors.error,
-      _ => AppColors.neutral7,
+      _ => AppColors.border,
     };
 
 String _wellnessName(String? level) => switch (level) {
@@ -90,14 +92,14 @@ class TrainingSessionCard extends StatelessWidget {
         color: AppColors.surface,
         elevation: elevated ? 8 : 0,
         shadowColor: Colors.black26,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
           child: Container(
             decoration: BoxDecoration(border: Border(left: BorderSide(color: statusColor, width: 4))),
-            padding: EdgeInsets.fromLTRB(9, large ? 10 : 8, 9, large ? 10 : 8),
+            padding: EdgeInsets.fromLTRB(AppSpace.s8, large ? AppSpace.s8 : AppSpace.s8, AppSpace.s8, large ? AppSpace.s8 : AppSpace.s8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 CircleAvatar(
@@ -106,7 +108,7 @@ class TrainingSessionCard extends StatelessWidget {
                   child: Text(_initials(s.athleteName),
                       style: TextStyle(fontSize: large ? 11 : 9.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpace.s6),
                 Expanded(
                   child: Text(s.athleteName,
                       maxLines: 1,
@@ -123,25 +125,25 @@ class TrainingSessionCard extends StatelessWidget {
                 ),
               ]),
               if (info.isNotEmpty) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text(info,
                     maxLines: 2,
                     style: TextStyle(fontSize: large ? 12.5 : 11.5, color: AppColors.textSecondary)),
               ],
               if (total > 0) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.s6),
                 Tooltip(
                   message: [
                     for (final b in s.blocks)
                       if (!b.isTheory && b.throws > 0) '${b.name}: ${b.throws}',
                   ].join('\n'),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                     child: SizedBox(
                       height: large ? 8 : 6,
                       child: Row(children: [
                         for (final (i, b) in s.blocks.where((b) => !b.isTheory && b.throws > 0).indexed) ...[
-                          if (i > 0) const SizedBox(width: 1.5),
+                          if (i > 0) const SizedBox(width: AppSpace.s2),
                           Expanded(flex: b.throws, child: ColoredBox(color: trainingBlockColor(b))),
                         ],
                       ]),
@@ -149,19 +151,19 @@ class TrainingSessionCard extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.tint(statusColor),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
                   s.inProgress && s.throws > 0 ? '$statusLabel · ${(s.doneThrows * 100 / s.throws).round()} %' : statusLabel,
                   style: TextStyle(
-                    fontSize: 10.5,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.w700,
-                    color: Color.lerp(statusColor, Colors.black, 0.3),
+                    color: AppColors.onTint(statusColor, 0.3),
                   ),
                 ),
               ),
@@ -179,7 +181,7 @@ class TrainingWeekLoad extends StatelessWidget {
   final DateTime today;
   const TrainingWeekLoad({required this.loads, required this.today, super.key});
 
-  static const planned = Color(0xFFC9DCE8);
+  static Color get planned => AppColors.primary30;
 
   @override
   Widget build(BuildContext context) {
@@ -189,24 +191,24 @@ class TrainingWeekLoad extends StatelessWidget {
     Widget bar(int v, Color c) => Container(
           width: 12,
           height: v == 0 ? 0 : 4 + 60.0 * v / maxV,
-          decoration: BoxDecoration(color: c, borderRadius: const BorderRadius.vertical(top: Radius.circular(4))),
+          decoration: BoxDecoration(color: c, borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs))),
         );
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           const Expanded(
-            child: Text('Carga de la semana', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+            child: Text('Carga de la semana', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
           ),
           Text('$totalDone de $totalPlanned lanzamientos',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         SizedBox(
           height: 70,
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -220,30 +222,30 @@ class TrainingWeekLoad extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       bar(l.planned, planned),
-                      const SizedBox(width: 3),
+                      const SizedBox(width: AppSpace.s2),
                       bar(l.done, AppColors.primary),
-                      if (l.lost > 0) ...[const SizedBox(width: 3), bar(l.lost, AppColors.error)],
+                      if (l.lost > 0) ...[const SizedBox(width: AppSpace.s2), bar(l.lost, AppColors.error)],
                     ],
                   ),
                 ),
               ),
           ]),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         Row(children: [
           for (final (i, l) in loads.indexed)
             Expanded(
               child: Text(_weekdays[i],
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppType.caption,
                     fontWeight: _sameDay(l.date, today) ? FontWeight.w800 : FontWeight.w400,
                     color: _sameDay(l.date, today) ? AppColors.primary : AppColors.textSecondary,
                   )),
             ),
         ]),
-        const SizedBox(height: 6),
-        const Wrap(spacing: 12, children: [
+        const SizedBox(height: AppSpace.s6),
+        Wrap(spacing: AppSpace.s12, children: [
           _Legend(planned, 'Planificado'),
           _Legend(AppColors.primary, 'Realizado'),
           _Legend(AppColors.error, 'Perdido'),
@@ -260,9 +262,9 @@ class _Legend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
-        const SizedBox(width: 4),
-        Text(text, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.xs))),
+        const SizedBox(width: AppSpace.s4),
+        Text(text, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ]);
 }
 
@@ -351,14 +353,14 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
           duration: const Duration(milliseconds: 150),
           width: width,
           constraints: const BoxConstraints(minHeight: 380),
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(AppSpace.s8),
           decoration: BoxDecoration(
             color: hovering
                 ? AppColors.success.withValues(alpha: 0.12)
                 : isToday
                     ? AppColors.primary10
-                    : AppColors.neutral8.withValues(alpha: 0.7),
-            borderRadius: BorderRadius.circular(14),
+                    : AppColors.surfaceVariant.withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: hovering ? AppColors.success : (isToday ? AppColors.primary : Colors.transparent),
               width: 2,
@@ -366,41 +368,41 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 2, 4, 8),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s2, AppSpace.s4, AppSpace.s8),
               child: Row(children: [
                 Expanded(
                   child: Text('${_weekdays[i]} ${day.day}',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 13,
+                        fontSize: AppType.bodySm,
                         color: isToday ? AppColors.primary : AppColors.textPrimary,
                       )),
                 ),
                 if (active > 0)
-                  Text('$active ses.', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  Text('$active ses.', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ]),
             ),
             if (hovering)
               Container(
                 height: 48,
-                margin: const EdgeInsets.only(bottom: 8),
+                margin: const EdgeInsets.only(bottom: AppSpace.s8),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: AppColors.success, width: 1.5),
                 ),
                 child: Text(
                   'Soltar: ${HardwareKeyboard.instance.isAltPressed ? 'copiar' : 'mover'} al ${_weekdaysLong[i].toLowerCase()}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.success, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: AppType.caption, color: AppColors.success, fontWeight: FontWeight.w600),
                 ),
               ),
             for (final s in sessions)
-              Padding(padding: const EdgeInsets.only(bottom: 8), child: _draggable(s, (width ?? 170) - 16)),
+              Padding(padding: const EdgeInsets.only(bottom: AppSpace.s8), child: _draggable(s, (width ?? 170) - 16)),
             if (sessions.isEmpty && !hovering)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 18),
-                child: Text('Descanso', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.neutral6)),
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpace.s16),
+                child: Text('Descanso', textAlign: TextAlign.center, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ),
             if (!past)
               TextButton.icon(
@@ -408,12 +410,12 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: const BorderSide(color: AppColors.neutral7),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    side: BorderSide(color: AppColors.border),
                   ),
                 ),
                 icon: const Icon(Icons.add_rounded, size: 16),
-                label: const Text('Sesión', style: TextStyle(fontSize: 12)),
+                label: const Text('Sesión', style: TextStyle(fontSize: AppType.label)),
               ),
           ]),
         );
@@ -458,36 +460,36 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         for (final (k, d) in days.indexed) ...[
-          if (k > 0) const SizedBox(width: 5),
+          if (k > 0) const SizedBox(width: AppSpace.s4),
           Expanded(
             child: Material(
               color: _sameDay(d, _selected) ? AppColors.primary : AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 onTap: () => setState(() => _selected = d),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(
-                      color: _sameDay(d, widget.week.today) ? AppColors.primary : AppColors.neutral8,
+                      color: _sameDay(d, widget.week.today) ? AppColors.primary : AppColors.surfaceVariant,
                     ),
                   ),
                   child: Column(children: [
                     Text(_weekdays[k],
                         style: TextStyle(
-                            fontSize: 11,
+                            fontSize: AppType.caption,
                             color: _sameDay(d, _selected) ? AppColors.white : AppColors.textSecondary)),
                     Text('${d.day}',
                         style: TextStyle(
-                            fontSize: 16,
+                            fontSize: AppType.bodyLg,
                             fontWeight: FontWeight.w800,
                             color: _sameDay(d, _selected) ? AppColors.white : AppColors.textPrimary)),
                     Container(
                       width: 6,
                       height: 6,
-                      margin: const EdgeInsets.only(top: 3),
+                      margin: const EdgeInsets.only(top: AppSpace.s2),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: widget.week.on(d).any((s) => !s.cancelled)
@@ -502,21 +504,21 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
           ),
         ],
       ]),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.s12),
       Text(
         '${_weekdaysLong[i < 0 ? 0 : i]} ${_selected.day}${isToday ? ' · hoy' : ''} · '
         '${sessions.length} ${sessions.length == 1 ? 'sesión' : 'sesiones'}',
-        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: AppSpace.s8),
       if (sessions.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 16),
-          child: Text('Descanso', textAlign: TextAlign.center, style: TextStyle(color: AppColors.neutral6)),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpace.s16),
+          child: Text('Descanso', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
         ),
       for (final s in sessions)
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.only(bottom: AppSpace.s8),
           child: TrainingSessionCard(
             session: s,
             wellness: widget.wellness[s.athleteId],
@@ -527,30 +529,25 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
           ),
         ),
       if (!past)
-        OutlinedButton.icon(
-          onPressed: () => widget.onCreate(_selected),
-          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-          icon: const Icon(Icons.add_rounded),
-          label: const Text('Nueva sesión este día'),
-        ),
+        AppButton.secondary(onPressed: () => widget.onCreate(_selected), icon: const Icon(Icons.add_rounded), child: const Text('Nueva sesión este día')),
       if (load.planned > 0) ...[
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.neutral8),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              const Expanded(child: Text('Carga del día', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13))),
+              const Expanded(child: Text('Carga del día', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm))),
               Text('${load.planned} planificados · ${load.done} hechos',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ]),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             ClipRRect(
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
               child: LinearProgressIndicator(
                 value: (load.done / load.planned).clamp(0.0, 1.0),
                 minHeight: 10,
@@ -561,9 +558,9 @@ class _TrainingWeekBoardState extends State<TrainingWeekBoard> {
           ]),
         ),
       ],
-      const SizedBox(height: 8),
-      const Text('Mantén presionada una sesión para moverla o copiarla a otro día.',
-          style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+      const SizedBox(height: AppSpace.s8),
+      Text('Mantén presionada una sesión para moverla o copiarla a otro día.',
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
     ]);
   }
 }

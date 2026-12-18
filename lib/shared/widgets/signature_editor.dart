@@ -9,6 +9,8 @@ import '../../core/theme/app_colors.dart';
 
 import 'app_notice.dart';
 import 'app_modal.dart';
+import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 /// Abre el editor de la firma del entrenador (dibujar, subir imagen o
 /// eliminar). Devuelve la firma vigente al cerrar (o `null` si no hay).
 Future<Uint8List?> showSignatureEditor(BuildContext context, {required String userId}) {
@@ -128,7 +130,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
     final bottom = MediaQuery.of(context).viewInsets.bottom +
         MediaQuery.of(context).padding.bottom;
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + bottom),
+      padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s20 + bottom),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Column(
@@ -136,21 +138,21 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text('Firma para informes',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
-            const Text(
+                style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
+            const SizedBox(height: AppSpace.s4),
+            Text(
               'Se agrega al final de los informes en PDF cuando eliges incluirla.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             if (_loading)
-              const Padding(
-                padding: EdgeInsets.all(32),
+              Padding(
+                padding: EdgeInsets.all(AppSpace.s32),
                 child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
               )
             else if (_drawing) ...[
               _SignaturePad(key: _padKey),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Row(
                 children: [
                   TextButton.icon(
@@ -169,61 +171,39 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
             ] else
               Container(
                 height: 160,
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.neutral7),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(color: AppColors.border),
                 ),
-                child: Image.memory(_current!, fit: BoxFit.contain),
+                child: Image.memory(_current!, fit: BoxFit.contain, semanticLabel: 'Firma guardada'),
               ),
             if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(_error!, style: const TextStyle(color: AppColors.error, fontSize: 13)),
+              const SizedBox(height: AppSpace.s8),
+              Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             if (!_loading)
               Wrap(
-                spacing: 10,
-                runSpacing: 10,
+                spacing: AppSpace.s8,
+                runSpacing: AppSpace.s8,
                 alignment: WrapAlignment.end,
                 children: [
                   if (_current != null && !_drawing)
-                    OutlinedButton.icon(
-                      onPressed: _saving ? null : _delete,
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      label: const Text('Eliminar'),
-                      style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
-                    ),
-                  OutlinedButton.icon(
-                    onPressed: _saving ? null : _pickImage,
-                    icon: const Icon(Icons.upload_outlined, size: 18),
-                    label: const Text('Subir imagen'),
-                  ),
+                    AppButton.secondary(onPressed: _saving ? null : _delete, icon: const Icon(Icons.delete_outline, size: 18), color: AppColors.error, child: const Text('Eliminar')),
+                  AppButton.secondary(onPressed: _saving ? null : _pickImage, icon: const Icon(Icons.upload_outlined, size: 18), child: const Text('Subir imagen')),
                   if (!_drawing)
-                    OutlinedButton.icon(
-                      onPressed: _saving ? null : () => setState(() => _drawing = true),
-                      icon: const Icon(Icons.draw_outlined, size: 18),
-                      label: const Text('Dibujar de nuevo'),
-                    )
+                    AppButton.secondary(onPressed: _saving ? null : () => setState(() => _drawing = true), icon: const Icon(Icons.draw_outlined, size: 18), child: const Text('Dibujar de nuevo'))
                   else
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-                      onPressed: _saving ? null : _saveDrawing,
-                      icon: _saving
+                    AppButton.primary(onPressed: _saving ? null : _saveDrawing, icon: _saving
                           ? const SizedBox(
                               width: 16,
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.check, size: 18),
-                      label: const Text('Guardar firma'),
-                    ),
+                          : const Icon(Icons.check, size: 18), child: const Text('Guardar firma')),
                   if (!_drawing)
-                    FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-                      onPressed: () => Navigator.pop(context, _current),
-                      child: const Text('Listo'),
-                    ),
+                    AppButton.primary(onPressed: () => Navigator.pop(context, _current), child: const Text('Listo')),
                 ],
               ),
           ],
@@ -284,24 +264,24 @@ class _SignaturePadState extends State<_SignaturePad> {
       return Container(
         height: 180,
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.primary40, width: 1.5),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           child: Stack(
             children: [
               Positioned(
                 left: 24,
                 right: 24,
                 bottom: 40,
-                child: Container(height: 1, color: AppColors.neutral7),
+                child: Container(height: 1, color: AppColors.surfaceVariant),
               ),
               if (isEmpty)
-                const Center(
+                Center(
                   child: Text('Firma aquí',
-                      style: TextStyle(color: AppColors.neutral6, fontSize: 16)),
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodyLg)),
                 ),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -327,7 +307,7 @@ class _SignaturePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF1D2B3A)
+      ..color = AppColors.textStrong
       ..strokeWidth = 2.6
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round

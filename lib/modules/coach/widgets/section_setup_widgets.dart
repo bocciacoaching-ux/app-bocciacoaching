@@ -9,16 +9,18 @@ import '../../../data/models/section_setup.dart';
 import '../../athlete/widgets/boccia_shot_animation.dart';
 import '../../shared/widgets/court_drawing.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Colores de las bolas de boccia.
-const kBallRed = Color(0xFFD32F2F);
-const kBallBlue = Color(0xFF1565C0);
+Color get kBallRed => AppColors.teamRed;
+Color get kBallBlue => AppColors.teamBlue;
 
-Color ballColorOf(String? c) => c == 'azul' ? kBallBlue : (c == 'roja' ? kBallRed : AppColors.neutral6);
+Color ballColorOf(String? c) => c == 'azul' ? kBallBlue : (c == 'roja' ? kBallRed : AppColors.iconMuted);
 
 /// Color según la efectividad: rojo < 40 %, naranja < 70 %, verde ≥ 70 %.
 Color effectivenessColor(double? p) {
-  if (p == null) return AppColors.neutral5;
+  if (p == null) return AppColors.iconMuted;
   if (p < 40) return AppColors.error;
   if (p < 70) return AppColors.warning;
   return AppColors.success;
@@ -148,9 +150,9 @@ class SectionSetupEditor extends StatelessWidget {
         onSelectionChanged: (s) =>
             onChanged(s.isEmpty ? v.copyWith(clearModality: true, clearBox: true) : withModalityRule(v, s.first)),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       const _Label('Color de las bolas', Icons.circle_outlined),
-      Wrap(spacing: 8, children: [
+      Wrap(spacing: AppSpace.s8, children: [
         for (final c in SectionSetup.colors)
           ChoiceChip(
             avatar: CircleAvatar(radius: 8, backgroundColor: ballColorOf(c)),
@@ -159,7 +161,7 @@ class SectionSetupEditor extends StatelessWidget {
             onSelected: (sel) => onChanged(sel ? withBallColor(v, c) : v.copyWith(clearColor: true)),
           ),
         ActionChip(
-          avatar: const Icon(Icons.casino_outlined, size: 18, color: AppColors.primary),
+          avatar: Icon(Icons.casino_outlined, size: 18, color: AppColors.primary),
           label: const Text('Sortear'),
           tooltip: 'Color al azar y blanca en la distancia donde el atleta rinde menos',
           onPressed: () {
@@ -183,13 +185,13 @@ class SectionSetupEditor extends StatelessWidget {
         ),
       ]),
       if (profile != null && profile!.hasData) ...[
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s6),
         Text(
           'Distancias más débiles: ${profile!.weakest.map((m) => '${SectionSetup.metersLabel(m)} (${profile!.at(m)?.percent.round() ?? '—'} %)').join(' · ')}',
-          style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+          style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary),
         ),
       ],
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       _Label(
         'Posición en la cancha (cajón)',
         Icons.grid_view_rounded,
@@ -206,12 +208,12 @@ class SectionSetupEditor extends StatelessWidget {
         color: ballColorOf(v.ballColor),
         onTap: (b) => onChanged(v.box == b ? withJackMeters(v.copyWith(clearBox: true)) : withBox(v, b)),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       const _Label('Cajón y blanca', Icons.place_outlined, hint: 'Toca un cajón o la cancha · cuadros de 50 cm'),
       CourtPicker(value: v, onChanged: onChanged),
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       const _Label('Distancia', Icons.straighten_rounded),
-      Wrap(spacing: 8, children: [
+      Wrap(spacing: AppSpace.s8, children: [
         for (final d in SectionSetup.distances)
           ChoiceChip(
             label: Text(SectionSetup.distanceLabel(d)),
@@ -219,9 +221,9 @@ class SectionSetupEditor extends StatelessWidget {
             onSelected: (sel) => onChanged(sel ? v.copyWith(distance: d) : v.copyWith(clearDistance: true)),
           ),
       ]),
-      const SizedBox(height: 10),
+      const SizedBox(height: AppSpace.s8),
       MetersField(value: v.meters, onChanged: (m) => onChanged(m == null ? v.copyWith(clearMeters: true) : v.copyWith(meters: m))),
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       _HandSplitEditor(value: v, throws: throws, onChanged: onChanged),
     ]);
   }
@@ -275,25 +277,25 @@ class CourtPicker extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Row(children: [
           _CourtStat(label: 'salida', value: v.box == null ? '—' : 'Cajón ${v.box}', color: AppColors.textPrimary),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpace.s6),
           _CourtStat(
               label: 'lineal',
               value: v.hasJack ? SectionSetup.metersLabel(v.linearMeters!) : '—',
               color: AppColors.primary),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpace.s6),
           _CourtStat(
               label: 'diagonal (real)',
               value: v.hasJack ? SectionSetup.metersLabel(v.diagonalMeters!) : '—',
               color: _diagonalColor),
         ]),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         Row(children: [
-          const Expanded(
+          Expanded(
             child: Text('La diagonal es el recorrido real del cajón a la blanca: define la fuerza.',
-                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
           ),
           if (v.hasJack)
             TextButton(
@@ -317,11 +319,11 @@ class _CourtStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Column(children: [
-            Text(value, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: color)),
-            Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+            Text(value, style: TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w900, fontSize: AppType.body, color: color)),
+            Text(label, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
         ),
       );
@@ -333,13 +335,13 @@ class _SetupCourtPainter extends CustomPainter {
   _SetupCourtPainter({required this.setup, required this.valid});
 
   /// Color de la camiseta y de las bolas del atleta (roja si no se eligió).
-  Color get _own => setup.ballColor == 'azul' ? const Color(0xFF1565C0) : const Color(0xFFD32F2F);
+  Color get _own => setup.ballColor == 'azul' ? AppColors.chart1 : AppColors.error;
 
   void _pill(Canvas canvas, Offset center, String text, Color color, double k) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(color: color, fontSize: (k * 0.24).clamp(9.0, 11.5), fontWeight: FontWeight.w800),
+        style: TextStyle(fontFamily: AppType.fontFamily, color: color, fontSize: (k * 0.24).clamp(9.0, 11.5), fontWeight: FontWeight.w800),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -433,7 +435,7 @@ class MetersField extends StatelessWidget {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Aceptar')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Aceptar')),
         ],
       ),
     );
@@ -457,28 +459,29 @@ class MetersField extends StatelessWidget {
             padding: EdgeInsets.zero,
             iconSize: 18,
             onPressed: onTap,
-            icon: Icon(i, color: onTap == null ? AppColors.neutral7 : AppColors.primary),
+            tooltip: i == Icons.add_rounded ? 'Sumar' : 'Restar',
+            icon: Icon(i, color: onTap == null ? AppColors.border : AppColors.primary),
           ),
         );
     return Row(children: [
-      const Text('Metros', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-      const SizedBox(width: 8),
+      Text('Metros', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, color: AppColors.textSecondary)),
+      const SizedBox(width: AppSpace.s8),
       btn(Icons.remove_rounded, v == null || v <= min ? null : () => onChanged(((v - 0.5).clamp(min, max) * 10).round() / 10)),
       InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         onTap: () => _type(context),
         child: Container(
           constraints: const BoxConstraints(minWidth: 70),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: v == null ? AppColors.neutral9 : AppColors.primary10,
-            borderRadius: BorderRadius.circular(8),
+            color: v == null ? AppColors.background : AppColors.primary10,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Text(v == null ? 'Sin definir' : SectionSetup.metersLabel(v),
-              style: TextStyle(
+              style: TextStyle(fontFamily: AppType.fontFamily, 
                 fontWeight: FontWeight.w800,
-                fontSize: 13,
+                fontSize: AppType.bodySm,
                 color: v == null ? AppColors.textSecondary : AppColors.primary,
               )),
         ),
@@ -531,18 +534,18 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: AppSpace.s8),
         child: Row(children: [
           Icon(icon, size: 16, color: AppColors.primary),
-          const SizedBox(width: 6),
-          Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          const SizedBox(width: AppSpace.s6),
+          Text(text, style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
           if (hint != null) ...[
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(hint!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
             ),
           ],
         ]),
@@ -560,38 +563,38 @@ class _BoxStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(AppSpace.s6),
       decoration: BoxDecoration(
-        color: AppColors.neutral9,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(children: [
         for (var b = 1; b <= 6; b++)
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s2),
               child: () {
                 final enabled = valid.contains(b);
                 final isSel = selected == b;
                 return Material(
-                  color: isSel ? color : (enabled ? AppColors.white : AppColors.neutral8),
-                  borderRadius: BorderRadius.circular(8),
+                  color: isSel ? color : (enabled ? AppColors.surface : AppColors.surfaceVariant),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     onTap: enabled ? () => onTap(b) : null,
                     child: Container(
                       height: 44,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: isSel ? color : (enabled ? AppColors.neutral7 : Colors.transparent)),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        border: Border.all(color: isSel ? color : (enabled ? AppColors.border : Colors.transparent)),
                       ),
                       child: Text('$b',
-                          style: TextStyle(
-                            fontSize: 16,
+                          style: TextStyle(fontFamily: AppType.fontFamily, 
+                            fontSize: AppType.bodyLg,
                             fontWeight: FontWeight.bold,
-                            color: isSel ? AppColors.white : (enabled ? AppColors.textPrimary : AppColors.neutral6),
+                            color: isSel ? AppColors.white : (enabled ? AppColors.textPrimary : AppColors.iconMuted),
                           )),
                     ),
                   ),
@@ -616,10 +619,10 @@ class _HandSplitEditor extends StatelessWidget {
     final (right, left) = value.handSplit(throws);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        const Icon(Icons.back_hand_outlined, size: 16, color: AppColors.primary),
-        const SizedBox(width: 6),
+        Icon(Icons.back_hand_outlined, size: 16, color: AppColors.primary),
+        const SizedBox(width: AppSpace.s6),
         const Expanded(
-          child: Text('Volumen por mano', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          child: Text('Volumen por mano', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
         ),
         Switch(
           value: r != null,
@@ -627,7 +630,7 @@ class _HandSplitEditor extends StatelessWidget {
         ),
       ]),
       if (r != null) ...[
-        Wrap(spacing: 6, children: [
+        Wrap(spacing: AppSpace.s6, children: [
           for (final p in const [50, 60, 70, 80, 100, 0])
             ChoiceChip(
               visualDensity: VisualDensity.compact,
@@ -637,7 +640,7 @@ class _HandSplitEditor extends StatelessWidget {
             ),
         ]),
         Row(children: [
-          const Text('Izq', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text('Izq', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
           Expanded(
             child: Slider(
               value: r.toDouble(),
@@ -648,16 +651,16 @@ class _HandSplitEditor extends StatelessWidget {
               onChanged: (v) => onChanged(value.copyWith(rightHandPercent: v.round())),
             ),
           ),
-          const Text('Der', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          Text('Der', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
         ]),
         Row(children: [
           Expanded(child: _HandBox(label: 'Mano derecha', percent: r, throws: right, showThrows: throws > 0)),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Expanded(child: _HandBox(label: 'Mano izquierda', percent: 100 - r, throws: left, showThrows: throws > 0)),
         ]),
       ] else
-        const Text('Sin reparto: el atleta lanza con su mano habitual.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        Text('Sin reparto: el atleta lanza con su mano habitual.',
+            style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
     ]);
   }
 }
@@ -671,12 +674,12 @@ class _HandBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(10)),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
+        decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
           Text(showThrows ? '$percent % · $throws lanz.' : '$percent %',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.primary)),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.primary)),
         ]),
       );
 }
@@ -702,12 +705,12 @@ Future<SectionSetup?> showSectionSetupSheet(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.88),
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.of(ctx).viewInsets.bottom),
+            padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s16 + MediaQuery.of(ctx).viewInsets.bottom),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              Text(title, style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
               if (throws > 0)
-                Text('$throws lanzamientos', style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-              const SizedBox(height: 16),
+                Text('$throws lanzamientos', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
+              const SizedBox(height: AppSpace.s16),
               SectionSetupEditor(
                 value: current,
                 throws: throws,
@@ -715,13 +718,13 @@ Future<SectionSetup?> showSectionSetupSheet(
                 onChanged: (v) => setSheet(() => current = v),
               ),
               if (play != null && !play.isEmpty) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.s16),
                 const _Label('Así ve el atleta la jugada con este montaje', Icons.play_circle_outline_rounded),
-                const Text(
+                Text(
                   'La jugada se acomoda al cajón, al color, a la blanca o la distancia y al lado de la cancha (propia o contraria).',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
                 BocciaShotAnimation(
                   code: null,
                   name: '',
@@ -731,7 +734,7 @@ Future<SectionSetup?> showSectionSetupSheet(
                   script: play,
                 ),
               ],
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.s20),
               Row(children: [
                 TextButton(
                   onPressed: () => setSheet(() => current = SectionSetup.empty),
@@ -739,11 +742,8 @@ Future<SectionSetup?> showSectionSetupSheet(
                 ),
                 const Spacer(),
                 TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: () => Navigator.pop(ctx, current),
-                  child: Text(applyLabel ?? 'Aplicar'),
-                ),
+                const SizedBox(width: AppSpace.s8),
+                AppButton.primary(onPressed: () => Navigator.pop(ctx, current), child: Text(applyLabel ?? 'Aplicar')),
               ]),
             ]),
           ),
@@ -772,20 +772,20 @@ class SectionSetupChips extends StatelessWidget {
     final s = setup;
     final fs = dense ? 11.0 : 12.5;
     Widget chip(Widget leading, String text) => Container(
-          padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 9, vertical: dense ? 2 : 4),
+          padding: EdgeInsets.symmetric(horizontal: dense ? AppSpace.s6 : AppSpace.s8, vertical: dense ? AppSpace.s2 : AppSpace.s4),
           decoration: BoxDecoration(
-            color: onDark != null ? Colors.white.withValues(alpha: 0.18) : AppColors.neutral9,
-            borderRadius: BorderRadius.circular(20),
-            border: onDark != null ? null : Border.all(color: AppColors.neutral8),
+            color: onDark != null ? Colors.white.withValues(alpha: 0.18) : AppColors.background,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            border: onDark != null ? null : Border.all(color: AppColors.border),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             leading,
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpace.s4),
             Text(text,
-                style: TextStyle(fontSize: fs, fontWeight: FontWeight.w600, color: onDark ?? AppColors.textPrimary)),
+                style: TextStyle(fontFamily: AppType.fontFamily, fontSize: fs, fontWeight: FontWeight.w600, color: onDark ?? AppColors.textPrimary)),
           ]),
         );
-    Icon icon(IconData i) => Icon(i, size: fs + 2, color: onDark ?? AppColors.neutral4);
+    Icon icon(IconData i) => Icon(i, size: fs + 2, color: onDark ?? AppColors.iconMuted);
 
     String? hands;
     if (s.rightHandPercent != null) {
@@ -795,7 +795,7 @@ class SectionSetupChips extends StatelessWidget {
           : 'Der ${s.rightHandPercent}% · Izq ${100 - s.rightHandPercent!}%';
     }
 
-    return Wrap(spacing: 4, runSpacing: 4, children: [
+    return Wrap(spacing: AppSpace.s4, runSpacing: AppSpace.s4, children: [
       if (s.modality != null) chip(icon(Icons.groups_outlined), SectionSetup.modalityLabel(s.modality)),
       if (s.box != null) chip(icon(Icons.grid_view_rounded), 'Cajón ${s.box}'),
       if (s.ballColor != null)
@@ -831,20 +831,20 @@ class EffectivenessBadge extends StatelessWidget {
     return Tooltip(
       message: 'Efectividad actual del atleta',
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         onTap: onTap,
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: large ? 12 : 7, vertical: large ? 6 : 3),
+          padding: EdgeInsets.symmetric(horizontal: large ? AppSpace.s12 : AppSpace.s6, vertical: large ? AppSpace.s6 : AppSpace.s2),
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             border: Border.all(color: color.withValues(alpha: 0.4)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.insights_rounded, size: large ? 16 : 13, color: color),
-            const SizedBox(width: 3),
+            const SizedBox(width: AppSpace.s2),
             Text(text,
-                style: TextStyle(fontSize: large ? 13.5 : 11.5, fontWeight: FontWeight.w700, color: color)),
+                style: TextStyle(fontFamily: AppType.fontFamily, fontSize: large ? 13.5 : 11.5, fontWeight: FontWeight.w700, color: color)),
           ]),
         ),
       ),
@@ -865,12 +865,12 @@ Future<void> showEffectivenessPopup(
   return showDialog<void>(
     context: context,
     builder: (ctx) => Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s20, vertical: AppSpace.s24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s12),
           child: _EffectivenessContent(
             title: title,
             data: data,
@@ -910,28 +910,28 @@ class _EffectivenessContent extends StatelessWidget {
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('EFECTIVIDAD ACTUAL',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: AppColors.textSecondary)),
-            const SizedBox(height: 2),
-            Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text('EFECTIVIDAD ACTUAL',
+                style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: AppColors.textSecondary)),
+            const SizedBox(height: AppSpace.s2),
+            Text(title, style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
             if ((data?.athleteName ?? '').isNotEmpty)
-              Text(data!.athleteName, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+              Text(data!.athleteName, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
-        IconButton(
+        IconButton(tooltip: 'Cerrar',
           visualDensity: VisualDensity.compact,
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.close_rounded),
         ),
       ]),
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       if (data == null)
         const _Empty('No se pudo consultar la efectividad del atleta. Revisa la conexión e inténtalo de nuevo.')
       else if (it == null || !it.hasData) ...[
         _Empty(it?.note ??
             'El atleta aún no tiene evaluaciones que midan este ejercicio. Programa una evaluación de '
                 '${_suggestedTest(componentKey, it?.code)} para conocer su efectividad.'),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         _Overview(data: data!),
       ] else ...[
         Row(children: [
@@ -943,39 +943,39 @@ class _EffectivenessContent extends StatelessWidget {
                 child: CircularProgressIndicator(
                   value: (main! / 100).clamp(0.0, 1.0),
                   strokeWidth: 9,
-                  backgroundColor: AppColors.neutral8,
+                  backgroundColor: AppColors.surfaceVariant,
                   color: color,
                   strokeCap: StrokeCap.round,
                 ),
               ),
-              Text(_pct(main), style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+              Text(_pct(main), style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.title, fontWeight: FontWeight.bold, color: color)),
             ]),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: AppSpace.s16),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
                 atDistance != null
                     ? 'En distancia ${SectionSetup.distanceLabel(distance).toLowerCase()}'
                     : 'Efectividad general',
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w600),
               ),
               if (atDistance != null && it.percent != null)
                 Text('General: ${_pct(it.percent!)}',
-                    style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                    style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary)),
               if (it.change != null) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 _ChangeChip(change: it.change!),
               ],
-              const SizedBox(height: 4),
-              Text(_levelText(main), style: TextStyle(fontSize: 12.5, color: color, fontWeight: FontWeight.w600)),
+              const SizedBox(height: AppSpace.s4),
+              Text(_levelText(main), style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: color, fontWeight: FontWeight.w600)),
             ]),
           ),
         ]),
         if (it.hasDistances) ...[
-          const SizedBox(height: 16),
-          const Text('Por distancia', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s16),
+          const Text('Por distancia', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+          const SizedBox(height: AppSpace.s6),
           for (final d in SectionSetup.distances)
             if (it.atDistance(d) != null)
               _Bar(
@@ -985,30 +985,30 @@ class _EffectivenessContent extends StatelessWidget {
               ),
         ],
         if (it.items.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           Text(it.componentKey == 'propulsion' ? 'Se calcula con' : 'Gestos evaluados',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
+              style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+          const SizedBox(height: AppSpace.s6),
           for (final g in it.items)
             _Bar(label: g.throws > 0 ? '${g.name} (${g.throws} lanz.)' : g.name, percent: g.percent),
         ],
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpace.s12),
         Row(children: [
-          const Icon(Icons.fact_check_outlined, size: 15, color: AppColors.textSecondary),
-          const SizedBox(width: 6),
+          Icon(Icons.fact_check_outlined, size: 15, color: AppColors.textSecondary),
+          const SizedBox(width: AppSpace.s6),
           Expanded(
             child: Text(
               [it.source, if (it.lastDate != null) _date(it.lastDate!)].where((s) => s.isNotEmpty).join(' · '),
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ),
         ]),
         if (it.note != null) ...[
-          const SizedBox(height: 6),
-          Text(it.note!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
+          const SizedBox(height: AppSpace.s6),
+          Text(it.note!, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
         ],
       ],
-      const SizedBox(height: 8),
+      const SizedBox(height: AppSpace.s8),
       Align(
         alignment: Alignment.centerRight,
         child: TextButton(onPressed: () => Navigator.pop(context), child: const Text('Entendido')),
@@ -1045,12 +1045,12 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.all(AppSpace.s12),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.neutral4),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
+          Icon(Icons.info_outline_rounded, size: 18, color: AppColors.iconMuted),
+          const SizedBox(width: AppSpace.s8),
+          Expanded(child: Text(text, style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary))),
         ]),
       );
 }
@@ -1065,8 +1065,8 @@ class _Overview extends StatelessWidget {
     final areas = [data.strength, data.direction, data.saremas].whereType<EffectivenessArea>().toList();
     if (areas.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Últimas evaluaciones', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 6),
+      const Text('Últimas evaluaciones', style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+      const SizedBox(height: AppSpace.s6),
       for (final a in areas) _Bar(label: a.name, percent: a.percent),
     ]);
   }
@@ -1079,13 +1079,13 @@ class _ChangeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final up = change >= 0;
-    final c = change == 0 ? AppColors.neutral4 : (up ? AppColors.success : AppColors.error);
+    final c = change == 0 ? AppColors.iconMuted : (up ? AppColors.trendUp : AppColors.trendDown);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(change == 0 ? Icons.trending_flat_rounded : (up ? Icons.trending_up_rounded : Icons.trending_down_rounded),
           size: 16, color: c),
-      const SizedBox(width: 4),
+      const SizedBox(width: AppSpace.s4),
       Text('${up ? '+' : ''}${change.toStringAsFixed(1)} pts vs. evaluación anterior',
-          style: TextStyle(fontSize: 12, color: c, fontWeight: FontWeight.w600)),
+          style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: c, fontWeight: FontWeight.w600)),
     ]);
   }
 }
@@ -1100,22 +1100,22 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = effectivenessColor(percent);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s2),
       child: Row(children: [
         SizedBox(
           width: 130,
           child: Text(label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12.5, fontWeight: highlight ? FontWeight.bold : FontWeight.normal)),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: highlight ? FontWeight.bold : FontWeight.normal)),
         ),
         Expanded(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: (percent / 100).clamp(0.0, 1.0),
               minHeight: highlight ? 10 : 7,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               color: color,
             ),
           ),
@@ -1124,7 +1124,7 @@ class _Bar extends StatelessWidget {
           width: 48,
           child: Text(_pct(percent),
               textAlign: TextAlign.right,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: FontWeight.w700, color: color)),
         ),
       ]),
     );

@@ -8,6 +8,8 @@ import '../../shared/views/body_map_screen.dart';
 import '../wellness_followup.dart';
 import 'readiness_style.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Muestra las preguntas de seguimiento solo si alguna rama aplica.
 ///
@@ -28,7 +30,7 @@ Future<WellnessFollowUp?> askWellnessFollowUp(
     backgroundColor: AppColors.background,
     constraints: const BoxConstraints(maxWidth: 640),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
     ),
     builder: (_) => WellnessFollowUpSheet(
       branches: branches,
@@ -157,15 +159,15 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
           Flexible(
             child: ListView(
               shrinkWrap: true,
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s4, AppSpace.s16, AppSpace.s16),
               children: [
                 if (_askPain) ...[
                   _buildPainSection(),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                 ],
                 if (_askFatigue) ...[
                   _buildFatigueSection(),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                 ],
                 if (_askStress) _buildStressSection(),
               ],
@@ -179,10 +181,10 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
 
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s4, AppSpace.s8),
       child: Column(
         children: [
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           Row(
             children: [
               Expanded(
@@ -191,23 +193,23 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                   children: [
                     Semantics(
                       header: true,
-                      child: const Text(
+                      child: Text(
                         'Cuéntanos un poco más',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: AppType.title,
                           height: 24 / 20,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.black,
+                          color: AppColors.textStrong,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    const Text(
+                    const SizedBox(height: AppSpace.s2),
+                    Text(
                       'Según tus respuestas, unas preguntas rápidas más.',
                       style: TextStyle(
-                          fontSize: 14,
+                          fontSize: AppType.body,
                           height: 20 / 14,
-                          color: AppColors.neutral3),
+                          color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -247,36 +249,36 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
             maxLength: kPainNoteMaxLength,
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
-            style: const TextStyle(fontSize: 14, color: AppColors.neutral1),
+            style: TextStyle(fontSize: AppType.body, color: AppColors.textPrimary),
             decoration: InputDecoration(
               hintText:
                   'Ej.: más fuerte en el hombro derecho, o es un dolor general',
               hintMaxLines: 2,
               hintStyle:
-                  const TextStyle(fontSize: 14, color: AppColors.neutral3),
+                  TextStyle(fontSize: AppType.body, color: AppColors.textSecondary),
               isDense: true,
               filled: true,
               fillColor: AppColors.surface,
               contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.neutral7),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                borderSide: BorderSide(color: AppColors.border),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(color: AppColors.neutral7),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                borderSide: BorderSide(color: AppColors.border),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 borderSide:
-                    const BorderSide(color: AppColors.primary, width: 1.5),
+                    BorderSide(color: AppColors.primary, width: 1.5),
               ),
             ),
           ),
         ),
         Wrap(
-          spacing: 8,
+          spacing: AppSpace.s8,
           runSpacing: 0,
           children: [
             for (final (label, phrase) in quick)
@@ -286,13 +288,13 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                 excludeSemantics: true,
                 onTap: () => _fillNote(phrase),
                 child: ActionChip(
-                  avatar: const Icon(Icons.add_rounded,
+                  avatar: Icon(Icons.add_rounded,
                       size: 16, color: AppColors.primary),
                   label: Text(label),
                   labelStyle:
-                      const TextStyle(fontSize: 13, color: AppColors.neutral1),
+                      TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary),
                   backgroundColor: AppColors.surface,
-                  side: const BorderSide(color: AppColors.neutral7),
+                  side: BorderSide(color: AppColors.border),
                   onPressed: () => _fillNote(phrase),
                   materialTapTargetSize: MaterialTapTargetSize.padded,
                 ),
@@ -313,22 +315,12 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
         if (_muscles.isEmpty)
           SizedBox(
             height: 48,
-            child: OutlinedButton.icon(
-              onPressed: _pickAreas,
-              icon: const Icon(Icons.accessibility_new_rounded),
-              label: const Text('Marcar en el mapa corporal'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6)),
-              ),
-            ),
+            child: AppButton.secondary(onPressed: _pickAreas, icon: const Icon(Icons.accessibility_new_rounded), child: const Text('Marcar en el mapa corporal')),
           )
         else ...[
           Wrap(
-            spacing: 8,
-            runSpacing: 4,
+            spacing: AppSpace.s8,
+            runSpacing: AppSpace.s4,
             children: [
               for (final zone in zones)
                 InputChip(
@@ -341,9 +333,9 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                       TextSpan(text: ' · ${zone.side.label}'),
                   ])),
                   labelStyle:
-                      const TextStyle(fontSize: 14, color: AppColors.neutral1),
+                      TextStyle(fontSize: AppType.body, color: AppColors.textPrimary),
                   backgroundColor: AppColors.primary10,
-                  side: const BorderSide(color: AppColors.primary30),
+                  side: BorderSide(color: AppColors.primary30),
                   deleteIcon: const Icon(Icons.close_rounded, size: 18),
                   deleteButtonTooltipMessage: 'Quitar ${zone.chipLabel}',
                   onDeleted: () => _removeZone(zone),
@@ -351,12 +343,12 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                 ),
             ],
           ),
-          const Padding(
-            padding: EdgeInsets.only(top: 2),
+          Padding(
+            padding: EdgeInsets.only(top: AppSpace.s2),
             child: Text(
               'El lado sale de lo que marcaste en el mapa.',
               style: TextStyle(
-                  fontSize: 12, height: 16 / 12, color: AppColors.neutral3),
+                  fontSize: AppType.label, height: 16 / 12, color: AppColors.textSecondary),
             ),
           ),
           Align(
@@ -369,15 +361,15 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
             ),
           ),
         ],
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         const _Question('Intensidad del dolor (EVA 0–10)'),
         _EvaSlider(
           value: _intensity,
           onChanged: (v) => setState(() => _intensity = v),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         _buildNoteField(zones),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         const _Question('¿Cómo describirías la sensación en esta zona?',
             hint: 'Puedes marcar varias'),
         for (final n in PainNature.values)
@@ -388,7 +380,7 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
             onTap: () => setState(
                 () => _nature.contains(n) ? _nature.remove(n) : _nature.add(n)),
           ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         const _Question('¿Cuándo sientes más molestia?'),
         for (final b in PainBehavior.values)
           _ChoiceTile(
@@ -430,8 +422,8 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
         const _Question('¿Cuál es la fuente principal de esta tensión hoy?',
             hint: 'Puedes marcar varias'),
         Wrap(
-          spacing: 8,
-          runSpacing: 4,
+          spacing: AppSpace.s8,
+          runSpacing: AppSpace.s4,
           children: [
             for (final s in StressSource.values)
               FilterChip(
@@ -440,18 +432,18 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                 onSelected: (on) =>
                     setState(() => on ? _stress.add(s) : _stress.remove(s)),
                 labelStyle: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.neutral1,
+                  fontSize: AppType.body,
+                  color: AppColors.textPrimary,
                   fontWeight:
                       _stress.contains(s) ? FontWeight.w600 : FontWeight.w400,
                 ),
                 selectedColor: AppColors.primary20,
-                checkmarkColor: AppColors.neutral1,
+                checkmarkColor: AppColors.textPrimary,
                 backgroundColor: AppColors.surface,
                 side: BorderSide(
                   color: _stress.contains(s)
                       ? AppColors.primary
-                      : AppColors.neutral7,
+                      : AppColors.border,
                 ),
                 materialTapTargetSize: MaterialTapTargetSize.padded,
               ),
@@ -465,11 +457,11 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
 
   Widget _buildActions() {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.neutral7)),
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
       child: SafeArea(
         top: false,
         child: Column(
@@ -479,13 +471,13 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
             if (!_painComplete)
               Semantics(
                 liveRegion: true,
-                child: const Padding(
-                  padding: EdgeInsets.only(bottom: 8),
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: AppSpace.s8),
                   child: Text(
                     'Marca al menos una zona y la intensidad del dolor '
                     'para enviar.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: AppColors.neutral3),
+                    style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                   ),
                 ),
               ),
@@ -496,44 +488,24 @@ class _WellnessFollowUpSheetState extends State<WellnessFollowUpSheet> {
                   Expanded(
                     child: SizedBox(
                       height: 48,
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(context)
-                            .pop<WellnessFollowUp>(WellnessFollowUp.empty),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.neutral1,
-                          side: const BorderSide(color: AppColors.neutral7),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6)),
-                        ),
-                        child: const Text('Omitir',
+                      child: AppButton.secondary(onPressed: () => Navigator.of(context)
+                            .pop<WellnessFollowUp>(WellnessFollowUp.empty), color: AppColors.textPrimary, child: const Text('Omitir',
                             style: TextStyle(
-                                fontSize: 14, fontWeight: FontWeight.w600)),
-                      ),
+                                fontSize: AppType.body, fontWeight: FontWeight.w600))),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpace.s8),
                 ],
                 Expanded(
                   flex: 2,
                   child: SizedBox(
                     height: 48,
-                    child: FilledButton(
-                      onPressed: _painComplete
+                    child: AppButton.primary(onPressed: _painComplete
                           ? () => Navigator.of(context)
                               .pop<WellnessFollowUp>(_collect())
-                          : null,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        disabledBackgroundColor:
-                            AppColors.actionPrimaryDisabled,
-                        disabledForegroundColor: AppColors.neutral4,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6)),
-                      ),
-                      child: const Text('Enviar',
+                          : null, child: const Text('Enviar',
                           style: TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w600)),
-                    ),
+                              fontSize: AppType.body, fontWeight: FontWeight.w600))),
                   ),
                 ),
               ],
@@ -563,11 +535,11 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.neutral7),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -579,27 +551,27 @@ class _SectionCard extends StatelessWidget {
                   header: true,
                   child: Text(
                     title,
-                    style: const TextStyle(
-                      fontSize: 18,
+                    style: TextStyle(
+                      fontSize: AppType.titleSm,
                       height: 20 / 18,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.black,
+                      color: AppColors.textStrong,
                     ),
                   ),
                 ),
               ),
               Text(
                 badge,
-                style: const TextStyle(
-                  fontSize: 11,
+                style: TextStyle(
+                  fontSize: AppType.caption,
                   height: 16 / 11,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.neutral3,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           ...children,
         ],
       ),
@@ -615,22 +587,22 @@ class _Question extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppSpace.s6),
       child: Text.rich(
         TextSpan(children: [
           TextSpan(text: text),
           if (hint != null)
             TextSpan(
               text: ' · $hint',
-              style: const TextStyle(
-                  fontWeight: FontWeight.w400, color: AppColors.neutral3),
+              style: TextStyle(
+                  fontWeight: FontWeight.w400, color: AppColors.textSecondary),
             ),
         ]),
-        style: const TextStyle(
-          fontSize: 14,
+        style: TextStyle(
+          fontSize: AppType.body,
           height: 20 / 14,
           fontWeight: FontWeight.w600,
-          color: AppColors.neutral1,
+          color: AppColors.textPrimary,
         ),
       ),
     );
@@ -662,7 +634,7 @@ class _ChoiceTile extends StatelessWidget {
             ? Icons.check_box_rounded
             : Icons.check_box_outline_blank_rounded);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppSpace.s6),
       child: Semantics(
         button: true,
         checked: selected,
@@ -674,9 +646,9 @@ class _ChoiceTile extends StatelessWidget {
         child: Material(
           color: selected ? AppColors.primary10 : AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             side: BorderSide(
-              color: selected ? AppColors.primary : AppColors.neutral7,
+              color: selected ? AppColors.primary : AppColors.border,
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -685,28 +657,28 @@ class _ChoiceTile extends StatelessWidget {
               HapticFeedback.selectionClick();
               onTap();
             },
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
                 child: Row(
                   children: [
                     Icon(icon,
                         size: 22,
                         color:
-                            selected ? AppColors.primary : AppColors.neutral4),
-                    const SizedBox(width: 10),
+                            selected ? AppColors.primary : AppColors.iconMuted),
+                    const SizedBox(width: AppSpace.s8),
                     Expanded(
                       child: Text(
                         label,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: AppType.body,
                           height: 18 / 14,
                           fontWeight:
                               selected ? FontWeight.w600 : FontWeight.w400,
-                          color: AppColors.neutral1,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -813,10 +785,10 @@ class _EvaSlider extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: _thumb / 2 - 4),
+                            horizontal: _thumb / AppSpace.s2 - AppSpace.s4),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(90),
-                          child: const SizedBox(
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                          child: SizedBox(
                             width: double.infinity,
                             height: _barHeight,
                             child: DecoratedBox(
@@ -842,18 +814,11 @@ class _EvaSlider extends StatelessWidget {
                             width: _thumb,
                             height: _thumb,
                             decoration: BoxDecoration(
-                              color: AppColors.white,
+                              color: AppColors.surface,
                               shape: BoxShape.circle,
                               border: Border.all(
                                   color: colorFor(current), width: 2),
-                              boxShadow: [
-                                BoxShadow(
-                                  color:
-                                      AppColors.black.withValues(alpha: 0.18),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
+                              boxShadow: AppShadow.sm,
                             ),
                           ),
                         ),
@@ -882,13 +847,13 @@ class _EvaSlider extends StatelessWidget {
                         '$i',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: AppType.caption,
                           height: 16 / 11,
                           fontWeight:
                               i == current ? FontWeight.w700 : FontWeight.w400,
                           color: i == current
-                              ? AppColors.black
-                              : AppColors.neutral3,
+                              ? AppColors.textStrong
+                              : AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -897,7 +862,7 @@ class _EvaSlider extends StatelessWidget {
             );
           }),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         ExcludeSemantics(
           child: Text.rich(
             current == null
@@ -905,14 +870,14 @@ class _EvaSlider extends StatelessWidget {
                 : TextSpan(children: [
                     TextSpan(
                       text: '$current/10',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: AppColors.neutral1),
+                          color: AppColors.textPrimary),
                     ),
                     TextSpan(text: ' · ${painIntensityLabel(current)}'),
                   ]),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: AppColors.neutral3),
+            style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
           ),
         ),
       ],

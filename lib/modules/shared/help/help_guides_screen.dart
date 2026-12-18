@@ -6,6 +6,8 @@ import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import 'help_guide_detail_screen.dart';
 import 'help_guides_data.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Guías de uso por flujo, separadas por rol, con buscador.
 ///
@@ -46,11 +48,11 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
-        shadowColor: AppColors.neutral8,
-        title: const Text('Guías de uso',
-            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 17)),
+        shadowColor: AppColors.border,
+        title: Text('Guías de uso',
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
       ),
       body: FutureBuilder<HelpContent>(
         future: _content,
@@ -72,13 +74,13 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
           final own = guides.where((g) => g.role != HelpRole.todos).toList();
 
           return ListView(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
             children: [
-              const Text(
+              Text(
                 'Cada guía es una tarea de principio a fin, con sus pasos en orden.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s12),
               SegmentedButton<HelpRole>(
                 segments: const [
                   ButtonSegment(
@@ -98,7 +100,7 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
                   selectedForegroundColor: AppColors.white,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               TextField(
                 controller: _search,
                 onChanged: (v) => setState(() => _query = v),
@@ -118,14 +120,14 @@ class _HelpGuidesScreenState extends State<HelpGuidesScreen> {
                         ),
                   filled: true,
                   fillColor: AppColors.surface,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.neutral7)),
+                      borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide(color: AppColors.border)),
                   enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.neutral7)),
+                      borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide(color: AppColors.border)),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               if (guides.isEmpty)
                 const _Message(
                   icon: Icons.search_off_rounded,
@@ -153,11 +155,11 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 18, bottom: 10),
+        padding: const EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s8),
         child: Semantics(
           header: true,
           child: Text(text,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textPrimary)),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body, color: AppColors.textPrimary)),
         ),
       );
 }
@@ -190,20 +192,20 @@ class _GuideCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = switch (guide.role) {
       HelpRole.entrenador => AppColors.primary,
-      HelpRole.deportista => AppColors.accent5,
-      HelpRole.todos => AppColors.accent4,
+      HelpRole.deportista => AppColors.chart2,
+      HelpRole.todos => AppColors.chart4,
     };
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => HelpGuideDetailScreen(guide: guide))),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.neutral8),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,28 +214,28 @@ class _GuideCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                    color: color.withAlpha((0.12 * 255).round()), borderRadius: BorderRadius.circular(10)),
+                    color: color.withAlpha((0.12 * 255).round()), borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Icon(guide.icon, color: color, size: 22),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(guide.title,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary)),
-                    const SizedBox(height: 3),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body, color: AppColors.textPrimary)),
+                    const SizedBox(height: AppSpace.s2),
                     Text(guide.summary,
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.35)),
-                    const SizedBox(height: 8),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.35)),
+                    const SizedBox(height: AppSpace.s8),
                     Text('${guide.steps.length} pasos · ${guide.minutes} min',
-                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color)),
+                        style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: color)),
                   ],
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.only(top: 12),
-                child: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.neutral5),
+              Padding(
+                padding: EdgeInsets.only(top: AppSpace.s12),
+                child: Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.iconMuted),
               ),
             ],
           ),
@@ -252,16 +254,16 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s40, horizontal: AppSpace.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 36, color: AppColors.neutral5),
-            const SizedBox(height: 10),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+            Icon(icon, size: 36, color: AppColors.iconMuted),
+            const SizedBox(height: AppSpace.s8),
+            Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             if (action != null) ...[
-              const SizedBox(height: 12),
-              FilledButton(onPressed: onAction, child: Text(action!)),
+              const SizedBox(height: AppSpace.s12),
+              AppButton.primary(onPressed: onAction, child: Text(action!)),
             ],
           ],
         ),

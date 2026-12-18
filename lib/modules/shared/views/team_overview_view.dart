@@ -8,6 +8,7 @@ import '../../../core/services/stats_report_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../widgets/stats_layout.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Estadísticas › Resumen: vista transversal del equipo. Cruza entrenamiento
 /// (sesiones, carga, RPE, aciertos), bienestar diario y las tres pruebas en el
@@ -34,12 +35,12 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
   bool _loading = true;
   bool _failed = false;
 
-  static const _strengthColor = AppColors.primary;
-  static const _directionColor = AppColors.accent5;
-  static const _saremasColor = AppColors.accent6;
-  static const _green = AppColors.success;
+  static Color get _strengthColor => AppColors.primary;
+  static Color get _directionColor => AppColors.chart2;
+  static Color get _saremasColor => AppColors.chart3;
+  static Color get _green => AppColors.success;
   static const _yellow = Color(0xFFE8B13D);
-  static const _red = Color(0xFFD03B3B);
+  static Color get _red => AppColors.teamRed;
 
   @override
   void initState() {
@@ -77,11 +78,11 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + bottom),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s24 + bottom),
         children: [
           _periods(),
-          const SizedBox(height: 12),
-          if (_loading) const LinearProgressIndicator(color: AppColors.primary),
+          const SizedBox(height: AppSpace.s12),
+          if (_loading) LinearProgressIndicator(color: AppColors.primary),
           if (_failed && d == null)
             StatsMessage(
               icon: Icons.cloud_off_rounded,
@@ -95,7 +96,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
             )
           else if (d != null) ...[
             StatsKpiGrid(_kpis(d.kpis)),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             StatsGrid(_cells(d)),
           ],
         ],
@@ -116,7 +117,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
             _load();
           },
         );
-    return Wrap(spacing: 8, runSpacing: 8, children: [
+    return Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
       chip('30 días', 30),
       chip('3 meses', 90),
       chip('6 meses', 180),
@@ -188,7 +189,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
         title: 'Alertas del equipo',
         subtitle: 'Lo que conviene revisar',
         child: d.alerts.isEmpty
-            ? const Text('Sin alertas en este período.', style: TextStyle(color: AppColors.textSecondary))
+            ? Text('Sin alertas en este período.', style: TextStyle(color: AppColors.textSecondary))
             : Column(children: [for (final a in d.alerts) _alert(a)]),
       )),
       StatsCell(3, StatsCard(
@@ -265,7 +266,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                 maxY: 10,
                 suffix: '',
                 series: [
-                  _Series('Planificado', AppColors.neutral5, [for (final b in d.buckets) b.rpePlanned], dashed: true),
+                  _Series('Planificado', AppColors.iconMuted, [for (final b in d.buckets) b.rpePlanned], dashed: true),
                   _Series('Percibido', AppColors.warning, [for (final b in d.buckets) b.rpeReported]),
                 ],
               )
@@ -312,9 +313,9 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
   }
 
   Widget _empty(String text) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s24),
         child: Center(
-          child: Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+          child: Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
         ),
       );
 
@@ -329,16 +330,16 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     final color = a.level == 'red' ? _red : (a.level == 'green' ? _green : _yellow);
     return InkWell(
       onTap: a.athleteId.isEmpty ? null : () => widget.onAthleteTap(a.athleteId, a.athleteName),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               width: 10,
               height: 10,
-              margin: const EdgeInsets.only(top: 5, right: 10),
+              margin: const EdgeInsets.only(top: AppSpace.s4, right: AppSpace.s8),
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             Expanded(
@@ -347,7 +348,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                   TextSpan(text: a.athleteName, style: const TextStyle(fontWeight: FontWeight.w700)),
                   TextSpan(text: ' ${a.message}'),
                 ]),
-                style: const TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.textPrimary),
+                style: TextStyle(fontSize: AppType.bodySm, height: 1.35, color: AppColors.textPrimary),
               ),
             ),
           ],
@@ -360,15 +361,15 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
 
   static Widget _pill(String text, int? light) {
     final (bg, fg) = switch (light) {
-      1 => (const Color(0xFFDDF2E3), const Color(0xFF16692B)),
-      0 => (const Color(0xFFFFF0D6), const Color(0xFF8A5A14)),
-      -1 => (const Color(0xFFFBE0E0), const Color(0xFF9B2222)),
-      _ => (const Color(0xFFEEF0F3), AppColors.textSecondary),
+      1 => (AppColors.successContainer, AppColors.success),
+      0 => (AppColors.warningContainer, AppColors.warning),
+      -1 => (AppColors.errorContainer, AppColors.error),
+      _ => (AppColors.surfaceVariant, AppColors.textSecondary),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-      child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
+      child: Text(text, style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: fg)),
     );
   }
 
@@ -379,12 +380,12 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
 
   Widget _semaphore(List<OverviewAthlete> athletes) {
     final today = DateTime.now();
-    const text = TextStyle(fontSize: 12.5, color: AppColors.textPrimary);
+    final text = TextStyle(fontSize: AppType.label, color: AppColors.textPrimary);
     return LayoutBuilder(builder: (context, c) {
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SizedBox(
-          width: math.max(c.maxWidth, 780),
+          width: math.max(c.maxWidth, 1000),
           child: StatsTable(
             headers: const [
               'Atleta',
@@ -425,11 +426,11 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
 
   Widget _improved(List<OverviewImproved> list) {
     Widget delta(double? v) {
-      if (v == null) return const Text('–', style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5));
+      if (v == null) return Text('–', style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label));
       final up = v >= 0;
       return Text('${up ? '▲' : '▼'} ${_n(v.abs())}',
           style: TextStyle(
-              fontSize: 12.5, fontWeight: FontWeight.w700, color: up ? AppColors.success : AppColors.error));
+              fontSize: AppType.label, fontWeight: FontWeight.w700, color: up ? AppColors.success : AppColors.error));
     }
 
     return StatsTable(
@@ -438,7 +439,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
       rows: [
         for (final x in list.take(8))
           [
-            Text(x.name, style: const TextStyle(fontSize: 12.5)),
+            Text(x.name, style: const TextStyle(fontSize: AppType.label)),
             delta(x.strength),
             delta(x.direction),
             delta(x.saremas),
@@ -449,7 +450,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
 
   Widget _recent(List<OverviewRecent> list) {
     final today = DateTime.now();
-    const s = TextStyle(fontSize: 12.5);
+    const s = TextStyle(fontSize: AppType.label);
     return StatsTable(
       headers: const ['Fecha', 'Atleta', 'Prueba', 'Resultado'],
       onTap: [for (final r in list) () => widget.onAthleteTap(r.athleteId, r.athleteName)],
@@ -470,7 +471,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
 // Gráficos
 // ═══════════════════════════════════════════════════════════════════
 
-const _axis = TextStyle(fontSize: 10, color: AppColors.textSecondary);
+TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
 
 class _Series {
   final String name;
@@ -508,7 +509,7 @@ class _CatLines extends StatelessWidget {
                 gridData: FlGridData(
                   drawVerticalLine: false,
                   horizontalInterval: maxY / 4,
-                  getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                  getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
                 ),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
@@ -534,7 +535,7 @@ class _CatLines extends StatelessWidget {
                         if (v != i.toDouble() || i < 0 || i >= labels.length || i % every != 0) {
                           return const SizedBox.shrink();
                         }
-                        return Padding(padding: const EdgeInsets.only(top: 6), child: Text(labels[i], style: _axis));
+                        return Padding(padding: const EdgeInsets.only(top: AppSpace.s6), child: Text(labels[i], style: _axis));
                       },
                     ),
                   ),
@@ -548,7 +549,7 @@ class _CatLines extends StatelessWidget {
                         LineTooltipItem(
                           '${s.barIndex == 0 ? '${labels[s.x.round().clamp(0, labels.length - 1)]}\n' : ''}'
                           '${shown[s.barIndex].name}: ${s.y.toStringAsFixed(s.y >= 100 ? 0 : 1).replaceAll('.', ',')}$suffix',
-                          const TextStyle(color: Colors.white, fontSize: 11.5),
+                          const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                         ),
                     ],
                   ),
@@ -625,7 +626,7 @@ class _Stacked extends StatelessWidget {
                 gridData: FlGridData(
                   drawVerticalLine: false,
                   horizontalInterval: math.max(1.0, (maxY / 4).ceilToDouble()),
-                  getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                  getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
                 ),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
@@ -646,7 +647,7 @@ class _Stacked extends StatelessWidget {
                       getTitlesWidget: (v, meta) {
                         final i = v.toInt();
                         if (i < 0 || i >= labels.length || i % every != 0) return const SizedBox.shrink();
-                        return Padding(padding: const EdgeInsets.only(top: 6), child: Text(labels[i], style: _axis));
+                        return Padding(padding: const EdgeInsets.only(top: AppSpace.s6), child: Text(labels[i], style: _axis));
                       },
                     ),
                   ),
@@ -663,7 +664,7 @@ class _Stacked extends StatelessWidget {
                           if (k.values[i] > 0) '${k.name}: ${k.values[i].toInt()}',
                         if (extra != null && extra![i] != null) extra![i]!,
                       ];
-                      return BarTooltipItem(lines.join('\n'), const TextStyle(color: Colors.white, fontSize: 11.5));
+                      return BarTooltipItem(lines.join('\n'), const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption));
                     },
                   ),
                 ),
@@ -674,7 +675,7 @@ class _Stacked extends StatelessWidget {
                         toY: totals[i],
                         width: barW,
                         color: Colors.transparent,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                         rodStackItems: () {
                           final items = <BarChartRodStackItem>[];
                           var y = 0.0;

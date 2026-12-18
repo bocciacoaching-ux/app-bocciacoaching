@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/micro_plan.dart';
 import 'macrocycle_style.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Color e ícono de cada nivel de alerta.
 (Color, IconData) alertStyle(AlertSeverity s) => switch (s) {
       AlertSeverity.critical => (AppColors.error, Icons.report_rounded),
       AlertSeverity.warning => (AppColors.warning, Icons.warning_amber_rounded),
-      AlertSeverity.focus => (AppColors.accent6, Icons.center_focus_strong_rounded),
+      AlertSeverity.focus => (AppColors.chart3, Icons.center_focus_strong_rounded),
       AlertSeverity.info => (AppColors.primary, Icons.info_outline_rounded),
     };
 
@@ -66,14 +68,14 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
           Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(icon, color: color, size: 21),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Alertas para planificar a $first',
-                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.headerGradientTop)),
+                  style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
               Text(
                 list.isEmpty
                     ? 'Sin alertas: bienestar y evaluaciones en orden.'
@@ -82,14 +84,14 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
                         if (warnings > 0) '$warnings ${warnings == 1 ? 'aviso' : 'avisos'}',
                         if (focus > 0) '$focus ${focus == 1 ? 'aspecto a mejorar' : 'aspectos a mejorar'}',
                       ].join(' · '),
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             ]),
           ),
           if (a.readiness != null) _ReadinessBadge(readiness: a.readiness!),
         ]),
         if (list.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           for (final x in visible) _AlertRow(alert: x),
           if (list.length > 3)
             Align(
@@ -102,8 +104,8 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
             ),
         ],
         if (a.suggestedLoadFactor < 1 || a.focusComponents.isNotEmpty) ...[
-          const Divider(height: 20, color: AppColors.neutral8),
-          Wrap(spacing: 8, runSpacing: 8, children: [
+          Divider(height: 20, color: AppColors.border),
+          Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
             if (a.suggestedLoadFactor < 1)
               _ActionButton(
                 icon: Icons.trending_down_rounded,
@@ -116,7 +118,7 @@ class _PlanningAlertsCardState extends State<PlanningAlertsCard> {
             if (a.focusComponents.isNotEmpty)
               _ActionButton(
                 icon: Icons.center_focus_strong_rounded,
-                color: AppColors.accent6,
+                color: AppColors.chart3,
                 label: widget.onApplyFocus == null
                     ? 'Se reforzó ${a.focusComponents.map(componentLabel).join(' y ')}'
                     : 'Reforzar ${a.focusComponents.map(componentLabel).join(' y ')}',
@@ -136,10 +138,10 @@ class _ReadinessBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, label) = switch ((readiness.level ?? '').toLowerCase()) {
-      'red' => (AppColors.error, 'Rojo'),
-      'yellow' => (AppColors.warning, 'Amarillo'),
-      'green' => (AppColors.success, 'Verde'),
-      _ => (AppColors.neutral5, '—'),
+      'red' => (AppColors.readinessRed, 'Rojo'),
+      'yellow' => (AppColors.readinessAmber, 'Amarillo'),
+      'green' => (AppColors.readinessGreen, 'Verde'),
+      _ => (AppColors.iconMuted, '—'),
     };
     final when = readiness.daysAgo == 0
         ? 'hoy'
@@ -149,13 +151,13 @@ class _ReadinessBadge extends StatelessWidget {
     return Tooltip(
       message: 'Bienestar (McLean) $when: ${readiness.totalScore}/25',
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.xl)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.favorite_rounded, size: 14, color: color),
-          const SizedBox(width: 5),
+          const SizedBox(width: AppSpace.s4),
           Text('$label · ${readiness.totalScore}/25',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: color)),
+              style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: color)),
         ]),
       ),
     );
@@ -170,36 +172,36 @@ class _AlertRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final (color, icon) = alertStyle(alert.severity);
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(10),
+      margin: const EdgeInsets.only(bottom: AppSpace.s8),
+      padding: const EdgeInsets.all(AppSpace.s8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border(left: BorderSide(color: color, width: 3)),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 18, color: color),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(
                 child: Text(alert.title,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                    style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
               ),
               if (alert.componentKey != null)
                 MacroTag(label: componentLabel(alert.componentKey!), color: color),
             ]),
-            const SizedBox(height: 2),
-            Text(alert.message, style: const TextStyle(fontSize: 12.5, color: AppColors.neutral2, height: 1.3)),
+            const SizedBox(height: AppSpace.s2),
+            Text(alert.message, style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary, height: 1.3)),
             if ((alert.suggestion ?? '').isNotEmpty) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(Icons.lightbulb_outline_rounded, size: 14, color: color),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpace.s4),
                 Expanded(
                   child: Text(alert.suggestion!,
-                      style: TextStyle(fontSize: 12, color: Color.lerp(color, Colors.black, 0.25), height: 1.3)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.onTint(color, 0.25), height: 1.3)),
                 ),
               ]),
             ],
@@ -218,18 +220,7 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({required this.icon, required this.color, required this.label, this.onPressed});
 
   @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(onPressed == null ? Icons.check_rounded : icon, size: 17),
-        label: Text(label),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: color,
-          disabledForegroundColor: AppColors.success,
-          side: BorderSide(color: (onPressed == null ? AppColors.success : color).withValues(alpha: 0.5)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-        ),
-      );
+  Widget build(BuildContext context) => AppButton.secondary(onPressed: onPressed, icon: Icon(onPressed == null ? Icons.check_rounded : icon, size: 17), size: AppButtonSize.sm, color: color, child: Text(label));
 }
 
 /// Cargas del macrociclo para la semana y cómo queda el día planificado
@@ -254,11 +245,11 @@ class MacroLoadCard extends StatelessWidget {
       accent: AppColors.primary,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.calendar_month_rounded, color: AppColors.primary, size: 18),
-          const SizedBox(width: 8),
+          Icon(Icons.calendar_month_rounded, color: AppColors.primary, size: 18),
+          const SizedBox(width: AppSpace.s8),
           const Expanded(
             child: Text('Cargas planificadas en el macrociclo',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
           ),
           MacroTag(
             label: load.matches ? 'Coincide con el macro' : 'Reparto del macro',
@@ -266,20 +257,20 @@ class MacroLoadCard extends StatelessWidget {
             icon: load.matches ? Icons.check_circle_outline_rounded : Icons.timer_outlined,
           ),
         ]),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         Text(
           'Sesión al 100 %: ${load.sessionMinutes} min'
           '${load.throws == null ? '' : ' · ${load.throws} lanzamientos'}'
           '${load.secondsPerBall == null ? '' : ' (${load.secondsPerBall!.toStringAsFixed(1)} s por bola)'}',
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         for (var i = 0; i < load.items.length; i++)
           _itemRow(load.items[i], MacroStyle.distribution[i.clamp(0, MacroStyle.distribution.length - 1)].$2,
               d == null || !load.items[i].isThrows ? null : dayThrows(load.items[i]), pct),
         if (load.note != null) ...[
-          const SizedBox(height: 6),
-          Text(load.note!, style: const TextStyle(fontSize: 11.5, color: AppColors.warning)),
+          const SizedBox(height: AppSpace.s6),
+          Text(load.note!, style: TextStyle(fontSize: AppType.caption, color: AppColors.warning)),
         ],
       ]),
     );
@@ -295,10 +286,10 @@ class MacroLoadCard extends StatelessWidget {
     final expected = item.throws == null || dayPercent == null ? null : (item.throws! * dayPercent).round();
     final ok = expected == null || planned == null || (planned - expected).abs() <= (expected * 0.05).ceil() + 1;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppSpace.s6),
       child: Row(children: [
         Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           flex: 3,
           child: Text.rich(
@@ -307,21 +298,21 @@ class MacroLoadCard extends StatelessWidget {
               if (item.components.isNotEmpty)
                 TextSpan(
                   text: ' → ${item.components.map(componentLabel).join(' + ')}',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.caption),
                 ),
             ]),
-            style: const TextStyle(fontSize: 12.5),
+            style: const TextStyle(fontSize: AppType.label),
           ),
         ),
         SizedBox(
           width: 42,
           child: Text('${(item.percent * 100).round()}%',
-              textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              textAlign: TextAlign.right, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ),
         SizedBox(
           width: 74,
           child: Text(macroValue,
-              textAlign: TextAlign.right, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+              textAlign: TextAlign.right, style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700)),
         ),
         if (planned != null)
           SizedBox(
@@ -329,9 +320,9 @@ class MacroLoadCard extends StatelessWidget {
             child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
               Icon(ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
                   size: 14, color: ok ? AppColors.success : AppColors.warning),
-              const SizedBox(width: 3),
+              const SizedBox(width: AppSpace.s2),
               Text('Día: $planned',
-                  style: TextStyle(fontSize: 12, color: ok ? AppColors.success : AppColors.warning, fontWeight: FontWeight.w700)),
+                  style: TextStyle(fontSize: AppType.label, color: ok ? AppColors.success : AppColors.warning, fontWeight: FontWeight.w700)),
             ]),
           ),
       ]),

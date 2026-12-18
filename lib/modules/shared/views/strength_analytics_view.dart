@@ -8,6 +8,7 @@ import '../../../core/services/stats_report_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_modal.dart';
 import '../widgets/stats_layout.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Estadísticas › Fuerza › Análisis: herramienta del entrenador para ver cómo está
 /// cada atleta o el equipo en la prueba de control de fuerza. Trabaja con cada
@@ -28,15 +29,15 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
   bool _failed = false;
   StrengthFilter _filter = const StrengthFilter();
 
-  static const _palette = [
+  static get _palette => [
     AppColors.primary,
-    AppColors.accent5,
-    AppColors.accent6,
+    AppColors.chart2,
+    AppColors.chart3,
+    AppColors.chart4,
+    AppColors.chart5,
+    AppColors.chart6,
     AppColors.warning,
-    Color(0xFFC0392B),
-    Color(0xFF8E5AA8),
-    Color(0xFF2E86C1),
-    Color(0xFF7F8C3B),
+    AppColors.teamRed,
   ];
 
   @override
@@ -79,9 +80,9 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + bottom),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s24 + bottom),
         children: [
-          if (_loading) const LinearProgressIndicator(color: AppColors.primary),
+          if (_loading) LinearProgressIndicator(color: AppColors.primary),
           if (_failed)
             StatsMessage(
               icon: Icons.cloud_off_rounded,
@@ -95,7 +96,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
             )
           else if (a != null) ...[
             _filters(a),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             if (a.isEmpty)
               const StatsMessage(
                 icon: Icons.filter_alt_off_outlined,
@@ -121,8 +122,8 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
         );
 
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpace.s8,
+      runSpacing: AppSpace.s8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ConstrainedBox(
@@ -135,7 +136,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
               prefixIcon: Icon(Icons.person_outline, size: 20),
               isDense: true,
               border: OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              contentPadding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
             ),
             items: [
               const DropdownMenuItem(value: null, child: Text('Todos los atletas')),
@@ -166,7 +167,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
                 prefixIcon: Icon(Icons.back_hand_outlined, size: 18),
                 isDense: true,
                 border: OutlineInputBorder(),
-                contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                contentPadding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
               ),
               items: const [
                 DropdownMenuItem(value: null, child: Text('Ambas manos')),
@@ -277,7 +278,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
 
     return [
       StatsKpiGrid([for (final k in a.kpis()) StatsKpi(k.label, k.value, note: k.note, tone: k.tone)]),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.s12),
       StatsGrid(cells),
     ];
   }
@@ -288,20 +289,20 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s8, AppSpace.s20, AppSpace.s20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${e.athleteName} · ${StrengthAnalytics.fullDate(e.date)}',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            const SizedBox(height: 4),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
+            const SizedBox(height: AppSpace.s4),
             Text(
               '${t.hits} aciertos de ${t.count} · ${t.points} de ${t.maxPoints} puntos'
               '${e.source == 'excel' ? ' · importada de Excel' : ''}',
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.6),
               child: SingleChildScrollView(
@@ -344,22 +345,16 @@ Color _rangeColor(StrengthRange r) => switch (r) {
       StrengthRange.larga => AppColors.distanceLong,
     };
 
-const _scoreColors = [
-  Color(0xFFD03B3B),
-  Color(0xFFE57F5B),
-  Color(0xFFE8A33D),
-  Color(0xFF9CC07A),
-  Color(0xFF4FA46B),
-  Color(0xFF1B9337),
-];
+// Misma escala de puntaje que en el resto de la app.
+List<Color> get _scoreColors => AppColors.scoreScale;
 
 Color _scoreColor(int s) => _scoreColors[s.clamp(0, 5)];
 
-const _axis = TextStyle(fontSize: 10, color: AppColors.textSecondary);
+TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
 
 Widget _txt(String s, {Color? color, bool bold = false}) => Text(s,
     style: TextStyle(
-        fontSize: 12.5,
+        fontSize: AppType.label,
         color: color ?? AppColors.textPrimary,
         fontWeight: bold ? FontWeight.w700 : FontWeight.normal));
 
@@ -388,18 +383,18 @@ class _Insights extends StatelessWidget {
         children: [
           for (final s in items)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: AppSpace.s8),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2, right: 8),
+                  Padding(
+                    padding: EdgeInsets.only(top: AppSpace.s2, right: AppSpace.s8),
                     child: Icon(Icons.lightbulb_outline_rounded, size: 16, color: AppColors.warning),
                   ),
                   Expanded(
                     child: Text.rich(
                       TextSpan(children: _spans(s)),
-                      style: const TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.textPrimary),
+                      style: TextStyle(fontSize: AppType.bodySm, height: 1.35, color: AppColors.textPrimary),
                     ),
                   ),
                 ],
@@ -455,7 +450,7 @@ class StatsDateLines extends StatelessWidget {
               gridData: FlGridData(
                 drawVerticalLine: false,
                 horizontalInterval: 25,
-                getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
@@ -480,7 +475,7 @@ class StatsDateLines extends StatelessWidget {
                       final label = span > 330
                           ? '${d.month.toString().padLeft(2, '0')}/${d.year % 100}'
                           : StrengthAnalytics.date(d);
-                      return Padding(padding: const EdgeInsets.only(top: 6), child: Text(label, style: _axis));
+                      return Padding(padding: const EdgeInsets.only(top: AppSpace.s6), child: Text(label, style: _axis));
                     },
                   ),
                 ),
@@ -495,7 +490,7 @@ class StatsDateLines extends StatelessWidget {
                         '${withData[s.barIndex].name}\n'
                         '${StrengthAnalytics.fullDate(DateTime.fromMillisecondsSinceEpoch((s.x * Duration.millisecondsPerDay).round()))}: '
                         '${StrengthAnalytics.pct(s.y)}',
-                        const TextStyle(color: Colors.white, fontSize: 11.5),
+                        const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                       ),
                   ],
                 ),
@@ -529,9 +524,9 @@ class StatsDateLines extends StatelessWidget {
         StatsLegend([for (final s in withData) (s.name, s.color)]),
         if (dates.length == 1)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: AppSpace.s6),
             child: Text('Una sola evaluación (${StrengthAnalytics.fullDate(dates.first)}).',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ),
       ],
     );
@@ -579,7 +574,7 @@ class _Bars extends StatelessWidget {
             gridData: FlGridData(
               drawVerticalLine: false,
               horizontalInterval: interval,
-              getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+              getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
             ),
             borderData: FlBorderData(show: false),
             titlesData: FlTitlesData(
@@ -601,7 +596,7 @@ class _Bars extends StatelessWidget {
                     final i = v.toInt();
                     if (i < 0 || i >= labels.length || i % every != 0) return const SizedBox.shrink();
                     return Padding(
-                        padding: const EdgeInsets.only(top: 6), child: Text(labels[i], style: _axis));
+                        padding: const EdgeInsets.only(top: AppSpace.s6), child: Text(labels[i], style: _axis));
                   },
                 ),
               ),
@@ -611,7 +606,7 @@ class _Bars extends StatelessWidget {
                 fitInsideHorizontally: true,
                 fitInsideVertically: true,
                 getTooltipItem: (group, gi, rod, ri) =>
-                    BarTooltipItem(tooltip(group.x), const TextStyle(color: Colors.white, fontSize: 11.5)),
+                    BarTooltipItem(tooltip(group.x), const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption)),
               ),
             ),
             barGroups: [
@@ -621,7 +616,7 @@ class _Bars extends StatelessWidget {
                     toY: values[i].clamp(0, maxY).toDouble(),
                     color: colors[i % colors.length],
                     width: barW,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                   ),
                 ]),
             ],
@@ -696,7 +691,7 @@ class _ThirdBars extends StatelessWidget {
       height: 180,
       values: [for (final t in thirds) t.avgScore ?? 0],
       labels: const ['Inicio', 'Mitad', 'Final'],
-      colors: const [AppColors.primary],
+      colors: [AppColors.primary],
       maxY: 5,
       interval: 1,
       yLabel: (v) => v.toInt().toString(),
@@ -722,7 +717,7 @@ class _DeviationBars extends StatelessWidget {
       labels: [for (var d = -5; d <= 5; d++) d > 0 ? '+$d' : '$d'],
       colors: [
         for (var d = -5; d <= 5; d++)
-          d < 0 ? AppColors.accent6 : (d == 0 ? AppColors.neutral6 : AppColors.warning),
+          d < 0 ? AppColors.chart3 : (d == 0 ? AppColors.iconMuted : AppColors.warning),
       ],
       maxY: maxY,
       interval: math.max(1.0, (maxY / 4).ceilToDouble()),
@@ -772,7 +767,7 @@ class _Heatmap extends StatelessWidget {
   const _Heatmap(this.athletes);
 
   static Color _bg(double? v) {
-    if (v == null) return AppColors.neutral8;
+    if (v == null) return AppColors.surfaceVariant;
     // Rojo (0 %) → amarillo (50 %) → verde (100 %), suave para que el texto se lea.
     return HSLColor.fromAHSL(1, (v * 1.2).clamp(0, 120).toDouble(), 0.55, 0.86 - v * 0.0015).toColor();
   }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/reports/athlete_home.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../shared/widgets/stats_layout.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// "Mi bienestar" del inicio del atleta: puntaje de hoy, resumen del período
 /// (14, 30 o 90 días), evolución diaria sobre franjas de estado, dimensiones del
@@ -22,16 +23,16 @@ class WellnessPanel extends StatefulWidget {
 class _WellnessPanelState extends State<WellnessPanel> {
   int _days = 30;
 
-  static const _green = AppColors.success;
+  static Color get _green => AppColors.success;
   static const _yellow = Color(0xFFE8B13D);
-  static const _red = Color(0xFFD03B3B);
-  static const _axis = TextStyle(fontSize: 10, color: AppColors.textSecondary);
+  static Color get _red => AppColors.teamRed;
+  static TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
 
-  static const _dimColors = {
-    WellnessDimension.sleep: AppColors.accent6,
+  static get _dimColors => {
+    WellnessDimension.sleep: AppColors.chart3,
     WellnessDimension.fatigue: AppColors.warning,
     WellnessDimension.musclePain: Color(0xFFC0392B),
-    WellnessDimension.stress: AppColors.accent5,
+    WellnessDimension.stress: AppColors.chart2,
     WellnessDimension.mood: Color(0xFF2E86C1),
   };
 
@@ -53,11 +54,11 @@ class _WellnessPanelState extends State<WellnessPanel> {
   Widget build(BuildContext context) {
     final p = WellnessPeriod(widget.entries, widget.today, _days);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,22 +66,21 @@ class _WellnessPanelState extends State<WellnessPanel> {
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            runSpacing: 8,
-            spacing: 12,
+            runSpacing: AppSpace.s8,
+            spacing: AppSpace.s12,
             children: [
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Mi bienestar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.black)),
-                  SizedBox(height: 2),
+                  Text('Mi bienestar', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
+                  SizedBox(height: AppSpace.s2),
                   Text('Cuestionario diario de McLean · más alto es mejor (1 a 5)',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ],
               ),
               SegmentedButton<int>(
                 showSelectedIcon: false,
-                style: const ButtonStyle(visualDensity: VisualDensity.compact),
                 segments: const [
                   ButtonSegment(value: 14, label: Text('14 días')),
                   ButtonSegment(value: 30, label: Text('30 días')),
@@ -91,13 +91,13 @@ class _WellnessPanelState extends State<WellnessPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpace.s12),
           if (p.answered == 0)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.s24),
               child: Center(
                 child: Text('No respondiste el cuestionario en los últimos $_days días.',
-                    style: const TextStyle(color: AppColors.textSecondary)),
+                    style: TextStyle(color: AppColors.textSecondary)),
               ),
             )
           else
@@ -114,27 +114,27 @@ class _WellnessPanelState extends State<WellnessPanel> {
                   if (wide)
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       SizedBox(width: 330, child: summary),
-                      const SizedBox(width: 18),
+                      const SizedBox(width: AppSpace.s16),
                       Expanded(child: daily),
                     ])
-                  else ...[summary, const SizedBox(height: 16), daily],
+                  else ...[summary, const SizedBox(height: AppSpace.s16), daily],
                   if (p.entries.any((w) => w.hasDimensions)) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpace.s16),
                     if (wide)
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Expanded(child: dims),
-                        const SizedBox(width: 24),
+                        const SizedBox(width: AppSpace.s24),
                         Expanded(child: dimLines),
                       ])
-                    else ...[dims, const SizedBox(height: 16), dimLines],
+                    else ...[dims, const SizedBox(height: AppSpace.s16), dimLines],
                   ],
                   if (tip != null) ...[
-                    const SizedBox(height: 14),
+                    const SizedBox(height: AppSpace.s12),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(color: const Color(0xFFEAF2F7), borderRadius: BorderRadius.circular(12)),
-                      child: Text.rich(tip, style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.textPrimary)),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
+                      decoration: BoxDecoration(color: AppColors.primaryContainer, borderRadius: BorderRadius.circular(AppRadius.md)),
+                      child: Text.rich(tip, style: TextStyle(fontSize: AppType.bodySm, height: 1.4, color: AppColors.textPrimary)),
                     ),
                   ],
                 ],
@@ -148,8 +148,8 @@ class _WellnessPanelState extends State<WellnessPanel> {
   Widget _section(String title, Widget child) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.black)),
-          const SizedBox(height: 8),
+          Text(title, style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+          const SizedBox(height: AppSpace.s8),
           child,
         ],
       );
@@ -170,14 +170,14 @@ class _WellnessPanelState extends State<WellnessPanel> {
 
     Widget mini(String label, String value, String suffix) => Expanded(
           child: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: const Color(0xFFF7F8FA), borderRadius: BorderRadius.circular(12)),
+            padding: const EdgeInsets.all(AppSpace.s8),
+            decoration: BoxDecoration(color: AppColors.primaryContainer, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-              const SizedBox(height: 2),
+              Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+              const SizedBox(height: AppSpace.s2),
               Text.rich(TextSpan(children: [
-                TextSpan(text: value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                TextSpan(text: suffix, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                TextSpan(text: value, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
+                TextSpan(text: suffix, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ])),
             ]),
           ),
@@ -189,8 +189,8 @@ class _WellnessPanelState extends State<WellnessPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(14)),
+          padding: const EdgeInsets.all(AppSpace.s12),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(children: [
             SizedBox(
               width: 88,
@@ -202,55 +202,55 @@ class _WellnessPanelState extends State<WellnessPanel> {
                     strokeWidth: 9,
                     strokeCap: StrokeCap.round,
                     color: color,
-                    backgroundColor: AppColors.neutral8,
+                    backgroundColor: AppColors.surfaceVariant,
                   ),
                 ),
                 Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(_n(last.score), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-                  const Text('de 5', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                  Text(_n(last.score), style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800)),
+                  Text('de 5', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ]),
               ]),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(isToday ? 'Hoy · ${days[last.date.weekday - 1]} ${last.date.day}' : 'Último registro · ${last.date.day}/${last.date.month}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                const SizedBox(height: 4),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                const SizedBox(height: AppSpace.s4),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(10)),
-                  child: Text(levelName(level), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(AppRadius.md)),
+                  child: Text(levelName(level), style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: color)),
                 ),
                 if (diff != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.s6),
                   Text(
                     '${diff >= 0 ? '▲' : '▼'} ${_n(diff.abs())} vs tu promedio de 7 días',
                     style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppType.label,
                         color: diff.abs() < 0.05 ? AppColors.textSecondary : (diff > 0 ? AppColors.success : AppColors.error)),
                   ),
                 ],
                 if (dropped.isNotEmpty)
                   Text('Bajó: ${dropped.map((d) => d.label.toLowerCase()).join(' y ')}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
             ),
           ]),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         Row(children: [
           mini('Promedio', _n(p.average!), ' /5'),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           mini('Respondiste', '${p.answered}', '/$_days'),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           mini('Racha', '${p.streak}', p.streak == 1 ? ' día' : ' días'),
         ]),
-        const SizedBox(height: 14),
-        const Text('Días por estado', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.black)),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s12),
+        Text('Días por estado', style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textStrong)),
+        const SizedBox(height: AppSpace.s8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(7),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           child: SizedBox(
             height: 12,
             child: Row(children: [seg(dist.green, _green), seg(dist.yellow, _yellow), seg(dist.red, _red)]),
@@ -293,7 +293,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
               gridData: FlGridData(
                 drawVerticalLine: false,
                 horizontalInterval: 1,
-                getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
@@ -317,7 +317,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                       if (v != i.toDouble() || i < 0 || i >= line.length) return const SizedBox.shrink();
                       final isLast = i == line.length - 1;
                       if (!isLast && (i % step != 0 || line.length - 1 - i < step / 2)) return const SizedBox.shrink();
-                      return Padding(padding: const EdgeInsets.only(top: 6), child: Text(label(line[i].$1), style: _axis));
+                      return Padding(padding: const EdgeInsets.only(top: AppSpace.s6), child: Text(label(line[i].$1), style: _axis));
                     },
                   ),
                 ),
@@ -332,10 +332,10 @@ class _WellnessPanelState extends State<WellnessPanel> {
                           ? LineTooltipItem(
                               '${label(line[s.x.round()].$1)}\n${_n(s.y)} · '
                               '${levelName(WellnessPeriod.levelOf(line[s.x.round()].$2!))}',
-                              const TextStyle(color: Colors.white, fontSize: 11.5),
+                              const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                             )
                           : LineTooltipItem('Promedio 7 días: ${_n(s.y)}',
-                              const TextStyle(color: Colors.white70, fontSize: 11)),
+                              const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white70, fontSize: AppType.caption)),
                   ],
                 ),
               ),
@@ -366,7 +366,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                   ],
                   isCurved: true,
                   preventCurveOverShooting: true,
-                  color: AppColors.neutral6,
+                  color: AppColors.iconMuted,
                   barWidth: 2,
                   dashArray: const [5, 4],
                   dotData: FlDotData(show: false),
@@ -375,7 +375,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
             ),
           ),
         ),
-        const StatsLegend([('Puntaje del día', AppColors.primary), ('Promedio de 7 días', AppColors.neutral6)]),
+        StatsLegend([('Puntaje del día', AppColors.primary), ('Promedio de 7 días', AppColors.iconMuted)]),
       ],
     );
   }
@@ -392,24 +392,24 @@ class _WellnessPanelState extends State<WellnessPanel> {
             final prev = p.dimensionPrevious(d);
             final delta = v == null || prev == null ? null : v - prev;
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
               child: Row(children: [
-                SizedBox(width: 112, child: Text(d.label, style: const TextStyle(fontSize: 13))),
+                SizedBox(width: 112, child: Text(d.label, style: const TextStyle(fontSize: AppType.bodySm))),
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: LinearProgressIndicator(
                       value: v == null ? 0 : (v / 5).clamp(0, 1).toDouble(),
                       minHeight: 10,
                       color: _dimColors[d],
-                      backgroundColor: AppColors.neutral8,
+                      backgroundColor: AppColors.surfaceVariant,
                     ),
                   ),
                 ),
                 SizedBox(
                   width: 40,
                   child: Text(v == null ? '–' : _n(v),
-                      textAlign: TextAlign.right, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                      textAlign: TextAlign.right, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
                 ),
                 SizedBox(
                   width: 52,
@@ -417,7 +417,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                     delta == null ? '' : (delta.abs() < 0.05 ? '= 0,0' : '${delta > 0 ? '▲' : '▼'} ${_n(delta.abs())}'),
                     textAlign: TextAlign.right,
                     style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppType.label,
                         color: delta == null || delta.abs() < 0.05
                             ? AppColors.textSecondary
                             : (delta > 0 ? AppColors.success : AppColors.error)),
@@ -426,9 +426,9 @@ class _WellnessPanelState extends State<WellnessPanel> {
               ]),
             );
           }(),
-        const SizedBox(height: 4),
-        const Text('Promedio del período y cambio frente al período anterior.',
-            style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+        const SizedBox(height: AppSpace.s4),
+        Text('Promedio del período y cambio frente al período anterior.',
+            style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
       ],
     );
   }
@@ -436,8 +436,8 @@ class _WellnessPanelState extends State<WellnessPanel> {
   Widget _dimensionChart(WellnessPeriod p) {
     final series = p.dimensionSeries;
     if (series.length < 2) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 20),
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpace.s20),
         child: Text('Se necesitan más respuestas para ver la tendencia.',
             style: TextStyle(color: AppColors.textSecondary)),
       );
@@ -457,7 +457,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
               gridData: FlGridData(
                 drawVerticalLine: false,
                 horizontalInterval: 1,
-                getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
@@ -479,7 +479,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                     getTitlesWidget: (v, m) {
                       final i = v.round();
                       if (v != i.toDouble() || i < 0 || i >= series.length || i % step != 0) return const SizedBox.shrink();
-                      return Padding(padding: const EdgeInsets.only(top: 6), child: Text(series[i].$1, style: _axis));
+                      return Padding(padding: const EdgeInsets.only(top: AppSpace.s6), child: Text(series[i].$1, style: _axis));
                     },
                   ),
                 ),
@@ -493,7 +493,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                       LineTooltipItem(
                         '${s.barIndex == 0 ? '${_days <= 14 ? '' : 'Semana del '}${series[s.x.round()].$1}\n' : ''}'
                         '${WellnessDimension.values[s.barIndex].label}: ${_n(s.y)}',
-                        TextStyle(color: Colors.white, fontSize: 11),
+                        TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                       ),
                   ],
                 ),

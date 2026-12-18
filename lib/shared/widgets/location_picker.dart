@@ -6,6 +6,7 @@ import '../../core/services/geo_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/geo.dart';
 import 'app_modal.dart';
+import '../../core/theme/app_dimens.dart';
 
 typedef GeoDecoration = InputDecoration Function(String label, IconData icon, {String? hint});
 
@@ -13,7 +14,7 @@ InputDecoration _defaultDecoration(String label, IconData icon, {String? hint}) 
       labelText: label,
       hintText: hint,
       prefixIcon: Icon(icon, size: 20),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       isDense: true,
     );
 
@@ -255,7 +256,7 @@ class _LocationPickerState extends State<LocationPicker> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (var i = 0; i < fields.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 12),
+                  if (i > 0) const SizedBox(width: AppSpace.s12),
                   Expanded(child: fields[i]),
                 ],
               ],
@@ -264,7 +265,7 @@ class _LocationPickerState extends State<LocationPicker> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < fields.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 12),
+                  if (i > 0) const SizedBox(height: AppSpace.s12),
                   fields[i],
                 ],
               ],
@@ -275,8 +276,8 @@ class _LocationPickerState extends State<LocationPicker> {
           content,
           if (_error != null)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(_error!, style: const TextStyle(color: AppColors.error, fontSize: 12)),
+              padding: const EdgeInsets.only(top: AppSpace.s6),
+              child: Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.label)),
             ),
         ],
       );
@@ -437,7 +438,7 @@ class _PlaceSearchSheetState extends State<_PlaceSearchSheet> {
       child: _ctrl.text.trim().length < 2
           ? const _SheetHint('Escribe al menos 2 letras. Aparecen los municipios de Colombia y Brasil y las localidades de Argentina.')
           : _loading && _results.isEmpty && countryMatches.isEmpty
-              ? const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
+              ? const Center(child: Padding(padding: EdgeInsets.all(AppSpace.s24), child: CircularProgressIndicator()))
               : (_results.isEmpty && countryMatches.isEmpty)
                   ? _SheetHint(_error ?? 'Sin resultados.')
                   : ListView(
@@ -445,7 +446,7 @@ class _PlaceSearchSheetState extends State<_PlaceSearchSheet> {
                       children: [
                         for (final c in countryMatches)
                           ListTile(
-                            leading: Text(c.flag, style: const TextStyle(fontSize: 22)),
+                            leading: Text(c.flag, style: const TextStyle(fontSize: AppType.title)),
                             title: Text(c.name),
                             subtitle: const Text('País'),
                             onTap: () => Navigator.pop(context, GeoLocation(countryCode: c.code, countryName: c.name)),
@@ -493,7 +494,7 @@ class _GeoField extends StatelessWidget {
     final has = value != null && value!.isNotEmpty;
     return InkWell(
       onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InputDecorator(
         isEmpty: false,
         decoration: decoration.copyWith(
@@ -510,7 +511,7 @@ class _GeoField extends StatelessWidget {
           has ? value! : placeholder,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: has ? AppColors.neutral1 : AppColors.neutral5),
+          style: TextStyle(color: has ? AppColors.textPrimary : AppColors.textSecondary),
         ),
       ),
     );
@@ -521,8 +522,8 @@ InputDecoration _searchDecoration(String hint) => InputDecoration(
       hintText: hint,
       prefixIcon: const Icon(Icons.search_rounded),
       filled: true,
-      fillColor: AppColors.neutral9,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      fillColor: AppColors.background,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide.none),
       isDense: true,
     );
 
@@ -540,27 +541,27 @@ class _SheetFrame extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 560),
         child: Container(
           height: mq.size.height * 0.8,
-          margin: EdgeInsets.only(top: mq.padding.top + 24),
+          margin: EdgeInsets.only(top: mq.padding.top + AppSpace.s24),
           padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
           ),
           child: Column(
             children: [
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s12, AppSpace.s8, AppSpace.s4),
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                      child: Text(title, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
                     ),
-                    IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
+                    IconButton(tooltip: 'Cerrar', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
                   ],
                 ),
               ),
-              Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: search),
+              Padding(padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s8), child: search),
               Expanded(child: child),
             ],
           ),
@@ -576,8 +577,8 @@ class _SheetHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.neutral4)),
+        padding: const EdgeInsets.all(AppSpace.s24),
+        child: Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
       );
 }
 
@@ -701,11 +702,11 @@ class _GeoListSheetState<T> extends State<_GeoListSheet<T>> {
               return ListTile(
                 leading: widget.leading == null
                     ? null
-                    : Text(widget.leading!(e), style: const TextStyle(fontSize: 22)),
+                    : Text(widget.leading!(e), style: const TextStyle(fontSize: AppType.title)),
                 title: Text(widget.label(e),
                     style: TextStyle(fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
                 subtitle: sub == null || sub.isEmpty ? null : Text(sub),
-                trailing: sel ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: sel ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 selected: sel,
                 onTap: () => Navigator.pop(context, e),
               );

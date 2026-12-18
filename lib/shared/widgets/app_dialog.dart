@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 
 /// Tipos de diálogo disponibles.
 enum AppDialogType {
@@ -265,37 +267,37 @@ class AppDialog extends StatelessWidget {
   // ── Helpers de estilo ────────────────────────────────────────────
 
   _DialogStyle get _style => switch (type) {
-        AppDialogType.confirm => const _DialogStyle(
+        AppDialogType.confirm => _DialogStyle(
             accent: AppColors.primary,
             background: AppColors.infoBg,
             icon: Icons.help_outline_rounded,
             defaultConfirmLabel: 'Confirmar',
           ),
-        AppDialogType.alert => const _DialogStyle(
+        AppDialogType.alert => _DialogStyle(
             accent: AppColors.info,
             background: AppColors.infoBg,
             icon: Icons.info_outline_rounded,
             defaultConfirmLabel: 'Aceptar',
           ),
-        AppDialogType.warning => const _DialogStyle(
+        AppDialogType.warning => _DialogStyle(
             accent: AppColors.warning,
             background: AppColors.warningBg,
             icon: Icons.warning_amber_rounded,
             defaultConfirmLabel: 'Continuar',
           ),
-        AppDialogType.error => const _DialogStyle(
+        AppDialogType.error => _DialogStyle(
             accent: AppColors.error,
             background: AppColors.errorBg,
             icon: Icons.error_outline_rounded,
             defaultConfirmLabel: 'Aceptar',
           ),
-        AppDialogType.success => const _DialogStyle(
+        AppDialogType.success => _DialogStyle(
             accent: AppColors.success,
             background: AppColors.successBg,
             icon: Icons.check_circle_outline_rounded,
             defaultConfirmLabel: 'Aceptar',
           ),
-        AppDialogType.destructive => const _DialogStyle(
+        AppDialogType.destructive => _DialogStyle(
             accent: AppColors.error,
             background: AppColors.errorBg,
             icon: Icons.delete_outline_rounded,
@@ -319,8 +321,8 @@ class AppDialog extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: 24,
-          vertical: mq.viewInsets.bottom > 0 ? 16 : 24,
+          horizontal: AppSpace.s24,
+          vertical: mq.viewInsets.bottom > 0 ? AppSpace.s16 : AppSpace.s24,
         ),
         child: Center(
           child: Material(
@@ -336,20 +338,14 @@ class AppDialog extends StatelessWidget {
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(40),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
+                    boxShadow: AppShadow.lg,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // ── Cabecera con ícono ──────────────────────────────
-                      const SizedBox(height: 28),
+                      const SizedBox(height: AppSpace.s24),
                       Container(
                         width: 56,
                         height: 56,
@@ -360,11 +356,11 @@ class AppDialog extends StatelessWidget {
                         child:
                             Icon(effectiveIcon, color: style.accent, size: 28),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpace.s16),
 
                       // ── Título ─────────────────────────────────────────
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s24),
                         child: Text(
                           title,
                           textAlign: TextAlign.center,
@@ -373,11 +369,11 @@ class AppDialog extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpace.s8),
 
                       // ── Mensaje ────────────────────────────────────────
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s24),
                         child: Text(
                           message,
                           textAlign: TextAlign.center,
@@ -386,14 +382,14 @@ class AppDialog extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpace.s24),
 
                       // ── Separador ──────────────────────────────────────
-                      const Divider(height: 1, color: AppColors.neutral8),
+                      Divider(height: 1, color: AppColors.border),
 
                       // ── Botones ────────────────────────────────────────
                       Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(AppSpace.s16),
                         child: isSingle
                             ? _buildSingleButton(
                                 context, effectiveConfirmLabel, style)
@@ -423,18 +419,7 @@ class AppDialog extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       height: 48,
-      child: ElevatedButton(
-        onPressed: () => Navigator.of(context).pop(true),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: style.accent,
-          foregroundColor: AppColors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: AppTextStyles.buttonLarge,
-        ),
-        child: Text(label),
-      ),
+      child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), color: style.accent, expand: true, child: Text(label)),
     );
   }
 
@@ -450,37 +435,15 @@ class AppDialog extends StatelessWidget {
         Expanded(
           child: SizedBox(
             height: 48,
-            child: OutlinedButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
-                side: const BorderSide(color: AppColors.neutral7),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                textStyle: AppTextStyles.buttonLarge,
-              ),
-              child: Text(cancelLabel),
-            ),
+            child: AppButton.secondary(onPressed: () => Navigator.of(context).pop(false), color: AppColors.textSecondary, child: Text(cancelLabel)),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         // Confirmar
         Expanded(
           child: SizedBox(
             height: 48,
-            child: ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: style.accent,
-                foregroundColor: AppColors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                textStyle: AppTextStyles.buttonLarge,
-              ),
-              child: Text(confirmLabel),
-            ),
+            child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), color: style.accent, expand: true, child: Text(confirmLabel)),
           ),
         ),
       ],

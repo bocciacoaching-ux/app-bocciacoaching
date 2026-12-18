@@ -10,6 +10,7 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/network/app_messenger.dart';
 import '../../../core/services/team_invitation_service.dart';
+import '../../../core/theme/app_dimens.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -93,13 +94,13 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: AppColors.primaryFill,
       body: SizedBox(
         width: double.infinity,
         height: double.infinity,
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 48),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s48),
             child: Lottie.asset(
               'assets/animations/splash_animation.json',
               width: 300,

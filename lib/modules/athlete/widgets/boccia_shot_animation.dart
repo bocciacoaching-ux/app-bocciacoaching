@@ -7,6 +7,7 @@ import '../../../data/models/play_adapt.dart';
 import '../../../data/models/play_script.dart';
 import '../../../data/models/section_setup.dart';
 import '../../shared/widgets/court_drawing.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Cancha de boccia animada que muestra cómo se hace el ejercicio de la tanda:
 /// en la salida se lanza la bola blanca y luego la de color; en la aproximación
@@ -122,23 +123,23 @@ class _BocciaShotAnimationState extends State<BocciaShotAnimation> with SingleTi
             ),
           ),
           if (showCaption) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Text(
               _play.caption,
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
             ),
             if (_play.success != null)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: AppSpace.s4),
                 child: Text(
                   _play.success!,
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF2E7D32), fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, color: Color(0xFF2E7D32), fontWeight: FontWeight.w800),
                 ),
               ),
           ],
@@ -620,7 +621,7 @@ class _CourtPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: '35 × 35 cm',
-          style: TextStyle(color: _line, fontSize: (k * 0.26).clamp(7.0, 11.0), fontWeight: FontWeight.w700),
+          style: TextStyle(fontFamily: AppType.fontFamily, color: _line, fontSize: (k * 0.26).clamp(7.0, 11.0), fontWeight: FontWeight.w700),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

@@ -14,6 +14,8 @@ import '../widgets/community_about_view.dart';
 import '../widgets/feed_widgets.dart';
 import 'community_profile_edit_screen.dart';
 import 'post_compose_screen.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Perfil público en la comunidad: seguir, contadores y sus publicaciones visibles.
 class PublicProfileScreen extends StatefulWidget {
@@ -215,10 +217,10 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
       maxContentWidth: AppContentWidth.medium,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
+        backgroundColor: AppColors.surface,
+        elevation: AppElevation.none,
         title: Text(p?.isMe == true ? 'Mis publicaciones' : 'Perfil',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
         actions: [
           // Un entrenador puede pedirle a un atleta que comparta su información.
@@ -226,14 +228,14 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
               context.watch<SessionProvider>().session?.isCoach == true)
             IconButton(
               tooltip: 'Pedir información',
-              icon: const Icon(Icons.add_moderator_outlined, color: AppColors.neutral3),
+              icon: Icon(Icons.add_moderator_outlined, color: AppColors.textSecondary),
               onPressed: () => showDataShareSheet(context,
                   athleteId: p.author.userId, athleteName: p.author.name, mode: DataShareMode.request),
             ),
           if (p != null && !p.isMe && (p.blocked || p.canBlock))
             PopupMenuButton<String>(
               tooltip: 'Opciones',
-              icon: const Icon(Icons.more_horiz_rounded, color: AppColors.neutral3),
+              icon: Icon(Icons.more_horiz_rounded, color: AppColors.textSecondary),
               onSelected: (v) => v == 'unblock' ? _unblock() : _block(),
               itemBuilder: (_) => [
                 if (p.blocked)
@@ -241,7 +243,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                 else
                   PopupMenuItem(
                     value: 'block',
-                    child: Text('Bloquear a ${p.author.name}', style: const TextStyle(color: AppColors.error)),
+                    child: Text('Bloquear a ${p.author.name}', style: TextStyle(color: AppColors.error)),
                   ),
               ],
             ),
@@ -250,14 +252,14 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
       floatingActionButton: p?.isMe == true
           ? FloatingActionButton.extended(
               onPressed: _compose,
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.edit_outlined),
               label: const Text('Publicar'),
             )
           : null,
       body: _error != null && p == null
-          ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!, textAlign: TextAlign.center)))
+          ? Center(child: Padding(padding: const EdgeInsets.all(AppSpace.s24), child: Text(_error!, textAlign: TextAlign.center)))
           : p == null || _tabController == null
               ? const Center(child: CircularProgressIndicator())
               : NestedScrollView(
@@ -287,7 +289,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
         labelColor: AppColors.textPrimary,
         unselectedLabelColor: AppColors.textSecondary,
         indicatorColor: AppColors.primary,
-        labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+        labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodySm),
         tabs: [
           if (_withAbout) const Tab(text: 'Perfil'),
           const Tab(text: 'Publicaciones'),
@@ -298,12 +300,12 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
 
   Widget _stat(int n, String label, int tab) => InkWell(
         onTap: () => _tabs.animateTo(_tab(tab)),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
           child: Column(children: [
-            Text('$n', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text('$n', style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800)),
+            Text(label, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
         ),
       );
@@ -313,34 +315,17 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
     final follow = p.isMe
         ? (_about == null
             ? null
-            : OutlinedButton.icon(
-                onPressed: _editAbout,
-                icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Editar perfil'),
-              ))
+            : AppButton.secondary(onPressed: _editAbout, icon: const Icon(Icons.edit_outlined, size: 18), child: const Text('Editar perfil')))
         : p.blocked
-            ? OutlinedButton.icon(
-                onPressed: _busy ? null : _unblock,
-                icon: const Icon(Icons.block_rounded, size: 18),
-                label: const Text('Desbloquear'),
-              )
+            ? AppButton.secondary(onPressed: _busy ? null : _unblock, icon: const Icon(Icons.block_rounded, size: 18), child: const Text('Desbloquear'))
             : _busy
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
             : _following
-                ? OutlinedButton.icon(
-                    onPressed: _toggleFollow,
-                    icon: const Icon(Icons.check_rounded, size: 18),
-                    label: const Text('Siguiendo'),
-                  )
-                : FilledButton.icon(
-                    onPressed: _toggleFollow,
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Seguir'),
-                  );
+                ? AppButton.secondary(onPressed: _toggleFollow, icon: const Icon(Icons.check_rounded, size: 18), child: const Text('Siguiendo'))
+                : AppButton.primary(onPressed: _toggleFollow, icon: const Icon(Icons.add_rounded, size: 18), child: const Text('Seguir'));
     return Container(
-      color: AppColors.white,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+      color: AppColors.surface,
+      padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s12),
       child: LayoutBuilder(builder: (context, box) {
         final wide = box.maxWidth >= 560;
         final info = Column(crossAxisAlignment: wide ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: [
@@ -348,56 +333,56 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
               verified: a.verified,
               sealSize: 18,
               textAlign: wide ? TextAlign.start : TextAlign.center,
-              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
+              style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800)),
           if (_about?.intro?.headline != null)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: AppSpace.s2),
               child: Text(_about!.intro!.headline!,
                   textAlign: wide ? TextAlign.start : TextAlign.center,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+                  style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
             ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           Wrap(
             alignment: wide ? WrapAlignment.start : WrapAlignment.center,
-            spacing: 6,
-            runSpacing: 4,
+            spacing: AppSpace.s6,
+            runSpacing: AppSpace.s4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(a.subtitle, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              Text(a.subtitle, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
               if (a.teamLevel != null) TeamLevelChip(a.teamLevel),
             ],
           ),
           if (p.location != null)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: AppSpace.s4),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.place_outlined, size: 14, color: AppColors.textSecondary),
-                const SizedBox(width: 3),
-                Flexible(child: Text(p.location!, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
+                Icon(Icons.place_outlined, size: 14, color: AppColors.textSecondary),
+                const SizedBox(width: AppSpace.s2),
+                Flexible(child: Text(p.location!, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))),
               ]),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Row(mainAxisSize: MainAxisSize.min, children: [
             _stat(p.posts, 'Publicaciones', 0),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             _stat(p.followers, 'Seguidores', 1),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             _stat(p.following, 'Siguiendo', 2),
           ]),
         ]);
         if (wide) {
           return Row(children: [
             FeedAvatar(a, radius: 42),
-            const SizedBox(width: 18),
+            const SizedBox(width: AppSpace.s16),
             Expanded(child: info),
             if (follow != null) follow,
           ]);
         }
         return Column(children: [
           FeedAvatar(a, radius: 40),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           info,
-          if (follow != null) ...[const SizedBox(height: 12), follow],
+          if (follow != null) ...[const SizedBox(height: AppSpace.s12), follow],
         ]);
       }),
     );
@@ -413,11 +398,11 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
       child: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, 96),
           children: [
             if (_posts.isEmpty)
               Padding(
-                padding: const EdgeInsets.all(32),
+                padding: const EdgeInsets.all(AppSpace.s32),
                 child: Text(
                   _profile?.isMe == true
                       ? 'Aún no has publicado. Comparte un logro, un ejercicio o una convocatoria.'
@@ -427,7 +412,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                           ? 'No hay publicaciones que puedas ver.'
                           : 'No hay publicaciones que puedas ver. Síguele para ver lo que comparte con sus seguidores.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textSecondary, height: 1.4),
+                  style: TextStyle(color: AppColors.textSecondary, height: 1.4),
                 ),
               ),
             for (final post in _posts)
@@ -441,7 +426,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
                 onDeleted: () => setState(() => _posts.removeWhere((x) => x.id == post.id)),
                 onBlocked: (_) => _load(),
               ),
-            if (_loadingMore) const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+            if (_loadingMore) const Padding(padding: EdgeInsets.all(AppSpace.s16), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
           ],
         ),
       ),
@@ -451,10 +436,10 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> with TickerPr
   Widget _peopleTab(List<FeedPerson>? list, String empty) {
     if (list == null) return const Center(child: CircularProgressIndicator());
     if (list.isEmpty) {
-      return Center(child: Text(empty, style: const TextStyle(color: AppColors.textSecondary)));
+      return Center(child: Text(empty, style: TextStyle(color: AppColors.textSecondary)));
     }
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s24),
       itemCount: list.length,
       separatorBuilder: (_, __) => const Divider(height: 1),
       itemBuilder: (_, i) => FeedPersonTile(
@@ -476,9 +461,9 @@ class _TabsHeader extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => Container(
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          border: Border(bottom: BorderSide(color: AppColors.neutral8)),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border(bottom: BorderSide(color: AppColors.border)),
         ),
         child: bar,
       );

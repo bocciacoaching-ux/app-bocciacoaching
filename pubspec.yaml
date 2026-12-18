@@ -83,6 +83,28 @@ flutter:
     # Guías de uso (contenido, ilustraciones y marcas): ver tool/help/.
     - assets/help/
     - assets/help/img/
+    - assets/fonts/inter/LICENSE.txt
+
+  # Fuente de la app (Inter, licencia SIL OFL 1.1: assets/fonts/inter/LICENSE.txt).
+  # Incluida en la app para que se vea igual en iOS, Android y web.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/inter/Inter-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/inter/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/inter/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/inter/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/inter/Inter-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/inter/Inter-Black.ttf
+          weight: 900
 
 flutter_launcher_icons:
   android: true

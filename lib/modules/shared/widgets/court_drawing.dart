@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Dibujo de la cancha de boccia acostada, compartido por la animación que ve
 /// el atleta y la cancha del montaje que usa el entrenador: los dos ven lo mismo.
@@ -72,7 +73,7 @@ abstract final class BocciaCourt {
       final tp = TextPainter(
         text: TextSpan(
           text: '$i',
-          style: TextStyle(
+          style: TextStyle(fontFamily: AppType.fontFamily, 
             color: i == box ? (highlight ?? AppColors.primary) : (enabled ? lines : lines.withValues(alpha: 0.4)),
             fontSize: (k * 0.42).clamp(8.0, 14.0),
             fontWeight: FontWeight.w800,
@@ -109,7 +110,7 @@ abstract final class BocciaCourt {
         final tp = TextPainter(
           text: TextSpan(
             text: '$m m',
-            style: TextStyle(color: lines, fontSize: (k * 0.26).clamp(8.0, 10.5), fontWeight: FontWeight.w700),
+            style: TextStyle(fontFamily: AppType.fontFamily, color: lines, fontSize: (k * 0.26).clamp(8.0, 10.5), fontWeight: FontWeight.w700),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -118,7 +119,7 @@ abstract final class BocciaCourt {
     }
   }
 
-  static RRect frame(Size size) => RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(10));
+  static RRect frame(Size size) => RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(AppRadius.md));
 
   static void clip(Canvas canvas, Size size) {
     canvas.save();
@@ -200,14 +201,14 @@ abstract final class BocciaCourt {
 
   static void _text(Canvas canvas, String text, Offset center, Color color, double size, {bool boxed = false}) {
     final tp = TextPainter(
-      text: TextSpan(text: text, style: TextStyle(color: color, fontSize: size, fontWeight: FontWeight.w800)),
+      text: TextSpan(text: text, style: TextStyle(fontFamily: AppType.fontFamily, color: color, fontSize: size, fontWeight: FontWeight.w800)),
       textDirection: TextDirection.ltr,
       maxLines: 2,
     )..layout(maxWidth: 160);
     final o = center - Offset(tp.width / 2, tp.height / 2);
     if (boxed) {
       final r = RRect.fromRectAndRadius(
-          Rect.fromLTWH(o.dx - 6, o.dy - 3, tp.width + 12, tp.height + 6), const Radius.circular(6));
+          Rect.fromLTWH(o.dx - 6, o.dy - 3, tp.width + 12, tp.height + 6), const Radius.circular(AppRadius.sm));
       canvas.drawRRect(r, Paint()..color = Colors.white.withValues(alpha: 0.9));
       canvas.drawRRect(r, Paint()
         ..style = PaintingStyle.stroke

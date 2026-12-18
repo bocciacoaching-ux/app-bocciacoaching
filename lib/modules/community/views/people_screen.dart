@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/feed.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/feed_widgets.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Buscar personas (atletas, entrenadores, clubes) para seguir.
 class PeopleScreen extends StatefulWidget {
@@ -59,16 +60,16 @@ class _PeopleScreenState extends State<PeopleScreen> {
     final searching = _query.text.trim().length >= 2;
     return AppScaffold(
       maxContentWidth: AppContentWidth.compact,
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        title: const Text('Buscar personas', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+        backgroundColor: AppColors.surface,
+        elevation: AppElevation.none,
+        title: const Text('Buscar personas', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
       ),
       body: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8),
           child: TextField(
             controller: _query,
             autofocus: true,
@@ -80,17 +81,17 @@ class _PeopleScreenState extends State<PeopleScreen> {
               prefixIcon: const Icon(Icons.search_rounded),
               isDense: true,
               filled: true,
-              fillColor: AppColors.neutral9,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+              fillColor: AppColors.background,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.xl), borderSide: BorderSide.none),
             ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s4, AppSpace.s20, AppSpace.s4),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(searching ? 'RESULTADOS' : 'SUGERENCIAS PARA TI',
-                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
           ),
         ),
         Expanded(
@@ -101,10 +102,10 @@ class _PeopleScreenState extends State<PeopleScreen> {
                   : _results!.isEmpty
                       ? Center(
                           child: Text(searching ? 'No encontramos a nadie con ese nombre.' : 'Sin sugerencias por ahora.',
-                              style: const TextStyle(color: AppColors.textSecondary)),
+                              style: TextStyle(color: AppColors.textSecondary)),
                         )
                       : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s4, AppSpace.s16, AppSpace.s24),
                           itemCount: _results!.length,
                           separatorBuilder: (_, __) => const Divider(height: 1),
                           itemBuilder: (_, i) => FeedPersonTile(

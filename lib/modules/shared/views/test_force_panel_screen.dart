@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/charts/live_stats_widgets.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/force_test_provider.dart';
 import '../../../data/providers/session_provider.dart';
@@ -16,6 +17,8 @@ import '../../../shared/widgets/app_dialog.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class TestForcePanelScreen extends StatefulWidget {
   const TestForcePanelScreen({super.key});
 
@@ -50,109 +53,98 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Test de Fuerza - Inicio',
           style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
         ),
         backgroundColor: AppColors.surface,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        elevation: AppElevation.none,
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
       body: SafeArea(
         top: false,
         bottom: true,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s24, AppSpace.s24, AppSpace.s24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               'Configurar Nueva Evaluación',
               style: TextStyle(
-                fontSize: 22,
+                fontSize: AppType.title,
                 fontWeight: FontWeight.bold,
-                color: AppColors.neutral1,
+                color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.s24),
             TextField(
               controller: _evalNameController,
               decoration: InputDecoration(
                 labelText: 'Nombre de la Evaluación',
                 filled: true,
-                fillColor: AppColors.neutral9,
+                fillColor: AppColors.background,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   borderSide: BorderSide.none,
                 ),
                 prefixIcon: const Icon(Icons.edit_note),
               ),
             ),
-            const SizedBox(height: 24),
-            const Text(
+            const SizedBox(height: AppSpace.s24),
+            Text(
               'Seleccionar Atletas',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: AppType.bodyLg,
                 fontWeight: FontWeight.bold,
-                color: AppColors.neutral2,
+                color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             _buildAthleteSearch(provider),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             if (provider.selectedAthletes.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                 child: Text(
                   'Agrega al menos un atleta para comenzar',
                   style: TextStyle(
                     color: AppColors.warning,
-                    fontSize: 13,
+                    fontSize: AppType.bodySm,
                     fontStyle: FontStyle.italic,
                   ),
                 ),
               ),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: AppSpace.s8,
+              runSpacing: AppSpace.s8,
               children: provider.selectedAthletes
                   .map<Widget>(
                     (athlete) => InputChip(
                       label: Text(athlete.name),
                       onDeleted: () => provider.removeAthlete(athlete.id),
                       backgroundColor: AppColors.infoBg,
-                      labelStyle: const TextStyle(color: AppColors.primary),
+                      labelStyle: TextStyle(color: AppColors.primary),
                       deleteIconColor: AppColors.primary,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                     ),
                   )
                   .toList(),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.s24),
             EvaluationHandSelector(
               value: provider.hands,
               zones: provider.zoneCount == 0 ? 36 : provider.zoneCount,
               onChanged: provider.setHands,
             ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: provider.selectedAthletes.isEmpty ||
+            const SizedBox(height: AppSpace.s32),
+            AppButton.primary(onPressed: provider.selectedAthletes.isEmpty ||
                       _evalNameController.text.isEmpty ||
                       provider.isLoading
                   ? null
-                  : () => _startNewEvaluation(context, provider),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.all(20),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 2,
-              ),
-              child: provider.isLoading
+                  : () => _startNewEvaluation(context, provider), expand: true, child: provider.isLoading
                   ? const SizedBox(
                       width: 20,
                       height: 20,
@@ -164,12 +156,11 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                   : const Text(
                       'INICIAR EVALUACIÓN',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppType.bodyLg,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.1,
                       ),
-                    ),
-            ),
+                    )),
           ],
         ),
         ),
@@ -251,20 +242,20 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
     // Si no hay miembros cargados, mostrar aviso en lugar del buscador
     if (members.isEmpty) {
       return Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.warningBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.warning.withAlpha(80)),
         ),
-        child: const Row(
+        child: Row(
           children: [
             Icon(Icons.info_outline, color: AppColors.warning, size: 20),
-            SizedBox(width: 10),
+            SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
                 'No hay atletas registrados en el equipo. Agrega atletas al equipo antes de crear una evaluación.',
-                style: TextStyle(fontSize: 13, color: AppColors.warning, height: 1.4),
+                style: TextStyle(fontSize: AppType.bodySm, color: AppColors.warning, height: 1.4),
               ),
             ),
           ],
@@ -306,9 +297,9 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
             hintText: 'Buscar atleta del equipo…',
             prefixIcon: const Icon(Icons.person_search_outlined),
             filled: true,
-            fillColor: AppColors.neutral9,
+            fillColor: AppColors.background,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               borderSide: BorderSide.none,
             ),
           ),
@@ -318,13 +309,13 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
         return Align(
           alignment: Alignment.topLeft,
           child: Material(
-            elevation: 4,
-            borderRadius: BorderRadius.circular(12),
+            elevation: AppElevation.md,
+            borderRadius: BorderRadius.circular(AppRadius.md),
             color: AppColors.surface,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 220),
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
                 shrinkWrap: true,
                 itemCount: options.length,
                 separatorBuilder: (_, __) =>
@@ -337,16 +328,16 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                       image: member.image,
                       name: member.fullName,
                       radius: 16,
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       backgroundColor: AppColors.infoBg,
                       foregroundColor: AppColors.primary,
                     ),
                     title: Text(member.fullName,
-                        style: const TextStyle(fontSize: 14)),
+                        style: const TextStyle(fontSize: AppType.body)),
                     subtitle: member.category != null
                         ? Text(member.category!,
-                            style: const TextStyle(
-                                fontSize: 12, color: AppColors.textSecondary))
+                            style: TextStyle(
+                                fontSize: AppType.label, color: AppColors.textSecondary))
                         : null,
                     onTap: () => onSelected(member),
                   );
@@ -389,29 +380,29 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
           children: [
             Text(
               evalTitle,
-              style: const TextStyle(
-                fontSize: 16,
+              style: TextStyle(
+                fontSize: AppType.bodyLg,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
             ),
             Text(
               'Tiro ${provider.currentShotNumber} de ${provider.totalShots}',
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
             ),
           ],
         ),
         actions: [
           // Progress percentage
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: AppSpace.s8),
             child: Center(
               child: Text(
                 '${(progressPct * 100).toStringAsFixed(0)}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: AppColors.primary,
-                  fontSize: 15,
+                  fontSize: AppType.body,
                 ),
               ),
             ),
@@ -421,10 +412,10 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
           Builder(
             builder: (ctx) => IconButton(
               icon: Container(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(AppSpace.s6),
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.primaryFill,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: const Icon(
                   Icons.bar_chart_rounded,
@@ -438,7 +429,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
           ),
         ],
         backgroundColor: AppColors.surface,
-        elevation: 0.5,
+        elevation: AppElevation.sm,
       ),
       body: SafeArea(
         top: false,
@@ -462,16 +453,16 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                                       selection: provider.currentSelection,
                                       onTargetTap: provider.setSelection,
                                     ),
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: AppSpace.s8),
                                     Container(
                                       width: targetSize,
                                       padding: const EdgeInsets.symmetric(
-                                        vertical: 6,
+                                        vertical: AppSpace.s6,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.neutral2,
+                                        color: AppColors.textPrimary,
                                         borderRadius:
-                                            BorderRadius.circular(4),
+                                            BorderRadius.circular(AppRadius.xs),
                                       ),
                                       child: const Center(
                                         child: Text(
@@ -479,7 +470,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                                           style: TextStyle(
                                             color: AppColors.white,
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 13,
+                                            fontSize: AppType.bodySm,
                                             letterSpacing: 1.2,
                                           ),
                                         ),
@@ -492,7 +483,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                             // ── Shot info card ──
                             _buildShotInfoCard(provider, config),
 
-                            const SizedBox(height: 20),
+                            const SizedBox(height: AppSpace.s20),
 
                             // ── Causa y observaciones ──
                             Row(
@@ -501,25 +492,25 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                                   'Causa y observaciones',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 16,
+                                    fontSize: AppType.bodyLg,
                                   ),
                                 ),
-                                const Text(
+                                Text(
                                   '*',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: AppType.bodyLg,
                                     color: AppColors.error,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: AppSpace.s12),
 
                             // ── Cause chips ──
                             _buildCauseChips(provider),
 
-                            const SizedBox(height: 16),
+                            const SizedBox(height: AppSpace.s16),
 
                             // ── Observations text field ──
                             TextField(
@@ -530,27 +521,27 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                                 filled: true,
                                 fillColor: AppColors.surface,
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(AppRadius.md),
                                   borderSide: BorderSide(
-                                    color: AppColors.neutral7,
+                                    color: AppColors.border,
                                   ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(AppRadius.md),
                                   borderSide: BorderSide(
-                                    color: AppColors.neutral7,
+                                    color: AppColors.border,
                                   ),
                                 ),
                               ),
                               onChanged: (_) => setState(() {}),
                             ),
 
-                            const SizedBox(height: 28),
+                            const SizedBox(height: AppSpace.s24),
 
                             // ── Navigation buttons ──
                             _buildNavigationButtons(provider, config),
 
-                            const SizedBox(height: 24),
+                            const SizedBox(height: AppSpace.s24),
           ],
           stats: Container(color: AppColors.surface, child: StatisticsPanel(stats: provider.stats, kind: LiveEvaluationKind.force, totalThrows: provider.totalShots, handComparison: _handComparison(provider))),
         ),
@@ -584,59 +575,53 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral7),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadow.sm,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       child: Row(
         children: [
           // Zona chip
           Flexible(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
               decoration: BoxDecoration(
-                color: AppColors.neutral8,
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Text(
                 'Zona ${config.boxNumber}',
-                style: const TextStyle(
-                  fontSize: 14,
+                style: TextStyle(
+                  fontSize: AppType.body,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.neutral1,
+                  color: AppColors.textPrimary,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           // Distance chip
           Flexible(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
               decoration: BoxDecoration(
-                color: AppColors.neutral8,
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.straighten, size: 15, color: AppColors.neutral3),
-                  const SizedBox(width: 4),
+                  Icon(Icons.straighten, size: 15, color: AppColors.textSecondary),
+                  const SizedBox(width: AppSpace.s4),
                   Flexible(
                     child: Text(
                       '${config.targetDistance.toStringAsFixed(1)} m.',
-                      style: const TextStyle(
-                        fontSize: 14,
+                      style: TextStyle(
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.neutral1,
+                        color: AppColors.textPrimary,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -645,26 +630,26 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           // Puntuación label + circle
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Puntuación:',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: AppType.bodySm,
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Container(
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
                   color: provider.currentScore != null
                       ? _scoreColor(provider.currentScore!)
-                      : AppColors.neutral6,
+                      : AppColors.iconMuted,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
@@ -673,7 +658,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                         ? '${provider.currentScore}'
                         : '-',
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: AppType.bodyLg,
                       fontWeight: FontWeight.bold,
                       color: AppColors.white,
                     ),
@@ -691,8 +676,8 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
 
   Widget _buildCauseChips(ForceTestProvider provider) {
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: AppSpace.s8,
+      runSpacing: AppSpace.s8,
       children: [
         _buildSingleCauseChip(
           label: 'Dirección',
@@ -727,12 +712,12 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          color: isSelected ? AppColors.primaryFill : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.neutral7,
+            color: isSelected ? AppColors.primary : AppColors.border,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -741,7 +726,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
           children: [
             if (isSelected)
               const Padding(
-                padding: EdgeInsets.only(right: 6),
+                padding: EdgeInsets.only(right: AppSpace.s6),
                 child: Icon(
                   Icons.check,
                   size: 16,
@@ -751,7 +736,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
             Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppType.bodySm,
                 fontWeight: FontWeight.w600,
                 color: isSelected ? AppColors.white : AppColors.textPrimary,
               ),
@@ -769,63 +754,38 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
       children: [
         // Previous
         Expanded(
-          child: OutlinedButton(
-            onPressed: provider.currentShotNumber > 1
+          child: AppButton.secondary(onPressed: provider.currentShotNumber > 1
                 ? () => provider.previousShot()
-                : null,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 58),
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              side: const BorderSide(color: AppColors.neutral7),
-              foregroundColor: AppColors.neutral4,
-            ),
-            child: Column(
+                : null, size: AppButtonSize.sm, color: AppColors.textSecondary, expand: true, child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
                   'Anterior',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                    fontSize: AppType.body,
                   ),
                 ),
                 if (provider.previousBoxNumber != null)
                   Text(
                     'Zona n° ${provider.previousBoxNumber}',
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: AppType.caption,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
               ],
-            ),
-          ),
+            )),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppSpace.s16),
         // Next / Finish
         Expanded(
-          child: ElevatedButton(
-            onPressed:
-                provider.canGoNext && !provider.isLoading
+          child: AppButton.primary(onPressed: provider.canGoNext && !provider.isLoading
                     ? () {
                         _targetKey.currentState?.reset();
                         provider.nextShot();
                       }
-                    : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
-              minimumSize: const Size(double.infinity, 58),
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              elevation: 0,
-            ),
-            child: provider.isLoading
+                    : null, size: AppButtonSize.sm, expand: true, child: provider.isLoading
                 ? const SizedBox(
                     width: 18,
                     height: 18,
@@ -843,7 +803,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                             : 'Siguiente',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: AppType.body,
                         ),
                       ),
                       if (provider.currentShotNumber != provider.totalShots &&
@@ -851,13 +811,12 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                         Text(
                           'Zona n° ${provider.nextBoxNumber}',
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: AppType.caption,
                             fontWeight: FontWeight.w400,
                           ),
                         ),
                     ],
-                  ),
-          ),
+                  )),
         ),
       ],
     );
@@ -865,22 +824,6 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
 
   // ── Helper methods ─────────────────────────────────────────────────
 
-  Color _scoreColor(int score) {
-    switch (score) {
-      case 0:
-        return const Color(0xFFEF4444); // red
-      case 1:
-        return const Color(0xFFF97316); // orange
-      case 2:
-        return const Color(0xFFFBBF24); // amber
-      case 3:
-        return const Color(0xFF38BDF8); // sky
-      case 4:
-        return const Color(0xFF34D399); // emerald
-      case 5:
-        return const Color(0xFF22C55E); // green
-      default:
-        return AppColors.neutral5;
-    }
-  }
+  /// Mismos colores de puntaje (0 rojo → 5 verde) que en el resto de la app.
+  Color _scoreColor(int score) => scoreColor(score);
 }

@@ -24,6 +24,7 @@ import '../../../data/models/athlete_sizes.dart';
 import '../../../core/services/availability_service.dart';
 import '../../shared/widgets/data_share_sheet.dart';
 import '../../athlete/views/availability_screen.dart' show AvailabilityWeekStrip;
+import '../../../core/theme/app_dimens.dart';
 
 // ---------------------------------------------------------------------------
 // Perfil de un atleta: encabezado con la marca, información, rendimiento
@@ -115,18 +116,18 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
               child: ResponsiveUtils.constrainedContainer(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
-                      16, 20, 16, 32 + MediaQuery.of(context).padding.bottom),
+                      AppSpace.s16, AppSpace.s20, AppSpace.s16, AppSpace.s32 + MediaQuery.of(context).padding.bottom),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _sectionTitle('Información'),
                       _buildInfoCard(),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.s12),
                       // Prueba de tiempo de 10 bolas → tiempo por bola → VPM.
                       _Card(
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
+                          leading: CircleAvatar(
                             backgroundColor: AppColors.primary10,
                             child: Icon(Icons.timer_outlined, color: AppColors.primary),
                           ),
@@ -141,14 +142,14 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           )),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.s12),
                       // Logros del atleta (solo lectura): medallas y torneos.
                       _Card(
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
-                            backgroundColor: Color(0x1FD4A017),
-                            child: Icon(Icons.emoji_events_outlined, color: Color(0xFFD4A017)),
+                          leading: CircleAvatar(
+                            backgroundColor: AppColors.medalGold.withAlpha(0x1F),
+                            child: Icon(Icons.emoji_events_outlined, color: AppColors.medalGold),
                           ),
                           title: const Text('Logros',
                               style: TextStyle(fontWeight: FontWeight.w700)),
@@ -162,12 +163,12 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           )),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.s12),
                       // Hoja de vida deportiva: logros y participaciones en PDF o Excel.
                       _Card(
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
+                          leading: CircleAvatar(
                             backgroundColor: AppColors.primary10,
                             child: Icon(Icons.workspace_premium_outlined, color: AppColors.primary),
                           ),
@@ -179,14 +180,14 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           onTap: () => _exportCareer(teamName),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.s12),
                       // Cómo percibe el atleta cada componente frente a la calificación del entrenador.
                       _Card(
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
-                            backgroundColor: AppColors.accent6x15,
-                            child: Icon(Icons.compare_arrows_rounded, color: AppColors.accent6),
+                          leading: CircleAvatar(
+                            backgroundColor: AppColors.chart3Bg,
+                            child: Icon(Icons.compare_arrows_rounded, color: AppColors.chart3),
                           ),
                           title: const Text('Atleta vs. entrenador',
                               style: TextStyle(fontWeight: FontWeight.w700)),
@@ -199,12 +200,12 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           )),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.s12),
                       // Intensidad que esperabas de cada sesión vs. el RPE que reportó.
                       _Card(
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
+                          leading: CircleAvatar(
                             backgroundColor: AppColors.primary10,
                             child: Icon(Icons.speed_rounded, color: AppColors.primary),
                           ),
@@ -219,14 +220,14 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           )),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.s12),
                       // Bocias del atleta: ficha, rendimiento con cada cambio y, en BC3, la calibración (solo lectura).
                       _Card(
                         child: ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
-                            backgroundColor: AppColors.accent5x25,
-                            child: Icon(Icons.sports_baseball_outlined, color: AppColors.accent5),
+                          leading: CircleAvatar(
+                            backgroundColor: AppColors.chart2Bg,
+                            child: Icon(Icons.sports_baseball_outlined, color: AppColors.chart2),
                           ),
                           title: const Text('Boccias',
                               style: TextStyle(fontWeight: FontWeight.w700)),
@@ -239,13 +240,13 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           )),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.s12),
                       // Días en que el atleta puede entrenar (guía para programar sus sesiones).
                       _Card(child: _AvailabilityCard(athleteId: athlete.id, athleteName: athlete.name)),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpace.s24),
                       _sectionTitle('Rendimiento',
                           trailing: _loadingStats
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 16,
                                   height: 16,
                                   child: CircularProgressIndicator(
@@ -255,18 +256,18 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                                   tooltip: 'Actualizar',
                                   visualDensity: VisualDensity.compact,
                                   onPressed: _loadStats,
-                                  icon: const Icon(Icons.refresh_rounded,
-                                      size: 20, color: AppColors.neutral5),
+                                  icon: Icon(Icons.refresh_rounded,
+                                      size: 20, color: AppColors.iconMuted),
                                 )),
                       _buildPerformance(),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpace.s24),
                       _sectionTitle('Evaluaciones de $_firstName'),
-                      const Padding(
-                        padding: EdgeInsets.only(left: 4, bottom: 12),
+                      Padding(
+                        padding: EdgeInsets.only(left: AppSpace.s4, bottom: AppSpace.s12),
                         child: Text(
                           'Elige una prueba. El atleta quedará agregado y podrás sumar a otros antes de empezar.',
                           style: TextStyle(
-                              fontSize: 13,
+                              fontSize: AppType.bodySm,
                               color: AppColors.textSecondary,
                               height: 1.4),
                         ),
@@ -292,9 +293,9 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
       pinned: true,
       backgroundColor: AppColors.headerGradientTop,
       foregroundColor: AppColors.white,
-      elevation: 0,
+      elevation: AppElevation.none,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.xl)),
       ),
       clipBehavior: Clip.antiAlias,
       leading: IconButton(
@@ -324,7 +325,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
             athlete.name,
             style: const TextStyle(
                 color: AppColors.white,
-                fontSize: 17,
+                fontSize: AppType.bodyLg,
                 fontWeight: FontWeight.bold),
           ),
         );
@@ -332,7 +333,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
       flexibleSpace: FlexibleSpaceBar(
         collapseMode: CollapseMode.parallax,
         background: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
                 AppColors.headerGradientTop,
@@ -355,12 +356,12 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                 bottom: false,
                 child: Center(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 44, 20, 16),
+                    padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s40, AppSpace.s20, AppSpace.s16),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _Avatar(name: athlete.name, image: athlete.image),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpace.s12),
                         VerifiedName(
                           athlete.name,
                           verified: athlete.member?.isVerified == true,
@@ -369,37 +370,37 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                           sealSize: 20,
                           style: const TextStyle(
                             color: AppColors.white,
-                            fontSize: 22,
+                            fontSize: AppType.title,
                             fontWeight: FontWeight.bold,
                             height: 1.2,
                           ),
                         ),
                         if (athlete.member?.isVerified == true) ...[
-                          const SizedBox(height: 6),
+                          const SizedBox(height: AppSpace.s6),
                           VerifiedBadge(
                             name: athlete.name,
                             summary: athlete.member?.verifiedSummary,
                             verifiedAt: athlete.member?.verifiedDate,
                           ),
                         ],
-                        if (hasMedals) const SizedBox(height: 8),
+                        if (hasMedals) const SizedBox(height: AppSpace.s8),
                         AthleteMedals(
                             athleteId: athlete.id,
                             size: 30,
                             alignment: WrapAlignment.center),
                         if (teamName != null && teamName.isNotEmpty) ...[
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpace.s2),
                           Text(
                             teamName,
-                            style: const TextStyle(
-                                color: AppColors.accent1, fontSize: 13.5),
+                            style: TextStyle(
+                                color: AppColors.onColorMuted, fontSize: AppType.bodySm),
                           ),
                         ],
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpace.s12),
                         Wrap(
                           alignment: WrapAlignment.center,
-                          spacing: 8,
-                          runSpacing: 8,
+                          spacing: AppSpace.s8,
+                          runSpacing: AppSpace.s8,
                           children: [
                             if (athlete.classification.isNotEmpty)
                               _HeaderChip(
@@ -434,16 +435,16 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
   }
 
   Widget _sectionTitle(String text, {Widget? trailing}) => Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 10),
+        padding: const EdgeInsets.only(left: AppSpace.s4, bottom: AppSpace.s8),
         child: Row(
           children: [
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: TextStyle(
+                  fontSize: AppType.bodyLg,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.black,
+                  color: AppColors.textStrong,
                 ),
               ),
             ),
@@ -485,8 +486,8 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
           final columns = c.maxWidth >= 700 ? 3 : 2;
           final width = (c.maxWidth - (columns - 1) * 12) / columns;
           return Wrap(
-            spacing: 12,
-            runSpacing: 16,
+            spacing: AppSpace.s12,
+            runSpacing: AppSpace.s16,
             children: [
               for (final item in items)
                 SizedBox(width: width, child: _infoTile(item)),
@@ -494,16 +495,16 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
           );
         }),
         // Tallas y medidas (implementación deportiva), dentro de la información personal.
-        const SizedBox(height: 16),
-        const Divider(height: 1, color: AppColors.neutral8),
-        const SizedBox(height: 14),
-        const Row(children: [
+        const SizedBox(height: AppSpace.s16),
+        Divider(height: 1, color: AppColors.border),
+        const SizedBox(height: AppSpace.s12),
+        Row(children: [
           Icon(Icons.checkroom_outlined, size: 18, color: AppColors.primary),
-          SizedBox(width: 8),
+          SizedBox(width: AppSpace.s8),
           Text('Tallas y medidas',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+              style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         AthleteSizesCard(
           sizes: sizes,
           flat: true,
@@ -520,24 +521,24 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
             height: 40,
             decoration: BoxDecoration(
               color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(item.icon, size: 20, color: AppColors.primary),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(item.label,
-                    style: const TextStyle(
-                        fontSize: 11.5, color: AppColors.textSecondary)),
-                const SizedBox(height: 2),
+                    style: TextStyle(
+                        fontSize: AppType.caption, color: AppColors.textSecondary)),
+                const SizedBox(height: AppSpace.s2),
                 Text(item.value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 14.5,
+                    style: TextStyle(
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textPrimary)),
               ],
@@ -553,11 +554,11 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
       return _Card(
         child: Row(
           children: [
-            const Icon(Icons.cloud_off_rounded, color: AppColors.neutral5),
-            const SizedBox(width: 10),
-            const Expanded(
+            Icon(Icons.cloud_off_rounded, color: AppColors.iconMuted),
+            const SizedBox(width: AppSpace.s8),
+            Expanded(
               child: Text('No se pudieron cargar las estadísticas.',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
             ),
             TextButton(onPressed: _loadStats, child: const Text('Reintentar')),
           ],
@@ -608,7 +609,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
             return Column(
               children: [
                 for (var i = 0; i < tiles.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
+                  if (i > 0) const SizedBox(height: AppSpace.s8),
                   tiles[i],
                 ],
               ],
@@ -619,7 +620,7 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < tiles.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 10),
+                  if (i > 0) const SizedBox(width: AppSpace.s8),
                   Expanded(child: tiles[i]),
                 ],
               ],
@@ -627,44 +628,44 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
           );
         }),
         if (macro != null && macro.isNotEmpty) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           _Card(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.calendar_month_outlined,
+                    Icon(Icons.calendar_month_outlined,
                         size: 18, color: AppColors.primary),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpace.s8),
                     Expanded(
                       child: Text(
                         'Macrociclo: $macro',
                         style: const TextStyle(
-                            fontWeight: FontWeight.w600, fontSize: 13.5),
+                            fontWeight: FontWeight.w600, fontSize: AppType.bodySm),
                       ),
                     ),
                     if (s?.currentPeriod != null)
                       Text(s!.currentPeriod!,
-                          style: const TextStyle(
-                              fontSize: 12, color: AppColors.textSecondary)),
+                          style: TextStyle(
+                              fontSize: AppType.label, color: AppColors.textSecondary)),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s8),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   child: LinearProgressIndicator(
                     value: ((s?.macrocycleProgress ?? 0) / 100).clamp(0.0, 1.0),
                     minHeight: 7,
-                    backgroundColor: AppColors.neutral8,
+                    backgroundColor: AppColors.surfaceVariant,
                     valueColor:
-                        const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                        AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text('${(s?.macrocycleProgress ?? 0).toStringAsFixed(0)}% completado',
-                    style: const TextStyle(
-                        fontSize: 11.5, color: AppColors.textSecondary)),
+                    style: TextStyle(
+                        fontSize: AppType.caption, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -764,11 +765,11 @@ class _AvailabilityCardState extends State<_AvailabilityCard> {
         final a = snap.data?.data;
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const CircleAvatar(
+            CircleAvatar(
               backgroundColor: AppColors.primary10,
               child: Icon(Icons.event_available_outlined, color: AppColors.primary),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('Días de entrenamiento', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -780,24 +781,24 @@ class _AvailabilityCardState extends State<_AvailabilityCard> {
                           : a.isSet
                               ? 'Cuándo puede entrenar $first: tenlo en cuenta al programar'
                               : '$first aún no ha indicado sus días',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
               ]),
             ),
           ]),
           if (a != null && a.isSet) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             AvailabilityWeekStrip(days: a.days),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             for (final d in a.days.where((d) => d.available))
               Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Text('${d.name}: ${d.summary}', style: const TextStyle(fontSize: 12.5)),
+                padding: const EdgeInsets.only(bottom: AppSpace.s2),
+                child: Text('${d.name}: ${d.summary}', style: const TextStyle(fontSize: AppType.label)),
               ),
             if ((a.notes ?? '').isNotEmpty) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Text('“${a.notes}”',
-                  style: const TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.label, fontStyle: FontStyle.italic, color: AppColors.textSecondary)),
             ],
           ],
         ]);
@@ -813,18 +814,12 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.neutral8),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.black.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: AppColors.border),
+          boxShadow: AppShadow.sm,
         ),
         child: child,
       );
@@ -854,15 +849,9 @@ class _StatTile extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadow.sm,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -870,7 +859,7 @@ class _StatTile extends StatelessWidget {
         children: [
           Container(height: 4, color: color),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s12),
             child: Row(
               children: [
                 Container(
@@ -878,34 +867,34 @@ class _StatTile extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: bg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Icon(icon, color: color, size: 22),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(label,
-                          style: const TextStyle(
-                              fontSize: 12,
+                          style: TextStyle(
+                              fontSize: AppType.label,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textSecondary)),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpace.s2),
                       Text.rich(
                         TextSpan(
                           text: value,
-                          style: const TextStyle(
-                              fontSize: 22,
+                          style: TextStyle(
+                              fontSize: AppType.title,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.black),
+                              color: AppColors.textStrong),
                           children: [
                             if (suffix != null)
                               TextSpan(
                                 text: suffix,
-                                style: const TextStyle(
-                                    fontSize: 13,
+                                style: TextStyle(
+                                    fontSize: AppType.bodySm,
                                     fontWeight: FontWeight.w500,
                                     color: AppColors.textSecondary),
                               ),
@@ -915,8 +904,8 @@ class _StatTile extends StatelessWidget {
                       Text(caption,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 11.5, color: AppColors.textSecondary)),
+                          style: TextStyle(
+                              fontSize: AppType.caption, color: AppColors.textSecondary)),
                     ],
                   ),
                 ),
@@ -946,12 +935,12 @@ class _HeaderChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = highlight ? AppColors.headerGradientTop : AppColors.white;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
       decoration: BoxDecoration(
         color: highlight
             ? AppColors.secondary
-            : AppColors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
+            : AppColors.onColorOverlay,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -960,18 +949,18 @@ class _HeaderChip extends StatelessWidget {
             Container(
               width: 8,
               height: 8,
-              margin: const EdgeInsets.only(right: 6),
+              margin: const EdgeInsets.only(right: AppSpace.s6),
               decoration:
                   BoxDecoration(color: dotColor, shape: BoxShape.circle),
             )
           else ...[
             Icon(icon, size: 15, color: fg),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
           ],
           Text(
             label,
             style: TextStyle(
-                fontSize: 12, fontWeight: FontWeight.w600, color: fg),
+                fontSize: AppType.label, fontWeight: FontWeight.w600, color: fg),
           ),
         ],
       ),
@@ -991,9 +980,9 @@ class _Avatar extends StatelessWidget {
       image: image,
       name: name,
       radius: 42,
-      fontSize: 28,
+      fontSize: AppType.headlineLg,
       backgroundColor: AppColors.secondary,
-      foregroundColor: AppColors.headerGradientTop,
+      foregroundColor: AppColors.primaryStrong,
       borderWidth: 3,
       borderColor: AppColors.white.withValues(alpha: 0.25),
     );

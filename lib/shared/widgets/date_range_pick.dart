@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:boccia_coaching_app/core/theme/app_dimens.dart';
 
 /// Selector de rango de fechas (fecha inicial y fecha final en un solo calendario).
 /// Devuelve solo fechas (sin hora) o null si se canceló.
@@ -51,7 +52,7 @@ Future<DateTimeRange?> pickDateRange(
       return Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 440, maxHeight: math.min(size.height - 48, 700)),
-          child: ClipRRect(borderRadius: BorderRadius.circular(18), child: child),
+          child: ClipRRect(borderRadius: BorderRadius.circular(AppRadius.lg), child: child),
         ),
       );
     },

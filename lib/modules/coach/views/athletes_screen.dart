@@ -24,6 +24,8 @@ import '../../../shared/widgets/notification_ui.dart';
 import '../../../shared/widgets/master_detail.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import 'athlete_profile_screen.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 // ---------------------------------------------------------------------------
 // Modelo UI de atleta (construido a partir de TeamMember de la API)
 // ---------------------------------------------------------------------------
@@ -136,7 +138,7 @@ Color _statusColor(String status) {
     case 'Lesionado':
       return AppColors.warning;
     case 'Inactivo':
-      return AppColors.error;
+      return AppColors.iconMuted;
     default:
       return AppColors.success;
   }
@@ -245,7 +247,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
               _buildToolbar(),
               Expanded(
                 child: teamProvider.isMembersLoading
-                    ? const Center(
+                    ? Center(
                         child: CircularProgressIndicator(color: AppColors.primary),
                       )
                     : teamProvider.hasMembersError
@@ -293,26 +295,26 @@ class _AthletesScreenState extends State<AthletesScreen> {
                     heroTag: 'invite_athlete',
                     label: 'Invitar atleta',
                     icon: Icons.email_outlined,
-                    backgroundColor: AppColors.actionSecondaryDefault,
-                    foregroundColor: AppColors.actionPrimaryDefault,
+                    backgroundColor: AppColors.secondary,
+                    foregroundColor: AppColors.onSecondary,
                     onTap: () {
                       setState(() => _fabOpen = false);
                       _showInviteAthleteSheet();
                     },
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   _SpeedDialOption(
                     heroTag: 'add_athlete',
                     label: 'Registrar atleta',
                     icon: Icons.person_add_outlined,
-                    backgroundColor: AppColors.actionPrimaryDefault,
-                    foregroundColor: AppColors.actionPrimaryInverted,
+                    backgroundColor: AppColors.primaryFill,
+                    foregroundColor: AppColors.onColor,
                     onTap: () {
                       setState(() => _fabOpen = false);
                       _showAddAthleteForm();
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.s12),
                 ],
               ),
             ),
@@ -322,8 +324,9 @@ class _AthletesScreenState extends State<AthletesScreen> {
         FloatingActionButton(
           heroTag: 'main_fab',
           onPressed: () => setState(() => _fabOpen = !_fabOpen),
-          backgroundColor: AppColors.actionPrimaryDefault,
-          foregroundColor: AppColors.actionPrimaryInverted,
+          tooltip: _fabOpen ? 'Cerrar acciones' : 'Agregar',
+          backgroundColor: AppColors.primaryFill,
+          foregroundColor: AppColors.onColor,
           child: AnimatedRotation(
             turns: _fabOpen ? 0.125 : 0.0, // 45 ° cuando abierto
             duration: const Duration(milliseconds: 200),
@@ -365,41 +368,30 @@ class _AthletesScreenState extends State<AthletesScreen> {
   Widget _buildMembersError(TeamProvider tp) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.errorBg,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.wifi_off_rounded, size: 32, color: AppColors.error),
+              child: Icon(Icons.wifi_off_rounded, size: 32, color: AppColors.error),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             Text(
               tp.membersErrorMessage ?? 'No se pudieron cargar los atletas.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.5),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm, height: 1.5),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: () {
+            const SizedBox(height: AppSpace.s20),
+            AppButton.primary(onPressed: () {
                 final selected = tp.selectedTeam;
                 if (selected != null) tp.fetchMembers(selected.teamId);
-              },
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar', style: TextStyle(fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                elevation: 0,
-              ),
-            ),
+              }, icon: const Icon(Icons.refresh_rounded), expand: true, child: const Text('Reintentar', style: TextStyle(fontWeight: FontWeight.bold))),
           ],
         ),
       ),
@@ -444,12 +436,12 @@ class _AthletesScreenState extends State<AthletesScreen> {
     final selectedTeamModel = context.watch<TeamProvider>().selectedTeam;
     return AppBar(
       backgroundColor: AppColors.surface,
-      elevation: 0,
+      elevation: AppElevation.none,
       automaticallyImplyLeading: false,
       leading: AppScaffold.usesPersistentDrawer(context)
           ? null
-          : IconButton(
-              icon: const Icon(Icons.menu, color: AppColors.textSecondary),
+          : IconButton(tooltip: 'Abrir menú',
+              icon: Icon(Icons.menu, color: AppColors.textSecondary),
               onPressed: () => _scaffoldKey.currentState?.openDrawer(),
             ),
       title: TeamSelectorChip(
@@ -463,14 +455,14 @@ class _AthletesScreenState extends State<AthletesScreen> {
         IconButton(
           tooltip: 'Tallas del equipo (Excel)',
           icon: _exportingSizes
-              ? const SizedBox(
+              ? SizedBox(
                   width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
-              : const Icon(Icons.checkroom_outlined, color: AppColors.primary),
+              : Icon(Icons.checkroom_outlined, color: AppColors.primary),
           onPressed: _exportingSizes ? null : _exportSizes,
         ),
         _buildNotificationButton(),
         const ProfileMenuButton(),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
       ],
     );
   }
@@ -486,22 +478,22 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   onChanged: (v) => setState(() => _search = v),
                   decoration: InputDecoration(
                     hintText: 'Busca atleta o clasificación',
-                    hintStyle: const TextStyle(fontSize: 13, color: AppColors.textDisabled),
-                    prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.neutral5),
+                    hintStyle: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
+                    prefixIcon: Icon(Icons.search, size: 20, color: AppColors.iconMuted),
                     filled: true,
                     fillColor: AppColors.background,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: AppSpace.s12),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.neutral7),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.neutral7),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      borderSide: BorderSide(color: AppColors.primary),
                     ),
                   ),
                 );
@@ -511,8 +503,8 @@ class _AthletesScreenState extends State<AthletesScreen> {
     return Container(
                 decoration: BoxDecoration(
                   color: AppColors.background,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.neutral7),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Row(
                   children: [
@@ -540,7 +532,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
     final classes = byClass.keys.toList()..sort();
     return Container(
       color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 14),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s16, AppSpace.s24, AppSpace.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -553,37 +545,37 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   children: [
                     Text(_selectedTeam,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.black)),
+                        style: TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
                     if (_selectedSubtitle.isNotEmpty)
-                      Text(_selectedSubtitle, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                      Text(_selectedSubtitle, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
                   ],
                 ),
               ),
               _summaryTile(Icons.groups_rounded, '${members.length}', 'Deportistas', AppColors.primary),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               _summaryTile(Icons.check_circle_outline_rounded, '$active', 'Activos', AppColors.success),
-              const SizedBox(width: 10),
-              _summaryTile(Icons.pause_circle_outline_rounded, '${members.length - active}', 'Inactivos', AppColors.neutral5),
+              const SizedBox(width: AppSpace.s8),
+              _summaryTile(Icons.pause_circle_outline_rounded, '${members.length - active}', 'Inactivos', AppColors.iconMuted),
               // Por clasificación solo si hay espacio.
               for (final c in classes.take(width >= 1100 ? 4 : 0)) ...[
-                const SizedBox(width: 10),
-                _summaryTile(Icons.emoji_events_outlined, '${byClass[c]}', c, AppColors.accent6),
+                const SizedBox(width: AppSpace.s8),
+                _summaryTile(Icons.emoji_events_outlined, '${byClass[c]}', c, AppColors.chart3),
               ],
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           Row(
             children: [
               SizedBox(width: 360, child: _searchField()),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpace.s16),
               Expanded(
-                child: Wrap(spacing: 8, runSpacing: 8, children: [
+                child: Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
                   _filterChip(null, 'Todos'),
                   _filterChip('Activo', 'Activos'),
                   _filterChip('Inactivo', 'Inactivos'),
                 ]),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               _viewToggle(),
             ],
           ),
@@ -594,17 +586,17 @@ class _AthletesScreenState extends State<AthletesScreen> {
 
   Widget _summaryTile(IconData icon, String value, String label, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 18, color: color),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpace.s8),
         Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: color, height: 1.1)),
-          Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+          Text(value, style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w900, color: color, height: 1.1)),
+          Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]),
       ]),
     );
@@ -614,7 +606,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
     final totalMembers = context.watch<TeamProvider>().members.length;
     return Container(
       color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -628,27 +620,27 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   children: [
                     Text(
                       _selectedTeam,
-                      style: const TextStyle(
-                        fontSize: 22,
+                      style: TextStyle(
+                        fontSize: AppType.title,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.black,
+                        color: AppColors.textStrong,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Text(
                       _selectedSubtitle,
-                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                     ),
                   ],
                 ),
               ),
               // Contador de miembros
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
                 decoration: BoxDecoration(
                   color: AppColors.background,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -657,11 +649,11 @@ class _AthletesScreenState extends State<AthletesScreen> {
                     _MiniAvatarStack(
                       members: context.watch<TeamProvider>().members.take(3).toList(),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpace.s6),
                     Text(
                       '$totalMembers',
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: TextStyle(
+                        fontSize: AppType.bodyLg,
                         fontWeight: FontWeight.bold,
                         color: AppColors.primary,
                       ),
@@ -671,28 +663,28 @@ class _AthletesScreenState extends State<AthletesScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpace.s12),
           // ── Búsqueda + toggle de vista ─────────────────────────────
           Row(
             children: [
               Expanded(child: _searchField()),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               // Toggle de vista
               _viewToggle(),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           // ── Chips de filtro por estado ─────────────────────────────
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
                 _filterChip(null, 'Todos'),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 _filterChip('Activo', 'Activos'),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 _filterChip('Lesionado', 'Lesionados'),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 _filterChip('Inactivo', 'Inactivos'),
               ],
             ),
@@ -708,12 +700,13 @@ class _AthletesScreenState extends State<AthletesScreen> {
       onTap: () => setState(() => _viewMode = mode),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(AppSpace.s8),
         decoration: BoxDecoration(
-          color: active ? AppColors.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(9),
+          color: active ? AppColors.primaryFill : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
-        child: Icon(icon, size: 20, color: active ? AppColors.actionPrimaryInverted : AppColors.neutral5),
+        child: Icon(icon, size: 20, color: active ? AppColors.onColor : AppColors.iconMuted,
+            semanticLabel: mode == _ViewMode.cards ? 'Ver como tarjetas' : 'Ver como tabla'),
       ),
     );
   }
@@ -724,20 +717,20 @@ class _AthletesScreenState extends State<AthletesScreen> {
       onTap: () => setState(() => _filterStatus = status),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s4),
         decoration: BoxDecoration(
-          color: active ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          color: active ? AppColors.primaryFill : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(
-            color: active ? AppColors.primary : AppColors.neutral7,
+            color: active ? AppColors.primary : AppColors.border,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: AppType.label,
             fontWeight: FontWeight.w600,
-            color: active ? AppColors.actionPrimaryInverted : AppColors.textSecondary,
+            color: active ? AppColors.onColor : AppColors.textSecondary,
           ),
         ),
       ),
@@ -751,12 +744,12 @@ class _AthletesScreenState extends State<AthletesScreen> {
       // Tablet y computador: tantas columnas como quepan (tarjetas de ~230 px).
       if (c.maxWidth >= 600) {
         return GridView.builder(
-          padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottomPadding),
+          padding: EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s20, AppSpace.s24, AppSpace.s24 + bottomPadding),
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 240,
             mainAxisExtent: 246,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
+            crossAxisSpacing: AppSpace.s16,
+            mainAxisSpacing: AppSpace.s16,
           ),
           itemCount: _filtered.length,
           itemBuilder: (_, i) => _AthleteCard(athlete: _filtered[i]),
@@ -770,11 +763,11 @@ class _AthletesScreenState extends State<AthletesScreen> {
   /// las columnas salen del ancho real, no del de la pantalla.
   Widget _cardsMobile(double bottomPadding, double width) {
     return GridView.builder(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomPadding),
+      padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s16 + bottomPadding),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+        crossAxisSpacing: AppSpace.s12,
+        mainAxisSpacing: AppSpace.s12,
         childAspectRatio: width < 360 ? 0.64 : 0.78,
       ),
       itemCount: _filtered.length,
@@ -790,7 +783,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
       // Tablet y computador: tabla con columnas.
       final list = _filtered;
       return ListView.builder(
-        padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottomPadding),
+        padding: EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s20, AppSpace.s24, AppSpace.s24 + bottomPadding),
         itemCount: list.length + 1,
         itemBuilder: (_, i) => i == 0 ? const _AthleteTableHeader() : _AthleteTableRow(athlete: list[i - 1], last: i == list.length),
       );
@@ -799,25 +792,25 @@ class _AthletesScreenState extends State<AthletesScreen> {
 
   Widget _listMobile(double bottomPadding) {
     return ListView.separated(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomPadding),
+      padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s16 + bottomPadding),
       itemCount: _filtered.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
       itemBuilder: (_, i) => _AthleteListRow(athlete: _filtered[i]),
     );
   }
 
   // ── Estado vacío ─────────────────────────────────────────────────────────
   Widget _buildEmpty() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.search_off_rounded, size: 60, color: AppColors.neutral7),
-          SizedBox(height: 12),
-          Text('Sin resultados', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.neutral5, fontSize: 16)),
-          SizedBox(height: 4),
+          Icon(Icons.search_off_rounded, size: 60, color: AppColors.border),
+          SizedBox(height: AppSpace.s12),
+          Text('Sin resultados', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary, fontSize: AppType.bodyLg)),
+          SizedBox(height: AppSpace.s4),
           Text('Intenta con otro nombre o ajusta los filtros',
-              style: TextStyle(fontSize: 12, color: AppColors.neutral6)),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -841,17 +834,11 @@ class _AthleteCard extends StatelessWidget {
         opacity: inactive ? 0.5 : 1.0,
         child: Container(
           decoration: BoxDecoration(
-            color: selected ? AppColors.primary10 : AppColors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.06),
-                blurRadius: 10,
-                offset: Offset(0, 2),
-              ),
-            ],
+            color: selected ? AppColors.primary10 : AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            boxShadow: AppShadow.sm,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
           child: Stack(fit: StackFit.passthrough, children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -872,13 +859,13 @@ class _AthleteCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: _dotColor(athlete.status),
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.white, width: 2),
+                          border: Border.all(color: AppColors.surface, width: 2),
                         ),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               // Nombre
               VerifiedName(
                 athlete.name,
@@ -888,26 +875,26 @@ class _AthleteCard extends StatelessWidget {
                 sealSize: 14,
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                  color: inactive ? AppColors.textSecondary : AppColors.black,
+                  fontSize: AppType.bodySm,
+                  color: inactive ? AppColors.textSecondary : AppColors.textStrong,
                 ),
               ),
               if (athlete.nationality.isNotEmpty) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 // País
                 Text(
                   athlete.nationality,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
                 ),
               ],
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               // Chips: clasificación + score + estado
               Wrap(
                 alignment: WrapAlignment.center,
-                spacing: 4,
-                runSpacing: 4,
+                spacing: AppSpace.s4,
+                runSpacing: AppSpace.s4,
                 children: [
                   if (athlete.classification.isNotEmpty)
                     _ClassBadge(classification: athlete.classification),
@@ -916,7 +903,7 @@ class _AthleteCard extends StatelessWidget {
                   _StatusChip(status: athlete.status),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               AthleteMedals(athleteId: athlete.id, size: 22, alignment: WrapAlignment.center),
             ],
           ),
@@ -932,7 +919,7 @@ class _AthleteCard extends StatelessWidget {
       image: athlete.image,
       name: athlete.name,
       radius: 38,
-      fontSize: 20,
+      fontSize: AppType.title,
       backgroundColor: AppColors.primary10,
       foregroundColor: AppColors.primary,
     );
@@ -943,7 +930,7 @@ class _AthleteCard extends StatelessWidget {
       case 'Lesionado':
         return AppColors.warning;
       case 'Inactivo':
-        return AppColors.neutral5;
+        return AppColors.iconMuted;
       default:
         return AppColors.success;
     }
@@ -966,17 +953,11 @@ class _AthleteListRow extends StatelessWidget {
       child: Opacity(
         opacity: inactive ? 0.5 : 1.0,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
           decoration: BoxDecoration(
-            color: selected ? AppColors.primary10 : AppColors.white,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: const [
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.05),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
+            color: selected ? AppColors.primary10 : AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: AppShadow.sm,
           ),
           child: Row(
             children: [
@@ -994,13 +975,13 @@ class _AthleteListRow extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: _statusDotColor(athlete.status),
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.white, width: 1.5),
+                          border: Border.all(color: AppColors.surface, width: 1.5),
                         ),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               // Nombre + país
               Expanded(
                 child: Column(
@@ -1012,16 +993,16 @@ class _AthleteListRow extends StatelessWidget {
                       maxLines: 1,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: inactive ? AppColors.textSecondary : AppColors.black,
+                        fontSize: AppType.body,
+                        color: inactive ? AppColors.textSecondary : AppColors.textStrong,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Text(
                       athlete.nationality,
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     AthleteMedals(athleteId: athlete.id, size: 18),
                   ],
                 ),
@@ -1029,30 +1010,30 @@ class _AthleteListRow extends StatelessWidget {
               // Badge clasificación
               if (athlete.classification.isNotEmpty && !inactive) ...[
                 _ClassBadge(classification: athlete.classification),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
               ],
               // Estrella + score (solo si tiene datos)
               if (athlete.avgScore > 0 && !inactive) ...[
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.star_rounded, size: 15, color: AppColors.accent2),
-                    const SizedBox(width: 2),
+                    Icon(Icons.star_rounded, size: 15, color: AppColors.chart5),
+                    const SizedBox(width: AppSpace.s2),
                     Text(
                       athlete.avgScore.toStringAsFixed(1),
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.black),
+                      style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.textStrong),
                     ),
                   ],
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
               ],
               // Chip de estado
               _StatusChip(status: athlete.status),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               _CareerButton(athlete: athlete, size: 32),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpace.s4),
               // Chevron
-              const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.neutral5),
+              Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.iconMuted),
             ],
           ),
         ),
@@ -1065,7 +1046,7 @@ class _AthleteListRow extends StatelessWidget {
       image: athlete.image,
       name: athlete.name,
       radius: 24,
-      fontSize: 14,
+      fontSize: AppType.body,
       backgroundColor: AppColors.primary10,
       foregroundColor: AppColors.primary,
     );
@@ -1076,7 +1057,7 @@ class _AthleteListRow extends StatelessWidget {
       case 'Lesionado':
         return AppColors.warning;
       case 'Inactivo':
-        return AppColors.neutral5;
+        return AppColors.iconMuted;
       default:
         return AppColors.success;
     }
@@ -1101,17 +1082,17 @@ class _AthleteTableHeader extends StatelessWidget {
     Widget h(String t, int flex) => Expanded(
           flex: flex,
           child: Text(t.toUpperCase(),
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: AppColors.neutral4)),
+              style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: AppColors.textSecondary)),
         );
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-      decoration: const BoxDecoration(
-        color: AppColors.neutral9,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
         border: Border(
-          top: BorderSide(color: AppColors.neutral8),
-          left: BorderSide(color: AppColors.neutral8),
-          right: BorderSide(color: AppColors.neutral8),
+          top: BorderSide(color: AppColors.border),
+          left: BorderSide(color: AppColors.border),
+          right: BorderSide(color: AppColors.border),
         ),
       ),
       child: Row(children: [
@@ -1135,22 +1116,22 @@ class _AthleteTableRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inactive = athlete.status == 'Inactivo';
-    final radius = last ? const BorderRadius.vertical(bottom: Radius.circular(14)) : BorderRadius.zero;
+    final radius = last ? const BorderRadius.vertical(bottom: Radius.circular(AppRadius.md)) : BorderRadius.zero;
     return Material(
-      color: AppColors.white,
+      color: AppColors.surface,
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,
         onTap: () => MasterDetail.open(context, (_) => AthleteProfileScreen(athlete: athlete), key: athlete.id),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
           decoration: BoxDecoration(
             borderRadius: radius,
             border: Border(
-              left: const BorderSide(color: AppColors.neutral8),
-              right: const BorderSide(color: AppColors.neutral8),
-              top: const BorderSide(color: AppColors.neutral8),
-              bottom: last ? const BorderSide(color: AppColors.neutral8) : BorderSide.none,
+              left: BorderSide(color: AppColors.border),
+              right: BorderSide(color: AppColors.border),
+              top: BorderSide(color: AppColors.border),
+              bottom: last ? BorderSide(color: AppColors.border) : BorderSide.none,
             ),
           ),
           child: Opacity(
@@ -1163,18 +1144,18 @@ class _AthleteTableRow extends StatelessWidget {
                     image: athlete.image,
                     name: athlete.name,
                     radius: 20,
-                    fontSize: 13,
+                    fontSize: AppType.bodySm,
                     backgroundColor: AppColors.primary10,
                     foregroundColor: AppColors.primary,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: VerifiedName(athlete.name,
                         verified: athlete.member?.isVerified == true,
                         maxLines: 1,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.black)),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body, color: AppColors.textStrong)),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpace.s12),
                 ]),
               ),
               Expanded(
@@ -1185,7 +1166,7 @@ class _AthleteTableRow extends StatelessWidget {
                     athleteId: athlete.id,
                     size: 22,
                     fixedSlots: true,
-                    placeholder: const Text('—', style: TextStyle(color: AppColors.neutral5)),
+                    placeholder: Text('—', style: TextStyle(color: AppColors.textSecondary)),
                   ),
                 ),
               ),
@@ -1194,14 +1175,14 @@ class _AthleteTableRow extends StatelessWidget {
                 child: Text(athlete.nationality.isEmpty ? '—' : athlete.nationality,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
               ),
               Expanded(
                 flex: _colClass,
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: athlete.classification.isEmpty
-                      ? const Text('—', style: TextStyle(color: AppColors.neutral5))
+                      ? Text('—', style: TextStyle(color: AppColors.textSecondary))
                       : _ClassBadge(classification: athlete.classification),
                 ),
               ),
@@ -1211,7 +1192,7 @@ class _AthleteTableRow extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: athlete.avgScore > 0
                       ? _ScoreChip(score: athlete.avgScore)
-                      : const Text('—', style: TextStyle(color: AppColors.neutral5)),
+                      : Text('—', style: TextStyle(color: AppColors.textSecondary)),
                 ),
               ),
               Expanded(
@@ -1222,8 +1203,8 @@ class _AthleteTableRow extends StatelessWidget {
                 width: 78,
                 child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                   _CareerButton(athlete: athlete),
-                  const SizedBox(width: 10),
-                  const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.neutral5),
+                  const SizedBox(width: AppSpace.s8),
+                  Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.iconMuted),
                 ]),
               ),
             ]),
@@ -1260,17 +1241,17 @@ class _MiniAvatarStack extends StatelessWidget {
               height: size,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.white, width: 1.5),
-                color: AppColors.primary10,
+                border: Border.all(color: AppColors.surface, width: 1.5),
+                color: AppColors.primaryContainer,
               ),
               child: UserAvatar(
                 image: m.image,
                 name: m.fullName,
                 radius: (size - 3) / 2,
-                fontSize: 10,
+                fontSize: AppType.caption,
                 maxInitials: 1,
-                backgroundColor: AppColors.primary10,
-                foregroundColor: AppColors.primary,
+                backgroundColor: AppColors.primaryContainer,
+                foregroundColor: AppColors.onPrimaryContainer,
               ),
             ),
           );
@@ -1290,14 +1271,14 @@ class _ClassBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
         classification,
-        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.primary),
+        style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: AppColors.primary),
       ),
     );
   }
@@ -1310,14 +1291,14 @@ class _StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: _statusBg(status),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
         status,
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: _statusColor(status)),
+        style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: _statusColor(status)),
       ),
     );
   }
@@ -1330,19 +1311,19 @@ class _ScoreChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E1),
-        borderRadius: BorderRadius.circular(6),
+        color: AppColors.chart5Bg,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.star_rounded, size: 12, color: AppColors.accent2),
-          const SizedBox(width: 3),
+          Icon(Icons.star_rounded, size: 12, color: AppColors.chart5),
+          const SizedBox(width: AppSpace.s2),
           Text(
             score.toStringAsFixed(1),
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.black),
+            style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.bold, color: AppColors.textStrong),
           ),
         ],
       ),
@@ -1377,35 +1358,29 @@ class _SpeedDialOption extends StatelessWidget {
       children: [
         // Etiqueta
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withAlpha(30),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            boxShadow: AppShadow.sm,
           ),
           child: Text(
             label,
-            style: const TextStyle(
-              fontSize: 13,
+            style: TextStyle(
+              fontSize: AppType.bodySm,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         // Mini FAB
         FloatingActionButton.small(
           heroTag: heroTag,
           onPressed: onTap,
           backgroundColor: backgroundColor,
           foregroundColor: foregroundColor,
-          elevation: 4,
+          elevation: AppElevation.md,
           child: Icon(icon, size: 20),
         ),
       ],

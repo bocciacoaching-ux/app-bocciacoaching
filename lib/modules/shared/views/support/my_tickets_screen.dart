@@ -6,6 +6,8 @@ import '../../../../shared/widgets/app_scaffold.dart';
 import 'support_flow.dart';
 import 'support_ticket_ui.dart';
 import 'ticket_detail_screen.dart';
+import '../../../../core/theme/app_dimens.dart';
+import '../../../../shared/widgets/app_button.dart';
 
 /// Lista de los tickets de soporte del usuario, con filtro por estado y
 /// paginación ("Cargar más").
@@ -123,9 +125,9 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
-        leading: IconButton(
+        leading: IconButton(tooltip: 'Volver',
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
@@ -133,21 +135,16 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         actions: [
           if (split)
             Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: FilledButton.icon(
-                onPressed: _create,
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Nuevo ticket'),
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-              ),
+              padding: const EdgeInsets.only(right: AppSpace.s12),
+              child: AppButton.primary(onPressed: _create, icon: const Icon(Icons.add_rounded, size: 18), child: const Text('Nuevo ticket')),
             ),
         ],
-        title: const Text(
+        title: Text(
           'Mis tickets de soporte',
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
-            fontSize: 17,
+            fontSize: AppType.bodyLg,
           ),
         ),
       ),
@@ -155,7 +152,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           ? null
           : FloatingActionButton.extended(
         onPressed: _create,
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryFill,
         foregroundColor: AppColors.white,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Nuevo ticket'),
@@ -165,7 +162,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(width: 400, child: _listPane()),
-                const VerticalDivider(width: 1, color: AppColors.neutral8),
+                VerticalDivider(width: 1, color: AppColors.border),
                 Expanded(child: _detailPane()),
               ],
             )
@@ -177,14 +174,14 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
   Widget _detailPane() {
     final id = _selectedId;
     if (id == null) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(32),
+          padding: EdgeInsets.all(AppSpace.s32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.forum_outlined, size: 56, color: AppColors.neutral6),
-              SizedBox(height: 12),
+              Icon(Icons.forum_outlined, size: 56, color: AppColors.iconMuted),
+              SizedBox(height: AppSpace.s12),
               Text('Elige un ticket para ver la conversación',
                   textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             ],
@@ -212,24 +209,24 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
             height: 52,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s6),
               children: _filters.entries.map((e) {
                 final selected = e.key == _status;
                 return Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: AppSpace.s8),
                   child: ChoiceChip(
                     label: Text(e.value),
                     selected: selected,
                     showCheckmark: false,
-                    selectedColor: AppColors.primary,
+                    selectedColor: AppColors.primaryFill,
                     backgroundColor: AppColors.surface,
                     labelStyle: TextStyle(
                       color: selected ? AppColors.white : AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
-                      fontSize: 12,
+                      fontSize: AppType.label,
                     ),
                     side: BorderSide(
-                        color: selected ? AppColors.primary : AppColors.neutral7),
+                        color: selected ? AppColors.primary : AppColors.border),
                     onSelected: (_) {
                       if (selected) return;
                       setState(() => _status = e.key);
@@ -254,7 +251,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         icon: Icons.cloud_off_rounded,
         title: 'No se pudieron cargar tus tickets',
         text: _error!,
-        action: OutlinedButton(onPressed: _reload, child: const Text('Reintentar')),
+        action: AppButton.secondary(onPressed: _reload, child: const Text('Reintentar')),
       );
     }
     if (_items.isEmpty) {
@@ -264,11 +261,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
         text: '¿Algo no funciona como esperabas? Repórtalo con capturas de pantalla '
             'y sigue la respuesta del equipo de soporte aquí.',
         action: _status == null
-            ? FilledButton.icon(
-                onPressed: _create,
-                icon: const Icon(Icons.bug_report_outlined),
-                label: const Text('Reportar una falla'),
-              )
+            ? AppButton.primary(onPressed: _create, icon: const Icon(Icons.bug_report_outlined), child: const Text('Reportar una falla'))
             : null,
       );
     }
@@ -278,16 +271,16 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
-            16, 8, 16, 96 + MediaQuery.of(context).padding.bottom),
+            AppSpace.s16, AppSpace.s8, AppSpace.s16, 96 + MediaQuery.of(context).padding.bottom),
         itemCount: _items.length + 1,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
         itemBuilder: (context, i) {
           if (i == _items.length) {
             if (_hasMore) {
               return Center(
                 child: _loadingMore
                     ? const Padding(
-                        padding: EdgeInsets.all(8),
+                        padding: EdgeInsets.all(AppSpace.s8),
                         child: CircularProgressIndicator(),
                       )
                     : TextButton(
@@ -297,11 +290,11 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
               );
             }
             return Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: AppSpace.s4),
               child: Text(
                 '$_total ticket${_total == 1 ? '' : 's'}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             );
           }
@@ -322,20 +315,20 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
     Widget? action,
   }) =>
       ListView(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpace.s32),
         children: [
-          const SizedBox(height: 40),
-          Icon(icon, size: 56, color: AppColors.neutral5),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpace.s40),
+          Icon(icon, size: 56, color: AppColors.iconMuted),
+          const SizedBox(height: AppSpace.s12),
           Text(title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 6),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
+          const SizedBox(height: AppSpace.s6),
           Text(text,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4)),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm, height: 1.4)),
           if (action != null) ...[
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpace.s16),
             Center(child: action),
           ],
         ],
@@ -355,14 +348,14 @@ class TicketSummaryCard extends StatelessWidget {
     final waitingForMe = ticket.status == 'EsperandoUsuario';
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             color: selected ? AppColors.primary10 : null,
             border: Border.all(
               color: selected
@@ -372,12 +365,7 @@ class TicketSummaryCard extends StatelessWidget {
                       : Colors.transparent,
               width: selected ? 1.6 : 1.2,
             ),
-            boxShadow: const [
-              BoxShadow(
-                  color: Color.fromRGBO(0, 0, 0, 0.03),
-                  blurRadius: 6,
-                  offset: Offset(0, 2)),
-            ],
+            boxShadow: AppShadow.sm,
           ),
           child: Row(
             children: [
@@ -386,7 +374,7 @@ class TicketSummaryCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(
                   TicketLabels.categoryIcons[ticket.category] ?? Icons.help_outline_rounded,
@@ -394,7 +382,7 @@ class TicketSummaryCard extends StatelessWidget {
                   size: 22,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,25 +391,25 @@ class TicketSummaryCard extends StatelessWidget {
                       ticket.subject,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                        fontSize: AppType.body,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Text(
                       '${ticket.ticketNumber} · ${TicketLabels.category(ticket.category)} · '
                       '${relativeTicketDate(ticket.updatedAt ?? ticket.createdAt)}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpace.s8),
                     TicketStatusChip(status: ticket.status, dense: true),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: AppColors.neutral5),
+              Icon(Icons.arrow_forward_ios_rounded,
+                  size: 14, color: AppColors.iconMuted),
             ],
           ),
         ),

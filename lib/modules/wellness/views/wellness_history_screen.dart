@@ -13,6 +13,8 @@ import '../widgets/follow_up_widgets.dart';
 import '../widgets/readiness_style.dart';
 import '../../../core/reports/athlete_home.dart';
 import '../../athlete/widgets/wellness_panel.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Historial de bienestar de un atleta (`GET /athletes/{id}/wellness`).
 /// Sin argumentos muestra el del usuario actual (claim `sub` o perfil).
@@ -75,14 +77,14 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
       maxContentWidth: AppContentWidth.wide,
       backgroundColor: AppColors.background,
       drawer: _isOwn
-          ? const AppDrawer(activeRoute: AppDrawerRoute.bienestar)
+          ? AppDrawer(activeRoute: AppDrawerRoute.bienestar)
           : null,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(
           _isOwn ? 'Mi bienestar' : 'Bienestar · ${name ?? ''}',
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          style: TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
       body: SafeArea(
@@ -127,43 +129,36 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(
+      return Center(
           child: CircularProgressIndicator(color: AppColors.primary));
     }
     final history = _history;
     if (history == null) {
       return ListView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(AppSpace.s24),
         children: [
-          const SizedBox(height: 60),
-          const Icon(Icons.info_outline_rounded,
-              size: 48, color: AppColors.neutral5),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSpace.s64),
+          Icon(Icons.info_outline_rounded,
+              size: 48, color: AppColors.iconMuted),
+          SizedBox(height: AppSpace.s12),
           Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
-          const SizedBox(height: 16),
+          SizedBox(height: AppSpace.s16),
           Center(
-            child: FilledButton.icon(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar'),
-              style: FilledButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primary),
-            ),
+            child: AppButton.primary(onPressed: _load, icon: Icon(Icons.refresh_rounded), child: Text('Reintentar')),
           ),
         ],
       );
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
       children: [
         // Análisis del bienestar: 14, 30 o 90 días, dimensiones y tendencia.
         WellnessPanel(entries: _entries(history), today: _today()),
-        const SizedBox(height: 16),
+        SizedBox(height: AppSpace.s16),
         if (history.records.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(24),
+          Padding(
+            padding: EdgeInsets.all(AppSpace.s24),
             child: Text('Aún no hay registros.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textSecondary)),
@@ -174,7 +169,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
               record: record,
               onTap: () => WellnessNavigation.openResult(context, record),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: AppSpace.s8),
           ],
       ],
     );
@@ -194,34 +189,34 @@ class _RecordTile extends StatelessWidget {
         : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          constraints: BoxConstraints(minHeight: 56),
+          padding: EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.neutral8),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(Icons.calendar_today_outlined,
-                      size: 18, color: AppColors.neutral5),
-                  const SizedBox(width: 10),
+                  Icon(Icons.calendar_today_outlined,
+                      size: 18, color: AppColors.iconMuted),
+                  SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Text(date,
-                        style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w600)),
+                        style: TextStyle(
+                            fontSize: AppType.body, fontWeight: FontWeight.w600)),
                   ),
-                  Flexible(child: ReadinessChip(assessment: record)),
-                  const SizedBox(width: 6),
-                  const Icon(Icons.chevron_right_rounded,
-                      color: AppColors.neutral5),
+                  ReadinessChip(assessment: record),
+                  SizedBox(width: AppSpace.s6),
+                  Icon(Icons.chevron_right_rounded,
+                      color: AppColors.iconMuted),
                 ],
               ),
               for (final alert in followUpAlerts(record.followUp))

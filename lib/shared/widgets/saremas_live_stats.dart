@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/models/saremas_plan.dart';
 import '../../data/models/saremas_throw.dart';
 import 'charts/live_stats_widgets.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Estadísticas EN VIVO de la evaluación SAREMAS+: se actualizan con cada
 /// lanzamiento calificado.
@@ -29,8 +30,8 @@ class SaremasLiveStats extends StatelessWidget {
     this.handComparison,
   });
 
-  static const _red = Color(0xFFE53935);
-  static const _blue = Color(0xFF1E88E5);
+  static Color get _red => AppColors.teamRed;
+  static Color get _blue => AppColors.teamBlue;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +73,7 @@ class SaremasLiveStats extends StatelessWidget {
     return Container(
       color: AppColors.background,
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16, 16 + topPadding, 16, 24),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16 + topPadding, AppSpace.s16, AppSpace.s24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           LiveStatsHeader(
             title: 'SAREMAS+ · $templateName',
@@ -80,7 +81,7 @@ class SaremasLiveStats extends StatelessWidget {
             done: done,
             total: totalShots,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           KpiGrid(tiles: [
             KpiTile(
               label: 'Efectividad',
@@ -94,7 +95,7 @@ class SaremasLiveStats extends StatelessWidget {
               label: 'Precisión',
               value: '${(prec * 100).toStringAsFixed(0)}%',
               caption: 'Lanzamientos de 3 o más',
-              color: AppColors.accent5,
+              color: AppColors.chart2,
               icon: Icons.gps_fixed_rounded,
               ring: prec,
             ),
@@ -109,12 +110,12 @@ class SaremasLiveStats extends StatelessWidget {
               label: 'Efectivos · fallidos',
               value: '$effective · ${done - effective}',
               caption: 'Fallido = 2 o menos',
-              color: AppColors.success,
+              color: AppColors.chart3,
               icon: Icons.check_circle_outline_rounded,
             ),
           ]),
           if (handComparison != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             handComparison!,
           ],
           LiveSection(
@@ -163,7 +164,7 @@ class SaremasLiveStats extends StatelessWidget {
                         label: c.key,
                         fraction: c.value / (failures.isEmpty ? c.value : failures.length),
                         value: '${c.value}',
-                        color: AppColors.error,
+                        color: AppColors.chart4,
                       ),
                   ]),
           ),
@@ -182,7 +183,7 @@ class SaremasLiveStats extends StatelessWidget {
           label: c,
           fraction: 0,
           value: '—',
-          color: AppColors.neutral6,
+          color: AppColors.iconMuted,
           caption: '0 de $planned lanzamientos',
         ));
         continue;

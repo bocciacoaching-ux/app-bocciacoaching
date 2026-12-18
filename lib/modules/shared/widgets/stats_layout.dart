@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Piezas comunes de las pantallas de Estadísticas (Resumen y Fuerza › Análisis):
 /// rejilla responsiva (6 columnas en escritorio, 2 en tablet, 1 en móvil), tarjetas,
@@ -67,11 +68,11 @@ class StatsKpiGrid extends StatelessWidget {
             SizedBox(
               width: w,
               child: Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.neutral8),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,20 +80,20 @@ class StatsKpiGrid extends StatelessWidget {
                     Text(k.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                    const SizedBox(height: 4),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+                    const SizedBox(height: AppSpace.s4),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(k.value,
-                          style: const TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.black)),
+                          style: TextStyle(
+                              fontSize: AppType.title, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Text(k.note ?? ' ',
                         maxLines: 2,
                         style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppType.label,
                             color: k.tone > 0
                                 ? AppColors.success
                                 : k.tone < 0
@@ -117,22 +118,22 @@ class StatsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.black)),
+              style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
           if (subtitle != null) ...[
-            const SizedBox(height: 2),
-            Text(subtitle!, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            const SizedBox(height: AppSpace.s2),
+            Text(subtitle!, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           child,
         ],
       ),
@@ -148,12 +149,12 @@ class StatsMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s40),
         child: Column(
           children: [
-            Icon(icon, size: 40, color: AppColors.neutral6),
-            const SizedBox(height: 10),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+            Icon(icon, size: 40, color: AppColors.iconMuted),
+            const SizedBox(height: AppSpace.s8),
+            Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             if (action != null) action!,
           ],
         ),
@@ -166,16 +167,16 @@ class StatsLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.only(top: AppSpace.s8),
         child: Wrap(
-          spacing: 14,
-          runSpacing: 4,
+          spacing: AppSpace.s12,
+          runSpacing: AppSpace.s4,
           children: [
             for (final (name, color) in items)
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-                const SizedBox(width: 5),
-                Text(name, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                const SizedBox(width: AppSpace.s4),
+                Text(name, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
           ],
         ),
@@ -194,7 +195,7 @@ class StatsTable extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget cell(Widget child, {bool first = false, Color? bg}) => Container(
           color: bg,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s8),
           alignment: first ? Alignment.centerLeft : Alignment.center,
           child: child,
         );
@@ -202,14 +203,14 @@ class StatsTable extends StatelessWidget {
     return Table(
       columnWidths: const {0: FlexColumnWidth(1.6)},
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      border: const TableBorder(horizontalInside: BorderSide(color: AppColors.neutral8)),
+      border: TableBorder(horizontalInside: BorderSide(color: AppColors.border)),
       children: [
         TableRow(children: [
           for (final (i, h) in headers.indexed)
             cell(
                 Text(h,
-                    style: const TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                    style: TextStyle(
+                        fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
                 first: i == 0),
         ]),
         for (final (r, row) in rows.indexed)

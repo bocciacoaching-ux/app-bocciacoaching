@@ -8,6 +8,7 @@ import '../../../data/providers/team_provider.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../community/views/blocked_users_screen.dart';
+import '../../../core/theme/app_dimens.dart';
 class PrivacySecurityScreen extends StatefulWidget {
   const PrivacySecurityScreen({super.key});
 
@@ -78,20 +79,20 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
-        shadowColor: AppColors.neutral8,
-        leading: IconButton(
+        shadowColor: AppColors.border,
+        leading: IconButton(tooltip: 'Volver',
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'Privacidad y seguridad',
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
-            fontSize: 17,
+            fontSize: AppType.bodyLg,
           ),
         ),
       ),
@@ -101,49 +102,49 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
           position: _slideUp,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
-                16, 20, 16, 20 + MediaQuery.of(context).padding.bottom),
+                AppSpace.s16, AppSpace.s20, AppSpace.s16, AppSpace.s20 + MediaQuery.of(context).padding.bottom),
             children: [
               // ── Banner de seguridad ─────────────────────────────────
               _securityBanner(),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Permisos del dispositivo ────────────────────────────
               _sectionTitle('Permisos del dispositivo'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _permissionToggle(
                 icon: Icons.location_on_outlined,
-                iconColor: AppColors.warning,
+                iconColor: AppColors.chart4,
                 title: 'Ubicación',
                 subtitle: 'Usada para registrar la sede de los entrenamientos',
                 value: _locationPermission,
                 onChanged: (v) => setState(() => _locationPermission = v),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               _permissionToggle(
                 icon: Icons.camera_alt_outlined,
-                iconColor: AppColors.accent3,
+                iconColor: AppColors.chart6,
                 title: 'Cámara',
                 subtitle: 'Necesaria para capturar fotos de perfil y ejercicios',
                 value: _cameraPermission,
                 onChanged: (v) => setState(() => _cameraPermission = v),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Recopilación de datos ───────────────────────────────
               _sectionTitle('Recopilación de datos'),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
               _infoText(
                   'Estos datos nos ayudan a mejorar la experiencia de la aplicación. No se comparten con terceros sin tu consentimiento.'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _permissionToggle(
                 icon: Icons.bar_chart_rounded,
-                iconColor: AppColors.accent5,
+                iconColor: AppColors.chart2,
                 title: 'Análisis de uso',
                 subtitle: 'Estadísticas anónimas sobre cómo usas la app',
                 value: _analyticsEnabled,
                 onChanged: (v) => setState(() => _analyticsEnabled = v),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               _permissionToggle(
                 icon: Icons.bug_report_outlined,
                 iconColor: AppColors.error,
@@ -152,20 +153,20 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                 value: _crashReportsEnabled,
                 onChanged: (v) => setState(() => _crashReportsEnabled = v),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               _permissionToggle(
                 icon: Icons.mail_outline_rounded,
-                iconColor: AppColors.accent6,
+                iconColor: AppColors.chart3,
                 title: 'Correos de marketing',
                 subtitle: 'Novedades, promociones y actualizaciones del plan',
                 value: _marketingEmails,
                 onChanged: (v) => setState(() => _marketingEmails = v),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Comunidad ───────────────────────────────────────────
               _sectionTitle('Comunidad'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _legalItem(
                 icon: Icons.block_rounded,
                 title: 'Usuarios bloqueados',
@@ -173,51 +174,51 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                   MaterialPageRoute(builder: (_) => const BlockedUsersScreen()),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Sesiones activas ────────────────────────────────────
               _sectionTitle('Sesiones activas'),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
               _infoText(
                   'Revisa los dispositivos donde tienes sesión iniciada. Cierra las que no reconozcas.'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               ..._activeSessions.map((s) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.only(bottom: AppSpace.s8),
                     child: _sessionCard(s),
                   )),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.s4),
               _dangerButton(
                 label: 'Cerrar sesión en todos los dispositivos',
                 icon: Icons.logout_rounded,
                 onTap: () => _confirmCloseAllSessions(context),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Documentos legales ──────────────────────────────────
               _sectionTitle('Documentos legales'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _legalItem(
                 icon: Icons.description_outlined,
                 title: 'Política de privacidad',
                 onTap: () => _showComingSoon(context),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               _legalItem(
                 icon: Icons.gavel_rounded,
                 title: 'Términos y condiciones',
                 onTap: () => _showComingSoon(context),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.s8),
               _legalItem(
                 icon: Icons.cookie_outlined,
                 title: 'Política de cookies',
                 onTap: () => _showComingSoon(context),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Zona de peligro ─────────────────────────────────────
               _sectionTitle('Zona de peligro'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _dangerButton(
                 label: 'Eliminar mi cuenta',
                 icon: Icons.delete_forever_rounded,
@@ -235,9 +236,9 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   Widget _sectionTitle(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontWeight: FontWeight.bold,
-        fontSize: 15,
+        fontSize: AppType.body,
         color: AppColors.textPrimary,
       ),
     );
@@ -246,8 +247,8 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   Widget _infoText(String text) {
     return Text(
       text,
-      style: const TextStyle(
-        fontSize: 12,
+      style: TextStyle(
+        fontSize: AppType.label,
         color: AppColors.textSecondary,
         height: 1.5,
       ),
@@ -256,14 +257,14 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
 
   Widget _securityBanner() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, Color(0xFF3F6F8D)],
+        gradient: LinearGradient(
+          colors: [AppColors.primaryFill, AppColors.primaryFill],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
@@ -272,13 +273,13 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
             height: 48,
             decoration: BoxDecoration(
               color: AppColors.white.withAlpha((0.2 * 255).round()),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: const Icon(Icons.shield_outlined,
                 color: AppColors.white, size: 26),
           ),
-          const SizedBox(width: 14),
-          const Expanded(
+          const SizedBox(width: AppSpace.s12),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -287,15 +288,15 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                   style: TextStyle(
                     color: AppColors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                    fontSize: AppType.body,
                   ),
                 ),
-                SizedBox(height: 4),
+                SizedBox(height: AppSpace.s4),
                 Text(
                   'Última verificación de seguridad: hoy',
                   style: TextStyle(
                     color: AppColors.secondary,
-                    fontSize: 12,
+                    fontSize: AppType.label,
                   ),
                 ),
               ],
@@ -316,18 +317,12 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   }) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.03),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: AppShadow.sm,
         ),
         child: Row(
           children: [
@@ -336,29 +331,29 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               height: 44,
               decoration: BoxDecoration(
                 color: iconColor.withAlpha((0.12 * 255).round()),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Center(child: Icon(icon, color: iconColor, size: 20)),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 11,
+                      fontSize: AppType.caption,
                       height: 1.4,
                     ),
                   ),
@@ -379,21 +374,15 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   Widget _sessionCard(_SessionItem session) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: session.isCurrent
               ? Border.all(color: AppColors.primary, width: 1.5)
               : null,
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.03),
-              blurRadius: 6,
-              offset: Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppShadow.sm,
         ),
         child: Row(
           children: [
@@ -403,8 +392,8 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               decoration: BoxDecoration(
                 color: session.isCurrent
                     ? AppColors.primary10
-                    : AppColors.neutral8,
-                borderRadius: BorderRadius.circular(10),
+                    : AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Icon(
                 session.device.contains('iPhone') ||
@@ -413,11 +402,11 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                     : Icons.laptop_mac_rounded,
                 color: session.isCurrent
                     ? AppColors.primary
-                    : AppColors.neutral5,
+                    : AppColors.iconMuted,
                 size: 22,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,26 +416,26 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                       Flexible(
                         child: Text(
                           session.device,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 13,
+                            fontSize: AppType.bodySm,
                             color: AppColors.textPrimary,
                           ),
                         ),
                       ),
                       if (session.isCurrent) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpace.s6),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                              horizontal: AppSpace.s6, vertical: AppSpace.s2),
                           decoration: BoxDecoration(
                             color: AppColors.primary10,
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
-                          child: const Text(
+                          child: Text(
                             'Actual',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: AppType.caption,
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
                             ),
@@ -455,12 +444,12 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                       ],
                     ],
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     '${session.location} · ${session.lastActive}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 11,
+                      fontSize: AppType.caption,
                     ),
                   ),
                 ],
@@ -468,7 +457,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
             ),
             if (!session.isCurrent)
               IconButton(
-                icon: const Icon(Icons.logout_rounded,
+                icon: Icon(Icons.logout_rounded,
                     color: AppColors.error, size: 18),
                 onPressed: () => _confirmCloseSession(context, session),
                 tooltip: 'Cerrar sesión',
@@ -486,21 +475,15 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   }) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: const [
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.03),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: AppShadow.sm,
           ),
           child: Row(
             children: [
@@ -509,24 +492,24 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
                 height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child:
                     Center(child: Icon(icon, color: AppColors.primary, size: 20)),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                    fontSize: AppType.body,
                     color: AppColors.textPrimary,
                   ),
                 ),
               ),
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: AppColors.neutral5),
+              Icon(Icons.arrow_forward_ios_rounded,
+                  size: 14, color: AppColors.iconMuted),
             ],
           ),
         ),
@@ -541,22 +524,22 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
   }) {
     return Material(
       color: AppColors.errorBg,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
           child: Row(
             children: [
               Icon(icon, color: AppColors.error, size: 20),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 13,
+                    fontSize: AppType.bodySm,
                     color: AppColors.error,
                   ),
                 ),
@@ -617,8 +600,8 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
     showDialog(
       context: ctx,
       builder: (dCtx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Eliminar cuenta',
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+        title: Text('Eliminar cuenta',
             style: TextStyle(
                 fontWeight: FontWeight.bold, color: AppColors.error)),
         content: const Text(
@@ -633,7 +616,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen>
               Navigator.of(dCtx).pop();
               _showComingSoon(ctx);
             },
-            child: const Text('Eliminar',
+            child: Text('Eliminar',
                 style: TextStyle(color: AppColors.error)),
           ),
         ],

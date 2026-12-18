@@ -13,6 +13,8 @@ import '../widgets/macrocycle_style.dart';
 import '../../athlete/widgets/boccia_shot_animation.dart';
 import 'play_editor_screen.dart';
 import '../widgets/section_setup_widgets.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Crear o editar un ejercicio del banco. Con [copyOf] crea uno propio a partir
 /// de otro (p. ej. uno del Modelo COA).
@@ -119,9 +121,9 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Nuevo bloque de entrenamiento'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Solo tú lo ves. En el planificador se vuelve un bloque de la sesión con este nombre.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-          const SizedBox(height: 12),
+          Text('Solo tú lo ves. En el planificador se vuelve un bloque de la sesión con este nombre.',
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s12),
           TextField(
             controller: controller,
             autofocus: true,
@@ -133,7 +135,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Crear')),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Crear')),
         ],
       ),
     );
@@ -236,7 +238,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           content: const Text('El borrador nuevo reemplaza la jugada que tienes en la cancha.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reemplazar')),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reemplazar')),
           ],
         ),
       );
@@ -276,14 +278,14 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
   // ── UI ────────────────────────────────────────────────────────────
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(top: 16, bottom: 6),
-        child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textSecondary)),
+        padding: const EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s6),
+        child: Text(text, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm, color: AppColors.textSecondary)),
       );
 
   InputDecoration _dec(String label, {String? hint}) => InputDecoration(
         labelText: label,
         hintText: hint,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         isDense: true,
       );
 
@@ -302,11 +304,11 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
+        backgroundColor: AppColors.surface,
+        elevation: AppElevation.none,
         centerTitle: true,
         title: Text(_editing ? 'Editar ejercicio' : 'Nuevo ejercicio',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
       ),
       bottomNavigationBar: _saveBar(),
       body: LayoutBuilder(builder: (context, c) {
@@ -318,17 +320,17 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   flex: 23,
-                  child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 6, 24), children: [
+                  child: ListView(padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s6, AppSpace.s24), children: [
                     _generalCard(pairs: true),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.s12),
                     _pair(_audienceCard(), _visibilityCard(teams)),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.s12),
                     _defaultsCard(pairs: true),
                   ]),
                 ),
                 Expanded(
                   flex: 20,
-                  child: ListView(padding: const EdgeInsets.fromLTRB(6, 12, 16, 24), children: [
+                  child: ListView(padding: const EdgeInsets.fromLTRB(AppSpace.s6, AppSpace.s12, AppSpace.s16, AppSpace.s24), children: [
                     _playCard(courtHeight: 340),
                   ]),
                 ),
@@ -340,19 +342,19 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
         return Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: pairs ? 980 : 720),
-            child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+            child: ListView(padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s24), children: [
               _generalCard(pairs: pairs),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               if (pairs) _pair(_audienceCard(), _visibilityCard(teams)) else ...[
                 _audienceCard(),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
               ],
-              if (pairs) const SizedBox(height: 12),
+              if (pairs) const SizedBox(height: AppSpace.s12),
               _defaultsCard(pairs: pairs),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _playCard(courtHeight: pairs ? 300 : 260),
               if (!pairs) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s12),
                 _visibilityCard(teams),
               ],
             ]),
@@ -365,43 +367,38 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
   /// Dos tarjetas lado a lado.
   Widget _pair(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: a),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         Expanded(child: b),
       ]);
 
-  Widget _title(String text) => Text(text, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5));
+  Widget _title(String text) => Text(text, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body));
 
   Widget _saveBar() => Material(
-        color: AppColors.white,
-        elevation: 6,
+        color: AppColors.surface,
+        elevation: AppElevation.lg,
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8),
             child: LayoutBuilder(builder: (context, c) {
-              final save = FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(48, 48)),
-                icon: _saving
+              final save = AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                     ? const SizedBox(
                         width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                    : const Icon(Icons.save_outlined, size: 20),
-                label: Text(_editing ? 'Guardar cambios' : 'Guardar en el banco'),
-              );
+                    : const Icon(Icons.save_outlined, size: 20), child: Text(_editing ? 'Guardar cambios' : 'Guardar en el banco'));
               final cancel = TextButton(
                 onPressed: _saving ? null : () => Navigator.of(context).maybePop(),
                 child: const Text('Cancelar'),
               );
               if (c.maxWidth < _pairs) {
-                return Row(children: [cancel, const SizedBox(width: 8), Expanded(child: save)]);
+                return Row(children: [cancel, const SizedBox(width: AppSpace.s8), Expanded(child: save)]);
               }
               return Row(children: [
-                const Expanded(
+                Expanded(
                   child: Text('Se guarda en tu banco de ejercicios',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ),
                 cancel,
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 save,
               ]);
             }),
@@ -429,7 +426,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
     return MacroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _title('Datos del ejercicio'),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Row(children: [
           Expanded(
             child: TextField(
@@ -439,7 +436,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
               decoration: _dec('Nombre', hint: 'Ej.: Escalera de distancias'),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           SizedBox(
             width: pairs ? 130 : 96,
             child: TextField(
@@ -450,7 +447,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           ),
         ]),
         _label('Bloque de entrenamiento'),
-        Wrap(spacing: 6, runSpacing: 6, children: [
+        Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           for (final b in _blocks)
             ChoiceChip(
               avatar: b.isCustom ? const Icon(Icons.dashboard_customize_outlined, size: 16) : null,
@@ -461,25 +458,25 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           if (!_blocks.any((b) => b.key == _component))
             ChoiceChip(label: Text(_componentName), selected: true, onSelected: (_) {}),
           ActionChip(
-            avatar: const Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
+            avatar: Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
             label: const Text('Nuevo bloque'),
             onPressed: _newBlock,
           ),
         ]),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpace.s12),
         if (pairs)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: objective),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(child: description),
           ])
         else ...[
           objective,
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           description,
         ],
         _label('Método o estilo'),
-        Wrap(spacing: 6, runSpacing: 6, children: [
+        Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
           for (final e in BankExercise.methodLabels.entries)
             ChoiceChip(
               label: Text(e.value),
@@ -498,16 +495,16 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
             Expanded(child: _title('Jugada')),
             if (_fromAi)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(9)),
-                child: const Text('Borrador IA',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                    color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.sm)),
+                child: Text('Borrador IA',
+                    style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
               ),
           ]),
-          const Text('Describe cómo se comportan las bochas; la IA arma un borrador y lo corriges en la cancha.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-          const SizedBox(height: 10),
+          Text('Describe cómo se comportan las bochas; la IA arma un borrador y lo corriges en la cancha.',
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s8),
           TextField(
             controller: _playDesc,
             maxLength: 2000,
@@ -517,16 +514,11 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
             decoration: _dec('Describe la jugada',
                 hint: 'Ej.: La blanca a 6,5 m cerca de la banda; la azul tapa 1 m delante; la roja entra aérea y queda pegada a la blanca.'),
           ),
-          Wrap(spacing: 10, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            FilledButton.icon(
-              onPressed: _drafting ? null : _draftPlay,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.accent6),
-              icon: _drafting
+          Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            AppButton.primary(onPressed: _drafting ? null : _draftPlay, icon: _drafting
                   ? const SizedBox(
                       width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
-                  : const Icon(Icons.auto_awesome_rounded, size: 18),
-              label: Text(_drafting ? 'Generando…' : 'Generar animación'),
-            ),
+                  : const Icon(Icons.auto_awesome_rounded, size: 18), color: AppColors.chart3, child: Text(_drafting ? 'Generando…' : 'Generar animación')),
             if (!_play.isEmpty)
               TextButton(
                 onPressed: () => setState(() {
@@ -539,7 +531,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                 child: const Text('Quitar jugada'),
               ),
           ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           if (!_play.isEmpty) ...[
             // Vista previa: la animación que verá el atleta.
             ConstrainedBox(
@@ -554,27 +546,23 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
                 script: _play,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             for (var i = 0; i < _play.throws.length; i++)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text('${i + 1}. ${describeThrow(_play, i)}', style: const TextStyle(fontSize: 12.5)),
+                padding: const EdgeInsets.only(top: AppSpace.s4),
+                child: Text('${i + 1}. ${describeThrow(_play, i)}', style: const TextStyle(fontSize: AppType.label)),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
           ],
           Align(
             alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              onPressed: _openPlayEditor,
-              icon: const Icon(Icons.sports_handball_outlined, size: 18),
-              label: Text(_play.isEmpty ? 'Armar la jugada en la cancha' : 'Editar la jugada en la cancha'),
-            ),
+            child: AppButton.secondary(onPressed: _openPlayEditor, icon: const Icon(Icons.sports_handball_outlined, size: 18), child: Text(_play.isEmpty ? 'Armar la jugada en la cancha' : 'Editar la jugada en la cancha')),
           ),
           if (_fromAi)
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
+            Padding(
+              padding: EdgeInsets.only(top: AppSpace.s8),
               child: Text('Revisa el borrador: si algo no quedó como lo describiste, mueve la bola o edita el paso.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ),
         ]),
       );
@@ -583,7 +571,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _title('Para quién'),
           _label('Modalidad (vacío = todas)'),
-          Wrap(spacing: 6, runSpacing: 6, children: [
+          Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
             for (final m in SectionSetup.modalities)
               FilterChip(
                 label: Text(SectionSetup.modalityLabel(m)),
@@ -592,7 +580,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
               ),
           ]),
           _label('Categoría (vacío = todas)'),
-          Wrap(spacing: 6, runSpacing: 6, children: [
+          Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
             for (final c in const ['BC1', 'BC2', 'BC3', 'BC4'])
               FilterChip(
                 label: Text(c),
@@ -615,7 +603,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
   Widget _visibilityCard(List<Team> teams) => MacroCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _title('Quién lo ve'),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           SegmentedButton<String>(
             segments: [
               for (final e in BankExercise.visibilityLabels.entries) ButtonSegment(value: e.key, label: Text(e.value)),
@@ -625,7 +613,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
             onSelectionChanged: (v) => setState(() => _visibility = v.first),
           ),
           if (_visibility == 'equipo' && teams.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             DropdownButtonFormField<String>(
               initialValue: teams.any((t) => t.teamId == _teamId) ? _teamId : teams.first.teamId,
               decoration: _dec('Equipo'),
@@ -633,14 +621,14 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
               onChanged: (v) => setState(() => _teamId = v),
             ),
           ],
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           Text(
             switch (_visibility) {
               'equipo' => 'Lo ven los entrenadores del equipo elegido.',
               'publico' => 'Lo ven todos los entrenadores de la app.',
               _ => 'Solo tú lo ves.',
             },
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
         ]),
       );
@@ -664,7 +652,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
           decoration: _dec(_goal == 'aciertos' ? 'Tope de lanzamientos' : 'Lanzamientos'),
         ),
       ),
-      const SizedBox(width: 10),
+      const SizedBox(width: AppSpace.s8),
       if (_goal == 'volumen') ...[
         Expanded(
           child: TextField(
@@ -674,7 +662,7 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
             decoration: _dec('Por tanda', hint: 'Del equipo'),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s8),
       ],
       Expanded(
         child: TextField(
@@ -688,29 +676,25 @@ class _BankExerciseFormScreenState extends State<BankExerciseFormScreen> {
     return MacroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _title('Valores por defecto'),
-        const Text('Se usan al agregarlo a un día; en el planificador se pueden cambiar.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        Text('Se usan al agregarlo a un día; en el planificador se pueden cambiar.',
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         _label('Meta'),
         if (pairs)
           Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             Expanded(flex: 2, child: goal),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(flex: 3, child: numbers),
           ])
         else ...[
           goal,
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           numbers,
         ],
         _label('Montaje en la cancha'),
-        if (!_setup.isEmpty) ...[SectionSetupChips(setup: _setup, dense: false), const SizedBox(height: 8)],
+        if (!_setup.isEmpty) ...[SectionSetupChips(setup: _setup, dense: false), const SizedBox(height: AppSpace.s8)],
         Align(
           alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: _editSetup,
-            icon: const Icon(Icons.tune_rounded, size: 18),
-            label: Text(_setup.isEmpty ? 'Definir modalidad, cajón y blanca' : 'Cambiar montaje'),
-          ),
+          child: AppButton.secondary(onPressed: _editSetup, icon: const Icon(Icons.tune_rounded, size: 18), child: Text(_setup.isEmpty ? 'Definir modalidad, cajón y blanca' : 'Cambiar montaje')),
         ),
       ]),
     );

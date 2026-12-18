@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Disposición de las pantallas de evaluación (fuerza, dirección y SAREMAS+)
 /// según el ancho disponible:
@@ -45,17 +46,17 @@ class EvaluationWorkspace extends StatelessWidget {
   final int leadFlex;
   final int controlsFlex;
 
-  const EvaluationWorkspace({
+  EvaluationWorkspace({
     super.key,
     this.progress,
-    this.progressColor = AppColors.primary,
+    Color? progressColor,
     this.banner,
     required this.lead,
     required this.controls,
     required this.stats,
     this.leadFlex = 11,
     this.controlsFlex = 9,
-  });
+  }) : progressColor = progressColor ?? AppColors.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +75,7 @@ class EvaluationWorkspace extends StatelessWidget {
                   flex: leadFlex,
                   child: LayoutBuilder(builder: (context, k) => lead(k.maxWidth)),
                 ),
-                const SizedBox(width: 24),
+                const SizedBox(width: AppSpace.s24),
                 Expanded(
                   flex: controlsFlex,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: controls),
@@ -85,7 +86,7 @@ class EvaluationWorkspace extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 LayoutBuilder(builder: (context, k) => lead(k.maxWidth)),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.s20),
                 ...controls,
               ],
             );
@@ -94,13 +95,13 @@ class EvaluationWorkspace extends StatelessWidget {
         if (progress != null)
           LinearProgressIndicator(
             value: progress!.clamp(0.0, 1.0),
-            backgroundColor: AppColors.neutral8,
+            backgroundColor: AppColors.surfaceVariant,
             valueColor: AlwaysStoppedAnimation<Color>(progressColor),
             minHeight: 5,
           ),
         Expanded(
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(hPad, 16, hPad, 16 + bottom),
+            padding: EdgeInsets.fromLTRB(hPad, AppSpace.s16, hPad, AppSpace.s16 + bottom),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: maxMainWidth),
@@ -117,7 +118,7 @@ class EvaluationWorkspace extends StatelessWidget {
       if (!showStats) return main;
       return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(child: main),
-        const VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
+        VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
         SizedBox(width: statsWidth, child: stats),
       ]);
     });

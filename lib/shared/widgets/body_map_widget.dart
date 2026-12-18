@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import 'body_muscle_shapes.dart';
+import '../../core/theme/app_dimens.dart';
 
 export 'body_muscle_shapes.dart'
     show BodyView, BodyGroup, MuscleRegion, MuscleDef;
 
 /// Color usado para marcar las zonas seleccionadas.
-const Color kMuscleSelectedColor = Color(0xFFE53935);
+Color get kMuscleSelectedColor => AppColors.error;
 
 /// Mapa corporal interactivo: muestra la imagen anatomica real (frente o
 /// espalda) y permite seleccionar grupos musculares tocandolos.
@@ -100,6 +101,9 @@ class HumanBodyMap extends StatelessWidget {
                           : kBodyBackAsset,
                       fit: BoxFit.fill,
                       filterQuality: FilterQuality.high,
+                      semanticLabel: view == BodyView.front
+                          ? 'Silueta del cuerpo, vista de frente'
+                          : 'Silueta del cuerpo, vista de espalda',
                       errorBuilder: (_, __, ___) => const MissingBodyAsset(),
                     ),
 
@@ -130,22 +134,22 @@ class MissingBodyAsset extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.neutral9,
+      color: AppColors.background,
       alignment: Alignment.center,
-      padding: const EdgeInsets.all(24),
-      child: const Column(
+      padding: const EdgeInsets.all(AppSpace.s24),
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.image_not_supported_outlined,
-              size: 40, color: AppColors.neutral5),
-          SizedBox(height: 12),
+              size: 40, color: AppColors.iconMuted),
+          SizedBox(height: AppSpace.s12),
           Text(
             'Falta la imagen anatomica.\n\n'
             'Agrega los archivos:\n'
             'assets/images/body_front.png\n'
             'assets/images/body_back.png',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.neutral4, fontSize: 12),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label),
           ),
         ],
       ),
@@ -192,7 +196,7 @@ class MuscleOverlayPainter extends CustomPainter {
       ..strokeWidth = 1.5
       ..strokeJoin = StrokeJoin.round
       ..isAntiAlias = true
-      ..color = const Color(0xFFFFCDD2).withValues(alpha: 0.95);
+      ..color = AppColors.errorContainer.withValues(alpha: 0.95);
 
     // Zona enfocada (ultima tocada): borde mas marcado.
     final focusStroke = Paint()

@@ -15,6 +15,8 @@ import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/feed_rich_text.dart';
 import '../widgets/feed_widgets.dart';
 import '../widgets/youtube_embed.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 class _Picked {
   final Uint8List bytes;
@@ -192,32 +194,28 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
     final canSend = !_sending && (_text.text.trim().isNotEmpty || _images.isNotEmpty || _editing);
     return AppScaffold(
       maxContentWidth: AppContentWidth.compact,
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
+        backgroundColor: AppColors.surface,
+        elevation: AppElevation.none,
         leadingWidth: 96,
         leading: TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
         title: Text(_editing ? 'Editar publicación' : 'Nueva publicación',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(
-              onPressed: canSend ? _submit : null,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-              child: _sending
+            padding: const EdgeInsets.only(right: AppSpace.s12),
+            child: AppButton.primary(onPressed: canSend ? _submit : null, child: _sending
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text(_editing ? 'Guardar' : 'Publicar'),
-            ),
+                  : Text(_editing ? 'Guardar' : 'Publicar')),
           ),
         ],
       ),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: [
+      body: ListView(padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s32), children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           UserAvatar(image: session?.image, name: name, radius: 20),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: TextField(
               controller: _text,
@@ -227,7 +225,7 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               maxLines: 14,
               maxLength: 4000,
               textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(fontSize: 15, height: 1.45),
+              style: const TextStyle(fontSize: AppType.body, height: 1.45),
               decoration: const InputDecoration(
                 hintText: '¿Qué quieres compartir? Un logro, un ejercicio, una convocatoria o un enlace de YouTube…',
                 border: InputBorder.none,
@@ -237,9 +235,9 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
           ),
         ]),
         // Personas para mencionar mientras se escribe "@".
-        MentionSuggestions(_mentions, margin: const EdgeInsets.only(left: 50, bottom: 8)),
+        MentionSuggestions(_mentions, margin: const EdgeInsets.only(left: AppSpace.s48, bottom: AppSpace.s8)),
         TextFieldTapRegion(
-          child: Wrap(spacing: 4, children: [
+          child: Wrap(spacing: AppSpace.s4, children: [
             TextButton.icon(
               onPressed: () => _mentions.insertSymbol('@'),
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
@@ -254,23 +252,23 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
             ),
           ]),
         ),
-        const Padding(
-          padding: EdgeInsets.only(bottom: 8),
+        Padding(
+          padding: EdgeInsets.only(bottom: AppSpace.s8),
           child: Text(
             'Escribe @ para mencionar a alguien (recibe una notificación) y # para añadir una etiqueta.',
-            style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.4),
+            style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.4),
           ),
         ),
         if (youTubeIdsIn(_text.text) case final videos when videos.isNotEmpty) ...[
           YouTubeComposePreview(videos.first, extra: videos.length > 3 ? 2 : videos.length - 1),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
         ],
         if (_editing && widget.editing!.images.isNotEmpty) ...[
           FeedGallery(widget.editing!.images, maxHeight: 260),
-          const Padding(
-            padding: EdgeInsets.only(top: 6),
+          Padding(
+            padding: EdgeInsets.only(top: AppSpace.s6),
             child: Text('Las imágenes no se pueden cambiar al editar.',
-                style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ),
         ],
         if (!_editing) ...[
@@ -279,13 +277,13 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               crossAxisCount: _images.length == 1 ? 1 : 2,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 6,
-              crossAxisSpacing: 6,
+              mainAxisSpacing: AppSpace.s6,
+              crossAxisSpacing: AppSpace.s6,
               childAspectRatio: _images.length == 1 ? 16 / 10 : 1.25,
               children: [
                 for (var i = 0; i < _images.length; i++)
                   Stack(fit: StackFit.expand, children: [
-                    ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.memory(_images[i].bytes, fit: BoxFit.cover)),
+                    ClipRRect(borderRadius: BorderRadius.circular(AppRadius.md), child: Image.memory(_images[i].bytes, fit: BoxFit.cover, semanticLabel: 'Imagen ${i + 1} adjunta')),
                     Positioned(
                       top: 6,
                       right: 6,
@@ -296,8 +294,8 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
                           customBorder: const CircleBorder(),
                           onTap: () => setState(() => _images.removeAt(i)),
                           child: const Padding(
-                            padding: EdgeInsets.all(4),
-                            child: Icon(Icons.close_rounded, size: 18, color: Colors.white),
+                            padding: EdgeInsets.all(AppSpace.s4),
+                            child: Icon(Icons.close_rounded, size: 18, color: Colors.white, semanticLabel: 'Quitar imagen'),
                           ),
                         ),
                       ),
@@ -306,13 +304,13 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               ],
             ),
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: AppSpace.s6),
             child: Text(
               '${_images.length} de $_maxImages imágenes · sin videos por ahora',
-              style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           Row(children: [
             TextButton.icon(
               onPressed: _images.length >= _maxImages ? null : () => _add(ImageSource.gallery),
@@ -328,17 +326,17 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
           ]),
         ],
         const Divider(height: 24),
-        const Text('¿Quién puede verla?', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
+        const Text('¿Quién puede verla?', style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
+        const SizedBox(height: AppSpace.s4),
         for (final a in FeedAudience.values) _audienceTile(a),
         if (_audience == FeedAudience.team && (_options?.teams.length ?? 0) > 1)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: AppSpace.s8),
             child: DropdownButtonFormField<String>(
               initialValue: _teamId,
               decoration: InputDecoration(
                 labelText: 'Equipo',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
               ),
               items: [
                 for (final t in _options!.teams)
@@ -347,11 +345,11 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
               onChanged: (v) => setState(() => _teamId = v),
             ),
           ),
-        const SizedBox(height: 10),
-        const Text(
+        const SizedBox(height: AppSpace.s8),
+        Text(
           'Tus seguidores ven lo que publicas en Regional, Nacional y Global aunque vivan en otro lugar. '
           'Lo de "Mi equipo" solo lo ve el equipo.',
-          style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.4),
+          style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.4),
         ),
       ]),
     );
@@ -363,9 +361,9 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
     final (icon, _, fg) = AudienceChip.style(a);
     final team = a == FeedAudience.team && (_options?.teams.length ?? 0) == 1 ? _options!.teams.first : null;
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: AppSpace.s8),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: enabled
             ? () => setState(() {
                   _audience = a;
@@ -375,25 +373,25 @@ class _PostComposeScreenState extends State<PostComposeScreen> {
         child: Opacity(
           opacity: enabled ? 1 : 0.5,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFFF2F7FA) : AppColors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: selected ? AppColors.primary : AppColors.neutral8, width: selected ? 2 : 1.5),
+              color: selected ? AppColors.primaryContainer : AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 2 : 1.5),
             ),
             child: Row(children: [
               Icon(icon, color: fg, size: 22),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(team != null ? 'Mi equipo · ${team.name}' : _title(a),
-                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
                   Text(team != null ? '${team.members} personas' : _hint(a),
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
               Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                  color: selected ? AppColors.primary : AppColors.neutral6),
+                  color: selected ? AppColors.primary : AppColors.iconMuted),
             ]),
           ),
         ),

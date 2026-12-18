@@ -13,6 +13,8 @@ import '../../../shared/widgets/feature_lock.dart';
 import '../services/macrocycle_excel_export.dart';
 import 'macrocycle_style.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Exporta el macrociclo a Excel con el membrete de la marca.
 ///
@@ -84,80 +86,63 @@ Future<void> exportMacrocycleToExcel(
     context: context,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
     ),
     builder: (ctx) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s12, AppSpace.s20, AppSpace.s16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             Row(
               children: [
                 Container(
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: AppColors.successBg,
-                    borderRadius: BorderRadius.circular(14),
+                    color: AppColors.primary10,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  child: const Icon(Icons.table_view_rounded, color: AppColors.success),
+                  child: Icon(Icons.table_view_rounded, color: AppColors.primary),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text('Excel listo',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 2),
+                          style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: AppSpace.s2),
                       Text(result.fileName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                     ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: AppSpace.s16),
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
+                  child: AppButton.secondary(onPressed: () async {
                       Navigator.of(ctx).pop();
                       final opened = await openReportFile(path);
                       if (!opened && context.mounted) {
                         showMacroSnack(context,
                             'No hay una aplicación para abrir archivos de Excel. Compártelo para verlo.');
                       }
-                    },
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: const Text('Abrir'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
+                    }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: const Text('Abrir')),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () async {
+                  child: AppButton.primary(onPressed: () async {
                       Navigator.of(ctx).pop();
                       await doShare();
-                    },
-                    icon: const Icon(Icons.share_outlined, size: 18),
-                    label: const Text('Compartir'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
+                    }, icon: const Icon(Icons.share_outlined, size: 18), child: const Text('Compartir')),
                 ),
               ],
             ),
@@ -173,9 +158,9 @@ class _ExportingDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Dialog(
+    return Dialog(
       child: Padding(
-        padding: EdgeInsets.all(22),
+        padding: EdgeInsets.all(AppSpace.s20),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -184,7 +169,7 @@ class _ExportingDialog extends StatelessWidget {
               height: 24,
               child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
             ),
-            SizedBox(width: 18),
+            SizedBox(width: AppSpace.s16),
             Flexible(child: Text('Generando Excel con el membrete…')),
           ],
         ),

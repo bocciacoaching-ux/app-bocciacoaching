@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/wellness.dart';
 import '../wellness_followup.dart';
 import 'readiness_style.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Icono, color y nombre de cada bandera del seguimiento. El color nunca va
 /// solo: siempre se acompaña del icono y de un texto.
@@ -16,19 +17,19 @@ class FollowUpFlagStyle {
   const FollowUpFlagStyle._(this.icon, this.color, this.background, this.name);
 
   static FollowUpFlagStyle of(FollowUpFlag flag) => switch (flag) {
-        FollowUpFlag.red => const FollowUpFlagStyle._(Icons.report_rounded,
-            ReadinessStyle.red, Color(0x1AD32F2F), 'Bandera roja'),
-        FollowUpFlag.caution => const FollowUpFlagStyle._(
+        FollowUpFlag.red => FollowUpFlagStyle._(Icons.report_rounded,
+            ReadinessStyle.red, AppColors.errorContainer.withAlpha(0x1A), 'Bandera roja'),
+        FollowUpFlag.caution => FollowUpFlagStyle._(
             Icons.warning_amber_rounded,
             AppColors.warning,
             AppColors.warningBg,
             'Precaución'),
-        FollowUpFlag.green => const FollowUpFlagStyle._(
+        FollowUpFlag.green => FollowUpFlagStyle._(
             Icons.self_improvement_rounded,
             ReadinessStyle.green,
             AppColors.successBg,
             'Ruta verde'),
-        FollowUpFlag.none => const FollowUpFlagStyle._(
+        FollowUpFlag.none => FollowUpFlagStyle._(
             Icons.info_outline_rounded,
             AppColors.primary,
             AppColors.primary10,
@@ -58,11 +59,11 @@ class FollowUpAlertLine extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         width: double.infinity,
-        margin: const EdgeInsets.only(top: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        margin: const EdgeInsets.only(top: AppSpace.s6),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
         decoration: BoxDecoration(
           color: style.background,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           border: alert.flag == FollowUpFlag.red
               ? Border.all(color: style.color)
               : null,
@@ -71,7 +72,7 @@ class FollowUpAlertLine extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(style.icon, size: 18, color: style.color),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,9 +87,9 @@ class FollowUpAlertLine extends StatelessWidget {
                       TextSpan(text: alert.text),
                     ]),
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       height: 18 / 13,
-                      color: AppColors.neutral1,
+                      color: AppColors.textPrimary,
                       fontWeight: alert.flag == FollowUpFlag.red
                           ? FontWeight.w600
                           : FontWeight.w400,
@@ -96,14 +97,14 @@ class FollowUpAlertLine extends StatelessWidget {
                   ),
                   if (alert.note != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: AppSpace.s2),
                       child: Text(
                         '«${alert.note}»',
-                        style: const TextStyle(
-                          fontSize: 13,
+                        style: TextStyle(
+                          fontSize: AppType.bodySm,
                           height: 18 / 13,
                           fontStyle: FontStyle.italic,
-                          color: AppColors.neutral2,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -154,11 +155,11 @@ class FollowUpSummaryCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,37 +168,37 @@ class FollowUpSummaryCard extends StatelessWidget {
             header: true,
             child: Row(
               children: [
-                const Icon(Icons.healing_rounded,
+                Icon(Icons.healing_rounded,
                     size: 20, color: AppColors.primary),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(title,
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w700)),
+                          fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
                 ),
               ],
             ),
           ),
           if (flag != FollowUpFlag.none) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             _FlagBanner(flag: flag),
           ],
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           for (final (label, value) in rows)
             Semantics(
               label: '$label: $value',
               excludeSemantics: true,
               child: Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: AppSpace.s8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(label,
-                        style: const TextStyle(
-                            fontSize: 13, color: AppColors.textSecondary)),
+                        style: TextStyle(
+                            fontSize: AppType.bodySm, color: AppColors.textSecondary)),
                     Text(value,
                         style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w600)),
+                            fontSize: AppType.body, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -223,25 +224,25 @@ class _FlagBanner extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: style.background,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: style.color, width: 1.5),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(style.icon, color: style.color, size: 24),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
-                  fontSize: 14,
+                style: TextStyle(
+                  fontSize: AppType.body,
                   height: 20 / 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.neutral1,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),

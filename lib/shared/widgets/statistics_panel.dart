@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/statistics.dart';
 import 'charts/live_stats_widgets.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Tipo de prueba: cambia la gráfica de dispersión.
 enum LiveEvaluationKind { force, direction }
@@ -39,7 +40,7 @@ class StatisticsPanel extends StatelessWidget {
     return Container(
       color: AppColors.background,
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16, 16 + topPadding, 16, 24),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16 + topPadding, AppSpace.s16, AppSpace.s24),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           LiveStatsHeader(
             title: kind == LiveEvaluationKind.force ? 'Prueba de fuerza' : 'Prueba de dirección',
@@ -47,7 +48,7 @@ class StatisticsPanel extends StatelessWidget {
             done: done,
             total: totalThrows,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
 
           // ── Indicadores ───────────────────────────────────────────
           KpiGrid(tiles: [
@@ -63,7 +64,7 @@ class StatisticsPanel extends StatelessWidget {
               label: 'Precisión',
               value: '${stats.precision.toStringAsFixed(0)}%',
               caption: 'Lanzamientos de 3 o más',
-              color: AppColors.accent5,
+              color: AppColors.chart2,
               icon: Icons.gps_fixed_rounded,
               ring: stats.precision / 100,
             ),
@@ -78,13 +79,13 @@ class StatisticsPanel extends StatelessWidget {
               label: 'Efectivos · fallidos',
               value: '${stats.effectiveThrows} · ${stats.failedThrows}',
               caption: _streakCaption(points),
-              color: AppColors.success,
+              color: AppColors.chart3,
               icon: Icons.check_circle_outline_rounded,
             ),
           ]),
 
           if (handComparison != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             handComparison!,
           ],
 
@@ -205,8 +206,8 @@ class StatisticsPanel extends StatelessWidget {
         counts: counts,
         colors: [for (final d in distances) colorFor(d)],
       ),
-      const SizedBox(height: 4),
-      const Text('Distancia (m)', style: TextStyle(fontSize: 10.5, color: AppColors.neutral5)),
+      const SizedBox(height: AppSpace.s4),
+      Text('Distancia (m)', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
     ]);
   }
 }

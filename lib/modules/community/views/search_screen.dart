@@ -9,6 +9,8 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/feed_widgets.dart';
 import '../widgets/trending_tags.dart';
 import 'tag_screen.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 Future<void> openFeedSearch(BuildContext context, {String query = ''}) => Navigator.of(context)
     .push(MaterialPageRoute(builder: (_) => CommunitySearchScreen(initialQuery: query)));
@@ -147,15 +149,15 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        title: const Text('Buscar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+        backgroundColor: AppColors.surface,
+        elevation: AppElevation.none,
+        title: const Text('Buscar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
       ),
       body: Column(children: [
         Container(
-          color: AppColors.white,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          color: AppColors.surface,
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8),
           child: TextField(
             controller: _query,
             autofocus: widget.initialQuery.isEmpty,
@@ -181,8 +183,8 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                     ),
               isDense: true,
               filled: true,
-              fillColor: AppColors.neutral9,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+              fillColor: AppColors.background,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.xl), borderSide: BorderSide.none),
             ),
           ),
         ),
@@ -190,7 +192,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
         Expanded(
           child: ListView(
             controller: _scroll,
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s32),
             children: _searching ? _results() : _home(),
           ),
         ),
@@ -199,9 +201,9 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
   }
 
   Widget _tabs() => Container(
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          border: Border(bottom: BorderSide(color: AppColors.neutral8)),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border(bottom: BorderSide(color: AppColors.border)),
         ),
         child: Row(children: [
           for (final t in _Tab.values)
@@ -210,7 +212,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                 onTap: () => setState(() => _tab = t),
                 child: Container(
                   alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                   decoration: BoxDecoration(
                     border: Border(
                       bottom: BorderSide(color: _tab == t ? AppColors.primary : Colors.transparent, width: 2.5),
@@ -220,7 +222,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppType.label,
                         fontWeight: FontWeight.w800,
                         color: _tab == t ? AppColors.textPrimary : AppColors.textSecondary,
                       )),
@@ -231,18 +233,18 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
       );
 
   Widget _section(String title) => Padding(
-        padding: const EdgeInsets.fromLTRB(6, 12, 6, 6),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s6, AppSpace.s12, AppSpace.s6, AppSpace.s6),
         child: Text(title,
-            style: const TextStyle(
-                fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
+            style: TextStyle(
+                fontSize: AppType.caption, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
       );
 
   Widget _box(List<Widget> children) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.neutral8),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(children: [
           for (var i = 0; i < children.length; i++) ...[
@@ -253,8 +255,8 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
       );
 
   Widget _note(String text) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
-        child: Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary, height: 1.4)),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s32, horizontal: AppSpace.s20),
+        child: Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, height: 1.4)),
       );
 
   Widget _personTile(List<FeedPerson> list, int i) => FeedPersonTile(
@@ -279,7 +281,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
   /// Sin texto: etiquetas de la semana y personas sugeridas.
   List<Widget> _home() {
     if (_loadingHome) {
-      return const [Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))];
+      return const [Padding(padding: EdgeInsets.all(AppSpace.s40), child: Center(child: CircularProgressIndicator()))];
     }
     return [
       if (_trending.isNotEmpty) ...[
@@ -297,30 +299,30 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
 
   List<Widget> _results() {
     if (_loading) {
-      return const [Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))];
+      return const [Padding(padding: EdgeInsets.all(AppSpace.s40), child: Center(child: CircularProgressIndicator()))];
     }
     if (_error != null) {
       return [
         _note(_error!),
-        Center(child: OutlinedButton(onPressed: _search, child: const Text('Reintentar'))),
+        Center(child: AppButton.secondary(onPressed: _search, child: const Text('Reintentar'))),
       ];
     }
     final more = _loadingMore
-        ? const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
+        ? const Padding(padding: EdgeInsets.all(AppSpace.s16), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
         : const SizedBox.shrink();
     switch (_tab) {
       case _Tab.tags:
         return _tags.isEmpty
             ? [_note('No hay etiquetas que empiecen así.')]
-            : [const SizedBox(height: 8), _box([for (final t in _tags) FeedTagTile(t)])];
+            : [const SizedBox(height: AppSpace.s8), _box([for (final t in _tags) FeedTagTile(t)])];
       case _Tab.people:
         return _people.isEmpty
             ? [_note('No encontramos a nadie con ese nombre.')]
-            : [const SizedBox(height: 8), _box([for (var i = 0; i < _people.length; i++) _personTile(_people, i)])];
+            : [const SizedBox(height: AppSpace.s8), _box([for (var i = 0; i < _people.length; i++) _personTile(_people, i)])];
       case _Tab.posts:
         return _posts.isEmpty
             ? [_note('No hay publicaciones con ese texto que puedas ver.')]
-            : [const SizedBox(height: 8), for (final p in _posts) _postCard(p), more];
+            : [const SizedBox(height: AppSpace.s8), for (final p in _posts) _postCard(p), more];
       case _Tab.all:
         if (_tags.isEmpty && _people.isEmpty && _posts.isEmpty) {
           return [_note('No encontramos nada con “$_text”. Prueba con otra palabra, un nombre o una #etiqueta.')];
@@ -472,30 +474,30 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
     final tags = _result?.tags ?? const <FeedTag>[];
     final people = _result?.people ?? const <FeedPerson>[];
     Widget label(String t) => Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s2),
           child: Text(t,
-              style: const TextStyle(
-                  fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
+              style: TextStyle(
+                  fontSize: AppType.caption, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
         );
     return Material(
-      elevation: 10,
-      color: AppColors.white,
+      elevation: AppElevation.lg,
+      color: AppColors.surface,
       shadowColor: const Color(0x55000000),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 440),
         child: ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: [
           if (_loading && _result == null)
             const Padding(
-              padding: EdgeInsets.all(18),
+              padding: EdgeInsets.all(AppSpace.s16),
               child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))),
             ),
           if (tags.isNotEmpty) ...[
             label('ETIQUETAS'),
             for (final t in tags.take(3))
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
                 child: FeedTagTile(t, onTap: () => _go(() => openFeedTag(context, t.tag))),
               ),
           ],
@@ -505,20 +507,20 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
               InkWell(
                 onTap: () => _go(() => openFeedProfile(context, p.person.userId)),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
                   child: Row(children: [
                     FeedAvatar(p.person, radius: 16),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpace.s8),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(p.person.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+                            style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800)),
                         Text(p.person.subtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                            style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                       ]),
                     ),
                   ]),
@@ -526,26 +528,26 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
               ),
           ],
           if (!_loading && _result != null && tags.isEmpty && people.isEmpty)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(14, 14, 14, 6),
+            Padding(
+              padding: EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s12, AppSpace.s6),
               child: Text('Sin etiquetas ni personas con ese texto.',
-                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ),
           const Divider(height: 1),
           InkWell(
             onTap: _openAll,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
               child: Row(children: [
-                const Icon(Icons.search_rounded, size: 17, color: AppColors.primary),
-                const SizedBox(width: 8),
+                Icon(Icons.search_rounded, size: 17, color: AppColors.primary),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text('Ver todos los resultados de “$_text”',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                      style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primary)),
                 ),
-                const Icon(Icons.keyboard_return_rounded, size: 15, color: AppColors.primary),
+                Icon(Icons.keyboard_return_rounded, size: 15, color: AppColors.primary),
               ]),
             ),
           ),
@@ -566,20 +568,20 @@ class _CommunitySearchBoxState extends State<CommunitySearchBox> {
             onChanged: _onChanged,
             textInputAction: TextInputAction.search,
             onSubmitted: (_) => _openAll(),
-            style: const TextStyle(fontSize: 13.5),
+            style: const TextStyle(fontSize: AppType.bodySm),
             decoration: InputDecoration(
               hintText: 'Buscar personas, #etiquetas o publicaciones',
-              hintStyle: const TextStyle(fontSize: 13, color: AppColors.neutral5),
+              hintStyle: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
               prefixIcon: const Icon(Icons.search_rounded, size: 19),
               prefixIconConstraints: const BoxConstraints(minWidth: 38),
               isDense: true,
               filled: true,
-              fillColor: AppColors.neutral9,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+              fillColor: AppColors.background,
+              contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.xl), borderSide: BorderSide.none),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                borderSide: BorderSide(color: AppColors.primary, width: 1.5),
               ),
             ),
           ),

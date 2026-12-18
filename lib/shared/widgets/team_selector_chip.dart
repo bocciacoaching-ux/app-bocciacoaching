@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import 'user_avatar.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Chip del AppBar que muestra el equipo activo y abre el end-drawer
 /// de cambio de equipo al ser pulsado.
@@ -42,17 +43,17 @@ class TeamSelectorChip extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxChipWidth),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            border: Border.all(color: AppColors.neutral7),
-            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildAvatar(),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Flexible(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,8 +63,8 @@ class TeamSelectorChip extends StatelessWidget {
                       teamName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11,
+                      style: TextStyle(
+                        fontSize: AppType.caption,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
@@ -73,16 +74,16 @@ class TeamSelectorChip extends StatelessWidget {
                         teamSubtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 9,
+                        style: TextStyle(
+                          fontSize: AppType.caption,
                           color: AppColors.textSecondary,
                         ),
                       ),
                   ],
                 ),
               ),
-              const SizedBox(width: 2),
-              const Icon(
+              const SizedBox(width: AppSpace.s2),
+              Icon(
                 Icons.arrow_drop_down,
                 color: AppColors.textSecondary,
                 size: 18,
@@ -100,10 +101,10 @@ class TeamSelectorChip extends StatelessWidget {
         source: teamImageUrl,
         width: _avatarSize,
         height: _avatarSize,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         fallback: _fallbackAvatar(),
         loading: _placeholder(
-          child: const SizedBox(
+          child: SizedBox(
             width: 14,
             height: 14,
             child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
@@ -120,21 +121,21 @@ class TeamSelectorChip extends StatelessWidget {
       return _placeholder(
         child: Text(
           initial,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.primary,
             fontWeight: FontWeight.bold,
-            fontSize: 14,
+            fontSize: AppType.body,
           ),
         ),
       );
     }
     if (teamFlag.isNotEmpty) {
       return _placeholder(
-        child: Text(teamFlag, style: const TextStyle(fontSize: 14)),
+        child: Text(teamFlag, style: const TextStyle(fontSize: AppType.body)),
       );
     }
     return _placeholder(
-      child: const Icon(
+      child: Icon(
         Icons.group_outlined,
         color: AppColors.primary,
         size: 16,
@@ -148,7 +149,7 @@ class TeamSelectorChip extends StatelessWidget {
       height: _avatarSize,
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       alignment: Alignment.center,
       child: child,

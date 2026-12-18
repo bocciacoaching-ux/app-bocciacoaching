@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/services/session_schedule_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 enum SessionScheduleMode { copy, move }
 
@@ -19,7 +21,7 @@ Future<bool> showSessionScheduleSheet(BuildContext context, String sessionId, Se
       ? await showDialog<bool>(
           context: context,
           builder: (_) => Dialog(
-            insetPadding: const EdgeInsets.all(24),
+            insetPadding: const EdgeInsets.all(AppSpace.s24),
             child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: body),
           ),
         )
@@ -160,16 +162,16 @@ class _ScheduleFormState extends State<_ScheduleForm> {
     Widget content;
     if (o == null) {
       content = Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s32),
         child: Center(
           child: _loadError == null
               ? const CircularProgressIndicator()
-              : Text(_loadError!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.error)),
+              : Text(_loadError!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.error)),
         ),
       );
     } else if (!_copy && !o.canMove) {
-      content = const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
+      content = Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpace.s16),
         child: Text(
           'Esta sesión ya se inició, así que no se puede mover de día. Puedes copiarla a otro día.',
           style: TextStyle(color: AppColors.textSecondary, height: 1.4),
@@ -180,17 +182,17 @@ class _ScheduleFormState extends State<_ScheduleForm> {
       content = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Text(
           'Sesión del ${scheduleDateLabel(o.date)}${o.scheduledTime == null ? '' : ' a las ${o.scheduledTime}'} · ${o.athleteName}',
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpace.s12),
         OutlinedButton.icon(
           onPressed: _saving ? null : _pickDate,
           style: OutlinedButton.styleFrom(minimumSize: const Size(48, 52), alignment: Alignment.centerLeft),
           icon: const Icon(Icons.event_outlined),
           label: Text(_date == null ? (_copy ? 'Elegir el día de la copia' : 'Elegir el nuevo día') : scheduleDateLabel(_date!)),
         ),
-        const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        const SizedBox(height: AppSpace.s8),
+        Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
           ChoiceChip(
             label: Text(sameTime),
             selected: _time == null,
@@ -204,12 +206,12 @@ class _ScheduleFormState extends State<_ScheduleForm> {
           ),
         ]),
         if (_copy) ...[
-          const SizedBox(height: 16),
-          const Text('Para quién', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 2),
-          const Text('La copia va a la semana planificada de cada atleta que contiene ese día.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s16),
+          const Text('Para quién', style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+          const SizedBox(height: AppSpace.s2),
+          Text('La copia va a la semana planificada de cada atleta que contiene ese día.',
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s6),
           for (final a in o.athletes)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
@@ -225,51 +227,47 @@ class _ScheduleFormState extends State<_ScheduleForm> {
                     ? 'Sin semana planificada ese día'
                     : 'Plan hasta el ${a.to.day} ${_months[a.to.month - 1]} ${a.to.year}',
                 style: TextStyle(
-                    fontSize: 12, color: _date != null && !a.covers(_date!) ? AppColors.error : AppColors.textSecondary),
+                    fontSize: AppType.label, color: _date != null && !a.covers(_date!) ? AppColors.error : AppColors.textSecondary),
               ),
             ),
           if (o.athletes.isEmpty)
-            const Text('No hay atletas con semanas planificadas desde hoy.',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text('No hay atletas con semanas planificadas desde hoy.',
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ] else ...[
-          const SizedBox(height: 12),
-          const Text(
+          const SizedBox(height: AppSpace.s12),
+          Text(
             'Se puede mover mientras no se haya iniciado. El atleta recibe un aviso con la nueva fecha.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
         ],
         if (_error != null) ...[
-          const SizedBox(height: 10),
-          Text(_error!, style: const TextStyle(color: AppColors.error)),
+          const SizedBox(height: AppSpace.s8),
+          Text(_error!, style: TextStyle(color: AppColors.error)),
         ],
       ]);
     }
 
     final canSubmit = o != null && (_copy || o.canMove) && !_saving;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s8, AppSpace.s20, AppSpace.s20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           Icon(_copy ? Icons.copy_all_rounded : Icons.event_repeat_rounded, color: AppColors.primary),
-          const SizedBox(width: 10),
-          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(width: AppSpace.s8),
+          Text(title, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w700)),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         content,
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpace.s16),
         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
           TextButton(
               onPressed: _saving ? null : () => Navigator.of(context).pop(false),
               child: Text(canSubmit || _saving ? 'Cancelar' : 'Cerrar')),
           if (o != null && (_copy || o.canMove)) ...[
-            const SizedBox(width: 8),
-            FilledButton(
-              onPressed: canSubmit ? _submit : null,
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary, minimumSize: const Size(48, 44)),
-              child: _saving
+            const SizedBox(width: AppSpace.s8),
+            AppButton.primary(onPressed: canSubmit ? _submit : null, size: AppButtonSize.sm, child: _saving
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : Text(_copy ? 'Copiar' : 'Mover'),
-            ),
+                  : Text(_copy ? 'Copiar' : 'Mover')),
           ],
         ]),
       ]),

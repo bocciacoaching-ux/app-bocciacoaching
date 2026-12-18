@@ -8,6 +8,8 @@ import '../../data/providers/notification_provider.dart';
 import '../../data/providers/session_provider.dart';
 import 'notification_ui.dart';
 import 'app_modal.dart';
+import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 
 /// Modelo UI de notificación (compatibilidad con código anterior).
 class AppNotification {
@@ -71,16 +73,16 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
 
     return Container(
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.82),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         // ── Encabezado de la marca ───────────────────────────────────
         Container(
-          padding: const EdgeInsets.fromLTRB(20, 10, 12, 16),
-          decoration: const BoxDecoration(
+          padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s8, AppSpace.s12, AppSpace.s16),
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
               begin: Alignment.topLeft,
@@ -93,18 +95,18 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.onColorOverlay,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: const Icon(Icons.notifications_rounded, color: AppColors.white),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('Notificaciones',
-                      style: TextStyle(color: AppColors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                      style: TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
                   Text(unread > 0 ? '$unread sin leer' : 'Estás al día',
-                      style: TextStyle(color: AppColors.white.withValues(alpha: 0.85), fontSize: 12.5)),
+                      style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
                 ]),
               ),
               if (unread > 0)
@@ -124,7 +126,7 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
 
         // ── Todas / No leídas ────────────────────────────────────────
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s4),
           child: SegmentedButton<bool>(
             segments: [
               const ButtonSegment(value: false, label: Text('Todas')),
@@ -143,20 +145,11 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
             child: SizedBox(
               width: double.infinity,
               height: 48,
-              child: FilledButton.icon(
-                onPressed: _openAll,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                icon: const Icon(Icons.open_in_full_rounded, size: 18),
-                label: const Text('Ver todas las notificaciones'),
-              ),
+              child: AppButton.primary(onPressed: _openAll, icon: const Icon(Icons.open_in_full_rounded, size: 18), child: const Text('Ver todas las notificaciones')),
             ),
           ),
         ),
@@ -166,28 +159,28 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
 
   Widget _content(NotificationProvider provider, List<NotificationMessage> list) {
     if (provider.isLoading && provider.notifications.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(36),
+      return Padding(
+        padding: EdgeInsets.all(AppSpace.s32),
         child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
       );
     }
     if (provider.hasError && provider.notifications.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
-          const SizedBox(height: 8),
+          Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
+          const SizedBox(height: AppSpace.s8),
           Text(provider.errorMessage ?? 'No se pudieron cargar las notificaciones.',
-              textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+              textAlign: TextAlign.center, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
         ]),
       );
     }
     if (list.isEmpty) return SingleChildScrollView(child: NotificationEmpty(filtered: _unreadOnly));
     return ListView.separated(
       shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8),
       itemCount: list.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
       itemBuilder: (context, i) {
         final n = list[i];
         return NotificationCard(

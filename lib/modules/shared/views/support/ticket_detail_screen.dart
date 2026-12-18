@@ -7,6 +7,8 @@ import 'support_ticket_ui.dart';
 import 'support_flow.dart';
 
 import '../../../../shared/widgets/app_notice.dart';
+import '../../../../core/theme/app_dimens.dart';
+import '../../../../shared/widgets/app_button.dart';
 /// Seguimiento de un ticket: descripción, conversación con soporte,
 /// imágenes adjuntas y respuesta con imágenes.
 class TicketDetailScreen extends StatefulWidget {
@@ -132,10 +134,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             onPressed: () => Navigator.of(ctx).pop(false),
             child: const Text('Cancelar'),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Cerrar ticket'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Cerrar ticket')),
         ],
       ),
     );
@@ -180,33 +179,33 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           scrolledUnderElevation: 1,
           automaticallyImplyLeading: false,
           leading: widget.embedded
               ? null
-              : IconButton(
+              : IconButton(tooltip: 'Volver',
                   icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
                   color: AppColors.textSecondary,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
           title: Text(
             ticket?.ticketNumber ?? 'Ticket',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
-              fontSize: 17,
+              fontSize: AppType.bodyLg,
             ),
           ),
           actions: [
             IconButton(
               tooltip: 'Actualizar',
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
+              icon: Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
               onPressed: _loading ? null : _load,
             ),
             if (ticket != null && !ticket.isClosed)
               PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
+                icon: Icon(Icons.more_vert_rounded, color: AppColors.textSecondary),
                 onSelected: (v) {
                   if (v == 'close') _close();
                 },
@@ -244,10 +243,10 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             child: ListView(
               controller: _scrollCtrl,
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s16),
               children: [
                 _header(ticket),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.s16),
                 if (ticket.status == 'EsperandoUsuario') ...[
                   _banner(
                     icon: Icons.reply_rounded,
@@ -255,7 +254,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     bg: AppColors.warningBg,
                     text: 'El equipo de soporte espera tu respuesta para continuar.',
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.s16),
                 ],
                 if (ticket.status == 'Resuelto') ...[
                   _banner(
@@ -269,17 +268,17 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                       child: const Text('Cerrar'),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.s16),
                 ],
                 const Text('Seguimiento',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                const SizedBox(height: 10),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+                const SizedBox(height: AppSpace.s8),
                 if (visibleMessages.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: AppSpace.s12),
                     child: Text(
                       'Aún no hay respuestas. Te avisaremos por correo cuando el equipo de soporte responda.',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                      style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
                     ),
                   ),
                 ...visibleMessages.map((m) => _MessageBubble(ticket: ticket, message: m)),
@@ -294,13 +293,11 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
 
   Widget _header(SupportTicketDetail t) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.03), blurRadius: 6, offset: Offset(0, 2)),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -311,21 +308,21 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
               Expanded(
                 child: Text(
                   t.subject,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                    fontSize: AppType.bodyLg,
                     color: AppColors.textPrimary,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               TicketStatusChip(status: t.status),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Wrap(
-            spacing: 14,
-            runSpacing: 6,
+            spacing: AppSpace.s12,
+            runSpacing: AppSpace.s6,
             children: [
               _meta(TicketLabels.categoryIcons[t.category] ?? Icons.label_outline,
                   TicketLabels.category(t.category)),
@@ -337,10 +334,10 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           const Divider(height: 24),
           SelectableText(
             t.description,
-            style: const TextStyle(fontSize: 14, height: 1.45, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: AppType.body, height: 1.45, color: AppColors.textPrimary),
           ),
           if (t.initialAttachments.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             TicketAttachmentsWrap(ticketId: t.ticketId, attachments: t.initialAttachments),
           ],
         ],
@@ -352,9 +349,9 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 15, color: color ?? AppColors.textSecondary),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpace.s4),
           Text(text,
-              style: TextStyle(fontSize: 12, color: color ?? AppColors.textSecondary)),
+              style: TextStyle(fontSize: AppType.label, color: color ?? AppColors.textSecondary)),
         ],
       );
 
@@ -366,15 +363,15 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     Widget? action,
   }) =>
       Container(
-        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s8, AppSpace.s8),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(
           children: [
             Icon(icon, color: color, size: 20),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(text,
-                  style: TextStyle(fontSize: 13, color: color, height: 1.35)),
+                  style: TextStyle(fontSize: AppType.bodySm, color: color, height: 1.35)),
             ),
             if (action != null) action,
           ],
@@ -384,12 +381,10 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
   Widget _composer() {
     final bottom = MediaQuery.of(context).padding.bottom;
     return Container(
-      padding: EdgeInsets.fromLTRB(12, 8, 12, 8 + bottom),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s8 + bottom),
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        boxShadow: [
-          BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.06), blurRadius: 8, offset: Offset(0, -2)),
-        ],
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -400,7 +395,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             size: 60,
             onRemove: (i) => setState(() => _images.removeAt(i)),
           ),
-          if (_images.isNotEmpty) const SizedBox(height: 6),
+          if (_images.isNotEmpty) const SizedBox(height: AppSpace.s6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -426,20 +421,20 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     counterText: '',
                     isDense: true,
                     filled: true,
-                    fillColor: AppColors.neutral9,
+                    fillColor: AppColors.background,
                     contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
                       borderSide: BorderSide.none,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpace.s6),
               _sending
                   ? const Padding(
-                      padding: EdgeInsets.all(12),
+                      padding: EdgeInsets.all(AppSpace.s12),
                       child: SizedBox(
                         width: 22,
                         height: 22,
@@ -449,7 +444,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                   : IconButton.filled(
                       tooltip: 'Enviar',
                       onPressed: _send,
-                      style: IconButton.styleFrom(backgroundColor: AppColors.primary),
+                      style: IconButton.styleFrom(backgroundColor: AppColors.primaryFill),
                       icon: const Icon(Icons.send_rounded, color: AppColors.white, size: 20),
                     ),
             ],
@@ -463,15 +458,15 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     final bottom = MediaQuery.of(context).padding.bottom;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + bottom),
+      padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12 + bottom),
       color: AppColors.surface,
       child: Row(
         children: [
-          const Icon(Icons.lock_outline_rounded, color: AppColors.textSecondary, size: 18),
-          const SizedBox(width: 8),
-          const Expanded(
+          Icon(Icons.lock_outline_rounded, color: AppColors.textSecondary, size: 18),
+          const SizedBox(width: AppSpace.s8),
+          Expanded(
             child: Text('Este ticket está cerrado.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
           ),
           TextButton.icon(
             onPressed: () async {
@@ -506,18 +501,18 @@ class _MessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     if (message.isSystem) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
         child: Center(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
             decoration: BoxDecoration(
-              color: AppColors.neutral8,
-              borderRadius: BorderRadius.circular(20),
+              color: AppColors.surfaceVariant,
+              borderRadius: BorderRadius.circular(AppRadius.xl),
             ),
             child: Text(
               '${message.body} · ${relativeTicketDate(message.createdAt)}',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
           ),
         ),
@@ -531,49 +526,44 @@ class _MessageBubble extends StatelessWidget {
         .toList();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
       child: Row(
         mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!mine) ...[
-            const CircleAvatar(
+            CircleAvatar(
               radius: 14,
               backgroundColor: AppColors.primary10,
               child: Icon(Icons.support_agent_rounded, size: 16, color: AppColors.primary),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
           ],
           Flexible(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s8),
                 decoration: BoxDecoration(
-                  color: mine ? AppColors.primary : AppColors.surface,
+                  color: mine ? AppColors.primaryFill : AppColors.surface,
                   borderRadius: BorderRadius.only(
-                    topLeft: const Radius.circular(14),
-                    topRight: const Radius.circular(14),
+                    topLeft: const Radius.circular(AppRadius.md),
+                    topRight: const Radius.circular(AppRadius.md),
                     bottomLeft: Radius.circular(mine ? 14 : 4),
                     bottomRight: Radius.circular(mine ? 4 : 14),
                   ),
-                  boxShadow: const [
-                    BoxShadow(
-                        color: Color.fromRGBO(0, 0, 0, 0.04),
-                        blurRadius: 4,
-                        offset: Offset(0, 1)),
-                  ],
+                  boxShadow: AppShadow.sm,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (!mine)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
+                        padding: const EdgeInsets.only(bottom: AppSpace.s4),
                         child: Text(
                           message.authorName ?? 'Equipo de soporte',
-                          style: const TextStyle(
-                            fontSize: 12,
+                          style: TextStyle(
+                            fontSize: AppType.label,
                             fontWeight: FontWeight.bold,
                             color: AppColors.primary,
                           ),
@@ -582,26 +572,26 @@ class _MessageBubble extends StatelessWidget {
                     SelectableText(
                       message.body,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppType.body,
                         height: 1.4,
                         color: mine ? AppColors.white : AppColors.textPrimary,
                       ),
                     ),
                     if (attachments.isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpace.s8),
                       TicketAttachmentsWrap(
                         ticketId: ticket.ticketId,
                         attachments: attachments,
                         size: 76,
                       ),
                     ],
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Align(
                       alignment: Alignment.bottomRight,
                       child: Text(
                         formatTicketDate(message.createdAt),
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: AppType.caption,
                           color: mine
                               ? AppColors.white.withAlpha(190)
                               : AppColors.textSecondary,
@@ -627,17 +617,17 @@ class _ErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.neutral5),
-              const SizedBox(height: 12),
+              Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.iconMuted),
+              const SizedBox(height: AppSpace.s12),
               Text(message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textSecondary)),
-              const SizedBox(height: 12),
-              OutlinedButton(onPressed: onRetry, child: const Text('Reintentar')),
+                  style: TextStyle(color: AppColors.textSecondary)),
+              const SizedBox(height: AppSpace.s12),
+              AppButton.secondary(onPressed: onRetry, child: const Text('Reintentar')),
             ],
           ),
         ),

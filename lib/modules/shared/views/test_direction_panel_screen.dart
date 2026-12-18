@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/charts/live_stats_widgets.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/direction_test_provider.dart';
 import '../../../data/providers/session_provider.dart';
@@ -16,6 +17,8 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class TestDirectionPanelScreen extends StatefulWidget {
   const TestDirectionPanelScreen({super.key});
 
@@ -53,7 +56,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.surface,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Test de Dirección - Inicio',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -61,109 +64,98 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           ),
         ),
         backgroundColor: AppColors.surface,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        elevation: AppElevation.none,
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
       body: SafeArea(
         top: false,
         bottom: false,
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            24,
-            24,
-            24,
-            24 + MediaQuery.of(context).padding.bottom,
+            AppSpace.s24,
+            AppSpace.s24,
+            AppSpace.s24,
+            AppSpace.s24 + MediaQuery.of(context).padding.bottom,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'Configurar Nueva Evaluación',
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: AppType.title,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.neutral1,
+                  color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
               TextField(
                 controller: _evalNameController,
                 decoration: InputDecoration(
                   labelText: 'Nombre de la Evaluación',
                   filled: true,
-                  fillColor: AppColors.neutral9,
+                  fillColor: AppColors.background,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     borderSide: BorderSide.none,
                   ),
                   prefixIcon: const Icon(Icons.edit_note),
                 ),
               ),
-              const SizedBox(height: 24),
-              const Text(
+              const SizedBox(height: AppSpace.s24),
+              Text(
                 'Seleccionar Atletas',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: AppType.bodyLg,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.neutral2,
+                  color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _buildAthleteSearch(provider),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               if (provider.selectedAthletes.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                   child: Text(
                     'Agrega al menos un atleta para comenzar',
                     style: TextStyle(
                       color: AppColors.warning,
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
                 ),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AppSpace.s8,
+                runSpacing: AppSpace.s8,
                 children: provider.selectedAthletes
                     .map<Widget>(
                       (athlete) => InputChip(
                         label: Text(athlete.name),
                         onDeleted: () => provider.removeAthlete(athlete.id),
                         backgroundColor: AppColors.infoBg,
-                        labelStyle: const TextStyle(color: AppColors.primary),
+                        labelStyle: TextStyle(color: AppColors.primary),
                         deleteIconColor: AppColors.primary,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                       ),
                     )
                     .toList(),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
               EvaluationHandSelector(
                 value: provider.hands,
                 zones: provider.zoneCount == 0 ? 36 : provider.zoneCount,
                 onChanged: provider.setHands,
               ),
-              const SizedBox(height: 32),
-              ElevatedButton(
-                onPressed: provider.selectedAthletes.isEmpty ||
+              const SizedBox(height: AppSpace.s32),
+              AppButton.primary(onPressed: provider.selectedAthletes.isEmpty ||
                         _evalNameController.text.isEmpty ||
                         provider.isLoading
                     ? null
-                    : () => _startNewEvaluation(context, provider),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.white,
-                  padding: const EdgeInsets.all(20),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 2,
-                ),
-                child: provider.isLoading
+                    : () => _startNewEvaluation(context, provider), expand: true, child: provider.isLoading
                     ? const SizedBox(
                         width: 20,
                         height: 20,
@@ -175,12 +167,11 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                     : const Text(
                         'INICIAR EVALUACIÓN',
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: AppType.bodyLg,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.1,
                         ),
-                      ),
-              ),
+                      )),
             ],
           ),
         ),
@@ -250,21 +241,21 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
     // Si no hay miembros cargados, mostrar aviso en lugar del buscador
     if (members.isEmpty) {
       return Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.warningBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.warning.withAlpha(80)),
         ),
-        child: const Row(
+        child: Row(
           children: [
             Icon(Icons.info_outline, color: AppColors.warning, size: 20),
-            SizedBox(width: 10),
+            SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
                 'No hay atletas registrados en el equipo. Agrega atletas al equipo antes de crear una evaluación.',
                 style: TextStyle(
-                    fontSize: 13, color: AppColors.warning, height: 1.4),
+                    fontSize: AppType.bodySm, color: AppColors.warning, height: 1.4),
               ),
             ),
           ],
@@ -304,9 +295,9 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
             hintText: 'Buscar atleta del equipo…',
             prefixIcon: const Icon(Icons.person_search_outlined),
             filled: true,
-            fillColor: AppColors.neutral9,
+            fillColor: AppColors.background,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               borderSide: BorderSide.none,
             ),
           ),
@@ -316,13 +307,13 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
         return Align(
           alignment: Alignment.topLeft,
           child: Material(
-            elevation: 4,
-            borderRadius: BorderRadius.circular(12),
+            elevation: AppElevation.md,
+            borderRadius: BorderRadius.circular(AppRadius.md),
             color: AppColors.surface,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 220),
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
                 shrinkWrap: true,
                 itemCount: options.length,
                 separatorBuilder: (_, __) =>
@@ -335,16 +326,16 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                       image: member.image,
                       name: member.fullName,
                       radius: 16,
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       backgroundColor: AppColors.infoBg,
                       foregroundColor: AppColors.primary,
                     ),
                     title: Text(member.fullName,
-                        style: const TextStyle(fontSize: 14)),
+                        style: const TextStyle(fontSize: AppType.body)),
                     subtitle: member.category != null
                         ? Text(member.category!,
-                            style: const TextStyle(
-                                fontSize: 12, color: AppColors.textSecondary))
+                            style: TextStyle(
+                                fontSize: AppType.label, color: AppColors.textSecondary))
                         : null,
                     onTap: () => onSelected(member),
                   );
@@ -381,8 +372,8 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           children: [
             Text(
               'Evaluación de Dirección',
-              style: const TextStyle(
-                fontSize: 16,
+              style: TextStyle(
+                fontSize: AppType.bodyLg,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
               ),
@@ -390,8 +381,8 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
             ),
             Text(
               'Tiro ${provider.currentShotNumber} de ${provider.totalShots}',
-              style: const TextStyle(
-                fontSize: 13,
+              style: TextStyle(
+                fontSize: AppType.bodySm,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -400,14 +391,14 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
         actions: [
           // Progress percentage
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: AppSpace.s8),
             child: Center(
               child: Text(
                 '${(progressPct * 100).toStringAsFixed(0)}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: AppColors.primary,
-                  fontSize: 15,
+                  fontSize: AppType.body,
                 ),
               ),
             ),
@@ -417,10 +408,10 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           Builder(
             builder: (ctx) => IconButton(
               icon: Container(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(AppSpace.s6),
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.primaryFill,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: const Icon(
                   Icons.bar_chart_rounded,
@@ -434,7 +425,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           ),
         ],
         backgroundColor: AppColors.surface,
-        elevation: 0.5,
+        elevation: AppElevation.sm,
       ),
       body: SafeArea(
         top: false,
@@ -458,16 +449,16 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                         selection: provider.currentSelection,
                                         onTargetTap: provider.setSelection,
                                       ),
-                                      const SizedBox(height: 8),
+                                      const SizedBox(height: AppSpace.s8),
                                       Container(
                                         width: targetSize,
                                         padding: const EdgeInsets.symmetric(
-                                          vertical: 6,
+                                          vertical: AppSpace.s6,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.neutral2,
+                                          color: AppColors.textPrimary,
                                           borderRadius:
-                                              BorderRadius.circular(4),
+                                              BorderRadius.circular(AppRadius.xs),
                                         ),
                                         child: const Center(
                                           child: Text(
@@ -475,13 +466,13 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                             style: TextStyle(
                                               color: AppColors.white,
                                               fontWeight: FontWeight.bold,
-                                              fontSize: 13,
+                                              fontSize: AppType.bodySm,
                                               letterSpacing: 1.2,
                                             ),
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(height: 12),
+                                      const SizedBox(height: AppSpace.s12),
                                       SizedBox(
                                         width: targetSize,
                                         child: _DeviationIndicator(
@@ -498,7 +489,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                               // ── Shot info card ──
                               _buildShotInfoCard(provider, config),
 
-                              const SizedBox(height: 20),
+                              const SizedBox(height: AppSpace.s20),
 
                               // ── Causa y observaciones ──
                               Row(
@@ -507,25 +498,25 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                     'Causa y observaciones',
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 16,
+                                      fontSize: AppType.bodyLg,
                                     ),
                                   ),
-                                  const Text(
+                                  Text(
                                     '*',
                                     style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: AppType.bodyLg,
                                       color: AppColors.error,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: AppSpace.s12),
 
                               // ── Cause chips (Dirección / Fuerza / Trayectoria / Cadencia) ──
                               _buildCauseChips(provider),
 
-                              const SizedBox(height: 16),
+                              const SizedBox(height: AppSpace.s16),
 
                               // ── Observations text field ──
                               TextField(
@@ -536,42 +527,42 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                   filled: true,
                                   fillColor: AppColors.surface,
                                   border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(AppRadius.md),
                                     borderSide: BorderSide(
-                                      color: AppColors.neutral7,
+                                      color: AppColors.border,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(AppRadius.md),
                                     borderSide: BorderSide(
-                                      color: AppColors.neutral7,
+                                      color: AppColors.border,
                                     ),
                                   ),
                                 ),
                                 onChanged: (_) => setState(() {}),
                               ),
 
-                              const SizedBox(height: 28),
+                              const SizedBox(height: AppSpace.s24),
 
                               // ── Navigation buttons ──
                               _buildNavigationButtons(provider, config),
 
                               // ── Current box label ──
                               Padding(
-                                padding: const EdgeInsets.only(top: 8),
+                                padding: const EdgeInsets.only(top: AppSpace.s8),
                                 child: Align(
                                   alignment: Alignment.centerRight,
                                   child: Text(
                                     'Cajón n° ${config.boxNumber}',
-                                    style: const TextStyle(
-                                      fontSize: 12,
+                                    style: TextStyle(
+                                      fontSize: AppType.label,
                                       color: AppColors.textSecondary,
                                     ),
                                   ),
                                 ),
                               ),
 
-                              const SizedBox(height: 24),
+                              const SizedBox(height: AppSpace.s24),
           ],
           stats: Container(color: AppColors.surface, child: StatisticsPanel(stats: provider.stats, kind: LiveEvaluationKind.direction, totalThrows: provider.totalShots, handComparison: _handComparison(provider))),
         ),
@@ -605,60 +596,54 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral7),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppShadow.sm,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       child: Row(
         children: [
           // Zona chip
           Flexible(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
               decoration: BoxDecoration(
-                color: AppColors.neutral8,
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Text(
                 'Zona ${config.boxNumber}',
-                style: const TextStyle(
-                  fontSize: 14,
+                style: TextStyle(
+                  fontSize: AppType.body,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.neutral1,
+                  color: AppColors.textPrimary,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           // Distance chip
           Flexible(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
               decoration: BoxDecoration(
-                color: AppColors.neutral8,
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.surfaceVariant,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.straighten,
-                      size: 15, color: AppColors.neutral3),
-                  const SizedBox(width: 4),
+                  Icon(Icons.straighten,
+                      size: 15, color: AppColors.textSecondary),
+                  const SizedBox(width: AppSpace.s4),
                   Flexible(
                     child: Text(
                       '${config.targetDistance.toStringAsFixed(1)} m.',
-                      style: const TextStyle(
-                        fontSize: 14,
+                      style: TextStyle(
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.neutral1,
+                        color: AppColors.textPrimary,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -667,26 +652,26 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           // Puntuación label + circle
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Puntuación:',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: AppType.bodySm,
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               Container(
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
                   color: provider.currentScore != null
                       ? _zoneColor(provider.currentScore!)
-                      : AppColors.neutral6,
+                      : AppColors.iconMuted,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
@@ -695,7 +680,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                         ? '${provider.currentScore}'
                         : '-',
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: AppType.bodyLg,
                       fontWeight: FontWeight.bold,
                       color: AppColors.white,
                     ),
@@ -713,8 +698,8 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
 
   Widget _buildCauseChips(DirectionTestProvider provider) {
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: AppSpace.s8,
+      runSpacing: AppSpace.s8,
       children: [
         _buildSingleCauseChip(
           label: 'Dirección',
@@ -749,12 +734,12 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          color: isSelected ? AppColors.primaryFill : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.neutral7,
+            color: isSelected ? AppColors.primary : AppColors.border,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -763,7 +748,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           children: [
             if (isSelected)
               const Padding(
-                padding: EdgeInsets.only(right: 6),
+                padding: EdgeInsets.only(right: AppSpace.s6),
                 child: Icon(
                   Icons.check,
                   size: 16,
@@ -773,7 +758,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
             Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppType.bodySm,
                 fontWeight: FontWeight.w600,
                 color: isSelected ? AppColors.white : AppColors.textPrimary,
               ),
@@ -796,30 +781,19 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               if (config.prevBox != null)
                 Text(
                   'Cajón n° ${config.prevBox}',
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: TextStyle(
+                    fontSize: AppType.label,
                     color: AppColors.textSecondary,
                   ),
                 ),
-              const SizedBox(height: 4),
-              OutlinedButton(
-                onPressed: provider.currentShotNumber > 1
+              const SizedBox(height: AppSpace.s4),
+              AppButton.secondary(onPressed: provider.currentShotNumber > 1
                     ? () => provider.previousShot()
-                    : null,
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  side: const BorderSide(color: AppColors.neutral7),
-                  foregroundColor: AppColors.neutral4,
-                ),
-                child: const Text('Anterior'),
-              ),
+                    : null, color: AppColors.textSecondary, expand: true, child: const Text('Anterior')),
             ],
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppSpace.s16),
         // Next / Finish
         Expanded(
           child: Column(
@@ -827,30 +801,19 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               if (config.nextBox != null)
                 Text(
                   'Cajón n° ${config.nextBox}',
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: TextStyle(
+                    fontSize: AppType.label,
                     color: AppColors.textSecondary,
                   ),
                 ),
-              if (config.nextBox == null) const SizedBox(height: 14),
-              const SizedBox(height: 4),
-              ElevatedButton(
-                onPressed: provider.canGoNext && !provider.isLoading
+              if (config.nextBox == null) const SizedBox(height: AppSpace.s12),
+              const SizedBox(height: AppSpace.s4),
+              AppButton.primary(onPressed: provider.canGoNext && !provider.isLoading
                     ? () {
                         _targetKey.currentState?.reset();
                         provider.nextShot();
                       }
-                    : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.white,
-                  minimumSize: const Size(double.infinity, 50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  elevation: 0,
-                ),
-                child: provider.isLoading
+                    : null, expand: true, child: provider.isLoading
                     ? const SizedBox(
                         width: 18,
                         height: 18,
@@ -866,8 +829,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                         ),
-                      ),
-              ),
+                      )),
             ],
           ),
         ),
@@ -877,24 +839,8 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
 
   // ── Helper methods ─────────────────────────────────────────────────
 
-  Color _zoneColor(int score) {
-    switch (score) {
-      case 0:
-        return const Color(0xFFEF4444);
-      case 1:
-        return const Color(0xFFF97316);
-      case 2:
-        return const Color(0xFFFBBF24);
-      case 3:
-        return const Color(0xFF38BDF8);
-      case 4:
-        return const Color(0xFF34D399);
-      case 5:
-        return const Color(0xFF22C55E);
-      default:
-        return AppColors.neutral5;
-    }
-  }
+  /// Mismos colores de puntaje (0 rojo → 5 verde) que en el resto de la app.
+  Color _zoneColor(int score) => scoreColor(score);
 }
 
 /// Muestra hacia que lado se desvio la bola (detectado automaticamente segun
@@ -929,16 +875,16 @@ class _DeviationIndicator extends StatelessWidget {
           : AppColors.warning;
       return Expanded(
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: hasSelection ? () => onChanged(value) : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
             decoration: BoxDecoration(
               color: selected ? color.withValues(alpha: 0.14) : AppColors.surface,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(
-                color: selected ? color : AppColors.neutral7,
+                color: selected ? color : AppColors.border,
                 width: selected ? 1.6 : 1,
               ),
             ),
@@ -947,14 +893,14 @@ class _DeviationIndicator extends StatelessWidget {
               children: [
                 Icon(icon,
                     size: 18,
-                    color: selected ? color : AppColors.neutral5),
-                const SizedBox(width: 6),
+                    color: selected ? color : AppColors.iconMuted),
+                const SizedBox(width: AppSpace.s6),
                 Flexible(
                   child: Text(
                     label,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppType.bodySm,
                       fontWeight: selected ? FontWeight.bold : FontWeight.w500,
                       color: selected ? color : AppColors.textSecondary,
                     ),
@@ -972,43 +918,43 @@ class _DeviationIndicator extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.swap_horiz_rounded,
+            Icon(Icons.swap_horiz_rounded,
                 size: 18, color: AppColors.primary),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             const Text(
               'Desviación',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             if (hasSelection)
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
                 decoration: BoxDecoration(
                   color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Text(
+                child: Text(
                   'automática',
-                  style: TextStyle(fontSize: 10.5, color: AppColors.primary),
+                  style: TextStyle(fontSize: AppType.caption, color: AppColors.primary),
                 ),
               ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Row(
           children: [
             option(DirectionDeviation.left, Icons.west_rounded, 'Izquierda'),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             option(DirectionDeviation.none, Icons.adjust_rounded, 'Centro'),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             option(DirectionDeviation.right, Icons.east_rounded, 'Derecha'),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s6),
         Text(
           message,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
       ],
     );

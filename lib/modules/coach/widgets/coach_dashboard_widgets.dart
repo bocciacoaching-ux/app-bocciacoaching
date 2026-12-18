@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/team_home.dart';
 import '../../shared/widgets/stats_layout.dart';
 import '../../wellness/widgets/team_wellness_insights.dart';
+import '../../../core/theme/app_dimens.dart';
 
 String _n1(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
 
@@ -32,22 +33,22 @@ class CoachHero extends StatelessWidget {
         ? null
         : Container(
             constraints: const BoxConstraints(minWidth: 220),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.onColorOverlay,
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(e.type.toLowerCase().contains('compet') ? 'PRÓXIMA COMPETENCIA' : 'PRÓXIMO EVENTO',
-                  style: const TextStyle(fontSize: 11, letterSpacing: 0.4, color: Colors.white70)),
-              const SizedBox(height: 2),
+                  style: const TextStyle(fontSize: AppType.caption, letterSpacing: 0.4, color: AppColors.onColorMuted)),
+              const SizedBox(height: AppSpace.s2),
               Text(
                   e.daysLeft == 0
                       ? 'Hoy'
                       : e.daysLeft == 1
                           ? 'Mañana'
                           : '${e.daysLeft} días',
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white)),
+                  style: const TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.bold, color: Colors.white)),
               Text(
                 [
                   e.name,
@@ -56,43 +57,43 @@ class CoachHero extends StatelessWidget {
                 ].join(' · '),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5, color: Colors.white),
+                style: const TextStyle(fontSize: AppType.label, color: Colors.white),
               ),
             ]),
           );
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2F5D78), AppColors.primary],
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        gradient: LinearGradient(
+          colors: [Color(0xFF2F5D78), AppColors.primaryFill],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
       child: Wrap(
-        spacing: 16,
-        runSpacing: 14,
+        spacing: AppSpace.s16,
+        runSpacing: AppSpace.s12,
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(greeting, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
-              const SizedBox(height: 4),
-              Text(subtitle, style: const TextStyle(fontSize: 13, color: Colors.white70)),
-              const SizedBox(height: 10),
-              Wrap(spacing: 6, runSpacing: 6, children: [
+              Text(greeting, style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold, color: Colors.white)),
+              const SizedBox(height: AppSpace.s4),
+              Text(subtitle, style: const TextStyle(fontSize: AppType.bodySm, color: AppColors.onColorMuted)),
+              const SizedBox(height: AppSpace.s8),
+              Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
                 for (final c in chips)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(14),
+                      color: AppColors.onColorOverlay,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
-                    child: Text(c, style: const TextStyle(fontSize: 12, color: Colors.white)),
+                    child: Text(c, style: const TextStyle(fontSize: AppType.label, color: Colors.white)),
                   ),
               ]),
             ]),
@@ -147,38 +148,38 @@ class _KpiTile extends StatelessWidget {
       label: '${k.label}: ${k.value}. ${k.note}',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.neutral8),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Container(
               width: 26,
               height: 26,
-              decoration: BoxDecoration(color: k.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(color: k.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.sm)),
               child: Icon(k.icon, size: 15, color: k.color),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(k.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ),
           ]),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(k.value,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
           ),
-          const SizedBox(height: 2),
-          Text(k.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: noteColor)),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s2),
+          Text(k.note, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppType.label, color: noteColor)),
+          const SizedBox(height: AppSpace.s6),
           SizedBox(
             height: 26,
             width: double.infinity,
@@ -260,40 +261,40 @@ class CoachTodayCard extends StatelessWidget {
         if (w.available) ...[
           InkWell(
             onTap: onOpenWellness,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: SizedBox(
                   height: 10,
                   child: w.total == 0
-                      ? Container(color: AppColors.neutral8)
+                      ? Container(color: AppColors.surfaceVariant)
                       : Row(children: [
                           seg(w.green, TeamWellnessStyle.green),
                           seg(w.yellow, TeamWellnessStyle.yellow),
                           seg(w.red, TeamWellnessStyle.red),
-                          seg(total - w.green - w.yellow - w.red, AppColors.neutral8),
+                          seg(total - w.green - w.yellow - w.red, AppColors.surfaceVariant),
                         ]),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               StatsLegend([
                 ('Óptimo ${w.green}', TeamWellnessStyle.green),
                 ('Precaución ${w.yellow}', TeamWellnessStyle.yellow),
                 ('Riesgo ${w.red}', TeamWellnessStyle.red),
-                ('Sin responder ${w.pending}', AppColors.neutral8),
+                ('Sin responder ${w.pending}', AppColors.borderStrong),
               ]),
             ]),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
         ],
         if (home.todaySessions.isNotEmpty) ...[
           const Divider(height: 16),
           for (final (i, s) in home.todaySessions.indexed) ...[
-            if (i > 0) const Divider(height: 1, color: AppColors.neutral9),
+            if (i > 0) Divider(height: 1, color: AppColors.background),
             _sessionRow(s),
           ],
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(onPressed: onOpenTraining, child: const Text('Ver entrenamiento')),
@@ -311,22 +312,22 @@ class CoachTodayCard extends StatelessWidget {
     final (label, color) = _status(s);
     final today = dashboard.todayOf(s.athleteId);
     final pill = today == null
-        ? ('Sin responder', AppColors.neutral5)
+        ? ('Sin responder', AppColors.textSecondary)
         : ('${TeamWellnessStyle.levelName(today.level)} ${_n1(today.score)}', TeamWellnessStyle.levelColor(today.level));
     final detail = [s.macrocycleName, if (s.duration > 0) '${s.duration} min'].where((t) => t.isNotEmpty).join(' · ');
 
     return InkWell(
       onTap: () => onOpenSession(s),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(s.athleteName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5, color: AppColors.textPrimary)),
-              const SizedBox(height: 2),
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm, color: AppColors.textPrimary)),
+              const SizedBox(height: AppSpace.s2),
               Text.rich(
                 TextSpan(children: [
                   TextSpan(text: label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
@@ -334,11 +335,11 @@ class CoachTodayCard extends StatelessWidget {
                 ]),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             ]),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           _Pill(pill.$1, pill.$2),
         ]),
       ),
@@ -353,13 +354,13 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
+        decoration: BoxDecoration(color: AppColors.tint(color), borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Text(text,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppType.label,
               fontWeight: FontWeight.w600,
-              color: Color.lerp(color, Colors.black, 0.35),
+              color: AppColors.onTint(color),
             )),
       );
 }
@@ -382,14 +383,16 @@ class CoachAttentionCard extends StatelessWidget {
           ? const StatsMessage(icon: Icons.verified_outlined, text: 'Todo en orden: nadie necesita atención especial.')
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final (i, a) in shown.indexed) ...[
-                if (i > 0) const Divider(height: 1, color: AppColors.neutral9),
+                if (i > 0) Divider(height: 1, color: AppColors.background),
                 InkWell(
                   onTap: () => onAthlete(a.athleteId),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 9),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.only(top: AppSpace.s2),
                         child: Icon(
                           a.level >= 2
                               ? Icons.error_rounded
@@ -400,18 +403,18 @@ class CoachAttentionCard extends StatelessWidget {
                           color: a.level >= 2
                               ? TeamWellnessStyle.red
                               : a.level == 1
-                                  ? const Color(0xFFB7860B)
+                                  ? AppColors.warning
                                   : AppColors.success,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AppSpace.s8),
                       Expanded(
                         child: Text.rich(
                           TextSpan(children: [
                             TextSpan(text: '${a.athleteName} ', style: const TextStyle(fontWeight: FontWeight.w700)),
                             TextSpan(text: a.text),
                           ]),
-                          style: const TextStyle(fontSize: 13.5, height: 1.35, color: AppColors.textPrimary),
+                          style: TextStyle(fontSize: AppType.bodySm, height: 1.35, color: AppColors.textPrimary),
                         ),
                       ),
                     ]),
@@ -434,8 +437,8 @@ class CoachSessionsChart extends StatelessWidget {
   final List<OverviewBucket> buckets;
   const CoachSessionsChart({required this.buckets, super.key});
 
-  static const _axis = TextStyle(fontSize: 10, color: AppColors.textSecondary);
-  static const _missed = Color(0xFFD03B3B);
+  static TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+  static Color get _missed => AppColors.error;
 
   @override
   Widget build(BuildContext context) {
@@ -459,7 +462,7 @@ class CoachSessionsChart extends StatelessWidget {
                   gridData: FlGridData(
                     drawVerticalLine: false,
                     horizontalInterval: interval,
-                    getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                    getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
                   ),
                   borderData: FlBorderData(show: false),
                   titlesData: FlTitlesData(
@@ -481,7 +484,7 @@ class CoachSessionsChart extends StatelessWidget {
                           final i = v.toInt();
                           if (i < 0 || i >= b.length) return const SizedBox.shrink();
                           return Padding(
-                              padding: const EdgeInsets.only(top: 6), child: Text(b[i].label, style: _axis));
+                              padding: const EdgeInsets.only(top: AppSpace.s6), child: Text(b[i].label, style: _axis));
                         },
                       ),
                     ),
@@ -492,7 +495,7 @@ class CoachSessionsChart extends StatelessWidget {
                       fitInsideVertically: true,
                       getTooltipItem: (g, gi, r, ri) => BarTooltipItem(
                         '${b[g.x].label}\n${b[g.x].sessionsDone} terminadas · ${b[g.x].sessionsMissed} perdidas',
-                        const TextStyle(color: Colors.white, fontSize: 11.5),
+                        const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption),
                       ),
                     ),
                   ),
@@ -502,7 +505,7 @@ class CoachSessionsChart extends StatelessWidget {
                         BarChartRodData(
                           toY: (x.sessionsDone + x.sessionsMissed).toDouble(),
                           width: 18,
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
                           rodStackItems: [
                             BarChartRodStackItem(0, x.sessionsDone.toDouble(), AppColors.primary),
                             if (x.sessionsMissed > 0)
@@ -515,8 +518,8 @@ class CoachSessionsChart extends StatelessWidget {
                   ],
                 )),
               ),
-              const SizedBox(height: 8),
-              const StatsLegend([('Terminadas', AppColors.primary), ('Perdidas', _missed)]),
+              const SizedBox(height: AppSpace.s8),
+              StatsLegend([('Terminadas', AppColors.primary), ('Perdidas', _missed)]),
             ]),
     );
   }
@@ -528,10 +531,10 @@ class CoachPerformanceChart extends StatelessWidget {
   final List<OverviewMonth> months;
   const CoachPerformanceChart({required this.months, super.key});
 
-  static const _axis = TextStyle(fontSize: 10, color: AppColors.textSecondary);
-  static const strength = AppColors.warning;
-  static const direction = AppColors.primary;
-  static const saremas = AppColors.accent6;
+  static TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+  static Color get strength => AppColors.warning;
+  static Color get direction => AppColors.primary;
+  static Color get saremas => AppColors.chart3;
 
   @override
   Widget build(BuildContext context) {
@@ -567,7 +570,7 @@ class CoachPerformanceChart extends StatelessWidget {
             gridData: FlGridData(
               drawVerticalLine: false,
               horizontalInterval: 10,
-              getDrawingHorizontalLine: (_) => FlLine(color: AppColors.neutral8, strokeWidth: 1),
+              getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
             ),
             borderData: FlBorderData(show: false),
             titlesData: FlTitlesData(
@@ -589,7 +592,7 @@ class CoachPerformanceChart extends StatelessWidget {
                   getTitlesWidget: (v, meta) {
                     final i = v.round();
                     if (v != i.toDouble() || i < 0 || i >= m.length) return const SizedBox.shrink();
-                    return Padding(padding: const EdgeInsets.only(top: 6), child: Text(m[i].label, style: _axis));
+                    return Padding(padding: const EdgeInsets.only(top: AppSpace.s6), child: Text(m[i].label, style: _axis));
                   },
                 ),
               ),
@@ -601,7 +604,7 @@ class CoachPerformanceChart extends StatelessWidget {
                 getTooltipItems: (spots) => [
                   for (final s in spots)
                     LineTooltipItem('${series[s.barIndex].$1}: ${_n1(s.y)} %',
-                        TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: s.barIndex == 0 ? FontWeight.w600 : null)),
+                        TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.caption, fontWeight: s.barIndex == 0 ? FontWeight.w600 : null)),
                 ],
               ),
             ),
@@ -623,7 +626,7 @@ class CoachPerformanceChart extends StatelessWidget {
             ],
           )),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         StatsLegend([for (final s in series) (s.$1, s.$2)]),
       ]),
     );
@@ -638,14 +641,14 @@ class CoachRosterTable extends StatelessWidget {
   final VoidCallback onSeeAll;
   const CoachRosterTable({required this.rows, required this.onAthlete, required this.onSeeAll, super.key});
 
-  static const _head = TextStyle(fontSize: 11.5, color: AppColors.textSecondary);
-  static const _cell = TextStyle(fontSize: 13, color: AppColors.textPrimary);
+  static TextStyle get _head => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+  static TextStyle get _cell => TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary);
 
   static Color _lightColor(int? light) => switch (light) {
         1 => TeamWellnessStyle.green,
         0 => TeamWellnessStyle.yellow,
         -1 => TeamWellnessStyle.red,
-        _ => AppColors.neutral5,
+        _ => AppColors.iconMuted,
       };
 
   @override
@@ -676,7 +679,7 @@ class CoachRosterTable extends StatelessWidget {
           TextSpan(children: [
             TextSpan(text: r.name, style: const TextStyle(fontWeight: FontWeight.w600)),
             if ((r.category ?? '').isNotEmpty)
-              TextSpan(text: '  ${r.category}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+              TextSpan(text: '  ${r.category}', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -687,17 +690,17 @@ class CoachRosterTable extends StatelessWidget {
             Container(
               width: 13,
               height: 13,
-              margin: const EdgeInsets.only(right: 3),
+              margin: const EdgeInsets.only(right: AppSpace.s2),
               decoration: BoxDecoration(
                 color: w == null ? TeamWellnessStyle.empty : TeamWellnessStyle.levelColor(w.level),
-                borderRadius: BorderRadius.circular(3.5),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
               ),
             ),
         ]),
         Align(
           alignment: Alignment.centerLeft,
           child: today == null
-              ? const _Pill('Sin responder', AppColors.neutral5)
+              ? _Pill('Sin responder', AppColors.textSecondary)
               : _Pill(TeamWellnessStyle.levelName(today.level), TeamWellnessStyle.levelColor(today.level)),
         ),
         r.compliance == null
@@ -705,16 +708,16 @@ class CoachRosterTable extends StatelessWidget {
             : Row(children: [
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                     child: LinearProgressIndicator(
                       value: (r.compliance! / 100).clamp(0.0, 1.0),
                       minHeight: 8,
-                      backgroundColor: AppColors.neutral8,
+                      backgroundColor: AppColors.surfaceVariant,
                       color: (OverviewLights.compliance(r.compliance) ?? 1) < 0 ? TeamWellnessStyle.red : AppColors.primary,
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 SizedBox(width: 40, child: Text('${r.compliance!.round()} %', style: _cell)),
               ]),
         Align(
@@ -733,11 +736,11 @@ class CoachRosterTable extends StatelessWidget {
       return InkWell(
         onTap: () => onAthlete(r.athleteId),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.neutral9))),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.background))),
           child: Row(children: [
             for (final (i, c) in cells.indexed)
-              SizedBox(width: widths[i] * scale, child: Padding(padding: const EdgeInsets.only(right: 12), child: c)),
+              SizedBox(width: widths[i] * scale, child: Padding(padding: const EdgeInsets.only(right: AppSpace.s12), child: c)),
           ]),
         ),
       );
@@ -745,8 +748,8 @@ class CoachRosterTable extends StatelessWidget {
 
     Widget table(double scale) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Container(
-        padding: const EdgeInsets.only(bottom: 6),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.neutral8))),
+        padding: const EdgeInsets.only(bottom: AppSpace.s6),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
         child: Row(children: [
           for (final (i, h) in headers.indexed) SizedBox(width: widths[i] * scale, child: Text(h, style: _head)),
         ]),
@@ -768,9 +771,9 @@ class CoachRosterTable extends StatelessWidget {
                   child: table(math.max(1.0, c.maxWidth / tableWidth)),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Row(children: [
-                const Expanded(child: StatsLegend(TeamWellnessStyle.legend)),
+                Expanded(child: StatsLegend(TeamWellnessStyle.legend)),
                 TextButton(onPressed: onSeeAll, child: const Text('Ver atletas')),
               ]),
             ]),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:boccia_coaching_app/core/theme/app_dimens.dart';
+import 'package:boccia_coaching_app/core/theme/app_colors.dart';
 
 /// Widget de estado vacío reutilizable.
 class EmptyState extends StatelessWidget {
@@ -19,29 +21,29 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpace.s32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 64, color: Colors.grey.shade400),
-            const SizedBox(height: 16),
+            Icon(icon, size: 64, color: AppColors.iconMuted),
+            const SizedBox(height: AppSpace.s16),
             Text(
               title,
               style: Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             if (subtitle != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Text(
                 subtitle!,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey.shade600,
+                      color: AppColors.textSecondary,
                     ),
                 textAlign: TextAlign.center,
               ),
             ],
             if (action != null) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
               action!,
             ],
           ],

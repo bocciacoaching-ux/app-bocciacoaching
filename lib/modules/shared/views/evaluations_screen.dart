@@ -21,6 +21,8 @@ import '../../../shared/widgets/feature_lock.dart';
 import '../../../shared/widgets/info_card.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 /// Tipos de evaluacion disponibles.
 enum _EvalKind { fuerza, direccion, saremas }
 
@@ -53,7 +55,7 @@ class _EvalInfo {
   });
 }
 
-const _evaluations = <_EvalInfo>[
+List<_EvalInfo> get _evaluations => <_EvalInfo>[
   _EvalInfo(
     kind: _EvalKind.fuerza,
     tag: 'FUERZA',
@@ -385,8 +387,8 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
     return showDialog<_PendingAction>(
       context: context,
       builder: (ctx) => Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s24, vertical: AppSpace.s24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
@@ -395,8 +397,8 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                padding: const EdgeInsets.fromLTRB(20, 20, 12, 16),
-                decoration: const BoxDecoration(
+                padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s12, AppSpace.s16),
+                decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
                       AppColors.headerGradientTop,
@@ -412,13 +414,13 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppColors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.onColorOverlay,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       child: const Icon(Icons.pending_actions_rounded,
                           color: AppColors.white),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpace.s12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,12 +428,12 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                           const Text('Evaluación pendiente',
                               style: TextStyle(
                                   color: AppColors.white,
-                                  fontSize: 17,
+                                  fontSize: AppType.bodyLg,
                                   fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpace.s2),
                           Text(info.title,
-                              style: const TextStyle(
-                                  color: AppColors.accent1, fontSize: 13)),
+                              style: TextStyle(
+                                  color: AppColors.onColorMuted, fontSize: AppType.bodySm)),
                         ],
                       ),
                     ),
@@ -444,60 +446,37 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s20, AppSpace.s8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Este equipo ya tiene una evaluación sin terminar. '
                       '¿Quieres continuarla o cancelarla para empezar una nueva?',
                       style: TextStyle(
-                          fontSize: 14,
+                          fontSize: AppType.body,
                           height: 1.45,
                           color: AppColors.textPrimary),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpace.s16),
                     _PendingSummary(pending: p, color: info.color),
                   ],
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s8, AppSpace.s20, AppSpace.s20),
                 child: Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () =>
-                            Navigator.pop(ctx, _PendingAction.cancelar),
-                        icon: const Icon(Icons.block_rounded, size: 18),
-                        label: const Text('Cancelarla'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.error,
-                          side: const BorderSide(color: AppColors.neutral7),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
+                      child: AppButton.secondary(onPressed: () =>
+                            Navigator.pop(ctx, _PendingAction.cancelar), icon: const Icon(Icons.block_rounded, size: 18), color: AppColors.error, child: const Text('Cancelarla')),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpace.s12),
                     Expanded(
                       flex: 2,
-                      child: ElevatedButton.icon(
-                        onPressed: () =>
-                            Navigator.pop(ctx, _PendingAction.continuar),
-                        icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                        label: const Text('Continuar',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
+                      child: AppButton.primary(onPressed: () =>
+                            Navigator.pop(ctx, _PendingAction.continuar), icon: const Icon(Icons.play_arrow_rounded, size: 20), expand: true, child: const Text('Continuar',
+                            style: TextStyle(fontWeight: FontWeight.bold))),
                     ),
                   ],
                 ),
@@ -542,27 +521,27 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-                16, 16, 16, 24 + MediaQuery.of(context).padding.bottom),
+                AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
             children: [
               _Header(
                 teamName: team?.nameTeam,
                 pendingCount: pendingCount,
                 checking: !_initialCheckDone,
               ),
-              const SizedBox(height: 20),
-              const Padding(
-                padding: EdgeInsets.only(left: 4, bottom: 10),
+              const SizedBox(height: AppSpace.s20),
+              Padding(
+                padding: EdgeInsets.only(left: AppSpace.s4, bottom: AppSpace.s8),
                 child: Text(
                   'Elige una evaluación',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.black,
+                    color: AppColors.textStrong,
                   ),
                 ),
               ),
               _cards(),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s12),
               FeatureLocked(
                 featureKey: FeatureKeys.coachEvalStrength,
                 child: _ImportCard(
@@ -570,7 +549,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                       builder: (_) => const StrengthImportScreen())),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: AppSpace.s16),
               const InfoCard.info(
                 title: 'Sobre las evaluaciones',
                 message:
@@ -611,7 +590,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
         return Column(
           children: [
             for (var i = 0; i < cards.length; i++) ...[
-              if (i > 0) const SizedBox(height: 14),
+              if (i > 0) const SizedBox(height: AppSpace.s12),
               cards[i],
             ],
           ],
@@ -622,7 +601,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < cards.length; i++) ...[
-              if (i > 0) const SizedBox(width: 14),
+              if (i > 0) const SizedBox(width: AppSpace.s12),
               Expanded(child: cards[i]),
             ],
           ],
@@ -672,21 +651,15 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpace.s20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppShadow.glow(AppColors.headerGradientTop),
       ),
       child: Row(
         children: [
@@ -698,22 +671,22 @@ class _Header extends StatelessWidget {
                   'Evaluaciones',
                   style: TextStyle(
                     color: AppColors.white,
-                    fontSize: 22,
+                    fontSize: AppType.title,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text(
                   teamName == null
                       ? 'Selecciona un equipo para empezar'
                       : 'Mide el rendimiento de $teamName',
-                  style: const TextStyle(
-                      color: AppColors.accent1, fontSize: 13.5, height: 1.3),
+                  style: TextStyle(
+                      color: AppColors.onColorMuted, fontSize: AppType.bodySm, height: 1.3),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpace.s12),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: AppSpace.s8,
+                  runSpacing: AppSpace.s8,
                   children: [
                     _HeaderChip(
                       icon: Icons.assignment_outlined,
@@ -741,13 +714,13 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Container(
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(18),
+              color: AppColors.onColorOverlay,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: const Icon(Icons.analytics_outlined,
                 color: AppColors.white, size: 32),
@@ -767,15 +740,15 @@ class _ImportCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.neutral8),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
@@ -784,24 +757,24 @@ class _ImportCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: const Icon(Icons.upload_file_rounded, color: AppColors.primary),
+                child: Icon(Icons.upload_file_rounded, color: AppColors.primary),
               ),
-              const SizedBox(width: 14),
-              const Expanded(
+              const SizedBox(width: AppSpace.s12),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Importar evaluaciones de fuerza',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.black)),
-                    SizedBox(height: 3),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body, color: AppColors.textStrong)),
+                    SizedBox(height: AppSpace.s2),
                     Text('Sube los Excel de las pruebas hechas a mano para sumarlas al histórico del atleta.',
-                        style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.3)),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.3)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
             ],
           ),
         ),
@@ -824,26 +797,26 @@ class _HeaderChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
       decoration: BoxDecoration(
         color: highlight
             ? AppColors.secondary
-            : AppColors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
+            : AppColors.onColorOverlay,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon,
               size: 15,
-              color: highlight ? AppColors.headerGradientTop : AppColors.white),
-          const SizedBox(width: 6),
+              color: highlight ? AppColors.primaryStrong : AppColors.white),
+          const SizedBox(width: AppSpace.s6),
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppType.label,
               fontWeight: FontWeight.w600,
-              color: highlight ? AppColors.headerGradientTop : AppColors.white,
+              color: highlight ? AppColors.primaryStrong : AppColors.white,
             ),
           ),
         ],
@@ -874,31 +847,25 @@ class _EvaluationCard extends StatelessWidget {
     final p = pending;
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: checking ? null : onTap,
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(
-              color: p != null ? info.color.withValues(alpha: 0.45) : AppColors.neutral8,
+              color: p != null ? info.color.withValues(alpha: 0.45) : AppColors.surfaceVariant,
               width: p != null ? 1.5 : 1,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            boxShadow: AppShadow.sm,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(height: 4, color: info.color),
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -910,11 +877,11 @@ class _EvaluationCard extends StatelessWidget {
                           height: 52,
                           decoration: BoxDecoration(
                             color: info.bgColor,
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                           child: Icon(info.icon, color: info.color, size: 26),
                         ),
-                        const SizedBox(width: 14),
+                        const SizedBox(width: AppSpace.s12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -923,8 +890,8 @@ class _EvaluationCard extends StatelessWidget {
                                 children: [
                                   _Tag(label: info.tag, color: info.color),
                                   if (p != null) ...[
-                                    const SizedBox(width: 6),
-                                    const _Tag(
+                                    const SizedBox(width: AppSpace.s6),
+                                    _Tag(
                                       label: 'PENDIENTE',
                                       color: AppColors.warning,
                                       icon: Icons.schedule_rounded,
@@ -932,106 +899,81 @@ class _EvaluationCard extends StatelessWidget {
                                   ],
                                 ],
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpace.s8),
                               Text(
                                 info.title,
-                                style: const TextStyle(
-                                  fontSize: 17,
+                                style: TextStyle(
+                                  fontSize: AppType.bodyLg,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.black,
+                                  color: AppColors.textStrong,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpace.s8),
                         SizedBox(
                           width: 24,
                           height: 24,
                           child: checking
                               ? CircularProgressIndicator(
                                   strokeWidth: 2, color: info.color)
-                              : const Icon(Icons.chevron_right_rounded,
-                                  color: AppColors.neutral5),
+                              : Icon(Icons.chevron_right_rounded,
+                                  color: AppColors.iconMuted),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.s12),
                     Text(
                       checking
                           ? 'Verificando evaluaciones pendientes…'
                           : info.description,
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: AppType.bodySm,
                         height: 1.45,
                         color: checking ? info.color : AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.s12),
                     Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                      spacing: AppSpace.s6,
+                      runSpacing: AppSpace.s6,
                       children: [
                         for (final h in info.highlights)
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
+                                horizontal: AppSpace.s8, vertical: AppSpace.s4),
                             decoration: BoxDecoration(
-                              color: AppColors.neutral9,
-                              borderRadius: BorderRadius.circular(8),
+                              color: AppColors.background,
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
                             child: Text(
                               h,
-                              style: const TextStyle(
-                                fontSize: 11.5,
+                              style: TextStyle(
+                                fontSize: AppType.caption,
                                 fontWeight: FontWeight.w500,
-                                color: AppColors.neutral3,
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ),
                       ],
                     ),
                     if (p != null) ...[
-                      const SizedBox(height: 14),
+                      const SizedBox(height: AppSpace.s12),
                       _PendingSummary(pending: p, color: info.color),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.s12),
                       Row(
                         children: [
                           Expanded(
-                            child: OutlinedButton(
-                              onPressed: onCancel,
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.error,
-                                side:
-                                    const BorderSide(color: AppColors.neutral7),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
-                              ),
-                              child: const Text('Cancelar'),
-                            ),
+                            child: AppButton.secondary(onPressed: onCancel, color: AppColors.error, child: const Text('Cancelar')),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: AppSpace.s8),
                           Expanded(
                             flex: 2,
-                            child: ElevatedButton.icon(
-                              onPressed: onContinue,
-                              icon: const Icon(Icons.play_arrow_rounded,
-                                  size: 20),
-                              label: const Text('Continuar',
+                            child: AppButton.primary(onPressed: onContinue, icon: const Icon(Icons.play_arrow_rounded,
+                                  size: 20), expand: true, child: const Text('Continuar',
                                   style:
-                                      TextStyle(fontWeight: FontWeight.bold)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: AppColors.white,
-                                elevation: 0,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
-                              ),
-                            ),
+                                      TextStyle(fontWeight: FontWeight.bold))),
                           ),
                         ],
                       ),
@@ -1057,22 +999,22 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
             Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpace.s4),
           ],
           Text(
             label,
             style: TextStyle(
-              fontSize: 10.5,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.4,
               color: color,
@@ -1101,10 +1043,10 @@ class _PendingSummary extends StatelessWidget {
         : '${two(p.date!.toLocal().day)}/${two(p.date!.toLocal().month)}/'
             '${p.date!.toLocal().year}';
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
-        color: AppColors.neutral9,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1116,29 +1058,29 @@ class _PendingSummary extends StatelessWidget {
             _row(Icons.person_pin_outlined, 'Creada por ${p.createdBy}'),
           if (p.athletes.isNotEmpty)
             _row(Icons.groups_outlined, p.athletes.join(', ')),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           Row(
             children: [
-              const Text('Progreso',
+              Text('Progreso',
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textSecondary)),
               const Spacer(),
               Text('${p.throwsDone} / ${p.totalThrows} lanzamientos',
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       fontWeight: FontWeight.w700,
                       color: color)),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: p.progress,
               minHeight: 7,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
@@ -1148,16 +1090,16 @@ class _PendingSummary extends StatelessWidget {
   }
 
   Widget _row(IconData icon, String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.only(bottom: AppSpace.s6),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, size: 16, color: AppColors.primary),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(text,
-                  style: const TextStyle(
-                      fontSize: 13, color: AppColors.textPrimary)),
+                  style: TextStyle(
+                      fontSize: AppType.bodySm, color: AppColors.textPrimary)),
             ),
           ],
         ),
@@ -1185,8 +1127,8 @@ class _EvaluationsScreenState extends State<EvaluationsScreen> {
       appBar: AppBar(
         title: const Text('Evaluaciones'),
         backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.black,
-        elevation: 0,
+        foregroundColor: AppColors.textStrong,
+        elevation: AppElevation.none,
       ),
       body: const EvaluationsBody(),
     );

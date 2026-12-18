@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Modal centrado en la pantalla: reemplaza las hojas que suben desde abajo.
 ///
@@ -35,8 +36,8 @@ Future<T?> showAppModal<T>({
         // Las hojas con fondo transparente dibujaban su propio fondo: el modal usa el de la app.
         backgroundColor: backgroundColor == null || backgroundColor.a == 0 ? AppColors.surface : backgroundColor,
         surfaceTintColor: Colors.transparent,
-        insetPadding: EdgeInsets.symmetric(horizontal: narrow ? 14 : 32, vertical: 24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        insetPadding: EdgeInsets.symmetric(horizontal: narrow ? AppSpace.s12 : AppSpace.s32, vertical: AppSpace.s24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: width, maxHeight: size.height * 0.88),
@@ -45,17 +46,17 @@ Future<T?> showAppModal<T>({
               Align(
                 alignment: Alignment.centerRight,
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 4, right: 4),
+                  padding: const EdgeInsets.only(top: AppSpace.s4, right: AppSpace.s4),
                   child: IconButton(
                     tooltip: 'Cerrar',
                     visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary),
+                    icon: Icon(Icons.close_rounded, color: AppColors.textSecondary),
                     onPressed: () => Navigator.of(ctx).maybePop(),
                   ),
                 ),
               )
             else
-              const SizedBox(height: 18),
+              const SizedBox(height: AppSpace.s16),
             Flexible(
               // El diálogo ya sube con el teclado: el contenido no suma ese espacio otra vez.
               child: MediaQuery.removeViewInsets(

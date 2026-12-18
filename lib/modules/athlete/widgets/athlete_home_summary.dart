@@ -14,6 +14,8 @@ import '../../shared/widgets/stats_layout.dart';
 import '../../wellness/wellness_navigation.dart';
 import '../views/training_player_screen.dart';
 import 'training_streak_card.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Inicio del atleta: "Hoy", nivel y racha, indicadores, su semana, su bienestar,
 /// su progreso en las pruebas, su perfil de fuerza, próximas sesiones, logros y un
@@ -82,8 +84,8 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
   Widget build(BuildContext context) {
     final s = _summary;
     if (_loading && s == null) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpace.s24),
         child: Center(child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2)),
       );
     }
@@ -98,9 +100,9 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
           StatsCell(4, _TodayCard(summary: s, onChanged: _refresh)),
           const StatsCell(2, TrainingStreakCard()),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         if (s != null) StatsKpiGrid(_kpis(s)),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         StatsGrid([
           if (s != null)
             StatsCell(s.tests.any((t) => t.points.isNotEmpty) ? 3 : 6, StatsCard(
@@ -130,7 +132,7 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
                 children: [
                   StrengthDistanceBars(strength.byDistance),
                   if (_reachText(strength) != null) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpace.s8),
                     _Rich(_reachText(strength)!),
                   ],
                 ],
@@ -141,21 +143,21 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
             StatsCell(3, StatsCard(title: 'Mis logros', child: _Achievements(_achievements!))),
           if (tip != null)
             StatsCell(3, Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpace.s16),
               decoration: BoxDecoration(
-                color: const Color(0xFFEAF2F7),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFC9DCE8)),
+                color: AppColors.primaryContainer,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: AppColors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(children: [
+                  Row(children: [
                     Icon(Icons.lightbulb_outline_rounded, color: AppColors.warning, size: 18),
-                    SizedBox(width: 6),
-                    Text('Consejo para ti', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                    SizedBox(width: AppSpace.s6),
+                    Text('Consejo para ti', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
                   ]),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   _Rich(tip),
                 ],
               ),
@@ -167,8 +169,8 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
 
   static Color _testColor(String key) => switch (key) {
         'fuerza' => AppColors.primary,
-        'direccion' => AppColors.accent5,
-        _ => AppColors.accent6,
+        'direccion' => AppColors.chart2,
+        _ => AppColors.chart3,
       };
 
   List<StatsKpi> _kpis(AthleteHomeSummary s) {
@@ -259,17 +261,17 @@ class _TodayCard extends StatelessWidget {
     final event = summary?.nextEvent;
 
     Widget pill(String text) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(10)),
-          child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 12.5)),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
+          decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(AppRadius.md)),
+          child: Text(text, style: const TextStyle(color: Colors.white, fontSize: AppType.label)),
         );
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, Color(0xFF2F5D78)],
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        gradient: LinearGradient(
+          colors: [AppColors.primaryFill, Color(0xFF2F5D78)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -278,20 +280,20 @@ class _TodayCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Hoy · ${_days[now.weekday - 1]} ${now.day} de ${_months[now.month - 1]}',
-              style: const TextStyle(color: Color(0xFFDCE9F1), fontSize: 13)),
-          const SizedBox(height: 6),
+              style: const TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm)),
+          const SizedBox(height: AppSpace.s6),
           if (session == null) ...[
             const Text('Hoy no tienes sesión programada',
-                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 2),
-            const Text('Descansa y recupérate. 💤', style: TextStyle(color: Color(0xFFDCE9F1), fontSize: 13)),
+                style: TextStyle(color: Colors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
+            const SizedBox(height: AppSpace.s2),
+            const Text('Descansa y recupérate. 💤', style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm)),
           ] else ...[
             Text(
               '${session.isDone ? '✓ Sesión completada' : 'Sesión de hoy'} · ${session.duration} min'
               '${session.scheduledTime == null ? '' : ' · ${session.scheduledTime}'}',
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Colors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpace.s2),
             Text(
               [
                 'Microciclo ${session.microcycleNumber}',
@@ -299,49 +301,40 @@ class _TodayCard extends StatelessWidget {
                 if (session.parts > 0) '${session.parts} parte${session.parts == 1 ? '' : 's'}',
                 if (session.throws > 0) '${session.throws} lanzamientos',
               ].join(' · '),
-              style: const TextStyle(color: Color(0xFFDCE9F1), fontSize: 13),
+              style: const TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm),
             ),
             if (!session.isDone) ...[
-              const SizedBox(height: 10),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF2F5D78)),
+              const SizedBox(height: AppSpace.s8),
+              AppButton.inverse(
                 onPressed: () async {
                   await Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => TrainingPlayerScreen(sessionId: session.id)));
                   await onChanged();
                 },
                 icon: const Icon(Icons.play_arrow_rounded),
-                label: Text(session.isInProgress ? 'Continuar sesión' : 'Iniciar sesión'),
+                child: Text(session.isInProgress ? 'Continuar sesión' : 'Iniciar sesión'),
               ),
             ],
             if (sessions.length > 1)
               Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(top: AppSpace.s6),
                 child: Text('Tienes ${sessions.length} sesiones hoy.',
-                    style: const TextStyle(color: Color(0xFFDCE9F1), fontSize: 12.5)),
+                    style: const TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
               ),
           ],
           if (wellness == null) ...[
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white70),
-              ),
-              onPressed: () async {
+            const SizedBox(height: AppSpace.s8),
+            AppButton.secondary(onPressed: () async {
                 await Navigator.of(context).pushNamed(
                   AppRoutes.wellnessQuestionnaire,
                   arguments: const WellnessQuestionnaireArgs.self(),
                 );
                 await onChanged();
-              },
-              icon: const Icon(Icons.favorite_outline_rounded, size: 18),
-              label: const Text('Responder bienestar de hoy'),
-            ),
+              }, icon: const Icon(Icons.favorite_outline_rounded, size: 18), color: Colors.white, child: const Text('Responder bienestar de hoy')),
           ],
           if (wellness != null || event != null) ...[
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 6, children: [
+            const SizedBox(height: AppSpace.s12),
+            Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s6, children: [
               if (wellness != null)
                 pill('💚 Bienestar de hoy: ${switch (wellness.level) {
                   'Green' => 'Óptimo',
@@ -387,14 +380,14 @@ class _Week extends StatelessWidget {
         Row(
           children: [
             for (final (i, d) in s.week.indexed) ...[
-              if (i > 0) const SizedBox(width: 6),
+              if (i > 0) const SizedBox(width: AppSpace.s6),
               Expanded(child: _day(d, i, today != null && d.date == today)),
             ],
           ],
         ),
         if (parts.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(parts.join(' · '), style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s12),
+          Text(parts.join(' · '), style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
         ],
       ],
     );
@@ -402,11 +395,11 @@ class _Week extends StatelessWidget {
 
   Widget _day(HomeDay d, int i, bool isToday) {
     final (bg, fg, mark) = switch (d.status) {
-      'done' => (const Color(0xFFDDF2E3), const Color(0xFF16692B), '✓'),
-      'missed' => (const Color(0xFFFBE0E0), const Color(0xFF9B2222), '✗'),
-      'partial' => (const Color(0xFFFFF0D6), const Color(0xFF8A5A14), '½'),
-      'pending' => (const Color(0xFFE6EEF4), const Color(0xFF2F5D78), isToday ? 'Hoy' : '•'),
-      _ => (const Color(0xFFF4F6F9), AppColors.textSecondary, isToday ? 'Hoy' : '–'),
+      'done' => (AppColors.successContainer, AppColors.success, '✓'),
+      'missed' => (AppColors.errorContainer, AppColors.error, '✗'),
+      'partial' => (AppColors.warningContainer, AppColors.warning, '½'),
+      'pending' => (AppColors.primaryContainer, AppColors.onPrimaryContainer, isToday ? 'Hoy' : '•'),
+      _ => (AppColors.surfaceVariant, AppColors.textSecondary, isToday ? 'Hoy' : '–'),
     };
     return Tooltip(
       message: switch (d.status) {
@@ -417,16 +410,16 @@ class _Week extends StatelessWidget {
         _ => 'Descanso',
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: isToday ? Border.all(color: AppColors.primary, width: 2) : null,
         ),
         child: Column(children: [
-          Text(_names[i], style: TextStyle(fontSize: 11.5, color: fg)),
-          Text('${d.date.day}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: fg)),
-          Text(mark, style: TextStyle(fontSize: 11.5, color: fg)),
+          Text(_names[i], style: TextStyle(fontSize: AppType.caption, color: fg)),
+          Text('${d.date.day}', style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: fg)),
+          Text(mark, style: TextStyle(fontSize: AppType.caption, color: fg)),
         ]),
       ),
     );
@@ -446,12 +439,12 @@ class _Achievements extends StatelessWidget {
     final last = [...data.items]..sort((a, b) => b.eventDate.compareTo(a.eventDate));
     Widget medal(String label, int n, Color color) => Expanded(
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Column(children: [
               Icon(Icons.emoji_events_rounded, color: color),
-              Text('$n', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+              Text('$n', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
+              Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
             ]),
           ),
         );
@@ -460,17 +453,17 @@ class _Achievements extends StatelessWidget {
       children: [
         Row(children: [
           medal('Oro', data.gold, Medal.oro.color),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           medal('Plata', data.silver, Medal.plata.color),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           medal('Bronce', data.bronze, Medal.bronce.color),
         ]),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         for (final a in last.take(2))
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: AppSpace.s4),
             child: Text('${a.tournament} · ${a.resultLabel}',
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppType.label)),
           ),
       ],
     );
@@ -491,7 +484,7 @@ class _Rich extends StatelessWidget {
           if (parts[i].isNotEmpty)
             TextSpan(text: parts[i], style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w700) : null),
       ]),
-      style: const TextStyle(fontSize: 13.5, height: 1.4, color: AppColors.textPrimary),
+      style: TextStyle(fontSize: AppType.bodySm, height: 1.4, color: AppColors.textPrimary),
     );
   }
 }

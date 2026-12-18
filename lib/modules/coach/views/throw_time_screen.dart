@@ -9,6 +9,8 @@ import '../../../core/utils/responsive_utils.dart';
 import '../../../data/models/throw_time.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Cálculo del VPM de un atleta con la prueba de tiempo de 10 bolas.
 ///
@@ -29,7 +31,7 @@ class ThrowTimeScreen extends StatefulWidget {
 const _phaseNames = ['Acomodarse en el box', 'Gesto', 'Recoger la bola'];
 const _phaseShort = ['Acomodarse', 'Gesto', 'Recoger'];
 const _phaseIcons = [Icons.accessible_forward_rounded, Icons.sports_baseball_rounded, Icons.back_hand_outlined];
-const _phaseColors = [Color(0xFF0EA5E9), Color(0xFFF59E0B), Color(0xFF16A34A)];
+List<Color> get _phaseColors => [AppColors.chart1, AppColors.chart3, AppColors.chart4];
 
 class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
   static const _balls = 10;
@@ -175,7 +177,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
     final value = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: Text('Bola ${ball + 1} · ${_phaseNames[phase]}'),
         content: TextField(
           controller: ctrl,
@@ -184,15 +186,12 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
           decoration: InputDecoration(
             labelText: 'Segundos',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, double.tryParse(ctrl.text.replaceAll(',', '.'))),
-            child: const Text('Guardar'),
-          ),
+          AppButton.primary(onPressed: () => Navigator.pop(ctx, double.tryParse(ctrl.text.replaceAll(',', '.'))), child: const Text('Guardar')),
         ],
       ),
     );
@@ -260,15 +259,15 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
-        title: const Text('Cálculo del VPM', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        elevation: AppElevation.none,
+        title: const Text('Cálculo del VPM', style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpace.s16),
                 children: [
                   ResponsiveUtils.constrainedContainer(
                     maxWidth: 820,
@@ -289,20 +288,20 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
                         ],
                       ),
                       if (_error != null) ...[
-                        const SizedBox(height: 12),
-                        Text(_error!, style: const TextStyle(color: AppColors.error)),
+                        const SizedBox(height: AppSpace.s12),
+                        Text(_error!, style: TextStyle(color: AppColors.error)),
                       ],
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpace.s16),
                       _resultCard(),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpace.s16),
                       _testCard(),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpace.s16),
                       _sessionCard(),
                       if ((_data?.history ?? const []).isNotEmpty) ...[
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpace.s16),
                         _historyCard(),
                       ],
-                      const SizedBox(height: 24),
+                      const SizedBox(height: AppSpace.s24),
                     ]),
                   ),
                 ],
@@ -327,33 +326,33 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
       accent: AppColors.primary,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.av_timer_rounded, color: AppColors.primary),
-          const SizedBox(width: 8),
+          Icon(Icons.av_timer_rounded, color: AppColors.primary),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(live ? 'Tiempo por bola (prueba en curso)' : 'Tiempo por bola',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
           ),
           if (!live && last?.date != null)
-            Text(MacroStyle.dateYear(last!.date!), style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            Text(MacroStyle.dateYear(last!.date!), style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         if (total == 0)
-          const Text('Aún no hay prueba. Cronometra 10 bolas abajo para calcular el VPM del atleta.',
+          Text('Aún no hay prueba. Cronometra 10 bolas abajo para calcular el VPM del atleta.',
               style: TextStyle(color: AppColors.textSecondary))
         else ...[
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(total.toStringAsFixed(1),
-                style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: AppColors.primary, height: 1)),
-            const Padding(
-              padding: EdgeInsets.only(left: 6, bottom: 4),
+                style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: AppColors.primary, height: 1)),
+            Padding(
+              padding: EdgeInsets.only(left: AppSpace.s6, bottom: AppSpace.s4),
               child: Text('segundos por bola', style: TextStyle(color: AppColors.textSecondary)),
             ),
             const Spacer(),
-            if (live) Text('${done.length} de $_balls bolas', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+            if (live) Text('${done.length} de $_balls bolas', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: Row(children: [
               for (final (i, v) in [setup, gesture, collect].indexed)
                 if (v > 0)
@@ -363,13 +362,13 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
                   ),
             ]),
           ),
-          const SizedBox(height: 8),
-          Wrap(spacing: 14, runSpacing: 6, children: [
+          const SizedBox(height: AppSpace.s8),
+          Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s6, children: [
             for (final (i, v) in [setup, gesture, collect].indexed)
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Container(width: 10, height: 10, decoration: BoxDecoration(color: _phaseColors[i], shape: BoxShape.circle)),
-                const SizedBox(width: 4),
-                Text('${_phaseShort[i]} ${v.toStringAsFixed(1)} s', style: const TextStyle(fontSize: 12.5)),
+                const SizedBox(width: AppSpace.s4),
+                Text('${_phaseShort[i]} ${v.toStringAsFixed(1)} s', style: const TextStyle(fontSize: AppType.label)),
               ]),
           ]),
         ],
@@ -394,60 +393,52 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
     return MacroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const MacroSectionTitle(title: 'Prueba de 10 bolas', icon: Icons.timer_outlined),
-        const Text(
+        Text(
           'Toca el botón al empezar a acomodarse, al terminar de acomodarse (empieza el gesto), al soltar la bola '
           '(empieza la recogida) y cuando la bola está de vuelta. Puedes corregir cualquier tiempo tocándolo.',
-          style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         // Cronómetro
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
-            color: (_running ? color : AppColors.neutral6).withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: (_running ? color : AppColors.neutral7).withValues(alpha: 0.5)),
+            color: (_running ? color : AppColors.iconMuted).withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: (_running ? color : AppColors.border).withValues(alpha: 0.5)),
           ),
           child: Column(children: [
             Text(
               _finished ? '¡Listo!' : 'Bola ${_ball + 1} de $_balls · ${_phaseNames[_phase]}',
               style: TextStyle(fontWeight: FontWeight.w700, color: _running ? color : AppColors.textSecondary),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Text(
               _running ? elapsed.toStringAsFixed(1) : '0.0',
               style: TextStyle(
                 fontSize: 56,
                 fontWeight: FontWeight.w900,
                 fontFeatures: const [FontFeature.tabularFigures()],
-                color: _running ? color : AppColors.neutral5,
+                color: _running ? color : AppColors.textSecondary,
                 height: 1.1,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               for (var p = 0; p < 3; p++)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
                   child: Icon(_phaseIcons[p],
-                      size: 20, color: p == _phase && _running ? _phaseColors[p] : AppColors.neutral7),
+                      size: 20, color: p == _phase && _running ? _phaseColors[p] : AppColors.border),
                 ),
             ]),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             SizedBox(
               width: double.infinity,
               height: 64,
-              child: FilledButton.icon(
-                onPressed: _finished ? null : _tap,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _running ? color : AppColors.primary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-                icon: Icon(_running ? Icons.flag_rounded : Icons.play_arrow_rounded, size: 28),
-                label: Text(buttonLabel, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ),
+              child: AppButton.primary(onPressed: _finished ? null : _tap, icon: Icon(_running ? Icons.flag_rounded : Icons.play_arrow_rounded, size: 28), color: _running ? color : AppColors.primary, child: Text(buttonLabel, style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold))),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               if (_running)
                 TextButton.icon(onPressed: _pause, icon: const Icon(Icons.pause_rounded), label: const Text('Pausar')),
@@ -464,22 +455,18 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
             ]),
           ]),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpace.s12),
         _table(),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: _applyToVpm,
           onChanged: (v) => setState(() => _applyToVpm = v),
-          title: const Text('Actualizar el VPM base con este resultado', style: TextStyle(fontSize: 13.5)),
+          title: const Text('Actualizar el VPM base con este resultado', style: TextStyle(fontSize: AppType.bodySm)),
         ),
-        FilledButton.icon(
-          onPressed: _saving || _done.length < 3 ? null : _saveTest,
-          icon: _saving
+        AppButton.primary(onPressed: _saving || _done.length < 3 ? null : _saveTest, icon: _saving
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-              : const Icon(Icons.save_outlined),
-          label: Text('Guardar prueba (${_done.length} bolas)'),
-        ),
+              : const Icon(Icons.save_outlined), child: Text('Guardar prueba (${_done.length} bolas)')),
       ]),
     );
   }
@@ -488,11 +475,11 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
     Widget head(String t, {Color? color}) => Expanded(
           child: Text(t,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: color ?? AppColors.textSecondary)),
+              style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: color ?? AppColors.textSecondary)),
         );
     return Column(children: [
       Row(children: [
-        const SizedBox(width: 44, child: Text('Bola', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary))),
+        SizedBox(width: 44, child: Text('Bola', style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary))),
         for (var p = 0; p < 3; p++) head(_phaseShort[p], color: _phaseColors[p]),
         head('Total'),
       ]),
@@ -500,7 +487,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
       for (var b = 0; b < _balls; b++)
         Container(
           color: b == _ball && !_finished ? AppColors.primary10 : null,
-          padding: const EdgeInsets.symmetric(vertical: 2),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s2),
           child: Row(children: [
             SizedBox(width: 44, child: Text('${b + 1}', style: const TextStyle(fontWeight: FontWeight.w600))),
             for (var p = 0; p < 3; p++)
@@ -508,14 +495,14 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
                 child: InkWell(
                   onTap: _running ? null : () => _editCell(b, p),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
                     child: Text(
                       () {
                         final v = [_throws[b].setup, _throws[b].gesture, _throws[b].collect][p];
                         return v > 0 ? v.toStringAsFixed(1) : '—';
                       }(),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 13),
+                      style: const TextStyle(fontSize: AppType.bodySm),
                     ),
                   ),
                 ),
@@ -525,9 +512,9 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
                 _throws[b].total > 0 ? _throws[b].total.toStringAsFixed(1) : '—',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: AppType.bodySm,
                   fontWeight: FontWeight.bold,
-                  color: _throws[b].isComplete ? AppColors.textPrimary : AppColors.neutral5,
+                  color: _throws[b].isComplete ? AppColors.textPrimary : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -547,13 +534,12 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
 
     Widget field(String label, String unit, IconData icon, int value, ValueChanged<int> onChanged, {int step = 5}) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
         child: Row(children: [
-          Icon(icon, size: 18, color: AppColors.neutral4),
-          const SizedBox(width: 10),
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 13.5))),
-          IconButton(
-            visualDensity: VisualDensity.compact,
+          Icon(icon, size: 18, color: AppColors.iconMuted),
+          const SizedBox(width: AppSpace.s8),
+          Expanded(child: Text(label, style: const TextStyle(fontSize: AppType.bodySm))),
+          IconButton(tooltip: 'Restar',
             onPressed: value - step < 0 ? null : () => onChanged(value - step),
             icon: const Icon(Icons.remove_circle_outline),
           ),
@@ -561,8 +547,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
             width: 64,
             child: Text('$value $unit', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
-          IconButton(
-            visualDensity: VisualDensity.compact,
+          IconButton(tooltip: 'Sumar',
             onPressed: () => onChanged(value + step),
             icon: const Icon(Icons.add_circle_outline),
           ),
@@ -578,52 +563,48 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
     return MacroCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const MacroSectionTitle(title: 'Sesión de referencia del atleta', icon: Icons.schedule_rounded),
-        const Text(
+        Text(
           'Física general, teórica y psicológica se planifican en minutos; el resto de la sesión es para lanzar.',
-          style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         field('Duración de la sesión', 'min', Icons.schedule_rounded, _session, (v) => set(() => _session = v.clamp(15, 480))),
         const Divider(height: 12),
         field('Preparación física general', 'min', Icons.fitness_center_rounded, _physical, (v) => set(() => _physical = v)),
         field('Preparación teórica', 'min', Icons.menu_book_outlined, _theory, (v) => set(() => _theory = v)),
         field('Preparación psicológica', 'min', Icons.psychology_outlined, _psychology, (v) => set(() => _psychology = v)),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
+          padding: const EdgeInsets.all(AppSpace.s12),
+          decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
               'Minutos para lanzar: ${throwMinutes < 0 ? 0 : throwMinutes} min',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             Text(
               spb == null
                   ? 'Haz la prueba de 10 bolas para calcular el VPM.'
                   : '$throwMinutes min × 60 ÷ ${spb.toStringAsFixed(1)} s por bola',
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
             if (vpm != null) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Text('VPM = $vpm lanzamientos',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.primary)),
+                  style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w900, color: AppColors.primary)),
             ],
             if (throwMinutes <= 0)
-              const Text('Los minutos de física, teórica y psicológica no pueden ocupar toda la sesión.',
-                  style: TextStyle(fontSize: 12.5, color: AppColors.error)),
+              Text('Los minutos de física, teórica y psicológica no pueden ocupar toda la sesión.',
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.error)),
           ]),
         ),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: _saving || throwMinutes <= 0 || !_sessionDirty ? null : _saveSession,
-          icon: const Icon(Icons.save_outlined),
-          label: Text(_data?.secondsPerBall == null ? 'Guardar sesión' : 'Guardar sesión y actualizar VPM'),
-        ),
+        const SizedBox(height: AppSpace.s12),
+        AppButton.primary(onPressed: _saving || throwMinutes <= 0 || !_sessionDirty ? null : _saveSession, icon: const Icon(Icons.save_outlined), child: Text(_data?.secondsPerBall == null ? 'Guardar sesión' : 'Guardar sesión y actualizar VPM')),
         if (_data != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Text('VPM base actual: ${_data!.baseVpm} · ${_data!.baseSource}',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
       ]),
     );
@@ -640,7 +621,7 @@ class _ThrowTimeScreenState extends State<ThrowTimeScreen> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
-            leading: const Icon(Icons.timer_outlined, color: AppColors.primary),
+            leading: Icon(Icons.timer_outlined, color: AppColors.primary),
             title: Text('${t.secondsPerBall.toStringAsFixed(1)} s por bola · ${t.throws.length} bolas'),
             subtitle: Text(
               '${t.date == null ? '' : MacroStyle.dateYear(t.date!)} · '

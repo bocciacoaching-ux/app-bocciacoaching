@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Tipos de tarjeta informativa disponibles.
 enum InfoCardType {
@@ -153,29 +154,29 @@ class InfoCard extends StatelessWidget {
   // ── Helpers de estilo ────────────────────────────────────────────
 
   _InfoCardStyle get _style => switch (type) {
-        InfoCardType.info => const _InfoCardStyle(
+        InfoCardType.info => _InfoCardStyle(
             foreground: AppColors.info,
             background: AppColors.infoBg,
             icon: Icons.info_outline_rounded,
           ),
-        InfoCardType.success => const _InfoCardStyle(
+        InfoCardType.success => _InfoCardStyle(
             foreground: AppColors.success,
             background: AppColors.successBg,
             icon: Icons.check_circle_outline_rounded,
           ),
-        InfoCardType.warning => const _InfoCardStyle(
+        InfoCardType.warning => _InfoCardStyle(
             foreground: AppColors.warning,
             background: AppColors.warningBg,
             icon: Icons.warning_amber_rounded,
           ),
-        InfoCardType.error => const _InfoCardStyle(
+        InfoCardType.error => _InfoCardStyle(
             foreground: AppColors.error,
             background: AppColors.errorBg,
             icon: Icons.error_outline_rounded,
           ),
-        InfoCardType.neutral => const _InfoCardStyle(
-            foreground: AppColors.neutral4,
-            background: AppColors.neutral9,
+        InfoCardType.neutral => _InfoCardStyle(
+            foreground: AppColors.iconMuted,
+            background: AppColors.background,
             icon: Icons.info_outline_rounded,
           ),
       };
@@ -186,11 +187,11 @@ class InfoCard extends StatelessWidget {
     final effectiveIcon = icon ?? style.icon;
 
     return Container(
-      margin: margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: padding ?? const EdgeInsets.all(16),
+      margin: margin ?? const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
+      padding: padding ?? const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: style.background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: style.foreground.withAlpha(40), width: 1),
       ),
       child: Row(
@@ -198,7 +199,7 @@ class InfoCard extends StatelessWidget {
         children: [
           // Ícono
           Icon(effectiveIcon, color: style.foreground, size: 22),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
 
           // Contenido (título + mensaje + acción)
           Expanded(
@@ -214,7 +215,7 @@ class InfoCard extends StatelessWidget {
                       color: style.foreground,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                 ],
                 Text(
                   message,
@@ -223,7 +224,7 @@ class InfoCard extends StatelessWidget {
                   ),
                 ),
                 if (actionLabel != null && onAction != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
@@ -231,11 +232,11 @@ class InfoCard extends StatelessWidget {
                       style: TextButton.styleFrom(
                         foregroundColor: style.foreground,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
+                          horizontal: AppSpace.s16,
+                          vertical: AppSpace.s8,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                       ),
                       child: Text(
@@ -253,13 +254,14 @@ class InfoCard extends StatelessWidget {
 
           // Botón de cierre
           if (onDismiss != null) ...[
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpace.s4),
             GestureDetector(
               onTap: onDismiss,
               child: Icon(
                 Icons.close_rounded,
                 size: 18,
                 color: style.foreground.withAlpha(150),
+                semanticLabel: 'Cerrar',
               ),
             ),
           ],

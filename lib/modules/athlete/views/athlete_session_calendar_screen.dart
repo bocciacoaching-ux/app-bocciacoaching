@@ -15,6 +15,8 @@ import '../../../shared/widgets/profile_menu_button.dart';
 import '../../coach/widgets/macrocycle_style.dart';
 import 'training_player_screen.dart';
 import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// "Mi Calendario" del deportista al estilo Google Calendar / Teams:
 /// vistas Día, Semana (rejilla por horas), Mes y Agenda. Cada sesión es un
@@ -152,7 +154,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
     final body = Column(
       children: [
         _toolbar(width),
-        if (provider.isLoading) const LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
+        if (provider.isLoading) LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
         Expanded(
           child: switch (_view!) {
             _View.day => _TimeGrid(
@@ -188,10 +190,10 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
-        title: const Text('Mi Calendario',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.black)),
-        actions: const [ProfileMenuButton(), SizedBox(width: 8)],
+        elevation: AppElevation.none,
+        title: Text('Mi Calendario',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.titleSm, color: AppColors.textStrong)),
+        actions: const [ProfileMenuButton(), SizedBox(width: AppSpace.s8)],
       ),
       drawer: AppDrawer(activeRoute: AppDrawerRoute.miCalendario, teamName: '', teamFlag: ''),
       body: SafeArea(top: false, bottom: false, child: body),
@@ -210,26 +212,15 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
     };
 
     final nav = Row(mainAxisSize: MainAxisSize.min, children: [
-      OutlinedButton(
-        onPressed: () => setState(() => _anchor = _dayOf(DateTime.now())),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.textPrimary,
-          side: const BorderSide(color: AppColors.neutral7),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          visualDensity: VisualDensity.compact,
-        ),
-        child: const Text('Hoy'),
-      ),
-      const SizedBox(width: 4),
+      AppButton.secondary(onPressed: () => setState(() => _anchor = _dayOf(DateTime.now())), size: AppButtonSize.sm, color: AppColors.textPrimary, child: const Text('Hoy')),
+      const SizedBox(width: AppSpace.s4),
       IconButton(
         tooltip: 'Anterior',
-        visualDensity: VisualDensity.compact,
         icon: const Icon(Icons.chevron_left_rounded),
         onPressed: () => _move(-1),
       ),
       IconButton(
         tooltip: 'Siguiente',
-        visualDensity: VisualDensity.compact,
         icon: const Icon(Icons.chevron_right_rounded),
         onPressed: () => _move(1),
       ),
@@ -253,29 +244,28 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
       selected: {_view!},
       showSelectedIcon: false,
       style: ButtonStyle(
-        visualDensity: VisualDensity.compact,
         backgroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? AppColors.primary10 : AppColors.surface),
         foregroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary),
-        side: const WidgetStatePropertyAll(BorderSide(color: AppColors.neutral7)),
+        side: WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
       ),
       onSelectionChanged: (v) => setState(() => _view = v.first),
     );
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      decoration: const BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s8),
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.neutral8)),
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: compact
           ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [nav, const SizedBox(width: 4), Expanded(child: title)]),
-              const SizedBox(height: 8),
+              Row(children: [nav, const SizedBox(width: AppSpace.s4), Expanded(child: title)]),
+              const SizedBox(height: AppSpace.s8),
               switcher,
             ])
-          : Row(children: [nav, const SizedBox(width: 12), Expanded(child: title), switcher]),
+          : Row(children: [nav, const SizedBox(width: AppSpace.s12), Expanded(child: title), switcher]),
     );
   }
 
@@ -287,14 +277,14 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
     final today = _dayOf(DateTime.now());
     return Column(children: [
       Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.neutral8))),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
         child: Row(children: [
           for (final d in const ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'])
             Expanded(
               child: Text(d,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
             ),
         ]),
       ),
@@ -317,13 +307,13 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                         }),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: inMonth ? AppColors.surface : AppColors.neutral9,
-                            border: const Border(
-                              right: BorderSide(color: AppColors.neutral8),
-                              bottom: BorderSide(color: AppColors.neutral8),
+                            color: inMonth ? AppColors.surface : AppColors.background,
+                            border: Border(
+                              right: BorderSide(color: AppColors.border),
+                              bottom: BorderSide(color: AppColors.border),
                             ),
                           ),
-                          padding: const EdgeInsets.all(3),
+                          padding: const EdgeInsets.all(AppSpace.s2),
                           child: LayoutBuilder(builder: (context, c) {
                             final maxChips = math.max(0, ((c.maxHeight - 28) / 20).floor());
                             final shown = list.take(maxChips).toList();
@@ -334,26 +324,26 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                                   height: 24,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: isToday ? AppColors.primary : Colors.transparent,
+                                    color: isToday ? AppColors.primaryFill : Colors.transparent,
                                     shape: BoxShape.circle,
                                   ),
                                   child: Text('${day.day}',
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: AppType.label,
                                         fontWeight: isToday ? FontWeight.bold : FontWeight.w500,
                                         color: isToday
                                             ? AppColors.white
-                                            : (inMonth ? AppColors.textPrimary : AppColors.neutral6),
+                                            : (inMonth ? AppColors.textPrimary : AppColors.iconMuted),
                                       )),
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppSpace.s2),
                               for (final e in shown) _MonthChip(event: e, onTap: () => _openEvent(e)),
                               if (list.length > shown.length)
                                 Padding(
-                                  padding: const EdgeInsets.only(left: 4, top: 1),
+                                  padding: const EdgeInsets.only(left: AppSpace.s4, top: 1),
                                   child: Text('+${list.length - shown.length} más',
-                                      style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                                      style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                                 ),
                             ]);
                           }),
@@ -381,12 +371,12 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
         onRefresh: _load,
         child: ListView(children: [
           const SizedBox(height: 80),
-          const Icon(Icons.event_available_outlined, size: 56, color: AppColors.neutral6),
-          const SizedBox(height: 12),
+          Icon(Icons.event_available_outlined, size: 56, color: AppColors.iconMuted),
+          const SizedBox(height: AppSpace.s12),
           Text(
             provider.hasSessions ? 'Sin sesiones en estas semanas' : 'Tu entrenador aún no ha programado sesiones',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
           ),
         ]),
       );
@@ -396,7 +386,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
       color: AppColors.primary,
       onRefresh: _load,
       child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(8, 8, 12, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s8, AppSpace.s8, AppSpace.s12, AppSpace.s24),
         itemCount: days.length,
         itemBuilder: (context, i) {
           final day = days[i];
@@ -406,33 +396,33 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (newMonth)
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 0, 6),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, 0, AppSpace.s6),
                 child: Text('${_cap(_months[day.month - 1])} ${day.year}',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
               ),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 SizedBox(
                   width: 60,
                   child: Column(children: [
                     Text(_weekdays[day.weekday - 1].substring(0, 3).toUpperCase(),
                         style: TextStyle(
-                            fontSize: 11,
+                            fontSize: AppType.caption,
                             fontWeight: FontWeight.w600,
                             color: isToday ? AppColors.primary : AppColors.textSecondary)),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Container(
                       width: 36,
                       height: 36,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: isToday ? AppColors.primary : Colors.transparent,
+                        color: isToday ? AppColors.primaryFill : Colors.transparent,
                         shape: BoxShape.circle,
                       ),
                       child: Text('${day.day}',
                           style: TextStyle(
-                              fontSize: 18,
+                              fontSize: AppType.titleSm,
                               fontWeight: FontWeight.w600,
                               color: isToday ? AppColors.white : AppColors.textPrimary)),
                     ),
@@ -442,7 +432,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                   child: Column(children: [
                     for (final e in list)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.only(bottom: AppSpace.s6),
                         child: _AgendaCard(event: e, onTap: () => _openEvent(e)),
                       ),
                   ]),
@@ -470,29 +460,29 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
       backgroundColor: AppColors.surface,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
-                margin: const EdgeInsets.only(top: 6),
+                margin: const EdgeInsets.only(top: AppSpace.s6),
                 width: 16,
                 height: 16,
-                decoration: BoxDecoration(color: e.color, borderRadius: BorderRadius.circular(4)),
+                decoration: BoxDecoration(color: e.color, borderRadius: BorderRadius.circular(AppRadius.xs)),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(e.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
+                  Text(e.title, style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: AppSpace.s4),
                   Text(
                     '${_cap(_weekdays[e.day.weekday - 1])}, ${e.day.day} de ${_months[e.day.month - 1]}'
                     '${e.timed ? ' · ${_hhmm(e.start!)} – ${_hhmm(e.end!)}' : ' · Sin hora definida'}',
-                    style: const TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ]),
               ),
             ]),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             _detailRow(Icons.flag_outlined, status.$1, color: status.$2),
             if ((s.macrocycleName ?? '').isNotEmpty)
               _detailRow(Icons.calendar_month_outlined, '${s.macrocycleName} · Semana ${s.microcycleNumber}'),
@@ -502,34 +492,24 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
               _detailRow(Icons.lock_clock_outlined,
                   e.day.isAfter(now) ? 'Podrás entrenarla el día de la sesión.' : 'Esta sesión ya pasó: solo se entrena la sesión del día.',
                   color: AppColors.warning),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             Row(children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () {
+                child: AppButton.secondary(onPressed: () {
                     Navigator.pop(ctx);
                     Navigator.of(context).pushNamed('/training-session-detail', arguments: s.trainingSessionId);
-                  },
-                  icon: const Icon(Icons.list_alt_rounded, size: 18),
-                  label: const Text('Ver detalle'),
-                ),
+                  }, icon: const Icon(Icons.list_alt_rounded, size: 18), child: const Text('Ver detalle')),
               ),
               if (!s.isCompleted && s.statusKey != 'cancelada' && canTrain) ...[
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.s8),
                 Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () async {
+                  child: AppButton.primary(onPressed: () async {
                       Navigator.pop(ctx);
                       await Navigator.of(context).push(MaterialPageRoute(
                           builder: (_) => TrainingPlayerScreen(sessionId: s.trainingSessionId)));
                       if (mounted) _load();
-                    },
-                    style: FilledButton.styleFrom(
-                        backgroundColor: s.statusKey == 'en_proceso' ? AppColors.warning : const Color(0xFF22C55E)),
-                    icon: Icon(s.statusKey == 'en_proceso' ? Icons.play_circle_fill_rounded : Icons.bolt_rounded,
-                        size: 18),
-                    label: Text(s.statusKey == 'en_proceso' ? 'Continuar' : 'Entrenar'),
-                  ),
+                    }, icon: Icon(s.statusKey == 'en_proceso' ? Icons.play_circle_fill_rounded : Icons.bolt_rounded,
+                        size: 18), child: Text(s.statusKey == 'en_proceso' ? 'Continuar' : 'Entrenar')),
                 ),
               ],
             ]),
@@ -540,11 +520,11 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
   }
 
   Widget _detailRow(IconData icon, String text, {Color? color}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
         child: Row(children: [
-          Icon(icon, size: 20, color: color ?? AppColors.neutral4),
-          const SizedBox(width: 16),
-          Expanded(child: Text(text, style: TextStyle(fontSize: 14, color: color ?? AppColors.textPrimary))),
+          Icon(icon, size: 20, color: color ?? AppColors.iconMuted),
+          const SizedBox(width: AppSpace.s16),
+          Expanded(child: Text(text, style: TextStyle(fontSize: AppType.body, color: color ?? AppColors.textPrimary))),
         ]),
       );
 
@@ -567,7 +547,7 @@ String _hhmm(int minutes) {
 
 (String, Color) _statusOf(AthleteSessionSummary s) => switch (s.statusKey) {
       'terminada' || 'finalizada' => ('Completada', AppColors.success),
-      'en_proceso' => ('En curso', AppColors.warning),
+      'en_proceso' => ('En curso', AppColors.inProgress),
       'cancelada' => ('Cancelada', AppColors.error),
       _ => ('Programada', AppColors.primary),
     };
@@ -634,8 +614,8 @@ class _TimeGridState extends State<_TimeGrid> {
     return Column(children: [
       // Cabecera de días.
       Container(
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.neutral8))),
-        padding: const EdgeInsets.only(top: 6),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+        padding: const EdgeInsets.only(top: AppSpace.s6),
         child: Row(children: [
           const SizedBox(width: _gutter),
           for (final d in widget.days)
@@ -643,20 +623,20 @@ class _TimeGridState extends State<_TimeGrid> {
               child: InkWell(
                 onTap: widget.onDayTap == null ? null : () => widget.onDayTap!(d),
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.only(bottom: AppSpace.s6),
                   child: Column(children: [
                     Text(const ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'][d.weekday - 1],
                         style: TextStyle(
-                            fontSize: 11,
+                            fontSize: AppType.caption,
                             fontWeight: FontWeight.w600,
                             color: d == today ? AppColors.primary : AppColors.textSecondary)),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.s2),
                     Container(
                       width: single ? 44 : 34,
                       height: single ? 44 : 34,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: d == today ? AppColors.primary : Colors.transparent,
+                        color: d == today ? AppColors.primaryFill : Colors.transparent,
                         shape: BoxShape.circle,
                       ),
                       child: Text('${d.day}',
@@ -675,25 +655,25 @@ class _TimeGridState extends State<_TimeGrid> {
       // Franja "Sin hora" (como los eventos de todo el día).
       if (hasAllDay)
         Container(
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.neutral8))),
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const SizedBox(
+            SizedBox(
               width: _gutter,
               child: Padding(
-                padding: EdgeInsets.only(top: 4, right: 6),
+                padding: EdgeInsets.only(top: AppSpace.s4, right: AppSpace.s6),
                 child: Text('Sin hora',
-                    textAlign: TextAlign.right, style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                    textAlign: TextAlign.right, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ),
             ),
             for (final d in widget.days)
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s2),
                   child: Column(children: [
                     for (final e in allDay[d]!)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
+                        padding: const EdgeInsets.only(bottom: AppSpace.s2),
                         child: _MonthChip(event: e, onTap: () => widget.onTap(e), filled: true),
                       ),
                   ]),
@@ -717,7 +697,7 @@ class _TimeGridState extends State<_TimeGrid> {
                       top: h * widget.hourHeight - 7,
                       right: 8,
                       child: Text(_hhmm((widget.firstHour + h) * 60),
-                          style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                          style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                     ),
                 ]),
               ),
@@ -734,13 +714,13 @@ class _TimeGridState extends State<_TimeGrid> {
                           top: h * widget.hourHeight,
                           left: 0,
                           right: 0,
-                          child: const Divider(height: 1, thickness: 1, color: AppColors.neutral8),
+                          child: Divider(height: 1, thickness: 1, color: AppColors.border),
                         ),
-                      const Positioned(
+                      Positioned(
                         top: 0,
                         bottom: 0,
                         left: 0,
-                        child: VerticalDivider(width: 1, thickness: 1, color: AppColors.neutral8),
+                        child: VerticalDivider(width: 1, thickness: 1, color: AppColors.border),
                       ),
                       if (d == today)
                         Positioned.fill(child: Container(color: AppColors.primary.withValues(alpha: 0.03))),
@@ -781,8 +761,8 @@ class _TimeGridState extends State<_TimeGrid> {
       left: -5,
       right: 0,
       child: Row(children: [
-        Container(width: 10, height: 10, decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle)),
-        Expanded(child: Container(height: 2, color: AppColors.error)),
+        Container(width: 10, height: 10, decoration: BoxDecoration(color: AppColors.primaryFill, shape: BoxShape.circle)),
+        Expanded(child: Container(height: 2, color: AppColors.primaryFill)),
       ]),
     );
   }
@@ -839,16 +819,16 @@ class _EventBlock extends StatelessWidget {
     final inProgress = s.statusKey == 'en_proceso';
     final color = event.color;
     return Material(
-      color: done ? color.withValues(alpha: 0.12) : color.withValues(alpha: 0.9),
-      borderRadius: BorderRadius.circular(6),
+      color: done ? color.withValues(alpha: 0.12) : AppColors.fillOf(color),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            border: Border(left: BorderSide(color: inProgress ? AppColors.warning : color, width: 4)),
+            border: Border(left: BorderSide(color: inProgress ? AppColors.inProgress : color, width: 4)),
           ),
-          padding: const EdgeInsets.fromLTRB(6, 3, 4, 3),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s6, AppSpace.s2, AppSpace.s4, AppSpace.s2),
           child: LayoutBuilder(builder: (context, c) {
             final fg = done ? color : AppColors.white;
             final tall = c.maxHeight > 44;
@@ -863,7 +843,7 @@ class _EventBlock extends StatelessWidget {
               Row(children: [
                 if (done) Icon(Icons.check_circle_rounded, size: 12, color: fg),
                 if (inProgress) const Icon(Icons.timelapse_rounded, size: 12, color: AppColors.white),
-                if (done || inProgress) const SizedBox(width: 3),
+                if (done || inProgress) const SizedBox(width: AppSpace.s2),
                 Expanded(
                   child: Text(event.title,
                       maxLines: tall ? 2 : 1,
@@ -880,10 +860,10 @@ class _EventBlock extends StatelessWidget {
               ]),
               if (tall)
                 Text('${_hhmm(event.start!)} – ${_hhmm(event.end!)}',
-                    maxLines: 1, style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.9))),
+                    maxLines: 1, style: TextStyle(fontSize: AppType.caption, color: fg.withValues(alpha: 0.9))),
               if (c.maxHeight > 66)
                 Text('${s.totalSections} ejercicios',
-                    maxLines: 1, style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.9))),
+                    maxLines: 1, style: TextStyle(fontSize: AppType.caption, color: fg.withValues(alpha: 0.9))),
                 ]),
               ),
             );
@@ -908,19 +888,19 @@ class _MonthChip extends StatelessWidget {
     final solid = filled && !done;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(AppRadius.xs),
       child: Container(
         height: 19,
         margin: const EdgeInsets.only(bottom: 1),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s4),
         decoration: BoxDecoration(
-          color: solid ? color : (done ? color.withValues(alpha: 0.10) : Colors.transparent),
-          borderRadius: BorderRadius.circular(4),
+          color: solid ? AppColors.fillOf(color) : (done ? color.withValues(alpha: 0.10) : Colors.transparent),
+          borderRadius: BorderRadius.circular(AppRadius.xs),
         ),
         child: Row(children: [
           if (!solid) ...[
             Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpace.s4),
           ],
           Expanded(
             child: Text(
@@ -928,7 +908,7 @@ class _MonthChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 10.5,
+                fontSize: AppType.caption,
                 fontWeight: FontWeight.w600,
                 color: solid ? AppColors.white : AppColors.textPrimary,
                 decoration: done ? TextDecoration.lineThrough : null,
@@ -954,38 +934,38 @@ class _AgendaCard extends StatelessWidget {
     final done = s.isCompleted;
     return Material(
       color: done ? event.color.withValues(alpha: 0.08) : event.color.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(border: Border(left: BorderSide(color: event.color, width: 5))),
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s12, AppSpace.s8),
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(event.title,
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.w600,
                       decoration: done ? TextDecoration.lineThrough : null,
                     )),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   [
                     event.timed ? '${_hhmm(event.start!)} – ${_hhmm(event.end!)}' : 'Sin hora',
                     if (s.duration > 0) '${s.duration} min',
                     '${s.totalSections} ejercicios',
                   ].join(' · '),
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
               ]),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: status.$2.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
-              child: Text(status.$1, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: status.$2)),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
+              decoration: BoxDecoration(color: status.$2.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
+              child: Text(status.$1, style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: status.$2)),
             ),
           ]),
         ),

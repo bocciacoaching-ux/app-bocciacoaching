@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/services/achievement_service.dart';
 import '../../data/models/achievement.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Medallero en cache de los atletas que se muestran en pantalla.
 ///
@@ -173,7 +175,7 @@ class _AthleteMedalsState extends State<AthleteMedals> {
           if (!widget.showTournaments || t.tournaments == 0) return widget.placeholder ?? const SizedBox.shrink();
           return Text(
             '${t.tournaments} ${t.tournaments == 1 ? 'torneo' : 'torneos'}',
-            style: TextStyle(fontSize: widget.size * 0.5, color: const Color(0xFF6B7785)),
+            style: TextStyle(fontSize: widget.size * 0.5, color: AppColors.borderStrong),
           );
         }
         return MedalTallyRow(tally: t, size: widget.size, alignment: widget.alignment, fixedSlots: widget.fixedSlots);
@@ -229,7 +231,7 @@ class MedalTallyRow extends StatelessWidget {
       child: Wrap(
         alignment: alignment,
         spacing: size * 0.2,
-        runSpacing: 4,
+        runSpacing: AppSpace.s4,
         children: [for (final e in items) MedalCountBadge(medal: e.$1, count: e.$2, size: size)],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 // ═══════════════════════════════════════════════════════════════════════
 // LISTA + DETALLE
@@ -167,7 +168,7 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
               id: _Slot.pane,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  border: showPane ? const Border(left: BorderSide(color: AppColors.neutral8)) : null,
+                  border: showPane ? Border(left: BorderSide(color: AppColors.border)) : null,
                 ),
                 child: ClipRect(
                   child: MediaQuery(
@@ -178,7 +179,7 @@ class _MasterDetailLayoutState extends State<MasterDetailLayout> {
                         observers: [_observer],
                         onGenerateInitialRoutes: (_, __) => [
                           PageRouteBuilder<void>(
-                            pageBuilder: (_, __, ___) => const ColoredBox(color: AppColors.background),
+                            pageBuilder: (_, __, ___) => ColoredBox(color: AppColors.background),
                             transitionDuration: Duration.zero,
                           ),
                         ],
@@ -373,9 +374,9 @@ Future<T?> openAdaptive<T>(
       final size = MediaQuery.sizeOf(ctx);
       final height = (size.height - 56).clamp(360.0, 900.0);
       return Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+        insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s32, vertical: AppSpace.s24),
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         child: SizedBox(
           width: maxWidth,
           height: height,

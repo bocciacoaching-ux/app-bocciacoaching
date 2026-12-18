@@ -7,6 +7,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../shared/views/my_shared_info_screen.dart';
 import '../../shared/widgets/data_share_sheet.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Entrenador: atletas de otros equipos que le compartieron información
 /// (con su aprobación). Todo en solo lectura.
@@ -45,9 +46,9 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
       maxContentWidth: AppContentWidth.medium,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        title: const Text('Compartido conmigo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+        backgroundColor: AppColors.surface,
+        elevation: AppElevation.none,
+        title: const Text('Compartido conmigo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
         actions: [
           IconButton(
@@ -62,24 +63,24 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s32),
           children: [
             Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(14)),
-              child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              padding: const EdgeInsets.all(AppSpace.s12),
+              decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(Icons.handshake_outlined, color: AppColors.primary),
-                SizedBox(width: 10),
+                SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
                     'Atletas de otros equipos que aprobaron que veas su información. Es solo lectura y el atleta puede quitar el acceso cuando quiera.',
-                    style: TextStyle(fontSize: 13, height: 1.35),
+                    style: TextStyle(fontSize: AppType.bodySm, height: 1.35),
                   ),
                 ),
               ]),
             ),
             if ((_items?.length ?? 0) > 6) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               TextField(
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
@@ -88,33 +89,33 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
                   isDense: true,
                   filled: true,
                   fillColor: AppColors.surface,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                 ),
               ),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             if (items == null && _error == null)
-              const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+              const Padding(padding: EdgeInsets.all(AppSpace.s32), child: Center(child: CircularProgressIndicator()))
             else if (items == null)
-              Text(_error!, style: const TextStyle(color: AppColors.textSecondary))
+              Text(_error!, style: TextStyle(color: AppColors.textSecondary))
             else if (items.isEmpty)
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(AppSpace.s16),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.neutral8),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(color: AppColors.border),
                 ),
-                child: const Text(
+                child: Text(
                   'Todavía nadie ha compartido información contigo. Puedes pedirla desde el perfil de un atleta en la comunidad.',
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                 ),
               )
             else
               LayoutBuilder(builder: (context, c) {
                 final cols = c.maxWidth >= 720 ? 2 : 1;
                 final w = (c.maxWidth - (cols - 1) * 12) / cols;
-                return Wrap(spacing: 12, runSpacing: 12, children: [
+                return Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s12, children: [
                   for (final a in items) SizedBox(width: w, child: _card(a)),
                 ]);
               }),
@@ -127,34 +128,34 @@ class _SharedWithMeScreenState extends State<SharedWithMeScreen> {
   Widget _card(SharedAthlete a) => Material(
         color: AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.neutral8),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(color: AppColors.border),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: () => Navigator.of(context)
               .push(MaterialPageRoute<void>(builder: (_) => SharedAthleteScreen(athleteId: a.athlete.id, name: a.athlete.name)))
               .then((_) => _load()),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpace.s12),
             child: Row(children: [
               UserAvatar(image: a.athlete.image, name: a.athlete.name, radius: 24),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(a.athlete.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                  const SizedBox(height: 2),
-                  Text(a.scopesLine, style: const TextStyle(fontSize: 12.5, color: AppColors.primary, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
+                  Text(a.athlete.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                  const SizedBox(height: AppSpace.s2),
+                  Text(a.scopesLine, style: TextStyle(fontSize: AppType.label, color: AppColors.primary, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: AppSpace.s2),
                   Text(
                     'Compartido por ${a.sharedBy.join(', ')} · ${a.until == null ? 'sin vencimiento' : 'hasta el ${shareDate(a.until!)}'}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
                 ]),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
             ]),
           ),
         ),
@@ -204,18 +205,18 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
   Widget build(BuildContext context) {
     final d = _data;
     final scopes = d?.scopes ?? const <ShareScope>[];
-    final appBarTitle = Text(widget.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18));
+    final appBarTitle = Text(widget.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm));
     if (d == null || scopes.isEmpty) {
       return AppScaffold(
         maxContentWidth: AppContentWidth.medium,
         backgroundColor: AppColors.background,
-        appBar: AppBar(backgroundColor: AppColors.white, elevation: 0, title: appBarTitle, centerTitle: true),
+        appBar: AppBar(backgroundColor: AppColors.surface, elevation: AppElevation.none, title: appBarTitle, centerTitle: true),
         body: Center(
           child: _error == null && d == null
               ? const CircularProgressIndicator()
               : Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(_error ?? 'Ya no tienes acceso a la información de este atleta.', textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+                  padding: const EdgeInsets.all(AppSpace.s24),
+                  child: Text(_error ?? 'Ya no tienes acceso a la información de este atleta.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                 ),
         ),
       );
@@ -226,8 +227,8 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
         maxContentWidth: AppContentWidth.medium,
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          backgroundColor: AppColors.white,
-          elevation: 0,
+          backgroundColor: AppColors.surface,
+          elevation: AppElevation.none,
           title: appBarTitle,
           centerTitle: true,
           actions: [
@@ -242,24 +243,24 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
             tabAlignment: TabAlignment.start,
             labelColor: AppColors.primary,
             indicatorColor: AppColors.primary,
-            unselectedLabelColor: AppColors.neutral4,
+            unselectedLabelColor: AppColors.iconMuted,
             tabs: [for (final s in scopes) Tab(text: s.label)],
           ),
         ),
         body: Column(children: [
           Container(
             width: double.infinity,
-            margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(12)),
+            margin: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, 0),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
+            decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Row(children: [
-              const Icon(Icons.visibility_outlined, size: 18, color: AppColors.warning),
-              const SizedBox(width: 8),
+              Icon(Icons.visibility_outlined, size: 18, color: AppColors.warning),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
                   'Solo lectura · compartido por ${d.sharedBy.join(', ')}'
                   '${d.until == null ? '' : ' · hasta el ${shareDate(d.until!)}'}',
-                  style: const TextStyle(fontSize: 12.5),
+                  style: const TextStyle(fontSize: AppType.label),
                 ),
               ),
             ]),
@@ -284,34 +285,34 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
   }
 
   Widget _list(List<Widget> children, {String? empty}) => ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s32),
         children: children.isEmpty
             ? [
                 Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(AppSpace.s24),
                   child: Text(empty ?? 'Sin datos todavía.',
-                      textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
+                      textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                 ),
               ]
             : children,
       );
 
   Widget _box({required Widget child, VoidCallback? onTap}) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.only(bottom: AppSpace.s8),
         child: Material(
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.neutral8)),
+              borderRadius: BorderRadius.circular(AppRadius.md), side: BorderSide(color: AppColors.border)),
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             onTap: onTap,
-            child: Padding(padding: const EdgeInsets.all(14), child: child),
+            child: Padding(padding: const EdgeInsets.all(AppSpace.s12), child: child),
           ),
         ),
       );
 
   static Color _pctColor(double? p) => p == null
-      ? AppColors.neutral5
+      ? AppColors.iconMuted
       : p >= 70
           ? AppColors.success
           : p >= 50
@@ -323,10 +324,10 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
     return _list(
       [
         if (d.onlyItems)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 8),
+          Padding(
+            padding: EdgeInsets.only(bottom: AppSpace.s8),
             child: Text('Solo las evaluaciones que eligieron compartir contigo.',
-                style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ),
         for (final e in list)
           _box(
@@ -338,22 +339,22 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: _pctColor(e.percent).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Text(e.percent == null ? '—' : '${e.percent!.toStringAsFixed(0)}%',
                     style: TextStyle(fontWeight: FontWeight.w800, color: _pctColor(e.percent))),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${e.kindLabel} · ${shareDate(e.date)}', style: const TextStyle(fontWeight: FontWeight.w700)),
                   Text(
                     [if (e.teamName != null) e.teamName!, '${e.throws} lanzamientos', '${e.points} pts'].join(' · '),
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
                 ]),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
             ]),
           ),
       ],
@@ -381,19 +382,19 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
         maxChildSize: 0.95,
         builder: (_, controller) => ListView(
           controller: controller,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s24),
           children: [
             Text('${summary.kindLabel} · ${shareDate(summary.date)}',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800)),
             Text(
               [
                 if (summary.teamName != null) summary.teamName!,
                 '${summary.points} pts en ${summary.throws} lanzamientos',
                 if (summary.percent != null) '${summary.percent!.toStringAsFixed(1)} %',
               ].join(' · '),
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             for (final t in throws)
               ListTile(
                 dense: true,
@@ -401,7 +402,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
                 leading: CircleAvatar(
                   radius: 15,
                   backgroundColor: AppColors.primary10,
-                  child: Text('${t.order}', style: const TextStyle(fontSize: 12, color: AppColors.primary)),
+                  child: Text('${t.order}', style: TextStyle(fontSize: AppType.label, color: AppColors.primary)),
                 ),
                 title: Text([
                   if (t.box != null) 'Cajón ${t.box}',
@@ -411,7 +412,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
                 ].join(' · ')),
                 subtitle: t.observations == null ? null : Text(t.observations!),
                 trailing: Text(t.score == null ? '—' : t.score!.toStringAsFixed(t.score! % 1 == 0 ? 0 : 1),
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
               ),
           ],
         ),
@@ -424,7 +425,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
           'green' => AppColors.success,
           'yellow' => AppColors.warning,
           'red' => AppColors.error,
-          _ => AppColors.neutral5,
+          _ => AppColors.iconMuted,
         };
     final avg = list.isEmpty ? null : list.take(7).map((w) => w.average).reduce((a, b) => a + b) / list.take(7).length;
     return _list(
@@ -432,21 +433,21 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
         if (avg != null)
           _box(
             child: Row(children: [
-              const Icon(Icons.favorite_rounded, color: AppColors.primary),
-              const SizedBox(width: 10),
-              Expanded(child: Text('Promedio de los últimos ${list.take(7).length} registros', style: const TextStyle(fontSize: 13))),
-              Text('${avg.toStringAsFixed(1)} / 5', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              Icon(Icons.favorite_rounded, color: AppColors.primary),
+              const SizedBox(width: AppSpace.s8),
+              Expanded(child: Text('Promedio de los últimos ${list.take(7).length} registros', style: const TextStyle(fontSize: AppType.bodySm))),
+              Text('${avg.toStringAsFixed(1)} / 5', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
             ]),
           ),
         for (final w in list)
           _box(
             child: Row(children: [
               Container(width: 10, height: 10, decoration: BoxDecoration(color: c(w.readiness), shape: BoxShape.circle)),
-              const SizedBox(width: 10),
-              SizedBox(width: 96, child: Text(shareDate(w.date), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
+              const SizedBox(width: AppSpace.s8),
+              SizedBox(width: 96, child: Text(shareDate(w.date), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm))),
               Expanded(
                 child: Text('Sueño ${w.sleep} · Fatiga ${w.fatigue} · Dolor ${w.musclePain} · Estrés ${w.stress} · Ánimo ${w.mood}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ),
               Text(w.average.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w800)),
             ]),
@@ -463,30 +464,30 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
         if (list.isNotEmpty)
           _box(
             child: Row(children: [
-              const Icon(Icons.fitness_center_rounded, color: AppColors.primary),
-              const SizedBox(width: 10),
-              Expanded(child: Text('$done de ${list.length} sesiones terminadas (6 meses)', style: const TextStyle(fontSize: 13))),
+              Icon(Icons.fitness_center_rounded, color: AppColors.primary),
+              const SizedBox(width: AppSpace.s8),
+              Expanded(child: Text('$done de ${list.length} sesiones terminadas (6 meses)', style: const TextStyle(fontSize: AppType.bodySm))),
             ]),
           ),
         for (final t in list)
           _box(
             child: Row(children: [
               Icon(t.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                  color: t.done ? AppColors.success : AppColors.neutral6, size: 20),
-              const SizedBox(width: 10),
+                  color: t.done ? AppColors.success : AppColors.iconMuted, size: 20),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${shareDate(t.date)} · ${t.duration} min', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                  Text('${shareDate(t.date)} · ${t.duration} min', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
                   if (t.blocks.isNotEmpty)
                     Text(t.blocks.join(' · '),
                         maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Text('${t.doneThrows}/${t.throws}', style: const TextStyle(fontWeight: FontWeight.w800)),
                 if (t.athleteRpe != null)
-                  Text('RPE ${t.athleteRpe}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  Text('RPE ${t.athleteRpe}', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ]),
             ]),
           ),
@@ -498,16 +499,16 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
   Widget _achievements(SharedAthlete d) {
     final p = d.profile;
     Color medal(String m) => switch (m.toLowerCase()) {
-          'oro' || 'gold' => const Color(0xFFD4A017),
-          'plata' || 'silver' => const Color(0xFF9AA4AE),
-          'bronce' || 'bronze' => const Color(0xFFB0703C),
-          _ => AppColors.neutral5,
+          'oro' || 'gold' => AppColors.medalGold,
+          'plata' || 'silver' => AppColors.medalSilver,
+          'bronce' || 'bronze' => AppColors.medalBronze,
+          _ => AppColors.iconMuted,
         };
     return _list(
       [
         if (p != null)
           _box(
-            child: Wrap(spacing: 18, runSpacing: 10, children: [
+            child: Wrap(spacing: AppSpace.s16, runSpacing: AppSpace.s8, children: [
               for (final (label, value) in [
                 ('Clasificación', p.category),
                 ('Club', p.club),
@@ -516,7 +517,7 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
               ])
                 if (value != null)
                   Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                    Text(label, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                     Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
                   ]),
             ]),
@@ -525,13 +526,13 @@ class _SharedAthleteScreenState extends State<SharedAthleteScreen> {
           _box(
             child: Row(children: [
               Icon(Icons.emoji_events_rounded, color: medal(a.medal)),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(a.tournament, style: const TextStyle(fontWeight: FontWeight.w700)),
                   Text(
                     [a.level, shareDate(a.date), if (a.category != null) a.category!, if (a.location != null) a.location!].join(' · '),
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
                 ]),
               ),

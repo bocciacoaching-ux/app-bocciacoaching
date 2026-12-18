@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Diámetro oficial de una bola de boccia en metros.
 const double kBocciaBallDiameterM = 0.086; // 8.6 cm
@@ -245,11 +246,11 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(flex: 5, child: _buildStatusBar()),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(flex: 6, child: _buildSteps()),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           Expanded(
             child: LayoutBuilder(
               builder: (context, c) {
@@ -265,11 +266,11 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
               },
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Row(
             children: [
               Expanded(child: hasBalls ? _buildDistanceTiles(vertical: false) : _buildZoomHint()),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.s8),
               _buildResetButton(),
             ],
           ),
@@ -283,20 +284,20 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildStatusBar(),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         _buildSteps(),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpace.s8),
         if (hasBalls) ...[
           _buildDistanceTiles(vertical: false),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
         ],
         AspectRatio(
           aspectRatio: courtWidthM / courtLengthM,
           child: _buildCourt(horizontal: false),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s6),
         _buildZoomHint(),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpace.s6),
         _buildResetButton(),
       ],
     );
@@ -311,18 +312,12 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
         final courtSize = Size(constraints.maxWidth, constraints.maxHeight);
         return Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.neutral7),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.headerGradientTop.withValues(alpha: 0.10),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: AppColors.border),
+            boxShadow: AppShadow.sm,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             child: GestureDetector(
               // El tap mueve el punto seleccionado, sin consumir pan/pinch
               onTapUp: (details) {
@@ -358,7 +353,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
                 maxScale: 8.0,
                 panEnabled: true,
                 scaleEnabled: true,
-                boundaryMargin: const EdgeInsets.all(40),
+                boundaryMargin: const EdgeInsets.all(AppSpace.s40),
                 child: ValueListenableBuilder<Matrix4>(
                   valueListenable: _transformController,
                   builder: (context, m, _) => CustomPaint(
@@ -400,20 +395,20 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
               if (m.getMaxScaleOnAxis() <= 1.05) return const SizedBox.shrink();
               return Material(
                 color: AppColors.surface,
-                elevation: 3,
+                elevation: AppElevation.md,
                 shape: const StadiumBorder(),
                 child: InkWell(
                   customBorder: const StadiumBorder(),
                   onTap: () => _animateTo(Matrix4.identity()),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.zoom_out_map_rounded, size: 16, color: AppColors.primary),
-                        SizedBox(width: 6),
+                        SizedBox(width: AppSpace.s6),
                         Text('Ver toda la cancha',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                            style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primary)),
                       ],
                     ),
                   ),
@@ -426,15 +421,15 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
     );
   }
 
-  Widget _buildZoomHint() => const Row(
+  Widget _buildZoomHint() => Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.pinch_outlined, size: 15, color: AppColors.neutral5),
-          SizedBox(width: 4),
+          Icon(Icons.pinch_outlined, size: 15, color: AppColors.iconMuted),
+          SizedBox(width: AppSpace.s4),
           Flexible(
             child: Text(
               'Pellizca para hacer zoom · Toca para colocar o mover',
-              style: TextStyle(fontSize: 11.5, color: AppColors.neutral5),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
           ),
         ],
@@ -448,7 +443,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
         onPressed: _resetAll,
         icon: const Icon(Icons.restart_alt_rounded, size: 18),
         label: const Text('Reiniciar posiciones'),
-        style: TextButton.styleFrom(foregroundColor: AppColors.neutral4),
+        style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
       ),
     );
   }
@@ -479,18 +474,18 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
       };
       final current = _placingStep == 3 ? _selectedPoint == point : _placingStep == index;
       final editable = _placingStep == 3;
-      final color = current ? AppColors.primary : AppColors.neutral4;
+      final color = current ? AppColors.primary : AppColors.iconMuted;
       return Expanded(
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: editable ? () => setState(() => _selectedPoint = point) : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
             decoration: BoxDecoration(
               color: current ? AppColors.primary10 : AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: current ? AppColors.primary : AppColors.neutral7, width: current ? 2 : 1),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: current ? AppColors.primary : AppColors.border, width: current ? 2 : 1),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -499,21 +494,21 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     marker,
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpace.s6),
                     Icon(
                       placed ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
                       size: 15,
-                      color: placed ? AppColors.success : AppColors.neutral6,
+                      color: placed ? AppColors.success : AppColors.iconMuted,
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text(
                   label,
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11.5, fontWeight: current ? FontWeight.w800 : FontWeight.w600, color: color),
+                  style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, fontWeight: current ? FontWeight.w800 : FontWeight.w600, color: color),
                 ),
               ],
             ),
@@ -535,10 +530,10 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
     return Row(
       children: [
         step(0, _SelectedPoint.launch, 'Lanzamiento',
-            const Icon(Icons.change_history_rounded, size: 17, color: AppColors.success)),
-        const SizedBox(width: 8),
-        step(1, _SelectedPoint.white, 'Blanca', dot(AppColors.white, border: AppColors.neutral4)),
-        const SizedBox(width: 8),
+            Icon(Icons.change_history_rounded, size: 17, color: AppColors.chart4)),
+        const SizedBox(width: AppSpace.s8),
+        step(1, _SelectedPoint.white, 'Blanca', dot(AppColors.white, border: AppColors.iconMuted)),
+        const SizedBox(width: AppSpace.s8),
         step(2, _SelectedPoint.color, 'Bola de color', dot(widget.teamBallColor)),
       ],
     );
@@ -567,7 +562,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < tiles.length; i++) ...[
-            if (i > 0) const SizedBox(height: 10),
+            if (i > 0) const SizedBox(height: AppSpace.s8),
             tiles[i],
           ],
         ],
@@ -576,7 +571,7 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
     return Row(
       children: [
         for (var i = 0; i < tiles.length; i++) ...[
-          if (i > 0) const SizedBox(width: 10),
+          if (i > 0) const SizedBox(width: AppSpace.s8),
           Expanded(child: tiles[i]),
         ],
       ],
@@ -591,24 +586,22 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
   }) {
     final cm = meters * 100;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border(left: BorderSide(color: color, width: 4)),
-        boxShadow: [
-          BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2)),
-        ],
+        boxShadow: AppShadow.sm,
       ),
       child: Row(
         children: [
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(icon, color: color, size: 19),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -616,11 +609,11 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
                 Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                const SizedBox(height: 2),
+                    style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary)),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   cm < 100 ? '${cm.toStringAsFixed(1)} cm' : '${meters.toStringAsFixed(2)} m',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
+                  style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.titleSm, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
                 ),
               ],
             ),
@@ -655,24 +648,24 @@ class _BocciaCourtWidgetState extends State<BocciaCourtWidget> with SingleTicker
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
           Container(
             width: 30,
             height: 30,
-            decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: AppColors.primaryFill, shape: BoxShape.circle),
             child: Icon(icon, color: AppColors.white, size: 17),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.headerGradientTop),
+              style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.primaryStrong),
             ),
           ),
         ],
@@ -765,15 +758,15 @@ class _BocciaCourtPainter extends CustomPainter {
     canvas.drawRect(
       Rect.fromLTWH(0, 0, size.width, size.height),
       Paint()
-        ..color = AppColors.neutral2
+        ..color = AppColors.textPrimary
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5,
     );
 
     // ── Cajas ────────────────────────────────────────────────────
-    final boxPaint = Paint()..color = AppColors.neutral8;
+    final boxPaint = Paint()..color = AppColors.surfaceVariant;
     final boxBorderPaint = Paint()
-      ..color = AppColors.neutral4
+      ..color = AppColors.iconMuted
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final highlightPaint = Paint()
@@ -801,10 +794,10 @@ class _BocciaCourtPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: '$boxNumber',
-          style: TextStyle(
+          style: TextStyle(fontFamily: AppType.fontFamily, 
             color: isHighlighted
                 ? teamBallColor
-                : AppColors.headerGradientTop,
+                : AppColors.primaryStrong,
             fontSize: _mToY(0.45).clamp(12, 24).toDouble() / zoom,
             fontWeight: FontWeight.bold,
           ),
@@ -816,7 +809,7 @@ class _BocciaCourtPainter extends CustomPainter {
 
     // ── Línea V ──────────────────────────────────────────────────
     final vStrokePaint = Paint()
-      ..color = AppColors.neutral2
+      ..color = AppColors.textPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
 
@@ -840,7 +833,7 @@ class _BocciaCourtPainter extends CustomPainter {
 
     // ── Líneas horizontales ──────────────────────────────────────
     final refPaint = Paint()
-      ..color = AppColors.neutral6.withAlpha(140)
+      ..color = AppColors.iconMuted.withAlpha(140)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
 
@@ -851,7 +844,7 @@ class _BocciaCourtPainter extends CustomPainter {
 
     // ── Cruz central ─────────────────────────────────────────────
     final crossPaint = Paint()
-      ..color = AppColors.neutral2
+      ..color = AppColors.textPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
     final cax = _mToX(0.30);
@@ -903,7 +896,7 @@ class _BocciaCourtPainter extends CustomPainter {
         final tp = TextPainter(
           text: TextSpan(
             text: label,
-            style: TextStyle(fontSize: 10 / zoom, fontWeight: FontWeight.w700, color: color),
+            style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption / zoom, fontWeight: FontWeight.w700, color: color),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -926,18 +919,18 @@ class _BocciaCourtPainter extends CustomPainter {
       canvas.drawPath(
           launchPath,
           Paint()
-            ..color = AppColors.success
+            ..color = AppColors.chart4
             ..style = PaintingStyle.fill);
       canvas.drawPath(
           launchPath,
           Paint()
-            ..color = const Color(0xFF12682A)
+            ..color = AppColors.chart3
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5);
 
       // Halo de selección
       if (isSelected) {
-        _drawSelectionHalo(canvas, lp, s * 1.8, AppColors.success);
+        _drawSelectionHalo(canvas, lp, s * 1.8, AppColors.chart4);
       }
     }
 
@@ -951,7 +944,7 @@ class _BocciaCourtPainter extends CustomPainter {
             br * 2.2, AppColors.primary);
       }
       _drawBall(canvas, whiteBall!, br, Colors.white,
-          AppColors.neutral2, 'J', Colors.black);
+          AppColors.textPrimary, 'J', Colors.black);
     }
     if (colorBall != null) {
       final isSelected = selectedPoint == _SelectedPoint.color;
@@ -1064,9 +1057,9 @@ class _BocciaCourtPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
+        style: TextStyle(fontFamily: AppType.fontFamily, 
           color: color,
-          fontSize: 12 / zoom,
+          fontSize: AppType.label / zoom,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -1125,7 +1118,7 @@ class _BocciaCourtPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: label,
-        style: TextStyle(
+        style: TextStyle(fontFamily: AppType.fontFamily, 
           color: labelColor,
           fontSize: (radius * 1.1).clamp(8, 14).toDouble(),
           fontWeight: FontWeight.bold,
@@ -1141,8 +1134,8 @@ class _BocciaCourtPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
-          color: AppColors.neutral5,
+        style: TextStyle(fontFamily: AppType.fontFamily, 
+          color: AppColors.textSecondary,
           fontSize: (courtSize.width * 0.035).clamp(8, 13).toDouble() / zoom,
         ),
       ),
