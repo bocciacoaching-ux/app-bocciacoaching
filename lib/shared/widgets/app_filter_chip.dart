@@ -33,7 +33,7 @@ class AppFilterChip extends StatelessWidget {
       selectedColor: AppColors.primaryFill,
       backgroundColor: AppColors.surface,
       side: BorderSide(color: selected ? AppColors.primaryFill : AppColors.border),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
       labelStyle: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: fg),
       onSelected: (_) => onSelected(),
     );
