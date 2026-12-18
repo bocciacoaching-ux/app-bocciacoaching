@@ -20,6 +20,8 @@ import '../../../data/providers/athlete_session_provider.dart';
 import '../../../data/providers/onboarding_provider.dart';
 import '../../onboarding/views/onboarding_intro_screen.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/feature_tour.dart';
+import '../../../shared/widgets/home_tour.dart';
 import '../widgets/athlete_home_summary.dart';
 
 import '../../../shared/widgets/notification_ui.dart';
@@ -53,6 +55,34 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   // ── Datos del dashboard del atleta desde la API ─────────────────────
+  // ── Recorrido de bienvenida del inicio ──────────────────────────────
+  final _tourKeys = HomeTourKeys();
+  final _homeScroll = ScrollController();
+
+  /// Ya se cargaron equipos y datos: recién ahí se sabe si es usuario nuevo.
+  bool _homeReady = false;
+
+  HomeTour get _homeTour {
+    final newUser = _isNewUser;
+    String name() => context.read<SessionProvider>().session?.firstName ?? '';
+    bool persistent() => AppScaffold.usesPersistentDrawer(context);
+    return HomeTour(
+      id: newUser ? 'atleta_inicio_nuevo' : 'atleta_inicio',
+      keys: _tourKeys,
+      scroll: _homeScroll,
+      steps: () => newUser
+          ? HomeTourSteps.newUser(_tourKeys, coach: false, firstName: name(), persistentMenu: persistent())
+          : HomeTourSteps.athlete(_tourKeys, firstName: name(), persistentMenu: persistent()),
+      ready: _homeReady,
+    );
+  }
+
+  @override
+  void dispose() {
+    _homeScroll.dispose();
+    super.dispose();
+  }
+
   bool get _isNewUser {
     final session = context.read<SessionProvider>().session;
     if (session == null) return true;
@@ -82,10 +112,11 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _loadAthleteSessions();
-      maybeShowOnboardingIntro(context);
-      await Future.wait([_loadTeams(), _loadAthleteDashboard()]);
+      final intro = maybeShowOnboardingIntro(context);
+      await Future.wait([_loadTeams(), _loadAthleteDashboard(), intro]);
       // Con los datos ya cargados se sabe si de verdad faltan pasos.
       if (!mounted) return;
+      setState(() => _homeReady = true);
       final session = context.read<SessionProvider>().session;
       if (session == null) return;
       await context.read<OnboardingProvider>().markSetupStartedIfPending(
@@ -131,12 +162,14 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       key: _scaffoldKey,
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        key: _tourKeys.bar,
         // Inicio: en escritorio el menú lateral es fijo; sin esto la barra
         // muestra «volver» hacia la pantalla anterior al login.
         automaticallyImplyLeading: !AppScaffold.usesPersistentDrawer(context),
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         title: TeamSelectorChip(
+          chipKey: _tourKeys.team,
           teamName: selectedName,
           teamFlag: selected?.flag ?? '',
           teamSubtitle: selectedCountry,
@@ -148,12 +181,15 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               : () => Navigator.of(context).pushNamed('/notifications'),
         ),
         actions: [
+          if (_selectedIndex == 0 && _homeReady)
+            FeatureTourButton(onPressed: () => _homeTour.start(context)),
           _buildNotificationButton(),
           const ProfileMenuButton(),
           const SizedBox(width: AppSpace.s8),
         ],
       ),
       drawer: AppDrawer(
+        key: _tourKeys.menu,
         activeRoute: _selectedIndex == 1
             ? AppDrawerRoute.miCalendario
             : AppDrawerRoute.inicio,
@@ -191,7 +227,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
   Widget _buildMobileLayout() {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    return SingleChildScrollView(
+    final content = SingleChildScrollView(
+      controller: _homeScroll,
       padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8 + bottomPadding),
       child: ResponsiveUtils.constrainedContainer(
         child: Column(
@@ -203,6 +240,10 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         ),
       ),
     );
+    // Con datos, el recorrido lo lanza el resumen cuando termina de cargar.
+    if (!_isNewUser) return content;
+    final tour = _homeTour;
+    return FeatureTourAutoStart(id: tour.id, ready: tour.ready, steps: tour.steps, scroll: tour.scroll, child: content);
   }
 
   // ════════════════════════════════════════════════════════════════════════════
@@ -238,7 +279,10 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
         // ── Hoy, racha, indicadores, semana, bienestar, progreso, perfil de fuerza,
         //    próximas sesiones, logros y consejo ──
-        AthleteHomeSummarySection(upcoming: _buildUpcomingSessionsSection()),
+        AthleteHomeSummarySection(
+          upcoming: KeyedSubtree(key: _tourKeys.sessions, child: _buildUpcomingSessionsSection()),
+          tour: _homeTour,
+        ),
         const SizedBox(height: AppSpace.s24),
       ],
     );
@@ -637,6 +681,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     final session = context.watch<SessionProvider>().session;
     const later = 'Tras tu primera evaluación';
     return NewUserHome(
+      tourKeys: _tourKeys,
       firstName: session?.firstName ?? '',
       setupCard: _buildSetupCard(),
       tip: 'Desde el menú lateral puedes consultar tus estadísticas. '

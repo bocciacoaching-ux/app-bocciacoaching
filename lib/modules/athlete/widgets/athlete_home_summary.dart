@@ -16,6 +16,8 @@ import '../views/training_player_screen.dart';
 import 'training_streak_card.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/feature_tour.dart';
+import '../../../shared/widgets/home_tour.dart';
 
 /// Inicio del atleta: "Hoy", nivel y racha, indicadores, su semana, su bienestar,
 /// su progreso en las pruebas, su perfil de fuerza, próximas sesiones, logros y un
@@ -24,7 +26,10 @@ class AthleteHomeSummarySection extends StatefulWidget {
   /// Lista de próximas sesiones (la arma la pantalla de inicio).
   final Widget upcoming;
 
-  const AthleteHomeSummarySection({super.key, required this.upcoming});
+  /// Recorrido de bienvenida: marcas de cada parte y desplazamiento.
+  final HomeTour? tour;
+
+  const AthleteHomeSummarySection({super.key, required this.upcoming, this.tour});
 
   @override
   State<AthleteHomeSummarySection> createState() => _AthleteHomeSummarySectionState();
@@ -92,30 +97,39 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
     final strength = _strength;
     final hasStrength = strength != null && !strength.isEmpty;
     final tip = _tip(strength);
+    final tour = widget.tour;
+    final k = tour?.keys;
+    Widget keyed(GlobalKey? key, Widget child) => key == null ? child : KeyedSubtree(key: key, child: child);
 
-    return Column(
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // En tablet y escritorio la racha va dentro del encabezado, donde el
         // coach ve los días para la competencia; en móvil, como tarjeta aparte.
         LayoutBuilder(builder: (context, c) => c.maxWidth >= 600
-            ? _TodayCard(summary: s, onChanged: _refresh, trailing: const TrainingStreakCard(inHeader: true))
+            ? keyed(k?.session, _TodayCard(
+                summary: s,
+                onChanged: _refresh,
+                trailing: keyed(k?.streak, const TrainingStreakCard(inHeader: true)),
+              ))
             : StatsGrid([
-                StatsCell(4, _TodayCard(summary: s, onChanged: _refresh)),
-                const StatsCell(2, TrainingStreakCard()),
+                StatsCell(4, keyed(k?.session, _TodayCard(summary: s, onChanged: _refresh))),
+                StatsCell(2, keyed(k?.streak, const TrainingStreakCard())),
               ])),
         const SizedBox(height: AppSpace.s12),
         // Los 4 indicadores en una sola fila desde tablet.
-        if (s != null) StatsKpiGrid(_kpis(s), columns: (w) => w >= 600 ? 4 : 2),
+        if (s != null) keyed(k?.kpis, StatsKpiGrid(_kpis(s), columns: (w) => w >= 600 ? 4 : 2)),
         const SizedBox(height: AppSpace.s12),
         LayoutBuilder(builder: (context, c) {
           final hasProgress = s != null && s.tests.any((t) => t.points.isNotEmpty);
           final Widget? week = s == null ? null : StatsCard(
+              key: k?.week,
               title: 'Mi semana',
               subtitle: 'Sesiones de lunes a domingo',
               child: _Week(summary: s),
             );
           final Widget? progress = !hasProgress ? null : StatsCard(
+              key: k?.progress,
               title: 'Mi progreso',
               subtitle: 'Resultado de cada prueba en el tiempo',
               child: StatsDateLines(
@@ -142,7 +156,7 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
               ),
             );
           final Widget? achievements = _achievements != null && _achievements!.items.isNotEmpty
-              ? StatsCard(title: 'Mis logros', child: _Achievements(_achievements!))
+              ? StatsCard(key: k?.achievements, title: 'Mis logros', child: _Achievements(_achievements!))
               : null;
           final Widget? tipCard = tip == null ? null : Container(
               padding: const EdgeInsets.all(AppSpace.s16),
@@ -186,6 +200,9 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
         }),
       ],
     );
+    if (tour == null) return content;
+    // La primera vez que hay resumen, el recorrido de bienvenida.
+    return FeatureTourAutoStart(id: tour.id, ready: tour.ready && s != null, steps: tour.steps, scroll: tour.scroll, child: content);
   }
 
   static Color _testColor(String key) => switch (key) {
