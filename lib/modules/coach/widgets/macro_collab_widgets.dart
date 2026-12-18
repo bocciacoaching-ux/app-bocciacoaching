@@ -135,14 +135,11 @@ class MacroCollabCard extends StatelessWidget {
           if (!collab.canEdit && !collab.archived && onPropose != null)
             AppButton.primary(onPressed: onPropose, icon: const Icon(Icons.edit_note_rounded, size: 18), child: const Text('Proponer cambio')),
           AppButton.secondary(onPressed: onOpenChat, icon: const Icon(Icons.forum_outlined, size: 18), child: Text('Chat${collab.comments > 0 ? ' (${collab.comments})' : ''}')),
-          OutlinedButton.icon(
+          AppButton.secondary(
             onPressed: onOpenRequests,
-            style: collab.canEdit && collab.pendingRequests > 0
-                ? OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.teamBlue, side: BorderSide(color: AppColors.teamBlue))
-                : null,
+            color: collab.canEdit && collab.pendingRequests > 0 ? AppColors.teamBlue : null,
             icon: const Icon(Icons.rule_rounded, size: 18),
-            label: Text('Solicitudes${collab.pendingRequests > 0 ? ' (${collab.pendingRequests})' : ''}'),
+            child: Text('Solicitudes${collab.pendingRequests > 0 ? ' (${collab.pendingRequests})' : ''}'),
           ),
         ]),
         if (collab.transferOfferedToMe)

@@ -1428,10 +1428,10 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
           ],
           const SizedBox(height: AppSpace.s8),
           Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-            FilledButton.tonalIcon(
+            AppButton.secondary(
               onPressed: () => _openBank(plan, day),
               icon: const Icon(Icons.local_library_outlined, size: 18),
-              label: const Text('Agregar del banco de ejercicios'),
+              child: const Text('Agregar del banco de ejercicios'),
             ),
             AppButton.secondary(onPressed: () => _addCustomBlock(day), icon: const Icon(Icons.add_box_outlined, size: 18), child: const Text('Agregar bloque de entrenamiento')),
           ]),

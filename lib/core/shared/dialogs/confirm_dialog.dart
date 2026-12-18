@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_button.dart';
 import 'package:get/get.dart';
 
 /// Diálogo de confirmación reutilizable.
@@ -19,11 +20,9 @@ class ConfirmDialog {
             onPressed: () => Get.back(result: false),
             child: Text(cancelText),
           ),
-          ElevatedButton(
+          AppButton.primary(
             onPressed: () => Get.back(result: true),
-            style: confirmColor != null
-                ? ElevatedButton.styleFrom(backgroundColor: confirmColor)
-                : null,
+            color: confirmColor,
             child: Text(confirmText),
           ),
         ],

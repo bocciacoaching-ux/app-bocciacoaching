@@ -10,14 +10,7 @@ import '../../../core/theme/app_dimens.dart';
 /// dirección y SAREMAS+): encabezado, indicadores, secciones y gráficas.
 
 /// Color de un puntaje 0..5 (de rojo a verde), igual en toda la app.
-Color scoreColor(int score) => const [
-      Color(0xFFD32F2F),
-      Color(0xFFF4511E),
-      Color(0xFFFB8C00),
-      Color(0xFFF9A825),
-      Color(0xFF7CB342),
-      Color(0xFF2E7D32),
-    ][score.clamp(0, 5).toInt()];
+Color scoreColor(int score) => AppColors.score(score);
 
 /// Color de un promedio 0..5.
 Color averageColor(double avg) => scoreColor(avg.round());

@@ -211,6 +211,18 @@ abstract final class AppColors {
   static Color get chart4 => _t(0xFF932DF5, 0xFFC38BFA);
   static Color get chart5 => _t(0xFFA88006, 0xFFF5CC4A);
   static Color get chart6 => _t(0xFF0C90CB, 0xFF38BDF8);
+  /// Escala de puntaje 0..5 (rojo → verde) de las evaluaciones: igual en
+  /// claro y oscuro porque se usa como relleno con texto blanco o como marca.
+  static const List<Color> _scoreScale = [
+    Color(0xFFD32F2F),
+    Color(0xFFF4511E),
+    Color(0xFFFB8C00),
+    Color(0xFFF9A825),
+    Color(0xFF7CB342),
+    Color(0xFF2E7D32),
+  ];
+  static Color score(int s) => _scoreScale[s.clamp(0, 5)];
+  static List<Color> get scoreScale => _scoreScale;
   static Color get chart2Bg => _a(chart2, 0x1A);
   static Color get chart3Bg => _a(chart3, 0x1A);
   static Color get chart4Bg => _a(chart4, 0x1A);

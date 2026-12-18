@@ -305,15 +305,14 @@ class _TodayCard extends StatelessWidget {
             ),
             if (!session.isDone) ...[
               const SizedBox(height: AppSpace.s8),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: AppColors.surface, foregroundColor: AppColors.primary),
+              AppButton.inverse(
                 onPressed: () async {
                   await Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => TrainingPlayerScreen(sessionId: session.id)));
                   await onChanged();
                 },
                 icon: const Icon(Icons.play_arrow_rounded),
-                label: Text(session.isInProgress ? 'Continuar sesión' : 'Iniciar sesión'),
+                child: Text(session.isInProgress ? 'Continuar sesión' : 'Iniciar sesión'),
               ),
             ],
             if (sessions.length > 1)

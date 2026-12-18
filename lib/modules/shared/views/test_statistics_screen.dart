@@ -80,14 +80,11 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton(
+                  child: AppButton.secondary(
                     onPressed: () {
                       Navigator.of(context).popUntil((route) => route.isFirst);
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.surfaceVariant,
-                      foregroundColor: AppColors.textStrong,
-                    ),
+                    expand: true,
                     child: const Text('Volver'),
                   ),
                 ),
@@ -98,10 +95,7 @@ class _TestStatisticsScreenState extends State<TestStatisticsScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         AppNotice.snackBar('Resultados guardados correctamente', type: NoticeType.success),
                       );
-                    }, expand: true, child: const Text(
-                      'Guardar',
-                      style: TextStyle(color: AppColors.white),
-                    )),
+                    }, expand: true, child: const Text('Guardar')),
                 ),
               ],
             ),

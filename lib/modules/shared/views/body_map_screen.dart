@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_button.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_drawer.dart';
@@ -407,18 +408,14 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                 padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s12),
                 child: SizedBox(
                   height: 48,
-                  child: FilledButton.icon(
+                  child: AppButton.primary(
                     onPressed: () => Navigator.of(context)
                         .pop<Map<String, String>>(Map.of(_selected)),
+                    expand: true,
                     icon: const Icon(Icons.check_rounded),
-                    label: Text(_selected.isEmpty
+                    child: Text(_selected.isEmpty
                         ? 'Confirmar sin zonas'
                         : 'Confirmar zonas (${_selected.length})'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primaryFill,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.md)),
-                    ),
                   ),
                 ),
               ),

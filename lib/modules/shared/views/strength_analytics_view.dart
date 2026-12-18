@@ -33,11 +33,11 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
     AppColors.primary,
     AppColors.chart2,
     AppColors.chart3,
+    AppColors.chart4,
+    AppColors.chart5,
+    AppColors.chart6,
     AppColors.warning,
-    Color(0xFFC0392B),
-    Color(0xFF8E5AA8),
-    Color(0xFF2E86C1),
-    Color(0xFF7F8C3B),
+    AppColors.teamRed,
   ];
 
   @override
@@ -345,14 +345,8 @@ Color _rangeColor(StrengthRange r) => switch (r) {
       StrengthRange.larga => AppColors.distanceLong,
     };
 
-const _scoreColors = [
-  Color(0xFFD03B3B),
-  Color(0xFFE57F5B),
-  Color(0xFFE8A33D),
-  Color(0xFF9CC07A),
-  Color(0xFF4FA46B),
-  Color(0xFF1B9337),
-];
+// Misma escala de puntaje que en el resto de la app.
+List<Color> get _scoreColors => AppColors.scoreScale;
 
 Color _scoreColor(int s) => _scoreColors[s.clamp(0, 5)];
 

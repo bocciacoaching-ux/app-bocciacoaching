@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/session_provider.dart';
@@ -207,25 +208,10 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
 
               // Botón para reintentar
               if (!_isAuthenticating && _errorMessage == null)
-                ElevatedButton.icon(
+                AppButton.inverse(
                   onPressed: _authenticate,
                   icon: const Icon(Icons.fingerprint),
-                  label: Text('Usar $_biometricLabel'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.surface,
-                    foregroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.s32,
-                      vertical: AppSpace.s12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    textStyle: const TextStyle(fontFamily: AppType.fontFamily, 
-                      fontSize: AppType.bodyLg,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: Text('Usar $_biometricLabel'),
                 )
               else if (_isAuthenticating)
                 const CircularProgressIndicator(

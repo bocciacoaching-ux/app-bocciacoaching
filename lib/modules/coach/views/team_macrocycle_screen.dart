@@ -789,10 +789,11 @@ class _TeamMacrocycleEditorScreenState extends State<TeamMacrocycleEditorScreen>
           child: Text('${events.length} eventos',
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
         ),
-        FilledButton.tonalIcon(
+        AppButton.secondary(
           onPressed: () => _eventDialog(),
+          size: AppButtonSize.sm,
           icon: const Icon(Icons.add),
-          label: const Text('Evento'),
+          child: const Text('Evento'),
         ),
       ]),
       const SizedBox(height: AppSpace.s8),

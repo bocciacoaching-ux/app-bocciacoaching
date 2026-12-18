@@ -479,17 +479,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Row(
             children: [
               Expanded(
-                child: FilledButton.icon(
+                child: AppButton.inverse(
                   onPressed: _openEditProfile,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.surface,
-                    foregroundColor: AppColors.primaryStrong,
-                    padding: EdgeInsets.symmetric(vertical: AppSpace.s12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-                    textStyle: TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w700, fontSize: AppType.body),
-                  ),
+                  expand: true,
                   icon: Icon(Icons.edit_outlined, size: 18),
-                  label: Text('Editar perfil'),
+                  child: Text('Editar perfil'),
                 ),
               ),
               SizedBox(width: AppSpace.s8),

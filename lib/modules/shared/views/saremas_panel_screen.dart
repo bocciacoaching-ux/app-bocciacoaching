@@ -856,33 +856,18 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ElevatedButton.icon(
+        AppButton.secondary(
           onPressed: () => _openBocciaCourt(context, provider, teamColor),
+          expand: true,
+          color: hasData ? AppColors.success : null,
           icon: Icon(
             hasData ? Icons.edit_location_alt : Icons.place,
             size: 20,
           ),
-          label: Text(
+          child: Text(
             hasData
                 ? 'Editar posición en cancha'
                 : 'Marcar posición en cancha',
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: hasData
-                ? AppColors.success.withValues(alpha: 0.1)
-                : AppColors.infoBg,
-            foregroundColor: hasData ? AppColors.success : AppColors.primary,
-            elevation: AppElevation.none,
-            padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              side: BorderSide(
-                color: hasData
-                    ? AppColors.success.withValues(alpha: 0.3)
-                    : AppColors.primary.withValues(alpha: 0.3),
-              ),
-            ),
           ),
         ),
         if (hasData) ...[

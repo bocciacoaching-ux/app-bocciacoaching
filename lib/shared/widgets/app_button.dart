@@ -16,6 +16,10 @@ enum AppButtonVariant {
 
   /// Acción destructiva (borrar, cancelar algo importante): relleno rojo.
   danger,
+
+  /// Sobre un fondo de color (encabezados azules, tarjeta de sesión): relleno
+  /// de superficie y texto de color.
+  inverse,
 }
 
 /// Tamaño del botón. `md` es el de siempre; `sm` para filas densas y tarjetas.
@@ -84,6 +88,17 @@ class AppButton extends StatelessWidget {
     this.loading = false,
   }) : variant = AppButtonVariant.danger;
 
+  const AppButton.inverse({
+    super.key,
+    required this.onPressed,
+    required this.child,
+    this.icon,
+    this.size = AppButtonSize.md,
+    this.color,
+    this.expand = false,
+    this.loading = false,
+  }) : variant = AppButtonVariant.inverse;
+
   final VoidCallback? onPressed;
 
   /// Contenido; normalmente un `Text`.
@@ -143,6 +158,13 @@ class AppButton extends StatelessWidget {
           foregroundColor: color ?? AppColors.primary,
           disabledForegroundColor: AppColors.textSecondary,
         ));
+      case AppButtonVariant.inverse:
+        return base.merge(FilledButton.styleFrom(
+          backgroundColor: AppColors.surface,
+          foregroundColor: color ?? AppColors.primary,
+          disabledBackgroundColor: AppColors.surfaceVariant,
+          disabledForegroundColor: AppColors.textSecondary,
+        ));
     }
   }
 
@@ -166,6 +188,7 @@ class AppButton extends StatelessWidget {
     switch (variant) {
       case AppButtonVariant.primary:
       case AppButtonVariant.danger:
+      case AppButtonVariant.inverse:
         return ic == null
             ? FilledButton(onPressed: onTap, style: style, child: label)
             : FilledButton.icon(onPressed: onTap, style: style, icon: ic, label: label);

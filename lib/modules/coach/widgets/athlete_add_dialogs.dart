@@ -262,16 +262,6 @@ Widget _pair(BuildContext context, Widget a, Widget b) => LayoutBuilder(builder:
       ]);
     });
 
-ButtonStyle get _primaryStyle => FilledButton.styleFrom(
-      backgroundColor: AppColors.primaryFill,
-      foregroundColor: AppColors.onColor,
-      disabledBackgroundColor: AppColors.actionPrimaryDisabled,
-      minimumSize: const Size(0, 46),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-      textStyle: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.body, fontWeight: FontWeight.w700),
-    );
-
 ButtonStyle get _secondaryStyle => TextButton.styleFrom(
       foregroundColor: AppColors.textSecondary,
       minimumSize: const Size(0, 46),
@@ -543,11 +533,10 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
             child: const Text('Cancelar'),
           ),
           const SizedBox(width: AppSpace.s8),
-          FilledButton.icon(
-            style: _primaryStyle,
+          AppButton.primary(
             onPressed: _saving ? null : _submit,
             icon: _saving ? _spinner() : const Icon(Icons.check_rounded, size: 20),
-            label: Text(_saving ? 'Registrando…' : 'Registrar'),
+            child: Text(_saving ? 'Registrando…' : 'Registrar'),
           ),
         ],
       ),
@@ -596,8 +585,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
       actions: [
         AppButton.secondary(onPressed: _copyAccess, icon: const Icon(Icons.copy_rounded, size: 18), child: const Text('Copiar acceso')),
         const SizedBox(width: AppSpace.s8),
-        FilledButton(
-          style: _primaryStyle,
+        AppButton.primary(
           onPressed: () => Navigator.of(context).pop(true),
           child: const Text('Listo'),
         ),
@@ -891,11 +879,10 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
             child: const Text('Cerrar'),
           ),
           const SizedBox(width: AppSpace.s8),
-          FilledButton.icon(
-            style: _primaryStyle,
+          AppButton.primary(
             onPressed: _sending ? null : _submit,
             icon: _sending ? _spinner() : const Icon(Icons.send_rounded, size: 18),
-            label: Text(_sending ? 'Enviando…' : 'Enviar invitación'),
+            child: Text(_sending ? 'Enviando…' : 'Enviar invitación'),
           ),
         ],
       ),
