@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
+import '../../data/providers/onboarding_provider.dart';
+import '../../data/providers/session_provider.dart';
 import 'app_button.dart';
 
 /// Un paso del recorrido: resalta [target] (si es null, el globo va centrado)
@@ -15,7 +18,11 @@ class TourStep {
   final GlobalKey? target;
   final String title;
   final String body;
-  const TourStep({this.target, required this.title, required this.body});
+
+  /// Ícono grande arriba del título; para los pasos sin destino (bienvenida
+  /// y cierre).
+  final IconData? icon;
+  const TourStep({this.target, required this.title, required this.body, this.icon});
 }
 
 /// Recorrido corto por una pantalla («dónde está cada cosa»).
@@ -23,10 +30,31 @@ class TourStep {
 /// - [FeatureTour.maybeStart]: la primera vez que el usuario entra.
 /// - [FeatureTour.start]: siempre (botón «?» de la barra).
 ///
-/// Se recuerda por [id] en el dispositivo.
+/// Se recuerda por [id] y por usuario en el dispositivo (en una tablet
+/// compartida, cada persona ve sus recorridos).
 abstract final class FeatureTour {
-  static String _prefKey(String id) => 'feature_tour_seen_v1_$id';
+  static String _prefKey(BuildContext context, String id) {
+    String user = '';
+    try {
+      user = Provider.of<SessionProvider>(context, listen: false).session?.userId ?? '';
+    } catch (_) {}
+    return 'feature_tour_seen_v2_${user}_$id';
+  }
+
   static bool _running = false;
+
+  /// La bienvenida (carrusel) todavía no se vio o se está por abrir: el
+  /// recorrido espera para no quedar debajo de ella.
+  static bool _introPending(BuildContext context) {
+    try {
+      final user = context.read<SessionProvider>().session?.userId;
+      if (user == null) return false;
+      final onboarding = context.read<OnboardingProvider>();
+      return onboarding.userId != user || !onboarding.introSeen;
+    } catch (_) {
+      return false;
+    }
+  }
 
   /// Lo muestra solo si el usuario todavía no lo vio.
   static Future<void> maybeStart(
@@ -37,12 +65,13 @@ abstract final class FeatureTour {
   }) async {
     if (_running) return;
     try {
+      final key = _prefKey(context, id);
       final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool(_prefKey(id)) ?? false) return;
+      if (prefs.getBool(key) ?? false) return;
     } catch (_) {
       return;
     }
-    if (!context.mounted) return;
+    if (!context.mounted || _running || _introPending(context)) return;
     await start(context, id: id, steps: steps, scroll: scroll);
   }
 
@@ -55,6 +84,7 @@ abstract final class FeatureTour {
   }) async {
     if (_running || steps.isEmpty) return;
     _running = true;
+    final key = _prefKey(context, id);
     try {
       await Navigator.of(context, rootNavigator: true).push(PageRouteBuilder<void>(
         opaque: false,
@@ -68,7 +98,7 @@ abstract final class FeatureTour {
       ));
       try {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setBool(_prefKey(id), true);
+        await prefs.setBool(key, true);
       } catch (_) {}
     } finally {
       _running = false;
@@ -128,12 +158,23 @@ class _FeatureTourAutoStartState extends State<FeatureTourAutoStart> {
   void _maybe() {
     if (_tried || !widget.ready) return;
     _tried = true;
-    // Deja que la pantalla termine de dibujarse antes de medir.
-    Future.delayed(const Duration(milliseconds: 600), () {
+    _attempt(0);
+  }
+
+  /// Deja que la pantalla termine de dibujarse antes de medir. Si hay otra
+  /// pantalla encima (p. ej. el cuestionario de bienestar), espera a que se
+  /// cierre.
+  void _attempt(int tries) {
+    Future.delayed(Duration(milliseconds: tries == 0 ? 600 : 1000), () {
       if (!mounted) return;
-      // Solo si esta pantalla es la que está arriba (no detrás de otra ruta).
       final route = ModalRoute.of(context);
-      if (route != null && !route.isCurrent) return;
+      final covered = (route != null && !route.isCurrent) ||
+          FeatureTour._running ||
+          FeatureTour._introPending(context);
+      if (covered) {
+        if (tries < 300) _attempt(tries + 1);
+        return;
+      }
       FeatureTour.maybeStart(context, id: widget.id, steps: widget.steps(), scroll: widget.scroll);
     });
   }
@@ -157,6 +198,7 @@ class _TourOverlayState extends State<_TourOverlay> {
   int _index = 0;
   Rect? _rect;
   bool _measuring = true;
+  Size? _size;
   final _nextFocus = FocusNode();
 
   List<TourStep> get _steps => widget.steps;
@@ -250,6 +292,19 @@ class _TourOverlayState extends State<_TourOverlay> {
     return visible;
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Giro del iPad o cambio de tamaño de la ventana: se vuelve a medir.
+    final size = MediaQuery.sizeOf(context);
+    if (_size != null && _size != size && !_measuring) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _goTo(_index, forward: true);
+      });
+    }
+    _size = size;
+  }
+
   void _next() => _index >= _steps.length - 1 ? _close() : _goTo(_index + 1, forward: true);
   void _back() => _goTo(_index - 1, forward: false);
   void _close() => Navigator.of(context).pop();
@@ -257,14 +312,22 @@ class _TourOverlayState extends State<_TourOverlay> {
   @override
   Widget build(BuildContext context) {
     final step = _steps[_index];
-    final hole = _rect?.inflate(6);
+    final mq = MediaQuery.of(context);
     final last = _index == _steps.length - 1;
+    // Destinos más altos que media pantalla: se resalta la parte de arriba
+    // para que el globo entre debajo sin taparlo.
+    var hole = _rect?.inflate(6);
+    final maxHole = mq.size.height * 0.5;
+    if (hole != null && hole.height > maxHole) {
+      hole = Rect.fromLTWH(hole.left, hole.top, hole.width, maxHole);
+    }
 
     final card = Material(
       color: AppColors.surface,
       elevation: AppElevation.lg,
       borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: Padding(
+      // Con letra grande el globo puede no entrar: se desplaza.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s8, AppSpace.s8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -282,6 +345,17 @@ class _TourOverlayState extends State<_TourOverlay> {
                 icon: Icon(Icons.close_rounded, color: AppColors.textSecondary, size: 20),
               ),
             ]),
+            if (step.icon != null && _rect == null) ...[
+              ExcludeSemantics(
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(color: AppColors.primaryContainer, borderRadius: BorderRadius.circular(AppRadius.md)),
+                  child: Icon(step.icon, color: AppColors.primary, size: 26),
+                ),
+              ),
+              const SizedBox(height: AppSpace.s12),
+            ],
             Padding(
               padding: const EdgeInsets.only(right: AppSpace.s8),
               child: Text(step.title,
@@ -296,8 +370,10 @@ class _TourOverlayState extends State<_TourOverlay> {
             const SizedBox(height: AppSpace.s12),
             Row(children: [
               // Puntos de progreso (decorativos: el texto ya dice el paso).
-              ExcludeSemantics(
-                child: Row(children: [
+              // Con muchos pasos se achican para dejar lugar a los botones.
+              Flexible(
+                child: ExcludeSemantics(
+                child: Wrap(runSpacing: AppSpace.s4, children: [
                   for (var i = 0; i < _steps.length; i++)
                     Container(
                       width: i == _index ? 16 : 6,
@@ -309,17 +385,21 @@ class _TourOverlayState extends State<_TourOverlay> {
                       ),
                     ),
                 ]),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: AppSpace.s8),
               if (_index > 0)
                 AppButton.tertiary(onPressed: _back, size: AppButtonSize.sm, child: const Text('Atrás'))
               else
                 AppButton.tertiary(onPressed: _close, size: AppButtonSize.sm, child: const Text('Saltar')),
               const SizedBox(width: AppSpace.s4),
-              Focus(
+              // Botón principal con el foco, para avanzar con Enter o con el
+              // lector de pantalla sin buscarlo.
+              FilledButton(
                 focusNode: _nextFocus,
-                child: AppButton.primary(
-                    onPressed: _next, size: AppButtonSize.sm, child: Text(last ? 'Listo' : 'Siguiente')),
+                onPressed: _next,
+                style: AppButton.styleFor(AppButtonVariant.primary, size: AppButtonSize.sm),
+                child: Text(last ? 'Listo' : 'Siguiente'),
               ),
             ]),
           ],
@@ -349,13 +429,13 @@ class _TourOverlayState extends State<_TourOverlay> {
               child: CustomPaint(painter: _HolePainter(hole, AppColors.isDark)),
             ),
           ),
+          // El hueco se mide en coordenadas de toda la pantalla; el globo se
+          // mantiene dentro del área segura (muesca, barra de inicio).
           if (!_measuring)
             Positioned.fill(
-              child: SafeArea(
-                child: CustomSingleChildLayout(
-                  delegate: _CardLayout(hole, MediaQuery.sizeOf(context).width),
-                  child: card,
-                ),
+              child: CustomSingleChildLayout(
+                delegate: _CardLayout(hole, mq.padding),
+                child: card,
               ),
             ),
         ]),
@@ -396,36 +476,42 @@ class _HolePainter extends CustomPainter {
 /// abajo de la pantalla. Sin destino, centrado.
 class _CardLayout extends SingleChildLayoutDelegate {
   final Rect? hole;
-  final double screenWidth;
-  _CardLayout(this.hole, this.screenWidth);
+  final EdgeInsets safe;
+  _CardLayout(this.hole, this.safe);
 
   static const _margin = 16.0;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints c) {
-    final w = (c.maxWidth - _margin * 2).clamp(0.0, 380.0);
-    return BoxConstraints(minWidth: w, maxWidth: w, maxHeight: c.maxHeight - _margin * 2);
+    final w = (c.maxWidth - safe.horizontal - _margin * 2).clamp(0.0, 400.0);
+    return BoxConstraints(minWidth: w, maxWidth: w, maxHeight: (c.maxHeight - safe.vertical - _margin * 2).clamp(0.0, double.infinity));
   }
 
   @override
   Offset getPositionForChild(Size size, Size child) {
+    final top = safe.top + _margin;
+    final bottom = size.height - safe.bottom - _margin;
+    final left = safe.left + _margin;
+    final right = size.width - safe.right - _margin;
     final h = hole;
-    if (h == null) return Offset((size.width - child.width) / 2, (size.height - child.height) / 2);
+    if (h == null) {
+      return Offset((left + right - child.width) / 2, ((top + bottom - child.height) / 2).clamp(top, bottom));
+    }
     // Alineado con el destino, sin salirse de la pantalla.
-    final x = (h.center.dx - child.width / 2).clamp(_margin, size.width - child.width - _margin);
+    final x = (h.center.dx - child.width / 2).clamp(left, (right - child.width).clamp(left, right));
     final below = h.bottom + 12;
     final above = h.top - 12 - child.height;
     final double y;
-    if (below + child.height <= size.height - _margin) {
+    if (below + child.height <= bottom) {
       y = below;
-    } else if (above >= _margin) {
+    } else if (above >= top) {
       y = above;
     } else {
-      y = size.height - child.height - _margin;
+      y = (bottom - child.height).clamp(top, bottom);
     }
     return Offset(x.toDouble(), y);
   }
 
   @override
-  bool shouldRelayout(_CardLayout old) => old.hole != hole || old.screenWidth != screenWidth;
+  bool shouldRelayout(_CardLayout old) => old.hole != hole || old.safe != safe;
 }
