@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/charts/live_stats_widgets.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/direction_test_provider.dart';
 import '../../../data/providers/session_provider.dart';
@@ -838,24 +839,8 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
 
   // ── Helper methods ─────────────────────────────────────────────────
 
-  Color _zoneColor(int score) {
-    switch (score) {
-      case 0:
-        return AppColors.scaleLow;
-      case 1:
-        return AppColors.scaleLow;
-      case 2:
-        return AppColors.scaleMid;
-      case 3:
-        return AppColors.scaleMid;
-      case 4:
-        return AppColors.scaleHigh;
-      case 5:
-        return AppColors.scaleHigh;
-      default:
-        return AppColors.iconMuted;
-    }
-  }
+  /// Mismos colores de puntaje (0 rojo → 5 verde) que en el resto de la app.
+  Color _zoneColor(int score) => scoreColor(score);
 }
 
 /// Muestra hacia que lado se desvio la bola (detectado automaticamente segun
