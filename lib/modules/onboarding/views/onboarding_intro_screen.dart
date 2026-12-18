@@ -1328,18 +1328,20 @@ class _CourtPainter extends CustomPainter {
 
 /// Helper para mostrar la intro automáticamente desde un dashboard cuando
 /// el usuario aún no la ha visto.
-void maybeShowOnboardingIntro(BuildContext context) {
+///
+/// Termina cuando ya se decidió si se abre la intro (no cuando se cierra), para
+/// que el inicio no lance su recorrido de bienvenida por debajo de ella.
+Future<void> maybeShowOnboardingIntro(BuildContext context) async {
   final session = context.read<SessionProvider>().session;
   if (session == null) return;
   final onboarding = context.read<OnboardingProvider>();
   // Cargar banderas para este usuario y, si no vio la intro, navegar.
-  Future<void>.microtask(() async {
-    if (onboarding.userId != session.userId) {
-      await onboarding.loadFor(session.userId);
-    }
-    if (!context.mounted) return;
-    if (!onboarding.introSeen) {
-      Navigator.of(context).pushNamed('/onboarding-intro');
-    }
-  });
+  await Future<void>.microtask(() {});
+  if (onboarding.userId != session.userId) {
+    await onboarding.loadFor(session.userId);
+  }
+  if (!context.mounted) return;
+  if (!onboarding.introSeen) {
+    Navigator.of(context).pushNamed('/onboarding-intro');
+  }
 }

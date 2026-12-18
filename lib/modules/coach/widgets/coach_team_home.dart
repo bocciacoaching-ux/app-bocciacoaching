@@ -24,6 +24,8 @@ import 'macrocycle_style.dart';
 import '../views/training_session_detail_screen.dart' show openSessionDetail;
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/feature_tour.dart';
+import '../../../shared/widgets/home_tour.dart';
 
 /// Inicio del entrenador con datos reales del equipo seleccionado:
 /// bienestar de hoy, evaluaciones abiertas y recientes, rendimiento por
@@ -39,11 +41,15 @@ class CoachTeamHome extends StatefulWidget {
   /// Se llama al deslizar para refrescar (para recargar otros datos).
   final Future<void> Function()? onRefresh;
 
+  /// Recorrido de bienvenida: marcas de cada parte y desplazamiento.
+  final HomeTour? tour;
+
   const CoachTeamHome({
     super.key,
     required this.quickActions,
     required this.onOpenEvaluations,
     required this.fallback,
+    this.tour,
     this.onRefresh,
   });
 
@@ -172,12 +178,18 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           action: AppButton.primary(onPressed: () => _load(teamId), icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')));
     } else {
       body = _content(home, teamProvider.members);
+      // La primera vez que hay resumen, el recorrido de bienvenida.
+      final tour = widget.tour;
+      if (tour != null) {
+        body = FeatureTourAutoStart(id: tour.id, ready: tour.ready, steps: tour.steps, scroll: tour.scroll, child: body);
+      }
     }
 
     return RefreshIndicator(
       color: AppColors.primary,
       onRefresh: _refresh,
       child: SingleChildScrollView(
+        controller: widget.tour?.scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
         child: Column(
@@ -211,6 +223,10 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       wellness: history == null ? null : TeamWellnessAnalytics(history, h.today ?? DateTime.now()),
     );
 
+    final k = widget.tour?.keys;
+    Widget? keyed(GlobalKey? key, Widget? child) =>
+        child == null ? null : (key == null ? child : KeyedSubtree(key: key, child: child));
+
     final todayCard = CoachTodayCard(
       home: h,
       dashboard: dash,
@@ -225,11 +241,11 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     );
     final sessionsChart = overview == null ? null : CoachSessionsChart(buckets: overview.buckets);
     final perfChart = overview == null ? null : CoachPerformanceChart(months: overview.months);
-    final roster = CoachRosterTable(
+    final roster = keyed(k?.roster, CoachRosterTable(
       rows: dash.roster,
       onAthlete: _openAthlete,
       onSeeAll: () => Navigator.of(context).pushNamed(AppRoutes.athletes),
-    );
+    ))!;
 
     Widget stack(List<Widget?> items, {double gap = 24}) {
       final list = items.whereType<Widget>().toList();
@@ -256,13 +272,13 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
 
     return LayoutBuilder(builder: (context, c) {
       final top = <Widget>[
-        _header(h, dash),
+        keyed(k?.hero, _header(h, dash))!,
         const SizedBox(height: AppSpace.s12),
         // Atletas entrenando en este momento (solo aparece si hay alguno).
-        LiveNowBanner(onOpen: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings)),
-        _kpis(h, overview, dash),
+        keyed(k?.live, LiveNowBanner(onOpen: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings)))!,
+        keyed(k?.kpis, _kpis(h, overview, dash))!,
         const SizedBox(height: AppSpace.s12),
-        widget.quickActions,
+        keyed(k?.quick, widget.quickActions)!,
         const SizedBox(height: AppSpace.s20),
       ];
 
@@ -271,16 +287,16 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ...top,
           stack([
-            row([(7, todayCard), (5, attention)]),
-            row([(1, sessionsChart), (1, perfChart)]),
+            row([(7, keyed(k?.today, todayCard)), (5, keyed(k?.attention, attention))]),
+            keyed(k?.charts, row([(1, sessionsChart), (1, perfChart)])),
             roster,
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            keyed(k?.upcoming, Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _planningSection(h)),
               const SizedBox(width: AppSpace.s16),
               Expanded(child: _eventsSection(h)),
               const SizedBox(width: AppSpace.s16),
               Expanded(child: _evaluationsSection(h)),
-            ]),
+            ])),
           ], gap: 16),
         ]);
       }
@@ -290,14 +306,14 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ...top,
           stack([
-            row([(1, todayCard), (1, attention)]),
-            row([(1, sessionsChart), (1, perfChart)]),
+            row([(1, keyed(k?.today, todayCard)), (1, keyed(k?.attention, attention))]),
+            keyed(k?.charts, row([(1, sessionsChart), (1, perfChart)])),
             roster,
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            keyed(k?.upcoming, Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _planningSection(h)),
               const SizedBox(width: AppSpace.s16),
               Expanded(child: _eventsSection(h)),
-            ]),
+            ])),
             _evaluationsSection(h),
           ], gap: 16),
         ]);
@@ -307,12 +323,13 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ...top,
         stack([
-          todayCard,
-          attention,
-          sessionsChart,
-          perfChart,
+          keyed(k?.today, todayCard),
+          keyed(k?.attention, attention),
+          // Los dos gráficos juntos, para señalarlos en un solo paso.
+          if (sessionsChart != null || perfChart != null)
+            keyed(k?.charts, stack([sessionsChart, perfChart], gap: 16)),
           roster,
-          _planningSection(h),
+          keyed(k?.upcoming, _planningSection(h)),
           _eventsSection(h),
           _evaluationsSection(h),
         ], gap: 16),

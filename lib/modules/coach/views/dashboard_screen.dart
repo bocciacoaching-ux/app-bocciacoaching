@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/services/planning_names_service.dart';
 import '../../shared/views/evaluations_screen.dart';
 import '../../../shared/widgets/feature_tour.dart';
+import '../../../shared/widgets/home_tour.dart';
 import '../../../shared/widgets/setup_progress_card.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
@@ -89,6 +90,29 @@ class _DashboardScreenState extends State<DashboardScreen>
   // Considera al usuario «nuevo» mientras no haya completado todos los
   // pasos de onboarding (configurar equipo, agregar atletas, primera
   // evaluación). Esto activa el empty-state guiado.
+  // ── Recorrido de bienvenida del inicio ──────────────────────────────
+  final _tourKeys = HomeTourKeys();
+  final _homeScroll = ScrollController();
+
+  /// Ya se cargaron equipos y datos: recién ahí se sabe si es usuario nuevo
+  /// (antes, el inicio de usuario nuevo aparece un instante a todos).
+  bool _homeReady = false;
+
+  HomeTour get _homeTour {
+    final newUser = _isNewUser;
+    String name() => context.read<SessionProvider>().session?.firstName ?? '';
+    bool persistent() => AppScaffold.usesPersistentDrawer(context);
+    return HomeTour(
+      id: newUser ? 'coach_inicio_nuevo' : 'coach_inicio',
+      keys: _tourKeys,
+      scroll: _homeScroll,
+      steps: () => newUser
+          ? HomeTourSteps.newUser(_tourKeys, coach: true, firstName: name(), persistentMenu: persistent())
+          : HomeTourSteps.coach(_tourKeys, firstName: name(), persistentMenu: persistent()),
+      ready: _homeReady,
+    );
+  }
+
   bool get _isNewUser {
     final session = context.read<SessionProvider>().session;
     if (session == null) return true;
@@ -173,19 +197,22 @@ class _DashboardScreenState extends State<DashboardScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      maybeShowOnboardingIntro(context);
+      final intro = maybeShowOnboardingIntro(context);
       _loadNotifications();
       // Nombres de microciclos y mesociclos definidos en el back office.
       PlanningNamesService.instance.load();
       // Primero el equipo: así los indicadores se piden ya filtrados por él.
       await _loadTeams();
-      if (mounted) _loadDashboardData();
+      if (mounted) await _loadDashboardData();
+      await intro;
+      if (mounted) setState(() => _homeReady = true);
     });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _homeScroll.dispose();
     super.dispose();
   }
 
@@ -246,12 +273,14 @@ class _DashboardScreenState extends State<DashboardScreen>
       key: _scaffoldKey,
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        key: _tourKeys.bar,
         // Inicio: en escritorio el menú lateral es fijo; sin esto la barra
         // muestra «volver» hacia la pantalla anterior al login.
         automaticallyImplyLeading: !AppScaffold.usesPersistentDrawer(context),
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         title: TeamSelectorChip(
+          chipKey: _tourKeys.team,
           teamName: selectedName,
           teamFlag: selected?.flag ?? '',
           teamSubtitle: selectedCountry,
@@ -272,13 +301,16 @@ class _DashboardScreenState extends State<DashboardScreen>
         ),
         actions: [
           if (_selectedIndex == 1)
-            FeatureTourButton(onPressed: () => EvaluationsBody.startTourOf(_evaluationsKey)),
+            FeatureTourButton(onPressed: () => EvaluationsBody.startTourOf(_evaluationsKey))
+          else if (_homeReady)
+            FeatureTourButton(onPressed: () => _homeTour.start(context)),
           _buildNotificationButton(),
           const ProfileMenuButton(),
           const SizedBox(width: AppSpace.s8),
         ],
       ),
       drawer: AppDrawer(
+        key: _tourKeys.menu,
         activeRoute: _selectedIndex == 1
             ? AppDrawerRoute.evaluaciones
             : AppDrawerRoute.inicio,
@@ -319,22 +351,31 @@ class _DashboardScreenState extends State<DashboardScreen>
           onOpenEvaluations: () => setState(() => _selectedIndex = 1),
           onRefresh: _loadDashboardData,
           fallback: _buildContent,
+          tour: _homeTour,
         ),
       );
     }
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8 + bottomPadding),
-      child: ResponsiveUtils.constrainedContainer(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Evaluaciones guardadas sin conexión, pendientes de enviarse.
-            const PendingSyncBanner(),
-            // Competencias programadas más cercanas (toca para gestionarlas).
-            const UpcomingCompetitionsCard(athlete: false),
-            _isNewUser ? _buildEmptyStateContent() : _buildContent(),
-          ],
+    final tour = _homeTour;
+    return FeatureTourAutoStart(
+      id: tour.id,
+      ready: tour.ready,
+      steps: tour.steps,
+      scroll: tour.scroll,
+      child: SingleChildScrollView(
+        controller: _homeScroll,
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8 + bottomPadding),
+        child: ResponsiveUtils.constrainedContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Evaluaciones guardadas sin conexión, pendientes de enviarse.
+              const PendingSyncBanner(),
+              // Competencias programadas más cercanas (toca para gestionarlas).
+              const UpcomingCompetitionsCard(athlete: false),
+              _isNewUser ? _buildEmptyStateContent() : _buildContent(),
+            ],
+          ),
         ),
       ),
     );
@@ -1127,6 +1168,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   Widget _buildEmptyStateContent() {
     final session = context.watch<SessionProvider>().session;
     return NewUserHome(
+      tourKeys: _tourKeys,
       firstName: session?.firstName ?? '',
       setupCard: _buildSetupCard(),
       tip: 'tablero.tipFuerza'.tr,
