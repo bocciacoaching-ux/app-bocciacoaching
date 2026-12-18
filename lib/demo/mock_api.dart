@@ -123,32 +123,43 @@ class MockApiClient extends http.BaseClient {
         'isDefault': false,
       };
       final isAthlete = _current?.role == 'Athlete';
-      const coach = [
-        'coach.teams', 'coach.athletes', 'coach.evaluations.strength',
-        'coach.evaluations.direction', 'coach.evaluations.saremas',
-        'coach.statistics', 'coach.body_map', 'coach.wellness.team',
-        'coach.planning.macrocycles', 'coach.planning.macrocycles.export',
-        'coach.planning.training',
-        'coach.planning.training.rules', 'coach.planning.agenda',
-        'coach.planning.theory', 'coach.evaluations.saremas.design',
-      ];
-      const athlete = [
-        'athlete.calendar', 'athlete.statistics',
-        'athlete.wellness.history', 'athlete.body_map',
-        'athlete.achievements',
-      ];
+      // Nombre y descripción como los manda el backend (en la demo, de ejemplo).
+      const coach = {
+        'coach.teams': ('Equipos', 'Crea y administra tus equipos.'),
+        'coach.athletes': ('Atletas', 'Registra atletas e invítalos a la app.'),
+        'coach.evaluations.strength': ('Evaluación de fuerza', 'Control de fuerza en distancias corta, media y larga.'),
+        'coach.evaluations.direction': ('Evaluación de dirección', 'Precisión lateral y desvío del lanzamiento.'),
+        'coach.evaluations.saremas': ('Evaluación SAREMAS+', 'Técnica del lanzamiento en cuatro diagonales.'),
+        'coach.statistics': ('Estadísticas', 'Resultados del equipo y de cada atleta, con informe en PDF.'),
+        'coach.body_map': ('Mapa corporal', 'Zonas de dolor que reportan tus atletas.'),
+        'coach.wellness.team': ('Bienestar del equipo', 'Cuestionario diario, alertas e historial de 14 días.'),
+        'coach.planning.macrocycles': ('Macrociclos', 'Planificación de la temporada por etapas y mesociclos.'),
+        'coach.planning.macrocycles.export': ('Exportar macrociclos', 'Descarga la planificación en Excel.'),
+        'coach.planning.training': ('Entrenamiento', 'Sesiones y planificador semanal.'),
+        'coach.planning.training.rules': ('Reglas de entrenamiento', 'Metas y mínimos por bloque de ejercicios.'),
+        'coach.planning.agenda': ('Agenda', 'Calendario de sesiones y eventos del equipo.'),
+        'coach.planning.theory': ('Entrenamiento teórico', 'Contenidos teóricos para tus atletas.'),
+        'coach.evaluations.saremas.design': ('Diseño de pruebas SAREMAS+', 'Arma tus propias pruebas SAREMAS+.'),
+      };
+      const athlete = {
+        'athlete.calendar': ('Mi calendario', 'Tus sesiones y competencias.'),
+        'athlete.statistics': ('Mis estadísticas', 'Tus resultados y tu evolución.'),
+        'athlete.wellness.history': ('Historial de bienestar', 'Tus cuestionarios y cómo vas en el tiempo.'),
+        'athlete.body_map': ('Mapa corporal', 'Reporta zonas de dolor a tu entrenador.'),
+        'athlete.achievements': ('Mis logros', 'Medallas, racha y nivel.'),
+      };
       return {
         'plan': plan,
         'planEndDate': DateTime.now().add(const Duration(days: 365)).toUtc().toIso8601String(),
         'planIsTrial': false,
         'features': [
-          for (final k in isAthlete ? athlete : coach)
+          for (final e in (isAthlete ? athlete : coach).entries)
             {
-              'key': k,
+              'key': e.key,
               'role': isAthlete ? 'Athlete' : 'Coach',
-              'group': k.split('.')[1],
-              'name': k,
-              'description': '',
+              'group': e.key.split('.')[1],
+              'name': e.value.$1,
+              'description': e.value.$2,
               'isCore': false,
               'enabled': true,
               'availableIn': [plan],
