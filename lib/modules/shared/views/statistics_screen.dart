@@ -59,8 +59,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ? [
           TourStep(
             target: _kIndicators,
-            title: 'Tus indicadores de entrenamiento',
-            body: 'Efectividad y volumen por componente técnico, con informes de cada sesión.',
+            title: 'Tus entrenamientos',
+            body: 'Cómo te fue en cada entrenamiento: aciertos y lanzamientos por técnica, con el informe de cada '
+                'sesión.',
           ),
           TourStep(
             target: _kAthleteKpis,

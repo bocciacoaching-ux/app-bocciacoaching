@@ -161,7 +161,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
           target: _kResponses,
           title: 'Respuestas del día',
           body: 'Primero las banderas rojas. Filtra por estado y toca a un atleta para ver el detalle. '
-              'Si alguien no respondió, puedes registrar el cuestionario por él.',
+              'Si alguien no respondió, puedes registrarlo en su nombre.',
         ),
         TourStep(
           target: _kAlerts,

@@ -204,10 +204,12 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
         ),
         TourStep(
           target: _kImport,
+          feature: FeatureKeys.coachEvalStrength,
           title: '¿Hiciste pruebas en papel?',
           body: 'Sube los Excel de fuerza para sumarlos al historial de cada atleta.',
         ),
         const TourStep(
+          feature: FeatureKeys.coachStatistics,
           title: '¿Dónde veo los resultados?',
           body: 'En Estadísticas: pestañas Fuerza, Dirección y SAREMAS+, o Atleta para ver a uno en detalle.',
         ),

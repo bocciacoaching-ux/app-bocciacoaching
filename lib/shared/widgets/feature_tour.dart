@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
+import '../../data/providers/feature_provider.dart';
 import '../../data/providers/onboarding_provider.dart';
 import '../../data/providers/session_provider.dart';
 import 'app_button.dart';
@@ -22,7 +23,15 @@ class TourStep {
   /// Ícono grande arriba del título; para los pasos sin destino (bienvenida
   /// y cierre).
   final IconData? icon;
-  const TourStep({this.target, required this.title, required this.body, this.icon});
+
+  /// Otras partes que se resaltan junto con [target] (un solo recuadro que
+  /// las abarca), para explicar en un paso dos bloques vecinos.
+  final List<GlobalKey> also;
+
+  /// Funcionalidad del plan que muestra el paso (ver `FeatureKeys`). Si está
+  /// apagada, el paso no aparece y los demás se renumeran.
+  final String? feature;
+  const TourStep({this.target, required this.title, required this.body, this.icon, this.also = const [], this.feature});
 }
 
 /// Recorrido corto por una pantalla («dónde está cada cosa»).
@@ -56,6 +65,16 @@ abstract final class FeatureTour {
     }
   }
 
+  /// Quita los pasos de funcionalidades apagadas para este usuario.
+  static List<TourStep> _enabled(BuildContext context, List<TourStep> steps) {
+    FeatureProvider? features;
+    try {
+      features = context.read<FeatureProvider>();
+    } catch (_) {}
+    if (features == null) return steps;
+    return [for (final s in steps) if (s.feature == null || features.isEnabled(s.feature!)) s];
+  }
+
   /// Lo muestra solo si el usuario todavía no lo vio.
   static Future<void> maybeStart(
     BuildContext context, {
@@ -82,6 +101,7 @@ abstract final class FeatureTour {
     required List<TourStep> steps,
     ScrollController? scroll,
   }) async {
+    steps = _enabled(context, steps);
     if (_running || steps.isEmpty) return;
     _running = true;
     final key = _prefKey(context, id);
@@ -201,12 +221,48 @@ class _TourOverlayState extends State<_TourOverlay> {
   Size? _size;
   final _nextFocus = FocusNode();
 
-  List<TourStep> get _steps => widget.steps;
+  /// Pasos que se muestran: los que tienen su parte en pantalla (se buscan al
+  /// empezar), para que «Paso X de Y» y los puntos cuenten solo esos.
+  late final List<TourStep> _steps = [...widget.steps];
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _goTo(0, forward: true));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _prepare());
+  }
+
+  /// Quita los pasos cuya parte no existe (p. ej. «Entrenando ahora» cuando
+  /// nadie entrena, o una funcionalidad que no está en esta versión). Si la
+  /// pantalla tiene lista con desplazamiento, la recorre para encontrarlas y
+  /// vuelve arriba.
+  Future<void> _prepare() async {
+    final scroll = widget.scroll;
+    final start = scroll != null && scroll.hasClients ? scroll.position.pixels : 0.0;
+    bool built(TourStep s) => s.target == null || s.target!.currentContext != null;
+    if (!_steps.every(built) && scroll != null && scroll.hasClients) {
+      scroll.jumpTo(0);
+      await WidgetsBinding.instance.endOfFrame;
+      final found = <TourStep>{for (final s in _steps) if (built(s)) s};
+      for (var tries = 0; found.length < _steps.length && tries < 30 && mounted && scroll.hasClients; tries++) {
+        final p = scroll.position;
+        if (p.pixels >= p.maxScrollExtent) break;
+        scroll.jumpTo((p.pixels + p.viewportDimension * 0.8).clamp(0, p.maxScrollExtent));
+        await WidgetsBinding.instance.endOfFrame;
+        found.addAll(_steps.where(built));
+      }
+      if (!mounted) return;
+      _steps.retainWhere(found.contains);
+      if (scroll.hasClients) scroll.jumpTo(start.clamp(0, scroll.position.maxScrollExtent));
+      await WidgetsBinding.instance.endOfFrame;
+    } else {
+      _steps.retainWhere(built);
+    }
+    if (!mounted) return;
+    if (_steps.isEmpty) {
+      Navigator.of(context).pop();
+      return;
+    }
+    _goTo(0, forward: true);
   }
 
   @override
@@ -232,7 +288,7 @@ class _TourOverlayState extends State<_TourOverlay> {
       }
       await _reveal(key);
       if (!mounted) return;
-      final rect = _rectOf(key);
+      final rect = _rectOf(key, _steps[i].also);
       if (rect != null) {
         setState(() {
           _index = i;
@@ -242,7 +298,10 @@ class _TourOverlayState extends State<_TourOverlay> {
         _announce();
         return;
       }
-      i += forward ? 1 : -1;
+      // La parte dejó de estar (p. ej. terminó la sesión en vivo): se quita el
+      // paso para que la numeración siga siendo correcta.
+      setState(() => _steps.removeAt(i));
+      if (!forward) i -= 1;
     }
     if (mounted) Navigator.of(context).pop();
   }
@@ -280,7 +339,18 @@ class _TourOverlayState extends State<_TourOverlay> {
     await WidgetsBinding.instance.endOfFrame;
   }
 
-  Rect? _rectOf(GlobalKey key) {
+  /// Recuadro de [key] y de las partes de [also] que estén en pantalla.
+  Rect? _rectOf(GlobalKey key, [List<GlobalKey> also = const []]) {
+    var r = _rectOne(key);
+    if (r == null) return null;
+    for (final k in also) {
+      final o = _rectOne(k);
+      if (o != null) r = r!.expandToInclude(o);
+    }
+    return r;
+  }
+
+  Rect? _rectOne(GlobalKey key) {
     final box = key.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.hasSize || !box.attached) return null;
     final overlay = context.findRenderObject() as RenderBox?;
@@ -311,6 +381,8 @@ class _TourOverlayState extends State<_TourOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    if (_steps.isEmpty) return const SizedBox.shrink();
+    if (_index >= _steps.length) _index = _steps.length - 1;
     final step = _steps[_index];
     final mq = MediaQuery.of(context);
     final last = _index == _steps.length - 1;
