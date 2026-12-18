@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
@@ -27,7 +30,11 @@ class StatsCell {
 
 class StatsGrid extends StatelessWidget {
   final List<StatsCell> cells;
-  const StatsGrid(this.cells, {super.key});
+
+  /// Las tarjetas de una misma fila toman la altura de la más alta, para que
+  /// los bordes queden alineados (en tablet y escritorio).
+  final bool equalHeight;
+  const StatsGrid(this.cells, {this.equalHeight = false, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +48,31 @@ class StatsGrid extends StatelessWidget {
         return unit * s + gap * (s - 1);
       }
 
+      if (equalHeight && cols > 1) {
+        // Agrupa las celdas en filas según lo que ocupa cada una.
+        final rows = <List<StatsCell>>[];
+        var used = 0;
+        for (final cell in cells) {
+          final s = cols == 6 ? cell.span : (cell.span >= 5 ? 2 : 1);
+          if (rows.isEmpty || used + s > cols) {
+            rows.add([]);
+            used = 0;
+          }
+          rows.last.add(cell);
+          used += s;
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (i, row) in rows.indexed) ...[
+            if (i > 0) const SizedBox(height: gap),
+            StatsEqualHeightRow(
+              widths: [for (final cell in row) width(cell.span)],
+              gap: gap,
+              children: [for (final cell in row) cell.child],
+            ),
+          ],
+        ]);
+      }
+
       return Wrap(
         spacing: gap,
         runSpacing: gap,
@@ -50,15 +82,97 @@ class StatsGrid extends StatelessWidget {
   }
 }
 
+/// Fila de anchos fijos en la que todos los hijos toman la altura del más alto.
+/// No usa IntrinsicHeight, así que funciona con gráficos que usan LayoutBuilder.
+class StatsEqualHeightRow extends MultiChildRenderObjectWidget {
+  final List<double> widths;
+  final double gap;
+  const StatsEqualHeightRow({required this.widths, this.gap = 12, required super.children, super.key});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderEqualHeightRow(widths, gap);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderEqualHeightRow renderObject) {
+    renderObject
+      ..widths = widths
+      ..gap = gap;
+  }
+}
+
+class _EqualHeightParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderEqualHeightRow extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _EqualHeightParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _EqualHeightParentData> {
+  _RenderEqualHeightRow(this._widths, this._gap);
+
+  List<double> _widths;
+  set widths(List<double> v) {
+    _widths = v;
+    markNeedsLayout();
+  }
+
+  double _gap;
+  set gap(double v) {
+    if (v == _gap) return;
+    _gap = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _EqualHeightParentData) child.parentData = _EqualHeightParentData();
+  }
+
+  @override
+  void performLayout() {
+    // 1.ª pasada: cada hijo con su altura natural; 2.ª: todos a la más alta.
+    var h = 0.0;
+    var child = firstChild;
+    var i = 0;
+    while (child != null) {
+      final w = i < _widths.length ? _widths[i] : 0.0;
+      child.layout(BoxConstraints.tightFor(width: w), parentUsesSize: true);
+      h = math.max(h, child.size.height);
+      child = childAfter(child);
+      i++;
+    }
+    var x = 0.0;
+    child = firstChild;
+    i = 0;
+    while (child != null) {
+      final w = i < _widths.length ? _widths[i] : 0.0;
+      child.layout(BoxConstraints.tightFor(width: w, height: h), parentUsesSize: true);
+      (child.parentData! as _EqualHeightParentData).offset = Offset(x, 0);
+      x += w + _gap;
+      child = childAfter(child);
+      i++;
+    }
+    size = constraints.constrain(Size(constraints.maxWidth.isFinite ? constraints.maxWidth : x - _gap, h));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+}
+
 class StatsKpiGrid extends StatelessWidget {
   final List<StatsKpi> kpis;
-  const StatsKpiGrid(this.kpis, {super.key});
+
+  /// Columnas según el ancho disponible; si no se indica, 6 / 3 / 2.
+  final int Function(double width)? columns;
+  const StatsKpiGrid(this.kpis, {this.columns, super.key});
 
   @override
   Widget build(BuildContext context) {
     const gap = 10.0;
     return LayoutBuilder(builder: (context, c) {
-      final cols = c.maxWidth >= 1000 ? 6 : (c.maxWidth >= 600 ? 3 : 2);
+      final cols = columns?.call(c.maxWidth) ?? (c.maxWidth >= 1000 ? 6 : (c.maxWidth >= 600 ? 3 : 2));
       final w = (c.maxWidth - gap * (cols - 1)) / cols;
       return Wrap(
         spacing: gap,
@@ -113,7 +227,10 @@ class StatsCard extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget child;
-  const StatsCard({required this.title, this.subtitle, required this.child, super.key});
+
+  /// Acción a la derecha del título (p. ej. «Ver calendario»).
+  final Widget? action;
+  const StatsCard({required this.title, this.subtitle, required this.child, this.action, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -127,8 +244,13 @@ class StatsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
+          Row(children: [
+            Expanded(
+              child: Text(title,
+                  style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: AppColors.textStrong)),
+            ),
+            if (action != null) action!,
+          ]),
           if (subtitle != null) ...[
             const SizedBox(height: AppSpace.s2),
             Text(subtitle!, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),

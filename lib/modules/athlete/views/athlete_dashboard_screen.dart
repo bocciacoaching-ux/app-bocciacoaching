@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/stats_layout.dart';
 import 'package:provider/provider.dart';
 import 'athlete_session_calendar_screen.dart';
 import '../../../shared/widgets/app_drawer.dart';
@@ -329,14 +330,23 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     final sessionProvider = context.watch<AthleteSessionProvider>();
     final upcoming = sessionProvider.upcomingSessions.take(3).toList();
 
-    return Column(
+    // Tarjeta con el título adentro, como el resto del inicio.
+    return StatsCard(
+      title: 'Próximas sesiones',
+      subtitle: 'Lo que viene en tu calendario',
+      action: TextButton(
+        onPressed: () => setState(() => _selectedIndex = 1),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(44, 36),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
+          visualDensity: VisualDensity.compact,
+        ),
+        child: Text('Ver calendario',
+            style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.primary)),
+      ),
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Próximas Sesiones', actionLabel: 'Ver calendario',
-            onAction: () {
-          setState(() => _selectedIndex = 1);
-        }),
-        const SizedBox(height: AppSpace.s12),
         if (sessionProvider.isLoading)
           Center(
             child: Padding(
@@ -348,13 +358,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             ),
           )
         else if (upcoming.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(AppSpace.s20),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.border),
-            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
             child: Row(
               children: [
                 Container(
@@ -398,23 +403,17 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             ),
           )
         else
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              boxShadow: AppShadow.sm,
-            ),
-            child: Column(
-              children: [
-                for (int i = 0; i < upcoming.length; i++) ...[
-                  _upcomingSessionItem(upcoming[i]),
-                  if (i < upcoming.length - 1)
-                    Divider(color: AppColors.border, height: 1, indent: 68),
-                ],
+          Column(
+            children: [
+              for (int i = 0; i < upcoming.length; i++) ...[
+                _upcomingSessionItem(upcoming[i]),
+                if (i < upcoming.length - 1)
+                  Divider(color: AppColors.border, height: 1, indent: 52),
               ],
-            ),
+            ],
           ),
       ],
+      ),
     );
   }
 
@@ -446,7 +445,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       },
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1137,6 +1136,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
   // ════════════════════════════════════════════════════════════════════════════
   // HELPERS
   // ════════════════════════════════════════════════════════════════════════════
+
 
   Widget _sectionHeader(String title,
       {String? actionLabel, VoidCallback? onAction}) {
