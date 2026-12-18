@@ -84,7 +84,8 @@ class CoachHero extends StatelessWidget {
               Text(greeting, style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold, color: Colors.white)),
               const SizedBox(height: AppSpace.s4),
               Text(subtitle, style: const TextStyle(fontSize: AppType.bodySm, color: AppColors.onColorMuted)),
-              const SizedBox(height: AppSpace.s8),
+              if (chips.isNotEmpty) const SizedBox(height: AppSpace.s8),
+              if (chips.isNotEmpty)
               Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
                 for (final c in chips)
                   Container(
@@ -122,13 +123,16 @@ class CoachKpi {
 
 class CoachKpiGrid extends StatelessWidget {
   final List<CoachKpi> kpis;
-  const CoachKpiGrid(this.kpis, {super.key});
+
+  /// Columnas según el ancho disponible; si no se indica, 6 / 3 / 2.
+  final int Function(double width)? columns;
+  const CoachKpiGrid(this.kpis, {this.columns, super.key});
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
       const gap = 12.0;
-      final cols = c.maxWidth >= 1000 ? 6 : (c.maxWidth >= 600 ? 3 : 2);
+      final cols = columns?.call(c.maxWidth) ?? (c.maxWidth >= 1000 ? 6 : (c.maxWidth >= 600 ? 3 : 2));
       final w = (c.maxWidth - gap * (cols - 1)) / cols;
       return Wrap(spacing: gap, runSpacing: gap, children: [
         for (final k in kpis) SizedBox(width: w, child: _KpiTile(k)),

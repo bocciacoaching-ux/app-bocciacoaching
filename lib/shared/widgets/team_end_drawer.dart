@@ -323,7 +323,9 @@ class TeamEndDrawer extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.s8),
             Text(
-              'Aún no tienes equipos asignados.\nCrea uno para empezar.',
+              showAdminSection
+                  ? 'Aún no tienes equipos asignados.\nCrea uno para empezar.'
+                  : 'Cuando tu entrenador te invite,\nverás la invitación en tus notificaciones.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.textSecondary,
