@@ -90,3 +90,4 @@
 | 10 | `feature/10-racha-entrenar` | Entrenar: la tarjeta de racha toma el color de la racha. Aprobado 2026-12-18; en main. Estado anterior de main: `733b8be`. |
 | 11 | `feature/11-inicio-atleta-layout` | Inicio del atleta: layout ordenado en iPad y escritorio, racha dentro del encabezado con los colores de móvil. Aprobado 2026-12-18; en main. |
 | 12 | `feature/12-bienestar-equipo-orden` | Bienestar del equipo: lo de hoy primero y tarjetas alineadas. Aprobado 2026-12-18; en main. Estado anterior de main: `c967926`. |
+| 13 | `feature/13-inicio-usuarios-nuevos` | Inicio de usuarios nuevos y progreso de cuenta: bienvenida con el estilo del inicio nuevo, tarjeta «Tu perfil» de Figma con progreso que guía, selector «Crear equipo / Unirte a un equipo» sin equipo. Aprobado 2026-12-18; en main. Estado anterior de main: `18363cc`. |
