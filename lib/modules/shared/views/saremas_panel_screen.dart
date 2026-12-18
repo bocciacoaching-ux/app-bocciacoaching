@@ -1225,7 +1225,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         Expanded(
           child: AppButton.secondary(onPressed: provider.currentThrowNumber > 1
                 ? () => provider.previousShot()
-                : null, color: AppColors.textSecondary, expand: true, child: const Text('Anterior')),
+                : null, expand: true, child: const Text('Anterior')),
         ),
         const SizedBox(width: AppSpace.s16),
         Expanded(

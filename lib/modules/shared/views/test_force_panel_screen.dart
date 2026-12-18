@@ -756,16 +756,12 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
         Expanded(
           child: AppButton.secondary(onPressed: provider.currentShotNumber > 1
                 ? () => provider.previousShot()
-                : null, size: AppButtonSize.sm, color: AppColors.textSecondary, expand: true, child: Column(
+                : null, expand: true, child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Anterior',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: AppType.body,
-                  ),
-                ),
+                const Text('Anterior'),
                 if (provider.previousBoxNumber != null)
                   Text(
                     'Zona n° ${provider.previousBoxNumber}',
@@ -775,7 +771,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                     ),
                   ),
               ],
-            )),
+            ))),
         ),
         const SizedBox(width: AppSpace.s16),
         // Next / Finish
@@ -785,7 +781,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                         _targetKey.currentState?.reset();
                         provider.nextShot();
                       }
-                    : null, size: AppButtonSize.sm, expand: true, child: provider.isLoading
+                    : null, expand: true, child: provider.isLoading
                 ? const SizedBox(
                     width: 18,
                     height: 18,
@@ -794,17 +790,15 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                       color: AppColors.white,
                     ),
                   )
-                : Column(
+                : Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+                    child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         provider.currentShotNumber == provider.totalShots
                             ? 'Finalizar'
                             : 'Siguiente',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: AppType.body,
-                        ),
                       ),
                       if (provider.currentShotNumber != provider.totalShots &&
                           provider.nextBoxNumber != null)
@@ -816,7 +810,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                           ),
                         ),
                     ],
-                  )),
+                  ))),
         ),
       ],
     );
