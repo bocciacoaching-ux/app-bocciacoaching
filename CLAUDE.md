@@ -88,3 +88,5 @@
 | 8 | `feature/8-menu-sin-mapa-corporal` | Mapa corporal fuera del menú lateral. Aprobado 2026-12-18; en main. |
 | 9 | `feature/9-comunidad-botones-movil` | Comunidad: botones de la publicación en una línea en móvil. Aprobado 2026-12-18; en main. |
 | 10 | `feature/10-racha-entrenar` | Entrenar: la tarjeta de racha toma el color de la racha. Aprobado 2026-12-18; en main. Estado anterior de main: `733b8be`. |
+| 11 | `feature/11-inicio-atleta-layout` | Inicio del atleta: layout ordenado en iPad y escritorio, racha dentro del encabezado con los colores de móvil. Aprobado 2026-12-18; en main. |
+| 12 | `feature/12-bienestar-equipo-orden` | Bienestar del equipo: lo de hoy primero y tarjetas alineadas. Aprobado 2026-12-18; en main. Estado anterior de main: `c967926`. |
