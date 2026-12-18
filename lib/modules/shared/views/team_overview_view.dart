@@ -13,13 +13,25 @@ import '../../../core/theme/app_dimens.dart';
 /// Estadísticas › Resumen: vista transversal del equipo. Cruza entrenamiento
 /// (sesiones, carga, RPE, aciertos), bienestar diario y las tres pruebas en el
 /// período elegido, con alertas y un semáforo por atleta.
+/// Marcas de las partes del resumen que señala el recorrido de Estadísticas.
+class TeamOverviewTourKeys {
+  final period = GlobalKey();
+  final kpis = GlobalKey();
+  final alerts = GlobalKey();
+  final semaphore = GlobalKey();
+}
+
 class TeamOverviewView extends StatefulWidget {
   final String teamId;
+
+  /// Desplazamiento de la lista (lo usa el recorrido para llegar a cada parte).
+  final ScrollController? controller;
+  final TeamOverviewTourKeys? tourKeys;
 
   /// Abre el detalle del atleta (pestaña Atleta).
   final void Function(String athleteId, String name) onAthleteTap;
 
-  const TeamOverviewView({super.key, required this.teamId, required this.onAthleteTap});
+  const TeamOverviewView({super.key, required this.teamId, required this.onAthleteTap, this.controller, this.tourKeys});
 
   @override
   State<TeamOverviewView> createState() => _TeamOverviewViewState();
@@ -77,10 +89,11 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
       color: AppColors.primary,
       onRefresh: _load,
       child: ListView(
+        controller: widget.controller,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s24 + bottom),
         children: [
-          _periods(),
+          KeyedSubtree(key: widget.tourKeys?.period, child: _periods()),
           const SizedBox(height: AppSpace.s12),
           if (_loading) LinearProgressIndicator(color: AppColors.primary),
           if (_failed && d == null)
@@ -95,7 +108,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
               text: 'El equipo aún no tiene atletas.',
             )
           else if (d != null) ...[
-            StatsKpiGrid(_kpis(d.kpis)),
+            KeyedSubtree(key: widget.tourKeys?.kpis, child: StatsKpiGrid(_kpis(d.kpis))),
             const SizedBox(height: AppSpace.s12),
             StatsGrid(_cells(d)),
           ],
@@ -186,6 +199,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     final unit = d.bucketUnit == 'semana' ? 'semana' : 'mes';
     return [
       StatsCell(3, StatsCard(
+        key: widget.tourKeys?.alerts,
         title: 'Alertas del equipo',
         subtitle: 'Lo que conviene revisar',
         child: d.alerts.isEmpty
@@ -209,6 +223,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
             : _empty('Aún no hay evaluaciones terminadas.'),
       )),
       StatsCell.wide(StatsCard(
+        key: widget.tourKeys?.semaphore,
         title: 'Semáforo del equipo',
         subtitle: 'Cada atleta en todos los indicadores · toca un atleta para ver su detalle',
         child: _semaphore(d.athletes),

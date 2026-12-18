@@ -178,6 +178,11 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
 
   List<TourStep> _tourSteps() => [
         TourStep(
+          target: _kPdf,
+          title: 'Tu informe en PDF',
+          body: 'Descarga tus evaluaciones para guardarlas o compartirlas.',
+        ),
+        TourStep(
           target: _kFilter,
           title: 'Filtra por prueba',
           body: 'Mira todas tus evaluaciones juntas o solo fuerza, dirección o SAREMAS+.',
@@ -196,11 +201,6 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           target: _kHistory,
           title: 'Historial',
           body: 'Cada evaluación que registró tu entrenador. Toca una para ver el detalle.',
-        ),
-        TourStep(
-          target: _kPdf,
-          title: 'Tu informe en PDF',
-          body: 'Descarga tus evaluaciones para guardarlas o compartirlas.',
         ),
       ];
 

@@ -63,7 +63,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
         TourStep(
           target: _kRecords,
           title: 'Tus registros',
-          body: 'Cada cuestionario que respondiste. Toca uno para ver el resultado de ese día.',
+          body: 'Cada cuestionario que respondiste, del más reciente al más antiguo. Toca uno para ver el resultado de ese día.',
         ),
         const TourStep(
           title: '¿Dónde respondo el cuestionario?',

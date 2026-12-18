@@ -48,6 +48,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   final _kTeam = GlobalKey();
   final _kTabs = GlobalKey();
   final _kPdf = GlobalKey();
+  final _overviewKeys = TeamOverviewTourKeys();
+  final _overviewScroll = ScrollController();
   final _kIndicators = GlobalKey();
   final _kAthleteKpis = GlobalKey();
   final _kEvolution = GlobalKey();
@@ -88,6 +90,27 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             body: 'Resumen del equipo, cada evaluación (Fuerza, Dirección, SAREMAS+), Atleta para ver a uno en '
                 'detalle y Entrenamiento para carga y sesiones.',
           ),
+          // Las partes del Resumen (si el coach está en otra pestaña, se saltan).
+          TourStep(
+            target: _overviewKeys.period,
+            title: 'Periodo',
+            body: 'Elige qué tiempo mirar: los últimos 30 días, 3, 6 o 12 meses, o un rango de fechas.',
+          ),
+          TourStep(
+            target: _overviewKeys.kpis,
+            title: 'El equipo en números',
+            body: 'Atletas activos, cumplimiento, horas, carga, bienestar y el promedio de cada prueba en ese periodo.',
+          ),
+          TourStep(
+            target: _overviewKeys.alerts,
+            title: 'Alertas del equipo',
+            body: 'Lo que conviene revisar: atletas en riesgo, con carga alta o sin evaluar.',
+          ),
+          TourStep(
+            target: _overviewKeys.semaphore,
+            title: 'Semáforo del equipo',
+            body: 'Cada atleta en todos los indicadores, en verde, amarillo o rojo. Toca uno para ver su detalle.',
+          ),
           TourStep(
             target: _kPdf,
             title: 'Informe en PDF',
@@ -98,11 +121,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   void _startTour(bool isAthlete) => FeatureTour.start(context,
       id: isAthlete ? 'athlete_estadisticas' : 'coach_estadisticas',
       steps: _tourSteps(isAthlete),
-      scroll: isAthlete ? _athleteScroll : null);
+      scroll: isAthlete ? _athleteScroll : _overviewScroll);
 
   @override
   void dispose() {
     _athleteScroll.dispose();
+    _overviewScroll.dispose();
     super.dispose();
   }
   final StatsReportService _service = StatsReportService();
@@ -589,7 +613,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             id: isAthlete ? 'athlete_estadisticas' : 'coach_estadisticas',
             ready: isAthlete ? _athlete != null : _report != null,
             steps: () => _tourSteps(isAthlete),
-            scroll: isAthlete ? _athleteScroll : null,
+            scroll: isAthlete ? _athleteScroll : _overviewScroll,
             child: isAthlete ? _athleteSelfBody() : _coachBody(selected == null),
           ),
         ),
@@ -626,7 +650,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return TabBarView(
       children: [
         // Resumen transversal: entrenamiento, bienestar y pruebas del período.
-        TeamOverviewView(teamId: r.teamId, onAthleteTap: _goToAthlete),
+        TeamOverviewView(
+          teamId: r.teamId,
+          onAthleteTap: _goToAthlete,
+          controller: _overviewScroll,
+          tourKeys: _overviewKeys,
+        ),
         _fuerzaTab(r),
         _scroll(_direccionTab(r)),
         _scroll(_saremasTab(r)),
