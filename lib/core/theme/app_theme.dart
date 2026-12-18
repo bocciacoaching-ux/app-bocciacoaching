@@ -81,6 +81,14 @@ abstract final class AppTheme {
           foregroundColor: AppColors.textStrong,
           elevation: 0,
           centerTitle: true,
+          // Títulos de barra: un solo tamaño en toda la app (18, negrita), para
+          // que entren junto a las acciones en móvil.
+          titleTextStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: AppType.titleSm,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textStrong,
+          ),
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,

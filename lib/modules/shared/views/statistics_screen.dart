@@ -471,7 +471,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         title: isAthlete
             ? Text('Mis estadísticas',
                 style: TextStyle(
-                    color: AppColors.textStrong, fontWeight: FontWeight.bold))
+                    color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm))
             : TeamSelectorChip(
                 teamName: selected?.nameTeam ?? 'Sin equipo',
                 teamFlag: '',
@@ -1507,8 +1507,12 @@ class _LineChartCard extends StatelessWidget {
                           i % step != 0) {
                         return const SizedBox.shrink();
                       }
-                      return Padding(
-                        padding: const EdgeInsets.only(top: AppSpace.s6),
+                      // La primera y la última fecha se corren hacia adentro
+                      // para que no se corten en el borde del gráfico.
+                      return SideTitleWidget(
+                        axisSide: meta.axisSide,
+                        space: AppSpace.s6,
+                        fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                         child: Text(labels[i],
                             style: TextStyle(
                                 fontSize: AppType.caption,

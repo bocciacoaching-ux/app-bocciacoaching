@@ -213,7 +213,7 @@ class _RecordTile extends StatelessWidget {
                         style: TextStyle(
                             fontSize: AppType.body, fontWeight: FontWeight.w600)),
                   ),
-                  Flexible(child: ReadinessChip(assessment: record)),
+                  ReadinessChip(assessment: record),
                   SizedBox(width: AppSpace.s6),
                   Icon(Icons.chevron_right_rounded,
                       color: AppColors.iconMuted),

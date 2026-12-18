@@ -25,8 +25,8 @@ enum NoticeType {
   static NoticeType fromColor(Color? c) {
     if (c == null) return NoticeType.info;
     if (c == AppColors.success || c == AppColors.successFill) return NoticeType.success;
-    if (c == AppColors.error || c == AppColors.errorFill || c == Colors.red) return NoticeType.error;
-    if (c == AppColors.warning || c == AppColors.warningFill || c == Colors.orange) return NoticeType.warning;
+    if (c == AppColors.error || c == AppColors.errorFill) return NoticeType.error;
+    if (c == AppColors.warning || c == AppColors.warningFill) return NoticeType.warning;
     return NoticeType.info;
   }
 }

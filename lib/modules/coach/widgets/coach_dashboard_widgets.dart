@@ -438,7 +438,7 @@ class CoachSessionsChart extends StatelessWidget {
   const CoachSessionsChart({required this.buckets, super.key});
 
   static TextStyle get _axis => TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
-  static const _missed = Color(0xFFD03B3B);
+  static Color get _missed => AppColors.error;
 
   @override
   Widget build(BuildContext context) {

@@ -17,7 +17,7 @@ class TrainingAnalysisView extends StatelessWidget {
   const TrainingAnalysisView({super.key, required this.data});
 
   static Color get _red => AppColors.teamRed;
-  static const _yellow = Color(0xFFE8B13D);
+  static Color get _yellow => AppColors.warning;
   static get _rangeColors => {
     'corta': AppColors.distanceShort,
     'media': AppColors.distanceMedium,
@@ -416,16 +416,16 @@ class _Court extends StatelessWidget {
         height: 110,
         margin: const EdgeInsets.only(top: AppSpace.s4),
         decoration: BoxDecoration(
-          color: const Color(0xFFFAFBFC),
-          border: const Border(
-            left: BorderSide(color: Color(0xFFC9D3DC), width: 2),
-            right: BorderSide(color: Color(0xFFC9D3DC), width: 2),
-            bottom: BorderSide(color: Color(0xFFC9D3DC), width: 2),
+          color: AppColors.background,
+          border: Border(
+            left: BorderSide(color: AppColors.borderStrong, width: 2),
+            right: BorderSide(color: AppColors.borderStrong, width: 2),
+            bottom: BorderSide(color: AppColors.borderStrong, width: 2),
           ),
           borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadius.sm)),
         ),
         alignment: Alignment.center,
-        child: const Text('V', style: TextStyle(fontSize: 40, color: Color(0xFFC9D3DC))),
+        child: Text('V', style: TextStyle(fontSize: 40, color: AppColors.borderStrong)),
       ),
     ]);
   }

@@ -164,7 +164,13 @@ class _LiveTrainingsScreenState extends State<LiveTrainingsScreen> with WidgetsB
                   )),
         title: Row(mainAxisSize: MainAxisSize.min, children: [
           if (live > 0) ...[LivePulse(size: 8), const SizedBox(width: AppSpace.s6)],
-          const Text('Entrenamientos en vivo', style: AppTextStyles.titleLarge),
+          // En móvil no entra junto a las acciones: «En vivo», como en el menú.
+          Flexible(
+            child: Text(
+              MediaQuery.sizeOf(context).width < 600 ? 'En vivo' : 'Entrenamientos en vivo',
+              style: AppTextStyles.titleLarge,
+            ),
+          ),
         ]),
         centerTitle: true,
         actions: [
