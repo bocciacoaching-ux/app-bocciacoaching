@@ -28,6 +28,8 @@ import '../../modules/coach/views/shared_with_me_screen.dart';
 import '../../modules/shared/views/my_shared_info_screen.dart';
 import '../../core/theme/app_dimens.dart';
 import 'app_button.dart';
+import 'app_filter_chip.dart';
+import 'notifications_bottom_sheet.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // ESTILO POR TIPO
@@ -58,8 +60,47 @@ abstract final class NotificationStyle {
         NotificationKind.performance => AppColors.chart4,
         NotificationKind.alert => AppColors.warning,
         NotificationKind.support => AppColors.chart2,
-        NotificationKind.general => AppColors.primaryStrong,
+        NotificationKind.general => AppColors.primary,
       };
+
+  /// Fondo plano del recuadro del ícono (token *Bg del mismo color).
+  static Color bg(NotificationKind k) => bgOf(color(k));
+
+  /// Token de fondo suave para un color de la paleta.
+  static Color bgOf(Color c) {
+    if (c == AppColors.primary) return AppColors.primary10;
+    if (c == AppColors.chart2) return AppColors.chart2Bg;
+    if (c == AppColors.chart3) return AppColors.chart3Bg;
+    if (c == AppColors.chart4) return AppColors.chart4Bg;
+    if (c == AppColors.chart5) return AppColors.chart5Bg;
+    if (c == AppColors.chart6) return AppColors.chart6Bg;
+    if (c == AppColors.warning) return AppColors.warningBg;
+    if (c == AppColors.success) return AppColors.successBg;
+    if (c == AppColors.error) return AppColors.errorBg;
+    return c.withAlpha(0x1A);
+  }
+}
+
+/// Recuadro con el ícono de un tipo o canal de notificación (el único lugar
+/// con el color del tipo, junto con el punto de «nueva»).
+class NotificationIconTile extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final double size;
+  const NotificationIconTile({super.key, required this.icon, required this.color, this.size = 40});
+
+  NotificationIconTile.kind(NotificationKind k, {Key? key, double size = 40})
+      : this(key: key, icon: NotificationStyle.icon(k), color: NotificationStyle.color(k), size: size);
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(color: NotificationStyle.bgOf(color), borderRadius: BorderRadius.circular(AppRadius.md)),
+          child: Icon(icon, color: color, size: size * 0.5),
+        ),
+      );
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -69,9 +110,11 @@ abstract final class NotificationStyle {
 /// Campana de los tableros: carga las notificaciones al aparecer, las refresca
 /// cada minuto y muestra el número real de no leídas.
 class NotificationBell extends StatefulWidget {
-  final VoidCallback onPressed;
+  /// Si es `null`, abre la vista rápida de notificaciones anclada a la
+  /// campana (panel flotante en iPad/escritorio, hoja desde abajo en móvil).
+  final VoidCallback? onPressed;
   final Color color;
-  NotificationBell({super.key, required this.onPressed, Color? color}) : color = color ?? AppColors.textSecondary;
+  NotificationBell({super.key, this.onPressed, Color? color}) : color = color ?? AppColors.textSecondary;
 
   @override
   State<NotificationBell> createState() => _NotificationBellState();
@@ -100,7 +143,7 @@ class _NotificationBellState extends State<NotificationBell> {
       excludeFromSemantics: true,
       child: Stack(clipBehavior: Clip.none, children: [
         IconButton(
-          onPressed: widget.onPressed,
+          onPressed: widget.onPressed ?? () => showNotificationsBottomSheet(context, anchor: context),
           icon: AnimatedSwitcher(
             duration: Duration(milliseconds: 250),
             transitionBuilder: (child, a) => RotationTransition(
@@ -136,7 +179,7 @@ class _NotificationBellState extends State<NotificationBell> {
                 ),
                 child: Text(
                   count > 9 ? '9+' : '$count',
-                  style: TextStyle(color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w800, height: 1.1),
+                  style: TextStyle(color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w700, height: 1.1),
                 ),
               ),
             )),
@@ -216,9 +259,11 @@ class _NotificationCardState extends State<NotificationCard> {
     final card = AnimatedContainer(
       duration: Duration(milliseconds: 250),
       decoration: BoxDecoration(
-        color: unread ? Color.alphaBlend(color.withValues(alpha: 0.06), AppColors.surface) : AppColors.surface,
+        // Mismo fondo y borde para todas: el color del tipo va solo en el
+        // ícono y en el punto de «nueva».
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: unread ? color.withValues(alpha: 0.35) : AppColors.border),
+        border: Border.all(color: AppColors.border),
         boxShadow: AppShadow.sm,
       ),
       clipBehavior: Clip.antiAlias,
@@ -228,41 +273,30 @@ class _NotificationCardState extends State<NotificationCard> {
           onTap: _isInvitation ? null : _open,
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              // Franja del color del tipo (solo si no está leída).
-              AnimatedContainer(duration: Duration(milliseconds: 250), width: unread ? 4 : 0, color: color),
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.all(widget.compact ? AppSpace.s12 : AppSpace.s12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Container(
-                        width: widget.compact ? 38 : 44,
-                        height: widget.compact ? 38 : 44,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [color.withValues(alpha: 0.18), color.withValues(alpha: 0.08)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                        ),
-                        child: Icon(NotificationStyle.icon(kind), color: color, size: widget.compact ? 19 : 22),
-                      ),
+                      NotificationIconTile.kind(kind, size: widget.compact ? 40 : 44),
                       SizedBox(width: AppSpace.s12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
                             Text(kind.label.toUpperCase(),
                                 style: TextStyle(
-                                    fontSize: AppType.caption, fontWeight: FontWeight.w800, color: color, letterSpacing: 0.6)),
+                                    fontSize: AppType.caption, fontWeight: FontWeight.w600, color: AppColors.textSecondary, letterSpacing: 0.6)),
                             const Spacer(),
                             Text(n.timeAgo, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                             if (unread) ...[
                               SizedBox(width: AppSpace.s6),
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                              Semantics(
+                                label: 'Nueva',
+                                child: Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                                ),
                               ),
                             ],
                           ]),
@@ -273,7 +307,7 @@ class _NotificationCardState extends State<NotificationCard> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontWeight: unread ? FontWeight.w800 : FontWeight.w700,
+                                fontWeight: unread ? FontWeight.w700 : FontWeight.w600,
                                 fontSize: AppType.body,
                                 color: AppColors.textPrimary,
                                 height: 1.25,
@@ -288,7 +322,7 @@ class _NotificationCardState extends State<NotificationCard> {
                             style: TextStyle(
                               fontWeight: (n.title ?? '').isNotEmpty
                                   ? FontWeight.w400
-                                  : (unread ? FontWeight.w700 : FontWeight.w500),
+                                  : (unread ? FontWeight.w600 : FontWeight.w400),
                               fontSize: AppType.bodySm,
                               color: (n.title ?? '').isNotEmpty ? AppColors.textSecondary : AppColors.textPrimary,
                               height: 1.35,
@@ -387,10 +421,10 @@ class _NotificationCardState extends State<NotificationCard> {
   Widget _invitationActions(Color color) {
     if (_invitation != null) {
       final ok = _invitation!;
-      final c = ok ? AppColors.success : AppColors.iconMuted;
+      final c = ok ? AppColors.success : AppColors.textSecondary;
       return Container(
         padding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
-        decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(AppRadius.md)),
+        decoration: BoxDecoration(color: ok ? AppColors.successBg : AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.sm)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(ok ? Icons.check_circle_rounded : Icons.cancel_outlined, size: 16, color: c),
           SizedBox(width: AppSpace.s6),
@@ -414,7 +448,7 @@ class _NotificationCardState extends State<NotificationCard> {
       ),
       SizedBox(width: AppSpace.s8),
       Expanded(
-        child: AppButton.primary(onPressed: _accept, icon: Icon(Icons.check_rounded, size: 16), size: AppButtonSize.sm, color: color, child: const Text('Aceptar')),
+        child: AppButton.primary(onPressed: _accept, icon: Icon(Icons.check_rounded, size: 16), size: AppButtonSize.sm, child: const Text('Aceptar')),
       ),
     ]);
   }
@@ -600,13 +634,13 @@ class NotificationGroupHeader extends StatelessWidget {
         child: Row(children: [
           Text(label.toUpperCase(),
               style: TextStyle(
-                  fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primaryStrong, letterSpacing: 0.8)),
+                  fontSize: AppType.caption, fontWeight: FontWeight.w600, color: AppColors.textSecondary, letterSpacing: 0.8)),
           SizedBox(width: AppSpace.s8),
           Container(
             padding: EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
-            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.sm)),
+            decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.sm)),
             child: Text('$count',
-                style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
           ),
           SizedBox(width: AppSpace.s8),
           Expanded(child: Divider(color: AppColors.border, height: 1)),
@@ -626,19 +660,12 @@ class NotificationEmpty extends StatelessWidget {
           Container(
             width: 96,
             height: 96,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [AppColors.secondary30, AppColors.primary10],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.primary10),
             child: Icon(Icons.notifications_paused_rounded, size: 44, color: AppColors.primary),
           ),
           SizedBox(height: AppSpace.s16),
           Text(filtered ? 'Nada por aquí' : '¡Estás al día!',
-              style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+              style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
           SizedBox(height: AppSpace.s6),
           Text(
             filtered
@@ -669,37 +696,10 @@ class NotificationFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget chip(String label, bool selected, VoidCallback onTap, {IconData? icon, Color? color}) {
-      final c = color ?? AppColors.primary;
-      return Padding(
-        padding: EdgeInsets.only(right: AppSpace.s8),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: Duration(milliseconds: 200),
-            padding: EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
-            decoration: BoxDecoration(
-              color: selected ? c : AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              border: Border.all(color: selected ? c : AppColors.border),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (icon != null) ...[
-                Icon(icon, size: 15, color: selected ? AppColors.white : c),
-                SizedBox(width: AppSpace.s4),
-              ],
-              Text(label,
-                  style: TextStyle(
-                    fontSize: AppType.label,
-                    fontWeight: FontWeight.w700,
-                    color: selected ? AppColors.white : AppColors.textPrimary,
-                  )),
-            ]),
-          ),
-        ),
-      );
-    }
+    Widget chip(String label, bool selected, VoidCallback onTap, {IconData? icon, Color? color}) => Padding(
+          padding: const EdgeInsets.only(right: AppSpace.s8),
+          child: AppFilterChip(label: label, selected: selected, onSelected: onTap, icon: icon, iconColor: color),
+        );
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -711,6 +711,68 @@ class NotificationFilters extends StatelessWidget {
         for (final k in kinds)
           chip(k.label, kind == k, () => onChanged(kind == k ? null : k, unreadOnly),
               icon: NotificationStyle.icon(k), color: NotificationStyle.color(k)),
+      ]),
+    );
+  }
+}
+
+/// Encabezado azul de las pantallas de notificaciones (lista y preferencias).
+class NotificationsHeader extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final List<Widget> actions;
+  const NotificationsHeader({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    this.actions = const [],
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    return Container(
+      padding: EdgeInsets.fromLTRB(AppSpace.s8, top + AppSpace.s6, AppSpace.s8, AppSpace.s16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadius.xl)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          IconButton(
+            tooltip: 'Volver',
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.white),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          const Spacer(),
+          ...actions,
+        ]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s2, AppSpace.s12, 0),
+          child: Row(children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(AppRadius.md)),
+              child: Icon(icon, color: AppColors.white, size: 24),
+            ),
+            const SizedBox(width: AppSpace.s12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title,
+                    style: const TextStyle(color: AppColors.white, fontSize: AppType.title, fontWeight: FontWeight.w700)),
+                const SizedBox(height: AppSpace.s2),
+                Text(subtitle, style: const TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm)),
+              ]),
+            ),
+          ]),
+        ),
       ]),
     );
   }

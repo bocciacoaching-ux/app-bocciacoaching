@@ -105,6 +105,9 @@ class Team {
         'level': level,
       };
 
+  /// Bandera del país del equipo (vacía si no tiene país con código).
+  String get flag => flagFromCountryCode(countryCode);
+
   /// Ubicación con códigos (Country = país, Region = departamento/estado).
   GeoLocation get location => GeoLocation(
         countryCode: countryCode,

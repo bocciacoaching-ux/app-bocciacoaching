@@ -73,31 +73,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
-  Widget _header(BuildContext context, int unread, int total) {
-    final top = MediaQuery.of(context).padding.top;
-    return Container(
-      padding: EdgeInsets.fromLTRB(AppSpace.s8, top + AppSpace.s6, AppSpace.s8, AppSpace.s16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          IconButton(tooltip: 'Volver',
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.white),
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-          const Spacer(),
+  Widget _header(BuildContext context, int unread, int total) => NotificationsHeader(
+        title: 'Notificaciones',
+        subtitle: unread > 0
+            ? 'Tienes $unread sin leer de $total'
+            : total == 0
+                ? 'Sin notificaciones por ahora'
+                : 'Todo leído · $total en total',
+        icon: unread > 0 ? Icons.notifications_active_rounded : Icons.notifications_rounded,
+        actions: [
           if (unread > 0)
             TextButton.icon(
               onPressed: _markAll,
               style: TextButton.styleFrom(foregroundColor: AppColors.white),
               icon: const Icon(Icons.done_all_rounded, size: 18),
-              label: const Text('Marcar todas', style: TextStyle(fontWeight: FontWeight.w700)),
+              label: const Text('Marcar todas'),
             ),
           IconButton(
             tooltip: 'Preferencias',
@@ -105,41 +95,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const NotificationSettingsScreen())),
           ),
-        ]),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s2, AppSpace.s12, 0),
-          child: Row(children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.onColorOverlay,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(unread > 0 ? Icons.notifications_active_rounded : Icons.notifications_rounded,
-                  color: AppColors.white, size: 26),
-            ),
-            const SizedBox(width: AppSpace.s12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Notificaciones',
-                    style: TextStyle(color: AppColors.white, fontSize: AppType.title, fontWeight: FontWeight.w900)),
-                const SizedBox(height: AppSpace.s2),
-                Text(
-                  unread > 0
-                      ? 'Tienes $unread sin leer de $total'
-                      : total == 0
-                          ? 'Sin notificaciones por ahora'
-                          : 'Todo leído · $total en total',
-                  style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.bodySm),
-                ),
-              ]),
-            ),
-          ]),
-        ),
-      ]),
-    );
-  }
+        ],
+      );
 
   Widget _body(NotificationProvider provider) {
     if (provider.isLoading && provider.notifications.isEmpty) {

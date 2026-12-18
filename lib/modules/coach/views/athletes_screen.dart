@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../data/models/team_member.dart';
-import '../../../shared/widgets/notifications_bottom_sheet.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/team_selector_chip.dart';
@@ -446,7 +445,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
             ),
       title: TeamSelectorChip(
           teamName: _selectedTeam,
-          teamFlag: _selectedFlag,
+          teamFlag: selectedTeamModel?.flag ?? _selectedFlag,
           teamSubtitle: _selectedSubtitle,
           teamImageUrl: selectedTeamModel?.image,
           onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
@@ -468,7 +467,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
   }
 
   Widget _buildNotificationButton() =>
-      NotificationBell(onPressed: () => showNotificationsBottomSheet(context));
+      NotificationBell();
 
   // ── Barra de búsqueda + filtros + toggle de vista ────────────────────────
 

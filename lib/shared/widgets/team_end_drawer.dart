@@ -10,6 +10,7 @@ import 'user_avatar.dart';
 import 'app_notice.dart';
 import '../../core/theme/app_dimens.dart';
 import 'app_button.dart';
+
 /// Modelo de datos para un equipo en el selector (legacy / datos estáticos).
 class TeamOption {
   final String name;
@@ -66,7 +67,8 @@ class TeamEndDrawer extends StatelessWidget {
             // ── Header ────────────────────────────────────────────────
             Container(
               color: AppColors.surface,
-              padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s8, AppSpace.s20),
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpace.s20, AppSpace.s20, AppSpace.s8, AppSpace.s20),
               child: Row(
                 children: [
                   Container(
@@ -90,21 +92,25 @@ class TeamEndDrawer extends StatelessWidget {
                         Text(
                           'Cambiar equipo',
                           style: TextStyle(
-                            fontSize: AppType.body,
-                            fontWeight: FontWeight.bold,
+                            fontSize: AppType.bodyLg,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.textStrong,
                           ),
                         ),
                         Text(
                           'Selecciona tu equipo activo',
-                          style: TextStyle(fontSize: AppType.caption, color: AppColors.textPrimary),
+                          style: TextStyle(
+                              fontSize: AppType.label,
+                              color: AppColors.textSecondary),
                         ),
                       ],
                     ),
                   ),
-                  IconButton(tooltip: 'Cerrar',
+                  IconButton(
+                    tooltip: 'Cerrar',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close, color: AppColors.textPrimary, size: 20),
+                    icon: Icon(Icons.close,
+                        color: AppColors.textPrimary, size: 20),
                   ),
                 ],
               ),
@@ -116,20 +122,23 @@ class TeamEndDrawer extends StatelessWidget {
             Expanded(
               child: teamProvider.isLoading
                   ? Center(
-                      child: CircularProgressIndicator(color: AppColors.primary),
+                      child:
+                          CircularProgressIndicator(color: AppColors.primary),
                     )
                   : teams.isEmpty
                       ? _buildEmptyTeams(context)
                       : ListView(
-                          padding: const EdgeInsets.only(top: AppSpace.s20, bottom: AppSpace.s16),
+                          padding: const EdgeInsets.only(
+                              top: AppSpace.s20, bottom: AppSpace.s16),
                           children: [
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s8),
+                              padding: const EdgeInsets.fromLTRB(
+                                  AppSpace.s16, 0, AppSpace.s16, AppSpace.s8),
                               child: Text(
                                 'EQUIPOS ACTIVOS',
                                 style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: AppType.caption,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: AppType.label,
                                   color: AppColors.textSecondary,
                                   letterSpacing: 1.2,
                                 ),
@@ -137,7 +146,8 @@ class TeamEndDrawer extends StatelessWidget {
                             ),
                             ...teams.map((team) => _TeamItem(
                                   team: team,
-                                  isSelected: selectedTeam?.teamId == team.teamId,
+                                  isSelected:
+                                      selectedTeam?.teamId == team.teamId,
                                   onTap: () {
                                     Navigator.of(context).pop();
                                     onTeamSelected(team);
@@ -151,9 +161,11 @@ class TeamEndDrawer extends StatelessWidget {
                                             AppRoutes.teamForm,
                                             arguments: team,
                                           );
-                                          if (result == true && context.mounted) {
-                                            final session =
-                                                context.read<SessionProvider>().session;
+                                          if (result == true &&
+                                              context.mounted) {
+                                            final session = context
+                                                .read<SessionProvider>()
+                                                .session;
                                             if (session != null) {
                                               context
                                                   .read<TeamProvider>()
@@ -166,12 +178,13 @@ class TeamEndDrawer extends StatelessWidget {
                             if (showAdminSection) ...[
                               const SizedBox(height: AppSpace.s24),
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s8),
+                                padding: const EdgeInsets.fromLTRB(
+                                    AppSpace.s16, 0, AppSpace.s16, AppSpace.s8),
                                 child: Text(
                                   'ADMINISTRACIÓN',
                                   style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: AppType.caption,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: AppType.label,
                                     color: AppColors.textSecondary,
                                     letterSpacing: 1.2,
                                   ),
@@ -208,12 +221,13 @@ class TeamEndDrawer extends StatelessWidget {
                             if (!showAdminSection && selectedTeam != null) ...[
                               const SizedBox(height: AppSpace.s24),
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s8),
+                                padding: const EdgeInsets.fromLTRB(
+                                    AppSpace.s16, 0, AppSpace.s16, AppSpace.s8),
                                 child: Text(
                                   'OPCIONES',
                                   style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: AppType.caption,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: AppType.label,
                                     color: AppColors.textSecondary,
                                     letterSpacing: 1.2,
                                   ),
@@ -228,8 +242,7 @@ class TeamEndDrawer extends StatelessWidget {
                                   if (onLeaveTeam != null) {
                                     onLeaveTeam!();
                                   } else {
-                                    _showLeaveTeamDialog(
-                                        context, selectedTeam);
+                                    _showLeaveTeamDialog(context, selectedTeam);
                                   }
                                 },
                               ),
@@ -250,25 +263,30 @@ class TeamEndDrawer extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
         title: const Text(
           'Abandonar equipo',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.titleSm),
+          style:
+              TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.titleSm),
         ),
         content: Text(
           '¿Estás seguro de que deseas abandonar el equipo '
           '"${team.nameTeam}"? Esta acción no se puede deshacer.',
-          style: TextStyle(fontSize: AppType.body, color: AppColors.textSecondary),
+          style:
+              TextStyle(fontSize: AppType.body, color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('Cancelar'),
           ),
-          AppButton.danger(onPressed: () {
-              Navigator.of(ctx).pop();
-              // TODO: Llamar al endpoint de la API para abandonar el equipo.
-              ScaffoldMessenger.of(context).showSnackBar(
-                AppNotice.snackBar('Has abandonado el equipo "${team.nameTeam}"'),
-              );
-            }, child: const Text('Abandonar')),
+          AppButton.danger(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                // TODO: Llamar al endpoint de la API para abandonar el equipo.
+                ScaffoldMessenger.of(context).showSnackBar(
+                  AppNotice.snackBar(
+                      'Has abandonado el equipo "${team.nameTeam}"'),
+                );
+              },
+              child: const Text('Abandonar')),
         ],
       ),
     );
@@ -317,20 +335,22 @@ class TeamEndDrawer extends StatelessWidget {
               const SizedBox(height: AppSpace.s24),
               SizedBox(
                 width: double.infinity,
-                child: AppButton.primary(onPressed: () async {
-                    Navigator.of(context).pop();
-                    final result = await Navigator.of(context)
-                        .pushNamed(AppRoutes.teamForm);
-                    if (result == true && context.mounted) {
-                      final session =
-                          context.read<SessionProvider>().session;
-                      if (session != null) {
-                        context
-                            .read<TeamProvider>()
-                            .fetchTeams(session.userId);
+                child: AppButton.primary(
+                    onPressed: () async {
+                      Navigator.of(context).pop();
+                      final result = await Navigator.of(context)
+                          .pushNamed(AppRoutes.teamForm);
+                      if (result == true && context.mounted) {
+                        final session = context.read<SessionProvider>().session;
+                        if (session != null) {
+                          context
+                              .read<TeamProvider>()
+                              .fetchTeams(session.userId);
+                        }
                       }
-                    }
-                  }, icon: const Icon(Icons.add, size: 18), child: const Text('Crear nuevo equipo')),
+                    },
+                    icon: const Icon(Icons.add, size: 18),
+                    child: const Text('Crear nuevo equipo')),
               ),
             ],
           ],
@@ -356,113 +376,100 @@ class _TeamItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
+    final place = [team.country, team.region]
+        .where((s) => s != null && s.isNotEmpty)
+        .join(' · ');
+    final count = team.memberCount;
+    final athletes = '$count ${count == 1 ? 'atleta' : 'atletas'}';
+    final detail = [place, athletes].where((s) => s.isNotEmpty).join(' · ');
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.s12, vertical: AppSpace.s2),
       child: Row(
         children: [
-          // Acento lateral
-          Container(
-            width: 4,
-            height: 72,
-            color: isSelected ? AppColors.primary : Colors.transparent,
-          ),
+          // Elegir el equipo: toda la fila (salvo el lápiz).
           Expanded(
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s4, AppSpace.s12, AppSpace.s4),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
-              decoration: BoxDecoration(
+            child: Semantics(
+              button: true,
+              selected: isSelected,
+              label: '${team.nameTeam}, $detail'
+                  '${isSelected ? '. Equipo activo' : ''}',
+              excludeSemantics: true,
+              child: Material(
                 color: isSelected ? AppColors.surface : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                boxShadow: isSelected
-                    ? AppShadow.sm
-                    : null,
-              ),
-              child: Row(
-                children: [
-                  // Avatar del equipo
-                  _buildAvatar(),
-                  const SizedBox(width: AppSpace.s12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          team.nameTeam,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: AppType.body,
-                            color: isSelected ? AppColors.textStrong : AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.s2),
-                        Text(
-                          [team.country, team.region]
-                              .where((s) => s != null && s.isNotEmpty)
-                              .join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
-                        ),
-                      ],
-                    ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  side: BorderSide(
+                    color: isSelected ? AppColors.border : Colors.transparent,
                   ),
-                  // Contador de atletas
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary10 : AppColors.background,
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
-                    ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpace.s12),
                     child: Row(
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.person_outline,
-                          size: 12,
-                          color: isSelected ? AppColors.primary : AppColors.iconMuted,
-                        ),
-                        const SizedBox(width: AppSpace.s2),
-                        Text(
-                          '${team.memberCount}',
-                          style: TextStyle(
-                            fontSize: AppType.caption,
-                            fontWeight: FontWeight.bold,
-                            color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                        _buildAvatar(),
+                        const SizedBox(width: AppSpace.s12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                team.nameTeam,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: AppType.body,
+                                  height: 1.25,
+                                  color: AppColors.textStrong,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpace.s2),
+                              // Lugar y número de atletas en líneas propias,
+                              // para que no se corte en medio del «·».
+                              for (final line in [place, athletes])
+                                if (line.isNotEmpty)
+                                  Text(
+                                    line,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: AppType.label,
+                                      height: 1.35,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                            ],
                           ),
                         ),
+                        const SizedBox(width: AppSpace.s8),
+                        isSelected
+                            ? Icon(Icons.check_circle,
+                                color: AppColors.primary, size: 22)
+                            : Icon(Icons.radio_button_unchecked,
+                                color: AppColors.iconMuted, size: 22),
                       ],
                     ),
                   ),
-                  const SizedBox(width: AppSpace.s8),
-                  isSelected
-                      ? Icon(Icons.check_circle, color: AppColors.primary, size: 20)
-                      : Icon(Icons.radio_button_unchecked, color: AppColors.iconMuted, size: 20),
-                  if (onEdit != null) ...[
-                    const SizedBox(width: AppSpace.s6),
-                    GestureDetector(
-                      onTap: onEdit,
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary10,
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                        ),
-                        child: Icon(
-                          Icons.edit_outlined,
-                          color: AppColors.primary,
-                          size: 16,
-                          semanticLabel: 'Editar equipo',
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),
+          // Editar: botón aparte de 44 px, separado del círculo.
+          if (onEdit != null) ...[
+            const SizedBox(width: AppSpace.s4),
+            IconButton(
+              onPressed: onEdit,
+              tooltip: 'Editar ${team.nameTeam}',
+              constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+              icon: Icon(Icons.edit_outlined,
+                  color: AppColors.textSecondary, size: 20),
+            ),
+          ],
         ],
       ),
     );
@@ -482,14 +489,28 @@ class _TeamItem extends StatelessWidget {
   }
 
   Widget _fallbackAvatar() {
-    final initial = team.nameTeam.isNotEmpty
-        ? team.nameTeam[0].toUpperCase()
-        : '?';
+    // Sin logo: la bandera del país del equipo; si no tiene país, la inicial.
+    final flag = team.flag;
+    if (flag.isNotEmpty) {
+      return Container(
+        width: 36,
+        height: 36,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceVariant,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        child: Text(flag,
+            style: const TextStyle(fontSize: AppType.title, height: 1)),
+      );
+    }
+    final initial =
+        team.nameTeam.isNotEmpty ? team.nameTeam[0].toUpperCase() : '?';
     return Container(
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.primary10 : AppColors.background,
+        color: isSelected ? AppColors.primary10 : AppColors.surfaceVariant,
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Center(
@@ -497,7 +518,7 @@ class _TeamItem extends StatelessWidget {
           initial,
           style: TextStyle(
             color: isSelected ? AppColors.primary : AppColors.textSecondary,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             fontSize: AppType.bodyLg,
           ),
         ),
@@ -523,45 +544,50 @@ class _AdminItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color accentColor = isDanger ? AppColors.error : AppColors.primary;
-    final Color bgColor =
-        isDanger ? AppColors.errorBg : AppColors.primary10;
+    final Color bgColor = isDanger ? AppColors.errorBg : AppColors.primary10;
 
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s4),
-        padding: const EdgeInsets.all(AppSpace.s12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.s12, vertical: AppSpace.s4),
+      child: Material(
+        color: AppColors.surface,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          boxShadow: AppShadow.sm,
+          side: BorderSide(color: AppColors.border),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: Center(
-                child: Icon(icon, color: accentColor, size: 20),
-              ),
-            ),
-            const SizedBox(width: AppSpace.s12),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: AppType.body,
-                  color: isDanger ? AppColors.error : AppColors.textPrimary,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.s12),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: bgColor,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: Center(
+                    child: Icon(icon, color: accentColor, size: 20),
+                  ),
                 ),
-              ),
+                const SizedBox(width: AppSpace.s12),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: AppType.body,
+                      color: isDanger ? AppColors.error : AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, size: 20, color: accentColor),
+              ],
             ),
-            Icon(Icons.arrow_forward_ios, size: 13, color: accentColor),
-          ],
+          ),
         ),
       ),
     );

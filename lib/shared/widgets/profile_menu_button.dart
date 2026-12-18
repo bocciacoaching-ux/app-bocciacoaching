@@ -58,6 +58,9 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
 
     return PopupMenuButton<String>(
       tooltip: 'Menú de perfil',
+      // Se abre debajo del avatar (sin taparlo), alineado a su borde derecho.
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, AppSpace.s8),
       onSelected: _onSelected,
       onOpened: () => features.load(maxAge: const Duration(minutes: 1)),
       color: AppColors.surface,

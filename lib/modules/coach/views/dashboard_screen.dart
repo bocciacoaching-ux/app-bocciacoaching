@@ -3,7 +3,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../../core/services/planning_names_service.dart';
 import '../../shared/views/evaluations_screen.dart';
-import '../../../shared/widgets/notifications_bottom_sheet.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/team_selector_chip.dart';
@@ -237,7 +236,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         elevation: AppElevation.none,
         title: TeamSelectorChip(
           teamName: selectedName,
-          teamFlag: '',
+          teamFlag: selected?.flag ?? '',
           teamSubtitle: selectedCountry,
           teamImageUrl: selected?.image,
           onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
@@ -276,7 +275,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildNotificationButton() =>
-      NotificationBell(onPressed: () => showNotificationsBottomSheet(context));
+      NotificationBell();
 
   Widget _buildMobileLayout() {
     // Inicio con datos reales del equipo (GET /v1/teams/{id}/home). Si la
