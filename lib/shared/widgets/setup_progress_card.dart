@@ -72,7 +72,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
             flex: 100,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s4),
-              decoration: BoxDecoration(color: chipBg, borderRadius: BorderRadius.circular(24)),
+              decoration: BoxDecoration(color: chipBg, borderRadius: BorderRadius.circular(AppRadius.xl)),
               child: Text('$done de $total pasos',
                   semanticsLabel: '$done de $total pasos completados',
                   textAlign: TextAlign.center,
@@ -85,7 +85,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
         // anunciaba como barra de progreso en vez de botón.
         ExcludeSemantics(
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 6,
@@ -100,8 +100,8 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [BoxShadow(color: AppColors.primary10, blurRadius: 2)],
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        boxShadow: AppShadow.sm,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -117,7 +117,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
                 hint: _open ? 'Ocultar los pasos' : 'Ver los pasos',
                 child: InkWell(
                   onTap: () => setState(() => _open = !_open),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, _open ? AppSpace.s8 : AppSpace.s16),
                     child: header,
@@ -153,7 +153,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
         decoration: BoxDecoration(
           // Sobre el fondo resaltado, el ícono va en blanco/superficie.
           color: done ? AppColors.successBg : (onHighlight ? AppColors.surface : AppColors.primary10),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Icon(done ? Icons.check_circle_rounded : icon, size: 24, color: done ? AppColors.success : AppColors.primary),
       );
@@ -182,7 +182,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
         padding: EdgeInsets.symmetric(vertical: highlight ? AppSpace.s4 : 0),
         child: Material(
           color: highlight ? AppColors.primary10 : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -191,7 +191,7 @@ class _SetupProgressCardState extends State<SetupProgressCard> {
                   ? const EdgeInsets.all(AppSpace.s12)
                   : const EdgeInsets.symmetric(vertical: AppSpace.s8),
               decoration: BoxDecoration(
-                border: last || highlight || next ? null : Border(bottom: BorderSide(color: AppColors.primary20)),
+                border: last || highlight || next ? null : Border(bottom: BorderSide(color: AppColors.border)),
               ),
               child: LayoutBuilder(builder: (context, c) {
                 // Con poco ancho, «Empezar» va debajo del texto.
