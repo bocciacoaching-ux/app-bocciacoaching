@@ -164,14 +164,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text(
-                        'INICIAR EVALUACIÓN',
-                        style: TextStyle(
-                          fontSize: AppType.bodyLg,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.1,
-                        ),
-                      )),
+                    : const Text('Iniciar evaluación')),
             ],
           ),
         ),
@@ -789,7 +782,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               const SizedBox(height: AppSpace.s4),
               AppButton.secondary(onPressed: provider.currentShotNumber > 1
                     ? () => provider.previousShot()
-                    : null, color: AppColors.textSecondary, expand: true, child: const Text('Anterior')),
+                    : null, expand: true, child: const Text('Anterior')),
             ],
           ),
         ),

@@ -2397,7 +2397,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
         child: SizedBox(
           height: 56,
           width: double.infinity,
-          child: AppButton.primary(onPressed: _uploading ? null : _submitFinish, color: _photosMissing || _rpe == null || _satisfaction == null ? AppColors.iconMuted : AppColors.primaryFill, child: const Text('TERMINAR SESIÓN')),
+          child: AppButton.primary(onPressed: _uploading ? null : _submitFinish, color: _photosMissing || _rpe == null || _satisfaction == null ? AppColors.iconMuted : AppColors.primaryFill, child: const Text('Terminar sesión')),
         ),
       ),
     ]);
@@ -2565,7 +2565,7 @@ class _TrainingPlayerScreenState extends State<TrainingPlayerScreen> with Ticker
           const Spacer(),
           SizedBox(
             height: 56,
-            child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), child: const Text('CONTINUAR')),
+            child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), child: const Text('Continuar')),
           ),
         ],
       ),

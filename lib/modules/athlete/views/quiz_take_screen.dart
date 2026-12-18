@@ -206,7 +206,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
           const Spacer(),
           SizedBox(
             height: 56,
-            child: AppButton.primary(onPressed: () => setState(() => _started = true), child: const Text('EMPEZAR')),
+            child: AppButton.primary(onPressed: () => setState(() => _started = true), child: const Text('Empezar')),
           ),
         ]),
       );
@@ -467,7 +467,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         const SizedBox(height: AppSpace.s8),
         SizedBox(
           height: 52,
-          child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), child: const Text('CONTINUAR')),
+          child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), child: const Text('Continuar')),
         ),
       ],
     );

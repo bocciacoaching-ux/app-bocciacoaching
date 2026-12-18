@@ -350,6 +350,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
           '${p.throwsDone} lanzamientos registrados. Esta acción no se puede '
           'deshacer.',
       confirmLabel: 'Cancelar evaluación',
+      cancelLabel: 'Volver',
     );
     if (!confirmed || !mounted) return;
 

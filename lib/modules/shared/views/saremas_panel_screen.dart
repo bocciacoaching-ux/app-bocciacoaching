@@ -217,14 +217,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text(
-                        'INICIAR EVALUACIÓN',
-                        style: TextStyle(
-                          fontSize: AppType.bodyLg,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.1,
-                        ),
-                      )),
+                    : const Text('Iniciar evaluación')),
             ],
           ),
         ),
@@ -1225,7 +1218,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         Expanded(
           child: AppButton.secondary(onPressed: provider.currentThrowNumber > 1
                 ? () => provider.previousShot()
-                : null, color: AppColors.textSecondary, expand: true, child: const Text('Anterior')),
+                : null, expand: true, child: const Text('Anterior')),
         ),
         const SizedBox(width: AppSpace.s16),
         Expanded(
@@ -1365,14 +1358,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 child: AppButton.primary(onPressed: () async {
                     await provider.resetForNewEvaluation();
                     if (context.mounted) Navigator.of(context).pop();
-                  }, expand: true, child: const Text(
-                    'VOLVER A EVALUACIONES',
-                    style: TextStyle(
-                      fontSize: AppType.body,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.8,
-                    ),
-                  )),
+                  }, expand: true, child: const Text('Volver a evaluaciones')),
               ),
             ],
           ),
