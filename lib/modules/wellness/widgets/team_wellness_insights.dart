@@ -67,7 +67,7 @@ class TeamWellnessHeatmap extends StatelessWidget {
     final rows = analytics.heatmap(14);
     final head = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary, height: 1.2);
 
-    Widget cell(HomeWellness? w, DateTime d, String name) {
+    Widget cell(HomeWellness? w, DateTime d, String name, double cw) {
       final color = w == null ? TeamWellnessStyle.empty : TeamWellnessStyle.levelColor(w.level);
       final text = w == null ? '·' : TeamWellnessStyle.n(w.score);
       final label = w == null
@@ -79,7 +79,7 @@ class TeamWellnessHeatmap extends StatelessWidget {
           label: label,
           excludeSemantics: true,
           child: Container(
-            width: _cellW,
+            width: cw,
             height: _cellH,
             margin: EdgeInsets.all(_gap / AppSpace.s2),
             alignment: Alignment.center,
@@ -99,14 +99,14 @@ class TeamWellnessHeatmap extends StatelessWidget {
       );
     }
 
-    final table = Column(
+    Widget table(double cw) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
           SizedBox(width: _nameW),
           for (final d in cols)
             SizedBox(
-              width: _cellW + _gap,
+              width: cw + _gap,
               child: Text('${TeamWellnessStyle.weekdays[d.weekday - 1]}\n${d.day}',
                   textAlign: TextAlign.center, style: head),
             ),
@@ -131,7 +131,7 @@ class TeamWellnessHeatmap extends StatelessWidget {
                 ),
               ),
             ),
-            for (final (i, d) in cols.indexed) cell(r.cells[i], d, r.athlete.name),
+            for (final (i, d) in cols.indexed) cell(r.cells[i], d, r.athlete.name, cw),
             SizedBox(
               width: 48,
               child: Text(r.average == null ? '-' : TeamWellnessStyle.n(r.average!),
@@ -151,7 +151,13 @@ class TeamWellnessHeatmap extends StatelessWidget {
           if (rows.isEmpty)
             const StatsMessage(icon: Icons.groups_outlined, text: 'El equipo no tiene atletas activos.')
           else
-            SingleChildScrollView(scrollDirection: Axis.horizontal, child: table),
+            // Las celdas se achican un poco (hasta 32) para que entre todo en
+            // iPad; si aun así no entra, se desplaza de lado.
+            LayoutBuilder(builder: (context, c) {
+              final fit = (c.maxWidth - _nameW - 48) / cols.length - _gap;
+              final cw = fit.clamp(32.0, _cellW);
+              return SingleChildScrollView(scrollDirection: Axis.horizontal, child: table(cw));
+            }),
           const SizedBox(height: AppSpace.s8),
           StatsLegend(TeamWellnessStyle.legend),
         ],

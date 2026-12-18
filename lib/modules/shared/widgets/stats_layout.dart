@@ -174,14 +174,9 @@ class StatsKpiGrid extends StatelessWidget {
     return LayoutBuilder(builder: (context, c) {
       final cols = columns?.call(c.maxWidth) ?? (c.maxWidth >= 1000 ? 6 : (c.maxWidth >= 600 ? 3 : 2));
       final w = (c.maxWidth - gap * (cols - 1)) / cols;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [
+      final tiles = [
           for (final k in kpis)
-            SizedBox(
-              width: w,
-              child: Container(
+            Container(
                 padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
@@ -216,9 +211,19 @@ class StatsKpiGrid extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
+      ];
+      // Filas de igual altura: los recuadros quedan parejos aunque la nota
+      // ocupe una o dos líneas.
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (var i = 0; i < tiles.length; i += cols) ...[
+          if (i > 0) const SizedBox(height: gap),
+          StatsEqualHeightRow(
+            widths: [for (var j = i; j < tiles.length && j < i + cols; j++) w],
+            gap: gap,
+            children: tiles.sublist(i, math.min(i + cols, tiles.length)),
+          ),
         ],
-      );
+      ]);
     });
   }
 }

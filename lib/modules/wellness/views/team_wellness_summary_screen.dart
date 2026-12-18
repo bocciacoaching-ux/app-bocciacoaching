@@ -290,17 +290,49 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         analytics: analytics,
       )),
       const SizedBox(height: AppSpace.s12),
-      StatsGrid([
-        if (analytics == null)
-          StatsCell.wide(historyMessage)
-        else ...[
-          StatsCell.wide(TeamWellnessHeatmap(analytics: analytics, onAthlete: openAthlete)),
-          StatsCell(4, TeamWellnessTrend(analytics: analytics)),
-          StatsCell(2, TeamWellnessAlerts(alerts: analytics.alerts, onAthlete: openAthlete)),
-          StatsCell(3, TeamWellnessDimensions(dimensions: analytics.dimensions)),
-        ],
-        StatsCell(analytics == null ? 6 : 3, responses),
-      ]),
+      // Primero lo de hoy (respuestas, a quién vigilar, cómo está el equipo);
+      // después el historial (mapa de 14 días y tendencia).
+      LayoutBuilder(builder: (context, c) {
+        const gap = 12.0;
+        final alerts = analytics == null
+            ? null
+            : TeamWellnessAlerts(alerts: analytics.alerts, onAthlete: openAthlete);
+        final dims = analytics == null ? null : TeamWellnessDimensions(dimensions: analytics.dimensions);
+        final Widget today;
+        if (c.maxWidth >= 1000 && alerts != null) {
+          // Escritorio: respuestas a la izquierda y, al lado, el resumen.
+          final side = (c.maxWidth - gap) / 3;
+          today = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: responses),
+            const SizedBox(width: gap),
+            SizedBox(
+              width: side,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                alerts,
+                const SizedBox(height: gap),
+                dims!,
+              ]),
+            ),
+          ]);
+        } else {
+          today = StatsGrid(equalHeight: true, [
+            StatsCell.wide(responses),
+            if (alerts != null) StatsCell(3, alerts),
+            if (dims != null) StatsCell(3, dims),
+          ]);
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          today,
+          const SizedBox(height: gap),
+          if (analytics == null)
+            historyMessage
+          else ...[
+            TeamWellnessHeatmap(analytics: analytics, onAthlete: openAthlete),
+            const SizedBox(height: gap),
+            TeamWellnessTrend(analytics: analytics),
+          ],
+        ]);
+      }),
       if (summary.assessments.isEmpty && summary.pendingAthletes.isEmpty)
         const _Empty(message: 'No hay atletas en este equipo.'),
     ];
@@ -354,7 +386,11 @@ class _Filters extends StatelessWidget {
             },
           ),
         ),
-        AppButton.secondary(onPressed: onPickDate, icon: const Icon(Icons.event_rounded), child: Text('Fecha: $dateText')),
+        // Misma altura que el selector de equipo.
+        SizedBox(
+          height: 56,
+          child: AppButton.secondary(onPressed: onPickDate, icon: const Icon(Icons.event_rounded), child: Text('Fecha: $dateText')),
+        ),
       ],
     );
   }
@@ -529,25 +565,29 @@ class _PendingTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpace.s8,
-        runSpacing: AppSpace.s8,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.schedule_rounded, color: AppColors.iconMuted),
-              SizedBox(width: AppSpace.s8),
-              Text(athlete.athleteName,
-                  style: TextStyle(
-                      fontSize: AppType.body, fontWeight: FontWeight.w600)),
-            ],
+      child: LayoutBuilder(builder: (context, c) {
+        final name = Row(children: [
+          Icon(Icons.schedule_rounded, color: AppColors.iconMuted),
+          SizedBox(width: AppSpace.s8),
+          Expanded(
+            child: Text(athlete.athleteName,
+                style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600)),
           ),
-          AppButton.secondary(onPressed: onRegister, icon: const Icon(Icons.edit_note_rounded), child: const Text('Registrar por el atleta')),
-        ],
-      ),
+        ]);
+        final button = AppButton.secondary(
+            onPressed: onRegister,
+            size: AppButtonSize.sm,
+            icon: const Icon(Icons.edit_note_rounded),
+            child: const Text('Registrar por el atleta'));
+        // Nombre a la izquierda y botón a la derecha; si no entra, uno debajo del otro.
+        return c.maxWidth >= 380
+            ? Row(children: [Expanded(child: name), const SizedBox(width: AppSpace.s8), button])
+            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                name,
+                const SizedBox(height: AppSpace.s8),
+                button,
+              ]);
+      }),
     );
   }
 }
