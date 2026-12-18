@@ -21,7 +21,7 @@ dependencies:
   pdf: ^3.10.7
   provider: ^6.1.1
   local_auth: ^3.0.0
-  flutter_secure_storage: ^10.0.0
+  flutter_secure_storage: ^10.3.4
   get: ^4.7.3
   excel: ^4.0.6
   # Elegir los Excel de evaluaciones hechas a mano para importarlos (web, móvil y escritorio).
