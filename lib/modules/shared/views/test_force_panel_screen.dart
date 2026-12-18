@@ -153,14 +153,7 @@ class _TestForcePanelScreenState extends State<TestForcePanelScreen> {
                         strokeWidth: 2,
                       ),
                     )
-                  : const Text(
-                      'INICIAR EVALUACIÓN',
-                      style: TextStyle(
-                        fontSize: AppType.bodyLg,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.1,
-                      ),
-                    )),
+                  : const Text('Iniciar evaluación')),
           ],
         ),
         ),

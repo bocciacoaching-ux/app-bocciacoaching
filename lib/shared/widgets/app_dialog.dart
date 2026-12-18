@@ -418,7 +418,6 @@ class AppDialog extends StatelessWidget {
   ) {
     return SizedBox(
       width: double.infinity,
-      height: 48,
       child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), color: style.accent, expand: true, child: Text(label)),
     );
   }
@@ -429,25 +428,38 @@ class AppDialog extends StatelessWidget {
     String cancelLabel,
     _DialogStyle style,
   ) {
-    return Row(
-      children: [
-        // Cancelar
-        Expanded(
-          child: SizedBox(
-            height: 48,
-            child: AppButton.secondary(onPressed: () => Navigator.of(context).pop(false), color: AppColors.textSecondary, child: Text(cancelLabel)),
-          ),
-        ),
-        const SizedBox(width: AppSpace.s12),
-        // Confirmar
-        Expanded(
-          child: SizedBox(
-            height: 48,
-            child: AppButton.primary(onPressed: () => Navigator.of(context).pop(true), color: style.accent, expand: true, child: Text(confirmLabel)),
-          ),
-        ),
-      ],
-    );
+    final cancel = AppButton.secondary(onPressed: () => Navigator.of(context).pop(false), expand: true, child: Text(cancelLabel));
+    final confirm = AppButton.primary(onPressed: () => Navigator.of(context).pop(true), color: style.accent, expand: true, child: Text(confirmLabel));
+    return LayoutBuilder(builder: (context, c) {
+      // Lado a lado solo si los dos textos entran en una línea; si no (textos
+      // largos, pantalla angosta o letra grande), uno debajo del otro con la
+      // acción principal arriba.
+      final half = (c.maxWidth - AppSpace.s12) / 2;
+      final scaler = MediaQuery.textScalerOf(context);
+      double widthOf(String t) {
+        final tp = TextPainter(
+          text: TextSpan(text: t, style: const TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.bodyLg, fontWeight: FontWeight.w600)),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        return tp.width + AppSpace.s16 * 2 + AppSpace.s4;
+      }
+      final fits = widthOf(cancelLabel) <= half && widthOf(confirmLabel) <= half;
+      if (!fits) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [confirm, const SizedBox(height: AppSpace.s8), cancel],
+        );
+      }
+      return Row(
+        children: [
+          Expanded(child: cancel),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(child: confirm),
+        ],
+      );
+    });
   }
 }
 
