@@ -84,3 +84,7 @@
 | 4 | `feature/4-disponibilidad-visual` | Disponibilidad: resultado del bienestar visual y breve para el atleta, sin puntaje, y bloque «Hoy no entrenes». Aprobado 2026-12-07; en main. |
 | 5 | `feature/5-tema-diseno-accesibilidad` | Tema claro/oscuro con tokens y selector, sistema de diseño (escalas, AppButton, radios/sombras, fuente Inter, escala de puntaje) y accesibilidad (contraste, lectores de pantalla, áreas de 44 px). Aprobado 2026-12-18; en main (PR bocciacoaching-ux/app-bocciacoaching#8). |
 | 6 | `feature/6-navbar-notificaciones` | Navbar y notificaciones: selector de equipo con «Equipo activo», bandera y modo compacto; panel Cambiar equipo; menú de perfil bajo el avatar; notificaciones en hoja (móvil) o panel flotante bajo la campana (iPad/escritorio). Aprobado 2026-12-18; en main. Estado anterior de main: `ec046f4`. |
+| 7 | `feature/7-login-ipad-vertical` | Login en iPad con el diseño vertical, como en móvil. Aprobado 2026-12-18; en main. |
+| 8 | `feature/8-menu-sin-mapa-corporal` | Mapa corporal fuera del menú lateral. Aprobado 2026-12-18; en main. |
+| 9 | `feature/9-comunidad-botones-movil` | Comunidad: botones de la publicación en una línea en móvil. Aprobado 2026-12-18; en main. |
+| 10 | `feature/10-racha-entrenar` | Entrenar: la tarjeta de racha toma el color de la racha. Aprobado 2026-12-18; en main. Estado anterior de main: `733b8be`. |
