@@ -686,37 +686,4 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
   // HELPERS
   // ════════════════════════════════════════════════════════════════════════════
 
-
-  Widget _sectionHeader(String title,
-      {String? actionLabel, VoidCallback? onAction}) {
-    return Row(
-      children: [
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: AppType.bodyLg,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textStrong,
-          ),
-        ),
-        const Spacer(),
-        if (actionLabel != null)
-          TextButton(
-            onPressed: onAction,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(44, 44),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
-            ),
-            child: Text(
-              actionLabel,
-              style: TextStyle(
-                fontSize: AppType.bodySm,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-      ],
-    );
-  }
 }
