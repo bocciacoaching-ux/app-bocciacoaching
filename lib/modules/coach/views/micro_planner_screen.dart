@@ -1908,7 +1908,7 @@ class _MicroPlannerScreenState extends State<MicroPlannerScreen> {
                     decoration: BoxDecoration(
                         color: AppColors.warning.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.md)),
                     child: Text(
-                      'La meta está por debajo de su promedio (${(avg! * 100).round()} %). Para mantenerlo: '
+                      'La meta está por debajo de su promedio (${(avg * 100).round()} %). Para mantenerlo: '
                       '${(avg * size).ceil()} de $size; para subir 1–2 %: ${((avg + 0.02) * size).ceil().clamp(0, size)} de $size.',
                       style: const TextStyle(fontSize: AppType.label),
                     ),
