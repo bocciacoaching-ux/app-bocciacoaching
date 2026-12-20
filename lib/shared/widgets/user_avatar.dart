@@ -110,18 +110,18 @@ class UserAvatar extends StatelessWidget {
   final Color borderColor;
   final int maxInitials;
 
-  const UserAvatar({
+  UserAvatar({
     super.key,
     required this.image,
     required this.name,
     this.radius = 20,
-    this.backgroundColor = AppColors.secondary,
-    this.foregroundColor = AppColors.actionSecondaryInverted,
+    Color? backgroundColor,
+    Color? foregroundColor,
     this.fontSize,
     this.borderWidth = 0,
-    this.borderColor = AppColors.white,
+    Color? borderColor,
     this.maxInitials = 2,
-  });
+  }) : backgroundColor = backgroundColor ?? AppColors.secondary, foregroundColor = foregroundColor ?? AppColors.onSecondary, borderColor = borderColor ?? AppColors.white;
 
   @override
   Widget build(BuildContext context) {
@@ -178,6 +178,7 @@ class AppImage extends StatelessWidget {
   final BorderRadius borderRadius;
   final Widget fallback;
   final Widget? loading;
+  final String? semanticLabel;
 
   const AppImage({
     super.key,
@@ -188,6 +189,7 @@ class AppImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.borderRadius = BorderRadius.zero,
     this.loading,
+    this.semanticLabel,
   });
 
   @override
@@ -202,6 +204,8 @@ class AppImage extends StatelessWidget {
         height: height,
         fit: fit,
         gaplessPlayback: true,
+        semanticLabel: semanticLabel,
+        excludeFromSemantics: semanticLabel == null,
         frameBuilder: (context, child, frame, sync) =>
             sync || frame != null ? child : (loading ?? fallback),
         errorBuilder: (_, __, ___) => fallback,

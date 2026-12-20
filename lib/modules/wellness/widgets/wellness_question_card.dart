@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/wellness.dart';
 import 'readiness_style.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Un item del cuestionario con el diseño de Figma "Escala": dimensión,
 /// barra de calor (rojo → naranja → verde) con un selector de 5 posiciones,
@@ -53,12 +54,12 @@ class WellnessQuestionCard extends StatelessWidget {
     final maxLabel = options.isNotEmpty ? options.last : '';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(
-          color: hasError ? AppColors.error : AppColors.neutral7,
+          color: hasError ? AppColors.error : AppColors.border,
           width: hasError ? 1.5 : 1,
         ),
       ),
@@ -69,11 +70,11 @@ class WellnessQuestionCard extends StatelessWidget {
             header: true,
             child: Text(
               question.dimension,
-              style: const TextStyle(
-                fontSize: 18,
+              style: TextStyle(
+                fontSize: AppType.titleSm,
                 height: 20 / 18,
                 fontWeight: FontWeight.w600,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
             ),
           ),
@@ -91,23 +92,23 @@ class WellnessQuestionCard extends StatelessWidget {
                 : '${_labelFor(value!)}, $value de $maxScore',
             onChanged: onChanged,
           ),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Icon(Icons.sentiment_dissatisfied_outlined,
-                  size: 20, color: AppColors.error),
+                  size: 20, color: AppColors.readinessRed),
               Icon(Icons.sentiment_satisfied_outlined,
-                  size: 20, color: AppColors.warning),
+                  size: 20, color: AppColors.readinessAmber),
               Icon(Icons.sentiment_very_satisfied_outlined,
-                  size: 20, color: AppColors.success),
+                  size: 20, color: AppColors.readinessGreen),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           ExcludeSemantics(
             child: Row(
               children: [
                 Expanded(child: _EdgeLabel(minLabel)),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                     child: _EdgeLabel(maxLabel, align: TextAlign.right)),
               ],
@@ -120,13 +121,13 @@ class WellnessQuestionCard extends StatelessWidget {
                 reduceMotion ? Duration.zero : const Duration(milliseconds: 150),
             child: Padding(
               key: ValueKey(value),
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: AppSpace.s8),
               child: ExcludeSemantics(
                 child: value == null
-                    ? const Text(
+                    ? Text(
                         'Toca o desliza la barra para responder',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: AppColors.neutral3),
+                        style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                       )
                     : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -140,21 +141,21 @@ class WellnessQuestionCard extends StatelessWidget {
                                   min: minScore, max: maxScore),
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpace.s6),
                           Flexible(
                             child: Text.rich(
                               TextSpan(children: [
                                 TextSpan(
                                   text: _labelFor(value!),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.neutral1,
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                                 TextSpan(text: ' · $value de $maxScore'),
                               ]),
-                              style: const TextStyle(
-                                  fontSize: 13, color: AppColors.neutral3),
+                              style: TextStyle(
+                                  fontSize: AppType.bodySm, color: AppColors.textSecondary),
                             ),
                           ),
                         ],
@@ -166,10 +167,10 @@ class WellnessQuestionCard extends StatelessWidget {
             Semantics(
               liveRegion: true,
               child: Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(top: AppSpace.s6),
                 child: Text(
                   errors.join('\n'),
-                  style: const TextStyle(color: AppColors.error, fontSize: 13),
+                  style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm),
                 ),
               ),
             ),
@@ -189,10 +190,10 @@ class _EdgeLabel extends StatelessWidget {
     return Text(
       text,
       textAlign: align,
-      style: const TextStyle(
-        fontSize: 11,
+      style: TextStyle(
+        fontSize: AppType.caption,
         height: 16 / 11,
-        color: AppColors.black,
+        color: AppColors.textStrong,
       ),
     );
   }
@@ -269,7 +270,7 @@ class _HeatSlider extends StatelessWidget {
           final t = current == null ? 0.0 : (current - min) / steps;
           final thumbLeft = t * (width - _thumb);
           final thumbBorder = current == null
-              ? AppColors.neutral1
+              ? AppColors.textPrimary
               : ReadinessStyle.forScore(current, min: min, max: max);
 
           return GestureDetector(
@@ -285,8 +286,8 @@ class _HeatSlider extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(90),
-                    child: const SizedBox(
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    child: SizedBox(
                       width: double.infinity,
                       height: _barHeight,
                       // Rojo · degradado · naranja · degradado · verde
@@ -295,12 +296,12 @@ class _HeatSlider extends StatelessWidget {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              AppColors.error,
-                              AppColors.error,
-                              AppColors.warning,
-                              AppColors.warning,
-                              AppColors.success,
-                              AppColors.success,
+                              AppColors.readinessRed,
+                              AppColors.readinessRed,
+                              AppColors.readinessAmber,
+                              AppColors.readinessAmber,
+                              AppColors.readinessGreen,
+                              AppColors.readinessGreen,
                             ],
                             stops: [0, 0.2, 0.4, 0.6, 0.8, 1],
                           ),
@@ -318,16 +319,10 @@ class _HeatSlider extends StatelessWidget {
                       width: _thumb,
                       height: _thumb,
                       decoration: BoxDecoration(
-                        color: AppColors.white,
+                        color: AppColors.surface,
                         shape: BoxShape.circle,
                         border: Border.all(color: thumbBorder, width: 1.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.black.withValues(alpha: 0.18),
-                            blurRadius: 4,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
+                        boxShadow: AppShadow.sm,
                       ),
                     ),
                   ),

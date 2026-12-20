@@ -251,6 +251,34 @@ class TrainingSection {
   bool get isQuiz => quizPartId != null;
   bool get quizAnswered => quizStatus != null;
 
+  /// Tanda dentro del ejercicio ("Tanda 3 de 5"); null en sesiones anteriores
+  /// a las tandas, donde el ejercicio es una sola tanda.
+  final String? setGroupId;
+  final int? setIndex;
+  final int? setCount;
+
+  /// El ejercicio está dividido en varias tandas.
+  bool get hasSets => (setCount ?? 1) > 1 && setIndex != null;
+
+  /// "Tanda 3 de 5" (vacío si el ejercicio no está dividido).
+  String get setLabel => hasSets ? 'Tanda $setIndex de $setCount' : '';
+
+  /// Meta: "volumen" (aciertos mínimos por tanda) o "aciertos" (lanza hasta
+  /// lograr [targetHits], con tope [plannedThrows]).
+  final String? goalMode;
+  final int? minHits;
+  final int? targetHits;
+  final int? plannedThrows;
+
+  /// Lanzamientos que usó en el modo "solo aciertos".
+  int? throwsUsed;
+
+  bool get isOpenGoal => goalMode == 'aciertos' && (targetHits ?? 0) > 0;
+  bool get hasMinHits => !isOpenGoal && (minHits ?? 0) > 0;
+
+  /// Tope de lanzamientos del modo "solo aciertos".
+  int get cap => plannedThrows ?? throws;
+
   TrainingSection({
     required this.id,
     required this.name,
@@ -268,7 +296,18 @@ class TrainingSection {
     this.quizTitle,
     this.quizStatus,
     this.quizPercent,
+    this.setGroupId,
+    this.setIndex,
+    this.setCount,
+    this.goalMode,
+    this.minHits,
+    this.targetHits,
+    this.plannedThrows,
+    this.playJson,
   });
+
+  /// Jugada del entrenador para la animación (JSON); null = la genérica.
+  final String? playJson;
 
   bool get isPending => status == 'pendiente';
   bool get isDone => status == 'terminada';
@@ -345,6 +384,19 @@ class TrainingPlayer {
 
   String get dayLabel => sessionDayLabel(dayIndex, dayCount, scheduledTime);
 
+  /// Bienestar al iniciar (1-5).
+  final int? startWellbeing;
+
+  /// En pausa: el cronómetro no corre. Segundos en pausa acumulados.
+  final bool isPaused;
+  final int pausedSeconds;
+
+  /// Bloque que se viene quedando atrás en la semana (va primero por defecto).
+  final LaggingBlock? lagging;
+
+  /// Pedir también fatiga y bienestar del auxiliar (equipos con BC3).
+  final bool askAssistant;
+
   const TrainingPlayer({
     required this.id,
     this.date,
@@ -369,6 +421,11 @@ class TrainingPlayer {
     this.scheduledTime,
     this.dayIndex = 1,
     this.dayCount = 1,
+    this.startWellbeing,
+    this.isPaused = false,
+    this.pausedSeconds = 0,
+    this.lagging,
+    this.askAssistant = false,
   });
 
   TrainingBlock? blockById(String id) => blocks.where((b) => b.id == id).firstOrNull;
@@ -405,6 +462,11 @@ class TrainingPlayer {
       feedback: j['feedback'] is Map<String, dynamic> ? TrainingFeedback.fromJson(j['feedback'] as Map<String, dynamic>) : null,
       blocks: parts.map(TrainingBlock.fromJson).toList(),
       startFatigueRpe: _iN(j['startFatigueRpe']),
+      startWellbeing: _iN(j['startWellbeing']),
+      isPaused: j['isPaused'] == true,
+      pausedSeconds: _i(j['pausedSeconds']),
+      lagging: j['lagging'] is Map<String, dynamic> ? LaggingBlock.fromJson(j['lagging'] as Map<String, dynamic>) : null,
+      askAssistant: j['askAssistant'] == true,
       sections: [
         for (final p in parts)
           for (final s in _list(p['sections']))
@@ -425,10 +487,69 @@ class TrainingPlayer {
               quizTitle: s['quizTitle']?.toString(),
               quizStatus: s['quizStatus']?.toString(),
               quizPercent: _dN(s['quizPercent']),
+              setGroupId: s['setGroupId']?.toString(),
+              setIndex: _iN(s['setIndex']),
+              setCount: _iN(s['setCount']),
+              goalMode: s['goalMode']?.toString().toLowerCase(),
+              minHits: _iN(s['minHits']),
+              targetHits: _iN(s['targetHits']),
+              plannedThrows: _iN(s['plannedThrows']),
+              playJson: s['playJson']?.toString(),
             ),
       ],
     );
   }
+}
+
+/// Bloque que se viene quedando atrás en la semana.
+class LaggingBlock {
+  final String partId;
+  final String name;
+  final double weekPercent;
+  final int incompleteSessions;
+
+  const LaggingBlock({required this.partId, required this.name, this.weekPercent = 0, this.incompleteSessions = 0});
+
+  factory LaggingBlock.fromJson(Map<String, dynamic> j) => LaggingBlock(
+        partId: _s(j['sessionPartId']),
+        name: _s(j['name']),
+        weekPercent: _dN(j['weekPercent']) ?? 0,
+        incompleteSessions: _i(j['incompleteSessions']),
+      );
+}
+
+/// Planificado vs. ejecutado de un bloque.
+class TrainingBlockResult {
+  final String name;
+  final int throwsPlanned;
+  final int throwsDone;
+  final int hits;
+  final int hitsThrows;
+  final int goalSets;
+  final int goalSetsMet;
+
+  const TrainingBlockResult({
+    required this.name,
+    this.throwsPlanned = 0,
+    this.throwsDone = 0,
+    this.hits = 0,
+    this.hitsThrows = 0,
+    this.goalSets = 0,
+    this.goalSetsMet = 0,
+  });
+
+  double get donePercent => throwsPlanned == 0 ? 0 : throwsDone * 100 / throwsPlanned;
+  int? get effectiveness => hitsThrows == 0 ? null : (hits * 100 / hitsThrows).round();
+
+  factory TrainingBlockResult.fromJson(Map<String, dynamic> j) => TrainingBlockResult(
+        name: _s(j['name']),
+        throwsPlanned: _i(j['throwsPlanned']),
+        throwsDone: _i(j['throwsDone']),
+        hits: _i(j['hits']),
+        hitsThrows: _i(j['hitsThrows']),
+        goalSets: _i(j['goalSets']),
+        goalSetsMet: _i(j['goalSetsMet']),
+      );
 }
 
 class TrainingFinishResult {
@@ -442,6 +563,8 @@ class TrainingFinishResult {
   final int hits;
   final int hitsThrows;
   final double? effectiveness;
+  final int pausedSeconds;
+  final List<TrainingBlockResult> blocks;
 
   const TrainingFinishResult({
     this.durationSeconds = 0,
@@ -454,6 +577,8 @@ class TrainingFinishResult {
     this.hits = 0,
     this.hitsThrows = 0,
     this.effectiveness,
+    this.pausedSeconds = 0,
+    this.blocks = const [],
   });
 
   factory TrainingFinishResult.fromJson(Map<String, dynamic> j) => TrainingFinishResult(
@@ -469,6 +594,8 @@ class TrainingFinishResult {
         hits: _i(j['hits']),
         hitsThrows: _i(j['hitsThrows']),
         effectiveness: _dN(j['effectiveness']),
+        pausedSeconds: _i(j['pausedSeconds']),
+        blocks: _list(j['blocks']).map(TrainingBlockResult.fromJson).toList(),
       );
 }
 

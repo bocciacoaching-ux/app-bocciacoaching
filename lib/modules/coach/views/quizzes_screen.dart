@@ -10,6 +10,9 @@ import '../widgets/theory_widgets.dart';
 import 'quiz_editor_screen.dart';
 import 'quiz_results_screen.dart';
 import '../../../shared/widgets/master_detail.dart';
+import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Entrenamiento teórico del entrenador: cuestionarios sobre el reglamento
 /// World Boccia. Se crean a mano, desde el banco de preguntas o generados al
@@ -78,7 +81,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
   }
 
   Future<void> _generate() async {
-    final quiz = await showModalBottomSheet<Quiz>(
+    final quiz = await showAppModal<Quiz>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -98,11 +101,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             '¿Eliminar "${q.title}"? Las sesiones y los resultados que ya lo usan conservan sus datos.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Eliminar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
         ],
       ),
     );
@@ -119,9 +118,9 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(widget.pickMode ? 'Elige un cuestionario' : 'Entrenamiento teórico',
-            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       floatingActionButton: ValueListenableBuilder<int>(
         valueListenable: MasterDetail.openDetails,
@@ -129,7 +128,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             ? const SizedBox.shrink()
             : FloatingActionButton.extended(
                 onPressed: () => _openEditor(),
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.primaryFill,
                 foregroundColor: AppColors.white,
                 icon: const Icon(Icons.add),
                 label: const Text('Nuevo cuestionario'),
@@ -155,22 +154,22 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
   }
 
   Widget _body() {
-    if (_loading) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+    if (_loading) return Center(child: CircularProgressIndicator(color: AppColors.primary));
     if (_error != null) {
       return ListView(children: [
         const SizedBox(height: 80),
-        const Icon(Icons.cloud_off_rounded, size: 44, color: AppColors.primary),
-        const SizedBox(height: 10),
+        Icon(Icons.cloud_off_rounded, size: 44, color: AppColors.primary),
+        const SizedBox(height: AppSpace.s8),
         Text(_error!, textAlign: TextAlign.center),
-        const SizedBox(height: 12),
-        Center(child: FilledButton(onPressed: _load, child: const Text('Reintentar'))),
+        const SizedBox(height: AppSpace.s12),
+        Center(child: AppButton.primary(onPressed: _load, child: const Text('Reintentar'))),
       ]);
     }
     final attempts = _quizzes.fold<int>(0, (a, q) => a + q.attempts);
     final pending = _quizzes.fold<int>(0, (a, q) => a + q.pendingReview);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, 96),
       children: [
         MacroHeader(
           title: 'Reglamento World Boccia',
@@ -182,49 +181,49 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             if (pending > 0) MacroHeaderChip(icon: Icons.hourglass_top_rounded, label: '$pending por calificar'),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppSpace.s12),
         MacroCard(
-          accent: AppColors.accent4,
+          accent: AppColors.chart4,
           onTap: _generate,
           child: Row(children: [
             Container(
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [AppColors.accent4, AppColors.accent6]),
-                borderRadius: BorderRadius.circular(14),
+                gradient: LinearGradient(colors: [AppColors.chart4Fill, AppColors.chart3Fill]),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: const Icon(Icons.auto_awesome_rounded, color: AppColors.white),
             ),
-            const SizedBox(width: 14),
-            const Expanded(
+            const SizedBox(width: AppSpace.s12),
+            Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Generar desde el reglamento',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                SizedBox(height: 2),
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                SizedBox(height: AppSpace.s2),
                 Text('Elige temas, tipos y número de preguntas; luego lo ajustas como quieras.',
-                    style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+            Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
           ]),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: AppSpace.s16),
         if (_quizzes.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpace.s40),
             child: Column(children: [
-              Icon(Icons.quiz_outlined, size: 56, color: AppColors.neutral6),
-              SizedBox(height: 10),
-              Text('Aún no tienes cuestionarios', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              SizedBox(height: 4),
+              Icon(Icons.quiz_outlined, size: 56, color: AppColors.iconMuted),
+              SizedBox(height: AppSpace.s8),
+              Text('Aún no tienes cuestionarios', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
+              SizedBox(height: AppSpace.s4),
               Text('Genera uno desde el reglamento o créalo desde cero.',
                   textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             ]),
           )
         else ...[
           const MacroSectionTitle(title: 'Mis cuestionarios', icon: Icons.folder_open_rounded),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           for (final q in _quizzes) _quizCard(q),
         ],
       ],
@@ -234,27 +233,27 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
   Widget _quizCard(QuizSummary q) {
     final avg = q.averagePercent;
     return MacroCard(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: AppSpace.s8),
       accent: AppColors.primary,
-      padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, AppSpace.s4, AppSpace.s12),
       onTap: () => widget.pickMode ? Navigator.of(context).pop(q) : _openEditor(id: q.id),
       selected: _md.isSelected('edit:${q.id}') || _md.isSelected('results:${q.id}'),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(q.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            Text(q.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
             if ((q.description ?? '').isNotEmpty) ...[
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpace.s2),
               Text(q.description!,
                   maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
             ],
-            const SizedBox(height: 8),
-            Wrap(spacing: 6, runSpacing: 6, children: [
+            const SizedBox(height: AppSpace.s8),
+            Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
               MacroTag(label: '${q.questions} preguntas', color: AppColors.primary, icon: Icons.help_outline_rounded),
-              MacroTag(label: '${formatPoints(q.maxScore)} pts · aprueba ${q.passPercent} %', color: AppColors.neutral4),
+              MacroTag(label: '${formatPoints(q.maxScore)} pts · aprueba ${q.passPercent} %', color: AppColors.iconMuted),
               if (q.usedInSessions > 0)
-                MacroTag(label: 'En ${q.usedInSessions} sesiones', color: AppColors.accent5, icon: Icons.event_note_rounded),
+                MacroTag(label: 'En ${q.usedInSessions} sesiones', color: AppColors.chart2, icon: Icons.event_note_rounded),
               if (q.attempts > 0)
                 MacroTag(
                   label: '${q.attempts} respuestas${avg == null ? '' : ' · prom. ${avg.round()} %'}',
@@ -262,13 +261,13 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                   icon: Icons.bar_chart_rounded,
                 ),
               if (q.pendingReview > 0)
-                MacroTag(label: '${q.pendingReview} por calificar', color: AppColors.accent4, icon: Icons.hourglass_top_rounded),
+                MacroTag(label: '${q.pendingReview} por calificar', color: AppColors.chart4, icon: Icons.hourglass_top_rounded),
             ]),
           ]),
         ),
         if (!widget.pickMode)
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: AppColors.neutral5),
+            icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
             onSelected: (v) {
               switch (v) {
                 case 'edit':
@@ -279,7 +278,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                   _delete(q);
               }
             },
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(value: 'edit', child: ListTile(dense: true, leading: Icon(Icons.edit_outlined), title: Text('Editar'))),
               PopupMenuItem(
                   value: 'results', child: ListTile(dense: true, leading: Icon(Icons.bar_chart_rounded), title: Text('Resultados'))),
@@ -292,8 +291,8 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
             ],
           )
         else
-          const Padding(
-            padding: EdgeInsets.only(right: 10),
+          Padding(
+            padding: EdgeInsets.only(right: AppSpace.s8),
             child: Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),
           ),
       ]),
@@ -368,17 +367,17 @@ class _GenerateSheetState extends State<_GenerateSheet> {
           constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.88),
           child: ListView(
             shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s20),
             children: [
-              const Row(children: [
-                Icon(Icons.auto_awesome_rounded, color: AppColors.accent4),
-                SizedBox(width: 8),
-                Text('Generar cuestionario', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+              Row(children: [
+                Icon(Icons.auto_awesome_rounded, color: AppColors.chart4),
+                SizedBox(width: AppSpace.s8),
+                Text('Generar cuestionario', style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
               ]),
-              const SizedBox(height: 4),
-              const Text('Se eligen preguntas al azar del banco del reglamento, repartidas entre los temas.',
-                  style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s4),
+              Text('Se eligen preguntas al azar del banco del reglamento, repartidas entre los temas.',
+                  style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+              const SizedBox(height: AppSpace.s16),
               TextField(
                 controller: _title,
                 decoration: const InputDecoration(
@@ -387,7 +386,7 @@ class _GenerateSheetState extends State<_GenerateSheet> {
                   border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               Text('Número de preguntas: $_count', style: const TextStyle(fontWeight: FontWeight.w700)),
               Slider(
                 value: _count.toDouble(),
@@ -397,10 +396,10 @@ class _GenerateSheetState extends State<_GenerateSheet> {
                 label: '$_count',
                 onChanged: (v) => setState(() => _count = v.round()),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               const Text('Tipos de pregunta', style: TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, children: [
+              const SizedBox(height: AppSpace.s8),
+              Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
                 for (final t in QuestionType.values)
                   FilterChip(
                     avatar: Icon(questionTypeIcon(t), size: 16, color: questionTypeColor(t)),
@@ -409,9 +408,9 @@ class _GenerateSheetState extends State<_GenerateSheet> {
                     onSelected: (v) => setState(() => v ? _types.add(t) : _types.remove(t)),
                   ),
               ]),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               const Text('Dificultad', style: TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               SegmentedButton<int>(
                 segments: const [
                   ButtonSegment(value: 0, label: Text('Todas')),
@@ -423,25 +422,25 @@ class _GenerateSheetState extends State<_GenerateSheet> {
                 showSelectedIcon: false,
                 onSelectionChanged: (v) => setState(() => _difficulty = v.first == 0 ? null : v.first),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               Row(children: [
                 const Expanded(child: Text('Temas', style: TextStyle(fontWeight: FontWeight.w700))),
                 Text(_selectedTopics.isEmpty ? 'Todos' : '${_selectedTopics.length} elegidos',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               if (_topics.isEmpty)
                 const LinearProgressIndicator(minHeight: 2)
               else
-                Wrap(spacing: 6, runSpacing: 6, children: [
+                Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
                   for (final t in _topics)
                     FilterChip(
-                      label: Text(t, style: const TextStyle(fontSize: 12.5)),
+                      label: Text(t, style: const TextStyle(fontSize: AppType.label)),
                       selected: _selectedTopics.contains(t),
                       onSelected: (v) => setState(() => v ? _selectedTopics.add(t) : _selectedTopics.remove(t)),
                     ),
                 ]),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _includeMine,
@@ -449,16 +448,12 @@ class _GenerateSheetState extends State<_GenerateSheet> {
                 title: const Text('Incluir mis preguntas'),
                 subtitle: const Text('Además del banco oficial del reglamento'),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               SizedBox(
                 height: 50,
-                child: FilledButton.icon(
-                  onPressed: _busy ? null : _go,
-                  icon: _busy
+                child: AppButton.primary(onPressed: _busy ? null : _go, icon: _busy
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.auto_awesome_rounded),
-                  label: const Text('Generar', style: TextStyle(fontWeight: FontWeight.w800)),
-                ),
+                      : const Icon(Icons.auto_awesome_rounded), child: const Text('Generar', style: TextStyle(fontWeight: FontWeight.w800))),
               ),
             ],
           ),

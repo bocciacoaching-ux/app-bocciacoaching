@@ -16,6 +16,9 @@ class TeamTrainingSettings {
   final bool requirePhotos;
   final int minPhotos;
   final bool enforcePace;
+
+  /// Lanzamientos por tanda por defecto (null = no dividir los ejercicios).
+  final int? throwsPerSet;
   final DateTime? updatedAt;
 
   const TeamTrainingSettings({
@@ -28,6 +31,7 @@ class TeamTrainingSettings {
     this.requirePhotos = false,
     this.minPhotos = 1,
     this.enforcePace = true,
+    this.throwsPerSet,
     this.updatedAt,
   });
 
@@ -46,6 +50,7 @@ class TeamTrainingSettings {
       requirePhotos: j['requirePhotos'] == true,
       minPhotos: i(j['minPhotos'], 1),
       enforcePace: j['enforcePace'] != false,
+      throwsPerSet: (j['throwsPerSet'] as num?)?.toInt(),
       updatedAt: j['updatedAt'] == null ? null : DateTime.tryParse(j['updatedAt'].toString()),
     );
   }
@@ -60,6 +65,7 @@ class TeamTrainingSettings {
         'requirePhotos': requirePhotos,
         'minPhotos': minPhotos,
         'enforcePace': enforcePace,
+        'throwsPerSet': throwsPerSet,
       };
 }
 

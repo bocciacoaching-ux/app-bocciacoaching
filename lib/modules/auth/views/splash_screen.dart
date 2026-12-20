@@ -3,12 +3,14 @@ import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/providers/session_provider.dart';
+import '../../../core/services/register_draft.dart';
 import '../../../core/services/biometric_service.dart';
 import '../../../core/utils/navigation_helper.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/network/app_messenger.dart';
 import '../../../core/services/team_invitation_service.dart';
+import '../../../core/theme/app_dimens.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -61,27 +63,26 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
-    // Sin tokens válidos pero con biometría y credenciales guardadas: la
-    // pantalla biométrica puede iniciar sesión de nuevo.
-    if (hasUser && biometricEnabled) {
-      final credentials = await sessionProvider.getCredentials();
-      if (!mounted) return;
-      if (credentials != null) {
-        Navigator.of(context).pushReplacementNamed(AppRoutes.biometricLock);
-        return;
-      }
-    }
+    // Sin tokens válidos: la contraseña no se guarda, así que hay que volver a
+    // iniciar sesión (la huella solo desbloquea una sesión vigente).
 
     // Sin sesión → limpiar restos y al login. Si había un usuario, avisar
     // que la sesión expiró (y no dejarlo en una pantalla vacía).
     final hadSession = hasUser || auth.tokens != null;
     if (hadSession) await auth.logoutLocal();
+    final draft = hadSession ? null : await RegisterDraft.load();
     if (!mounted) return;
     final nav = Navigator.of(context);
     nav.pushReplacementNamed(AppRoutes.login);
     // Llegó con el enlace de invitación y no tiene sesión: directo a crear la cuenta
     // (con "Atrás" vuelve al inicio de sesión, por si ya tiene una).
     if (!hadSession && TeamInvitationService.launchToken != null) {
+      nav.pushNamed(AppRoutes.register);
+      return;
+    }
+    // Iba a mitad del registro (salió al correo por el código y la app se
+    // recargó): vuelve a "Verifica tu correo".
+    if (draft != null) {
       nav.pushNamed(AppRoutes.register);
       return;
     }
@@ -93,13 +94,13 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: AppColors.primaryFill,
       body: SizedBox(
         width: double.infinity,
         height: double.infinity,
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 48),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s48),
             child: Lottie.asset(
               'assets/animations/splash_animation.json',
               width: 300,

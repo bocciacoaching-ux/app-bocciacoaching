@@ -1,25 +1,32 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Tipo de aviso: define el color, el ícono y el título.
 enum NoticeType {
-  success(AppColors.success, Icons.check_circle_rounded, '¡Listo!'),
-  error(AppColors.error, Icons.error_rounded, 'Algo salió mal'),
-  warning(AppColors.warning, Icons.warning_amber_rounded, 'Atención'),
-  info(AppColors.primary, Icons.info_rounded, 'Aviso');
+  success(Icons.check_circle_rounded, '¡Listo!'),
+  error(Icons.error_rounded, 'Algo salió mal'),
+  warning(Icons.warning_amber_rounded, 'Atención'),
+  info(Icons.info_rounded, 'Aviso');
 
-  final Color color;
   final IconData icon;
   final String title;
-  const NoticeType(this.color, this.icon, this.title);
+  const NoticeType(this.icon, this.title);
+
+  Color get color => switch (this) {
+        NoticeType.success => AppColors.success,
+        NoticeType.error => AppColors.error,
+        NoticeType.warning => AppColors.warning,
+        NoticeType.info => AppColors.primary,
+      };
 
   /// Tipo según el color que usaban los SnackBar antiguos.
   static NoticeType fromColor(Color? c) {
     if (c == null) return NoticeType.info;
-    if (c == AppColors.success) return NoticeType.success;
-    if (c == AppColors.error || c == Colors.red) return NoticeType.error;
-    if (c == AppColors.warning || c == Colors.orange) return NoticeType.warning;
+    if (c == AppColors.success || c == AppColors.successFill) return NoticeType.success;
+    if (c == AppColors.error || c == AppColors.errorFill) return NoticeType.error;
+    if (c == AppColors.warning || c == AppColors.warningFill) return NoticeType.warning;
     return NoticeType.info;
   }
 }
@@ -78,10 +85,10 @@ abstract final class AppNotice {
     final handler = onAction ?? action?.onPressed;
     return SnackBar(
       backgroundColor: Colors.transparent,
-      elevation: 0,
+      elevation: AppElevation.none,
       padding: EdgeInsets.zero,
       behavior: SnackBarBehavior.floating,
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      margin: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s16),
       duration: duration ?? Duration(milliseconds: type == NoticeType.error ? 5000 : 3500),
       dismissDirection: DismissDirection.horizontal,
       content: _NoticeCard(
@@ -117,18 +124,16 @@ class _NoticeCard extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(color: c.withValues(alpha: 0.25)),
-              boxShadow: [
-                BoxShadow(color: AppColors.headerGradientTop.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 8)),
-              ],
+              boxShadow: AppShadow.lg,
             ),
             clipBehavior: Clip.antiAlias,
             child: IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Container(width: 5, color: c),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
+                  padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s12, 0, AppSpace.s12),
                   child: Container(
                     width: 36,
                     height: 36,
@@ -136,19 +141,19 @@ class _NoticeCard extends StatelessWidget {
                     child: Icon(type.icon, color: c, size: 21),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title ?? type.title,
-                            style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 13.5)),
-                        const SizedBox(height: 2),
+                            style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: AppType.bodySm)),
+                        const SizedBox(height: AppSpace.s2),
                         Text(message,
-                            style: const TextStyle(color: AppColors.textPrimary, fontSize: 13.5, height: 1.3)),
+                            style: TextStyle(color: AppColors.textPrimary, fontSize: AppType.bodySm, height: 1.3)),
                       ],
                     ),
                   ),
@@ -160,14 +165,14 @@ class _NoticeCard extends StatelessWidget {
                         ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
                         onAction!();
                       },
-                      style: TextButton.styleFrom(foregroundColor: c, textStyle: const TextStyle(fontWeight: FontWeight.w800)),
+                      style: TextButton.styleFrom(foregroundColor: c, textStyle: const TextStyle(fontFamily: AppType.fontFamily, fontWeight: FontWeight.w800)),
                       child: Text(actionLabel!),
                     ),
                   ),
                 IconButton(
                   tooltip: 'Cerrar',
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.neutral5),
+                  icon: Icon(Icons.close_rounded, size: 18, color: AppColors.iconMuted),
                   onPressed: () => ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar(),
                 ),
               ]),

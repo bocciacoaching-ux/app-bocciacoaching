@@ -6,6 +6,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/live_training_widgets.dart';
 import 'training_session_detail_screen.dart' show openSessionDetail;
+import '../../../core/theme/app_dimens.dart';
 
 /// Seguimiento en vivo de una sola sesión (teléfono, o al tocar la notificación).
 class LiveTrainingScreen extends StatelessWidget {
@@ -20,18 +21,18 @@ class LiveTrainingScreen extends StatelessWidget {
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.neutral3),
+        backgroundColor: AppColors.surface,
+        elevation: AppElevation.none,
+        leading: IconButton(tooltip: 'Volver',
+          icon: Icon(Icons.arrow_back, color: AppColors.textSecondary),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Row(mainAxisSize: MainAxisSize.min, children: [
-          const LivePulse(size: 8),
-          const SizedBox(width: 6),
+          LivePulse(size: 8),
+          const SizedBox(width: AppSpace.s6),
           Flexible(
             child: Text(athleteName == null ? 'En vivo' : 'En vivo · $athleteName',
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.titleLarge.copyWith(fontSize: 18)),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.titleLarge.copyWith(fontSize: AppType.titleSm)),
           ),
         ]),
         centerTitle: true,
@@ -39,9 +40,9 @@ class LiveTrainingScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Todos los entrenamientos en vivo',
             onPressed: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings),
-            icon: const Icon(Icons.dashboard_outlined, color: AppColors.neutral5),
+            icon: Icon(Icons.dashboard_outlined, color: AppColors.iconMuted),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpace.s4),
         ],
       ),
       body: LiveTrainingPanel(

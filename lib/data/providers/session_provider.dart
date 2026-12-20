@@ -11,7 +11,10 @@ import '../models/geo.dart';
 class SessionProvider extends ChangeNotifier {
   static const _kSessionKey = 'user_session';
   static const _kEmailKey = 'user_email';
-  static const _kPasswordKey = 'user_password';
+
+  /// Clave de la versión anterior, que guardaba la contraseña: ya no se usa y
+  /// se borra al iniciar (ver [purgeLegacyPassword]).
+  static const _kLegacyPasswordKey = 'user_password';
 
   /// Rol que el usuario eligio usar (por usuario), para recordarlo entre
   /// sesiones.
@@ -28,6 +31,16 @@ class SessionProvider extends ChangeNotifier {
   SessionProvider() {
     _authSubscription = AuthService.events.listen(_onAuthEvent);
     _current = this;
+    purgeLegacyPassword();
+  }
+
+  /// La app ya no guarda la contraseña: borra la que dejó la versión anterior.
+  Future<void> purgeLegacyPassword() async {
+    try {
+      await _secureStorage.delete(key: _kLegacyPasswordKey);
+    } catch (_) {
+      // Sin almacenamiento seguro disponible: no hay nada que borrar.
+    }
   }
 
   /// Instancia en uso (la que se crea en `main`). La usan los guards de
@@ -215,26 +228,16 @@ class SessionProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kSessionKey);
     await _secureStorage.delete(key: _kEmailKey);
-    await _secureStorage.delete(key: _kPasswordKey);
+    await _secureStorage.delete(key: _kLegacyPasswordKey);
     notifyListeners();
   }
 
-  // ── Credenciales para re-autenticación biométrica ──────────────
+  // ── Correo recordado ───────────────────────────────────────────
 
-  /// Guarda email y contraseña de forma segura para poder
-  /// re-autenticar con la API tras desbloqueo biométrico.
-  Future<void> saveCredentials(String email, String password) async {
+  /// Recuerda el correo del último inicio de sesión. La contraseña nunca se
+  /// guarda: al volver a entrar (o con la huella) se usa la sesión (refresh
+  /// token); si venció, se pide iniciar sesión otra vez.
+  Future<void> rememberEmail(String email) async {
     await _secureStorage.write(key: _kEmailKey, value: email);
-    await _secureStorage.write(key: _kPasswordKey, value: password);
-  }
-
-  /// Devuelve las credenciales guardadas, o `null` si no existen.
-  Future<({String email, String password})?> getCredentials() async {
-    final email = await _secureStorage.read(key: _kEmailKey);
-    final password = await _secureStorage.read(key: _kPasswordKey);
-    if (email != null && password != null) {
-      return (email: email, password: password);
-    }
-    return null;
   }
 }

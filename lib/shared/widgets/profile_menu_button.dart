@@ -8,6 +8,7 @@ import 'app_dialog.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/routes/app_routes.dart';
 import 'user_avatar.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Botón de menú de perfil compartido por todas las pantallas.
 ///
@@ -56,14 +57,18 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
     final features = context.watch<FeatureProvider>();
 
     return PopupMenuButton<String>(
+      tooltip: 'Menú de perfil',
+      // Se abre debajo del avatar (sin taparlo), alineado a su borde derecho.
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, AppSpace.s8),
       onSelected: _onSelected,
       onOpened: () => features.load(maxAge: const Duration(minutes: 1)),
       color: AppColors.surface,
-      elevation: 4,
-      shadowColor: AppColors.black.withValues(alpha: 0.10),
+      elevation: AppElevation.md,
+      shadowColor: AppColors.shadow.withValues(alpha: 0.10),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.neutral8),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        side: BorderSide(color: AppColors.border),
       ),
       itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
         // ── Encabezado: info del usuario ─────────────────────────────
@@ -73,16 +78,16 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
           child: SizedBox(
             width: 260,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
               child: Row(
                 children: [
                   UserAvatar(
                     image: session?.image,
                     name: session?.fullName ?? '',
                     radius: 20,
-                    fontSize: 13,
+                    fontSize: AppType.bodySm,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,18 +96,18 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                           fullName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 13,
+                            fontSize: AppType.bodySm,
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpace.s2),
                         Text(
                           email,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -117,30 +122,30 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
           enabled: false,
           padding: EdgeInsets.zero,
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            margin: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s4),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
             decoration: BoxDecoration(
               color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Row(
               children: [
-                const Icon(Icons.card_membership_outlined, size: 16, color: AppColors.primary),
-                const SizedBox(width: 8),
+                Icon(Icons.card_membership_outlined, size: 16, color: AppColors.primary),
+                const SizedBox(width: AppSpace.s8),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       features.plan != null ? 'Plan ${features.plan!.name}' : 'Plan',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 11,
+                        fontSize: AppType.caption,
                         color: AppColors.primary,
                       ),
                     ),
                     Text(
                       features.loaded ? features.planValidityLabel : 'Cargando…',
-                      style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -152,24 +157,24 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
         // ── Mi Perfil ────────────────────────────────────────────────
         PopupMenuItem<String>(
           value: 'profile',
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s4),
           child: Row(
             children: [
               Container(
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: AppColors.neutral8,
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.surfaceVariant,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Icon(Icons.person_outline, size: 18, color: AppColors.textPrimary),
+                child: Icon(Icons.person_outline, size: 18, color: AppColors.textPrimary),
               ),
-              const SizedBox(width: 12),
-              const Text(
+              const SizedBox(width: AppSpace.s12),
+              Text(
                 'Mi Perfil',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 13,
+                  fontSize: AppType.bodySm,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -180,7 +185,7 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
         // ── Cerrar sesión ────────────────────────────────────────────
         PopupMenuItem<String>(
           value: 'logout',
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s4),
           child: Row(
             children: [
               Container(
@@ -188,16 +193,16 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
                 height: 32,
                 decoration: BoxDecoration(
                   color: AppColors.errorBg,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Icon(Icons.logout, size: 18, color: AppColors.error),
+                child: Icon(Icons.logout, size: 18, color: AppColors.error),
               ),
-              const SizedBox(width: 12),
-              const Text(
+              const SizedBox(width: AppSpace.s12),
+              Text(
                 'Cerrar sesión',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 13,
+                  fontSize: AppType.bodySm,
                   color: AppColors.error,
                 ),
               ),
@@ -206,11 +211,18 @@ class _ProfileMenuButtonState extends State<ProfileMenuButton> {
         ),
       ],
       // ── Avatar del botón (trigger) ───────────────────────────────
-      child: UserAvatar(
-        image: session?.image,
-        name: session?.fullName ?? '',
-        radius: 18,
-        fontSize: 14,
+      // Área táctil de 44 px alrededor del avatar de 36.
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Center(
+          child: UserAvatar(
+            image: session?.image,
+            name: session?.fullName ?? '',
+            radius: 18,
+            fontSize: AppType.body,
+          ),
+        ),
       ),
     );
   }

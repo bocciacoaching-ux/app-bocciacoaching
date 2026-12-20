@@ -9,11 +9,15 @@ import '../../../core/reports/training_excel_export.dart';
 import '../../../core/services/signature_service.dart';
 import '../../../core/services/training_indicators_service.dart';
 import '../../../core/theme/app_colors.dart';
+import 'training_analysis_view.dart';
 import '../../../data/models/training_indicators.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/charts/live_stats_widgets.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../../coach/widgets/macrocycle_style.dart';
+import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Pestaña "Entrenamiento" de Estadísticas: indicadores de las sesiones por
 /// componente técnico (Propulsión, SAREMAS+, 2x1, Escenarios de juego), de
@@ -167,42 +171,34 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
       showMacroSnack(context, 'Informe descargado: $name', success: true);
       return;
     }
-    showModalBottomSheet<void>(
+    showAppModal<void>(
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Informe generado', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
-              Text(name, style: const TextStyle(color: AppColors.textSecondary)),
-              const SizedBox(height: 12),
+              const Text('Informe generado', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+              const SizedBox(height: AppSpace.s4),
+              Text(name, style: TextStyle(color: AppColors.textSecondary)),
+              const SizedBox(height: AppSpace.s12),
               Row(children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
+                  child: AppButton.secondary(onPressed: () async {
                       Navigator.pop(ctx);
                       final ok = await openReportFile(path);
                       if (!ok && mounted) showMacroSnack(context, 'No hay una aplicación para abrirlo. Compártelo.');
-                    },
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: const Text('Abrir'),
-                  ),
+                    }, icon: const Icon(Icons.open_in_new_rounded, size: 18), child: const Text('Abrir')),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () async {
+                  child: AppButton.primary(onPressed: () async {
                       Navigator.pop(ctx);
                       await shareReportFile(path, mimeType: mime, subject: 'Indicadores de entrenamiento');
-                    },
-                    icon: const Icon(Icons.share_outlined, size: 18),
-                    label: const Text('Compartir'),
-                  ),
+                    }, icon: const Icon(Icons.share_outlined, size: 18), child: const Text('Compartir')),
                 ),
               ]),
             ],
@@ -223,12 +219,12 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 32 + MediaQuery.of(context).padding.bottom),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32 + MediaQuery.of(context).padding.bottom),
         children: [
           _filters(),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           if (_loading && d == null)
-            const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator()))
+            const Padding(padding: EdgeInsets.all(AppSpace.s48), child: Center(child: CircularProgressIndicator()))
           else if (_error != null && d == null)
             _message(Icons.cloud_off_outlined, _error!, action: TextButton(onPressed: _load, child: const Text('Reintentar')))
           else if (d == null || d.isEmpty)
@@ -258,7 +254,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
         isDense: true,
         filled: true,
         fillColor: AppColors.surface,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       ),
       items: [
         const DropdownMenuItem<String?>(value: null, child: Text('Todo el equipo')),
@@ -271,8 +267,8 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
     );
 
     final periods = Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: AppSpace.s6,
+      runSpacing: AppSpace.s6,
       children: [
         for (final p in _Period.values)
           ChoiceChip(
@@ -282,11 +278,11 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             avatar: p == _Period.custom ? const Icon(Icons.date_range_rounded, size: 16) : null,
             selected: _period == p,
             showCheckmark: false,
-            selectedColor: AppColors.primary,
+            selectedColor: AppColors.primaryFill,
             labelStyle: TextStyle(
               color: _period == p ? Colors.white : AppColors.textPrimary,
               fontWeight: FontWeight.w600,
-              fontSize: 12,
+              fontSize: AppType.label,
             ),
             onSelected: (_) {
               if (p == _Period.custom) {
@@ -301,20 +297,12 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
     );
 
     final reports = Wrap(
-      spacing: 8,
+      spacing: AppSpace.s8,
       children: [
-        OutlinedButton.icon(
-          onPressed: _exporting || _data == null ? null : _exportPdf,
-          icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-          label: const Text('PDF'),
-        ),
-        OutlinedButton.icon(
-          onPressed: _exporting || _data == null ? null : _exportExcel,
-          icon: _exporting
+        AppButton.secondary(onPressed: _exporting || _data == null ? null : _exportPdf, icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), child: const Text('PDF')),
+        AppButton.secondary(onPressed: _exporting || _data == null ? null : _exportExcel, icon: _exporting
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.table_chart_outlined, size: 18),
-          label: const Text('Excel'),
-        ),
+              : const Icon(Icons.table_chart_outlined, size: 18), child: const Text('Excel')),
       ],
     );
 
@@ -326,9 +314,9 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (!fixed) SizedBox(width: 260, child: athlete),
-              if (!fixed) const SizedBox(width: 16),
+              if (!fixed) const SizedBox(width: AppSpace.s16),
               Expanded(child: periods),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               reports,
             ],
           );
@@ -336,9 +324,9 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!fixed) ...[athlete, const SizedBox(height: 12)],
+            if (!fixed) ...[athlete, const SizedBox(height: AppSpace.s12)],
             periods,
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Align(alignment: Alignment.centerRight, child: reports),
           ],
         );
@@ -347,13 +335,13 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
   }
 
   Widget _message(IconData icon, String text, {Widget? action}) => MacroCard(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(
           children: [
-            Icon(icon, size: 44, color: AppColors.neutral5),
-            const SizedBox(height: 10),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
-            if (action != null) ...[const SizedBox(height: 8), action],
+            Icon(icon, size: 44, color: AppColors.iconMuted),
+            const SizedBox(height: AppSpace.s8),
+            Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+            if (action != null) ...[const SizedBox(height: AppSpace.s8), action],
           ],
         ),
       );
@@ -371,9 +359,9 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
         children: [
           if (d.athleteName != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: AppSpace.s8),
               child: Text('Indicadores de ${d.athleteName}',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.textPrimary)),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg, color: AppColors.textPrimary)),
             ),
           KpiGrid(tiles: [
             KpiTile(
@@ -387,7 +375,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             KpiTile(
               label: 'Cumplimiento',
               value: _pct(d.total.compliance),
-              color: const Color(0xFF14B8A6),
+              color: AppColors.chart2,
               icon: Icons.task_alt_rounded,
               ring: (d.total.compliance ?? 0) / 100,
               caption: '${d.total.done} de ${d.total.planned} lanzamientos',
@@ -395,19 +383,58 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
             KpiTile(
               label: 'Sesiones hechas',
               value: '${d.sessionsDone}/${d.sessions}',
-              color: const Color(0xFF6366F1),
+              color: AppColors.chart3,
               icon: Icons.event_available_rounded,
               caption: d.athleteName == null ? '${d.athletes} atletas' : 'del periodo',
             ),
             KpiTile(
               label: 'Esfuerzo (RPE)',
               value: d.avgRpe == null ? '–' : d.avgRpe!.toStringAsFixed(1),
-              color: const Color(0xFFDA821E),
+              color: AppColors.readinessAmber,
               icon: Icons.local_fire_department_outlined,
-              caption: 'promedio reportado (1-10)',
+              caption: d.analysis.avgPlannedRpe == null
+                  ? 'promedio reportado (1-10)'
+                  : 'planificado ${d.analysis.avgPlannedRpe!.toStringAsFixed(1)}',
+            ),
+            KpiTile(
+              label: 'Horas',
+              value: '${(d.analysis.minutes / 60).toStringAsFixed(d.analysis.minutes >= 600 ? 0 : 1)} h',
+              color: AppColors.primary,
+              icon: Icons.schedule_rounded,
+              caption: d.sessionsDone == 0
+                  ? 'sin sesiones hechas'
+                  : '${(d.analysis.minutes / d.sessionsDone).round()} min por sesión',
+            ),
+            KpiTile(
+              label: 'Carga semanal',
+              value: d.analysis.weeklyLoad == null ? '–' : '${d.analysis.weeklyLoad!.round()} UA',
+              color: AppColors.chart3,
+              icon: Icons.trending_up_rounded,
+              caption: 'por atleta (RPE × min)',
+            ),
+            KpiTile(
+              label: 'Objetivos de series',
+              value: d.analysis.goals == 0 ? '–' : '${(d.analysis.goalsReached * 100 / d.analysis.goals).round()} %',
+              color: AppColors.success,
+              icon: Icons.flag_outlined,
+              ring: d.analysis.goals == 0 ? null : d.analysis.goalsReached / d.analysis.goals,
+              caption: d.analysis.goals == 0 ? 'sin series con meta' : 'de ${d.analysis.goals} series llegaron a la meta',
+            ),
+            KpiTile(
+              label: 'Validación',
+              value: d.analysis.validationGap == null
+                  ? '–'
+                  : '${d.analysis.validationGap! > 0 ? '+' : ''}${d.analysis.validationGap!.toStringAsFixed(1)} pts',
+              color: AppColors.teamRed,
+              icon: Icons.fact_check_outlined,
+              caption: d.analysis.validatedSets == 0
+                  ? 'sin series validadas'
+                  : 'atleta vs entrenador (${d.analysis.validatedSets} series)',
             ),
           ]),
-          const SizedBox(height: 8),
+          // Análisis por montaje, momento de la sesión, metas, esfuerzo y día.
+          TrainingAnalysisView(data: d),
+          const SizedBox(height: AppSpace.s8),
           LiveSection(
             title: 'Componentes técnicos',
             icon: Icons.category_outlined,
@@ -417,7 +444,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
           if (wide && trend != null)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [Expanded(child: detail), const SizedBox(width: 12), Expanded(child: trend)],
+              children: [Expanded(child: detail), const SizedBox(width: AppSpace.s12), Expanded(child: trend)],
             )
           else ...[
             detail,
@@ -433,8 +460,8 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
         final cols = c.maxWidth >= 900 ? 4 : (c.maxWidth >= 520 ? 2 : 1);
         final w = (c.maxWidth - 10 * (cols - 1)) / cols;
         return Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: AppSpace.s8,
+          runSpacing: AppSpace.s8,
           children: [
             for (final comp in d.components)
               SizedBox(width: w, child: _ComponentCard(comp: comp, selected: comp.key == _component, onTap: () => setState(() => _component = comp.key))),
@@ -468,7 +495,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
     final keys = d.components.map((c) => c.key).toList();
     final weeks = d.weeks;
     LineChartBarData line(String? key) {
-      final color = key == null ? AppColors.neutral2 : TrainingComponentStyle.color(key);
+      final color = key == null ? AppColors.textPrimary : TrainingComponentStyle.color(key);
       final spots = <FlSpot>[
         for (var i = 0; i < weeks.length; i++)
           if ((key == null ? weeks[i].v.effectiveness : weeks[i].effectivenessByComponent[key]) case final v?)
@@ -503,7 +530,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                 gridData: FlGridData(
                   drawVerticalLine: false,
                   horizontalInterval: 25,
-                  getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.neutral8, strokeWidth: 1),
+                  getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
                 ),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
@@ -515,7 +542,7 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                       interval: 25,
                       reservedSize: 34,
                       getTitlesWidget: (v, _) =>
-                          Text('${v.toInt()}%', style: const TextStyle(fontSize: 10, color: AppColors.neutral4)),
+                          Text('${v.toInt()}%', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                     ),
                   ),
                   bottomTitles: AxisTitles(
@@ -528,8 +555,8 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
                         if (i < 0 || i >= weeks.length || v != i.toDouble()) return const SizedBox.shrink();
                         final w = weeks[i].weekStart;
                         return Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Text('${w.day}/${w.month}', style: const TextStyle(fontSize: 10, color: AppColors.neutral4)),
+                          padding: const EdgeInsets.only(top: AppSpace.s6),
+                          child: Text('${w.day}/${w.month}', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                         );
                       },
                     ),
@@ -539,16 +566,16 @@ class _TrainingIndicatorsTabState extends State<TrainingIndicatorsTab> with Auto
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Wrap(
-            spacing: 12,
-            runSpacing: 6,
+            spacing: AppSpace.s12,
+            runSpacing: AppSpace.s6,
             children: [
               for (final comp in d.components)
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   Container(width: 10, height: 10, decoration: BoxDecoration(color: TrainingComponentStyle.color(comp.key), shape: BoxShape.circle)),
-                  const SizedBox(width: 6),
-                  Text(comp.name, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  const SizedBox(width: AppSpace.s6),
+                  Text(comp.name, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
             ],
           ),
@@ -592,14 +619,14 @@ class _ComponentCard extends StatelessWidget {
     final eff = comp.v.effectiveness;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: selected ? color.withValues(alpha: 0.08) : AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: selected ? color : AppColors.neutral8, width: selected ? 1.8 : 1),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: selected ? color : AppColors.border, width: selected ? 1.8 : 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -608,33 +635,33 @@ class _ComponentCard extends StatelessWidget {
               Container(
                 width: 34,
                 height: 34,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(9)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppRadius.sm)),
                 child: Icon(TrainingComponentStyle.icon(comp.key), color: color, size: 19),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(comp.name,
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ]),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.s12),
             Text(eff == null ? '–' : '${eff.toStringAsFixed(1)} %',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: color)),
-            const Text('efectividad', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-            const SizedBox(height: 10),
+                style: TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.w800, color: color)),
+            Text('efectividad', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+            const SizedBox(height: AppSpace.s8),
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
               child: LinearProgressIndicator(
                 value: ((comp.v.compliance ?? 0) / 100).clamp(0, 1).toDouble(),
                 minHeight: 6,
-                backgroundColor: AppColors.neutral8,
+                backgroundColor: AppColors.surfaceVariant,
                 color: color,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Text(
               '${comp.v.done}/${comp.v.planned} lanz. · ${comp.v.setsDone}/${comp.v.setsPlanned} tandas',
-              style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -655,26 +682,26 @@ class _AthleteRow extends StatelessWidget {
     final eff = row.v.effectiveness;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8, horizontal: AppSpace.s4),
         child: Row(
           children: [
             SizedBox(
               width: 24,
-              child: Text('$rank', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral4)),
+              child: Text('$rank', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
             ),
-            UserAvatar(image: row.image, name: row.name, radius: 18, fontSize: 12),
-            const SizedBox(width: 10),
+            UserAvatar(image: row.image, name: row.name, radius: 18, fontSize: AppType.label),
+            const SizedBox(width: AppSpace.s8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(row.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
+                    spacing: AppSpace.s6,
+                    runSpacing: AppSpace.s4,
                     children: [
                       for (final c in components)
                         if (row.doneByComponent[c.key] case final n? when n > 0)
@@ -687,17 +714,17 @@ class _AthleteRow extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(eff == null ? '–' : '${eff.toStringAsFixed(1)} %',
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.primary)),
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body, color: AppColors.primary)),
                 Text('${row.sessionsDone}/${row.sessions} ses. · ${row.v.done} lanz.',
-                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                    style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ],
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+            Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
           ],
         ),
       ),
@@ -712,8 +739,8 @@ class _MiniChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(6)),
-        child: Text(text, style: TextStyle(fontSize: 10.5, color: color, fontWeight: FontWeight.w700)),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: AppSpace.s2),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.sm)),
+        child: Text(text, style: TextStyle(fontSize: AppType.caption, color: color, fontWeight: FontWeight.w700)),
       );
 }

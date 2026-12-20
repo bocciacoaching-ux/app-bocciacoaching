@@ -4,16 +4,22 @@ import '../../core/theme/app_colors.dart';
 
 /// Nivel del torneo.
 enum AchievementLevel {
-  local('local', 'Local', Icons.location_city_rounded, Color(0xFF14B8A6)),
-  regional('regional', 'Regional', Icons.map_outlined, Color(0xFF0EA5E9)),
-  nacional('nacional', 'Nacional', Icons.flag_outlined, AppColors.primary),
-  internacional('internacional', 'Internacional', Icons.public_rounded, Color(0xFFA855F7));
+  local('local', 'Local', Icons.location_city_rounded),
+  regional('regional', 'Regional', Icons.map_outlined),
+  nacional('nacional', 'Nacional', Icons.flag_outlined),
+  internacional('internacional', 'Internacional', Icons.public_rounded);
 
   final String key;
   final String label;
   final IconData icon;
-  final Color color;
-  const AchievementLevel(this.key, this.label, this.icon, this.color);
+  const AchievementLevel(this.key, this.label, this.icon);
+
+  Color get color => switch (this) {
+        AchievementLevel.local => AppColors.chart2,
+        AchievementLevel.regional => AppColors.chart2,
+        AchievementLevel.nacional => AppColors.primary,
+        AchievementLevel.internacional => AppColors.chart4,
+      };
 
   static AchievementLevel parse(String? v) =>
       AchievementLevel.values.firstWhere((e) => e.key == (v ?? '').toLowerCase(), orElse: () => AchievementLevel.local);
@@ -21,15 +27,21 @@ enum AchievementLevel {
 
 /// Resultado del torneo.
 enum Medal {
-  oro('oro', 'Oro', Color(0xFFD4A017)),
-  plata('plata', 'Plata', Color(0xFF9AA5B1)),
-  bronce('bronce', 'Bronce', Color(0xFFCD7F32)),
-  participacion('participacion', 'Participación', AppColors.primary);
+  oro('oro', 'Oro'),
+  plata('plata', 'Plata'),
+  bronce('bronce', 'Bronce'),
+  participacion('participacion', 'Participación');
 
   final String key;
   final String label;
-  final Color color;
-  const Medal(this.key, this.label, this.color);
+  const Medal(this.key, this.label);
+
+  Color get color => switch (this) {
+        Medal.oro => AppColors.medalGold,
+        Medal.plata => AppColors.medalSilver,
+        Medal.bronce => AppColors.medalBronze,
+        Medal.participacion => AppColors.primary,
+      };
 
   bool get isMedal => this != Medal.participacion;
 
@@ -65,6 +77,10 @@ class Achievement {
   final String? teamName;
   final String? notes;
 
+  /// Entrenadores que comparten el logro (selección, región y club). El primero
+  /// también va en [coachId]/[coachName] por compatibilidad.
+  final List<AchievementCoachRef> coaches;
+
   const Achievement({
     this.id,
     required this.tournament,
@@ -83,7 +99,13 @@ class Achievement {
     this.teamId,
     this.teamName,
     this.notes,
+    this.coaches = const [],
   });
+
+  /// Nombres de los entrenadores (o el único de logros antiguos).
+  List<String> get coachNames => coaches.isNotEmpty
+      ? coaches.map((c) => c.name).toList()
+      : [if ((coachName ?? '').isNotEmpty) coachName!];
 
   String get resultLabel {
     final parts = <String>[
@@ -111,6 +133,12 @@ class Achievement {
         teamId: j['teamId']?.toString(),
         teamName: j['teamName']?.toString(),
         notes: j['notes']?.toString(),
+        coaches: j['coaches'] is List
+            ? (j['coaches'] as List)
+                .whereType<Map>()
+                .map((e) => AchievementCoachRef.fromJson(Map<String, dynamic>.from(e)))
+                .toList()
+            : const [],
       );
 
   Map<String, dynamic> toJson() => {
@@ -129,7 +157,32 @@ class Achievement {
         'teamId': teamId,
         'teamName': teamName,
         'notes': notes,
+        'coaches': [for (final c in coaches) c.toJson()],
       };
+}
+
+/// Entrenador marcado en un logro: de la app ([id]) o solo su nombre.
+class AchievementCoachRef {
+  final String? id;
+  final String name;
+  final String? image;
+
+  /// Equipo por el que se le reconoce (club, región o selección).
+  final String? teamName;
+
+  const AchievementCoachRef({this.id, required this.name, this.image, this.teamName});
+
+  factory AchievementCoachRef.fromJson(Map<String, dynamic> j) {
+    final id = j['coachId']?.toString();
+    return AchievementCoachRef(
+      id: id == null || id.isEmpty ? null : id,
+      name: (j['name'] ?? '').toString(),
+      image: j['image']?.toString(),
+      teamName: j['teamName']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {'coachId': id, 'name': name, 'teamName': teamName};
 }
 
 /// Logros de un atleta con su medallero.

@@ -1,11 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_button.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/body_map_widget.dart';
+import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/body_muscle_shapes.dart'
     show kBackMuscles, kBodyBackAsset, kBodyFrontAsset, kFrontMuscles, viewOfMuscle;
 
@@ -202,12 +205,12 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
   // ── Lista de musculos ───────────────────────────────────────────────
 
   Future<void> _openMuscleList() async {
-    await showModalBottomSheet<void>(
+    await showAppModal<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setSheetState) => _MuscleListSheet(
@@ -238,7 +241,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
       maxContentWidth: picker ? AppContentWidth.compact : null,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(
           picker ? 'Zonas con dolor' : 'Mapa corporal',
           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -261,7 +264,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
             onPressed: _flip,
             icon: const Icon(Icons.flip_camera_android_outlined),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpace.s4),
         ],
       ),
       drawer: picker
@@ -272,7 +275,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
           children: [
             // ── Selector frente / espalda ──────────────────────────────
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s6),
               child: _ViewToggle(
                 isFront: isFront,
                 frontCount: _countFor(BodyView.front),
@@ -281,13 +284,13 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                     _setView(front ? BodyView.front : BodyView.back),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpace.s16),
               child: Text(
                 'Toca los músculos donde sientes molestia. '
                 'Pellizca para hacer zoom.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.neutral4, fontSize: 13),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
               ),
             ),
 
@@ -302,7 +305,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                         minScale: 1,
                         maxScale: 4,
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                           // Al cambiar frente/espalda el cuerpo gira sobre su
                           // eje vertical (sin animación con «reducir
                           // movimiento»).
@@ -377,11 +380,11 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                       child: Material(
                         color: AppColors.surface,
                         shape: const CircleBorder(),
-                        elevation: 2,
+                        elevation: AppElevation.md,
                         child: IconButton(
                           tooltip: 'Restablecer zoom',
                           onPressed: _resetZoom,
-                          icon: const Icon(Icons.zoom_out_map_rounded,
+                          icon: Icon(Icons.zoom_out_map_rounded,
                               color: AppColors.primary),
                         ),
                       ),
@@ -402,21 +405,17 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
               Container(
                 width: double.infinity,
                 color: AppColors.surface,
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s12),
                 child: SizedBox(
                   height: 48,
-                  child: FilledButton.icon(
+                  child: AppButton.primary(
                     onPressed: () => Navigator.of(context)
                         .pop<Map<String, String>>(Map.of(_selected)),
+                    expand: true,
                     icon: const Icon(Icons.check_rounded),
-                    label: Text(_selected.isEmpty
+                    child: Text(_selected.isEmpty
                         ? 'Confirmar sin zonas'
                         : 'Confirmar zonas (${_selected.length})'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6)),
-                    ),
                   ),
                 ),
               ),
@@ -445,10 +444,10 @@ class _ViewToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.neutral8,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.surfaceVariant,
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(AppSpace.s4),
       child: Row(
         children: [
           _segment('Frente', frontCount, isFront, () => onChanged(true)),
@@ -467,10 +466,10 @@ class _ViewToggle extends StatelessWidget {
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
             decoration: BoxDecoration(
-              color: active ? AppColors.primary : Colors.transparent,
-              borderRadius: BorderRadius.circular(9),
+              color: active ? AppColors.primaryFill : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -478,23 +477,23 @@ class _ViewToggle extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    color: active ? Colors.white : AppColors.neutral3,
+                    color: active ? Colors.white : AppColors.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (count > 0) ...[
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpace.s6),
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                        const EdgeInsets.symmetric(horizontal: AppSpace.s6, vertical: 1),
                     decoration: BoxDecoration(
                       color: active ? Colors.white : kMuscleSelectedColor,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Text(
                       '$count',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppType.label,
                         fontWeight: FontWeight.w700,
                         color: active ? kMuscleSelectedColor : Colors.white,
                       ),
@@ -519,18 +518,18 @@ class _SideTag extends StatelessWidget {
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
         decoration: BoxDecoration(
           color: AppColors.surface.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.neutral7),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          border: Border.all(color: AppColors.border),
         ),
         child: Text(
           text,
-          style: const TextStyle(
-            fontSize: 11,
+          style: TextStyle(
+            fontSize: AppType.caption,
             fontWeight: FontWeight.w600,
-            color: AppColors.neutral4,
+            color: AppColors.textSecondary,
           ),
         ),
       ),
@@ -545,21 +544,15 @@ class _FeedbackPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = feedback.added ? kMuscleSelectedColor : AppColors.neutral3;
+    final color = feedback.added ? kMuscleSelectedColor : AppColors.textSecondary;
     return Container(
       constraints: const BoxConstraints(maxWidth: 300),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         border: Border.all(color: color.withValues(alpha: 0.4)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1F000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
+        boxShadow: AppShadow.sm,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -571,7 +564,7 @@ class _FeedbackPill extends StatelessWidget {
             size: 18,
             color: color,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Flexible(
             child: Text(
               feedback.label,
@@ -579,7 +572,7 @@ class _FeedbackPill extends StatelessWidget {
               style: TextStyle(
                 color: color,
                 fontWeight: FontWeight.w600,
-                fontSize: 13,
+                fontSize: AppType.bodySm,
               ),
             ),
           ),
@@ -609,21 +602,21 @@ class _SelectedPanel extends StatelessWidget {
     final isBack = viewOfMuscle(id) == BodyView.back;
     return InputChip(
       onPressed: () => onTapChip(id),
-      backgroundColor: const Color(0x1AE53935),
-      side: const BorderSide(color: Color(0x33E53935)),
+      backgroundColor: AppColors.error.withAlpha(0x1A),
+      side: BorderSide(color: AppColors.error.withAlpha(0x33)),
       avatar: Icon(
         isBack ? Icons.flip_to_back_rounded : Icons.flip_to_front_rounded,
         size: 16,
-        color: const Color(0xFFB71C1C),
+        color: AppColors.error,
       ),
       tooltip: isBack ? 'Vista posterior' : 'Vista frontal',
       label: Text(name),
-      labelStyle: const TextStyle(
-        color: Color(0xFFB71C1C),
+      labelStyle: TextStyle(
+        color: AppColors.error,
         fontWeight: FontWeight.w600,
       ),
       deleteIcon: const Icon(Icons.close, size: 16),
-      deleteIconColor: const Color(0xFFB71C1C),
+      deleteIconColor: AppColors.error,
       onDeleted: () => onRemove(id),
     );
   }
@@ -633,18 +626,12 @@ class _SelectedPanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxHeight: 200),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x14000000),
-            blurRadius: 12,
-            offset: Offset(0, -2),
-          ),
-        ],
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+        boxShadow: AppShadow.sm,
       ),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
       // Altura máxima fija: con letra grande el contenido se desplaza en vez
       // de cortarse.
       child: SingleChildScrollView(
@@ -657,14 +644,14 @@ class _SelectedPanel extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48),
             child: Row(
             children: [
-              const Icon(Icons.healing, size: 18, color: AppColors.primary),
-              const SizedBox(width: 8),
+              Icon(Icons.healing, size: 18, color: AppColors.primary),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Text(
                   'Zonas con molestia (${selected.length})',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                    fontSize: AppType.body,
                   ),
                 ),
               ),
@@ -686,11 +673,11 @@ class _SelectedPanel extends StatelessWidget {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        const Text(
+                        Text(
                           'Aún no marcaste zonas.',
-                          style: TextStyle(color: AppColors.neutral5),
+                          style: TextStyle(color: AppColors.textSecondary),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpace.s8),
                         TextButton.icon(
                           onPressed: onOpenList,
                           icon: const Icon(Icons.format_list_bulleted_rounded,
@@ -706,7 +693,7 @@ class _SelectedPanel extends StatelessWidget {
                       children: [
                         for (final e in selected.entries) ...[
                           _zoneChip(e.key, e.value),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpace.s8),
                         ],
                       ],
                     ),
@@ -761,30 +748,23 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
 
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.75,
-      minChildSize: 0.4,
-      maxChildSize: 0.95,
+      // En el modal centrado ocupa todo el alto disponible.
+      initialChildSize: 1,
+      minChildSize: 1,
+      maxChildSize: 1,
       builder: (context, scrollController) {
         return Column(
           children: [
-            const SizedBox(height: 8),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.neutral7,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            const SizedBox(height: AppSpace.s8),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s8),
               child: Row(
                 children: [
                   const Expanded(
                     child: Text(
                       'Músculos principales',
                       style:
-                          TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                          TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w700),
                     ),
                   ),
                   TextButton(
@@ -795,7 +775,7 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
               child: SegmentedButton<BodyView>(
                 segments: const [
                   ButtonSegment(value: BodyView.front, label: Text('Frente')),
@@ -807,7 +787,7 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s4),
               child: TextField(
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
@@ -815,32 +795,32 @@ class _MuscleListSheetState extends State<_MuscleListSheet> {
                   prefixIcon: const Icon(Icons.search_rounded),
                   hintText: 'Buscar músculo',
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                 ),
               ),
             ),
             Expanded(
               child: byGroup.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'Sin resultados',
-                        style: TextStyle(color: AppColors.neutral5),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     )
                   : ListView(
                       controller: scrollController,
-                      padding: const EdgeInsets.only(bottom: 24),
+                      padding: const EdgeInsets.only(bottom: AppSpace.s24),
                       children: [
                         for (final group in BodyGroup.values)
                           if (byGroup[group] != null) ...[
                             Padding(
                               padding:
-                                  const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                                  const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s4),
                               child: Text(
                                 group.label.toUpperCase(),
-                                style: const TextStyle(
-                                  fontSize: 12,
+                                style: TextStyle(
+                                  fontSize: AppType.label,
                                   letterSpacing: 0.6,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.primary,

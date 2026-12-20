@@ -7,6 +7,8 @@ import '../../../core/services/athlete_service.dart';
 import '../../../core/services/team_invitation_service.dart';
 import '../../../core/theme/app_colors.dart';
 import 'macrocycle_style.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 // ════════════════════════════════════════════════════════════════════
 // Modales para sumar deportistas al equipo: registrar e invitar.
@@ -42,6 +44,18 @@ Future<String?> showInviteAthleteDialog(
       builder: (_) => _InviteAthleteDialog(teamId: teamId, teamName: teamName, coachId: coachId),
     );
 
+/// Invita por correo a otro entrenador a ser entrenador del equipo (solo el
+/// responsable). Tenga o no cuenta, la invitación le llega igual que a un deportista.
+Future<String?> showInviteCoachDialog(
+  BuildContext context, {
+  required String teamId,
+  required String? teamName,
+}) =>
+    showDialog<String>(
+      context: context,
+      builder: (_) => _InviteAthleteDialog(teamId: teamId, teamName: teamName, coachId: null, asCoach: true),
+    );
+
 // ── Piezas comunes ───────────────────────────────────────────────────
 
 final _emailRe = RegExp(r'^[\w.+-]+@([\w-]+\.)+[\w-]{2,}$');
@@ -54,28 +68,28 @@ InputDecoration _dec(String label, IconData icon, {String? hint, Widget? suffix,
       hintText: hint,
       helperText: helper,
       helperMaxLines: 2,
-      prefixIcon: Icon(icon, size: 20, color: AppColors.neutral5),
+      prefixIcon: Icon(icon, size: 20, color: AppColors.iconMuted),
       suffixIcon: suffix,
       filled: true,
       fillColor: AppColors.surface,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.neutral7),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.6),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderSide: BorderSide(color: AppColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error, width: 1.6),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderSide: BorderSide(color: AppColors.error, width: 1.6),
       ),
     );
 
@@ -103,11 +117,11 @@ class BrandDialog extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final narrow = size.width < 600;
     return Dialog(
-      insetPadding: EdgeInsets.symmetric(horizontal: narrow ? 12 : 32, vertical: 24),
+      insetPadding: EdgeInsets.symmetric(horizontal: narrow ? AppSpace.s12 : AppSpace.s32, vertical: AppSpace.s24),
       backgroundColor: AppColors.background,
       surfaceTintColor: Colors.transparent,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 580, maxHeight: size.height * 0.92),
         child: Column(
@@ -115,8 +129,8 @@ class BrandDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 18, 8, 18),
-              decoration: const BoxDecoration(
+              padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s16, AppSpace.s8, AppSpace.s16),
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -131,21 +145,21 @@ class BrandDialog extends StatelessWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
                     ),
                     child: Icon(icon, color: Colors.white, size: 24),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title,
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
-                        const SizedBox(height: 3),
+                            style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800, color: Colors.white)),
+                        const SizedBox(height: AppSpace.s2),
                         Text(subtitle,
-                            style: TextStyle(fontSize: 12.5, height: 1.35, color: Colors.white.withValues(alpha: 0.85))),
+                            style: TextStyle(fontSize: AppType.label, height: 1.35, color: AppColors.onColorMuted)),
                       ],
                     ),
                   ),
@@ -159,18 +173,18 @@ class BrandDialog extends StatelessWidget {
                 ],
               ),
             ),
-            if (busy) const LinearProgressIndicator(minHeight: 2, color: AppColors.secondary),
+            if (busy) LinearProgressIndicator(minHeight: 2, color: AppColors.secondary),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s8),
                 child: body,
               ),
             ),
             Container(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
-              decoration: const BoxDecoration(
+              padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s16),
+              decoration: BoxDecoration(
                 color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.neutral8)),
+                border: Border(top: BorderSide(color: AppColors.border)),
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
             ),
@@ -191,15 +205,15 @@ class _TeamBanner extends StatelessWidget {
     final has = (teamName ?? '').trim().isNotEmpty;
     final color = has ? AppColors.primary : AppColors.warning;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
       decoration: BoxDecoration(
         color: has ? AppColors.primary10 : AppColors.warningBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Row(children: [
         Icon(has ? Icons.shield_outlined : Icons.warning_amber_rounded, size: 20, color: color),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text.rich(
             has
@@ -208,7 +222,7 @@ class _TeamBanner extends StatelessWidget {
                     TextSpan(text: teamName!.trim(), style: const TextStyle(fontWeight: FontWeight.w800)),
                   ])
                 : const TextSpan(text: 'No hay un equipo seleccionado. Elige uno antes de continuar.'),
-            style: TextStyle(fontSize: 13, color: has ? AppColors.headerGradientTop : AppColors.warning),
+            style: TextStyle(fontSize: AppType.bodySm, color: has ? AppColors.primaryStrong : AppColors.warning),
           ),
         ),
       ]),
@@ -222,23 +236,23 @@ class _ErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        margin: const EdgeInsets.only(bottom: AppSpace.s12),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.errorBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.error_outline_rounded, size: 20, color: AppColors.error),
-          const SizedBox(width: 10),
-          Expanded(child: Text(message, style: const TextStyle(fontSize: 13, color: AppColors.error))),
+          Icon(Icons.error_outline_rounded, size: 20, color: AppColors.error),
+          const SizedBox(width: AppSpace.s8),
+          Expanded(child: Text(message, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.error))),
         ]),
       );
 }
 
 Widget _section(String title, IconData icon, String? subtitle, Widget child) => Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: AppSpace.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -251,30 +265,20 @@ Widget _section(String title, IconData icon, String? subtitle, Widget child) => 
 /// Dos campos en fila en pantallas anchas; uno debajo del otro en móvil.
 Widget _pair(BuildContext context, Widget a, Widget b) => LayoutBuilder(builder: (context, c) {
       if (c.maxWidth < 420) {
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [a, const SizedBox(height: 12), b]);
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [a, const SizedBox(height: AppSpace.s12), b]);
       }
       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: a),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         Expanded(child: b),
       ]);
     });
 
-ButtonStyle get _primaryStyle => FilledButton.styleFrom(
-      backgroundColor: AppColors.actionPrimaryDefault,
-      foregroundColor: AppColors.actionPrimaryInverted,
-      disabledBackgroundColor: AppColors.actionPrimaryDisabled,
-      minimumSize: const Size(0, 46),
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
-    );
-
 ButtonStyle get _secondaryStyle => TextButton.styleFrom(
-      foregroundColor: AppColors.neutral3,
+      foregroundColor: AppColors.textSecondary,
       minimumSize: const Size(0, 46),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
     );
 
 Widget _spinner() => const SizedBox(
@@ -410,7 +414,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _TeamBanner(teamName: widget.teamName),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               if (_error != null) _ErrorBanner(_error!),
               _section(
                 'Datos personales',
@@ -434,7 +438,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                       validator: (v) => (v ?? '').trim().isEmpty ? 'Escribe el apellido' : null,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   _pair(
                     context,
                     TextFormField(
@@ -468,7 +472,7 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   TextFormField(
                     controller: _password,
                     obscureText: !_showPassword,
@@ -479,13 +483,13 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                       suffix: Row(mainAxisSize: MainAxisSize.min, children: [
                         IconButton(
                           tooltip: 'Generar contraseña',
-                          icon: const Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.primary),
+                          icon: Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.primary),
                           onPressed: _generatePassword,
                         ),
                         IconButton(
                           tooltip: _showPassword ? 'Ocultar' : 'Mostrar',
                           icon: Icon(_showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                              size: 20, color: AppColors.neutral5),
+                              size: 20, color: AppColors.iconMuted),
                           onPressed: () => setState(() => _showPassword = !_showPassword),
                         ),
                       ]),
@@ -509,17 +513,17 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
                     subtitle: _seniority == null ? 'Sin fecha' : _fmtDate(_seniority!),
                     onTap: _pickSeniority,
                     trailing: _seniority == null
-                        ? const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5)
+                        ? Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted)
                         : IconButton(
                             tooltip: 'Quitar fecha',
-                            icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.neutral5),
+                            icon: Icon(Icons.close_rounded, size: 18, color: AppColors.iconMuted),
                             onPressed: () => setState(() => _seniority = null),
                           ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpace.s8),
                   _OptionTile(
                     icon: _active ? Icons.check_circle_outline_rounded : Icons.pause_circle_outline_rounded,
-                    iconColor: _active ? AppColors.success : AppColors.neutral5,
+                    iconColor: _active ? AppColors.success : AppColors.iconMuted,
                     title: 'Deportista activo',
                     subtitle: _active ? 'Aparece en entrenamientos y evaluaciones' : 'Queda registrado pero inactivo',
                     onTap: () => setState(() => _active = !_active),
@@ -540,12 +544,11 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
             onPressed: _saving ? null : () => Navigator.of(context).pop(false),
             child: const Text('Cancelar'),
           ),
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            style: _primaryStyle,
+          const SizedBox(width: AppSpace.s8),
+          AppButton.primary(
             onPressed: _saving ? null : _submit,
             icon: _saving ? _spinner() : const Icon(Icons.check_rounded, size: 20),
-            label: Text(_saving ? 'Registrando…' : 'Registrar'),
+            child: Text(_saving ? 'Registrando…' : 'Registrar'),
           ),
         ],
       ),
@@ -565,47 +568,36 @@ class _AddAthleteDialogState extends State<_AddAthleteDialog> {
           child: Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(color: AppColors.successBg, shape: BoxShape.circle),
-            child: const Icon(Icons.check_rounded, color: AppColors.success, size: 36),
+            decoration: BoxDecoration(color: AppColors.successBg, shape: BoxShape.circle),
+            child: Icon(Icons.check_rounded, color: AppColors.success, size: 36),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Text(name,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-        const SizedBox(height: 16),
+            style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+        const SizedBox(height: AppSpace.s16),
         MacroCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Datos de acceso',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.headerGradientTop)),
-            const SizedBox(height: 10),
+            Text('Datos de acceso',
+                style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
+            const SizedBox(height: AppSpace.s8),
             _AccessRow(icon: Icons.alternate_email_rounded, label: 'Usuario', value: _email.text.trim()),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             _AccessRow(icon: Icons.key_outlined, label: 'Contraseña', value: _password.text),
-            const SizedBox(height: 12),
-            const Text(
+            const SizedBox(height: AppSpace.s12),
+            Text(
               'Compártelos con el deportista para que inicie sesión. Podrá cambiar la contraseña desde su perfil.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
       ]),
       actions: [
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            side: const BorderSide(color: AppColors.primary40),
-            minimumSize: const Size(0, 46),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-          onPressed: _copyAccess,
-          icon: const Icon(Icons.copy_rounded, size: 18),
-          label: const Text('Copiar acceso'),
-        ),
-        const SizedBox(width: 8),
-        FilledButton(
-          style: _primaryStyle,
+        AppButton.secondary(onPressed: _copyAccess, icon: const Icon(Icons.copy_rounded, size: 18), child: const Text('Copiar acceso')),
+        const SizedBox(width: AppSpace.s8),
+        AppButton.primary(
           onPressed: () => Navigator.of(context).pop(true),
           child: const Text('Listo'),
         ),
@@ -634,25 +626,25 @@ class _OptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+            padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s6, AppSpace.s8),
             constraints: const BoxConstraints(minHeight: 56),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.neutral8),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(children: [
               Icon(icon, size: 22, color: iconColor ?? AppColors.primary),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                  Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                  Text(subtitle, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
               trailing,
@@ -670,18 +662,18 @@ class _AccessRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Row(children: [
           Icon(icon, size: 18, color: AppColors.primary),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           SizedBox(
             width: 84,
-            child: Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+            child: Text(label, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ),
           Expanded(
             child: SelectableText(value,
-                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           ),
         ]),
       );
@@ -695,7 +687,10 @@ class _InviteAthleteDialog extends StatefulWidget {
   final String? teamId;
   final String? teamName;
   final String? coachId;
-  const _InviteAthleteDialog({required this.teamId, required this.teamName, required this.coachId});
+
+  /// true = invitar a un entrenador del equipo en vez de un deportista.
+  final bool asCoach;
+  const _InviteAthleteDialog({required this.teamId, required this.teamName, required this.coachId, this.asCoach = false});
 
   @override
   State<_InviteAthleteDialog> createState() => _InviteAthleteDialogState();
@@ -734,7 +729,8 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
     final r = await TeamInvitationService.instance.pending(teamId);
     if (!mounted) return;
     setState(() {
-      _pending = r.data ?? _pending ?? const [];
+      // Cada formulario muestra las invitaciones de su rol.
+      _pending = r.data?.where((p) => p.asCoach == widget.asCoach).toList() ?? _pending ?? const [];
       _pendingError = r.ok ? null : r.error;
     });
   }
@@ -755,6 +751,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
       email: _email.text,
       name: _name.text,
       message: _message.text,
+      asCoach: widget.asCoach,
     );
     if (!mounted) return;
     if (r.ok && r.data != null) {
@@ -790,11 +787,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
             : 'El enlace del correo enviado a ${p.email} dejará de funcionar.'),
         actions: [
           TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Volver')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('Cancelar invitación'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.of(c).pop(true), child: const Text('Cancelar invitación')),
         ],
       ),
     );
@@ -815,9 +808,11 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
     return PopScope(
       canPop: !_sending,
       child: BrandDialog(
-        icon: Icons.mark_email_unread_outlined,
-        title: 'Invitar deportista',
-        subtitle: 'Tenga o no cuenta en Boccia Coaching, le llegará la invitación a tu equipo.',
+        icon: widget.asCoach ? Icons.sports_outlined : Icons.mark_email_unread_outlined,
+        title: widget.asCoach ? 'Invitar entrenador' : 'Invitar deportista',
+        subtitle: widget.asCoach
+            ? 'Tenga o no cuenta, le llegará la invitación para ser entrenador de ${widget.teamName ?? 'tu equipo'}.'
+            : 'Tenga o no cuenta en Boccia Coaching, le llegará la invitación a tu equipo.',
         busy: _sending,
         body: Form(
           key: _formKey,
@@ -825,7 +820,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _TeamBanner(teamName: widget.teamName),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.s16),
               if (_error != null) _ErrorBanner(_error!),
               _section(
                 'Invitación',
@@ -840,7 +835,8 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       textInputAction: TextInputAction.next,
-                      decoration: _dec('Correo del deportista *', Icons.alternate_email_rounded,
+                      decoration: _dec(widget.asCoach ? 'Correo del entrenador *' : 'Correo del deportista *',
+                          Icons.alternate_email_rounded,
                           hint: 'nombre@correo.com'),
                       validator: (v) {
                         final s = (v ?? '').trim();
@@ -858,7 +854,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                           helper: 'Para saludarlo en el correo si aún no tiene cuenta.'),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   TextFormField(
                     controller: _message,
                     minLines: 3,
@@ -866,19 +862,22 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                     maxLength: 300,
                     textCapitalization: TextCapitalization.sentences,
                     decoration: _dec('Mensaje (opcional)', Icons.chat_bubble_outline_rounded,
-                        hint: '¡Hola! Te invito a entrenar con nosotros.'),
+                        hint: widget.asCoach
+                            ? '¡Hola! Te invito a entrenar conmigo el equipo.'
+                            : '¡Hola! Te invito a entrenar con nosotros.'),
                   ),
                 ]),
               ),
-              const _HowItWorks(),
+              if (widget.asCoach) ...[const _CoachPermissions(), const SizedBox(height: AppSpace.s12)],
+              _HowItWorks(asCoach: widget.asCoach),
               if (widget.teamId != null && (pending.isNotEmpty || _pendingError != null)) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.s16),
                 _section(
                   'Invitaciones pendientes',
                   Icons.schedule_send_outlined,
                   pending.isEmpty ? null : '${pending.length} sin responder',
                   _pendingError != null && pending.isEmpty
-                      ? Text(_pendingError!, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))
+                      ? Text(_pendingError!, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary))
                       : Column(children: [
                           for (var i = 0; i < pending.length; i++) ...[
                             if (i > 0) const Divider(height: 16),
@@ -892,7 +891,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                         ]),
                 ),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
             ],
           ),
         ),
@@ -902,12 +901,11 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
             onPressed: _sending ? null : () => Navigator.of(context).pop(),
             child: const Text('Cerrar'),
           ),
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            style: _primaryStyle,
+          const SizedBox(width: AppSpace.s8),
+          AppButton.primary(
             onPressed: _sending ? null : _submit,
             icon: _sending ? _spinner() : const Icon(Icons.send_rounded, size: 18),
-            label: Text(_sending ? 'Enviando…' : 'Enviar invitación'),
+            child: Text(_sending ? 'Enviando…' : 'Enviar invitación'),
           ),
         ],
       ),
@@ -939,38 +937,38 @@ class _PendingRow extends StatelessWidget {
         decoration: BoxDecoration(color: color.withValues(alpha: 0.12), shape: BoxShape.circle),
         child: Icon(icon, size: 18, color: color),
       ),
-      const SizedBox(width: 12),
+      const SizedBox(width: AppSpace.s12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(p.displayName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           if (p.displayName != p.email)
             Text(p.email,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-          const SizedBox(height: 2),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s2),
           Text('$status · ${_fmtDate(p.sentAt)}${p.sentCount > 1 ? ' · ${p.sentCount} envíos' : ''}',
-              style: TextStyle(fontSize: 11.5, color: color, fontWeight: FontWeight.w600)),
+              style: TextStyle(fontSize: AppType.caption, color: color, fontWeight: FontWeight.w600)),
         ]),
       ),
       if (busy)
         const Padding(
-          padding: EdgeInsets.all(12),
+          padding: EdgeInsets.all(AppSpace.s12),
           child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
         )
       else ...[
         IconButton(
           tooltip: p.hasAccount ? 'Recordar invitación' : 'Reenviar correo',
           onPressed: onResend,
-          icon: const Icon(Icons.refresh_rounded, size: 20, color: AppColors.primary),
+          icon: Icon(Icons.refresh_rounded, size: 20, color: AppColors.primary),
         ),
         IconButton(
           tooltip: 'Cancelar invitación',
           onPressed: onCancel,
-          icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.neutral5),
+          icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
         ),
       ],
     ]);
@@ -979,45 +977,82 @@ class _PendingRow extends StatelessWidget {
 
 /// Pasos de la invitación: qué pasa después de enviarla.
 class _HowItWorks extends StatelessWidget {
-  const _HowItWorks();
+  final bool asCoach;
+  const _HowItWorks({this.asCoach = false});
 
   @override
   Widget build(BuildContext context) {
-    const steps = [
+    final steps = [
       (Icons.notifications_active_outlined, 'Si ya tiene cuenta, recibe la invitación en la app'),
-      (Icons.person_add_alt_1_outlined, 'Si no tiene, le llega un correo para crearla con ese mismo correo'),
+      (
+        Icons.person_add_alt_1_outlined,
+        asCoach
+            ? 'Si no tiene, le llega un correo para crearla como Entrenador con ese mismo correo'
+            : 'Si no tiene, le llega un correo para crearla con ese mismo correo'
+      ),
       (Icons.how_to_reg_outlined, 'La acepta desde sus notificaciones'),
-      (Icons.groups_2_outlined, 'Aparece en tus deportistas'),
+      asCoach
+          ? (Icons.groups_2_outlined, 'Aparece en Entrenadores del equipo')
+          : (Icons.groups_2_outlined, 'Aparece en tus deportistas'),
     ];
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.secondary10,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.secondary40),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('¿Cómo funciona?',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.headerGradientTop)),
-        const SizedBox(height: 10),
+        Text('¿Cómo funciona?',
+            style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.primaryStrong)),
+        const SizedBox(height: AppSpace.s8),
         for (var i = 0; i < steps.length; i++) ...[
           Row(children: [
             Container(
               width: 26,
               height: 26,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: AppColors.primaryFill, shape: BoxShape.circle),
               child: Text('${i + 1}',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white)),
+                  style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w800, color: Colors.white)),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.s8),
             Icon(steps[i].$1, size: 18, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Expanded(child: Text(steps[i].$2, style: const TextStyle(fontSize: 13, color: AppColors.textPrimary))),
+            const SizedBox(width: AppSpace.s8),
+            Expanded(child: Text(steps[i].$2, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary))),
           ]),
-          if (i < steps.length - 1) const SizedBox(height: 8),
+          if (i < steps.length - 1) const SizedBox(height: AppSpace.s8),
         ],
       ]),
     );
+  }
+}
+
+/// Lo que podrá hacer un entrenador invitado al equipo.
+class _CoachPermissions extends StatelessWidget {
+  const _CoachPermissions();
+
+  @override
+  Widget build(BuildContext context) {
+    const items = [
+      (true, 'Ver y gestionar los deportistas del equipo'),
+      (true, 'Planear entrenamientos y registrar evaluaciones'),
+      (true, 'Invitar y registrar deportistas'),
+      (false, 'Invitar o quitar otros entrenadores'),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('Al aceptar podrá',
+          style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+      const SizedBox(height: AppSpace.s8),
+      for (final (ok, text) in items)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpace.s4),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(ok ? Icons.check_rounded : Icons.close_rounded, size: 18, color: ok ? AppColors.success : AppColors.error),
+            const SizedBox(width: AppSpace.s8),
+            Expanded(child: Text(text, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary))),
+          ]),
+        ),
+    ]);
   }
 }

@@ -7,6 +7,7 @@
 /// componente entre sus ejercicios.
 library;
 
+import 'double_load.dart';
 import 'section_setup.dart';
 
 double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
@@ -56,6 +57,33 @@ List<int> distributeThrows(int total, List<double> weights) {
   return result;
 }
 
+/// Divide [throws] en tandas de hasta [size] repartiendo parejo (igual que la
+/// API): 100 de a 10 = 10×10; 32 de a 10 = 4×8; 50 de a 15 = 13, 13, 12, 12.
+/// En el 2x1 ([unit] = 2) las tandas quedan pares. [size] 0 = sin dividir.
+List<int> splitSets(int throws, int size, {int unit = 1}) {
+  if (throws <= 0) return const [];
+  if (unit < 1) unit = 1;
+  if (size <= 0 || throws <= size) return [throws];
+  final units = throws ~/ unit;
+  final leftover = throws - units * unit;
+  final perSet = size ~/ unit < 1 ? 1 : size ~/ unit;
+  final count = (units + perSet - 1) ~/ perSet;
+  if (count <= 1) return [throws];
+  final base = units ~/ count;
+  final extra = units % count;
+  final result = [for (var i = 0; i < count; i++) (base + (i < extra ? 1 : 0)) * unit];
+  result[0] += leftover;
+  return result;
+}
+
+/// "5 tandas de 10", "4 tandas de 12–13" o "1 tanda".
+String setsLabel(List<int> sets) {
+  if (sets.length <= 1) return 'Sin dividir';
+  final sorted = [...sets]..sort();
+  final lo = sorted.first, hi = sorted.last;
+  return '${sets.length} tandas de ${lo == hi ? '$lo' : '$lo–$hi'}';
+}
+
 class MicroPlanSection {
   final String code;
   final String name;
@@ -66,6 +94,24 @@ class MicroPlanSection {
   /// Montaje en la cancha: modalidad, cajón, color, distancia y manos.
   SectionSetup setup;
 
+  /// Lanzamientos por tanda de este ejercicio: null = el del equipo,
+  /// 0 = sin dividir (una sola tanda).
+  int? throwsPerSet;
+
+  /// Meta: "volumen" (por defecto) o "aciertos" (volumen abierto: [throws] es el tope).
+  String? goalMode;
+
+  /// Aciertos mínimos por tanda (modo volumen).
+  int? minHitsPerSet;
+
+  /// Aciertos pedidos (modo solo aciertos).
+  int? targetHits;
+
+  bool get isOpenGoal => goalMode == 'aciertos' && (targetHits ?? 0) > 0;
+
+  /// Jugada animada (JSON), copiada del banco de ejercicios.
+  String? playJson;
+
   MicroPlanSection({
     required this.code,
     required this.name,
@@ -73,7 +119,18 @@ class MicroPlanSection {
     required this.weight,
     required this.ownDiagonal,
     this.setup = SectionSetup.empty,
+    this.throwsPerSet,
+    this.goalMode,
+    this.minHitsPerSet,
+    this.targetHits,
+    this.playJson,
   });
+
+  /// Tamaño de tanda que se usará: el propio o el del equipo (0 = sin dividir).
+  int setSize(int? teamDefault) => isOpenGoal ? 0 : (throwsPerSet ?? teamDefault ?? 0);
+
+  /// Tandas en que queda el ejercicio (mismo reparto que la API).
+  List<int> sets(int? teamDefault, {int unit = 1}) => splitSets(throws, setSize(teamDefault), unit: unit);
 
   factory MicroPlanSection.fromJson(Map<String, dynamic> j) => MicroPlanSection(
         code: _s(j['code']),
@@ -82,6 +139,11 @@ class MicroPlanSection {
         weight: _d(j['weight']),
         ownDiagonal: j['ownDiagonal'] == true,
         setup: SectionSetup.fromJson(j),
+        throwsPerSet: (j['throwsPerSet'] as num?)?.toInt(),
+        goalMode: j['goalMode']?.toString().toLowerCase(),
+        minHitsPerSet: (j['minHitsPerSet'] as num?)?.toInt(),
+        targetHits: (j['targetHits'] as num?)?.toInt(),
+        playJson: j['playJson']?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -91,6 +153,11 @@ class MicroPlanSection {
         'weight': weight,
         'ownDiagonal': ownDiagonal,
         ...setup.toJson(),
+        'throwsPerSet': throwsPerSet,
+        'goalMode': goalMode,
+        'minHitsPerSet': minHitsPerSet,
+        'targetHits': targetHits,
+        'playJson': playJson,
       };
 }
 
@@ -206,6 +273,24 @@ class MicroPlanDay {
   /// Hora programada ("HH:mm"); útil cuando hay varias sesiones el mismo día.
   String? scheduledTime;
 
+  /// Número en la secuencia de la semana (Día 1, Día 2…); null si no lleva sesión.
+  final int? sequence;
+
+  /// Marca del día: festivo | partido_simulado | evaluacion (y su nota).
+  final String? mark;
+  final String? markNote;
+
+  bool get isHoliday => mark == 'festivo';
+  bool get isMatchOrEvaluation => mark == 'partido_simulado' || mark == 'evaluacion';
+
+  /// "Festivo", "Partido simulado", "Evaluación" o null.
+  String? get markLabel => switch (mark) {
+        'festivo' => 'Festivo',
+        'partido_simulado' => 'Partido simulado',
+        'evaluacion' => 'Evaluación',
+        _ => null,
+      };
+
   MicroPlanDay({
     required this.day,
     required this.label,
@@ -217,6 +302,10 @@ class MicroPlanDay {
     required this.note,
     required this.components,
     this.plannedRpe,
+    this.scheduledTime,
+    this.sequence,
+    this.mark,
+    this.markNote,
   });
 
   int get throws => components.fold(0, (a, c) => a + c.throws);
@@ -288,6 +377,10 @@ class MicroPlanDay {
         note: j['note']?.toString(),
         components: _list(j['components']).map(MicroPlanComponent.fromJson).toList(),
         plannedRpe: (j['plannedRpe'] as num?)?.toInt(),
+        scheduledTime: j['scheduledTime']?.toString(),
+        sequence: (j['sequence'] as num?)?.toInt(),
+        mark: j['mark']?.toString(),
+        markNote: j['markNote']?.toString(),
       );
 }
 
@@ -393,7 +486,9 @@ class MicroPlanExisting {
   final String day;
   final String status;
   final int throws;
-  const MicroPlanExisting(this.id, this.day, this.status, this.throws);
+  /// Número de la sesión en la semana (Día N).
+  final int? sequence;
+  const MicroPlanExisting(this.id, this.day, this.status, this.throws, [this.sequence]);
   bool get isScheduled => status.trim().toLowerCase() == 'programada';
 }
 
@@ -420,6 +515,35 @@ class MicroPlan {
   /// VPM de la semana que se usa en la app (puede editarse).
   int weekVpm;
 
+  /// Lanzamientos por tanda por defecto del equipo (null = sin dividir).
+  final int? defaultThrowsPerSet;
+
+  /// Sesión que se está editando (su día trae lo que tiene hoy).
+  final String? editingSessionId;
+
+  /// Efectividad del atleta por código de ejercicio (0..1), últimos 120 días.
+  final Map<String, double> exerciseAverages;
+
+  /// Saldo de la semana: lanzamientos del 100 % (no se debería pasar).
+  final int weekTarget;
+
+  /// Avisos de la secuencia (p. ej. una sesión que no cabe por un festivo).
+  final List<String> sequenceNotes;
+
+  /// Días con compromiso de la Selección (doble carga) y su autorización.
+  List<DoubleLoadDay> doubleLoad;
+
+  /// Compromiso de la Selección del [day] (lunes … domingo), o null.
+  DoubleLoadDay? doubleLoadFor(String day) {
+    for (final d in doubleLoad) {
+      if (d.day == day) return d;
+    }
+    return null;
+  }
+
+  /// El [day] no se puede programar sin autorización de la Selección.
+  bool doubleLoadBlocked(String day) => doubleLoadFor(day)?.blocked ?? false;
+
   MicroPlan({
     required this.microcycleId,
     required this.macrocycleId,
@@ -436,6 +560,12 @@ class MicroPlan {
     required this.weekVpm,
     this.macroLoad,
     this.alerts,
+    this.defaultThrowsPerSet,
+    this.editingSessionId,
+    this.exerciseAverages = const {},
+    this.weekTarget = 0,
+    this.sequenceNotes = const [],
+    this.doubleLoad = const [],
   });
 
   int get weekThrows => days.fold(0, (a, d) => a + d.throws);
@@ -463,11 +593,23 @@ class MicroPlan {
       templateIsCustom: j['templateIsCustom'] == true,
       days: _list(j['days']).map(MicroPlanDay.fromJson).toList(),
       existing: _list(j['existing'])
-          .map((e) => MicroPlanExisting(_s(e['trainingSessionId']), _s(e['day']), _s(e['status']), _i(e['throws'])))
+          .map((e) => MicroPlanExisting(_s(e['trainingSessionId']), _s(e['day']), _s(e['status']), _i(e['throws']),
+              (e['sequence'] as num?)?.toInt()))
           .toList(),
       weekVpm: vpm.calculated,
       macroLoad: j['macroLoad'] is Map<String, dynamic> ? MicroPlanMacroLoad.fromJson(_map(j['macroLoad'])) : null,
       alerts: j['alerts'] is Map<String, dynamic> ? PlanningAlerts.fromJson(_map(j['alerts'])) : null,
+      defaultThrowsPerSet: (j['defaultThrowsPerSet'] as num?)?.toInt(),
+      editingSessionId: j['editingSessionId']?.toString(),
+      weekTarget: (j['weekTarget'] as num?)?.toInt() ?? 0,
+      sequenceNotes: (j['sequenceNotes'] is List) ? (j['sequenceNotes'] as List).map((e) => '$e').toList() : const [],
+      doubleLoad: (j['doubleLoad'] is List)
+          ? (j['doubleLoad'] as List).whereType<Map<String, dynamic>>().map(DoubleLoadDay.fromJson).toList()
+          : const [],
+      exerciseAverages: {
+        for (final a in _list(j['exerciseAverages']))
+          if (a['code'] != null) a['code'].toString().toUpperCase(): (a['effectiveness'] as num?)?.toDouble() ?? 0,
+      },
     );
   }
 
@@ -477,15 +619,18 @@ class MicroPlan {
         'vpm': weekVpm,
         'replaceExisting': replaceExisting,
         'append': append,
+        if (editingSessionId != null) 'sessionId': editingSessionId,
         'days': [
           for (final d in days)
-            if (!d.blocked && d.throws > 0 && (onlyDay == null || d.day == onlyDay))
+            // Los días con la Selección sin autorización no se envían.
+            if (!d.blocked && d.throws > 0 && !doubleLoadBlocked(d.day) && (onlyDay == null || d.day == onlyDay))
               {
                 'day': d.day,
                 'percent': weekVpm <= 0 ? 0 : d.throws / weekVpm,
                 'duration': d.duration,
                 'plannedRpe': d.plannedRpe,
                 'scheduledTime': d.scheduledTime,
+                'sequence': d.sequence,
                 'components': d.components.map((c) => c.toJson()).toList(),
               },
         ],

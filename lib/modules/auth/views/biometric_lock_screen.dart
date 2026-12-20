@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_button.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/services/biometric_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/network/app_messenger.dart';
 import '../../../core/utils/navigation_helper.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Pantalla de bloqueo biométrico.
 /// Se muestra al abrir la app o al volver del segundo plano
@@ -70,39 +74,14 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
       }
     }
 
-    // Sin sesión válida → iniciar sesión con las credenciales guardadas
-    final credentials = await sessionProvider.getCredentials();
-
-    if (credentials == null) {
-      // No hay credenciales guardadas → enviar al login
-      if (!mounted) return;
-      setState(() => _isAuthenticating = false);
-      Navigator.of(context).pushReplacementNamed('/');
-      return;
-    }
-
-    // Llamar a la API de inicio de sesión para obtener datos actualizados
-    final result = await _authService.signIn(
-      credentials.email,
-      credentials.password,
-    );
-
+    // Sin sesión vigente: la contraseña no se guarda en el dispositivo, así
+    // que hay que iniciar sesión de nuevo.
     if (!mounted) return;
     setState(() => _isAuthenticating = false);
-
-    if (result != null && result['success'] == true) {
-      // Actualizar la sesión con los datos frescos del servidor
-      await sessionProvider
-          .saveSession(result['data'] as Map<String, dynamic>);
-      if (!mounted) return;
-      NavigationHelper.goToDashboard(context);
-    } else {
-      // Credenciales caducadas o error → mostrar mensaje y opción de ir al login
-      final message = (result != null && result['message'] != null)
-          ? result['message'] as String
-          : 'No se pudo verificar tu sesión.';
-      setState(() => _errorMessage = message);
-    }
+    await _authService.logoutLocal();
+    if (!mounted) return;
+    Navigator.of(context).pushReplacementNamed('/');
+    AppMessenger.showAfterFrame(AppMessenger.sessionExpiredMessage);
   }
 
   @override
@@ -111,7 +90,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -128,16 +107,15 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
             children: [
               // Logo
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40),
-                child: Image.asset(
-                  'assets/images/isologo-horizontal.png',
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s40),
+                child: SvgPicture.asset(
+                  'assets/images/isologo-h-crema.svg',
+                  semanticsLabel: 'Boccia Coaching',
                   height: 80,
                   fit: BoxFit.contain,
-                  color: AppColors.white,
-                  colorBlendMode: BlendMode.srcIn,
                 ),
               ),
-              const SizedBox(height: 48),
+              const SizedBox(height: AppSpace.s48),
 
               // Icono de biometría
               Container(
@@ -153,38 +131,38 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
                   color: AppColors.white,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.s24),
 
               // Texto informativo
               Text(
                 'Desbloquear con $_biometricLabel',
                 style: const TextStyle(
                   color: AppColors.white,
-                  fontSize: 18,
+                  fontSize: AppType.titleSm,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Text(
                 'Usa $_biometricLabel para acceder a la aplicación',
                 style: TextStyle(
                   color: AppColors.white.withAlpha(179),
-                  fontSize: 14,
+                  fontSize: AppType.body,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 48),
+              const SizedBox(height: AppSpace.s48),
 
               // Mensaje de error si la API falla
               if (_errorMessage != null) ...[
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s32),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12),
+                        horizontal: AppSpace.s12, vertical: AppSpace.s12),
                     decoration: BoxDecoration(
                       color: Colors.white.withAlpha(25),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       border: Border.all(
                           color: Colors.white.withAlpha(77)),
                     ),
@@ -192,13 +170,13 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
                       children: [
                         const Icon(Icons.error_outline,
                             color: Colors.white, size: 18),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AppSpace.s8),
                         Expanded(
                           child: Text(
                             _errorMessage!,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 13,
+                              fontSize: AppType.bodySm,
                               fontWeight: FontWeight.w500,
                               height: 1.4,
                             ),
@@ -208,7 +186,7 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.s16),
                 // Botón para ir al login manual
                 TextButton(
                   onPressed: () {
@@ -218,37 +196,22 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
                     'Iniciar sesión con correo y contraseña',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 14,
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.w600,
                       decoration: TextDecoration.underline,
                       decorationColor: Colors.white,
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s8),
               ],
 
               // Botón para reintentar
               if (!_isAuthenticating && _errorMessage == null)
-                ElevatedButton.icon(
+                AppButton.inverse(
                   onPressed: _authenticate,
                   icon: const Icon(Icons.fingerprint),
-                  label: Text('Usar $_biometricLabel'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.white,
-                    foregroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 32,
-                      vertical: 14,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: Text('Usar $_biometricLabel'),
                 )
               else if (_isAuthenticating)
                 const CircularProgressIndicator(

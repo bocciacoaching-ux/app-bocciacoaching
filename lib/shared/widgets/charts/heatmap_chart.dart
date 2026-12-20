@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_dimens.dart';
 
 class HeatmapChart extends StatelessWidget {
   final List<Map<String, double>> coordinates;
@@ -12,9 +13,9 @@ class HeatmapChart extends StatelessWidget {
       aspectRatio: 1,
       child: Container(
         decoration: BoxDecoration(
-          border: Border.all(color: AppColors.neutral7),
-          borderRadius: BorderRadius.circular(8),
-          color: AppColors.neutral9,
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          color: AppColors.background,
         ),
         child: Stack(
           children: [
@@ -34,7 +35,7 @@ class HeatmapChart extends StatelessWidget {
             Center(
               child: Text(
                 "Mapa de Calor",
-                style: TextStyle(color: AppColors.neutral6, fontWeight: FontWeight.bold),
+                style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold),
               ),
             ),
           ],

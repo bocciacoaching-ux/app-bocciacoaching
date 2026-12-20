@@ -189,3 +189,46 @@ String? componentKeyFromPartName(String? partName) {
   if (n.contains('escenar') || n.contains('juego')) return 'escenarios';
   return null;
 }
+
+/// Rendimiento del atleta por distancia (cada 0,5 m) en sus últimas
+/// evaluaciones de control de fuerza y de dirección.
+/// `GET /api/v1/athletes/{id}/distance-profile`.
+class DistancePoint {
+  final double meters;
+  final int throws;
+  final double percent;
+  final double hitPercent;
+  const DistancePoint(this.meters, this.throws, this.percent, this.hitPercent);
+
+  factory DistancePoint.fromJson(Map<String, dynamic> j) =>
+      DistancePoint(_dn(j['meters']) ?? 0, _i(j['throws']), _dn(j['percent']) ?? 0, _dn(j['hitPercent']) ?? 0);
+}
+
+class DistanceProfile {
+  final int evaluations;
+  final DateTime? lastDate;
+  final List<DistancePoint> points;
+
+  /// Distancias (m) con menor rendimiento, de la peor a la mejor.
+  final List<double> weakest;
+
+  const DistanceProfile({this.evaluations = 0, this.lastDate, this.points = const [], this.weakest = const []});
+
+  bool get hasData => weakest.isNotEmpty;
+
+  DistancePoint? at(double meters) {
+    for (final p in points) {
+      if ((p.meters - meters).abs() < 0.01) return p;
+    }
+    return null;
+  }
+
+  factory DistanceProfile.fromJson(Map<String, dynamic> j) => DistanceProfile(
+        evaluations: _i(j['evaluations']),
+        lastDate: _date(j['lastDate']),
+        points: (j['points'] is List)
+            ? (j['points'] as List).whereType<Map<String, dynamic>>().map(DistancePoint.fromJson).toList()
+            : const [],
+        weakest: (j['weakest'] is List) ? (j['weakest'] as List).map((e) => _dn(e) ?? 0).where((e) => e > 0).toList() : const [],
+      );
+}

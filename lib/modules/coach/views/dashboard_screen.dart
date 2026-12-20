@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../../core/services/planning_names_service.dart';
 import '../../shared/views/evaluations_screen.dart';
-import '../../../shared/widgets/notifications_bottom_sheet.dart';
+import '../../../shared/widgets/setup_progress_card.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../../shared/widgets/team_selector_chip.dart';
@@ -25,6 +26,10 @@ import '../../../shared/widgets/notification_ui.dart';
 import 'quizzes_screen.dart';
 import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../shared/widgets/new_user_home.dart';
+import '../widgets/coach_dashboard_widgets.dart';
 // Widget para el logo BOCCIA COACHING
 class BocciaLogo extends StatelessWidget {
   final double size;
@@ -38,8 +43,14 @@ class BocciaLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // En modo oscuro va la versión crema oficial del logo.
+    if (AppColors.isDark) {
+      return SvgPicture.asset('assets/images/isologo-h-crema.svg',
+          semanticsLabel: 'Boccia Coaching', height: size, fit: BoxFit.contain);
+    }
     return Image.asset(
       'assets/images/isologo-horizontal.png',
+      semanticLabel: 'Boccia Coaching',
       height: size,
       fit: BoxFit.contain,
     );
@@ -81,7 +92,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           teamProvider: context.read<TeamProvider>(),
           statsProvider: context.read<StatisticsProvider>(),
         );
-    return !context.read<OnboardingProvider>().isComplete(steps);
+    return context.read<OnboardingProvider>().showSetup(steps);
   }
 
   // Stats desde la API (con fallback a 0)
@@ -206,6 +217,12 @@ class _DashboardScreenState extends State<DashboardScreen>
       final onboarding = context.read<OnboardingProvider>();
       await onboarding.loadFor(coachId);
       await onboarding.syncEvaluationFlagFrom(stats);
+      if (!mounted) return;
+      await onboarding.markSetupStartedIfPending(
+        session: session,
+        teamProvider: context.read<TeamProvider>(),
+        statsProvider: stats,
+      );
     }
   }
 
@@ -224,19 +241,34 @@ class _DashboardScreenState extends State<DashboardScreen>
       key: _scaffoldKey,
       backgroundColor: AppColors.background,
       appBar: AppBar(
+        // Inicio: en escritorio el menú lateral es fijo; sin esto la barra
+        // muestra «volver» hacia la pantalla anterior al login.
+        automaticallyImplyLeading: !AppScaffold.usesPersistentDrawer(context),
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: TeamSelectorChip(
           teamName: selectedName,
-          teamFlag: '',
+          teamFlag: selected?.flag ?? '',
           teamSubtitle: selectedCountry,
           teamImageUrl: selected?.image,
-          onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+          // Sin equipo: lleva directo a crearlo.
+          emptyAction: 'Crear equipo',
+          onTap: selected != null
+              ? () => _scaffoldKey.currentState?.openEndDrawer()
+              : () async {
+                  final created = await Navigator.of(context).pushNamed(AppRoutes.teamForm);
+                  if (created == true && mounted) {
+                    final session = context.read<SessionProvider>().session;
+                    if (session != null) {
+                      context.read<TeamProvider>().fetchTeams(session.userId);
+                    }
+                  }
+                },
         ),
         actions: [
           _buildNotificationButton(),
           const ProfileMenuButton(),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
         ],
       ),
       drawer: AppDrawer(
@@ -267,7 +299,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildNotificationButton() =>
-      NotificationBell(onPressed: () => showNotificationsBottomSheet(context));
+      NotificationBell();
 
   Widget _buildMobileLayout() {
     // Inicio con datos reales del equipo (GET /v1/teams/{id}/home). Si la
@@ -276,7 +308,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       return ResponsiveUtils.constrainedContainer(
         maxWidth: 1440,
         child: CoachTeamHome(
-          quickActions: _buildQuickActions(),
+          quickActions: _buildQuickActionsBar(),
           onOpenEvaluations: () => setState(() => _selectedIndex = 1),
           onRefresh: _loadDashboardData,
           fallback: _buildContent,
@@ -285,7 +317,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, 8 + bottomPadding),
+      padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8 + bottomPadding),
       child: ResponsiveUtils.constrainedContainer(
         child: _isNewUser ? _buildEmptyStateContent() : _buildContent(),
       ),
@@ -300,30 +332,30 @@ class _DashboardScreenState extends State<DashboardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         // ── Saludo ─────────────────────────────────────────────────
         Builder(builder: (context) {
           final firstName =
               context.watch<SessionProvider>().session?.firstName ?? 'Usuario';
           return Text('¡Hola, $firstName! 👋',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold, color: AppColors.black));
+                  fontWeight: FontWeight.bold, color: AppColors.textStrong));
         }),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         Text('Resumen general de tus atletas y actividades',
             style: Theme.of(context)
                 .textTheme
                 .bodyMedium
                 ?.copyWith(color: AppColors.textSecondary)),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
 
         // ── Tarjetas de estadísticas rápidas ────────────────────────
         _buildStatsGrid(),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
 
         // ── Acciones rápidas ────────────────────────────────────────
         _buildQuickActions(),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
 
         // ── Atletas destacados + actividad reciente ─────────────────
         // En pantallas anchas se muestran en dos columnas.
@@ -331,11 +363,11 @@ class _DashboardScreenState extends State<DashboardScreen>
           left: _buildTopAthletesSection(),
           right: _buildRecentActivitySection(),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
 
         // ── Próximas evaluaciones ───────────────────────────────────
         _buildUpcomingSection(),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
       ],
     );
   }
@@ -355,8 +387,8 @@ class _DashboardScreenState extends State<DashboardScreen>
       ),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
+      mainAxisSpacing: AppSpace.s12,
+      crossAxisSpacing: AppSpace.s12,
       childAspectRatio: ResponsiveUtils.valueByDevice<double>(
         context,
         mobile: 1.3,
@@ -415,17 +447,11 @@ class _DashboardScreenState extends State<DashboardScreen>
     required Color bgColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,28 +463,28 @@ class _DashboardScreenState extends State<DashboardScreen>
             height: 36,
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(icon, color: color, size: 20),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: AppType.title,
               fontWeight: FontWeight.bold,
-              color: AppColors.black,
+              color: AppColors.textStrong,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11,
+            style: TextStyle(
+              fontSize: AppType.caption,
               color: AppColors.textSecondary,
             ),
           ),
@@ -470,17 +496,11 @@ class _DashboardScreenState extends State<DashboardScreen>
   /// Tarjeta de estadística con un indicador de carga.
   Widget _statCardPlaceholder({required String label}) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -492,29 +512,29 @@ class _DashboardScreenState extends State<DashboardScreen>
             height: 36,
             decoration: BoxDecoration(
               color: AppColors.secondary20,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: const Padding(
-              padding: EdgeInsets.all(8),
+              padding: EdgeInsets.all(AppSpace.s8),
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           Container(
             width: 48,
             height: 16,
             decoration: BoxDecoration(
               color: AppColors.textSecondary.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11,
+            style: TextStyle(
+              fontSize: AppType.caption,
               color: AppColors.textSecondary,
             ),
           ),
@@ -531,17 +551,11 @@ class _DashboardScreenState extends State<DashboardScreen>
     required Color bgColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: AppShadow.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -555,7 +569,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 height: 36,
                 decoration: BoxDecoration(
                   color: bgColor.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Icon(icon, color: color.withValues(alpha: 0.4), size: 20),
               ),
@@ -575,22 +589,22 @@ class _DashboardScreenState extends State<DashboardScreen>
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           Text(
             '—',
             style: TextStyle(
-              fontSize: 20,
+              fontSize: AppType.title,
               fontWeight: FontWeight.bold,
               color: AppColors.textSecondary.withValues(alpha: 0.5),
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11,
+            style: TextStyle(
+              fontSize: AppType.caption,
               color: AppColors.textSecondary,
             ),
           ),
@@ -599,7 +613,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 9,
+              fontSize: AppType.caption,
               color: AppColors.textSecondary.withValues(alpha: 0.7),
             ),
           ),
@@ -613,7 +627,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionHeader('Acciones Rápidas'),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Row(
           children: [
             Expanded(
@@ -625,7 +639,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 onTap: () => setState(() => _selectedIndex = 1),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: _quickActionButton(
                 icon: Icons.person_add_outlined,
@@ -642,7 +656,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: _quickActionButton(
                 icon: Icons.group_outlined,
@@ -659,55 +673,88 @@ class _DashboardScreenState extends State<DashboardScreen>
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: _quickActionButton(
                 icon: Icons.fitness_center_outlined,
                 label: 'Entrenamiento',
-                color: AppColors.accent5,
-                bgColor: AppColors.accent5.withValues(alpha: 0.1),
+                color: AppColors.chart2,
+                bgColor: AppColors.chart2.withValues(alpha: 0.1),
                 onTap: () => Navigator.of(context)
                     .pushNamed('/microcycle-overview'),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         // Entrenamiento teórico: cuestionarios del reglamento World Boccia.
         InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: () => FeatureGate.run(context, FeatureKeys.coachTheory,
               () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QuizzesScreen()))),
           child: Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpace.s12),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.neutral8),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(children: [
               Container(
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: AppColors.accent4.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.chart4.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: const Icon(Icons.menu_book_rounded, color: AppColors.accent4),
+                child: Icon(Icons.menu_book_rounded, color: AppColors.chart4),
               ),
-              const SizedBox(width: 12),
-              const Expanded(
+              const SizedBox(width: AppSpace.s12),
+              Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Entrenamiento teórico', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+                  Text('Entrenamiento teórico', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
                   Text('Cuestionarios del reglamento para tus sesiones',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.neutral5),
+              Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
             ]),
           ),
         ),
       ],
+    );
+  }
+
+  /// Acciones rápidas del inicio con datos: una fila compacta (se desliza en el celular).
+  Widget _buildQuickActionsBar() {
+    final nav = Navigator.of(context);
+    final actions = <(IconData, String, VoidCallback)>[
+      (Icons.add_rounded, 'Nueva evaluación', () => setState(() => _selectedIndex = 1)),
+      (Icons.play_arrow_rounded, 'Entrenamiento en vivo', () => nav.pushNamed(AppRoutes.liveTrainings)),
+      (Icons.fitness_center_outlined, 'Entrenamiento', () => nav.pushNamed(AppRoutes.microcycleOverview)),
+      (Icons.calendar_month_outlined, 'Planificación', () => nav.pushNamed(AppRoutes.macrocycles)),
+      (Icons.group_outlined, 'Atletas', () => nav.pushNamed(AppRoutes.athletes, arguments: {
+            'teamName': _selectedTeam,
+            'teamFlag': _selectedFlag,
+            'teamSubtitle': _selectedSubtitle,
+          })),
+      (Icons.bar_chart_rounded, 'Estadísticas', () => nav.pushNamed(AppRoutes.statistics)),
+      (Icons.favorite_outline_rounded, 'Bienestar', () => nav.pushNamed(AppRoutes.teamWellness)),
+      (
+        Icons.menu_book_rounded,
+        'Entrenamiento teórico',
+        () => FeatureGate.run(context, FeatureKeys.coachTheory,
+            () => nav.push(MaterialPageRoute(builder: (_) => const QuizzesScreen()))),
+      ),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        for (final (i, a) in actions.indexed) ...[
+          if (i > 0) const SizedBox(width: AppSpace.s8),
+          AppButton.secondary(onPressed: a.$3, icon: Icon(a.$1, size: 18), size: AppButtonSize.sm, color: AppColors.primaryStrong, child: Text(a.$2)),
+        ],
+      ]),
     );
   }
 
@@ -721,18 +768,12 @@ class _DashboardScreenState extends State<DashboardScreen>
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s16, horizontal: AppSpace.s12),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.neutral8),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.black.withValues(alpha: 0.03),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: AppColors.border),
+          boxShadow: AppShadow.sm,
         ),
         child: Column(
           children: [
@@ -741,16 +782,16 @@ class _DashboardScreenState extends State<DashboardScreen>
               height: 44,
               decoration: BoxDecoration(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Icon(icon, color: color, size: 22),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 12,
+              style: TextStyle(
+                fontSize: AppType.label,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
                 height: 1.3,
@@ -777,26 +818,20 @@ class _DashboardScreenState extends State<DashboardScreen>
             },
           );
         }),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: AppShadow.sm,
           ),
           child: Column(
             children: [
               for (int i = 0; i < _topAthletes.length; i++) ...[
                 _athleteRow(_topAthletes[i], rank: i + 1),
                 if (i < _topAthletes.length - 1)
-                  Divider(color: AppColors.neutral8, height: 20),
+                  Divider(color: AppColors.border, height: 20),
               ],
             ],
           ),
@@ -821,35 +856,35 @@ class _DashboardScreenState extends State<DashboardScreen>
           width: 24,
           height: 24,
           decoration: BoxDecoration(
-            color: rank == 1 ? AppColors.accent2x10 : AppColors.neutral9,
-            borderRadius: BorderRadius.circular(6),
+            color: rank == 1 ? AppColors.chart5Bg : AppColors.background,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Center(
             child: Text(
               '$rank',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: AppType.caption,
                 fontWeight: FontWeight.bold,
-                color: rank == 1 ? AppColors.accent2 : AppColors.textSecondary,
+                color: rank == 1 ? AppColors.chart5Text : AppColors.textSecondary,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         // Avatar
         CircleAvatar(
           radius: 18,
           backgroundColor: AppColors.secondary,
           child: Text(
             athlete['initials'],
-            style: const TextStyle(
-              color: AppColors.actionSecondaryInverted,
+            style: TextStyle(
+              color: AppColors.onSecondary,
               fontWeight: FontWeight.bold,
-              fontSize: 11,
+              fontSize: AppType.caption,
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         // Name + trend
         Expanded(
           child: Column(
@@ -857,13 +892,13 @@ class _DashboardScreenState extends State<DashboardScreen>
             children: [
               Text(
                 athlete['name'],
-                style: const TextStyle(
-                  fontSize: 13,
+                style: TextStyle(
+                  fontSize: AppType.bodySm,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpace.s2),
               Row(
                 children: [
                   Icon(
@@ -871,14 +906,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                         ? Icons.trending_up_rounded
                         : Icons.trending_down_rounded,
                     size: 14,
-                    color: isUp ? AppColors.success : AppColors.error,
+                    color: isUp ? AppColors.trendUp : AppColors.trendDown,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpace.s4),
                   Text(
                     isUp ? 'En progreso' : 'Necesita atención',
                     style: TextStyle(
-                      fontSize: 11,
-                      color: isUp ? AppColors.success : AppColors.error,
+                      fontSize: AppType.caption,
+                      color: isUp ? AppColors.trendUp : AppColors.trendDown,
                     ),
                   ),
                 ],
@@ -893,20 +928,20 @@ class _DashboardScreenState extends State<DashboardScreen>
             Text(
               '${effectiveness.toStringAsFixed(1)}%',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: AppType.body,
                 fontWeight: FontWeight.bold,
                 color: progressColor,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             SizedBox(
               width: 50,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
                 child: LinearProgressIndicator(
                   value: effectiveness / 100,
                   minHeight: 4,
-                  backgroundColor: AppColors.neutral8,
+                  backgroundColor: AppColors.surfaceVariant,
                   valueColor: AlwaysStoppedAnimation<Color>(progressColor),
                 ),
               ),
@@ -922,18 +957,12 @@ class _DashboardScreenState extends State<DashboardScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionHeader('Actividad Reciente'),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         Container(
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: AppShadow.sm,
           ),
           child: Column(
             children: [
@@ -941,7 +970,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 _activityTile(_recentActivity[i]),
                 if (i < _recentActivity.length - 1)
                   Divider(
-                    color: AppColors.neutral8,
+                    color: AppColors.border,
                     height: 1,
                     indent: 68,
                   ),
@@ -955,7 +984,7 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   Widget _activityTile(Map<String, dynamic> activity) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
       child: Row(
         children: [
           Container(
@@ -963,7 +992,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             height: 40,
             decoration: BoxDecoration(
               color: (activity['color'] as Color).withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(
               activity['icon'] as IconData,
@@ -971,24 +1000,24 @@ class _DashboardScreenState extends State<DashboardScreen>
               size: 20,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   activity['title'],
-                  style: const TextStyle(
-                    fontSize: 13,
+                  style: TextStyle(
+                    fontSize: AppType.bodySm,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   activity['subtitle'],
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: TextStyle(
+                    fontSize: AppType.label,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -997,9 +1026,9 @@ class _DashboardScreenState extends State<DashboardScreen>
           ),
           Text(
             activity['time'],
-            style: const TextStyle(
-              fontSize: 11,
-              color: AppColors.neutral5,
+            style: TextStyle(
+              fontSize: AppType.caption,
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -1009,14 +1038,14 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   Widget _buildUpcomingSection() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.primary, AppColors.primary80],
+          colors: [AppColors.primaryFill, AppColors.primary80],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
@@ -1024,13 +1053,13 @@ class _DashboardScreenState extends State<DashboardScreen>
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.onColorOverlay,
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: const Icon(Icons.calendar_today_rounded,
                 color: AppColors.white, size: 22),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1038,33 +1067,33 @@ class _DashboardScreenState extends State<DashboardScreen>
                 const Text(
                   'Evaluaciones pendientes',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.body,
                     fontWeight: FontWeight.bold,
                     color: AppColors.white,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text(
                   'Tienes $_pendingEvaluations evaluaciones por completar esta semana',
                   style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.white.withValues(alpha: 0.85),
+                    fontSize: AppType.label,
+                    color: AppColors.onColorMuted,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
             decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(8),
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: const Text(
+            child: Text(
               'Ver',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppType.label,
                 fontWeight: FontWeight.bold,
                 color: AppColors.primary,
               ),
@@ -1080,46 +1109,23 @@ class _DashboardScreenState extends State<DashboardScreen>
   // ════════════════════════════════════════════════════════════════════════════
 
   Widget _buildEmptyStateContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 8),
-        // ── Saludo ─────────────────────────────────────────────────
-        Text('¡Bienvenido a Boccia Coaching! 🎉',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold, color: AppColors.black)),
-        const SizedBox(height: 4),
-        Text('Comienza a configurar tu equipo y tus evaluaciones',
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: AppColors.textSecondary)),
-        const SizedBox(height: 24),
-
-        // ── Onboarding progress ─────────────────────────────────────
-        _buildOnboardingProgress(),
-        const SizedBox(height: 24),
-
-        // ── Pasos para empezar ──────────────────────────────────────
-        _buildGettingStartedSteps(),
-        const SizedBox(height: 24),
-
-        // ── Empty stats placeholders ────────────────────────────────
-        _buildEmptyStatsGrid(),
-        const SizedBox(height: 24),
-
-        // ── CTA principal ───────────────────────────────────────────
-        _buildEmptyStateCTA(),
-        const SizedBox(height: 24),
-
-        // ── Tip informativo ─────────────────────────────────────────
-        _buildTipCard(),
-        const SizedBox(height: 24),
+    final session = context.watch<SessionProvider>().session;
+    return NewUserHome(
+      firstName: session?.firstName ?? '',
+      setupCard: _buildSetupCard(),
+      tip: 'La evaluación de fuerza consiste en 36 tiros en 6 cajones y 3 distancias. '
+          'Así puedes analizar la efectividad, la precisión y la fatiga de cada atleta.',
+      previewKpis: [
+        CoachKpi(Icons.groups_rounded, AppColors.primary, 'Atletas', '$_totalAthletes',
+            _totalAthletes == 0 ? 'Todavía sin atletas' : 'En tu equipo'),
+        CoachKpi(Icons.assignment_turned_in_outlined, AppColors.chart3, 'Evaluaciones', '0', 'Últimos 30 días'),
+        CoachKpi(Icons.trending_up_rounded, AppColors.chart2, 'Rendimiento medio', '—', 'Tras la primera evaluación'),
+        CoachKpi(Icons.event_note_outlined, AppColors.chart6, 'Sesiones', '0', 'Esta semana'),
       ],
     );
   }
 
-  Widget _buildOnboardingProgress() {
+  Widget _buildSetupCard() {
     final session = context.watch<SessionProvider>().session;
     if (session == null) return const SizedBox.shrink();
     final onboarding = context.watch<OnboardingProvider>();
@@ -1128,507 +1134,35 @@ class _DashboardScreenState extends State<DashboardScreen>
       teamProvider: context.watch<TeamProvider>(),
       statsProvider: context.watch<StatisticsProvider>(),
     );
-    final completed = onboarding.completedCount(steps);
-    final total = steps.length;
-    final pct = total == 0 ? 0 : (completed / total * 100).round();
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary10,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.primary10,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.rocket_launch_rounded,
-                    color: AppColors.primary, size: 20),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Tu progreso de configuración',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.black,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$completed de $total pasos completados',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.accent2x10,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '$pct%',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.accent2,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: total == 0 ? 0 : completed / total,
-              minHeight: 8,
-              backgroundColor: AppColors.neutral8,
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppColors.primary),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGettingStartedSteps() {
-    final session = context.watch<SessionProvider>().session;
-    if (session == null) return const SizedBox.shrink();
-    final onboarding = context.watch<OnboardingProvider>();
-    final steps = onboarding.stepsFor(
-      session: session,
-      teamProvider: context.watch<TeamProvider>(),
-      statsProvider: context.watch<StatisticsProvider>(),
-    );
-
-    // Mapeo de iconos / colores / acciones por id de paso (rol coach).
-    final visualByStepId = <String, Map<String, dynamic>>{
-      'account': {
-        'icon': Icons.check_circle_rounded,
-        'color': AppColors.success,
-        'onTap': null,
-      },
-      'team': {
-        'icon': Icons.group_add_outlined,
-        'color': AppColors.primary,
-        'onTap': () => Navigator.of(context).pushNamed(AppRoutes.teamForm),
-      },
-      'athletes': {
-        'icon': Icons.person_add_alt_1_outlined,
-        'color': AppColors.primary70,
-        'onTap': () => Navigator.of(context).pushNamed(
-              '/athletes',
-              arguments: {
-                'teamName': _selectedTeam,
-                'teamFlag': _selectedFlag,
-                'teamSubtitle': _selectedSubtitle,
-              },
-            ),
-      },
-      'evaluation': {
-        'icon': Icons.assignment_outlined,
-        'color': AppColors.info,
-        'onTap': () => setState(() => _selectedIndex = 1),
-      },
-    };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader('Primeros Pasos'),
-        const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              for (int i = 0; i < steps.length; i++) ...[
-                _onboardingStepTile(
-                  steps[i],
-                  visual: visualByStepId[steps[i].id] ?? const {},
-                  stepNumber: i + 1,
-                ),
-                if (i < steps.length - 1)
-                  Divider(color: AppColors.neutral8, height: 1, indent: 68),
-              ],
-            ],
-          ),
+    return SetupProgressCard(
+      steps: steps,
+      actions: {
+        'account': const SetupStepAction(Icons.check_circle_rounded),
+        'team': SetupStepAction(
+          Icons.group_add_outlined,
+          () => Navigator.of(context).pushNamed(AppRoutes.teamForm),
         ),
-      ],
-    );
-  }
-
-  Widget _onboardingStepTile(
-    OnboardingStep step, {
-    required Map<String, dynamic> visual,
-    required int stepNumber,
-  }) {
-    final completed = step.completed;
-    final color = (visual['color'] as Color?) ?? AppColors.primary;
-    final icon = (visual['icon'] as IconData?) ?? Icons.circle_outlined;
-    final onTap = visual['onTap'] as VoidCallback?;
-
-    return InkWell(
-      onTap: completed ? null : onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: completed
-                    ? AppColors.successBg
-                    : color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
+        'athletes': SetupStepAction(
+          Icons.person_add_alt_1_outlined,
+          () => Navigator.of(context).pushNamed(
+                '/athletes',
+                arguments: {
+                  'teamName': _selectedTeam,
+                  'teamFlag': _selectedFlag,
+                  'teamSubtitle': _selectedSubtitle,
+                },
               ),
-              child: Icon(
-                icon,
-                color: completed ? AppColors.success : color,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    step.title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: completed
-                          ? AppColors.textSecondary
-                          : AppColors.textPrimary,
-                      decoration:
-                          completed ? TextDecoration.lineThrough : null,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    step.subtitle,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (completed)
-              const Icon(Icons.check_circle_rounded,
-                  color: AppColors.success, size: 22)
-            else
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'Iniciar',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-              ),
-          ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyStatsGrid() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _sectionHeader('Tu Resumen'),
-        const SizedBox(height: 12),
-        AdaptiveStatGrid(
-          itemHeight: 112,
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.55,
-          children: [
-            _emptyStatCard(
-              icon: Icons.group_outlined,
-              label: 'Atletas',
-              value: '0',
-              color: AppColors.primary,
-              bgColor: AppColors.primary10,
-            ),
-            _emptyStatCard(
-              icon: Icons.assignment_outlined,
-              label: 'Evaluaciones',
-              value: '0',
-              color: AppColors.primary70,
-              bgColor: AppColors.primary20,
-            ),
-            _emptyStatCard(
-              icon: Icons.trending_up_rounded,
-              label: 'Efectividad',
-              value: '—',
-              color: AppColors.neutral5,
-              bgColor: AppColors.neutral9,
-            ),
-            _emptyStatCard(
-              icon: Icons.pending_actions_outlined,
-              label: 'Pendientes',
-              value: '0',
-              color: AppColors.neutral5,
-              bgColor: AppColors.neutral9,
-            ),
-          ],
+        'evaluation': SetupStepAction(
+          Icons.assignment_outlined,
+          () => setState(() => _selectedIndex = 1),
         ),
-      ],
-    );
-  }
-
-  Widget _emptyStatCard({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-    required Color bgColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          // El bloque de texto se encoge si la tarjeta es más baja que su
-          // contenido (pantallas angostas / texto grande) en vez de desbordar.
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.bottomLeft,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.neutral5,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyStateCTA() {
-    final teams = context.watch<TeamProvider>().teams;
-    final bool hasNoTeam = teams.isEmpty;
-
-    return GestureDetector(
-      onTap: () {
-        if (hasNoTeam) {
-          Navigator.of(context).pushNamed(AppRoutes.teamForm);
-        } else {
-          setState(() => _selectedIndex = 1);
-        }
       },
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: hasNoTeam
-                ? [AppColors.accent2, AppColors.accent2.withValues(alpha: 0.8)]
-                : [AppColors.primary, AppColors.primary80],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: hasNoTeam
-                  ? AppColors.accent2.withValues(alpha: 0.4)
-                  : AppColors.primary40,
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(
-                  hasNoTeam ? Icons.group_add_rounded : Icons.play_arrow_rounded,
-                  color: AppColors.white,
-                  size: 30),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    hasNoTeam
-                        ? 'Crea tu primer equipo'
-                        : 'Comienza tu primera evaluación',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    hasNoTeam
-                        ? 'Registra tu equipo para empezar a gestionar tus atletas y evaluaciones'
-                        : 'Evalúa la fuerza y dirección de tus atletas con nuestro módulo especializado',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.white.withValues(alpha: 0.85),
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(Icons.arrow_forward_ios_rounded,
-                color: AppColors.white, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTipCard() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.infoBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary20),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(Icons.lightbulb_outline_rounded,
-                color: AppColors.primary, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '💡 ¿Sabías que…?',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.black,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'La evaluación de fuerza consiste en 36 tiros distribuidos en 6 cajones '
-                  'con 3 distancias diferentes. Esto permite analizar la efectividad, '
-                  'precisión y fatiga de cada atleta.',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      onClose: onboarding.closeSetup,
+      onGoToEvaluations: () {
+        onboarding.closeSetup();
+        setState(() => _selectedIndex = 1);
+      },
     );
   }
 
@@ -1642,10 +1176,10 @@ class _DashboardScreenState extends State<DashboardScreen>
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 16,
+          style: TextStyle(
+            fontSize: AppType.bodyLg,
             fontWeight: FontWeight.bold,
-            color: AppColors.black,
+            color: AppColors.textStrong,
           ),
         ),
         const Spacer(),
@@ -1654,8 +1188,8 @@ class _DashboardScreenState extends State<DashboardScreen>
             onTap: onAction,
             child: Text(
               actionLabel,
-              style: const TextStyle(
-                fontSize: 13,
+              style: TextStyle(
+                fontSize: AppType.bodySm,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primary,
               ),

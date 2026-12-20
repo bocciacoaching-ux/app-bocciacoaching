@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/wellness.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Colores e iconos del semaforo de disponibilidad.
 class ReadinessStyle {
@@ -22,32 +23,36 @@ class ReadinessStyle {
     this.semanticLabel,
   );
 
-  static const Color green = Color(0xFF1B9337);
-  static const Color amber = Color(0xFFD89A00);
-  static const Color red = Color(0xFFD32F2F);
+  /// Fondo sólido para poner [onColor] encima: con texto blanco usa la
+  /// versión de relleno (oscura en los dos temas) para que se lea en oscuro.
+  Color get fill => onColor == Colors.white ? AppColors.fillOf(color) : color;
+
+  static Color get green => AppColors.readinessGreen;
+  static Color get amber => AppColors.readinessAmber;
+  static Color get red => AppColors.readinessRed;
 
   static ReadinessStyle of(ReadinessLevel level) => switch (level) {
-        ReadinessLevel.green => const ReadinessStyle._(green,
-            Color(0x1A1B9337), Colors.white, Icons.check_circle_rounded,
+        ReadinessLevel.green => ReadinessStyle._(green,
+            AppColors.readinessGreen.withAlpha(0x1A), Colors.white, Icons.check_circle_rounded,
             'Verde'),
-        ReadinessLevel.yellow => const ReadinessStyle._(amber,
-            Color(0x1FD89A00), Colors.black87, Icons.warning_amber_rounded,
+        ReadinessLevel.yellow => ReadinessStyle._(amber,
+            AppColors.readinessAmber.withAlpha(0x1F), Colors.black87, Icons.warning_amber_rounded,
             'Amarillo'),
-        ReadinessLevel.red => const ReadinessStyle._(red, Color(0x1AD32F2F),
+        ReadinessLevel.red => ReadinessStyle._(red, AppColors.readinessRed.withAlpha(0x1A),
             Colors.white, Icons.error_rounded, 'Rojo'),
-        ReadinessLevel.unknown => const ReadinessStyle._(AppColors.neutral5,
-            AppColors.neutral9, Colors.white, Icons.history_rounded,
+        ReadinessLevel.unknown => ReadinessStyle._(AppColors.iconMuted,
+            AppColors.background, Colors.white, Icons.history_rounded,
             'Sin semáforo'),
       };
 
   /// Color de una opcion del cuestionario: de rojo (1) a verde (max).
   static Color forScore(int value, {int min = 1, int max = 5}) {
-    const scale = [
-      Color(0xFFD32F2F), // rojo
-      Color(0xFFEF6C00), // naranja
-      Color(0xFFD89A00), // ambar
-      Color(0xFF7CB342), // verde claro
-      Color(0xFF1B9337), // verde
+    final scale = [
+      AppColors.readinessRed, // rojo
+      AppColors.readinessAmber, // naranja
+      AppColors.readinessAmber, // ambar
+      AppColors.readinessGreen, // verde claro
+      AppColors.readinessGreen, // verde
     ];
     if (max <= min) return scale.last;
     final t = ((value - min) / (max - min)).clamp(0.0, 1.0);
@@ -88,26 +93,26 @@ class ReadinessChip extends StatelessWidget {
           : 'Registro anterior, escala distinta',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
         decoration: BoxDecoration(
-          color: hasLevel ? style.color : AppColors.neutral8,
-          borderRadius: BorderRadius.circular(20),
+          color: hasLevel ? style.fill : AppColors.surfaceVariant,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(style.icon,
                 size: 15,
-                color: hasLevel ? style.onColor : AppColors.neutral4),
-            const SizedBox(width: 5),
+                color: hasLevel ? style.onColor : AppColors.iconMuted),
+            const SizedBox(width: AppSpace.s4),
             Flexible(
               child: Text(
                 text,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppType.label,
                   fontWeight: FontWeight.w700,
-                  color: hasLevel ? style.onColor : AppColors.neutral4,
+                  color: hasLevel ? style.onColor : AppColors.textSecondary,
                 ),
               ),
             ),

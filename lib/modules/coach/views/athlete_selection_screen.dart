@@ -3,6 +3,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class AthleteSelectionScreen extends StatefulWidget {
   final String evaluationType;
 
@@ -90,7 +92,7 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
       maxContentWidth: AppContentWidth.compact,
       appBar: AppBar(
         title: Text(_getEvaluationTitle()),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryFill,
         foregroundColor: AppColors.white,
       ),
       body: SafeArea(
@@ -101,47 +103,47 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
           // Header
           Container(
             color: AppColors.surface,
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppSpace.s20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Elige la/o(s) atletas que harán la prueba',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: AppType.titleSm,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.black,
+                    color: AppColors.textStrong,
                   ),
                 ),
-                const SizedBox(height: 12),
-                const Text(
+                const SizedBox(height: AppSpace.s12),
+                Text(
                   'Escribe las primeras 3 letras del nombre del atleta y selecciónalo.',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.body,
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.s16),
                 // Search field
                 TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
                     hintText: 'Buscar atleta...',
-                    hintStyle: const TextStyle(color: AppColors.neutral7),
-                    prefixIcon: const Icon(Icons.search, color: AppColors.neutral5),
+                    hintStyle: TextStyle(color: AppColors.textSecondary),
+                    prefixIcon: Icon(Icons.search, color: AppColors.iconMuted),
                     filled: true,
                     fillColor: AppColors.background,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.neutral8),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.neutral8),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      borderSide: BorderSide(
                         color: AppColors.primary,
                         width: 2,
                       ),
@@ -154,28 +156,31 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
           // Athletes list
           Expanded(
             child: ListView.builder(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(context).padding.bottom),
+              padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s16 + MediaQuery.of(context).padding.bottom),
               itemCount: filteredAthletes.length,
               itemBuilder: (context, index) {
                 final athlete = filteredAthletes[index];
                 final isSelected = selectedAthletes.contains(athlete['name']);
 
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 12),
+                  margin: const EdgeInsets.only(bottom: AppSpace.s12),
                   decoration: BoxDecoration(
                     color: isSelected ? AppColors.infoBg : AppColors.surface,
                     border: Border.all(
-                      color: isSelected ? AppColors.primary : AppColors.neutral8,
+                      color: isSelected ? AppColors.primary : AppColors.surfaceVariant,
                       width: isSelected ? 2 : 1,
                     ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
+                      horizontal: AppSpace.s16,
+                      vertical: AppSpace.s12,
                     ),
-                    leading: GestureDetector(
+                    leading: Semantics(
+                      checked: isSelected,
+                      label: 'Seleccionar ${athlete['name']}',
+                      child: GestureDetector(
                       onTap: () {
                         setState(() {
                           if (isSelected) {
@@ -189,12 +194,12 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                         width: 24,
                         height: 24,
                         decoration: BoxDecoration(
-                          color: isSelected ? AppColors.primary : AppColors.surface,
+                          color: isSelected ? AppColors.primaryFill : AppColors.surface,
                           border: Border.all(
                             color: AppColors.primary,
                             width: 2,
                           ),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: isSelected
                             ? const Icon(
@@ -205,19 +210,20 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
                             : null,
                       ),
                     ),
+                    ),
                     title: Text(
                       athlete['name']!,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppType.bodyLg,
                         fontWeight: FontWeight.w600,
-                        color: isSelected ? AppColors.primary : AppColors.black,
+                        color: isSelected ? AppColors.primary : AppColors.textStrong,
                       ),
                     ),
                     subtitle: Text(
                       athlete['team']!,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.neutral6,
+                      style: TextStyle(
+                        fontSize: AppType.bodySm,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     onTap: () {
@@ -236,27 +242,18 @@ class _AthleteSelectionScreenState extends State<AthleteSelectionScreen> {
           ),
           // Start button
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppSpace.s20),
             child: SizedBox(
               width: double.infinity,
               height: 56,
-              child: ElevatedButton(
-                onPressed: _startTest,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.actionPrimaryDefault,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
+              child: AppButton.primary(onPressed: _startTest, expand: true, child: const Text(
                   'Comenzar Prueba',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.actionPrimaryInverted,
+                    color: AppColors.onColor,
                   ),
-                ),
-              ),
+                )),
             ),
           ),
         ],

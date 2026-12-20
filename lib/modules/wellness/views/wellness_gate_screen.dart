@@ -9,6 +9,8 @@ import '../../../data/providers/onboarding_provider.dart';
 import '../../../data/providers/team_provider.dart';
 import '../../../data/providers/wellness_provider.dart';
 import '../wellness_navigation.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Paso intermedio tras el login / al reanudar sesion (atletas): consulta
 /// `GET /wellness/me/today` y decide:
@@ -95,7 +97,7 @@ class _WellnessGateScreenState extends State<WellnessGateScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpace.s24),
                 child: failed
                     ? _ErrorView(
                         message: provider.errorMessage ??
@@ -103,16 +105,16 @@ class _WellnessGateScreenState extends State<WellnessGateScreen> {
                         onRetry: _check,
                         onLogout: _logout,
                       )
-                    : const Column(
+                    : Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           CircularProgressIndicator(color: AppColors.primary),
-                          SizedBox(height: 20),
+                          SizedBox(height: AppSpace.s20),
                           Text(
                             'Verificando tu bienestar de hoy…',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                                fontSize: 15, color: AppColors.textSecondary),
+                                fontSize: AppType.body, color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -141,25 +143,20 @@ class _ErrorView extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.cloud_off_rounded, size: 56, color: AppColors.neutral5),
-        const SizedBox(height: 16),
+        Icon(Icons.cloud_off_rounded, size: 56, color: AppColors.iconMuted),
+        const SizedBox(height: AppSpace.s16),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
+          style: TextStyle(fontSize: AppType.body, color: AppColors.textPrimary),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpace.s24),
         SizedBox(
           width: double.infinity,
           height: 52,
-          child: FilledButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Reintentar'),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-          ),
+          child: AppButton.primary(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         TextButton.icon(
           onPressed: onLogout,
           icon: const Icon(Icons.logout_rounded),

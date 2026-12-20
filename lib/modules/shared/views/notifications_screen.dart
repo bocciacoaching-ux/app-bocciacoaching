@@ -9,6 +9,8 @@ import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/notification_ui.dart';
 import 'notification_settings_screen.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Centro de notificaciones: encabezado de la marca, filtros por tipo,
 /// agrupadas por fecha (Hoy, Ayer, Esta semana, Anteriores), deslizar para
@@ -54,7 +56,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       backgroundColor: AppColors.background,
       body: Column(children: [
         _header(context, unread, provider.notifications.length),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         if (provider.notifications.isNotEmpty)
           NotificationFilters(
             kind: _kind,
@@ -71,31 +73,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
-  Widget _header(BuildContext context, int unread, int total) {
-    final top = MediaQuery.of(context).padding.top;
-    return Container(
-      padding: EdgeInsets.fromLTRB(8, top + 6, 8, 18),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.white),
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-          const Spacer(),
+  Widget _header(BuildContext context, int unread, int total) => NotificationsHeader(
+        title: 'Notificaciones',
+        subtitle: unread > 0
+            ? 'Tienes $unread sin leer de $total'
+            : total == 0
+                ? 'Sin notificaciones por ahora'
+                : 'Todo leído · $total en total',
+        icon: unread > 0 ? Icons.notifications_active_rounded : Icons.notifications_rounded,
+        actions: [
           if (unread > 0)
             TextButton.icon(
               onPressed: _markAll,
               style: TextButton.styleFrom(foregroundColor: AppColors.white),
               icon: const Icon(Icons.done_all_rounded, size: 18),
-              label: const Text('Marcar todas', style: TextStyle(fontWeight: FontWeight.w700)),
+              label: const Text('Marcar todas'),
             ),
           IconButton(
             tooltip: 'Preferencias',
@@ -103,66 +95,29 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const NotificationSettingsScreen())),
           ),
-        ]),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
-          child: Row(children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.white.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(unread > 0 ? Icons.notifications_active_rounded : Icons.notifications_rounded,
-                  color: AppColors.white, size: 26),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Notificaciones',
-                    style: TextStyle(color: AppColors.white, fontSize: 22, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 2),
-                Text(
-                  unread > 0
-                      ? 'Tienes $unread sin leer de $total'
-                      : total == 0
-                          ? 'Sin notificaciones por ahora'
-                          : 'Todo leído · $total en total',
-                  style: TextStyle(color: AppColors.white.withValues(alpha: 0.85), fontSize: 13),
-                ),
-              ]),
-            ),
-          ]),
-        ),
-      ]),
-    );
-  }
+        ],
+      );
 
   Widget _body(NotificationProvider provider) {
     if (provider.isLoading && provider.notifications.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
     if (provider.hasError && provider.notifications.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(32),
+          padding: const EdgeInsets.all(AppSpace.s32),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
               width: 80,
               height: 80,
-              decoration: const BoxDecoration(color: AppColors.errorBg, shape: BoxShape.circle),
-              child: const Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
+              decoration: BoxDecoration(color: AppColors.errorBg, shape: BoxShape.circle),
+              child: Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             Text(provider.errorMessage ?? 'No se pudieron cargar las notificaciones.',
-                textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar'),
-            ),
+                textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+            const SizedBox(height: AppSpace.s16),
+            AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
           ]),
         ),
       );
@@ -180,14 +135,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             )
           : ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + bottom),
+              padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s4, AppSpace.s16, AppSpace.s24 + bottom),
               children: [
                 for (final g in _groups) ..._group(g, list.where((n) => n.dayGroup == g).toList()),
                 if (list.any((n) => !n.isRead && n.kind != NotificationKind.invitation))
-                  const Padding(
-                    padding: EdgeInsets.only(top: 14),
+                  Padding(
+                    padding: EdgeInsets.only(top: AppSpace.s12),
                     child: Text('Desliza a la izquierda para marcar como leída y a la derecha para borrar.',
-                        textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                        textAlign: TextAlign.center, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   ),
               ],
             ),
@@ -200,7 +155,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       NotificationGroupHeader(label: label, count: items.length),
       for (final n in items)
         Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.only(bottom: AppSpace.s8),
           child: NotificationCard(
             key: ValueKey(n.notificationMessageId),
             notification: n,

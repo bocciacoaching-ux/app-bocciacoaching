@@ -100,7 +100,7 @@ class TrainingDistribution {
           teorica: 0.60,
           psicologica: 0.05,
         );
-      case MicrocycleType.activacion: // μ3 – Estabilizador
+      case MicrocycleType.activacion: // μ3 – Activación (previa a competencia)
         return const TrainingDistribution(
           fisicaGeneral: 0.10,
           fisicaEspecial: 0.10,
@@ -109,7 +109,7 @@ class TrainingDistribution {
           teorica: 0.25,
           psicologica: 0.15,
         );
-      case MicrocycleType.competitivo: // μ5/μ6 – Choque Intensidad/Competencia
+      case MicrocycleType.competitivo: // μ5 – Competencia
         return const TrainingDistribution(
           fisicaGeneral: 0.05,
           fisicaEspecial: 0.05,
@@ -117,6 +117,24 @@ class TrainingDistribution {
           tactica: 0.30,
           teorica: 0.25,
           psicologica: 0.25,
+        );
+      case MicrocycleType.estabilizacion: // ES – Estabilización
+        return const TrainingDistribution(
+          fisicaGeneral: 0.15,
+          fisicaEspecial: 0.15,
+          tecnica: 0.25,
+          tactica: 0.20,
+          teorica: 0.15,
+          psicologica: 0.10,
+        );
+      case MicrocycleType.intensidad: // μ6 – Choque de intensidad
+        return const TrainingDistribution(
+          fisicaGeneral: 0.10,
+          fisicaEspecial: 0.20,
+          tecnica: 0.20,
+          tactica: 0.25,
+          teorica: 0.10,
+          psicologica: 0.15,
         );
       case MicrocycleType.transitorio: // Transición / TO
         return const TrainingDistribution(
@@ -297,6 +315,8 @@ enum MicrocycleType {
   choque('Choque'),
   recuperacion('Recuperación'),
   activacion('Activación'),
+  estabilizacion('Estabilización'),
+  intensidad('Intensidad'),
   competitivo('Competitivo'),
   transitorio('Transitorio'),
   evaluacion('Evaluación'),

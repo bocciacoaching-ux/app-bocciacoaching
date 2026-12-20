@@ -90,15 +90,29 @@ class BocciaBallService {
       );
 
   Future<BallResult<BocciaBall>> addPoint(String ballId,
-          {required double heightCm, required double distanceCm, BallFloor floor = BallFloor.baldosa}) =>
+          {required double heightCm,
+          required double distanceCm,
+          BallFloor floor = BallFloor.baldosa,
+          bool isOut = false}) =>
       _call(
         () => HttpLogger.post(Uri.parse('$_base/$ballId/points'),
-            headers: _json,
-            showErrorNotices: false,
-            body: jsonEncode({'rampHeightCm': heightCm, 'distanceCm': distanceCm, 'floor': floor.key})),
+            headers: _json, showErrorNotices: false, body: _pointBody(heightCm, distanceCm, floor, isOut)),
         (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
         'No se pudo guardar la medición.',
       );
+
+  /// Corrige una medición sin borrarla.
+  Future<BallResult<BocciaBall>> updatePoint(String pointId,
+          {required double heightCm, required double distanceCm, required BallFloor floor, bool isOut = false}) =>
+      _call(
+        () => HttpLogger.put(Uri.parse('$_base/points/$pointId'),
+            headers: _json, showErrorNotices: false, body: _pointBody(heightCm, distanceCm, floor, isOut)),
+        (d) => BocciaBall.fromJson(d as Map<String, dynamic>),
+        'No se pudo actualizar la medición.',
+      );
+
+  static String _pointBody(double heightCm, double distanceCm, BallFloor floor, bool isOut) => jsonEncode(
+      {'rampHeightCm': heightCm, 'distanceCm': distanceCm, 'floor': floor.key, 'isOut': isOut});
 
   Future<BallResult<BocciaBall>> deletePoint(String pointId) => _call(
         () => HttpLogger.delete(Uri.parse('$_base/points/$pointId'), showErrorNotices: false),

@@ -5,6 +5,8 @@ import '../../../data/models/wellness.dart';
 import '../wellness_followup.dart';
 import 'follow_up_widgets.dart';
 import 'readiness_style.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Resultado del cuestionario pensado para el propio atleta: visual y
 /// breve, para leerlo sin recorrer la pantalla.
@@ -41,33 +43,24 @@ class AthleteReadinessView extends StatelessWidget {
     final hasNotes = (a.observations ?? '').trim().isNotEmpty;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s24),
       children: [
         _Hero(assessment: a),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         _AnswersRow(assessment: a, questionnaire: questionnaire),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.s12),
         _Recommendations(assessment: a, questionnaire: questionnaire),
         if (hasFollowUp || hasNotes) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           _Details(assessment: a),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
         SizedBox(
           height: 52,
-          child: FilledButton.icon(
-            onPressed: onPrimary,
-            icon: Icon(primaryIcon),
-            label: Text(primaryLabel),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.headerGradientTop,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-            ),
-          ),
+          child: AppButton.primary(onPressed: onPrimary, icon: Icon(primaryIcon), child: Text(primaryLabel)),
         ),
         if (canEdit) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.s4),
           SizedBox(
             height: 48,
             child: TextButton.icon(
@@ -75,7 +68,7 @@ class AthleteReadinessView extends StatelessWidget {
               icon: const Icon(Icons.edit_outlined, size: 20),
               label: const Text('Corregir respuestas'),
               style: TextButton.styleFrom(
-                  foregroundColor: AppColors.headerGradientTop),
+                  foregroundColor: AppColors.primaryStrong),
             ),
           ),
         ],
@@ -107,7 +100,7 @@ class AthleteDayStatus {
     final painRedFlag = a.followUp != null &&
         evaluatePainFlag(a.followUp) == FollowUpFlag.red;
     if (painRedFlag) {
-      return const AthleteDayStatus._(
+      return AthleteDayStatus._(
         'Hoy no entrenes',
         'Tu dolor necesita una evaluación. No entrenes hasta que te revise '
             'el fisioterapeuta o tu entrenador.',
@@ -119,7 +112,7 @@ class AthleteDayStatus {
       );
     }
     return switch (a.readinessLevel) {
-      ReadinessLevel.red => const AthleteDayStatus._(
+      ReadinessLevel.red => AthleteDayStatus._(
           'Hoy no entrenes',
           'Tu cuerpo necesita recuperarse. Cambia la sesión por descanso '
               'activo y avísale a tu entrenador.',
@@ -153,8 +146,8 @@ class _Hero extends StatelessWidget {
     final date = a.assessmentDate;
     // Bloqueado: fondo rojo sólido con texto blanco (4,98:1), para que no
     // haya dudas. Si no, fondo suave con texto oscuro.
-    final fg = st.blocked ? Colors.white : AppColors.black;
-    final fgSoft = st.blocked ? Colors.white : AppColors.neutral1;
+    final fg = st.blocked ? Colors.white : AppColors.textStrong;
+    final fgSoft = st.blocked ? Colors.white : AppColors.textPrimary;
 
     return Semantics(
       container: true,
@@ -163,10 +156,10 @@ class _Hero extends StatelessWidget {
       label: '${st.headline}. ${st.message}',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.s16),
         decoration: BoxDecoration(
           color: st.background,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
               color: st.blocked
                   ? st.color
@@ -185,7 +178,7 @@ class _Hero extends StatelessWidget {
                   size: st.blocked ? 44 : 36,
                   color: st.blocked ? st.color : st.onColor),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,8 +187,8 @@ class _Hero extends StatelessWidget {
                     Text(
                       _dayLabel(date),
                       style: TextStyle(
-                          fontSize: 12,
-                          color: st.blocked ? Colors.white : AppColors.neutral3),
+                          fontSize: AppType.label,
+                          color: st.blocked ? Colors.white : AppColors.textSecondary),
                     ),
                   Text(
                     st.headline,
@@ -207,11 +200,11 @@ class _Hero extends StatelessWidget {
                     ),
                   ),
                   if (st.message.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.s4),
                     Text(
                       st.message,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppType.body,
                         height: 1.35,
                         fontWeight:
                             st.blocked ? FontWeight.w600 : FontWeight.w400,
@@ -338,14 +331,14 @@ class _AnswerTile extends StatelessWidget {
                 ),
                 child: Icon(face, color: color, size: 28),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpace.s6),
               Text(
                 short,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 12,
+                style: TextStyle(
+                  fontSize: AppType.label,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.neutral1,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
@@ -381,11 +374,11 @@ class _RecommendationsState extends State<_Recommendations> {
     const training = Icons.sports_handball_rounded;
     final items = <(IconData, Color, String)>[
       if (f.trainingActions.isNotEmpty)
-        (training, AppColors.headerGradientTop, f.trainingActions.first),
+        (training, AppColors.primaryStrong, f.trainingActions.first),
       for (final alert in f.itemAlerts)
         (Icons.warning_amber_rounded, AppColors.warning, alert.message),
       for (final t in f.trainingActions.skip(1))
-        (training, AppColors.headerGradientTop, t),
+        (training, AppColors.primaryStrong, t),
       for (final l in f.lifestyleActions)
         (Icons.spa_outlined, ReadinessStyle.green, l),
     ];
@@ -401,7 +394,7 @@ class _RecommendationsState extends State<_Recommendations> {
         children: [
           for (final (icon, color, text) in shown)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: AppSpace.s8),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -410,21 +403,21 @@ class _RecommendationsState extends State<_Recommendations> {
                     height: 32,
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: ExcludeSemantics(
                         child: Icon(icon, size: 18, color: color)),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpace.s8),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 6),
+                      padding: const EdgeInsets.only(top: AppSpace.s6),
                       child: Text(
                         text,
-                        style: const TextStyle(
-                          fontSize: 14,
+                        style: TextStyle(
+                          fontSize: AppType.body,
                           height: 1.35,
-                          color: AppColors.neutral1,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -438,7 +431,7 @@ class _RecommendationsState extends State<_Recommendations> {
               child: TextButton(
                 onPressed: () => setState(() => _expanded = !_expanded),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.headerGradientTop,
+                  foregroundColor: AppColors.primaryStrong,
                   minimumSize: const Size(48, 48),
                 ),
                 child: Text(_expanded ? 'Ver menos' : 'Ver más ($hidden)'),
@@ -468,37 +461,37 @@ class _Details extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          title: const Text(
+          tilePadding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s2),
+          childrenPadding: const EdgeInsets.fromLTRB(AppSpace.s12, 0, AppSpace.s12, AppSpace.s12),
+          title: Text(
             'Ver detalle',
             style: TextStyle(
-                fontSize: 15,
+                fontSize: AppType.body,
                 fontWeight: FontWeight.w700,
-                color: AppColors.black),
+                color: AppColors.textStrong),
           ),
           subtitle: flag == FollowUpFlag.none
               ? null
               : Padding(
-                  padding: const EdgeInsets.only(top: 4),
+                  padding: const EdgeInsets.only(top: AppSpace.s4),
                   child: Row(
                     children: [
                       Icon(flagStyle.icon, size: 16, color: flagStyle.color),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpace.s6),
                       Flexible(
                         child: Text(
                           flagStyle.name,
-                          style: const TextStyle(
-                              fontSize: 13,
+                          style: TextStyle(
+                              fontSize: AppType.bodySm,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.neutral1),
+                              color: AppColors.textPrimary),
                         ),
                       ),
                     ],
@@ -509,12 +502,12 @@ class _Details extends StatelessWidget {
               FollowUpSummaryCard(
                   followUp: a.followUp!, title: 'Detalle de tu reporte'),
             if (notes.isNotEmpty) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.s8),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text('Tus observaciones: $notes',
-                    style: const TextStyle(
-                        fontSize: 14, color: AppColors.neutral1)),
+                    style: TextStyle(
+                        fontSize: AppType.body, color: AppColors.textPrimary)),
               ),
             ],
           ],
@@ -532,11 +525,11 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.neutral8),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -545,14 +538,14 @@ class _Card extends StatelessWidget {
             header: true,
             child: Text(
               title,
-              style: const TextStyle(
-                fontSize: 15,
+              style: TextStyle(
+                fontSize: AppType.body,
                 fontWeight: FontWeight.w700,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           child,
         ],
       ),

@@ -15,6 +15,11 @@ import '../wellness_followup.dart';
 import '../wellness_navigation.dart';
 import '../widgets/follow_up_widgets.dart';
 import '../widgets/readiness_style.dart';
+import '../widgets/team_wellness_insights.dart';
+import '../../../core/reports/team_wellness.dart';
+import '../../shared/widgets/stats_layout.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Resumen diario del bienestar del equipo (entrenador):
 /// `GET /teams/{teamId}/wellness/summary?date=`.
@@ -30,6 +35,10 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
   Team? _team;
   late DateTime _date;
   TeamWellnessSummary? _summary;
+
+  /// Historial de 30 días hasta [_date] (mapa, tendencia, alertas y dimensiones).
+  TeamWellnessHistory? _history;
+  String? _historyError;
   bool _loading = false;
   String? _error;
   bool _forbidden = false;
@@ -64,13 +73,23 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
       _error = null;
       _forbidden = false;
     });
+    final service = context.read<WellnessProvider>().service;
+    // El historial va en paralelo y su error no impide ver el resumen del día.
+    final history = service
+        .getTeamHistory(team.teamId, days: 30, to: _date)
+        .then<Object?>((h) => h)
+        .catchError((Object e) => e);
     try {
-      final summary = await context
-          .read<WellnessProvider>()
-          .service
-          .getTeamSummary(team.teamId, date: _date);
+      final summary = await service.getTeamSummary(team.teamId, date: _date);
+      final h = await history;
       if (!mounted) return;
-      setState(() => _summary = summary);
+      setState(() {
+        _summary = summary;
+        _history = h is TeamWellnessHistory ? h : null;
+        _historyError = h is TeamWellnessHistory
+            ? null
+            : (h is WellnessException ? h.message : 'No se pudo cargar el historial del equipo.');
+      });
     } on WellnessForbidden catch (e) {
       if (!mounted) return;
       setState(() {
@@ -91,7 +110,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _date,
-      firstDate: today.subtract(const Duration(days: 365)),
+      firstDate: today.subtract(Duration(days: 365)),
       lastDate: today,
       helpText: 'Fecha del resumen',
     );
@@ -99,6 +118,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
     setState(() {
       _date = picked;
       _summary = null;
+      _history = null;
     });
     await _load();
   }
@@ -120,20 +140,20 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
   Widget build(BuildContext context) {
     final teams = context.watch<TeamProvider>().teams;
     return AppScaffold(
-      maxContentWidth: AppContentWidth.medium,
+      maxContentWidth: AppContentWidth.wide,
       backgroundColor: AppColors.background,
-      drawer: const AppDrawer(activeRoute: AppDrawerRoute.bienestar),
+      drawer: AppDrawer(activeRoute: AppDrawerRoute.bienestar),
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
-        title: const Text('Bienestar del equipo',
+        elevation: AppElevation.none,
+        title: Text('Bienestar del equipo',
             style: TextStyle(fontWeight: FontWeight.w600)),
       ),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _load,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
             children: [
               _Filters(
                 teams: teams,
@@ -143,12 +163,13 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
                   setState(() {
                     _team = t;
                     _summary = null;
+                    _history = null;
                   });
                   _load();
                 },
                 onPickDate: _pickDate,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: AppSpace.s16),
               ..._buildContent(teams),
             ],
           ),
@@ -159,12 +180,12 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
 
   List<Widget> _buildContent(List<Team> teams) {
     if (teams.isEmpty && !_loading) {
-      return const [_Empty(message: 'No tienes equipos todavía.')];
+      return [_Empty(message: 'No tienes equipos todavía.')];
     }
     if (_loading) {
-      return const [
+      return [
         Padding(
-          padding: EdgeInsets.all(40),
+          padding: EdgeInsets.all(AppSpace.s40),
           child: Center(
               child: CircularProgressIndicator(color: AppColors.primary)),
         ),
@@ -179,14 +200,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         _Empty(message: _error ?? 'Selecciona un equipo.'),
         if (_error != null)
           Center(
-            child: FilledButton.icon(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar'),
-              style: FilledButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primary),
-            ),
+            child: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
           ),
       ];
     }
@@ -203,40 +217,122 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         ? sorted
         : sorted.where((a) => attentionFor(a) == _filter).toList();
 
+    final history = _history;
+    final analytics = history == null ? null : TeamWellnessAnalytics(history, _date);
+    final redFlags = summary.assessments.where(isRed).length;
+
+    final responses = StatsCard(
+      title: 'Respuestas del día',
+      subtitle: 'Toca una para ver el detalle y el seguimiento',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (summary.assessments.isNotEmpty) ...[
+            _AttentionFilter(
+              assessments: summary.assessments,
+              selected: _filter,
+              onChanged: (f) => setState(() => _filter = f),
+            ),
+            const SizedBox(height: AppSpace.s8),
+            if (visible.isEmpty)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpace.s16),
+                child: Text('Ningún atleta en este filtro.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: AppType.body, color: AppColors.textSecondary)),
+              ),
+            for (final a in visible) ...[
+              _AssessmentTile(
+                assessment: a,
+                onTap: () => WellnessNavigation.openResult(context, a),
+              ),
+              const SizedBox(height: AppSpace.s8),
+            ],
+          ] else
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpace.s8),
+              child: Text('Nadie ha respondido en este día.',
+                  style: TextStyle(fontSize: AppType.body, color: AppColors.textSecondary)),
+            ),
+          if (summary.pendingAthletes.isNotEmpty) ...[
+            const SizedBox(height: AppSpace.s4),
+            _SectionTitle('Pendientes (${summary.pendingAthletes.length})'),
+            for (final p in summary.pendingAthletes) ...[
+              _PendingTile(athlete: p, onRegister: () => _registerFor(p)),
+              const SizedBox(height: AppSpace.s8),
+            ],
+          ],
+        ],
+      ),
+    );
+
+    void openAthlete(TeamWellnessAthlete a) =>
+        WellnessNavigation.openHistory(context, athleteId: a.id, athleteName: a.name);
+
+    final historyMessage = StatsCard(
+      title: 'Historial del equipo',
+      child: StatsMessage(
+        icon: Icons.cloud_off_rounded,
+        text: _historyError ?? 'No se pudo cargar el historial del equipo.',
+        action: TextButton(onPressed: _load, child: const Text('Reintentar')),
+      ),
+    );
+
     return [
-      _Counters(summary: summary),
-      const SizedBox(height: 16),
-      if (summary.assessments.isNotEmpty) ...[
-        const _SectionTitle('Respuestas'),
-        _AttentionFilter(
-          assessments: summary.assessments,
-          selected: _filter,
-          onChanged: (f) => setState(() => _filter = f),
-        ),
-        const SizedBox(height: 8),
-        if (visible.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text('Ningún atleta en este filtro.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: AppColors.neutral3)),
-          ),
-        for (final a in visible) ...[
-          _AssessmentTile(
-            assessment: a,
-            onTap: () => WellnessNavigation.openResult(context, a),
-          ),
-          const SizedBox(height: 8),
-        ],
-        const SizedBox(height: 8),
-      ],
-      if (summary.pendingAthletes.isNotEmpty) ...[
-        _SectionTitle('Pendientes (${summary.pendingAthletes.length})'),
-        for (final p in summary.pendingAthletes) ...[
-          _PendingTile(athlete: p, onRegister: () => _registerFor(p)),
-          const SizedBox(height: 8),
-        ],
-      ],
+      StatsKpiGrid(teamWellnessKpis(
+        completed: summary.completed,
+        total: summary.totalAthletes,
+        pendingNames: [for (final p in summary.pendingAthletes) p.athleteName],
+        green: summary.green,
+        yellow: summary.yellow,
+        red: summary.red,
+        redFlags: redFlags,
+        analytics: analytics,
+      )),
+      const SizedBox(height: AppSpace.s12),
+      // Primero lo de hoy (respuestas, a quién vigilar, cómo está el equipo);
+      // después el historial (mapa de 14 días y tendencia).
+      LayoutBuilder(builder: (context, c) {
+        const gap = 12.0;
+        final alerts = analytics == null
+            ? null
+            : TeamWellnessAlerts(alerts: analytics.alerts, onAthlete: openAthlete);
+        final dims = analytics == null ? null : TeamWellnessDimensions(dimensions: analytics.dimensions);
+        final Widget today;
+        if (c.maxWidth >= 1000 && alerts != null) {
+          // Escritorio: respuestas a la izquierda y, al lado, el resumen.
+          final side = (c.maxWidth - gap) / 3;
+          today = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: responses),
+            const SizedBox(width: gap),
+            SizedBox(
+              width: side,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                alerts,
+                const SizedBox(height: gap),
+                dims!,
+              ]),
+            ),
+          ]);
+        } else {
+          today = StatsGrid(equalHeight: true, [
+            StatsCell.wide(responses),
+            if (alerts != null) StatsCell(3, alerts),
+            if (dims != null) StatsCell(3, dims),
+          ]);
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          today,
+          const SizedBox(height: gap),
+          if (analytics == null)
+            historyMessage
+          else ...[
+            TeamWellnessHeatmap(analytics: analytics, onAthlete: openAthlete),
+            const SizedBox(height: gap),
+            TeamWellnessTrend(analytics: analytics),
+          ],
+        ]);
+      }),
       if (summary.assessments.isEmpty && summary.pendingAthletes.isEmpty)
         const _Empty(message: 'No hay atletas en este equipo.'),
     ];
@@ -264,19 +360,19 @@ class _Filters extends StatelessWidget {
         '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
     final selectedId = team?.teamId;
     return Wrap(
-      spacing: 12,
-      runSpacing: 12,
+      spacing: AppSpace.s12,
+      runSpacing: AppSpace.s12,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 220, maxWidth: 360),
+          constraints: BoxConstraints(minWidth: 220, maxWidth: 360),
           child: DropdownButtonFormField<String>(
             key: ValueKey('team-$selectedId'),
             initialValue: teams.any((t) => t.teamId == selectedId)
                 ? selectedId
                 : null,
             isExpanded: true,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Equipo',
               border: OutlineInputBorder(),
             ),
@@ -290,99 +386,12 @@ class _Filters extends StatelessWidget {
             },
           ),
         ),
-        OutlinedButton.icon(
-          onPressed: onPickDate,
-          icon: const Icon(Icons.event_rounded),
-          label: Text('Fecha: $dateText'),
-          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 52)),
+        // Misma altura que el selector de equipo.
+        SizedBox(
+          height: 56,
+          child: AppButton.secondary(onPressed: onPickDate, icon: const Icon(Icons.event_rounded), child: Text('Fecha: $dateText')),
         ),
       ],
-    );
-  }
-}
-
-class _Counters extends StatelessWidget {
-  final TeamWellnessSummary summary;
-  const _Counters({required this.summary});
-
-  @override
-  Widget build(BuildContext context) {
-    Widget counter(String label, int value, Color color) => Expanded(
-          child: Semantics(
-            label: '$label: $value',
-            excludeSemantics: true,
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                children: [
-                  Text('$value',
-                      style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
-                          color: color)),
-                  Text(label,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
-                ],
-              ),
-            ),
-          ),
-        );
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            label: '${summary.completed} de ${summary.totalAthletes} '
-                'atletas respondieron',
-            excludeSemantics: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${summary.completed}/${summary.totalAthletes} respondieron',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w700, fontSize: 15),
-                ),
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: summary.progress,
-                    minHeight: 8,
-                    backgroundColor: AppColors.neutral8,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              counter('Verde', summary.green, ReadinessStyle.green),
-              const SizedBox(width: 8),
-              counter('Amarillo', summary.yellow, ReadinessStyle.amber),
-              const SizedBox(width: 8),
-              counter('Rojo', summary.red, ReadinessStyle.red),
-              const SizedBox(width: 8),
-              counter('Pendientes', summary.pending, AppColors.neutral4),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }
@@ -393,12 +402,12 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: EdgeInsets.only(bottom: AppSpace.s8),
         child: Semantics(
           header: true,
           child: Text(text,
               style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
         ),
       );
 }
@@ -410,23 +419,23 @@ class _AssessmentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final alerts = assessment.feedback?.itemAlerts ?? const [];
+    final alerts = assessment.feedback?.itemAlerts ?? [];
     final detail = followUpAlerts(assessment.followUp);
     final redFlag =
         detail.isNotEmpty && detail.first.flag == FollowUpFlag.red;
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.all(12),
+          constraints: BoxConstraints(minHeight: 56),
+          padding: EdgeInsets.all(AppSpace.s12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
-              color: redFlag ? ReadinessStyle.red : AppColors.neutral8,
+              color: redFlag ? ReadinessStyle.red : AppColors.surfaceVariant,
               width: redFlag ? 1.5 : 1,
             ),
           ),
@@ -437,8 +446,8 @@ class _AssessmentTile extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(assessment.athleteName ?? 'Atleta',
-                        style: const TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.w700)),
+                        style: TextStyle(
+                            fontSize: AppType.body, fontWeight: FontWeight.w700)),
                   ),
                   Flexible(child: ReadinessChip(assessment: assessment)),
                 ],
@@ -447,17 +456,17 @@ class _AssessmentTile extends StatelessWidget {
               for (final alert in detail) FollowUpAlertLine(alert: alert),
               for (final alert in alerts)
                 Padding(
-                  padding: const EdgeInsets.only(top: 6),
+                  padding: EdgeInsets.only(top: AppSpace.s6),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.warning_amber_rounded,
-                          size: 16, color: Color(0xFFEF6C00)),
-                      const SizedBox(width: 6),
+                      Icon(Icons.warning_amber_rounded,
+                          size: 16, color: AppColors.readinessAmber),
+                      SizedBox(width: AppSpace.s6),
                       Expanded(
                         child: Text(alert.message,
-                            style: const TextStyle(
-                                fontSize: 13, color: AppColors.textSecondary)),
+                            style: TextStyle(
+                                fontSize: AppType.bodySm, color: AppColors.textSecondary)),
                       ),
                     ],
                   ),
@@ -506,7 +515,7 @@ class _AttentionFilter extends StatelessWidget {
       ),
     ];
     return Wrap(
-      spacing: 8,
+      spacing: AppSpace.s8,
       runSpacing: 0,
       children: [
         for (final (value, label, icon) in options)
@@ -519,13 +528,13 @@ class _AttentionFilter extends StatelessWidget {
                   AthleteAttention.redFlag => ReadinessStyle.red,
                   AthleteAttention.caution => AppColors.warning,
                   AthleteAttention.optimal => ReadinessStyle.green,
-                  _ => AppColors.neutral3,
+                  _ => AppColors.textSecondary,
                 }),
             showCheckmark: false,
             label: Text(label),
             labelStyle: TextStyle(
-              fontSize: 13,
-              color: AppColors.neutral1,
+              fontSize: AppType.bodySm,
+              color: AppColors.textPrimary,
               fontWeight:
                   selected == value ? FontWeight.w700 : FontWeight.w400,
             ),
@@ -534,7 +543,7 @@ class _AttentionFilter extends StatelessWidget {
             side: BorderSide(
                 color: selected == value
                     ? AppColors.primary
-                    : AppColors.neutral7),
+                    : AppColors.border),
             materialTapTargetSize: MaterialTapTargetSize.padded,
           ),
       ],
@@ -550,36 +559,35 @@ class _PendingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.neutral8),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
       ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.schedule_rounded, color: AppColors.neutral5),
-              const SizedBox(width: 8),
-              Text(athlete.athleteName,
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w600)),
-            ],
+      child: LayoutBuilder(builder: (context, c) {
+        final name = Row(children: [
+          Icon(Icons.schedule_rounded, color: AppColors.iconMuted),
+          SizedBox(width: AppSpace.s8),
+          Expanded(
+            child: Text(athlete.athleteName,
+                style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600)),
           ),
-          OutlinedButton.icon(
+        ]);
+        final button = AppButton.secondary(
             onPressed: onRegister,
+            size: AppButtonSize.sm,
             icon: const Icon(Icons.edit_note_rounded),
-            label: const Text('Registrar por el atleta'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
-          ),
-        ],
-      ),
+            child: const Text('Registrar por el atleta'));
+        // Nombre a la izquierda y botón a la derecha; si no entra, uno debajo del otro.
+        return c.maxWidth >= 380
+            ? Row(children: [Expanded(child: name), const SizedBox(width: AppSpace.s8), button])
+            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                name,
+                const SizedBox(height: AppSpace.s8),
+                button,
+              ]);
+      }),
     );
   }
 }
@@ -592,14 +600,14 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
+      padding: EdgeInsets.symmetric(vertical: AppSpace.s40, horizontal: AppSpace.s16),
       child: Column(
         children: [
-          Icon(icon, size: 48, color: AppColors.neutral5),
-          const SizedBox(height: 12),
+          Icon(icon, size: 48, color: AppColors.iconMuted),
+          SizedBox(height: AppSpace.s12),
           Text(message,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15)),
+              style: TextStyle(fontSize: AppType.body)),
         ],
       ),
     );

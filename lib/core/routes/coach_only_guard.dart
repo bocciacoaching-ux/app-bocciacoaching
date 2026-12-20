@@ -6,6 +6,8 @@ import '../../data/providers/session_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/menu_navigation.dart';
 import 'app_routes.dart';
+import '../theme/app_dimens.dart';
+import '../../shared/widgets/app_button.dart';
 
 /// Rutas que solo puede usar el entrenador (crear y registrar evaluaciones).
 ///
@@ -33,14 +35,14 @@ class CoachOnlyView extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         automaticallyImplyLeading: canPop,
-        title: const Text('Evaluaciones',
-            style: TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 18)),
+        title: Text('Evaluaciones',
+            style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.s24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Column(
@@ -51,34 +53,25 @@ class CoachOnlyView extends StatelessWidget {
                   height: 72,
                   decoration: BoxDecoration(
                     color: AppColors.primary10,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                   ),
-                  child: const Icon(Icons.lock_person_outlined, color: AppColors.primary, size: 34),
+                  child: Icon(Icons.lock_person_outlined, color: AppColors.primary, size: 34),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: AppSpace.s16),
                 const Text(
                   'Solo tu entrenador puede crear evaluaciones',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 8),
-                const Text(
+                const SizedBox(height: AppSpace.s8),
+                Text(
                   'Cuando termine una evaluación, verás tus resultados, estadísticas y '
                   'gráficas en "Mis evaluaciones".',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary, height: 1.4),
                 ),
-                const SizedBox(height: 20),
-                FilledButton.icon(
-                  onPressed: () => MenuNavigation.go(context, AppRoutes.myEvaluations),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  icon: const Icon(Icons.insights_rounded, size: 18),
-                  label: const Text('Ver mis evaluaciones'),
-                ),
+                const SizedBox(height: AppSpace.s20),
+                AppButton.primary(onPressed: () => MenuNavigation.go(context, AppRoutes.myEvaluations), icon: const Icon(Icons.insights_rounded, size: 18), child: const Text('Ver mis evaluaciones')),
               ],
             ),
           ),

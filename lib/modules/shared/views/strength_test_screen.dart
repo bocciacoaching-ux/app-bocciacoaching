@@ -3,6 +3,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class StrengthTestScreen extends StatefulWidget {
   final String evaluationType;
   final List<String> athletes;
@@ -100,22 +102,22 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
           children: [
             Text(
               'Resultados guardados para ${widget.athletes.length} atleta(s)',
-              style: const TextStyle(fontSize: 16),
+              style: const TextStyle(fontSize: AppType.bodyLg),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.s16),
             const Text(
               'Resultados:',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: AppType.body,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             ...widget.athletes.map((athlete) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
               child: Text(
                 '• $athlete: ${athleteResults[athlete]?.length ?? 0} prueba(s)',
-                style: const TextStyle(fontSize: 13),
+                style: const TextStyle(fontSize: AppType.bodySm),
               ),
             )),
           ],
@@ -128,20 +130,14 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
             },
             child: const Text('Volver al inicio'),
           ),
-          ElevatedButton(
-            onPressed: () {
+          AppButton.primary(onPressed: () {
               Navigator.of(context).pop();
               // Mostrar estadísticas
               _showStatistics();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-            ),
-            child: const Text(
+            }, expand: true, child: const Text(
               'Ver Estadísticas',
               style: TextStyle(color: AppColors.white),
-            ),
-          ),
+            )),
         ],
       ),
     );
@@ -167,63 +163,63 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
       maxContentWidth: AppContentWidth.compact,
       appBar: AppBar(
         title: Text(_getEvaluationTitle()),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryFill,
         foregroundColor: AppColors.white,
       ),
       body: SafeArea(
         top: false,
         bottom: false,
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + MediaQuery.of(context).padding.bottom),
+          padding: EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s24, AppSpace.s24, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Athlete info
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpace.s16),
               decoration: BoxDecoration(
                 color: AppColors.infoBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Atleta actual',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.label,
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   Text(
                     currentAthlete,
-                    style: const TextStyle(
-                      fontSize: 20,
+                    style: TextStyle(
+                      fontSize: AppType.title,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   Row(
                     children: [
                       Text(
                         '${currentAthleteIndex + 1} de ${widget.athletes.length}',
-                        style: const TextStyle(
-                          fontSize: 14,
+                        style: TextStyle(
+                          fontSize: AppType.body,
                           color: AppColors.textSecondary,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.s12),
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(AppRadius.xs),
                           child: LinearProgressIndicator(
                             value: (currentAthleteIndex + 1) / widget.athletes.length,
                             minHeight: 6,
-                            backgroundColor: const Color(0xFFD1D5DB),
-                            valueColor: const AlwaysStoppedAnimation<Color>(
+                            backgroundColor: AppColors.border,
+                            valueColor: AlwaysStoppedAnimation<Color>(
                               AppColors.primary,
                             ),
                           ),
@@ -234,41 +230,32 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpace.s32),
             // Title
-            const Text(
+            Text(
               'Modulación de fuerza en distancias cortas, medias y largas',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: AppType.bodyLg,
                 fontWeight: FontWeight.w600,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.s24),
             // Form fields
             ..._buildDistanceFields(),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpace.s32),
             // Save button
             SizedBox(
               width: double.infinity,
               height: 56,
-              child: ElevatedButton(
-                onPressed: _saveResult,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.actionPrimaryDefault,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
+              child: AppButton.primary(onPressed: _saveResult, expand: true, child: const Text(
                   'Guardar Resultado',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.w600,
                     color: AppColors.white,
                   ),
-                ),
-              ),
+                )),
             ),
           ],
         ),
@@ -280,38 +267,38 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
   List<Widget> _buildDistanceFields() {
     return distances.map((distance) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.only(bottom: AppSpace.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               distance,
-              style: const TextStyle(
-                fontSize: 14,
+              style: TextStyle(
+                fontSize: AppType.body,
                 fontWeight: FontWeight.w600,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             TextField(
               controller: distanceControllers[distance],
               keyboardType: TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 hintText: 'Ingresa el valor en metros',
-                hintStyle: const TextStyle(color: AppColors.neutral7),
+                hintStyle: TextStyle(color: AppColors.textSecondary),
                 filled: true,
-                fillColor: AppColors.neutral9,
+                fillColor: AppColors.background,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: AppColors.inputBorder),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderSide: BorderSide(color: AppColors.borderStrong),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: AppColors.inputBorder),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderSide: BorderSide(color: AppColors.borderStrong),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderSide: BorderSide(
                     color: AppColors.primary,
                     width: 2,
                   ),

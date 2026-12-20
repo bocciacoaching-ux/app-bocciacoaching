@@ -9,25 +9,34 @@ import '../../core/theme/app_colors.dart';
 String _s(Object? v) => v?.toString() ?? '';
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 DateTime? _date(Object? v) => v == null ? null : DateTime.tryParse(v.toString());
-List<Map<String, dynamic>> _list(Object? v) => v is List ? v.whereType<Map<String, dynamic>>().toList() : const [];
+List<Map<String, dynamic>> _list(Object? v) => v is List ? v.whereType<Map<String, dynamic>>().toList() : [];
 
 DateTime dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Tipos de actividad del entrenador.
 enum ActivityType {
-  reunion('reunion', 'Reunión', Icons.groups_2_outlined, AppColors.primary),
-  viaje('viaje', 'Viaje', Icons.flight_takeoff_rounded, AppColors.accent3),
-  competencia('competencia', 'Competencia', Icons.emoji_events_outlined, AppColors.error),
-  administrativo('administrativo', 'Administrativo', Icons.folder_open_outlined, AppColors.neutral4),
-  formacion('formacion', 'Formación', Icons.school_outlined, AppColors.accent4),
-  personal('personal', 'Personal', Icons.person_outline_rounded, AppColors.accent5),
-  otro('otro', 'Otro', Icons.event_note_outlined, AppColors.headerGradientTop);
+  reunion('reunion', 'Reunión', Icons.groups_2_outlined),
+  viaje('viaje', 'Viaje', Icons.flight_takeoff_rounded),
+  competencia('competencia', 'Competencia', Icons.emoji_events_outlined),
+  administrativo('administrativo', 'Administrativo', Icons.folder_open_outlined),
+  formacion('formacion', 'Formación', Icons.school_outlined),
+  personal('personal', 'Personal', Icons.person_outline_rounded),
+  otro('otro', 'Otro', Icons.event_note_outlined);
 
   final String key;
   final String label;
   final IconData icon;
-  final Color color;
-  const ActivityType(this.key, this.label, this.icon, this.color);
+  const ActivityType(this.key, this.label, this.icon);
+
+  Color get color => switch (this) {
+        ActivityType.reunion => AppColors.primary,
+        ActivityType.viaje => AppColors.chart6,
+        ActivityType.competencia => AppColors.planCompetition,
+        ActivityType.administrativo => AppColors.iconMuted,
+        ActivityType.formacion => AppColors.chart4,
+        ActivityType.personal => AppColors.chart2,
+        ActivityType.otro => AppColors.primaryStrong,
+      };
 
   static ActivityType parse(String? k) => ActivityType.values.firstWhere((t) => t.key == k, orElse: () => ActivityType.otro);
 }
@@ -108,6 +117,12 @@ class AgendaSession {
   /// Hora programada ("HH:mm"); puede haber varias sesiones el mismo día.
   final String? scheduledTime;
 
+  /// Lanzamientos de las tandas ya hechas.
+  final int doneThrows;
+
+  /// Bloques en orden con sus lanzamientos (barra de reparto).
+  final List<AgendaBlock> blocks;
+
   const AgendaSession({
     required this.id,
     required this.microcycleId,
@@ -125,7 +140,12 @@ class AgendaSession {
     required this.parts,
     required this.hasTheory,
     this.scheduledTime,
+    this.doneThrows = 0,
+    this.blocks = const [],
   });
+
+  /// Aún no se inicia: se puede mover de día.
+  bool get canMove => !isDone && !inProgress && !cancelled;
 
   String get statusKey => status.trim().toLowerCase();
   bool get isDone => statusKey == 'terminada' || statusKey == 'finalizada';
@@ -135,7 +155,7 @@ class AgendaSession {
   (String, Color, IconData) get statusInfo => isDone
       ? ('Realizada', AppColors.success, Icons.check_circle_rounded)
       : inProgress
-          ? ('En curso', AppColors.warning, Icons.timelapse_rounded)
+          ? ('En curso', AppColors.inProgress, Icons.timelapse_rounded)
           : cancelled
               ? ('Cancelada', AppColors.error, Icons.cancel_outlined)
               : ('Programada', AppColors.primary, Icons.event_available_rounded);
@@ -157,7 +177,20 @@ class AgendaSession {
         parts: _i(j['parts']),
         hasTheory: j['hasTheory'] == true,
         scheduledTime: (j['scheduledTime']?.toString() ?? '').isEmpty ? null : j['scheduledTime'].toString(),
+        doneThrows: _i(j['doneThrows']),
+        blocks: [
+          for (final b in (j['blocks'] as List? ?? const []).whereType<Map>())
+            AgendaBlock(_s(b['name']), _i(b['throws']), isTheory: b['isTheory'] == true),
+        ],
       );
+}
+
+/// Bloque de una sesión en la agenda.
+class AgendaBlock {
+  final String name;
+  final int throws;
+  final bool isTheory;
+  const AgendaBlock(this.name, this.throws, {this.isTheory = false});
 }
 
 class AgendaMicro {

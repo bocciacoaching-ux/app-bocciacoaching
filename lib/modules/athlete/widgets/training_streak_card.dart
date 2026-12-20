@@ -5,11 +5,16 @@ import '../../../core/services/athlete_training_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/athlete_training.dart';
 import '../views/training_player_screen.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Tarjeta de racha para el inicio del deportista: llamas, mensaje y acceso
 /// directo a la sesión de hoy (o a "Entrenar").
+///
+/// Con [inHeader] se muestra como el recuadro de «Próxima competencia» del
+/// coach: translúcido, para ir dentro del encabezado azul del inicio.
 class TrainingStreakCard extends StatefulWidget {
-  const TrainingStreakCard({super.key});
+  final bool inHeader;
+  const TrainingStreakCard({super.key, this.inHeader = false});
 
   @override
   State<TrainingStreakCard> createState() => _TrainingStreakCardState();
@@ -17,7 +22,7 @@ class TrainingStreakCard extends StatefulWidget {
 
 class _TrainingStreakCardState extends State<TrainingStreakCard> {
   TrainingStreak? _streak;
-  static const _flame = Color(0xFFFF8A00);
+  static Color get _flame => AppColors.streakFlame;
 
   @override
   void initState() {
@@ -45,43 +50,45 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
     final s = _streak;
     if (s == null) return const SizedBox.shrink();
     final hasCurrent = s.current != null;
+    final action = hasCurrent ? (s.current!.inProgress ? 'Continuar' : 'Entrenar') : 'Ver';
+    if (widget.inHeader) return _headerBox(s, action);
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: _go,
         child: Ink(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: s.currentStreak > 0
-                  ? const [Color(0xFFFFB347), _flame]
-                  : const [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+                  ? [AppColors.streakFlameFill, AppColors.streakFlameFill]
+                  : [AppColors.primaryStrong, AppColors.headerGradientBottom],
             ),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
           child: Row(children: [
             const Icon(Icons.local_fire_department_rounded, color: Colors.white, size: 40),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Text('${s.currentStreak}',
-                style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900)),
-            const SizedBox(width: 12),
+                style: const TextStyle(color: Colors.white, fontSize: AppType.headlineLg, fontWeight: FontWeight.w900)),
+            const SizedBox(width: AppSpace.s12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s.currentStreak == 1 ? 'sesión seguida' : 'sesiones seguidas',
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                 Text(s.message, maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 12.5)),
+                    style: const TextStyle(color: Colors.white, fontSize: AppType.label)),
               ]),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.s8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
+              decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Text(
-                hasCurrent ? (s.current!.inProgress ? 'Continuar' : 'Entrenar') : 'Ver',
+                action,
                 style: TextStyle(
-                    color: s.currentStreak > 0 ? _flame : AppColors.headerGradientTop, fontWeight: FontWeight.w900),
+                    color: s.currentStreak > 0 ? _flame : AppColors.primaryStrong, fontWeight: FontWeight.w900),
               ),
             ),
           ]),
@@ -89,4 +96,57 @@ class _TrainingStreakCardState extends State<TrainingStreakCard> {
       ),
     );
   }
+
+  Widget _headerBox(TrainingStreak s, String action) => Semantics(
+        button: true,
+        label: 'Racha: ${s.currentStreak} ${s.currentStreak == 1 ? 'sesión seguida' : 'sesiones seguidas'}. ${s.message}. $action',
+        excludeSemantics: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            onTap: _go,
+            child: Ink(
+              // Mismos colores que la tarjeta de móvil: naranja con racha, azul sin ella.
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: s.currentStreak > 0
+                      ? [AppColors.streakFlameFill, AppColors.streakFlameFill]
+                      : [AppColors.primaryStrong, AppColors.headerGradientBottom],
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Container(
+              constraints: const BoxConstraints(minWidth: 220, maxWidth: 300),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                const Text('RACHA DE ENTRENAMIENTO',
+                    style: TextStyle(fontSize: AppType.caption, letterSpacing: 0.4, color: Colors.white)),
+                const SizedBox(height: AppSpace.s2),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.local_fire_department_rounded, color: Colors.white, size: 26),
+                  const SizedBox(width: AppSpace.s4),
+                  Text('${s.currentStreak} ${s.currentStreak == 1 ? 'sesión' : 'sesiones'}',
+                      style: const TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.bold, color: Colors.white)),
+                ]),
+                Text(s.message,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: AppType.label, color: Colors.white)),
+                const SizedBox(height: AppSpace.s8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md)),
+                  child: Text(action,
+                      style: TextStyle(
+                          fontSize: AppType.label,
+                          color: s.currentStreak > 0 ? _flame : AppColors.primaryStrong,
+                          fontWeight: FontWeight.w900)),
+                ),
+              ]),
+            ),
+            ),
+          ),
+        ),
+      );
 }

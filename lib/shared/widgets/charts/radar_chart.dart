@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/app_dimens.dart';
 
 class BoxRadarChart extends StatelessWidget {
   final List<double> effectivenessByBox; // 6 boxes
@@ -26,9 +27,9 @@ class BoxRadarChart extends StatelessWidget {
                   .toList(),
             ),
           ],
-          radarBorderData: const BorderSide(color: AppColors.neutral7, width: 1),
-          tickBorderData: const BorderSide(color: AppColors.neutral8, width: 0.5),
-          gridBorderData: const BorderSide(color: AppColors.neutral7, width: 0.5),
+          radarBorderData: BorderSide(color: AppColors.border, width: 1),
+          tickBorderData: BorderSide(color: AppColors.border, width: 0.5),
+          gridBorderData: BorderSide(color: AppColors.border, width: 0.5),
           getTitle: (index, angle) {
             return RadarChartTitle(
               text: 'C${index + 1}',
@@ -36,7 +37,7 @@ class BoxRadarChart extends StatelessWidget {
             );
           },
           ticksTextStyle: AppTextStyles.bodySmall.copyWith(
-            fontSize: 9,
+            fontSize: AppType.caption,
             color: AppColors.textSecondary,
           ),
           titleTextStyle: AppTextStyles.bodySmall.copyWith(

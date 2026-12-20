@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart';
 import '../constants/app_config.dart';
 import '../network/http_logger.dart';
 import '../reports/stats_report_models.dart';
+import '../reports/strength_analytics.dart';
+import '../reports/team_overview.dart';
+import 'time_zone_service.dart';
 
 /// Reune en un solo informe todas las estadisticas que expone la API para un
 /// equipo o un atleta. Cada llamada es independiente: si una falla, el resto
@@ -126,6 +129,47 @@ class StatsReportService {
       lastSaremas: details[1] as SaremasEvaluationStats?,
       warnings: warnings,
     );
+  }
+
+  /// Resumen transversal del equipo (entrenamiento, bienestar y pruebas) en los
+  /// últimos [days] días: 30, 90, 180 o 365. `null` si no se pudo cargar.
+  /// Con [from] y [to] pide ese rango de fechas (hasta 2 años) en vez de [days].
+  Future<TeamOverview?> fetchTeamOverview(String teamId, int days, {DateTime? from, DateTime? to}) async {
+    String day(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    try {
+      final query = from != null && to != null ? {'from': day(from), 'to': day(to)} : {'days': '$days'};
+      final res = await HttpLogger.get(_uri('v1/teams/$teamId/overview', query),
+          headers: {'X-Time-Zone': TimeZoneService.instance.timeZone}, showErrorNotices: false);
+      if (res.statusCode != 200 || res.body.isEmpty) return null;
+      final decoded = jsonDecode(res.body);
+      final data = decoded is Map ? decoded['data'] : null;
+      return data is Map ? TeamOverview.fromJson(Map<String, dynamic>.from(data)) : null;
+    } catch (e) {
+      debugPrint('[StatsReport] overview -> $e');
+      return null;
+    }
+  }
+
+  /// Evaluaciones de fuerza terminadas del equipo con cada lanzamiento (para el
+  /// análisis de Estadísticas › Fuerza). `null` si no se pudo cargar.
+  Future<List<StrengthEval>?> fetchStrengthThrows(String teamId) async {
+    try {
+      final res = await HttpLogger.get(_uri('v1/teams/$teamId/strength-throws'),
+          showErrorNotices: false);
+      if (res.statusCode != 200 || res.body.isEmpty) return null;
+      final decoded = jsonDecode(res.body);
+      final data = decoded is Map ? decoded['data'] : null;
+      if (data is! Map) return null;
+      return (data['evaluations'] as List? ?? const [])
+          .whereType<Map>()
+          .map((e) => StrengthEval.fromJson(Map<String, dynamic>.from(e)))
+          .whereType<StrengthEval>()
+          .toList();
+    } catch (e) {
+      debugPrint('[StatsReport] strength-throws -> $e');
+      return null;
+    }
   }
 
   Future<EvaluationAthletes?> directionEvaluation(EvaluationSummary e) async {

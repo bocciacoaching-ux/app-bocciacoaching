@@ -41,8 +41,51 @@ enum BallHardness {
 /// Cubiertas posibles: clave de la API → nombre.
 const Map<String, String> ballCovers = {'cuero': 'Cuero', 'sintetico': 'Sintético'};
 
-/// Marcas frecuentes (sugerencias al registrar la bola; se puede escribir otra).
-const List<String> ballBrandSuggestions = ['Handi Life Sport', 'Ultimate Boccia', 'Mega Boccia', 'Rehab Boccia'];
+/// Fabricante de bolas con licencia de World Boccia.
+class LicensedBallMaker {
+  /// Nombre como lo publica World Boccia.
+  final String name;
+  final String website;
+
+  /// Otras formas de escribirlo ("Handi Life Sport", "Boccas"…), en minúsculas y sin espacios.
+  final List<String> aliases;
+  const LicensedBallMaker(this.name, this.website, [this.aliases = const []]);
+}
+
+/// Período de las licencias vigentes (World Boccia las renueva cada ciclo paralímpico).
+const String ballLicensePeriod = '2025–2028';
+const String ballLicenseUrl = 'https://www.worldboccia.com/about-boccia/sport-equipment/';
+
+/// Fabricantes con licencia de World Boccia 2025–2028: solo sus bolas se pueden usar en
+/// torneos avalados por World Boccia. Fuente: worldboccia.com › Sport Equipment › Ball Licensing.
+/// Gravity (Therafin) perdió la licencia al terminar 2025.
+const List<LicensedBallMaker> licensedBallMakers = [
+  LicensedBallMaker('Apowatec', 'apowatec.com'),
+  LicensedBallMaker('Bocha Brasil', 'bochabrasil.com.br'),
+  LicensedBallMaker('Bom de Bocha', 'bomdebocha.com.br', ['bomdebochaesportes']),
+  LicensedBallMaker('BOCCASBALLS', 'boccas.biz', ['boccas', 'boccasballsunipessoallda']),
+  LicensedBallMaker('Handi Life Sport', 'handilifesport.com', ['handilife', 'hls']),
+  LicensedBallMaker('PolySports', 'poly-sports.com', ['polysport']),
+  LicensedBallMaker('Ree Sports', 'reesportsboccia.com', ['reesport', 'reesportsboccia']),
+  LicensedBallMaker('Tutti per Tutti / Prodigy Frontier', 'boccia.pt',
+      ['tuttipertutti', 'prodigyfrontier', 'prodigy', 'tutti']),
+  LicensedBallMaker('Victory Sports', '', ['victorysport', 'victory']),
+];
+
+String _brandKey(String v) => v.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
+/// El fabricante con licencia que corresponde a [brand], o null si no está en la lista.
+LicensedBallMaker? licensedMakerFor(String? brand) {
+  final key = _brandKey(brand ?? '');
+  if (key.length < 3) return null;
+  for (final m in licensedBallMakers) {
+    if (_brandKey(m.name) == key || m.aliases.contains(key)) return m;
+  }
+  return null;
+}
+
+/// Marcas para elegir al registrar la bola (se puede escribir otra).
+final List<String> ballBrandSuggestions = [for (final m in licensedBallMakers) m.name];
 
 /// Tipo de piso donde se mide la bola: corre distinto en cada uno.
 enum BallFloor {
@@ -72,12 +115,17 @@ class BallPoint {
   final DateTime? measuredAt;
   final BallFloor floor;
 
+  /// La bola se salió de la cancha a esa altura ("Bola fuera"). No cuenta para la recta;
+  /// la distancia es opcional (0 = no se midió).
+  final bool isOut;
+
   BallPoint.fromJson(Map<String, dynamic> j)
       : id = _s(j['bocciaBallCalibrationId']),
         heightCm = _dN(j['rampHeightCm']) ?? 0,
         distanceCm = _dN(j['distanceCm']) ?? 0,
         measuredAt = _dt(j['measuredAt']),
-        floor = BallFloor.parse(j['floor']);
+        floor = BallFloor.parse(j['floor']),
+        isOut = j['isOut'] == true;
 }
 
 /// Recta y estimaciones de una bola en un piso.
@@ -91,8 +139,14 @@ class BallFloorFit {
   final double? maxDistanceCm;
   final List<BallEstimate> estimates;
 
+  /// Mediciones con la bola fuera en este piso y la altura más baja desde la que se sale.
+  final int outCount;
+  final double? outFromHeightCm;
+
   BallFloorFit.fromJson(Map<String, dynamic> j)
       : floor = BallFloor.parse(j['floor']),
+        outCount = _i(j['outCount']),
+        outFromHeightCm = _dN(j['outFromHeightCm']),
         count = _i(j['count']),
         slope = _dN(j['slope']),
         intercept = _dN(j['intercept']),
@@ -158,6 +212,9 @@ class BocciaBall {
     return parts.isEmpty ? null : parts.join(' · ');
   }
 
+  /// La marca está en la lista de fabricantes con licencia de World Boccia (null: sin marca).
+  bool? get licensed => (brand ?? '').trim().isEmpty ? null : licensedMakerFor(brand) != null;
+
   bool get hasSpecs => brandModel != null || hardness != null || weightG != null || cover != null;
 
   BocciaBall._view(BocciaBall b, BallFloor floor, BallFloorFit? fit)
@@ -185,8 +242,8 @@ class BocciaBall {
   /// La misma bola vista solo con sus mediciones de [floor] (recta y estimaciones de ese piso).
   BocciaBall onFloor(BallFloor floor) => BocciaBall._view(this, floor, floors[floor]);
 
-  /// Cuántas mediciones tiene en [floor].
-  int countOn(BallFloor floor) => floors[floor]?.count ?? 0;
+  /// Cuántas mediciones tiene en [floor] (también las de bola fuera).
+  int countOn(BallFloor floor) => points.where((p) => p.floor == floor).length;
 
   BocciaBall.fromJson(Map<String, dynamic> j)
       : id = _s(j['bocciaBallId']),

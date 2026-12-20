@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../data/models/double_load.dart';
 import '../../data/models/micro_plan.dart';
 import '../../data/models/throw_time.dart';
 import '../constants/app_config.dart';
@@ -28,11 +29,14 @@ class MicroPlanService {
   /// Plan sugerido de la semana. [vpm] reemplaza el calculado y [type] usa
   /// la plantilla de otro tipo de microciclo.
   /// Plan sugerido. Con [day] = "domingo" se incluye también ese día (nueva sesión).
-  Future<MicroPlanResult<MicroPlan>> preview(String microcycleId, {int? vpm, String? type, String? day}) {
+  /// Con [sessionId] el día de esa sesión viene con lo que tiene hoy (para editarla).
+  Future<MicroPlanResult<MicroPlan>> preview(String microcycleId,
+      {int? vpm, String? type, String? day, String? sessionId}) {
     final query = {
       if (vpm != null) 'vpm': '$vpm',
       if (type != null && type.isNotEmpty) 'type': type,
       if (day != null && day.isNotEmpty) 'day': day,
+      if (sessionId != null && sessionId.isNotEmpty) 'sessionId': sessionId,
     };
     final uri = Uri.parse('$_base/microcycles/$microcycleId/plan').replace(queryParameters: query.isEmpty ? null : query);
     return _call(() => HttpLogger.get(uri, showErrorNotices: false),
@@ -60,6 +64,61 @@ class MicroPlanService {
       'No se pudieron crear las sesiones.',
     );
   }
+
+  /// Marca un día ([kind]: festivo | partido_simulado | evaluacion) o quita la marca (null).
+  /// Con festivo, las sesiones programadas desde ese día corren al siguiente día de entrenamiento.
+  /// Devuelve el mensaje y los avisos (sesiones que no tuvieron otro día).
+  Future<MicroPlanResult<List<String>>> setDayMark(String microcycleId, String day, String? kind, {String? note}) {
+    final uri = Uri.parse('$_base/microcycles/$microcycleId/marks/$day');
+    return _call(
+      () => kind == null
+          ? HttpLogger.delete(uri, headers: _json, showErrorNotices: false)
+          : HttpLogger.put(uri, headers: _json, showErrorNotices: false, body: jsonEncode({'kind': kind, 'note': note})),
+      (d) => d is Map && d['notes'] is List ? (d['notes'] as List).map((e) => '$e').toList() : const <String>[],
+      'No se pudo marcar el día.',
+    );
+  }
+
+  // ── Doble carga (Selección) ───────────────────────────────────────
+
+  /// Pide a la Selección autorización para programar el [day] (lunes … domingo) de la semana.
+  Future<MicroPlanResult<DoubleLoadRequest>> requestDoubleLoad(String microcycleId, String day, {String? reason}) =>
+      _call(
+        () => HttpLogger.post(
+          Uri.parse('$_base/double-load/requests'),
+          headers: _json,
+          showErrorNotices: false,
+          body: jsonEncode({'microcycleId': microcycleId, 'day': day, 'reason': reason}),
+        ),
+        (d) => DoubleLoadRequest.fromJson(d as Map<String, dynamic>),
+        'No se pudo enviar la solicitud.',
+      );
+
+  /// Solicitudes recibidas (mis equipos de Selección) y enviadas por mí.
+  Future<MicroPlanResult<DoubleLoadInbox>> doubleLoadInbox() => _call(
+        () => HttpLogger.get(Uri.parse('$_base/double-load/requests'), showErrorNotices: false),
+        (d) => DoubleLoadInbox.fromJson(d as Map<String, dynamic>),
+        'No se pudieron cargar las autorizaciones.',
+      );
+
+  /// La Selección autoriza o rechaza (el rechazo lleva [note]).
+  Future<MicroPlanResult<DoubleLoadRequest>> decideDoubleLoad(String requestId, {required bool approve, String? note}) =>
+      _call(
+        () => HttpLogger.put(
+          Uri.parse('$_base/double-load/requests/$requestId/decision'),
+          headers: _json,
+          showErrorNotices: false,
+          body: jsonEncode({'approve': approve, 'note': note}),
+        ),
+        (d) => DoubleLoadRequest.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar la decisión.',
+      );
+
+  Future<MicroPlanResult<bool>> cancelDoubleLoad(String requestId) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/double-load/requests/$requestId'), headers: _json, showErrorNotices: false),
+        (_) => true,
+        'No se pudo cancelar la solicitud.',
+      );
 
   /// Guarda lo que quedó en esta semana como plantilla propia de su tipo.
   Future<MicroPlanResult<bool>> saveAsTemplate(MicroPlan plan) {

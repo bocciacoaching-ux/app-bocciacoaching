@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/reports/coach_dashboard.dart';
+import '../../../core/reports/team_overview.dart';
+import '../../../core/reports/team_wellness.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../core/services/stats_report_service.dart';
 import '../../../core/services/team_home_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/microcycle.dart';
@@ -9,12 +15,15 @@ import '../../../data/models/team_home.dart';
 import '../../../data/models/team_member.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../data/providers/team_provider.dart';
-import '../../../shared/widgets/adaptive_layout.dart';
-import '../../../shared/widgets/user_avatar.dart';
+import '../../../data/providers/wellness_provider.dart';
 import '../views/athletes_screen.dart' show Athlete;
+import '../../wellness/widgets/team_wellness_insights.dart';
+import 'coach_dashboard_widgets.dart';
 import 'live_training_widgets.dart';
 import 'macrocycle_style.dart';
 import '../views/training_session_detail_screen.dart' show openSessionDetail;
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Inicio del entrenador con datos reales del equipo seleccionado:
 /// bienestar de hoy, evaluaciones abiertas y recientes, rendimiento por
@@ -52,6 +61,13 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
   bool _loading = false;
   bool _unsupported = false;
 
+  /// Resumen de Estadísticas (8 semanas) e historial de bienestar (14 días) del
+  /// equipo [_extrasTeamId]. Si fallan, el inicio se muestra sin esas partes.
+  TeamOverview? _overview;
+  TeamWellnessHistory? _wellnessHistory;
+  String? _extrasTeamId;
+  final _stats = StatsReportService();
+
   static String _kindLabel(String kind) => switch (kind) {
         'fuerza' => 'Fuerza',
         'direccion' => 'Dirección',
@@ -82,6 +98,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     final team = context.read<TeamProvider>();
     // Integrantes con su foto (para los avatares).
     if (!team.isMembersLoading) team.fetchMembers(teamId);
+    unawaited(_loadExtras(teamId));
     final result = await TeamHomeService.instance.fetch(teamId);
     if (!mounted || _loadedTeamId != teamId) return;
     setState(() {
@@ -92,6 +109,28 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
         _homeTeamId = teamId;
       }
       _error = result.data == null ? result.error : null;
+    });
+  }
+
+  Future<void> _loadExtras(String teamId) async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final wellness = context.read<WellnessProvider>().service;
+    final overviewFuture = _stats
+        .fetchTeamOverview(teamId, 30, from: today.subtract(const Duration(days: 55)), to: today)
+        .then<TeamOverview?>((o) => o)
+        .catchError((Object _) => null);
+    TeamWellnessHistory? history;
+    try {
+      history = await wellness.getTeamHistory(teamId, days: 14);
+    } catch (_) {
+      history = null; // sin permiso o API anterior: el inicio sigue sin esa parte
+    }
+    final overview = await overviewFuture;
+    if (!mounted || _loadedTeamId != teamId) return;
+    setState(() {
+      _overview = overview;
+      _wellnessHistory = history;
+      _extrasTeamId = teamId;
     });
   }
 
@@ -124,18 +163,13 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       body = _message(Icons.groups_outlined, 'Selecciona un equipo',
           'Elige un equipo en la parte superior para ver su resumen.');
     } else if (home == null && _error == null) {
-      body = const Padding(
+      body = Padding(
         padding: EdgeInsets.symmetric(vertical: 80),
         child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
       );
     } else if (home == null) {
       body = _message(Icons.cloud_off_rounded, 'No pudimos cargar el resumen', _error!,
-          action: FilledButton.icon(
-            onPressed: () => _load(teamId),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-            icon: const Icon(Icons.refresh_rounded, size: 18),
-            label: const Text('Reintentar'),
-          ));
+          action: AppButton.primary(onPressed: () => _load(teamId), icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')));
     } else {
       body = _content(home, teamProvider.members);
     }
@@ -145,11 +179,11 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
       onRefresh: _refresh,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + MediaQuery.of(context).padding.bottom),
+        padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_loading && home != null) const LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
+            if (_loading && home != null) LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
             body,
           ],
         ),
@@ -168,282 +202,237 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
   static const double _pairBreakpoint = 760;
 
   Widget _content(TeamHome h, List<TeamMember> members) {
-    final byId = {for (final m in members) m.userId: m};
-    final wellness = h.wellness.available ? _wellnessSection(h.wellness, byId) : null;
-    final today = h.todaySessions.isNotEmpty ? _todaySessionsSection(h) : null;
+    final extras = _extrasTeamId != null && _extrasTeamId == _homeTeamId;
+    final overview = extras ? _overview : null;
+    final history = extras ? _wellnessHistory : null;
+    final dash = CoachDashboard(
+      h,
+      overview: overview,
+      wellness: history == null ? null : TeamWellnessAnalytics(history, h.today ?? DateTime.now()),
+    );
 
-    Widget stack(List<Widget?> items) {
+    final todayCard = CoachTodayCard(
+      home: h,
+      dashboard: dash,
+      onOpenTraining: () => Navigator.of(context).pushNamed(AppRoutes.microcycleOverview),
+      onOpenWellness: () => Navigator.of(context).pushNamed(AppRoutes.teamWellness),
+      onOpenSession: (s) => openSessionDetail(context, s.id),
+    );
+    final attention = CoachAttentionCard(
+      items: dash.attention,
+      onAthlete: _openAthlete,
+      onSeeAll: () => Navigator.of(context).pushNamed(AppRoutes.statistics),
+    );
+    final sessionsChart = overview == null ? null : CoachSessionsChart(buckets: overview.buckets);
+    final perfChart = overview == null ? null : CoachPerformanceChart(months: overview.months);
+    final roster = CoachRosterTable(
+      rows: dash.roster,
+      onAthlete: _openAthlete,
+      onSeeAll: () => Navigator.of(context).pushNamed(AppRoutes.athletes),
+    );
+
+    Widget stack(List<Widget?> items, {double gap = 24}) {
       final list = items.whereType<Widget>().toList();
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (var i = 0; i < list.length; i++) ...[
-          if (i > 0) const SizedBox(height: 24),
+          if (i > 0) SizedBox(height: gap),
           list[i],
         ],
       ]);
     }
 
-    Widget pair(Widget? a, Widget? b) {
-      if (a == null && b == null) return const SizedBox.shrink();
-      if (a == null || b == null) return a ?? b!;
+    Widget row(List<(int, Widget?)> items) {
+      final list = items.where((e) => e.$2 != null).toList();
+      if (list.isEmpty) return const SizedBox.shrink();
+      if (list.length == 1) return list.first.$2!;
+      // Sin IntrinsicHeight: los gráficos no informan su altura intrínseca.
       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: a),
-        const SizedBox(width: 20),
-        Expanded(child: b),
+        for (var i = 0; i < list.length; i++) ...[
+          if (i > 0) const SizedBox(width: AppSpace.s16),
+          Expanded(flex: list[i].$1, child: list[i].$2!),
+        ],
       ]);
     }
 
     return LayoutBuilder(builder: (context, c) {
       final top = <Widget>[
-        _header(h),
-        const SizedBox(height: 16),
+        _header(h, dash),
+        const SizedBox(height: AppSpace.s12),
         // Atletas entrenando en este momento (solo aparece si hay alguno).
         LiveNowBanner(onOpen: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings)),
-        _kpis(h),
-        const SizedBox(height: 20),
+        _kpis(h, overview, dash),
+        const SizedBox(height: AppSpace.s12),
+        widget.quickActions,
+        const SizedBox(height: AppSpace.s20),
       ];
 
-      // ── Computador: tablero. Izquierda lo del equipo (bienestar, evaluaciones,
-      //    rendimiento); derecha lo del día (acciones, sesiones, planificación, eventos).
+      // ── Computador: tablero.
       if (c.maxWidth >= _boardBreakpoint) {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ...top,
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              flex: 7,
-              child: stack([wellness, _evaluationsSection(h), _performanceSection(h, byId)]),
-            ),
-            const SizedBox(width: 24),
-            Expanded(
-              flex: 5,
-              child: stack([widget.quickActions, today, _planningSection(h), _eventsSection(h)]),
-            ),
-          ]),
+          stack([
+            row([(7, todayCard), (5, attention)]),
+            row([(1, sessionsChart), (1, perfChart)]),
+            roster,
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: _planningSection(h)),
+              const SizedBox(width: AppSpace.s16),
+              Expanded(child: _eventsSection(h)),
+              const SizedBox(width: AppSpace.s16),
+              Expanded(child: _evaluationsSection(h)),
+            ]),
+          ], gap: 16),
         ]);
       }
 
-      // ── Tablet: secciones de a dos.
+      // ── Tablet: de a dos.
       if (c.maxWidth >= _pairBreakpoint) {
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ...top,
-          widget.quickActions,
-          const SizedBox(height: 24),
-          if (wellness != null || today != null) ...[
-            pair(wellness, today),
-            const SizedBox(height: 24),
-          ],
-          pair(_planningSection(h), _eventsSection(h)),
-          const SizedBox(height: 24),
-          pair(_evaluationsSection(h), _performanceSection(h, byId)),
+          stack([
+            row([(1, todayCard), (1, attention)]),
+            row([(1, sessionsChart), (1, perfChart)]),
+            roster,
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: _planningSection(h)),
+              const SizedBox(width: AppSpace.s16),
+              Expanded(child: _eventsSection(h)),
+            ]),
+            _evaluationsSection(h),
+          ], gap: 16),
         ]);
       }
 
       // ── Celular: una columna.
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ...top,
-        widget.quickActions,
-        const SizedBox(height: 24),
         stack([
-          if (today != null) today,
-          wellness,
+          todayCard,
+          attention,
+          sessionsChart,
+          perfChart,
+          roster,
           _planningSection(h),
           _eventsSection(h),
           _evaluationsSection(h),
-          _performanceSection(h, byId),
-        ]),
+        ], gap: 16),
       ]);
     });
   }
 
   // ── Encabezado ──────────────────────────────────────────────────────
 
-  Widget _header(TeamHome h) {
+  Widget _header(TeamHome h, CoachDashboard dash) {
     final firstName = context.watch<SessionProvider>().session?.firstName ?? '';
     final today = h.today ?? DateTime.now();
-    return MacroHeader(
-      title: firstName.isEmpty ? '¡Hola!' : '¡Hola, ${firstName.split(' ').first}!',
+    return CoachHero(
+      greeting: firstName.isEmpty ? '¡Hola!' : '¡Hola, ${firstName.split(' ').first}!',
       subtitle: [
         h.teamName,
         if ((h.country ?? '').isNotEmpty) h.country!,
         _weekday(today),
       ].join(' · '),
-      icon: Icons.groups_rounded,
       chips: [
-        MacroHeaderChip(
-          icon: Icons.person_outline_rounded,
-          label: '${h.athletesTotal} ${h.athletesTotal == 1 ? 'deportista' : 'deportistas'}',
-        ),
-        for (final c in h.byCategory.take(4))
-          MacroHeaderChip(icon: Icons.emoji_events_outlined, label: '${c.label} · ${c.count}'),
+        '${h.athletesTotal} ${h.athletesTotal == 1 ? 'deportista' : 'deportistas'}',
+        for (final c in h.byCategory.take(4)) '${c.label} · ${c.count}',
         if (h.todaySessionsPlanned > 0)
-          MacroHeaderChip(
-            icon: Icons.sports_handball_rounded,
-            label: '${h.todaySessionsPlanned} ${h.todaySessionsPlanned == 1 ? 'sesión' : 'sesiones'} hoy',
-            highlight: true,
-          ),
+          '${h.todaySessionsPlanned} ${h.todaySessionsPlanned == 1 ? 'sesión' : 'sesiones'} hoy',
       ],
+      next: dash.nextCompetition,
     );
   }
 
   // ── Indicadores ─────────────────────────────────────────────────────
 
-  Widget _kpis(TeamHome h) {
+  Widget _kpis(TeamHome h, TeamOverview? o, CoachDashboard dash) {
     final w = h.wellness;
     final e = h.evaluations;
     final evalDiff = e.last30Days - e.previous30Days;
-    final overall = h.performance.overall;
+    final perf = h.performance;
+    final k = o?.kpis;
+    final buckets = o?.buckets ?? const <OverviewBucket>[];
+    final compliance = k?.compliance;
+    final compDiff = compliance == null || k?.compliancePrevious == null ? null : compliance - k!.compliancePrevious!;
+    final pending = h.weekSessionsPlanned - h.weekSessionsCompleted;
+    String f0(double v) => v.toStringAsFixed(0);
 
-    final items = <_Kpi>[
+    return CoachKpiGrid([
       if (w.available)
-        _Kpi(
-          icon: Icons.favorite_rounded,
-          color: w.red > 0 ? AppColors.error : (w.yellow > 0 ? AppColors.warning : AppColors.success),
-          label: 'Bienestar hoy',
-          value: '${w.completed}/${w.total}',
-          caption: w.red > 0
-              ? '${w.red} en rojo · ${w.pending} sin responder'
-              : w.pending > 0
-                  ? '${w.pending} sin responder'
-                  : 'Todos respondieron',
+        CoachKpi(
+          Icons.favorite_rounded,
+          w.red > 0 ? TeamWellnessStyle.red : (w.yellow > 0 ? TeamWellnessStyle.yellow : AppColors.success),
+          'Bienestar hoy',
+          '${w.completed}/${w.total}',
+          [
+            if (w.red > 0) '${w.red} en riesgo',
+            if (w.pending > 0) '${w.pending} sin responder',
+          ].join(' · ').ifEmpty('Todos respondieron'),
+          tone: w.red > 0 || w.pending > 0 ? -1 : 1,
+          spark: dash.wellnessSpark(7),
         ),
-      _Kpi(
-        icon: Icons.assignment_turned_in_outlined,
-        color: AppColors.primary,
-        label: 'Evaluaciones · 30 días',
-        value: '${e.last30Days}',
-        caption: e.active.isNotEmpty
-            ? '${e.active.length} en curso'
-            : e.lastDate != null
-                ? 'Última: ${MacroStyle.date(e.lastDate!.toLocal())}'
-                : 'Sin evaluaciones aún',
-        trend: e.previous30Days == 0 && e.last30Days == 0 ? null : evalDiff.toDouble(),
-        trendSuffix: ' vs mes anterior',
+      CoachKpi(
+        Icons.task_alt_rounded,
+        AppColors.success,
+        'Cumplimiento · 8 semanas',
+        compliance == null ? '—' : '${f0(compliance)} %',
+        compDiff == null
+            ? (k == null ? 'Sesiones terminadas' : '${k.sessionsDone} terminadas · ${k.sessionsMissed} perdidas')
+            : '${compDiff >= 0 ? '▲' : '▼'} ${f0(compDiff.abs())} pts vs período anterior',
+        tone: compDiff == null || compDiff.abs() < 1 ? 0 : (compDiff > 0 ? 1 : -1),
+        spark: [
+          for (final b in buckets)
+            if (b.sessionsDone + b.sessionsMissed > 0) b.sessionsDone * 100 / (b.sessionsDone + b.sessionsMissed),
+        ],
       ),
-      _Kpi(
-        icon: Icons.insights_rounded,
-        color: AppColors.accent5,
-        label: 'Rendimiento medio',
-        value: overall == null ? '—' : '${overall.toStringAsFixed(1)}%',
-        caption: [
-          if (h.performance.strengthAverage != null) 'F ${h.performance.strengthAverage!.toStringAsFixed(0)}%',
-          if (h.performance.directionAverage != null) 'D ${h.performance.directionAverage!.toStringAsFixed(0)}%',
-          if (h.performance.saremasAverage != null) 'S+ ${h.performance.saremasAverage!.toStringAsFixed(0)}%',
-        ].join(' · ').ifEmpty('Última evaluación de cada deportista'),
+      CoachKpi(
+        Icons.bolt_rounded,
+        AppColors.primary,
+        'Carga semanal / atleta',
+        k?.weeklyLoad == null ? '—' : f0(k!.weeklyLoad!),
+        'UA · RPE × minutos',
+        spark: [for (final b in buckets) if (b.loadPerAthlete != null) b.loadPerAthlete!],
       ),
-      _Kpi(
-        icon: Icons.event_available_rounded,
-        color: AppColors.accent6,
-        label: 'Sesiones de la semana',
-        value: '${h.weekSessionsCompleted}/${h.weekSessionsPlanned}',
-        caption: h.weekSessionsPlanned == 0 ? 'Sin sesiones programadas' : 'completadas',
+      CoachKpi(
+        Icons.insights_rounded,
+        AppColors.chart3,
+        'Rendimiento medio',
+        perf.overall == null ? '—' : '${perf.overall!.toStringAsFixed(1).replaceAll('.', ',')} %',
+        [
+          if (perf.strengthAverage != null) 'F ${f0(perf.strengthAverage!)}',
+          if (perf.directionAverage != null) 'D ${f0(perf.directionAverage!)}',
+          if (perf.saremasAverage != null) 'S+ ${f0(perf.saremasAverage!)}',
+        ].join(' · ').ifEmpty('Última evaluación de cada uno'),
+        spark: [
+          for (final m in o?.months ?? const <OverviewMonth>[])
+            if ([m.strength, m.direction, m.saremas].any((v) => v != null))
+              [m.strength, m.direction, m.saremas].whereType<double>().reduce((a, b) => a + b) /
+                  [m.strength, m.direction, m.saremas].whereType<double>().length,
+        ],
       ),
-    ];
-
-    return LayoutBuilder(builder: (context, c) {
-      final columns = c.maxWidth > 760 ? 4 : 2;
-      final width = (c.maxWidth - (columns - 1) * 12) / columns;
-      return Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: [for (final k in items) SizedBox(width: width, child: _KpiTile(k))],
-      );
-    });
-  }
-
-  // ── Bienestar ──────────────────────────────────────────────────────
-
-  Widget _wellnessSection(TeamHomeWellness w, Map<String, TeamMember> byId) {
-    final total = w.total == 0 ? 1 : w.total;
-    Widget seg(int n, Color c) => n == 0 ? const SizedBox.shrink() : Expanded(flex: n, child: Container(color: c));
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        MacroSectionTitle(
-          title: 'Bienestar de hoy',
-          icon: Icons.favorite_outline_rounded,
-          subtitle: '${w.completed} de ${w.total} respondieron el cuestionario',
-          trailing: TextButton(
-            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.teamWellness),
-            child: const Text('Ver detalle'),
-          ),
-        ),
-        MacroCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: SizedBox(
-                  height: 12,
-                  child: w.total == 0
-                      ? Container(color: AppColors.neutral8)
-                      : Row(children: [
-                          seg(w.green, AppColors.success),
-                          seg(w.yellow, AppColors.warning),
-                          seg(w.red, AppColors.error),
-                          seg(total - w.green - w.yellow - w.red, AppColors.neutral8),
-                        ]),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Wrap(spacing: 14, runSpacing: 6, children: [
-                _legend(AppColors.success, 'Óptimo ${w.green}'),
-                _legend(AppColors.warning, 'Precaución ${w.yellow}'),
-                _legend(AppColors.error, 'Riesgo ${w.red}'),
-                _legend(AppColors.neutral6, 'Sin responder ${w.pending}'),
-              ]),
-              if (w.alerts.isNotEmpty) ...[
-                const Divider(height: 24),
-                const Text('Requieren atención hoy',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
-                const SizedBox(height: 8),
-                for (final a in w.alerts)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: Row(children: [
-                      UserAvatar(image: byId[a.athleteId]?.image, name: a.athleteName, radius: 16, fontSize: 11),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(a.athleteName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
-                          if ((a.observations ?? '').trim().isNotEmpty)
-                            Text(a.observations!.trim(),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                        ]),
-                      ),
-                      MacroTag(
-                        label: '${a.isRed ? 'Riesgo' : 'Precaución'} · ${a.totalScore}/25',
-                        color: a.isRed ? AppColors.error : AppColors.warning,
-                      ),
-                    ]),
-                  ),
-              ],
-              if (w.pendingAthletes.isNotEmpty) ...[
-                const Divider(height: 24),
-                Text('Sin responder (${w.pending})',
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
-                const SizedBox(height: 8),
-                Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final p in w.pendingAthletes)
-                    Chip(
-                      visualDensity: VisualDensity.compact,
-                      avatar: UserAvatar(image: byId[p.$1]?.image, name: p.$2, radius: 11, fontSize: 9),
-                      label: Text(p.$2.split(' ').first, style: const TextStyle(fontSize: 12)),
-                      backgroundColor: AppColors.neutral9,
-                      side: BorderSide.none,
-                    ),
-                ]),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
+      CoachKpi(
+        Icons.event_available_rounded,
+        AppColors.warning,
+        'Sesiones de la semana',
+        '${h.weekSessionsCompleted}/${h.weekSessionsPlanned}',
+        h.weekSessionsPlanned == 0 ? 'Sin sesiones programadas' : (pending > 0 ? '$pending por hacer' : 'Semana completa'),
+        tone: h.weekSessionsPlanned > 0 && pending == 0 ? 1 : 0,
+        spark: [for (final b in buckets) b.sessionsDone.toDouble()],
+      ),
+      CoachKpi(
+        Icons.assignment_turned_in_outlined,
+        AppColors.primary,
+        'Evaluaciones · 30 días',
+        '${e.last30Days}',
+        e.previous30Days == 0 && e.last30Days == 0
+            ? 'Sin evaluaciones recientes'
+            : '${evalDiff >= 0 ? '▲' : '▼'} ${evalDiff.abs()} vs mes anterior',
+        tone: evalDiff == 0 ? 0 : (evalDiff > 0 ? 1 : -1),
+        spark: [
+          for (final m in o?.months ?? const <OverviewMonth>[])
+            (m.strengthCount + m.directionCount + m.saremasCount).toDouble(),
+        ],
+      ),
+    ]);
   }
 
   // ── Planificación ─────────────────────────────────────────────────
@@ -467,7 +456,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           _emptyCard(Icons.event_note_outlined, 'Crea un macrociclo para planificar la temporada de tus deportistas.')
         else
           MacroCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
             child: Column(children: [
               for (var i = 0; i < h.macrocycles.length && i < 5; i++) ...[
                 if (i > 0) const Divider(height: 1),
@@ -482,7 +471,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
   Widget _macroRow(TeamHomeMacrocycle m) {
     final type = (m.microcycleType ?? '').isEmpty ? null : MicrocycleType.parse(m.microcycleType);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -491,28 +480,28 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
               child: Text(m.athleteName.isEmpty ? m.name : m.athleteName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
             ),
             Text('Semana ${m.currentWeek}/${m.totalWeeks}',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.primary)),
           ]),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpace.s2),
           Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-          const SizedBox(height: 8),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: m.progress,
               minHeight: 6,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               valueColor: AlwaysStoppedAnimation(type == null ? AppColors.primary : MacroStyle.micro(type)),
             ),
           ),
-          const SizedBox(height: 8),
-          Wrap(spacing: 6, runSpacing: 6, children: [
+          const SizedBox(height: AppSpace.s8),
+          Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
             if ((m.periodName ?? '').isNotEmpty) MacroTag(label: m.periodName!, color: AppColors.primary),
-            if ((m.mesocycleName ?? '').isNotEmpty) MacroTag(label: m.mesocycleName!, color: AppColors.accent5),
+            if ((m.mesocycleName ?? '').isNotEmpty) MacroTag(label: m.mesocycleName!, color: AppColors.chart2),
             if (type != null) MacroTag(label: type.label, color: MacroStyle.micro(type)),
           ]),
         ],
@@ -535,7 +524,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           _emptyCard(Icons.event_busy_outlined, 'Agrega competencias a los macrociclos para verlas aquí.')
         else
           MacroCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
             child: Column(children: [
               for (var i = 0; i < h.events.length; i++) ...[
                 if (i > 0) const Divider(height: 1),
@@ -550,28 +539,28 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
   Widget _eventRow(TeamHomeEvent e) {
     final start = e.startDate?.toLocal();
     final isComp = e.type.toLowerCase().contains('compet');
-    final color = isComp ? AppColors.accent2 : AppColors.primary;
+    final color = isComp ? AppColors.chart5 : AppColors.primary;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
       child: Row(
         children: [
           Container(
             width: 50,
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Column(children: [
               Text(start == null ? '—' : '${start.day}',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: color)),
+                  style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold, color: color)),
               Text(start == null ? '' : _month(start.month),
-                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: color)),
+                  style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: color)),
             ]),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(e.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-              const SizedBox(height: 2),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
+              const SizedBox(height: AppSpace.s2),
               Text(
                 [
                   if ((e.location ?? '').isNotEmpty) e.location!,
@@ -580,7 +569,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
                 ].join(' · ').ifEmpty(_typeLabel(e.type)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
             ]),
           ),
@@ -610,7 +599,7 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
           _emptyCard(Icons.assignment_add, 'Aún no hay evaluaciones del equipo. Empieza con una de fuerza, dirección o SAREMAS+.')
         else
           MacroCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -634,40 +623,40 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     return InkWell(
       onTap: widget.onOpenEvaluations,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
               _kindBadge(a.kind),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(a.description.isEmpty ? _kindLabel(a.kind) : a.description,
                       maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body)),
                   Text('${_kindLabel(a.kind)} · ${a.athletes} ${a.athletes == 1 ? 'deportista' : 'deportistas'}',
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
-              const MacroTag(label: 'En curso', color: AppColors.warning, icon: Icons.timelapse_rounded),
+              MacroTag(label: 'En curso', color: AppColors.inProgress, icon: Icons.timelapse_rounded),
             ]),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.s8),
             Row(children: [
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   child: LinearProgressIndicator(
                     value: a.progress,
                     minHeight: 6,
-                    backgroundColor: AppColors.neutral8,
+                    backgroundColor: AppColors.surfaceVariant,
                     valueColor: AlwaysStoppedAnimation(color),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.s8),
               Text('${a.throwsDone}/${a.totalThrows} lanz.',
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                  style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600)),
             ]),
           ],
         ),
@@ -677,27 +666,27 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
 
   Widget _recentEvalRow(TeamHomeRecentEvaluation r) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
       child: Row(children: [
         _kindBadge(r.kind),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.description.isEmpty ? _kindLabel(r.kind) : r.description,
                 maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppType.bodySm)),
             Text(
               '${_kindLabel(r.kind)} · ${r.date == null ? '' : MacroStyle.date(r.date!.toLocal())} · '
               '${r.athletes} ${r.athletes == 1 ? 'deportista' : 'deportistas'}',
-              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
         ),
         if (r.average != null)
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${r.average!.toStringAsFixed(1)}%',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: _kindColor(r.kind))),
-            const Text('promedio', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.bold, color: _kindColor(r.kind))),
+            Text('promedio', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
           ]),
       ]),
     );
@@ -708,69 +697,8 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     return Container(
       width: 38,
       height: 38,
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(11)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Icon(_kindIcon(kind), color: color, size: 20),
-    );
-  }
-
-  // ── Rendimiento ───────────────────────────────────────────────────
-
-  Widget _performanceSection(TeamHome h, Map<String, TeamMember> byId) {
-    final evaluated = h.performance.athletes.where((a) => a.overall != null).toList();
-    final top = evaluated.take(5).toList();
-    final now = DateTime.now();
-    final attention = h.performance.athletes.where((a) {
-      final stale = a.lastEvaluationDate == null || now.difference(a.lastEvaluationDate!.toLocal()).inDays > 45;
-      final dropping = (a.trend ?? 0) <= -5;
-      return stale || dropping;
-    }).take(6).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        MacroSectionTitle(
-          title: 'Rendimiento del equipo',
-          icon: Icons.leaderboard_outlined,
-          subtitle: 'Última evaluación de cada deportista',
-          trailing: TextButton(
-            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.statistics),
-            child: const Text('Estadísticas'),
-          ),
-        ),
-        TwoColumnSection(
-          left: top.isEmpty
-              ? _emptyCard(Icons.insights_outlined, 'Cuando termines evaluaciones verás aquí a tus mejores deportistas.')
-              : MacroCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Column(children: [
-                    for (var i = 0; i < top.length; i++) ...[
-                      if (i > 0) const Divider(height: 1),
-                      _athleteRow(top[i], byId, rank: i + 1),
-                    ],
-                  ]),
-                ),
-          right: attention.isEmpty
-              ? _emptyCard(Icons.verified_outlined, 'Todos los deportistas tienen evaluaciones recientes y sin caídas.')
-              : MacroCard(
-                  accent: AppColors.warning,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 8, bottom: 4),
-                        child: Text('Requieren atención',
-                            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.warning)),
-                      ),
-                      for (var i = 0; i < attention.length; i++) ...[
-                        if (i > 0) const Divider(height: 1),
-                        _attentionRow(attention[i], byId),
-                      ],
-                    ],
-                  ),
-                ),
-        ),
-      ],
     );
   }
 
@@ -780,184 +708,32 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
     Navigator.of(context).pushNamed(AppRoutes.athleteProfile, arguments: Athlete.fromTeamMember(member));
   }
 
-  Widget _athleteRow(TeamHomeAthletePerformance a, Map<String, TeamMember> byId, {required int rank}) {
-    final medal = switch (rank) {
-      1 => AppColors.accent2,
-      2 => AppColors.neutral6,
-      3 => AppColors.warning,
-      _ => AppColors.primary30,
-    };
-    final t = a.trend;
-    return InkWell(
-      onTap: () => _openAthlete(a.athleteId),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(children: [
-          SizedBox(
-            width: 22,
-            child: Text('$rank', textAlign: TextAlign.center,
-                style: TextStyle(fontWeight: FontWeight.bold, color: medal, fontSize: 13)),
-          ),
-          const SizedBox(width: 6),
-          UserAvatar(image: byId[a.athleteId]?.image, name: a.athleteName, radius: 17, fontSize: 11),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(a.athleteName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
-              Text(
-                [
-                  if ((a.category ?? '').isNotEmpty) a.category!,
-                  if (a.strength != null) 'F ${a.strength!.toStringAsFixed(0)}%',
-                  if (a.direction != null) 'D ${a.direction!.toStringAsFixed(0)}%',
-                  if (a.saremas != null) 'S+ ${a.saremas!.toStringAsFixed(0)}%',
-                ].join(' · '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
-              ),
-            ]),
-          ),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('${a.overall!.toStringAsFixed(1)}%',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5, color: AppColors.textPrimary)),
-            if (t != null)
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(t >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-                    size: 14, color: t >= 0 ? AppColors.success : AppColors.error),
-                Text(' ${t >= 0 ? '+' : ''}${t.toStringAsFixed(1)}',
-                    style: TextStyle(fontSize: 11, color: t >= 0 ? AppColors.success : AppColors.error)),
-              ]),
-          ]),
-        ]),
-      ),
-    );
-  }
-
-  Widget _attentionRow(TeamHomeAthletePerformance a, Map<String, TeamMember> byId) {
-    final last = a.lastEvaluationDate?.toLocal();
-    final reason = last == null
-        ? 'Sin evaluaciones registradas'
-        : DateTime.now().difference(last).inDays > 45
-            ? 'Sin evaluar desde ${MacroStyle.dateYear(last)}'
-            : 'Bajó ${a.trend!.abs().toStringAsFixed(1)} pts en su última evaluación';
-    return InkWell(
-      onTap: () => _openAthlete(a.athleteId),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(children: [
-          UserAvatar(image: byId[a.athleteId]?.image, name: a.athleteName, radius: 17, fontSize: 11),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(a.athleteName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
-              Text(reason, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-            ]),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.neutral6),
-        ]),
-      ),
-    );
-  }
-
-  // ── Sesiones de hoy ───────────────────────────────────────────────
-
-  Widget _todaySessionsSection(TeamHome h) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        MacroSectionTitle(
-          title: 'Sesiones de hoy',
-          icon: Icons.sports_handball_rounded,
-          subtitle: '${h.todaySessionsPlanned} programadas',
-          trailing: TextButton(
-            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.microcycleOverview),
-            child: const Text('Entrenamiento'),
-          ),
-        ),
-        MacroCard(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Column(children: [
-            for (var i = 0; i < h.todaySessions.length; i++) ...[
-              if (i > 0) const Divider(height: 1),
-              _sessionRow(h.todaySessions[i]),
-            ],
-          ]),
-        ),
-      ],
-    );
-  }
-
-  Widget _sessionRow(TeamHomeSession s) {
-    final color = s.isDone
-        ? AppColors.success
-        : s.statusKey == 'en_proceso'
-            ? AppColors.warning
-            : s.statusKey == 'cancelada'
-                ? AppColors.error
-                : AppColors.primary;
-    final label = switch (s.statusKey) {
-      'terminada' || 'finalizada' => 'Completada',
-      'en_proceso' => 'En proceso',
-      'cancelada' => 'Cancelada',
-      _ => 'Programada',
-    };
-    final type = (s.microcycleType ?? '').isEmpty ? null : MicrocycleType.parse(s.microcycleType);
-    return InkWell(
-      onTap: () => openSessionDetail(context, s.id),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s.athleteName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
-              Text(
-                [s.macrocycleName, if (s.duration > 0) '${s.duration} min', if (type != null) type.label].join(' · '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
-              ),
-            ]),
-          ),
-          MacroTag(label: label, color: color),
-        ]),
-      ),
-    );
-  }
-
   // ── Comunes ───────────────────────────────────────────────────────
-
-  Widget _legend(Color c, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-        const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-      ]);
 
   Widget _emptyCard(IconData icon, String text) => MacroCard(
         child: Row(children: [
           Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(11)),
+            decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Icon(icon, color: AppColors.primary, size: 20),
           ),
-          const SizedBox(width: 12),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary))),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(child: Text(text, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))),
         ]),
       );
 
   Widget _message(IconData icon, String title, String text, {Widget? action}) => Padding(
-        padding: const EdgeInsets.only(top: 40),
+        padding: const EdgeInsets.only(top: AppSpace.s40),
         child: MacroCard(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(children: [
             Icon(icon, color: AppColors.primary, size: 36),
-            const SizedBox(height: 10),
-            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
-            if (action != null) ...[const SizedBox(height: 14), action],
+            const SizedBox(height: AppSpace.s8),
+            Text(title, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+            const SizedBox(height: AppSpace.s4),
+            Text(text, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+            if (action != null) ...[const SizedBox(height: AppSpace.s12), action],
           ]),
         ),
       );
@@ -983,73 +759,4 @@ class _CoachTeamHomeState extends State<CoachTeamHome> {
 
 extension on String {
   String ifEmpty(String other) => isEmpty ? other : this;
-}
-
-class _Kpi {
-  final IconData icon;
-  final Color color;
-  final String label;
-  final String value;
-  final String caption;
-  final double? trend;
-  final String trendSuffix;
-  const _Kpi({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.value,
-    required this.caption,
-    this.trend,
-    this.trendSuffix = '',
-  });
-}
-
-class _KpiTile extends StatelessWidget {
-  final _Kpi k;
-  const _KpiTile(this.k);
-
-  @override
-  Widget build(BuildContext context) {
-    final t = k.trend;
-    return MacroCard(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(color: k.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(9)),
-              child: Icon(k.icon, size: 17, color: k.color),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(k.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-            ),
-          ]),
-          const SizedBox(height: 10),
-          Text(k.value,
-              maxLines: 1,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-          const SizedBox(height: 2),
-          Text(k.caption,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-          if (t != null && t != 0) ...[
-            const SizedBox(height: 6),
-            MacroTag(
-              label: '${t > 0 ? '+' : ''}${t.toStringAsFixed(0)}${k.trendSuffix}',
-              color: t > 0 ? AppColors.success : AppColors.error,
-              icon: t > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 }

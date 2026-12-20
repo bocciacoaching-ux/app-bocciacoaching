@@ -7,6 +7,9 @@ import '../../data/models/notification_message.dart';
 import '../../data/providers/notification_provider.dart';
 import '../../data/providers/session_provider.dart';
 import 'notification_ui.dart';
+import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
+import 'app_filter_chip.dart';
 
 /// Modelo UI de notificación (compatibilidad con código anterior).
 class AppNotification {
@@ -34,24 +37,104 @@ class AppNotification {
 }
 
 /// Vista rápida de las notificaciones desde la campana del tablero.
-void showNotificationsBottomSheet(BuildContext context) {
+///
+/// - Móvil (< 600 px): hoja que sube desde abajo.
+/// - iPad y escritorio: panel flotante debajo de la campana ([anchor]),
+///   alineado a su borde derecho, como el menú del avatar. Se cierra con
+///   Esc o tocando afuera; el foco vuelve a la campana.
+void showNotificationsBottomSheet(BuildContext context,
+    {BuildContext? anchor}) {
   final session = context.read<SessionProvider>().session;
   if (session != null) {
-    context.read<NotificationProvider>().fetchForUser(userId: session.userId, isCoach: session.isCoach);
+    context
+        .read<NotificationProvider>()
+        .fetchForUser(userId: session.userId, isCoach: session.isCoach);
+  }
+  final size = MediaQuery.sizeOf(context);
+  final anchorBox = anchor?.findRenderObject();
+  if (size.width >= 600 && anchorBox is RenderBox && anchorBox.hasSize) {
+    _showNotificationsPopover(context, anchorBox);
+    return;
   }
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Colors.transparent,
+    constraints: const BoxConstraints(maxWidth: 600),
     builder: (_) => const _NotificationsBottomSheet(),
   );
 }
 
+void _showNotificationsPopover(BuildContext context, RenderBox anchor) {
+  final overlay = Overlay.of(context, rootOverlay: true)
+      .context
+      .findRenderObject() as RenderBox;
+  final rect = MatrixUtils.transformRect(
+    anchor.getTransformTo(overlay),
+    Offset.zero & anchor.size,
+  );
+  const width = 400.0;
+  const gap = AppSpace.s8;
+  showGeneralDialog(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Cerrar notificaciones',
+    barrierColor: Colors.black.withValues(alpha: 0.08),
+    transitionDuration: const Duration(milliseconds: 160),
+    pageBuilder: (ctx, _, __) {
+      final screen = MediaQuery.sizeOf(ctx);
+      final top = rect.bottom + gap;
+      // Alineado al borde derecho de la campana, sin salirse de la pantalla.
+      final right = (screen.width - rect.right)
+          .clamp(AppSpace.s8, screen.width - width - AppSpace.s8)
+          .toDouble();
+      final maxHeight = (screen.height * 0.75)
+          .clamp(240.0, screen.height - top - AppSpace.s16)
+          .toDouble();
+      return Stack(children: [
+        Positioned(
+          top: top,
+          right: right,
+          width: width,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: Material(
+              color: Colors.transparent,
+              elevation: AppElevation.lg,
+              shadowColor: Colors.black.withValues(alpha: 0.25),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              child: _NotificationsBottomSheet(
+                  popover: true, maxHeight: maxHeight),
+            ),
+          ),
+        ),
+      ]);
+    },
+    transitionBuilder: (ctx, anim, _, child) {
+      final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: Tween(begin: 0.96, end: 1.0).animate(curved),
+          alignment: Alignment.topRight,
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 class _NotificationsBottomSheet extends StatefulWidget {
-  const _NotificationsBottomSheet();
+  /// Panel flotante (iPad/escritorio): sin asa y con todas las esquinas
+  /// redondeadas.
+  final bool popover;
+  final double? maxHeight;
+  const _NotificationsBottomSheet({this.popover = false, this.maxHeight});
 
   @override
-  State<_NotificationsBottomSheet> createState() => _NotificationsBottomSheetState();
+  State<_NotificationsBottomSheet> createState() =>
+      _NotificationsBottomSheetState();
 }
 
 class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
@@ -69,57 +152,78 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
     final list = provider.filtered(unreadOnly: _unreadOnly).take(20).toList();
 
     return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.82),
-      decoration: const BoxDecoration(
+      constraints: BoxConstraints(
+          maxHeight:
+              widget.maxHeight ?? MediaQuery.of(context).size.height * 0.82),
+      decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: widget.popover
+            ? BorderRadius.circular(AppRadius.lg)
+            : const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+        border: widget.popover ? Border.all(color: AppColors.border) : null,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         // ── Encabezado de la marca ───────────────────────────────────
         Container(
-          padding: const EdgeInsets.fromLTRB(20, 10, 12, 16),
-          decoration: const BoxDecoration(
+          padding: EdgeInsets.fromLTRB(
+              AppSpace.s20,
+              widget.popover ? AppSpace.s12 : AppSpace.s8,
+              AppSpace.s12,
+              widget.popover ? AppSpace.s12 : AppSpace.s16),
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
+              colors: [
+                AppColors.headerGradientTop,
+                AppColors.headerGradientBottom
+              ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
           ),
           child: Column(children: [
-            Container(
-              width: 40,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 14),
-              decoration: BoxDecoration(
-                color: AppColors.white.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(2),
+            if (!widget.popover)
+              Container(
+                width: 36,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: AppSpace.s8),
+                decoration: BoxDecoration(
+                    color: AppColors.onColorMuted.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(AppRadius.xs)),
               ),
-            ),
             Row(children: [
               Container(
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.onColorOverlay,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: const Icon(Icons.notifications_rounded, color: AppColors.white),
+                child: const Icon(Icons.notifications_rounded,
+                    color: AppColors.white),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Notificaciones',
-                      style: TextStyle(color: AppColors.white, fontSize: 18, fontWeight: FontWeight.w900)),
-                  Text(unread > 0 ? '$unread sin leer' : 'Estás al día',
-                      style: TextStyle(color: AppColors.white.withValues(alpha: 0.85), fontSize: 12.5)),
-                ]),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Notificaciones',
+                          style: TextStyle(
+                              color: AppColors.white,
+                              fontSize: AppType.titleSm,
+                              fontWeight: FontWeight.w700)),
+                      Text(unread > 0 ? '$unread sin leer' : 'Estás al día',
+                          style: TextStyle(
+                              color: AppColors.onColorMuted,
+                              fontSize: AppType.label)),
+                    ]),
               ),
               if (unread > 0)
                 IconButton(
                   tooltip: 'Marcar todas como leídas',
                   onPressed: provider.markAllAsRead,
-                  icon: const Icon(Icons.done_all_rounded, color: AppColors.white),
+                  icon: const Icon(Icons.done_all_rounded,
+                      color: AppColors.white),
                 ),
               IconButton(
                 tooltip: 'Cerrar',
@@ -132,16 +236,21 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
 
         // ── Todas / No leídas ────────────────────────────────────────
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: SegmentedButton<bool>(
-            segments: [
-              const ButtonSegment(value: false, label: Text('Todas')),
-              ButtonSegment(value: true, label: Text(unread > 0 ? 'No leídas ($unread)' : 'No leídas')),
-            ],
-            selected: {_unreadOnly},
-            showSelectedIcon: false,
-            onSelectionChanged: (v) => setState(() => _unreadOnly = v.first),
-          ),
+          padding: const EdgeInsets.fromLTRB(
+              AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s4),
+          child: Row(children: [
+            AppFilterChip(
+                label: 'Todas',
+                selected: !_unreadOnly,
+                onSelected: () => setState(() => _unreadOnly = false)),
+            const SizedBox(width: AppSpace.s8),
+            AppFilterChip(
+              label: unread > 0 ? 'No leídas ($unread)' : 'No leídas',
+              icon: Icons.mark_email_unread_outlined,
+              selected: _unreadOnly,
+              onSelected: () => setState(() => _unreadOnly = true),
+            ),
+          ]),
         ),
 
         // ── Lista ────────────────────────────────────────────────────
@@ -151,20 +260,15 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: const EdgeInsets.fromLTRB(
+                AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
             child: SizedBox(
               width: double.infinity,
               height: 48,
-              child: FilledButton.icon(
-                onPressed: _openAll,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                icon: const Icon(Icons.open_in_full_rounded, size: 18),
-                label: const Text('Ver todas las notificaciones'),
-              ),
+              child: AppButton.primary(
+                  onPressed: _openAll,
+                  icon: const Icon(Icons.open_in_full_rounded, size: 18),
+                  child: const Text('Ver todas las notificaciones')),
             ),
           ),
         ),
@@ -172,30 +276,39 @@ class _NotificationsBottomSheetState extends State<_NotificationsBottomSheet> {
     );
   }
 
-  Widget _content(NotificationProvider provider, List<NotificationMessage> list) {
+  Widget _content(
+      NotificationProvider provider, List<NotificationMessage> list) {
     if (provider.isLoading && provider.notifications.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(36),
-        child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+      return Padding(
+        padding: EdgeInsets.all(AppSpace.s32),
+        child:
+            Center(child: CircularProgressIndicator(color: AppColors.primary)),
       );
     }
     if (provider.hasError && provider.notifications.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
-          const SizedBox(height: 8),
-          Text(provider.errorMessage ?? 'No se pudieron cargar las notificaciones.',
-              textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
+          const SizedBox(height: AppSpace.s8),
+          Text(
+              provider.errorMessage ??
+                  'No se pudieron cargar las notificaciones.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: AppType.bodySm, color: AppColors.textSecondary)),
         ]),
       );
     }
-    if (list.isEmpty) return SingleChildScrollView(child: NotificationEmpty(filtered: _unreadOnly));
+    if (list.isEmpty)
+      return SingleChildScrollView(
+          child: NotificationEmpty(filtered: _unreadOnly));
     return ListView.separated(
       shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.fromLTRB(
+          AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8),
       itemCount: list.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, __) => const SizedBox(height: AppSpace.s8),
       itemBuilder: (context, i) {
         final n = list[i];
         return NotificationCard(

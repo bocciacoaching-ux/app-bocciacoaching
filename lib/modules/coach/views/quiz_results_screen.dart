@@ -7,6 +7,8 @@ import '../../../data/models/theory.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../widgets/macrocycle_style.dart';
 import '../widgets/theory_widgets.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Resultados de un cuestionario: quién lo respondió, su nota y si aprobó.
 /// Desde aquí se califican las preguntas abiertas.
@@ -55,20 +57,20 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
-        title: const Text('Resultados', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+        elevation: AppElevation.none,
+        title: Text('Resultados', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: ResponsiveUtils.constrainedContainer(
         maxWidth: 900,
         child: _loading
-            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+            ? Center(child: CircularProgressIndicator(color: AppColors.primary))
             : _error != null
                 ? Center(child: Text(_error!, textAlign: TextAlign.center))
                 : RefreshIndicator(
                     onRefresh: _load,
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
                       children: [
                         MacroHeader(
                           title: widget.title,
@@ -81,13 +83,13 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
                             if (pending > 0) MacroHeaderChip(icon: Icons.hourglass_top_rounded, label: '$pending por calificar'),
                           ],
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppSpace.s12),
                         if (_attempts.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 40),
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: AppSpace.s40),
                             child: Column(children: [
-                              Icon(Icons.inbox_outlined, size: 52, color: AppColors.neutral6),
-                              SizedBox(height: 8),
+                              Icon(Icons.inbox_outlined, size: 52, color: AppColors.iconMuted),
+                              SizedBox(height: AppSpace.s8),
                               Text('Aún nadie ha respondido este cuestionario.',
                                   style: TextStyle(color: AppColors.textSecondary)),
                             ]),
@@ -108,7 +110,7 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
             : AppColors.error;
     final d = a.submittedAt;
     return MacroCard(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: AppSpace.s8),
       accent: color,
       onTap: () async {
         await Navigator.of(context).push(MaterialPageRoute(builder: (_) => AttemptReviewScreen(attemptId: a.id)));
@@ -116,15 +118,15 @@ class _QuizResultsScreenState extends State<QuizResultsScreen> {
       },
       child: Row(children: [
         PercentRing(percent: a.percent, passed: a.pendingReview ? null : a.passed, size: 54),
-        const SizedBox(width: 14),
+        const SizedBox(width: AppSpace.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(a.athleteName ?? 'Atleta', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-            const SizedBox(height: 2),
+            Text(a.athleteName ?? 'Atleta', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+            const SizedBox(height: AppSpace.s2),
             Text(
               '${formatPoints(a.score)} de ${formatPoints(a.maxScore)} pts'
               '${d == null ? '' : ' · ${d.day}/${d.month} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}'}',
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
             ),
           ]),
         ),
@@ -207,55 +209,51 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(a?.athleteName ?? 'Respuestas',
-            style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       bottomNavigationBar: !hasOpen
           ? null
           : SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s12),
                 child: SizedBox(
                   height: 50,
-                  child: FilledButton.icon(
-                    onPressed: _saving ? null : _save,
-                    icon: _saving
+                  child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Icon(Icons.save_outlined),
-                    label: const Text('Guardar calificación', style: TextStyle(fontWeight: FontWeight.w800)),
-                  ),
+                        : const Icon(Icons.save_outlined), child: const Text('Guardar calificación', style: TextStyle(fontWeight: FontWeight.w800))),
                 ),
               ),
             ),
       body: a == null
-          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+          ? Center(child: CircularProgressIndicator(color: AppColors.primary))
           : ResponsiveUtils.constrainedContainer(
               maxWidth: 860,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
                 children: [
                   MacroCard(
                     child: Row(children: [
                       PercentRing(percent: a.percent, passed: a.pendingReview ? null : a.passed, size: 84),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: AppSpace.s16),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(a.quizTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                          const SizedBox(height: 4),
+                          Text(a.quizTitle, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                          const SizedBox(height: AppSpace.s4),
                           Text('${formatPoints(a.score)} de ${formatPoints(a.maxScore)} puntos · aprueba con ${a.passPercent} %',
-                              style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                           if (a.pendingReview)
-                            const Padding(
-                              padding: EdgeInsets.only(top: 6),
+                            Padding(
+                              padding: EdgeInsets.only(top: AppSpace.s6),
                               child: Text('Califica las preguntas abiertas para cerrar la nota.',
-                                  style: TextStyle(fontSize: 12.5, color: AppColors.warning, fontWeight: FontWeight.w700)),
+                                  style: TextStyle(fontSize: AppType.label, color: AppColors.warning, fontWeight: FontWeight.w700)),
                             ),
                         ]),
                       ),
                     ]),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.s12),
                   for (final x in a.answers)
                     AnswerReviewCard(
                       answer: x,
@@ -271,14 +269,14 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
   Widget _gradeBox(AnswerResult x) {
     final value = _points[x.itemId] ?? 0;
     return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: AppColors.accent4.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10)),
+      padding: const EdgeInsets.all(AppSpace.s8),
+      decoration: BoxDecoration(color: AppColors.chart4.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.grading_rounded, size: 18, color: AppColors.accent4),
-          const SizedBox(width: 6),
+          Icon(Icons.grading_rounded, size: 18, color: AppColors.chart4),
+          const SizedBox(width: AppSpace.s6),
           Text('Calificación: ${formatPoints(value)} de ${formatPoints(x.maxPoints)}',
-              style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.accent4)),
+              style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.chart4Text)),
         ]),
         Slider(
           value: value.clamp(0, x.maxPoints).toDouble(),
@@ -286,7 +284,7 @@ class _AttemptReviewScreenState extends State<AttemptReviewScreen> {
           max: x.maxPoints,
           divisions: (x.maxPoints * 2).round().clamp(1, 40),
           label: formatPoints(value),
-          activeColor: AppColors.accent4,
+          activeColor: AppColors.chart4,
           onChanged: (v) => setState(() => _points[x.itemId] = (v * 2).round() / 2),
         ),
         TextField(

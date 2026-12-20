@@ -1,4 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../core/constants/app_constants.dart';
+import '../../../data/providers/session_provider.dart';
+import '../help/help_guide_detail_screen.dart';
+import '../help/help_guides_data.dart';
+import '../help/help_guides_screen.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../core/services/support_ticket_service.dart';
@@ -6,6 +13,7 @@ import 'support/my_tickets_screen.dart';
 import 'support/support_flow.dart';
 
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 class HelpSupportScreen extends StatefulWidget {
   const HelpSupportScreen({super.key});
 
@@ -24,38 +32,8 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
   int _ticketTotal = 0;
   bool _ticketsLoading = true;
 
-  final List<_FaqItem> _faqs = [
-    _FaqItem(
-      question: '¿Cómo registro a un nuevo deportista?',
-      answer:
-          'Desde el panel principal, accede a "Deportistas" y pulsa el botón "+" en la esquina superior derecha. Completa el formulario con los datos del atleta y guarda los cambios.',
-    ),
-    _FaqItem(
-      question: '¿Cómo realizo una prueba de fuerza?',
-      answer:
-          'Ve a la sección "Pruebas" desde el menú inferior y selecciona "Prueba de Fuerza". Asegúrate de que el dispositivo esté conectado por Bluetooth antes de iniciar la sesión.',
-    ),
-    _FaqItem(
-      question: '¿Puedo exportar los reportes de rendimiento?',
-      answer:
-          'Sí. Desde la pantalla de estadísticas de cualquier atleta, pulsa el ícono de compartir en la parte superior derecha. Podrás exportar en formato PDF o CSV.',
-    ),
-    _FaqItem(
-      question: '¿Cómo cambio mi contraseña?',
-      answer:
-          'Dirígete a "Mi Perfil" → "Configuración" → "Cambiar contraseña". Necesitarás ingresar tu contraseña actual para confirmar el cambio.',
-    ),
-    _FaqItem(
-      question: '¿Qué hago si olvidé mi contraseña?',
-      answer:
-          'En la pantalla de inicio de sesión, pulsa "¿Olvidaste tu contraseña?" y sigue las instrucciones. Recibirás un enlace de recuperación en tu correo registrado.',
-    ),
-    _FaqItem(
-      question: '¿Cómo activo la autenticación biométrica?',
-      answer:
-          'En "Mi Perfil" → "Configuración" activa el interruptor de desbloqueo biométrico. Deberás verificar tu identidad la primera vez.',
-    ),
-  ];
+  // Guías de uso y preguntas frecuentes: vienen de assets/help/guias.json.
+  final Future<HelpContent> _help = HelpGuidesRepository.instance.load();
 
   @override
   void initState() {
@@ -111,7 +89,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
         subtitle: 'Cuéntanos qué pasó y adjunta capturas de pantalla',
         onTap: _report,
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: AppSpace.s16),
       Row(
         children: [
           Expanded(
@@ -121,7 +99,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                   : 'Mis tickets',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                fontSize: 14,
+                fontSize: AppType.body,
                 color: waiting > 0 ? AppColors.warning : AppColors.textPrimary,
               ),
             ),
@@ -133,22 +111,22 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             ),
         ],
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: AppSpace.s6),
       if (_ticketsLoading)
         const Padding(
-          padding: EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSpace.s16),
           child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))),
         )
       else if (_recent.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 8),
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpace.s8),
           child: Text('Aún no tienes tickets. Si algo falla, repórtalo arriba y sigue la respuesta aquí.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4)),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.4)),
         )
       else
         for (final t in _recent) ...[
           TicketSummaryCard(ticket: t, onTap: () => _openTicket(t.ticketId)),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
         ],
     ];
   }
@@ -166,20 +144,20 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         scrolledUnderElevation: 1,
-        shadowColor: AppColors.neutral8,
-        leading: IconButton(
+        shadowColor: AppColors.border,
+        leading: IconButton(tooltip: 'Volver',
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           color: AppColors.textSecondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'Ayuda y soporte',
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
-            fontSize: 17,
+            fontSize: AppType.bodyLg,
           ),
         ),
       ),
@@ -189,17 +167,17 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
           position: _slideUp,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
-                16, 20, 16, 20 + MediaQuery.of(context).padding.bottom),
+                AppSpace.s16, AppSpace.s20, AppSpace.s16, AppSpace.s20 + MediaQuery.of(context).padding.bottom),
             children: [
               // ── Tickets de soporte ───────────────────────────────────
               _sectionTitle('Soporte técnico'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               ..._supportSection(),
-              const SizedBox(height: 18),
+              const SizedBox(height: AppSpace.s16),
 
               // ── Contacto rápido ──────────────────────────────────────
               _sectionTitle('Contactar soporte'),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _contactCard(
                 icon: Icons.chat_bubble_outline_rounded,
                 iconColor: AppColors.primary,
@@ -207,65 +185,43 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                 subtitle: 'Lunes a viernes, 8:00 – 18:00',
                 onTap: () => _showComingSoon(context),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _contactCard(
                 icon: Icons.email_outlined,
-                iconColor: AppColors.accent3,
+                iconColor: AppColors.chart6,
                 title: 'Correo electrónico',
                 subtitle: 'soporte@bocciacoaching.com',
                 onTap: () => _showComingSoon(context),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               _contactCard(
                 icon: Icons.phone_outlined,
-                iconColor: AppColors.success,
+                iconColor: AppColors.primary,
                 title: 'Teléfono',
                 subtitle: '+1 800 123 4567',
                 onTap: () => _showComingSoon(context),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Tutoriales ───────────────────────────────────────────
               _sectionTitle('Tutoriales y guías'),
-              const SizedBox(height: 12),
-              _tutorialCard(
-                icon: Icons.play_circle_outline_rounded,
-                iconColor: AppColors.accent4,
-                title: 'Primeros pasos en la app',
-                duration: '3 min',
-                onTap: () => _showComingSoon(context),
-              ),
-              const SizedBox(height: 12),
-              _tutorialCard(
-                icon: Icons.play_circle_outline_rounded,
-                iconColor: AppColors.accent4,
-                title: 'Cómo registrar una prueba de fuerza',
-                duration: '5 min',
-                onTap: () => _showComingSoon(context),
-              ),
-              const SizedBox(height: 12),
-              _tutorialCard(
-                icon: Icons.play_circle_outline_rounded,
-                iconColor: AppColors.accent4,
-                title: 'Análisis y reportes de rendimiento',
-                duration: '7 min',
-                onTap: () => _showComingSoon(context),
-              ),
-              const SizedBox(height: 12),
-              _tutorialCard(
-                icon: Icons.article_outlined,
-                iconColor: AppColors.accent5,
-                title: 'Manual de usuario completo (PDF)',
-                duration: 'Descargar',
-                onTap: () => _showComingSoon(context),
-              ),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpace.s12),
+              ..._guidesSection(),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Preguntas frecuentes ─────────────────────────────────
               _sectionTitle('Preguntas frecuentes'),
-              const SizedBox(height: 12),
-              ..._faqs.map((faq) => _FaqTile(item: faq)),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpace.s12),
+              FutureBuilder<HelpContent>(
+                future: _help,
+                builder: (context, snap) => Column(
+                  children: [
+                    for (final f in snap.data?.faqs ?? const <HelpFaq>[])
+                      _FaqTile(item: _FaqItem(question: f.question, answer: f.answer.replaceAll('**', ''))),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpace.s24),
 
               // ── Versión de la app ────────────────────────────────────
               Center(
@@ -276,26 +232,26 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
                       height: 48,
                       decoration: BoxDecoration(
                         color: AppColors.primary10,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
-                      child: const Icon(Icons.sports,
+                      child: Icon(Icons.sports,
                           color: AppColors.primary, size: 26),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
+                    const SizedBox(height: AppSpace.s8),
+                    Text(
                       'Boccia Coaching App',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
-                        fontSize: 13,
+                        fontSize: AppType.bodySm,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    const Text(
+                    const SizedBox(height: AppSpace.s2),
+                    Text(
                       'Versión 1.0.0',
                       style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 12,
+                        fontSize: AppType.label,
                       ),
                     ),
                   ],
@@ -308,14 +264,72 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
     );
   }
 
+  // ── Guías de uso ──────────────────────────────────────────────────
+
+  /// Guías destacadas según el rol, la lista completa y el manual en PDF.
+  List<Widget> _guidesSection() {
+    final isAthlete = context.read<SessionProvider>().session?.isAthlete ?? false;
+    final featured = isAthlete
+        ? const ['unirse-equipo', 'realizar-sesion', 'ver-evaluaciones']
+        : const ['agregar-atletas', 'crear-sesiones', 'crear-evaluacion'];
+    return [
+      _contactCard(
+        icon: Icons.menu_book_rounded,
+        iconColor: AppColors.primary,
+        title: 'Guías de uso',
+        subtitle: isAthlete
+            ? 'Paso a paso: unirte al equipo, entrenar, ver tus resultados…'
+            : 'Paso a paso: crear equipo, agregar atletas, macrociclos, sesiones…',
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpGuidesScreen())),
+      ),
+      FutureBuilder<HelpContent>(
+        future: _help,
+        builder: (context, snap) {
+          final content = snap.data;
+          if (content == null) return const SizedBox.shrink();
+          return Column(children: [
+            for (final id in featured)
+              if (content.byId(id) case final g?)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpace.s12),
+                  child: _tutorialCard(
+                    icon: g.icon,
+                    iconColor: AppColors.chart4,
+                    title: g.title,
+                    duration: '${g.minutes} min',
+                    onTap: () =>
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => HelpGuideDetailScreen(guide: g))),
+                  ),
+                ),
+          ]);
+        },
+      ),
+      const SizedBox(height: AppSpace.s12),
+      _tutorialCard(
+        icon: Icons.picture_as_pdf_outlined,
+        iconColor: AppColors.chart2,
+        title: 'Manual de usuario completo (PDF)',
+        duration: 'Abrir',
+        onTap: _openManual,
+      ),
+    ];
+  }
+
+  Future<void> _openManual() async {
+    final ok = await launchUrl(Uri.parse(AppConstants.userManualUrl), mode: LaunchMode.externalApplication);
+    if (!ok && mounted) {
+      AppNotice.error(context, 'No se pudo abrir el manual. Revisa tu conexión e intenta de nuevo.');
+    }
+  }
+
   // ── Helpers de UI ─────────────────────────────────────────────────
 
   Widget _sectionTitle(String text) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontWeight: FontWeight.bold,
-        fontSize: 15,
+        fontSize: AppType.body,
         color: AppColors.textPrimary,
       ),
     );
@@ -337,36 +351,36 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             height: 48,
             decoration: BoxDecoration(
               color: iconColor.withAlpha((0.12 * 255).round()),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Center(child: Icon(icon, color: iconColor, size: 22)),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                    fontSize: AppType.body,
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: AppType.label,
                   ),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.arrow_forward_ios_rounded,
-              size: 14, color: AppColors.neutral5),
+          Icon(Icons.arrow_forward_ios_rounded,
+              size: 14, color: AppColors.iconMuted),
         ],
       ),
     );
@@ -388,31 +402,31 @@ class _HelpSupportScreenState extends State<HelpSupportScreen>
             height: 48,
             decoration: BoxDecoration(
               color: iconColor.withAlpha((0.12 * 255).round()),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Center(child: Icon(icon, color: iconColor, size: 22)),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 14,
+                fontSize: AppType.body,
                 color: AppColors.textPrimary,
               ),
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
             decoration: BoxDecoration(
               color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadius.xl),
             ),
             child: Text(
               duration,
-              style: const TextStyle(
-                fontSize: 11,
+              style: TextStyle(
+                fontSize: AppType.caption,
                 color: AppColors.primary,
                 fontWeight: FontWeight.w600,
               ),
@@ -478,38 +492,38 @@ class _FaqTileState extends State<_FaqTile>
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: _AppCard(
         onTap: _toggle,
         padding: EdgeInsets.zero,
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpace.s16),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 1),
                     child: Icon(Icons.help_outline_rounded,
                         color: AppColors.primary, size: 18),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpace.s12),
                   Expanded(
                     child: Text(
                       widget.item.question,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: AppType.bodySm,
                         color: AppColors.textPrimary,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.s8),
                   RotationTransition(
                     turns: _rotation,
-                    child: const Icon(Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.neutral5, size: 20),
+                    child: Icon(Icons.keyboard_arrow_down_rounded,
+                        color: AppColors.iconMuted, size: 20),
                   ),
                 ],
               ),
@@ -518,12 +532,12 @@ class _FaqTileState extends State<_FaqTile>
               firstChild: const SizedBox.shrink(),
               secondChild: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(46, 0, 16, 16),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s48, 0, AppSpace.s16, AppSpace.s16),
                 child: Text(
                   widget.item.answer,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 13,
+                    fontSize: AppType.bodySm,
                     height: 1.5,
                   ),
                 ),
@@ -553,21 +567,15 @@ class _AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
-          padding: padding ?? const EdgeInsets.all(16),
+          padding: padding ?? const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: const [
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.03),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: AppShadow.sm,
           ),
           child: child,
         ),

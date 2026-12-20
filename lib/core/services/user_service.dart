@@ -37,6 +37,8 @@ class UserService {
     String? countryCode,
     // Código del enlace de invitación a un equipo: la invitación pasa a sus notificaciones.
     String? inviteToken,
+    // Aceptó términos y tratamiento de datos (Ley 1581).
+    bool acceptTerms = false,
   }) async {
     // El backend solo acepta Coach o Athlete en el registro (nunca Admin).
     final String roleValue;
@@ -67,11 +69,31 @@ class UserService {
           'category': category,
           if (countryCode != null) 'countryCode': countryCode,
           if (inviteToken != null) 'inviteToken': inviteToken,
+          'acceptTerms': acceptTerms,
         }),
       );
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       }
+      if (response.statusCode == 429) {
+        return {
+          'success': false,
+          'message':
+              'Demasiados intentos. Espera un momento e inténtalo de nuevo.',
+        };
+      }
+      if (response.statusCode >= 500) {
+        return {
+          'success': false,
+          'message': 'Error en el servidor. Inténtalo más tarde.',
+        };
+      }
+      try {
+        final body = jsonDecode(response.body);
+        if (body is Map && body['message'] is String) {
+          return {'success': false, 'message': body['message']};
+        }
+      } catch (_) {}
       return null;
     } catch (_) {
       return null;

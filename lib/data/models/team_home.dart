@@ -227,7 +227,11 @@ class TeamHomeSession {
   final String status;
   final int duration;
   final String? microcycleType;
-  const TeamHomeSession(this.id, this.athleteName, this.macrocycleName, this.status, this.duration, this.microcycleType);
+
+  /// Id del deportista (vacío si la API aún no lo envía).
+  final String athleteId;
+  const TeamHomeSession(this.id, this.athleteName, this.macrocycleName, this.status, this.duration, this.microcycleType,
+      {this.athleteId = ''});
 
   String get statusKey => status.trim().toLowerCase();
   bool get isDone => statusKey == 'terminada' || statusKey == 'finalizada';
@@ -297,7 +301,8 @@ class TeamHome {
       todaySessionsPlanned: _i(sessions['todayPlanned']),
       todaySessions: _list(sessions['today'])
           .map((s) => TeamHomeSession(_s(s['trainingSessionId']), _s(s['athleteName']), _s(s['macrocycleName']),
-              _s(s['status']), _i(s['duration']), s['microcycleType']?.toString()))
+              _s(s['status']), _i(s['duration']), s['microcycleType']?.toString(),
+              athleteId: _s(s['athleteId'])))
           .toList(),
     );
   }

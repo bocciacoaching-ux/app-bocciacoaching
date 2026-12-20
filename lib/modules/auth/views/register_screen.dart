@@ -1,7 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/services/register_draft.dart';
+import '../../../core/services/auth_service.dart';
+import '../../../core/utils/navigation_helper.dart';
+import '../../../core/utils/validators.dart';
+import '../../../data/providers/session_provider.dart';
 import '../../../core/services/user_service.dart';
 import '../../../core/services/email_service.dart';
 import '../../../core/services/google_auth_service.dart';
@@ -11,6 +19,9 @@ import 'widgets/responsive_auth_layout.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../data/models/geo.dart';
 import '../../../shared/widgets/location_picker.dart';
+import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -23,23 +34,36 @@ class _RegisterScreenState extends State<RegisterScreen>
   // ── Controllers ───────────────────────────────────────────────────
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
+  final _confirmCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
+  final _confirmFocus = FocusNode();
   bool _showPassword = false;
+  bool _showConfirm = false;
+  bool _nameTouched = false;
+  bool _acceptTerms = false;
+
+  /// El correo ya tiene cuenta: se ofrece iniciar sesión con él.
+  bool _emailExists = false;
 
   // Step 3 selections
   String? _selectedRole = 'Deportista';
-  String? _selectedCategory = 'BC3';
+  // Solo para deportistas; el entrenador puede indicar sus categorías en el perfil.
+  String? _selectedCategory;
 
   /// País de residencia (ISO 3166-1). El resto de la ubicación se completa en el perfil.
   GeoLocation _country = GeoLocation.empty;
 
-  final List<String> _roles = ['Deportista', 'Entrenador'];
-  final List<String> _categories = ['BC1', 'BC2', 'BC3', 'BC4'];
+    final List<String> _categories = ['BC1', 'BC2', 'BC3', 'BC4'];
 
-  // Verification code (6 digits)
-  final List<TextEditingController> _codeCtrls =
-      List.generate(6, (_) => TextEditingController());
-  final List<FocusNode> _codeNodes = List.generate(6, (_) => FocusNode());
+  // Código de verificación (6 dígitos): un solo campo que admite pegar y
+  // autocompletar desde el SMS/correo; las casillas son solo visuales.
+  static const _codeLength = 6;
+  static const _resendCooldown = 60;
+  final _codeCtrl = TextEditingController();
+  final _codeFocus = FocusNode();
+  String _lastVerifiedCode = '';
+  Timer? _resendTimer;
+  int _resendSeconds = 0;
 
   // bool _loading = false; // Usado por step 1 (verificación de correo) — comentado
   bool _loading = false;
@@ -74,20 +98,17 @@ class _RegisterScreenState extends State<RegisterScreen>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
     _animController.forward();
-    _loadInvite();
+    _restoreDraft().then((_) => _loadInvite());
 
-    // Auto-focus siguiente casilla y auto-validación cuando se completan los 6 dígitos
-    for (var i = 0; i < _codeCtrls.length; i++) {
-      _codeCtrls[i].addListener(() {
-        final text = _codeCtrls[i].text;
-        if (text.isNotEmpty && i < _codeCtrls.length - 1) {
-          _codeNodes[i + 1].requestFocus();
-        }
-        if (_codeCtrls.every((c) => c.text.trim().isNotEmpty)) {
-          _verifyCode();
-        }
-      });
-    }
+    // Verificación automática al completar los 6 dígitos (una vez por código).
+    _codeCtrl.addListener(() {
+      final code = _codeCtrl.text;
+      if (mounted) setState(() {});
+      if (code.length == _codeLength && code != _lastVerifiedCode && !_loading) {
+        _lastVerifiedCode = code;
+        _verifyCode();
+      }
+    });
   }
 
   @override
@@ -95,14 +116,29 @@ class _RegisterScreenState extends State<RegisterScreen>
     _animController.dispose();
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
+    _confirmCtrl.dispose();
+    _confirmFocus.dispose();
     _nameCtrl.dispose();
-    for (final c in _codeCtrls) {
-      c.dispose();
-    }
-    for (final n in _codeNodes) {
-      n.dispose();
-    }
+    _codeCtrl.dispose();
+    _codeFocus.dispose();
+    _resendTimer?.cancel();
     super.dispose();
+  }
+
+  // ── Registro a medio camino ───────────────────────────────────────
+
+  /// Si ya se había enviado el código (y la app se recargó al ir al correo),
+  /// vuelve a "Verifica tu correo" con el mismo correo.
+  Future<void> _restoreDraft() async {
+    final d = await RegisterDraft.load();
+    if (d == null || !mounted || _step != 0) return;
+    TeamInvitationService.launchToken ??= d.inviteToken;
+    _emailCtrl.text = d.email;
+    if (d.role != null) _selectedRole = d.role;
+    final elapsed = DateTime.now().toUtc().difference(d.sentAt.toUtc()).inSeconds;
+    _goToStep(1);
+    if (elapsed < _resendCooldown) _startResendCooldown(_resendCooldown - elapsed);
+    _codeFocus.requestFocus();
   }
 
   // ── Invitación a un equipo ────────────────────────────────────────
@@ -132,35 +168,40 @@ class _RegisterScreenState extends State<RegisterScreen>
       _invite = info;
       if (_emailCtrl.text.trim().isEmpty) _emailCtrl.text = info.email;
       if (_nameCtrl.text.trim().isEmpty && (info.name ?? '').trim().isNotEmpty) _nameCtrl.text = info.name!.trim();
-      _selectedRole = 'Deportista';
+      // El rol de la cuenta es el de la invitación (deportista o entrenador del equipo).
+      _selectedRole = info.asCoach ? 'Entrenador' : 'Deportista';
+      if (info.asCoach) _selectedCategory = null;
     });
   }
 
   Widget _buildInviteBanner() {
     final invite = _invite;
     final text = invite != null
-        ? '${invite.coachName} te invitó a unirte a ${invite.teamName}. Crea tu cuenta como Deportista '
-            'y verás la invitación en tus notificaciones para aceptarla.'
+        ? invite.asCoach
+            ? '${invite.coachName} te invitó a ser entrenador de ${invite.teamName}. Crea tu cuenta como Entrenador '
+                'y verás la invitación en tus notificaciones para aceptarla.'
+            : '${invite.coachName} te invitó a unirte a ${invite.teamName}. Crea tu cuenta como Deportista '
+                'y verás la invitación en tus notificaciones para aceptarla.'
         : _inviteNotice!;
     final color = invite != null ? AppColors.primary : AppColors.warning;
     return Container(
-      margin: const EdgeInsets.only(bottom: 18),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: AppSpace.s16),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(invite != null ? Icons.groups_2_outlined : Icons.info_outline_rounded, color: color, size: 22),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (invite != null)
-              const Text('Invitación a un equipo',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-            if (invite != null) const SizedBox(height: 3),
-            Text(text, style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.textPrimary)),
+              Text('Invitación a un equipo',
+                  style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+            if (invite != null) const SizedBox(height: AppSpace.s2),
+            Text(text, style: TextStyle(fontSize: AppType.bodySm, height: 1.4, color: AppColors.textPrimary)),
           ]),
         ),
       ]),
@@ -175,25 +216,48 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   // ── Validation ────────────────────────────────────────────────────
-  bool get _emailValid {
-    final v = _emailCtrl.text.trim();
-    return RegExp(r"^[^@\s]+@[^@\s]+\.[^@\s]+$").hasMatch(v);
+  bool get _emailValid => Validators.isEmail(_emailCtrl.text);
+
+  // Mismas reglas que la API (PasswordPolicy): 8–128, una letra y un número.
+  bool get _pwLength => Validators.passwordHasLength(_passwordCtrl.text);
+  bool get _pwHasLetter => Validators.passwordHasLetter(_passwordCtrl.text);
+  bool get _pwHasNumber => Validators.passwordHasNumber(_passwordCtrl.text);
+  bool get _pwMatches =>
+      _confirmCtrl.text.isNotEmpty && _confirmCtrl.text == _passwordCtrl.text;
+  bool get _pwValid =>
+      Validators.newPassword(_passwordCtrl.text) == null && _pwMatches;
+
+  bool get _isAthlete => (_selectedRole ?? 'Deportista') == 'Deportista';
+  String? get _nameError => Validators.fullName(_nameCtrl.text);
+  bool get _profileValid =>
+      _nameError == null &&
+      _selectedRole != null &&
+      (!_isAthlete || _selectedCategory != null) &&
+      _acceptTerms;
+
+  void _startResendCooldown([int seconds = _resendCooldown]) {
+    _resendTimer?.cancel();
+    setState(() => _resendSeconds = seconds);
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      setState(() => _resendSeconds--);
+      if (_resendSeconds <= 0) t.cancel();
+    });
   }
 
-  bool get _pwAtLeast8 => _passwordCtrl.text.trim().length >= 8;
-  bool get _pwHasNumber => RegExp(r'\d').hasMatch(_passwordCtrl.text);
-  bool get _pwNoSpecial =>
-      RegExp(r'^[a-zA-Z0-9]+$').hasMatch(_passwordCtrl.text);
-  bool get _pwValid => _pwAtLeast8 && _pwHasNumber && _pwNoSpecial;
-
   // Step 1 (verificación de correo)
-  Future<void> _sendCode() async {
+  Future<void> _sendCode({bool resend = false}) async {
+    if (_loading || !_emailValid) return;
+    final email = _emailCtrl.text.trim();
+    _emailCtrl.text = email;
     setState(() {
       _loading = true;
       _errorMessage = null;
+      _emailExists = false;
     });
-
-    final email = _emailCtrl.text.trim();
 
     // Verificar primero si ya existe un usuario registrado con ese email,
     // para no dejar avanzar al usuario si el correo ya está en uso.
@@ -212,7 +276,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           if (!mounted) return;
           setState(() {
             _loading = false;
-            _errorMessage = 'Ya existe un usuario con ese email';
+            _emailExists = true;
           });
           return;
         }
@@ -254,9 +318,21 @@ class _RegisterScreenState extends State<RegisterScreen>
     }
 
     if (ok) {
-      _goToStep(1);
+      _codeCtrl.clear();
+      _lastVerifiedCode = '';
+      _startResendCooldown();
+      unawaited(RegisterDraft.save(RegisterDraft(
+        email: email,
+        role: _selectedRole,
+        inviteToken: TeamInvitationService.launchToken,
+        sentAt: DateTime.now(),
+      )));
+      if (!resend) _goToStep(1);
+      _codeFocus.requestFocus();
       ScaffoldMessenger.of(context).showSnackBar(
-        AppNotice.snackBar('Código enviado a ${_emailCtrl.text.trim()}', type: NoticeType.success),
+        AppNotice.snackBar(
+            resend ? 'Te enviamos un código nuevo' : 'Código enviado a $email',
+            type: NoticeType.success),
       );
     } else {
       setState(() => _errorMessage =
@@ -265,8 +341,8 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   Future<void> _verifyCode() async {
-    final code = _codeCtrls.map((c) => c.text.trim()).join();
-    if (code.length < 6) return;
+    final code = _codeCtrl.text.trim();
+    if (code.length < _codeLength || _loading) return;
     setState(() {
       _loading = true;
       _errorMessage = null;
@@ -302,23 +378,61 @@ class _RegisterScreenState extends State<RegisterScreen>
     }
 
     if (ok) {
+      _resendTimer?.cancel();
+      unawaited(RegisterDraft.clear());
       _goToStep(2);
     } else {
-      setState(
-          () => _errorMessage = apiMessage ?? 'Código inválido o expirado.');
+      setState(() => _errorMessage = apiMessage ??
+          'El código no es correcto o ya venció. Revísalo o pide uno nuevo.');
+      _codeCtrl.clear();
+      _lastVerifiedCode = '';
+      _codeFocus.requestFocus();
     }
   }
 
   Future<void> _resendCode() async {
-    for (final c in _codeCtrls) {
-      c.clear();
+    if (_resendSeconds > 0) return;
+    await _sendCode(resend: true);
+  }
+
+  /// Tras crear la cuenta inicia sesión directamente. Si falla, lleva al
+  /// login con el correo ya escrito.
+  Future<void> _enterAfterRegister(
+      Future<Map<String, dynamic>?> Function() login,
+      {String? password}) async {
+    final email = _emailCtrl.text.trim();
+    Map<String, dynamic>? result;
+    try {
+      result = await login();
+    } catch (_) {
+      result = null;
     }
-    _codeNodes.first.requestFocus();
-    await _sendCode();
+    if (!mounted) return;
+    if (result != null && result['success'] == true && result['data'] is Map) {
+      final session = context.read<SessionProvider>();
+      await session
+          .saveSession(Map<String, dynamic>.from(result['data'] as Map));
+      await session.rememberEmail(email);
+      if (!mounted) return;
+      TextInput.finishAutofillContext();
+      ScaffoldMessenger.of(context).showSnackBar(
+        AppNotice.snackBar('¡Bienvenido a Boccia Coaching!',
+            type: NoticeType.success),
+      );
+      NavigationHelper.goToDashboard(context);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      AppNotice.snackBar('¡Cuenta creada! Inicia sesión para continuar.',
+          type: NoticeType.success),
+    );
+    Navigator.of(context)
+        .pushReplacementNamed('/', arguments: {'email': email});
   }
 
   // ── Registro ──────────────────────────────────────────────────────
   Future<void> _register() async {
+    if (_loading || !_profileValid) return;
     setState(() {
       _loading = true;
       _errorMessage = null;
@@ -330,22 +444,25 @@ class _RegisterScreenState extends State<RegisterScreen>
         email: _emailCtrl.text.trim(),
         password: _passwordCtrl.text,
         rol: _selectedRole ?? 'Deportista',
-        category: _selectedCategory,
+        category: _isAthlete ? _selectedCategory : null,
         countryCode: _country.countryCode,
         inviteToken: TeamInvitationService.launchToken,
+        acceptTerms: _acceptTerms,
       );
 
       if (!mounted) return;
-      setState(() => _loading = false);
 
       if (result != null && result['success'] == true) {
         // La invitación ya quedó en sus notificaciones: no volver a abrir el registro.
         TeamInvitationService.launchToken = null;
-        ScaffoldMessenger.of(context).showSnackBar(
-          AppNotice.snackBar('¡Cuenta creada exitosamente!', type: NoticeType.success),
-        );
-        Navigator.of(context).pushReplacementNamed('/');
+        final email = _emailCtrl.text.trim();
+        final password = _passwordCtrl.text;
+        await _enterAfterRegister(
+            () => AuthService.instance.signIn(email, password),
+            password: password);
+        if (mounted) setState(() => _loading = false);
       } else {
+        setState(() => _loading = false);
         final message = (result != null && result['message'] != null)
             ? result['message'] as String
             : 'No se pudo crear la cuenta. Inténtalo de nuevo.';
@@ -411,6 +528,7 @@ class _RegisterScreenState extends State<RegisterScreen>
 
   /// Paso 2: completa el registro con Google en el backend.
   Future<void> _registerWithGoogleFinish() async {
+    if (_loading || !_profileValid) return;
     final idToken = _googleIdToken;
     if (idToken == null) {
       setState(() =>
@@ -429,104 +547,22 @@ class _RegisterScreenState extends State<RegisterScreen>
       rol: _rolToUuid(_selectedRole ?? 'Deportista'),
       countryCode: _country.countryCode,
       inviteToken: TeamInvitationService.launchToken,
+      category: _isAthlete ? _selectedCategory : null,
+      acceptTerms: _acceptTerms,
     );
 
     if (!mounted) return;
-    setState(() => _loading = false);
 
     if (result['success'] == true) {
       TeamInvitationService.launchToken = null;
-      ScaffoldMessenger.of(context).showSnackBar(
-        AppNotice.snackBar('¡Cuenta creada exitosamente!', type: NoticeType.success),
-      );
-      Navigator.of(context).pushReplacementNamed('/');
+      await _enterAfterRegister(
+          () => AuthService.instance.loginWithGoogle(idToken));
+      if (mounted) setState(() => _loading = false);
     } else {
+      setState(() => _loading = false);
       setState(() => _errorMessage = (result['message'] as String?) ??
           'No se pudo crear la cuenta. Inténtalo de nuevo.');
     }
-  }
-
-  void _showSelectionSheet(BuildContext ctx, String title, List<String> items,
-      ValueChanged<String> onSelected) {
-    // En pantallas grandes (desktop/tablet) usar un diálogo modal/pop up en
-    // lugar del bottom sheet.
-    final isLargeScreen = MediaQuery.of(ctx).size.width >= 800;
-    if (isLargeScreen) {
-      showDialog(
-        context: ctx,
-        builder: (c) {
-          return Dialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 380),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(title,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 16)),
-                  ),
-                  const Divider(height: 1),
-                  ...items.map((it) => ListTile(
-                        title: Text(it),
-                        onTap: () {
-                          Navigator.of(c).pop();
-                          onSelected(it);
-                        },
-                      )),
-                  const SizedBox(height: 8),
-                ],
-              ),
-            ),
-          );
-        },
-      );
-      return;
-    }
-
-    showModalBottomSheet(
-      context: ctx,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (c) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 8),
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.neutral7,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(title,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 16)),
-              ),
-              const Divider(height: 1),
-              ...items.map((it) => ListTile(
-                    title: Text(it),
-                    onTap: () {
-                      Navigator.of(c).pop();
-                      onSelected(it);
-                    },
-                  )),
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   // ── Reusable widgets ──────────────────────────────────────────────
@@ -536,27 +572,27 @@ class _RegisterScreenState extends State<RegisterScreen>
     Widget? suffixIcon,
   }) {
     return InputDecoration(
-      prefixIcon: Icon(prefixIcon, color: AppColors.neutral5, size: 20),
+      prefixIcon: Icon(prefixIcon, color: AppColors.iconMuted, size: 20),
       hintText: hint,
-      hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+      hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: AppType.body),
       filled: true,
-      fillColor: AppColors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      fillColor: AppColors.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.inputBorder),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderSide: BorderSide(color: AppColors.borderStrong),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.error),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderSide: BorderSide(color: AppColors.error),
       ),
       suffixIcon: suffixIcon,
     );
@@ -564,19 +600,19 @@ class _RegisterScreenState extends State<RegisterScreen>
 
   Widget _label(String text, {bool required = true}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppSpace.s6),
       child: Text.rich(
         TextSpan(children: [
           TextSpan(
             text: text,
-            style: const TextStyle(
-              fontSize: 14,
+            style: TextStyle(
+              fontSize: AppType.body,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),
           if (required)
-            const TextSpan(
+            TextSpan(
               text: ' *',
               style: TextStyle(
                   color: AppColors.error, fontWeight: FontWeight.w600),
@@ -600,8 +636,8 @@ class _RegisterScreenState extends State<RegisterScreen>
           return Expanded(
             child: Container(
               height: 2,
-              margin: const EdgeInsets.symmetric(horizontal: 2),
-              color: isCompleted ? AppColors.primary : AppColors.neutral7,
+              margin: const EdgeInsets.symmetric(horizontal: AppSpace.s2),
+              color: isCompleted ? AppColors.primary : AppColors.border,
             ),
           );
         }
@@ -618,7 +654,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                 ? AppColors.primary
                 : isActive
                     ? AppColors.primary
-                    : AppColors.neutral7,
+                    : AppColors.border,
             border: isActive
                 ? Border.all(color: AppColors.primary30, width: 3)
                 : null,
@@ -641,41 +677,16 @@ class _RegisterScreenState extends State<RegisterScreen>
           Expanded(
             child: SizedBox(
               height: 50,
-              child: OutlinedButton(
-                onPressed: loading ? null : onBack,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text('Atrás',
-                    style: TextStyle(fontWeight: FontWeight.w600)),
-              ),
+              child: AppButton.secondary(onPressed: loading ? null : onBack, child: const Text('Atrás',
+                    style: TextStyle(fontWeight: FontWeight.w600))),
             ),
           ),
-        if (onBack != null) const SizedBox(width: 12),
+        if (onBack != null) const SizedBox(width: AppSpace.s12),
         Expanded(
           flex: onBack != null ? 2 : 1,
           child: SizedBox(
             height: 50,
-            child: ElevatedButton(
-              onPressed: loading ? null : onNext,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.actionPrimaryDefault,
-                foregroundColor: AppColors.white,
-                disabledBackgroundColor: AppColors.actionPrimaryDisabled,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                textStyle: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              child: loading
+            child: AppButton.primary(onPressed: loading ? null : onNext, expand: true, child: loading
                   ? const SizedBox(
                       width: 22,
                       height: 22,
@@ -684,8 +695,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                         color: AppColors.white,
                       ),
                     )
-                  : Text(nextLabel),
-            ),
+                  : Text(nextLabel)),
           ),
         ),
       ],
@@ -693,300 +703,519 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   // ── Step body builders ────────────────────────────────────────────
+  Widget _messageBox(String message,
+      {bool error = true, IconData? icon, Widget? action}) {
+    final color = error ? AppColors.error : AppColors.primary;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
+        decoration: BoxDecoration(
+          color: error ? AppColors.errorBg : AppColors.primary.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: color.withOpacity(0.3)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon ?? Icons.error_outline, color: color, size: 18),
+            const SizedBox(width: AppSpace.s8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    message,
+                    style: TextStyle(
+                      color: error ? AppColors.error : AppColors.textPrimary,
+                      fontSize: AppType.body,
+                      fontWeight: FontWeight.w500,
+                      height: 1.4,
+                    ),
+                  ),
+                  if (action != null) ...[
+                    const SizedBox(height: AppSpace.s6),
+                    action,
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _stepHeader(IconData icon, String title, String subtitle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: AppColors.primary10,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 32, color: AppColors.primary),
+          ),
+        ),
+        const SizedBox(height: AppSpace.s16),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              fontSize: AppType.title,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary),
+        ),
+        const SizedBox(height: AppSpace.s6),
+        Text(
+          subtitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              color: AppColors.textSecondary, fontSize: AppType.body, height: 1.4),
+        ),
+        const SizedBox(height: AppSpace.s24),
+      ],
+    );
+  }
+
   Widget _buildStep0Email() {
+    final typed = _emailCtrl.text.trim();
+    final emailError =
+        typed.isNotEmpty && !_emailValid ? Validators.email(typed) : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _label('Tu correo electrónico'),
-        const SizedBox(height: 2),
-        TextFormField(
-          controller: _emailCtrl,
-          keyboardType: TextInputType.emailAddress,
-          onChanged: (_) => setState(() => _errorMessage = null),
-          decoration: _inputDecoration(
-            hint: 'anagonzalez@email.com',
-            prefixIcon: Icons.email_outlined,
+        const SizedBox(height: AppSpace.s2),
+        AutofillGroup(
+          child: TextFormField(
+            controller: _emailCtrl,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.send,
+            autofillHints: const [AutofillHints.email],
+            autocorrect: false,
+            enableSuggestions: false,
+            enabled: !_loading,
+            onChanged: (_) => setState(() {
+              _errorMessage = null;
+              _emailExists = false;
+            }),
+            onFieldSubmitted: (_) => _sendCode(),
+            decoration: _inputDecoration(
+              hint: 'anagonzalez@email.com',
+              prefixIcon: Icons.email_outlined,
+            ).copyWith(errorText: emailError),
           ),
         ),
-        if (_errorMessage != null) ...[
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.errorBg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.error.withOpacity(0.3)),
-            ),
-            child: Row(
+        const SizedBox(height: AppSpace.s6),
+        Text(
+          'Te enviaremos un código para confirmar que es tuyo.',
+          style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
+        ),
+        if (_emailExists) ...[
+          const SizedBox(height: AppSpace.s12),
+          _messageBox(
+            'Ya existe una cuenta con este correo.',
+            error: false,
+            icon: Icons.info_outline_rounded,
+            action: Wrap(
+              spacing: AppSpace.s16,
               children: [
-                const Icon(Icons.error_outline,
-                    color: AppColors.error, size: 18),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _errorMessage!,
-                    style: const TextStyle(
-                      color: AppColors.error,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                InkWell(
+                  onTap: () => Navigator.of(context).pushReplacementNamed('/',
+                      arguments: {'email': _emailCtrl.text.trim()}),
+                  child: Text('Iniciar sesión',
+                      style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700)),
+                ),
+                InkWell(
+                  onTap: () =>
+                      Navigator.of(context).pushNamed('/forgot-password'),
+                  child: Text('Recuperar contraseña',
+                      style: TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700)),
                 ),
               ],
             ),
           ),
         ],
-        const SizedBox(height: 24),
+        if (_errorMessage != null) ...[
+          const SizedBox(height: AppSpace.s12),
+          _messageBox(_errorMessage!),
+        ],
+        const SizedBox(height: AppSpace.s24),
         _buildNavButtons(
-          onNext: _emailValid ? _sendCode : null,
+          onNext: _emailValid && !_emailExists ? _sendCode : null,
+          nextLabel: 'Enviar código',
           loading: _loading,
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: AppSpace.s24),
 
         // ── Social divider ────────────────────────────────────────
         Row(
           children: [
-            const Expanded(child: Divider(color: AppColors.neutral7)),
+            Expanded(child: Divider(color: AppColors.border)),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: EdgeInsets.symmetric(horizontal: AppSpace.s12),
               child: Text('O regístrate con',
                   style:
-                      TextStyle(fontSize: 14, color: AppColors.textSecondary)),
+                      TextStyle(fontSize: AppType.body, color: AppColors.textSecondary)),
             ),
-            const Expanded(child: Divider(color: AppColors.neutral7)),
+            Expanded(child: Divider(color: AppColors.border)),
           ],
         ),
-        const SizedBox(height: 18),
-        Center(
-          child: SizedBox(
-            height: 48,
-            width: 48,
-            child: OutlinedButton(
-              onPressed: _googleLoading ? null : _registerWithGoogleStart,
-              style: OutlinedButton.styleFrom(
-                padding: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-                side: const BorderSide(color: AppColors.neutral7),
-              ),
-              child: _googleLoading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: AppColors.primary,
-                      ),
-                    )
-                  : SvgPicture.asset(
-                      'assets/images/google-logo.svg',
-                      width: 24,
-                      height: 24,
+        const SizedBox(height: AppSpace.s16),
+        SizedBox(
+          height: 48,
+          child: AppButton.secondary(onPressed: (_googleLoading || _loading)
+                ? null
+                : _registerWithGoogleStart, color: AppColors.textPrimary, child: _googleLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: AppColors.primary,
                     ),
-            ),
-          ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SvgPicture.asset(
+                        'assets/images/google-logo.svg',
+                        excludeFromSemantics: true,
+                        width: 20,
+                        height: 20,
+                      ),
+                      const SizedBox(width: AppSpace.s8),
+                      const Text('Continuar con Google'),
+                    ],
+                  )),
         ),
       ],
     );
   }
 
   // ── Step 1: Verificación de correo ────────────────────────────────
+  Widget _buildCodeBoxes() {
+    final code = _codeCtrl.text;
+    final focused = _codeFocus.hasFocus;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: List.generate(_codeLength, (i) {
+        final filled = i < code.length;
+        final current = focused &&
+            (i == code.length || (i == _codeLength - 1 && code.length == _codeLength));
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: 44,
+          height: 52,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(
+              color: _errorMessage != null
+                  ? AppColors.error
+                  : current
+                      ? AppColors.primary
+                      : AppColors.borderStrong,
+              width: current ? 1.5 : 1,
+            ),
+          ),
+          child: Text(
+            filled ? code[i] : '',
+            style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w700),
+          ),
+        );
+      }),
+    );
+  }
+
   Widget _buildStep1Code() {
     final email =
         _emailCtrl.text.trim().isEmpty ? 'tu correo' : _emailCtrl.text.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.primary10,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.mark_email_read_outlined,
-                size: 32, color: AppColors.primary),
-          ),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'Verifica tu correo',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Ingresa el código de 6 dígitos que\nenviamos a $email.',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-              color: AppColors.textSecondary, fontSize: 14, height: 1.4),
-        ),
-        const SizedBox(height: 24),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(6, (i) {
-            return SizedBox(
-              width: 44,
-              height: 52,
-              child: TextField(
-                controller: _codeCtrls[i],
-                focusNode: _codeNodes[i],
-                textAlign: TextAlign.center,
-                keyboardType: TextInputType.number,
-                maxLength: 1,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(
-                  counterText: '',
-                  filled: true,
-                  fillColor: AppColors.white,
-                  contentPadding: EdgeInsets.zero,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.inputBorder),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.inputBorder),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide:
-                        const BorderSide(color: AppColors.primary, width: 1.5),
-                  ),
-                ),
-              ),
-            );
-          }),
-        ),
-        const SizedBox(height: 16),
-        Center(
-          child: TextButton(
-            onPressed: _loading ? null : _resendCode,
-            child: const Text(
-              'Reenviar código',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-        if (_errorMessage != null) ...[
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.errorBg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.error.withOpacity(0.3)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.error_outline,
-                    color: AppColors.error, size: 18),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _errorMessage!,
+        _stepHeader(Icons.mark_email_read_outlined, 'Verifica tu correo',
+            'Escribe o pega el código de 6 dígitos\nque enviamos a $email.'),
+        // Un campo transparente encima de las casillas recibe el teclado,
+        // el pegado y el autocompletado; borrar retrocede de casilla.
+        Semantics(
+          label: 'Código de verificación de 6 dígitos',
+          child: Stack(
+            children: [
+              _buildCodeBoxes(),
+              Positioned.fill(
+                child: Focus(
+                  onFocusChange: (_) => setState(() {}),
+                  child: TextField(
+                    controller: _codeCtrl,
+                    focusNode: _codeFocus,
+                    autofocus: true,
+                    enabled: !_loading,
+                    keyboardType: TextInputType.number,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    maxLength: _codeLength,
+                    showCursor: false,
+                    cursorColor: Colors.transparent,
+                    enableInteractiveSelection: true,
+                    // Texto invisible (se ve en las casillas). 16 px evita que
+                    // Safari en iPhone haga zoom al enfocar el campo.
                     style: const TextStyle(
-                      color: AppColors.error,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
+                        color: Colors.transparent, fontSize: 16, height: 1),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(_codeLength),
+                    ],
+                    onChanged: (_) {
+                      if (_errorMessage != null) {
+                        setState(() => _errorMessage = null);
+                      }
+                    },
+                    // Sin fondo ni bordes: el tema de la app los pone a todos
+                    // los campos y aquí taparían las casillas del código.
+                    decoration: const InputDecoration(
+                      counterText: '',
+                      filled: false,
+                      fillColor: Colors.transparent,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      isCollapsed: true,
+                      contentPadding: EdgeInsets.zero,
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
+        const SizedBox(height: AppSpace.s8),
+        Center(
+          child: TextButton.icon(
+            onPressed: () async {
+              final data = await Clipboard.getData(Clipboard.kTextPlain);
+              final digits =
+                  (data?.text ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+              if (digits.length >= _codeLength) {
+                _codeCtrl.text = digits.substring(0, _codeLength);
+              } else if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  AppNotice.snackBar('No hay un código de 6 dígitos copiado',
+                      type: NoticeType.warning),
+                );
+              }
+            },
+            icon: const Icon(Icons.content_paste_rounded, size: 18),
+            label: const Text('Pegar código'),
+          ),
+        ),
+        if (_errorMessage != null) ...[
+          const SizedBox(height: AppSpace.s4),
+          _messageBox(_errorMessage!),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s8),
+        Center(
+          child: _resendSeconds > 0
+              ? Text(
+                  'Puedes pedir otro código en ${_resendSeconds}s',
+                  style: TextStyle(
+                      fontSize: AppType.bodySm, color: AppColors.textSecondary),
+                )
+              : TextButton(
+                  onPressed: _loading ? null : _resendCode,
+                  child: Text(
+                    'Reenviar código',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+        ),
+        Text(
+          '¿No te llega? Revisa la carpeta de spam o correo no deseado.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: AppSpace.s20),
         _buildNavButtons(
-          onBack: () => _goToStep(0),
+          onBack: () {
+            _resendTimer?.cancel();
+            unawaited(RegisterDraft.clear());
+            setState(() {
+              _resendSeconds = 0;
+              _errorMessage = null;
+            });
+            _goToStep(0);
+          },
           nextLabel: 'Verificar',
           loading: _loading,
-          onNext: _codeCtrls.every((c) => c.text.trim().isNotEmpty)
-              ? _verifyCode
-              : null,
+          onNext: _codeCtrl.text.length == _codeLength ? _verifyCode : null,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStrengthMeter() {
+    final strength = Validators.passwordStrength(_passwordCtrl.text);
+    const labels = ['', 'Débil', 'Aceptable', 'Buena', 'Fuerte'];
+    final colors = [
+      AppColors.border,
+      AppColors.error,
+      AppColors.warning,
+      AppColors.primary,
+      AppColors.success,
+    ];
+    return Row(
+      children: [
+        Expanded(
+          child: Row(
+            children: List.generate(4, (i) {
+              return Expanded(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  height: 4,
+                  margin: EdgeInsets.only(right: i < AppSpace.s2 ? AppSpace.s4 : 0),
+                  decoration: BoxDecoration(
+                    color: i < strength ? colors[strength] : AppColors.surfaceVariant,
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+        const SizedBox(width: AppSpace.s8),
+        SizedBox(
+          width: 70,
+          child: Text(
+            labels[strength],
+            textAlign: TextAlign.right,
+            style: TextStyle(
+                fontSize: AppType.label,
+                fontWeight: FontWeight.w600,
+                color: colors[strength]),
+          ),
         ),
       ],
     );
   }
 
   Widget _buildStep2Password() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Icono representativo
-        Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.primary10,
-              shape: BoxShape.circle,
+    final confirmError = _confirmCtrl.text.isNotEmpty && !_pwMatches
+        ? 'Las contraseñas no coinciden'
+        : null;
+    return AutofillGroup(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _stepHeader(Icons.lock_outline, 'Crea tu contraseña',
+              'La usarás para iniciar sesión.'),
+          // Campo oculto con el correo para que el gestor de contraseñas
+          // guarde la cuenta completa.
+          Offstage(
+            child: TextField(
+              controller: _emailCtrl,
+              readOnly: true,
+              autofillHints: const [AutofillHints.username],
             ),
-            child: const Icon(Icons.lock_outline,
-                size: 32, color: AppColors.primary),
           ),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'Crea tu contraseña',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'La usarás más adelante para iniciar sesión.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-        ),
-        const SizedBox(height: 24),
-
-        _label('Tu contraseña'),
-        TextFormField(
-          controller: _passwordCtrl,
-          obscureText: !_showPassword,
-          onChanged: (_) => setState(() {}),
-          decoration: _inputDecoration(
-            hint: '••••••••',
-            prefixIcon: Icons.lock_outline,
-            suffixIcon: IconButton(
-              icon: Icon(
-                _showPassword
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
-                color: AppColors.neutral5,
-                size: 20,
+          _label('Contraseña'),
+          TextFormField(
+            controller: _passwordCtrl,
+            obscureText: !_showPassword,
+            autofillHints: const [AutofillHints.newPassword],
+            autocorrect: false,
+            enableSuggestions: false,
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted: (_) => _confirmFocus.requestFocus(),
+            onChanged: (_) => setState(() {}),
+            decoration: _inputDecoration(
+              hint: '••••••••',
+              prefixIcon: Icons.lock_outline,
+              suffixIcon: IconButton(
+                tooltip:
+                    _showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña',
+                icon: Icon(
+                  _showPassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: AppColors.iconMuted,
+                  size: 20,
+                ),
+                onPressed: () => setState(() => _showPassword = !_showPassword),
               ),
-              onPressed: () => setState(() => _showPassword = !_showPassword),
             ),
           ),
-        ),
-        const SizedBox(height: 16),
-
-        // Password requirements
-        _buildRequirement('Mínimo 8 caracteres', _pwAtLeast8),
-        const SizedBox(height: 6),
-        _buildRequirement('Al menos 1 número', _pwHasNumber),
-        const SizedBox(height: 6),
-        _buildRequirement('Sin caracteres especiales', _pwNoSpecial),
-
-        const SizedBox(height: 28),
-        _buildNavButtons(
-          onBack: () => _goToStep(0),
-          onNext: _pwValid ? () => _goToStep(3) : null,
-        ),
-      ],
+          const SizedBox(height: AppSpace.s8),
+          _buildStrengthMeter(),
+          const SizedBox(height: AppSpace.s12),
+          _buildRequirement('Entre 8 y 128 caracteres', _pwLength),
+          const SizedBox(height: AppSpace.s6),
+          _buildRequirement('Al menos una letra', _pwHasLetter),
+          const SizedBox(height: AppSpace.s6),
+          _buildRequirement('Al menos un número', _pwHasNumber),
+          const SizedBox(height: AppSpace.s6),
+          Text(
+            'Puedes usar símbolos como ! @ # \$ para hacerla más segura.',
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: AppSpace.s16),
+          _label('Confirma tu contraseña'),
+          TextFormField(
+            controller: _confirmCtrl,
+            focusNode: _confirmFocus,
+            obscureText: !_showConfirm,
+            autofillHints: const [AutofillHints.newPassword],
+            autocorrect: false,
+            enableSuggestions: false,
+            textInputAction: TextInputAction.done,
+            onChanged: (_) => setState(() {}),
+            onFieldSubmitted: (_) {
+              if (_pwValid) _goToStep(3);
+            },
+            decoration: _inputDecoration(
+              hint: '••••••••',
+              prefixIcon: Icons.lock_reset_outlined,
+              suffixIcon: _pwMatches
+                  ? Icon(Icons.check_circle_rounded,
+                      color: AppColors.success, size: 20)
+                  : IconButton(
+                      tooltip: _showConfirm
+                          ? 'Ocultar contraseña'
+                          : 'Mostrar contraseña',
+                      icon: Icon(
+                        _showConfirm
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        color: AppColors.iconMuted,
+                        size: 20,
+                      ),
+                      onPressed: () =>
+                          setState(() => _showConfirm = !_showConfirm),
+                    ),
+            ).copyWith(errorText: confirmError),
+          ),
+          const SizedBox(height: AppSpace.s24),
+          _buildNavButtons(
+            // El correo ya está verificado: volver lleva a cambiar de correo.
+            onBack: () => _goToStep(0),
+            onNext: _pwValid ? () => _goToStep(3) : null,
+          ),
+        ],
+      ),
     );
   }
 
@@ -999,20 +1228,20 @@ class _RegisterScreenState extends State<RegisterScreen>
           height: 20,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: met ? AppColors.success : AppColors.neutral8,
+            color: met ? AppColors.successFill : AppColors.surfaceVariant,
           ),
           child: Icon(
             met ? Icons.check : Icons.close,
             size: 12,
-            color: met ? AppColors.white : AppColors.neutral5,
+            color: met ? AppColors.white : AppColors.iconMuted,
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text(
             text,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: AppType.body,
               color: met ? AppColors.success : AppColors.textSecondary,
               fontWeight: met ? FontWeight.w600 : FontWeight.normal,
             ),
@@ -1022,109 +1251,260 @@ class _RegisterScreenState extends State<RegisterScreen>
     );
   }
 
+  Widget _roleCard(String role, IconData icon, String subtitle) {
+    final selected = _selectedRole == role;
+    // Con invitación a un equipo la cuenta debe ser del rol invitado.
+    final locked = _invite != null && role != (_invite!.asCoach ? 'Entrenador' : 'Deportista');
+    return Expanded(
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: locked
+              ? null
+              : () => setState(() {
+                    _selectedRole = role;
+                    if (role != 'Deportista') _selectedCategory = null;
+                  }),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.all(AppSpace.s12),
+            decoration: BoxDecoration(
+              color: selected
+                  ? AppColors.primary.withOpacity(0.08)
+                  : AppColors.white,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(
+                color: selected ? AppColors.primary : AppColors.borderStrong,
+                width: selected ? 1.5 : 1,
+              ),
+            ),
+            child: Opacity(
+              opacity: locked ? 0.45 : 1,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(icon,
+                          size: 20,
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.iconMuted),
+                      const Spacer(),
+                      if (selected)
+                        Icon(Icons.check_circle_rounded,
+                            size: 18, color: AppColors.primary),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.s8),
+                  Text(role,
+                      style: TextStyle(
+                          fontSize: AppType.body,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary)),
+                  const SizedBox(height: AppSpace.s2),
+                  Text(subtitle,
+                      style: TextStyle(
+                          fontSize: AppType.label, color: AppColors.textSecondary)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showLegalSheet(String title, String body) {
+    showAppModal(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+      ),
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(c).size.height * 0.75),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s20, AppSpace.s20, AppSpace.s12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(title,
+                    style: const TextStyle(
+                        fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
+                const SizedBox(height: AppSpace.s12),
+                Text(body,
+                    style: const TextStyle(fontSize: AppType.body, height: 1.5)),
+                const SizedBox(height: AppSpace.s16),
+                TextButton(
+                  onPressed: () => Navigator.of(c).pop(),
+                  child: const Text('Entendido'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static const _termsSummary =
+      'Boccia Coaching es una herramienta para entrenadores y deportistas de boccia. '
+      'Al crear tu cuenta te comprometes a usarla de forma respetuosa, a publicar en la '
+      'comunidad contenido relacionado con el deporte y a no compartir tu contraseña. '
+      'Las publicaciones que incumplan estas normas pueden ser ocultadas por los moderadores.';
+
+  static const _privacySummary =
+      'Tratamos tus datos personales (nombre, correo, país, categoría y los datos de '
+      'entrenamiento y bienestar que registres) para prestarte el servicio, conectar a '
+      'entrenadores con sus deportistas y generar estadísticas. No vendemos tus datos. '
+      'Puedes conocer, actualizar, rectificar o suprimir tu información, y revocar esta '
+      'autorización, desde Privacidad y seguridad en tu perfil, conforme a la Ley 1581 '
+      'de 2012.';
+
+  Widget _buildConsent() {
+    final linkStyle = TextStyle(
+      fontSize: AppType.bodySm,
+      height: 1.4,
+      color: AppColors.primary,
+      fontWeight: FontWeight.w700,
+      decoration: TextDecoration.underline,
+      decorationColor: AppColors.primary,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 28,
+          height: 28,
+          child: Checkbox(
+            value: _acceptTerms,
+            activeColor: AppColors.primary,
+            onChanged: (v) => setState(() => _acceptTerms = v ?? false),
+          ),
+        ),
+        const SizedBox(width: AppSpace.s8),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppSpace.s4),
+            child: Wrap(
+              children: [
+                GestureDetector(
+                  onTap: () => setState(() => _acceptTerms = !_acceptTerms),
+                  child: const Text('Acepto los ',
+                      style: TextStyle(fontSize: AppType.bodySm, height: 1.4)),
+                ),
+                GestureDetector(
+                  onTap: () =>
+                      _showLegalSheet('Términos y condiciones', _termsSummary),
+                  child: Text('términos y condiciones',
+                      style: linkStyle),
+                ),
+                GestureDetector(
+                  onTap: () => setState(() => _acceptTerms = !_acceptTerms),
+                  child: const Text(' y autorizo el ',
+                      style: TextStyle(fontSize: AppType.bodySm, height: 1.4)),
+                ),
+                GestureDetector(
+                  onTap: () => _showLegalSheet(
+                      'Tratamiento de datos personales', _privacySummary),
+                  child: Text('tratamiento de mis datos personales',
+                      style: linkStyle),
+                ),
+                const Text(' (Ley 1581 de 2012).',
+                    style: TextStyle(fontSize: AppType.bodySm, height: 1.4)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildStep3Profile() {
+    final nameError = _nameTouched ? _nameError : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Icono representativo
-        Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.primary10,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.person_outline,
-                size: 32, color: AppColors.primary),
-          ),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          '¡Último paso!',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'Completa tu perfil para personalizar\ntu experiencia.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-              color: AppColors.textSecondary, fontSize: 14, height: 1.4),
-        ),
-        const SizedBox(height: 24),
-
-        _label('Nombre'),
+        _stepHeader(Icons.person_outline, '¡Último paso!',
+            'Completa tu perfil para personalizar\ntu experiencia.'),
+        _label('Nombre completo'),
         TextFormField(
           controller: _nameCtrl,
           keyboardType: TextInputType.name,
           textCapitalization: TextCapitalization.words,
-          onChanged: (_) => setState(() {}),
+          autofillHints: const [AutofillHints.name],
+          textInputAction: TextInputAction.done,
+          onChanged: (_) => setState(() => _nameTouched = true),
           decoration: _inputDecoration(
-            hint: 'Tu nombre completo',
+            hint: 'Ej.: Ana González',
             prefixIcon: Icons.person_outline,
+          ).copyWith(errorText: nameError),
+        ),
+        const SizedBox(height: AppSpace.s16),
+
+        _label('¿Cómo usarás Boccia Coaching?'),
+        Row(
+          children: [
+            _roleCard('Deportista', Icons.sports_handball_outlined,
+                'Entreno y compito'),
+            const SizedBox(width: AppSpace.s12),
+            _roleCard('Entrenador', Icons.sports_outlined,
+                'Dirijo deportistas'),
+          ],
+        ),
+        if (_isAthlete) ...[
+          const SizedBox(height: AppSpace.s16),
+          _label('Categoría en la que compites'),
+          Wrap(
+            spacing: AppSpace.s8,
+            runSpacing: AppSpace.s8,
+            children: _categories.map((c) {
+              final selected = _selectedCategory == c;
+              return ChoiceChip(
+                label: Text(c),
+                selected: selected,
+                showCheckmark: false,
+                selectedColor: AppColors.primaryFill,
+                labelStyle: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: selected ? AppColors.white : AppColors.textPrimary,
+                ),
+                side: BorderSide(
+                    color:
+                        selected ? AppColors.primary : AppColors.borderStrong),
+                onSelected: (_) => setState(() => _selectedCategory = c),
+              );
+            }).toList(),
           ),
-        ),
-        const SizedBox(height: 16),
-
-        _label('Rol en Boccia Coaching'),
-        _buildSelector(
-          icon: Icons.badge_outlined,
-          value: _selectedRole ?? _roles.first,
-          onTap: () => _showSelectionSheet(context, 'Selecciona rol', _roles,
-              (v) => setState(() => _selectedRole = v)),
-        ),
-        const SizedBox(height: 16),
-
-        _label('Categoría'),
-        _buildSelector(
-          icon: Icons.sports_outlined,
-          value: _selectedCategory ?? _categories.first,
-          onTap: () => _showSelectionSheet(context, 'Selecciona categoría',
-              _categories, (v) => setState(() => _selectedCategory = v)),
-        ),
-        const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s4),
+          Text(
+            'Si aún no tienes clasificación, elige la más probable; podrás cambiarla en tu perfil.',
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+          ),
+        ],
+        const SizedBox(height: AppSpace.s16),
 
         _label('País', required: false),
         LocationPicker(
           initial: _country,
           showSubdivision: false,
           showCity: false,
-          decoration: (label, icon, {hint}) => _inputDecoration(hint: 'Selecciona tu país', prefixIcon: icon),
+          decoration: (label, icon, {hint}) =>
+              _inputDecoration(hint: 'Selecciona tu país', prefixIcon: icon),
           onChanged: (v) => setState(() => _country = v),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: AppSpace.s16),
+        _buildConsent(),
+        const SizedBox(height: AppSpace.s20),
 
         if (_errorMessage != null) ...[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.errorBg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.error.withOpacity(0.3)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.error_outline,
-                    color: AppColors.error, size: 18),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _errorMessage!,
-                    style: const TextStyle(
-                      color: AppColors.error,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
+          _messageBox(_errorMessage!),
+          const SizedBox(height: AppSpace.s12),
         ],
 
         _buildNavButtons(
@@ -1137,48 +1517,13 @@ class _RegisterScreenState extends State<RegisterScreen>
                   _goToStep(0);
                 }
               : () => _goToStep(2),
-          nextLabel: 'Finalizar',
-          onNext: (_nameCtrl.text.trim().isNotEmpty &&
-                  _selectedRole != null &&
-                  _selectedCategory != null &&
-                  !_loading)
+          nextLabel: 'Crear cuenta',
+          onNext: (_profileValid && !_loading)
               ? (_isGoogleFlow ? _registerWithGoogleFinish : _register)
               : null,
           loading: _loading,
         ),
       ],
-    );
-  }
-
-  Widget _buildSelector({
-    required IconData icon,
-    required String value,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        height: 50,
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.inputBorder),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: AppColors.neutral5, size: 20),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(value,
-                  style: const TextStyle(
-                      color: AppColors.textPrimary, fontSize: 14)),
-            ),
-            const Icon(Icons.keyboard_arrow_down_rounded,
-                color: AppColors.neutral5, size: 22),
-          ],
-        ),
-      ),
     );
   }
 
@@ -1190,6 +1535,7 @@ class _RegisterScreenState extends State<RegisterScreen>
     return ResponsiveAuthLayout(
       logo: SvgPicture.asset(
         'assets/images/isologo-h-crema.svg',
+        semanticsLabel: 'Boccia Coaching',
         height: 80,
         fit: BoxFit.contain,
       ),
@@ -1197,7 +1543,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         children: [
           SizedBox(height: topPadding + 12),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
             child: Row(
               children: [
                 GestureDetector(
@@ -1210,7 +1556,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.arrow_back,
-                        color: AppColors.white, size: 18),
+                        color: AppColors.white, size: 18, semanticLabel: 'Volver'),
                   ),
                 ),
               ],
@@ -1230,35 +1576,35 @@ class _RegisterScreenState extends State<RegisterScreen>
     // (_step 1, 2 y 3), tanto en móvil como en desktop/tablet.
     final showHeader = _step == 0;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + bottomPadding),
+      padding: EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s24, AppSpace.s24, AppSpace.s24 + bottomPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (showHeader) ...[
-            const Text(
+            Text(
               'Crea tu cuenta',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 24,
+                fontSize: AppType.headline,
                 fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.s4),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text(
+                Text(
                   '¿Ya tienes usuario? ',
                   style:
-                      TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                      TextStyle(fontSize: AppType.body, color: AppColors.textSecondary),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushReplacementNamed('/'),
-                  child: const Text(
+                  child: Text(
                     'Inicia sesión',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.body,
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,
                       decoration: TextDecoration.underline,
@@ -1268,11 +1614,11 @@ class _RegisterScreenState extends State<RegisterScreen>
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.s20),
           ],
           if (_invite != null || _inviteNotice != null) _buildInviteBanner(),
           _buildStepper(),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpace.s24),
           if (_step == 0) _buildStep0Email(),
           if (_step == 1) _buildStep1Code(),
           if (_step == 2) _buildStep2Password(),

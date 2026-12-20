@@ -56,7 +56,7 @@ class GeoSubdivision {
 }
 
 class GeoMunicipality {
-  final String code; // DIVIPOLA (23001) o IBGE (3550308)
+  final String code; // DIVIPOLA (23001), IBGE (3550308), INDEC (82084270) o país + código: CL13101, PE150122, VE0101, MX19039
   final String subdivision;
   final String name;
   final String type;
@@ -146,4 +146,12 @@ class GeoLocation {
 
   @override
   int get hashCode => Object.hash(countryCode, subdivisionCode, municipalityCode, city);
+}
+
+/// Bandera (emoji) de un código de país ISO de 2 letras, p. ej. `CO` → 🇨🇴.
+/// Devuelve `''` si el código no es válido.
+String flagFromCountryCode(String? code) {
+  final c = (code ?? '').trim().toUpperCase();
+  if (!RegExp(r'^[A-Z]{2}$').hasMatch(c)) return '';
+  return String.fromCharCodes(c.codeUnits.map((u) => 0x1F1E6 + u - 0x41));
 }

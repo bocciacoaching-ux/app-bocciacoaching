@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_dimens.dart';
 
 /// Widget que dibuja el componente de evaluación de control de dirección.
 ///
@@ -90,17 +91,11 @@ class DirectionTargetWidgetState extends State<DirectionTargetWidget> {
           width: widget.size,
           height: height,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.12),
-                blurRadius: 12,
-                spreadRadius: 2,
-              ),
-            ],
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            boxShadow: AppShadow.md,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: CustomPaint(
               size: Size(widget.size, height),
               painter: DirectionCourtPainter(selection: selection),
@@ -209,7 +204,7 @@ class DirectionCourtPainter extends CustomPainter {
             score >= 4 ? AppColors.white : const Color(0xFF555555);
         tp.text = TextSpan(
           text: '$score',
-          style: TextStyle(
+          style: TextStyle(fontFamily: AppType.fontFamily, 
             color: labelColor,
             fontSize: w * 0.045,
             fontWeight: FontWeight.bold,
@@ -235,7 +230,7 @@ class DirectionCourtPainter extends CustomPainter {
       canvas.rotate(-pi / 2);
       tp.text = TextSpan(
         text: text,
-        style: TextStyle(
+        style: TextStyle(fontFamily: AppType.fontFamily, 
           color: AppColors.white,
           fontSize: fontSize,
           fontWeight: FontWeight.bold,
@@ -300,7 +295,7 @@ class DirectionCourtPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(
+        style: TextStyle(fontFamily: AppType.fontFamily, 
           color: color,
           fontSize: totalWidth * 0.031,
           fontWeight: FontWeight.bold,
@@ -317,7 +312,7 @@ class DirectionCourtPainter extends CustomPainter {
       Offset(center.dx + 1, center.dy + 1.5),
       radius,
       Paint()
-        ..color = AppColors.black.withValues(alpha: 0.2)
+        ..color = AppColors.shadow.withValues(alpha: 0.2)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
     );
     canvas.drawCircle(
@@ -381,7 +376,7 @@ class DirectionCourtPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: '5',
-        style: TextStyle(
+        style: TextStyle(fontFamily: AppType.fontFamily, 
           color: AppColors.white,
           fontSize: radius * 0.9,
           fontWeight: FontWeight.bold,
@@ -396,12 +391,12 @@ class DirectionCourtPainter extends CustomPainter {
   void _drawDecorativeBall(
       Canvas canvas, Offset center, double radius, Color baseColor) {
     final lighter = Color.lerp(baseColor, AppColors.white, 0.3)!;
-    final darker = Color.lerp(baseColor, AppColors.black, 0.2)!;
+    final darker = Color.lerp(baseColor, AppColors.textStrong, 0.2)!;
     canvas.drawCircle(
       Offset(center.dx + 1, center.dy + 1),
       radius,
       Paint()
-        ..color = AppColors.black.withValues(alpha: 0.2)
+        ..color = AppColors.shadow.withValues(alpha: 0.2)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
     );
     canvas.drawCircle(
@@ -510,7 +505,7 @@ class DirectionCourtPainter extends CustomPainter {
       Offset(ballX + 1.5, ballY + 1.5),
       ballRadius,
       Paint()
-        ..color = AppColors.black.withValues(alpha: 0.3)
+        ..color = AppColors.shadow.withValues(alpha: 0.3)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
     );
     canvas.drawCircle(

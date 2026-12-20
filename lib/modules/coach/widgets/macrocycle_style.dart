@@ -6,6 +6,7 @@ import '../../../data/models/macrocycle_event.dart';
 import '../../../data/models/mesocycle.dart';
 import '../../../data/models/microcycle.dart';
 import '../../../shared/widgets/app_notice.dart';
+import '../../../core/theme/app_dimens.dart';
 
 /// Colores, íconos, formatos y piezas visuales compartidas por las
 /// pantallas de macrociclo (lista, creación y detalle) y el Excel, para
@@ -15,33 +16,35 @@ abstract final class MacroStyle {
 
   static Color period(PeriodType type) => switch (type) {
         PeriodType.preparatorioGeneral => AppColors.primary,
-        PeriodType.preparatorioEspecial => AppColors.accent5,
-        PeriodType.competitivo => AppColors.error,
+        PeriodType.preparatorioEspecial => AppColors.chart2,
+        PeriodType.competitivo => AppColors.planCompetition,
         PeriodType.transicion => AppColors.actionSecondaryActive,
         PeriodType.etapa => AppColors.primary,
       };
 
   static Color micro(MicrocycleType type) => switch (type) {
         MicrocycleType.ordinario => AppColors.primary,
-        MicrocycleType.choque => AppColors.accent4,
-        MicrocycleType.activacion => AppColors.accent2,
+        MicrocycleType.choque => AppColors.chart4,
+        MicrocycleType.activacion => AppColors.chart5,
+        MicrocycleType.estabilizacion => AppColors.chart3,
+        MicrocycleType.intensidad => AppColors.warning,
         MicrocycleType.competitivo => AppColors.error,
         MicrocycleType.recuperacion => AppColors.success,
         MicrocycleType.transitorio => AppColors.actionSecondaryActive,
-        MicrocycleType.evaluacion => AppColors.accent3,
-        MicrocycleType.descarga => AppColors.accent5,
+        MicrocycleType.evaluacion => AppColors.chart6,
+        MicrocycleType.descarga => AppColors.chart2,
       };
 
   static Color meso(MesocycleType type) => switch (type) {
-        MesocycleType.introductorio => AppColors.accent3,
+        MesocycleType.introductorio => AppColors.chart6,
         MesocycleType.desarrollador => AppColors.primary,
-        MesocycleType.estabilizador => AppColors.accent6,
-        MesocycleType.competitivo => AppColors.error,
-        MesocycleType.recuperacion => AppColors.success,
-        MesocycleType.precompetitivo => AppColors.accent5,
+        MesocycleType.estabilizador => AppColors.chart3,
+        MesocycleType.competitivo => AppColors.planCompetition,
+        MesocycleType.recuperacion => AppColors.planRecovery,
+        MesocycleType.precompetitivo => AppColors.chart2,
         MesocycleType.acumulacion => AppColors.primary,
-        MesocycleType.transformacion => AppColors.accent4,
-        MesocycleType.realizacion => AppColors.error,
+        MesocycleType.transformacion => AppColors.chart4,
+        MesocycleType.realizacion => AppColors.planCompetition,
       };
 
   /// `true` para los mesociclos-bloque del modelo ATR.
@@ -59,22 +62,22 @@ abstract final class MacroStyle {
       };
 
   static Color event(EventType type) => switch (type) {
-        EventType.competencia => AppColors.error,
-        EventType.concentracion => AppColors.accent6,
-        EventType.campus => AppColors.accent4,
-        EventType.evaluacion => AppColors.accent3,
-        EventType.descanso => AppColors.success,
+        EventType.competencia => AppColors.planCompetition,
+        EventType.concentracion => AppColors.chart3,
+        EventType.campus => AppColors.chart4,
+        EventType.evaluacion => AppColors.chart6,
+        EventType.descanso => AppColors.planRecovery,
         EventType.controlTecnico => AppColors.primary,
-        EventType.intercambio => AppColors.accent5,
-        EventType.otro => AppColors.neutral4,
+        EventType.intercambio => AppColors.chart2,
+        EventType.otro => AppColors.iconMuted,
       };
 
   /// Color del alcance del evento.
   static Color level(EventLevel level) => switch (level) {
-        EventLevel.local => const Color(0xFF16A34A),
-        EventLevel.regional => const Color(0xFF0EA5E9),
-        EventLevel.nacional => const Color(0xFFF59E0B),
-        EventLevel.internacional => const Color(0xFF9333EA),
+        EventLevel.local => AppColors.chart1,
+        EventLevel.regional => AppColors.chart2,
+        EventLevel.nacional => AppColors.chart5,
+        EventLevel.internacional => AppColors.chart4,
       };
 
   static IconData levelIcon(EventLevel level) => switch (level) {
@@ -96,18 +99,18 @@ abstract final class MacroStyle {
       };
 
   /// Colores de las categorías de entrenamiento (tabla de distribución).
-  static const distribution = <(String, Color)>[
-    ('Física general', AppColors.accent3),
-    ('Física específica', AppColors.accent6),
+  static List<(String, Color)> get distribution => <(String, Color)>[
+    ('Física general', AppColors.chart6),
+    ('Física específica', AppColors.chart3),
     ('Técnica', AppColors.success),
-    ('Táctica', AppColors.accent2),
-    ('Teórica', AppColors.error),
-    ('Psicológica', AppColors.accent5),
+    ('Táctica', AppColors.chart5),
+    ('Teórica', AppColors.chart4),
+    ('Psicológica', AppColors.chart2),
   ];
 
   /// Componentes que se planifican en minutos: física general, teórica y
   /// psicológica (índices de [distribution]). Los demás van en lanzamientos.
-  static const minuteComponents = {0, 4, 5};
+  static final minuteComponents = {0, 4, 5};
 
   static bool isMinuteComponent(int i) => minuteComponents.contains(i);
 
@@ -133,11 +136,11 @@ abstract final class MacroStyle {
 
   // ── Fechas ─────────────────────────────────────────────────────────
 
-  static const _months = [
+  static final _months = [
     'ene', 'feb', 'mar', 'abr', 'may', 'jun',
     'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
   ];
-  static const _monthsLong = [
+  static final _monthsLong = [
     'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
     'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
   ];
@@ -187,24 +190,23 @@ abstract final class MacroStyle {
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  static const cardShadow = [
-    BoxShadow(
-      color: Color.fromRGBO(0, 0, 0, 0.04),
-      blurRadius: 8,
-      offset: Offset(0, 2),
-    ),
-  ];
+  static List<BoxShadow> get cardShadow => AppShadow.sm;
 }
 
 enum MacroStatus {
-  upcoming('Próximo', AppColors.accent3, Icons.schedule_rounded),
-  active('En curso', AppColors.success, Icons.play_circle_outline_rounded),
-  finished('Finalizado', AppColors.neutral4, Icons.check_circle_outline_rounded);
+  upcoming('Próximo', Icons.schedule_rounded),
+  active('En curso', Icons.play_circle_outline_rounded),
+  finished('Finalizado', Icons.check_circle_outline_rounded);
 
   final String label;
-  final Color color;
   final IconData icon;
-  const MacroStatus(this.label, this.color, this.icon);
+  const MacroStatus(this.label, this.icon);
+
+  Color get color => switch (this) {
+        MacroStatus.upcoming => AppColors.chart6,
+        MacroStatus.active => AppColors.inProgress,
+        MacroStatus.finished => AppColors.iconMuted,
+      };
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -231,21 +233,15 @@ class MacroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpace.s20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.headerGradientTop.withValues(alpha: 0.25),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppShadow.glow(AppColors.headerGradientTop),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,40 +257,40 @@ class MacroHeader extends StatelessWidget {
                       title,
                       style: const TextStyle(
                         color: AppColors.white,
-                        fontSize: 22,
+                        fontSize: AppType.title,
                         fontWeight: FontWeight.bold,
                         height: 1.2,
                       ),
                     ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpace.s4),
                       Text(
                         subtitle!,
-                        style: const TextStyle(
-                            color: AppColors.accent1, fontSize: 13.5, height: 1.3),
+                        style: TextStyle(
+                            color: AppColors.onColorMuted, fontSize: AppType.bodySm, height: 1.3),
                       ),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Container(
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: AppColors.white.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(16),
+                  color: AppColors.onColorOverlay,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Icon(icon, color: AppColors.white, size: 28),
               ),
             ],
           ),
           if (chips.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Wrap(spacing: 8, runSpacing: 8, children: chips),
+            const SizedBox(height: AppSpace.s12),
+            Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: chips),
           ],
           if (bottom != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpace.s12),
             bottom!,
           ],
         ],
@@ -320,20 +316,20 @@ class MacroHeaderChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = highlight ? AppColors.headerGradientTop : AppColors.white;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s6),
       decoration: BoxDecoration(
         color: highlight
             ? AppColors.secondary
-            : AppColors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
+            : AppColors.onColorOverlay,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 15, color: fg),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpace.s6),
           Text(label,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
+              style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: fg)),
         ],
       ),
     );
@@ -358,7 +354,7 @@ class MacroSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 2, bottom: 10),
+      padding: const EdgeInsets.only(left: AppSpace.s2, bottom: AppSpace.s8),
       child: Row(
         children: [
           Container(
@@ -366,27 +362,27 @@ class MacroSectionTitle extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               color: AppColors.primary10,
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(icon, size: 18, color: AppColors.primary),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    fontSize: 16,
+                  style: TextStyle(
+                    fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.black,
+                    color: AppColors.textStrong,
                   ),
                 ),
                 if (subtitle != null)
                   Text(subtitle!,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textSecondary)),
+                      style: TextStyle(
+                          fontSize: AppType.label, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -411,7 +407,7 @@ class MacroCard extends StatelessWidget {
   const MacroCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(AppSpace.s16),
     this.accent,
     this.onTap,
     this.margin = EdgeInsets.zero,
@@ -424,14 +420,14 @@ class MacroCard extends StatelessWidget {
       padding: margin,
       child: Material(
         color: selected ? AppColors.primary10 : AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: selected ? AppColors.primary : AppColors.neutral8, width: selected ? 1.6 : 1),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
               boxShadow: MacroStyle.cardShadow,
             ),
             child: Column(
@@ -460,22 +456,22 @@ class MacroTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
             Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpace.s4),
           ],
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w700,
               color: color,
             ),
@@ -513,7 +509,7 @@ class MacroPeriodBar extends StatelessWidget {
     if (periods.isEmpty || totalDays <= 0) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(height),
-        child: Container(height: height, color: AppColors.neutral8),
+        child: Container(height: height, color: AppColors.surfaceVariant),
       );
     }
     final status = MacroStyle.status(macrocycle);
@@ -540,7 +536,7 @@ class MacroPeriodBar extends StatelessWidget {
                         message:
                             '${periods[i].name}\n${MacroStyle.range(periods[i].startDate, periods[i].endDate)} · ${periods[i].weeks} sem.',
                         child: Container(
-                          margin: EdgeInsets.only(left: i == 0 ? 0 : 2),
+                          margin: EdgeInsets.only(left: i == 0 ? 0 : AppSpace.s2),
                           color: periods[i].color,
                           alignment: Alignment.center,
                           child: showLabels
@@ -550,7 +546,7 @@ class MacroPeriodBar extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     color: AppColors.white,
-                                    fontSize: 10,
+                                    fontSize: AppType.caption,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 )
@@ -570,8 +566,8 @@ class MacroPeriodBar extends StatelessWidget {
               child: Container(
                 width: 3,
                 decoration: BoxDecoration(
-                  color: AppColors.black,
-                  borderRadius: BorderRadius.circular(2),
+                  color: AppColors.textStrong,
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                   border: Border.all(color: AppColors.white, width: 0.5),
                 ),
               ),
@@ -594,8 +590,8 @@ class MacroPeriodLegend extends StatelessWidget {
       if (!types.contains(p.type)) types.add(p.type);
     }
     return Wrap(
-      spacing: 12,
-      runSpacing: 6,
+      spacing: AppSpace.s12,
+      runSpacing: AppSpace.s6,
       children: [
         for (final t in types)
           Row(
@@ -606,12 +602,12 @@ class MacroPeriodLegend extends StatelessWidget {
                 height: 10,
                 decoration: BoxDecoration(
                   color: MacroStyle.period(t),
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                 ),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: AppSpace.s4),
               Text(t.label,
-                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
             ],
           ),
       ],
@@ -654,9 +650,9 @@ class EventLevelPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Alcance', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-      const SizedBox(height: 6),
-      Wrap(spacing: 6, runSpacing: 6, children: [
+      Text('Alcance', style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+      const SizedBox(height: AppSpace.s6),
+      Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
         for (final l in EventLevel.values)
           ChoiceChip(
             avatar: Icon(MacroStyle.levelIcon(l), size: 16, color: value == l ? AppColors.white : MacroStyle.level(l)),
@@ -667,7 +663,7 @@ class EventLevelPicker extends StatelessWidget {
             backgroundColor: MacroStyle.level(l).withValues(alpha: 0.08),
             side: BorderSide(color: MacroStyle.level(l).withValues(alpha: 0.4)),
             labelStyle: TextStyle(
-              fontSize: 12,
+              fontSize: AppType.label,
               fontWeight: FontWeight.w600,
               color: value == l ? AppColors.white : MacroStyle.level(l),
             ),

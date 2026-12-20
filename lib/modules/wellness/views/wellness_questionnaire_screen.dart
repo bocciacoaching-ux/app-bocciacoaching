@@ -14,6 +14,8 @@ import '../wellness_followup.dart';
 import '../wellness_navigation.dart';
 import '../widgets/wellness_follow_up_sheet.dart';
 import '../widgets/wellness_question_card.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Cuestionario diario de bienestar. Las preguntas y opciones vienen de
 /// `GET /wellness/questionnaire` (nada fijo en la app).
@@ -249,7 +251,7 @@ class _WellnessQuestionnaireScreenState
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.surface,
-          elevation: 0,
+          elevation: AppElevation.none,
           automaticallyImplyLeading: !_args.mandatory,
           title: Text(title,
               style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -269,7 +271,7 @@ class _WellnessQuestionnaireScreenState
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(
+      return Center(
           child: CircularProgressIndicator(color: AppColors.primary));
     }
     final q = _questionnaire;
@@ -280,36 +282,36 @@ class _WellnessQuestionnaireScreenState
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
       children: [
         if (_isAssisted) ...[
           _buildAssistedHeader(),
           _ProgressHeader(answered: _answeredCount, total: q.items.length),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
         ] else ...[
           // Encabezado del diseño (Figma «Inicio-Atleta-escala»).
           Semantics(
             header: true,
-            child: const Text(
+            child: Text(
               '¿Cómo te sientes hoy?',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 20,
+                fontSize: AppType.title,
                 height: 24 / 20,
                 fontWeight: FontWeight.w600,
-                color: AppColors.black,
+                color: AppColors.textStrong,
               ),
             ),
           ),
-          const SizedBox(height: 6),
-          const Text(
+          const SizedBox(height: AppSpace.s6),
+          Text(
             'Es importante que puedas responder esta escala antes de tu '
             'actividad diariamente.',
             textAlign: TextAlign.center,
             style: TextStyle(
-                fontSize: 14, height: 20 / 14, color: AppColors.black),
+                fontSize: AppType.body, height: 20 / 14, color: AppColors.textStrong),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
         ],
         for (var i = 0; i < q.items.length; i++) ...[
           WellnessQuestionCard(
@@ -323,10 +325,10 @@ class _WellnessQuestionnaireScreenState
             errors: _validation?.errorsFor(q.items[i].field) ?? const [],
             onChanged: (v) => setState(() => _scores[q.items[i].field] = v),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
         ],
         _buildObservations(),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         if (_submitError != null) ...[
           Semantics(
             liveRegion: true,
@@ -344,12 +346,12 @@ class _WellnessQuestionnaireScreenState
                 ? _continue
                 : null,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               // Deshabilitado como en el diseño (gris #E6E6E6).
-              disabledBackgroundColor: const Color(0xFFE6E6E6),
-              disabledForegroundColor: const Color(0xB39098A1),
+              disabledBackgroundColor: AppColors.border,
+              disabledForegroundColor: AppColors.borderStrong.withAlpha(0xB3),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6)),
+                  borderRadius: BorderRadius.circular(AppRadius.md)),
             ),
             child: _submitting
                 ? const SizedBox(
@@ -361,18 +363,18 @@ class _WellnessQuestionnaireScreenState
                 : Text(
                     _isEdit ? 'Guardar cambios' : 'Continuar',
                     style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600),
+                        fontSize: AppType.body, fontWeight: FontWeight.w600),
                   ),
           ),
         ),
         if (!_isComplete)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: AppSpace.s8),
             child: Text(
               'Responde las ${q.items.length} preguntas para continuar.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontSize: 13, color: AppColors.textSecondary),
+              style: TextStyle(
+                  fontSize: AppType.bodySm, color: AppColors.textSecondary),
             ),
           ),
       ],
@@ -384,25 +386,20 @@ class _WellnessQuestionnaireScreenState
     final dateText =
         '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: AppSpace.s16),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: AppColors.primary10,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Atleta: ${_args.athleteName ?? ''}',
               style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: _submitting ? null : _pickDate,
-            icon: const Icon(Icons.event_rounded),
-            label: Text('Fecha: $dateText'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
-          ),
+                  fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
+          const SizedBox(height: AppSpace.s8),
+          AppButton.secondary(onPressed: _submitting ? null : _pickDate, icon: const Icon(Icons.event_rounded), child: Text('Fecha: $dateText')),
         ],
       ),
     );
@@ -412,11 +409,11 @@ class _WellnessQuestionnaireScreenState
     final hasError =
         _validation?.errorsFor('observations').isNotEmpty ?? false;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpace.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.neutral8),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.border),
       ),
       child: TextField(
         controller: _observationsCtrl,
@@ -450,15 +447,15 @@ class _ProgressHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('$answered de $total respondidas',
-              style: const TextStyle(
+              style: TextStyle(
                   fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s6),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: LinearProgressIndicator(
               value: total == 0 ? 0 : answered / total,
               minHeight: 8,
-              backgroundColor: AppColors.neutral8,
+              backgroundColor: AppColors.surfaceVariant,
               color: AppColors.primary,
             ),
           ),
@@ -479,22 +476,22 @@ class _InfoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = isError ? AppColors.error : AppColors.primary;
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: AppSpace.s16),
+      padding: const EdgeInsets.all(AppSpace.s12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, color: color),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
               child: Text(text,
-                  style: const TextStyle(
-                      fontSize: 14, color: AppColors.textPrimary))),
+                  style: TextStyle(
+                      fontSize: AppType.body, color: AppColors.textPrimary))),
         ],
       ),
     );
@@ -510,23 +507,16 @@ class _LoadError extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpace.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off_rounded,
-                size: 48, color: AppColors.neutral5),
-            const SizedBox(height: 12),
+            Icon(Icons.cloud_off_rounded,
+                size: 48, color: AppColors.iconMuted),
+            const SizedBox(height: AppSpace.s12),
             Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar'),
-              style: FilledButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.primary),
-            ),
+            const SizedBox(height: AppSpace.s16),
+            AppButton.primary(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
           ],
         ),
       ),

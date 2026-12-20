@@ -8,6 +8,9 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/athlete_medals.dart';
 import '../../../shared/widgets/location_picker.dart';
 import '../../coach/widgets/macrocycle_style.dart';
+import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 /// Argumentos para ver los logros de un atleta (entrenador, solo lectura).
 class AchievementsArgs {
@@ -68,7 +71,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   }
 
   Future<void> _openEditor([Achievement? a]) async {
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showAppModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -89,7 +92,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       drawer: _isOwn ? const AppDrawer(activeRoute: AppDrawerRoute.logros) : null,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        elevation: 0,
+        elevation: AppElevation.none,
         title: Text(
           _isOwn ? 'Mis logros' : 'Logros · ${name ?? ''}',
           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -98,7 +101,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       floatingActionButton: _isOwn && _data != null
           ? FloatingActionButton.extended(
               onPressed: () => _openEditor(),
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primaryFill,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.emoji_events_outlined),
               label: const Text('Agregar logro'),
@@ -112,25 +115,20 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
 
   Widget _body() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
     final data = _data;
     if (data == null) {
       return ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpace.s24),
         children: [
-          const SizedBox(height: 60),
-          const Icon(Icons.info_outline_rounded, size: 48, color: AppColors.neutral5),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s64),
+          Icon(Icons.info_outline_rounded, size: 48, color: AppColors.iconMuted),
+          const SizedBox(height: AppSpace.s12),
           Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.s16),
           Center(
-            child: FilledButton.icon(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Reintentar'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-            ),
+            child: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
           ),
         ],
       );
@@ -144,7 +142,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     final years = byYear.keys.toList()..sort((a, b) => b.compareTo(a));
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, 96),
       children: [
         MacroHeader(
           title: _isOwn ? 'Mi palmarés' : 'Palmarés',
@@ -159,11 +157,11 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             MacroHeaderChip(icon: Icons.stadium_outlined, label: '${data.tournaments} torneos'),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
         _LevelSummary(byLevel: data.byLevel, selected: _filter, onSelect: (l) => setState(() => _filter = l)),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         if (data.byTeam.isNotEmpty && (data.byTeam.length > 1 || !data.byTeam.first.current)) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           MacroSectionTitle(
             title: 'Por equipo',
             icon: Icons.shield_outlined,
@@ -172,7 +170,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 : 'Logros con todos los equipos y clubes en los que ha estado.',
           ),
           _TeamTallyList(teams: data.byTeam),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
         ],
         if (items.isEmpty)
           _Empty(isOwn: _isOwn, filtered: _filter != null, onAdd: () => _openEditor())
@@ -199,7 +197,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 ],
               );
             }),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
           ],
       ],
     );
@@ -217,8 +215,8 @@ class _LevelSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpace.s8,
+      runSpacing: AppSpace.s8,
       children: [
         ChoiceChip(
           label: const Text('Todos'),
@@ -226,19 +224,19 @@ class _LevelSummary extends StatelessWidget {
           onSelected: (_) => onSelect(null),
           selectedColor: AppColors.primary10,
           labelStyle: TextStyle(
-            color: selected == null ? AppColors.primary : AppColors.neutral3,
+            color: selected == null ? AppColors.primary : AppColors.textSecondary,
             fontWeight: FontWeight.w600,
           ),
         ),
         for (final l in AchievementLevel.values)
           ChoiceChip(
-            avatar: Icon(l.icon, size: 16, color: selected == l ? l.color : AppColors.neutral4),
+            avatar: Icon(l.icon, size: 16, color: selected == l ? l.color : AppColors.iconMuted),
             label: Text('${l.label} · ${byLevel[l.key] ?? 0}'),
             selected: selected == l,
             onSelected: (v) => onSelect(v ? l : null),
             selectedColor: l.color.withValues(alpha: 0.14),
             labelStyle: TextStyle(
-              color: selected == l ? l.color : AppColors.neutral3,
+              color: selected == l ? l.color : AppColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -256,12 +254,12 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MacroCard(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(28),
+      margin: const EdgeInsets.only(top: AppSpace.s12),
+      padding: const EdgeInsets.all(AppSpace.s24),
       child: Column(
         children: [
-          const Icon(Icons.emoji_events_outlined, size: 48, color: AppColors.neutral5),
-          const SizedBox(height: 10),
+          Icon(Icons.emoji_events_outlined, size: 48, color: AppColors.iconMuted),
+          const SizedBox(height: AppSpace.s8),
           Text(
             filtered
                 ? 'No hay logros en este nivel.'
@@ -269,16 +267,11 @@ class _Empty extends StatelessWidget {
                     ? 'Aún no registras logros. Agrega tus torneos y medallas.'
                     : 'Este atleta aún no registra logros.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.neutral3),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
           if (isOwn && !filtered) ...[
-            const SizedBox(height: 14),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Agregar logro'),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-            ),
+            const SizedBox(height: AppSpace.s12),
+            AppButton.primary(onPressed: onAdd, icon: const Icon(Icons.add_rounded), child: const Text('Agregar logro')),
           ],
         ],
       ),
@@ -296,7 +289,7 @@ class MedalBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = medal.color;
+    final c = AppColors.fillOf(medal.color);
     return Container(
       width: size,
       height: size,
@@ -345,50 +338,51 @@ class _AchievementCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           MedalBadge(medal: a.medal, position: a.position),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(a.tournament,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.neutral1)),
-                const SizedBox(height: 2),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body, color: AppColors.textPrimary)),
+                const SizedBox(height: AppSpace.s2),
                 Text(a.resultLabel, style: TextStyle(color: a.medal.isMedal ? a.medal.color : AppColors.primary, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text(meta, style: const TextStyle(color: AppColors.neutral4, fontSize: 12.5)),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.s4),
+                Text(meta, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label)),
+                const SizedBox(height: AppSpace.s8),
                 Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                  spacing: AppSpace.s6,
+                  runSpacing: AppSpace.s6,
                   children: [
                     MacroTag(label: a.level.label, color: a.level.color, icon: a.level.icon),
-                    if ((a.category ?? '').isNotEmpty) MacroTag(label: a.category!, color: AppColors.neutral3),
+                    if ((a.category ?? '').isNotEmpty) MacroTag(label: a.category!, color: AppColors.textSecondary),
                     if ((a.modality ?? '').isNotEmpty)
-                      MacroTag(label: kAchievementModalities[a.modality] ?? a.modality!, color: AppColors.neutral3),
+                      MacroTag(label: kAchievementModalities[a.modality] ?? a.modality!, color: AppColors.textSecondary),
                   ],
                 ),
                 if ((a.teamName ?? '').isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.s8),
                   Row(
                     children: [
-                      const Icon(Icons.shield_outlined, size: 16, color: AppColors.neutral4),
-                      const SizedBox(width: 6),
+                      Icon(Icons.shield_outlined, size: 16, color: AppColors.iconMuted),
+                      const SizedBox(width: AppSpace.s6),
                       Expanded(
                         child: Text('Con: ${a.teamName}',
-                            style: const TextStyle(color: AppColors.neutral3, fontSize: 12.5)),
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label)),
                       ),
                     ],
                   ),
                 ],
-                if ((a.coachName ?? '').isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                if (a.coachNames.isNotEmpty) ...[
+                  const SizedBox(height: AppSpace.s8),
                   Row(
                     children: [
-                      const Icon(Icons.sports_outlined, size: 16, color: AppColors.neutral4),
-                      const SizedBox(width: 6),
+                      Icon(Icons.sports_outlined, size: 16, color: AppColors.iconMuted),
+                      const SizedBox(width: AppSpace.s6),
                       Expanded(
-                        child: Text('Entrenador: ${a.coachName}',
-                            style: const TextStyle(color: AppColors.neutral3, fontSize: 12.5)),
+                        child: Text(
+                            '${a.coachNames.length == 1 ? 'Entrenador' : 'Entrenadores'}: ${a.coachNames.join(', ')}',
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label)),
                       ),
                     ],
                   ),
@@ -396,7 +390,7 @@ class _AchievementCard extends StatelessWidget {
               ],
             ),
           ),
-          if (onTap != null) const Icon(Icons.edit_outlined, size: 18, color: AppColors.neutral5),
+          if (onTap != null) Icon(Icons.edit_outlined, size: 18, color: AppColors.iconMuted),
         ],
       ),
     );
@@ -432,7 +426,9 @@ class _AchievementEditorState extends State<_AchievementEditor> {
   late Medal _medal;
   String? _category;
   String? _modality;
-  late String _coachChoice;
+  /// Entrenadores de la app marcados (ids) y los escritos a mano (sin cuenta).
+  final Set<String> _coaches = {};
+  final List<String> _freeCoaches = [];
   late String _teamChoice;
   bool _saving = false;
   String? _error;
@@ -451,17 +447,22 @@ class _AchievementEditorState extends State<_AchievementEditor> {
     _medal = a?.medal ?? Medal.oro;
     _category = kBocciaCategories.contains(a?.category) ? a?.category : null;
     _modality = kAchievementModalities.containsKey(a?.modality) ? a?.modality : null;
-    final known = a?.coachId != null && widget.coaches.any((c) => c.id == a!.coachId);
-    if (known) {
-      _coachChoice = a!.coachId!;
-      _coachName = TextEditingController();
-    } else if ((a?.coachName ?? '').isNotEmpty) {
-      _coachChoice = _other;
-      _coachName = TextEditingController(text: a!.coachName);
-    } else {
+    _coachName = TextEditingController();
+    final refs = a == null
+        ? const <AchievementCoachRef>[]
+        : a.coaches.isNotEmpty
+            ? a.coaches
+            : [if ((a.coachName ?? '').isNotEmpty || a.coachId != null) AchievementCoachRef(id: a.coachId, name: a.coachName ?? '')];
+    for (final r in refs) {
+      if (r.id != null && widget.coaches.any((c) => c.id == r.id)) {
+        _coaches.add(r.id!);
+      } else if (r.name.trim().isNotEmpty) {
+        _freeCoaches.add(r.name.trim());
+      }
+    }
+    if (a == null) {
       final current = widget.coaches.where((c) => c.current).toList();
-      _coachChoice = a == null && current.length == 1 ? current.first.id : _none;
-      _coachName = TextEditingController();
+      if (current.length == 1) _coaches.add(current.first.id);
     }
 
     // Equipo o club: de la lista (actual o de logros anteriores) o escrito.
@@ -506,16 +507,132 @@ class _AchievementEditorState extends State<_AchievementEditor> {
     if (d != null) setState(() => _date = d);
   }
 
+  /// Pasa el nombre escrito a la lista de entrenadores sin cuenta.
+  void _addFreeCoach() {
+    final name = _coachName.text.trim();
+    if (name.length < 3) return;
+    final exists = _freeCoaches.any((n) => n.toLowerCase() == name.toLowerCase()) ||
+        widget.coaches.any((c) => c.name.toLowerCase() == name.toLowerCase() && _coaches.contains(c.id));
+    setState(() {
+      if (!exists) _freeCoaches.add(name);
+      _coachName.clear();
+    });
+  }
+
+  /// Entrenadores de la app agrupados por equipo; los de logros anteriores al final.
+  List<(String, List<AchievementCoach>)> get _coachGroups {
+    final groups = <String, List<AchievementCoach>>{};
+    for (final c in widget.coaches.where((c) => c.current)) {
+      (groups[(c.teamName ?? '').trim().isEmpty ? 'Mis equipos' : c.teamName!.trim()] ??= []).add(c);
+    }
+    final past = widget.coaches.where((c) => !c.current).toList();
+    return [
+      for (final e in groups.entries) (e.key, e.value),
+      if (past.isNotEmpty) ('De logros anteriores', past),
+    ];
+  }
+
+  Widget _coachSelector() {
+    Widget tile(AchievementCoach c) {
+      final on = _coaches.contains(c.id);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpace.s6),
+        child: Material(
+          color: on ? AppColors.primary10 : AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            side: BorderSide(color: on ? AppColors.primary : AppColors.border),
+          ),
+          child: CheckboxListTile(
+            value: on,
+            onChanged: (v) => setState(() => v == true ? _coaches.add(c.id) : _coaches.remove(c.id)),
+            dense: true,
+            activeColor: AppColors.primary,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+            secondary: CircleAvatar(
+              radius: 17,
+              backgroundColor: AppColors.primary20,
+              backgroundImage: (c.image ?? '').startsWith('http') ? NetworkImage(c.image!) : null,
+              child: (c.image ?? '').startsWith('http')
+                  ? null
+                  : Text(_initials(c.name), style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700)),
+            ),
+            title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: c.current || (c.teamName ?? '').isEmpty ? null : Text('${c.teamName} · anterior'),
+          ),
+        ),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: EdgeInsets.only(bottom: AppSpace.s8),
+        child: Text(
+          'Marca a todos los que te acompañaron: selección, región y club. El logro les llega y cada '
+          'entrenador decide si lo muestra en su perfil de la comunidad.',
+          style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
+        ),
+      ),
+      for (final (group, coaches) in _coachGroups) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpace.s6, bottom: AppSpace.s6),
+          child: Text(group.toUpperCase(),
+              style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary, letterSpacing: 0.3)),
+        ),
+        for (final c in coaches) tile(c),
+      ],
+      if (widget.coaches.isEmpty)
+        Padding(
+          padding: EdgeInsets.only(bottom: AppSpace.s6),
+          child: Text('Cuando pertenezcas a un equipo, podrás elegir a tus entrenadores de la lista.',
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+        ),
+      if (_freeCoaches.isNotEmpty) ...[
+        Padding(
+          padding: EdgeInsets.only(top: AppSpace.s6, bottom: AppSpace.s6),
+          child: Text('SIN CUENTA EN LA APP',
+              style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary, letterSpacing: 0.3)),
+        ),
+        Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
+          for (final n in _freeCoaches)
+            InputChip(label: Text(n), onDeleted: () => setState(() => _freeCoaches.remove(n))),
+        ]),
+      ],
+      const SizedBox(height: AppSpace.s8),
+      TextFormField(
+        controller: _coachName,
+        textCapitalization: TextCapitalization.words,
+        maxLength: 150,
+        onFieldSubmitted: (_) => _addFreeCoach(),
+        decoration: _dec('Agregar entrenador por nombre', icon: Icons.person_add_alt_outlined, hint: 'Si no está en la app').copyWith(
+          counterText: '',
+          suffixIcon: IconButton(
+            tooltip: 'Agregar',
+            icon: const Icon(Icons.add_circle_outline_rounded),
+            onPressed: _addFreeCoach,
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  static String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    return (parts.first[0] + (parts.length > 1 ? parts[1][0] : '')).toUpperCase();
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    String? coachId;
-    String? coachName;
-    if (_coachChoice == _other) {
-      coachName = _coachName.text.trim().isEmpty ? null : _coachName.text.trim();
-    } else if (_coachChoice != _none) {
-      final c = widget.coaches.firstWhere((c) => c.id == _coachChoice);
-      coachId = c.id;
-      coachName = c.name;
+    _addFreeCoach();
+    final coaches = <AchievementCoachRef>[
+      for (final c in widget.coaches)
+        if (_coaches.contains(c.id)) AchievementCoachRef(id: c.id, name: c.name, teamName: c.teamName),
+      for (final n in _freeCoaches) AchievementCoachRef(name: n),
+    ];
+    if (coaches.length > 8) {
+      setState(() => _error = 'Puedes marcar máximo 8 entrenadores por logro.');
+      return;
     }
     String? teamId;
     String? teamName;
@@ -541,8 +658,9 @@ class _AchievementEditorState extends State<_AchievementEditor> {
       modality: _modality,
       medal: _medal,
       position: int.tryParse(_position.text.trim()),
-      coachId: coachId,
-      coachName: coachName,
+      coachId: coaches.isEmpty ? null : coaches.first.id,
+      coachName: coaches.isEmpty ? null : coaches.first.name,
+      coaches: coaches,
       teamId: teamId,
       teamName: teamName,
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
@@ -566,11 +684,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
         content: Text('¿Eliminar "${widget.initial!.tournament}"?'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Eliminar'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Eliminar')),
         ],
       ),
     );
@@ -592,13 +706,13 @@ class _AchievementEditorState extends State<_AchievementEditor> {
         labelText: label,
         hintText: hint,
         prefixIcon: icon == null ? null : Icon(icon, size: 20),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         isDense: true,
       );
 
   Widget _label(String t) => Padding(
-        padding: const EdgeInsets.only(top: 14, bottom: 8),
-        child: Text(t, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral2)),
+        padding: const EdgeInsets.only(top: AppSpace.s12, bottom: AppSpace.s8),
+        child: Text(t, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
       );
 
   @override
@@ -607,19 +721,19 @@ class _AchievementEditorState extends State<_AchievementEditor> {
     Widget pair(Widget a, Widget b) => wide
         ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: a),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpace.s12),
             Expanded(child: b),
           ])
-        : Column(children: [a, const SizedBox(height: 12), b]);
+        : Column(children: [a, const SizedBox(height: AppSpace.s12), b]);
 
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
         child: Container(
-          margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 24),
-          decoration: const BoxDecoration(
+          margin: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + AppSpace.s24),
+          decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
           ),
           child: Padding(
             padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -627,44 +741,37 @@ class _AchievementEditorState extends State<_AchievementEditor> {
               key: _form,
               child: ListView(
                 shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s12, AppSpace.s20, AppSpace.s24),
                 children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(color: AppColors.neutral7, borderRadius: BorderRadius.circular(4)),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.s12),
                   Row(
                     children: [
                       MedalBadge(medal: _medal, size: 40),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.s12),
                       Expanded(
                         child: Text(widget.initial == null ? 'Nuevo logro' : 'Editar logro',
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                            style: const TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w700)),
                       ),
                       if (widget.initial != null)
                         IconButton(
                           tooltip: 'Eliminar',
                           onPressed: _saving ? null : _delete,
-                          icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
+                          icon: Icon(Icons.delete_outline_rounded, color: AppColors.error),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.s16),
                   TextFormField(
                     controller: _tournament,
                     textCapitalization: TextCapitalization.sentences,
                     decoration: _dec('Torneo', icon: Icons.stadium_outlined, hint: 'Ej. Campeonato Nacional de Boccia'),
                     validator: (v) => (v ?? '').trim().length < 3 ? 'Escribe el nombre del torneo' : null,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   pair(
                     InkWell(
                       onTap: _pickDate,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       child: InputDecorator(
                         decoration: _dec('Fecha', icon: Icons.event_outlined),
                         child: Text('${_date.day.toString().padLeft(2, '0')}/${_date.month.toString().padLeft(2, '0')}/${_date.year}'),
@@ -677,7 +784,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                       onChanged: (p) => _placeCode = p?.placeCode,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   TextFormField(
                     controller: _location,
                     textCapitalization: TextCapitalization.words,
@@ -685,25 +792,25 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   ),
                   _label('Nivel del torneo'),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: AppSpace.s8,
+                    runSpacing: AppSpace.s8,
                     children: [
                       for (final l in AchievementLevel.values)
                         ChoiceChip(
-                          avatar: Icon(l.icon, size: 16, color: _level == l ? l.color : AppColors.neutral4),
+                          avatar: Icon(l.icon, size: 16, color: _level == l ? l.color : AppColors.iconMuted),
                           label: Text(l.label),
                           selected: _level == l,
                           onSelected: (_) => setState(() => _level = l),
                           selectedColor: l.color.withValues(alpha: 0.14),
                           labelStyle: TextStyle(
-                              color: _level == l ? l.color : AppColors.neutral3, fontWeight: FontWeight.w600),
+                              color: _level == l ? l.color : AppColors.textSecondary, fontWeight: FontWeight.w600),
                         ),
                     ],
                   ),
                   _label('Resultado'),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: AppSpace.s8,
+                    runSpacing: AppSpace.s8,
                     children: [
                       for (final m in Medal.values)
                         ChoiceChip(
@@ -714,12 +821,12 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                           onSelected: (_) => setState(() => _medal = m),
                           selectedColor: m.color.withValues(alpha: 0.16),
                           labelStyle: TextStyle(
-                              color: _medal == m ? AppColors.neutral1 : AppColors.neutral3,
+                              color: _medal == m ? AppColors.textPrimary : AppColors.textSecondary,
                               fontWeight: FontWeight.w600),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.s12),
                   pair(
                     TextFormField(
                       controller: _position,
@@ -744,7 +851,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   ),
                   _label('Modalidad'),
                   Wrap(
-                    spacing: 8,
+                    spacing: AppSpace.s8,
                     children: [
                       for (final e in kAchievementModalities.entries)
                         ChoiceChip(
@@ -772,7 +879,7 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                     onChanged: (v) => setState(() => _teamChoice = v ?? _none),
                   ),
                   if (_teamChoice == _other) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.s12),
                     TextFormField(
                       controller: _teamName,
                       textCapitalization: TextCapitalization.words,
@@ -783,52 +890,14 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                           _teamChoice == _other && (v ?? '').trim().length < 2 ? 'Escribe el nombre' : null,
                     ),
                   ],
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6),
+                  Padding(
+                    padding: EdgeInsets.only(top: AppSpace.s6),
                     child: Text('El logro es tuyo: se sigue viendo aunque cambies de equipo.',
-                        style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ),
-                  _label('Entrenador a cargo'),
-                  DropdownButtonFormField<String>(
-                    initialValue: _coachChoice,
-                    isExpanded: true,
-                    decoration: _dec('¿Quién te acompañó en este logro?', icon: Icons.sports_outlined),
-                    items: [
-                      const DropdownMenuItem(value: _none, child: Text('Sin entrenador')),
-                      for (final c in widget.coaches)
-                        DropdownMenuItem(
-                          value: c.id,
-                          child: Text(
-                            [
-                              c.name,
-                              if ((c.teamName ?? '').isNotEmpty) c.teamName!,
-                              if (!c.current) 'anterior',
-                            ].join(' · '),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      const DropdownMenuItem(value: _other, child: Text('Otro entrenador…')),
-                    ],
-                    onChanged: (v) => setState(() => _coachChoice = v ?? _none),
-                  ),
-                  if (_coachChoice == _other) ...[
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _coachName,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: _dec('Nombre del entrenador', icon: Icons.person_outline_rounded,
-                          hint: 'Si no está en la app'),
-                      validator: (v) =>
-                          _coachChoice == _other && (v ?? '').trim().length < 3 ? 'Escribe el nombre' : null,
-                    ),
-                  ],
-                  if (widget.coaches.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 6),
-                      child: Text('Cuando pertenezcas a un equipo, podrás elegir a tu entrenador de la lista.',
-                          style: TextStyle(fontSize: 12, color: AppColors.neutral4)),
-                    ),
-                  const SizedBox(height: 12),
+                  _label('Entrenadores que comparten este logro'),
+                  _coachSelector(),
+                  const SizedBox(height: AppSpace.s12),
                   TextFormField(
                     controller: _notes,
                     maxLines: 3,
@@ -837,33 +906,23 @@ class _AchievementEditorState extends State<_AchievementEditor> {
                   ),
                   if (_error != null)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(_error!, style: const TextStyle(color: AppColors.error)),
+                      padding: const EdgeInsets.only(bottom: AppSpace.s8),
+                      child: Text(_error!, style: TextStyle(color: AppColors.error)),
                     ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpace.s4),
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: _saving ? null : () => Navigator.pop(context),
-                          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
-                          child: const Text('Cancelar'),
-                        ),
+                        child: AppButton.secondary(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancelar')),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.s12),
                       Expanded(
-                        child: FilledButton.icon(
-                          onPressed: _saving ? null : _save,
-                          icon: _saving
+                        child: AppButton.primary(onPressed: _saving ? null : _save, icon: _saving
                               ? const SizedBox(
                                   width: 18,
                                   height: 18,
                                   child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                              : const Icon(Icons.check_rounded),
-                          label: const Text('Guardar'),
-                          style: FilledButton.styleFrom(
-                              minimumSize: const Size(48, 48), backgroundColor: AppColors.primary),
-                        ),
+                              : const Icon(Icons.check_rounded), child: const Text('Guardar')),
                       ),
                     ],
                   ),
@@ -886,25 +945,25 @@ class _TeamTallyList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MacroCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s6),
       child: Column(
         children: [
           for (var i = 0; i < teams.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: AppColors.neutral8),
+            if (i > 0) Divider(height: 1, color: AppColors.border),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
               child: Row(children: [
                 Container(
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: teams[i].isUnassigned ? AppColors.neutral8 : AppColors.primary10,
-                    borderRadius: BorderRadius.circular(10),
+                    color: teams[i].isUnassigned ? AppColors.surfaceVariant : AppColors.primary10,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Icon(teams[i].isUnassigned ? Icons.help_outline_rounded : Icons.shield_outlined,
-                      size: 20, color: teams[i].isUnassigned ? AppColors.neutral4 : AppColors.primary),
+                      size: 20, color: teams[i].isUnassigned ? AppColors.iconMuted : AppColors.primary),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
@@ -912,18 +971,18 @@ class _TeamTallyList extends StatelessWidget {
                         child: Text(teams[i].name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.neutral1)),
+                            style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                       ),
                       if (teams[i].current) ...[
-                        const SizedBox(width: 6),
-                        const MacroTag(label: 'Actual', color: AppColors.success),
+                        const SizedBox(width: AppSpace.s6),
+                        MacroTag(label: 'Actual', color: AppColors.primary),
                       ],
                     ]),
                     Text('${teams[i].tournaments} ${teams[i].tournaments == 1 ? 'torneo' : 'torneos'}',
-                        style: const TextStyle(fontSize: 12, color: AppColors.neutral4)),
+                        style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ]),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.s8),
                 MedalTallyRow(
                   tally: MedalTally(
                     athleteId: '',

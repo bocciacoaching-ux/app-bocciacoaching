@@ -1,12 +1,21 @@
 {
-    "name": "boccia_coaching_app",
-    "short_name": "boccia_coaching_app",
-    "start_url": ".",
+    "id": "/",
+    "name": "Boccia Coaching",
+    "short_name": "Boccia Coaching",
+    "description": "Plataforma para entrenadores y atletas de boccia: planifica sesiones y macrociclos, evalúa fuerza y dirección, y sigue las estadísticas y el progreso de tu equipo.",
+    "lang": "es",
+    "dir": "ltr",
+    "start_url": "/",
+    "scope": "/",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
     "orientation": "portrait-primary",
+    "background_color": "#477D9E",
+    "theme_color": "#477D9E",
+    "categories": [
+        "sports",
+        "health",
+        "education"
+    ],
     "prefer_related_applications": false,
     "icons": [
         {

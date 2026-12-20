@@ -944,7 +944,7 @@ abstract final class _BlockPlanner {
         return j == 0 ? MicrocycleType.ordinario : MicrocycleType.choque;
       });
       fill(from + accumulation, transmutation, MesocycleType.transformacion,
-          (_, __) => MicrocycleType.choque);
+          (_, __) => MicrocycleType.intensidad);
       final rFrom = from + accumulation + transmutation;
       fill(rFrom, realization, MesocycleType.realizacion, (j, len) {
         if (isComp(rFrom + j)) return MicrocycleType.competitivo;

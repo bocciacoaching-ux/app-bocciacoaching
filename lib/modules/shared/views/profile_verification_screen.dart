@@ -10,6 +10,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../data/models/profile_verification.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/verified_badge.dart';
+import '../../../shared/widgets/app_modal.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../shared/widgets/app_button.dart';
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -101,7 +104,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
   Future<void> _pick(String kind) async {
     var source = ImageSource.gallery;
     if (!kIsWeb) {
-      final chosen = await showModalBottomSheet<ImageSource>(
+      final chosen = await showAppModal<ImageSource>(
         context: context,
         useSafeArea: true,
         builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
@@ -206,11 +209,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         content: const Text('Se borran los documentos que enviaste. Podrás enviarla de nuevo cuando quieras.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Cancelar solicitud'),
-          ),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Cancelar solicitud')),
         ],
       ),
     );
@@ -230,32 +229,32 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        title: const Text('Verificar perfil', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+        backgroundColor: AppColors.surface,
+        elevation: AppElevation.none,
+        title: const Text('Verificar perfil', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
       body: v == null
           ? Center(
               child: _error == null
-                  ? const CircularProgressIndicator(color: AppColors.primary)
+                  ? CircularProgressIndicator(color: AppColors.primary)
                   : Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppSpace.s24),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textSecondary)),
-                        const SizedBox(height: 10),
-                        OutlinedButton(onPressed: _load, child: const Text('Reintentar')),
+                        Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+                        const SizedBox(height: AppSpace.s8),
+                        AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
                       ]),
                     ),
             )
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+                padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s32),
                 children: [
                   _statusCard(v),
-                  if (v.canSubmit || _editing) ...[const SizedBox(height: 14), ..._form(v)],
-                  const SizedBox(height: 14),
+                  if (v.canSubmit || _editing) ...[const SizedBox(height: AppSpace.s12), ..._form(v)],
+                  const SizedBox(height: AppSpace.s12),
                   _privacyNote(),
                 ],
               ),
@@ -264,11 +263,11 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
   }
 
   Widget _box({required Widget child, Color? color, Color? border}) => Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.s12),
         decoration: BoxDecoration(
           color: color ?? AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: border ?? AppColors.neutral8),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: border ?? AppColors.border),
         ),
         child: child,
       );
@@ -276,29 +275,29 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
   Widget _statusCard(MyVerification v) {
     if (v.isVerified && !_editing) {
       return _box(
-        color: const Color(0xFFEAF3FD),
-        border: const Color(0xFFC9DEF5),
+        color: AppColors.primaryContainer,
+        border: AppColors.border,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Row(children: [
             VerifiedSeal(size: 26),
-            SizedBox(width: 8),
-            Text('Tu perfil está verificado', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            SizedBox(width: AppSpace.s8),
+            Text('Tu perfil está verificado', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
           ]),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Text(
             'Desde el ${_date(v.verifiedAt!)}${v.summary == null ? '' : ' · ${v.summary}'}. '
             'Tu entrenador, tu equipo y otros clubes ven la insignia junto a tu nombre.',
-            style: const TextStyle(fontSize: 13, height: 1.4),
+            style: const TextStyle(fontSize: AppType.bodySm, height: 1.4),
           ),
-          const SizedBox(height: 8),
-          const Text(
+          const SizedBox(height: AppSpace.s8),
+          Text(
             'Si cambias tu nombre, tu documento o tu categoría, tendrás que verificarte de nuevo.',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
           if (v.isCoach) ...[
-            const SizedBox(height: 8),
-            const Text('Ya puedes avalar a los atletas de tus equipos que te lo pidan.',
-                style: TextStyle(fontSize: 12.5, color: kVerifiedBlue, fontWeight: FontWeight.w700)),
+            const SizedBox(height: AppSpace.s8),
+            Text('Ya puedes avalar a los atletas de tus equipos que te lo pidan.',
+                style: TextStyle(fontSize: AppType.label, color: kVerifiedBlue, fontWeight: FontWeight.w700)),
           ],
         ]),
       );
@@ -306,22 +305,22 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
     if (v.inReview && !_editing) {
       final waitingCoach = v.endorsementStatus == 'pending';
       return _box(
-        color: const Color(0xFFFDF5EC),
-        border: const Color(0xFFF3CFAE),
+        color: AppColors.warningContainer,
+        border: AppColors.border,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Row(children: [
+          Row(children: [
             Icon(Icons.hourglass_top_rounded, color: AppColors.warning),
-            SizedBox(width: 8),
-            Text('Tu verificación está en revisión', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            SizedBox(width: AppSpace.s8),
+            Text('Tu verificación está en revisión', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
           ]),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.s8),
           Text(
             'La enviaste el ${_date(v.submittedAt!)}. El equipo de Boccia Coaching la revisa en 1 a 2 días hábiles '
             'y te avisaremos con una notificación.',
-            style: const TextStyle(fontSize: 13, height: 1.4),
+            style: const TextStyle(fontSize: AppType.bodySm, height: 1.4),
           ),
           if (v.endorserName != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             Text(
               waitingCoach
                   ? 'Esperando que ${v.endorserName} confirme que eres su atleta.'
@@ -329,20 +328,17 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                       ? '${v.endorserName} confirmó que eres su atleta.'
                       : '${v.endorserName} no confirmó el aval: puedes reenviar con otro soporte.',
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: AppType.label,
                 fontWeight: FontWeight.w700,
                 color: v.endorsementStatus == 'declined' ? AppColors.error : kVerifiedBlue,
               ),
             ),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s8),
           Row(children: [
             TextButton(onPressed: _cancel, child: const Text('Cancelar solicitud')),
             const Spacer(),
-            OutlinedButton(
-              onPressed: () => setState(() => _editing = true),
-              child: const Text('Reenviar con cambios'),
-            ),
+            AppButton.secondary(onPressed: () => setState(() => _editing = true), child: const Text('Reenviar con cambios')),
           ]),
         ]),
       );
@@ -351,14 +347,14 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
     final rejected = v.status == 'rejected';
     final more = v.status == 'more_info';
     return _box(
-      color: rejected || more ? const Color(0xFFFDF1E7) : const Color(0xFFEAF3FD),
-      border: rejected || more ? const Color(0xFFF3CFAE) : const Color(0xFFC9DEF5),
+      color: rejected || more ? AppColors.warningContainer : AppColors.primaryContainer,
+      border: AppColors.border,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           rejected || more
-              ? const Icon(Icons.info_outline_rounded, color: AppColors.warning)
+              ? Icon(Icons.info_outline_rounded, color: AppColors.warning)
               : const VerifiedSeal(size: 24),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               rejected
@@ -366,32 +362,32 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                   : more
                       ? 'Necesitamos otro documento'
                       : 'Verifica tu perfil',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800),
             ),
           ),
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.s8),
         Text(
           note != null
               ? 'Motivo: $note'
               : 'Demuestra que eres quien dices ser. Tu entrenador, tu equipo y otros clubes verán la insignia de '
                   'verificado junto a tu nombre. Es opcional y la revisión tarda 1 a 2 días hábiles.',
-          style: const TextStyle(fontSize: 13, height: 1.4),
+          style: const TextStyle(fontSize: AppType.bodySm, height: 1.4),
         ),
         if (rejected || more) ...[
-          const SizedBox(height: 6),
-          const Text('Corrige lo indicado y envíala de nuevo.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          const SizedBox(height: AppSpace.s6),
+          Text('Corrige lo indicado y envíala de nuevo.', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
       ]),
     );
   }
 
   Widget _section(String title, {String? subtitle}) => Padding(
-        padding: const EdgeInsets.only(top: 6, bottom: 8),
+        padding: const EdgeInsets.only(top: AppSpace.s6, bottom: AppSpace.s8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+          Text(title, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w900)),
           if (subtitle != null)
-            Text(subtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+            Text(subtitle, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ]),
       );
 
@@ -400,8 +396,8 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
         hintText: hint,
         isDense: true,
         filled: true,
-        fillColor: AppColors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        fillColor: AppColors.surface,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
       );
 
   List<Widget> _form(MyVerification v) {
@@ -409,7 +405,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
     return [
       _section('1. Tus datos', subtitle: 'Como aparecen en tu documento.'),
       TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: _deco('Nombre completo')),
-      const SizedBox(height: 10),
+      const SizedBox(height: AppSpace.s8),
       Row(children: [
         Expanded(
           flex: 5,
@@ -423,7 +419,7 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
             onChanged: (x) => setState(() => _docType = x ?? 'CC'),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpace.s8),
         Expanded(
           flex: 4,
           child: TextField(
@@ -433,11 +429,10 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           ),
         ),
       ]),
-      const SizedBox(height: 10),
+      const SizedBox(height: AppSpace.s8),
       Row(children: [
         Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () async {
+          child: AppButton.secondary(onPressed: () async {
               final now = DateTime.now();
               final d = await showDatePicker(
                 context: context,
@@ -447,13 +442,10 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
                 helpText: 'Fecha de nacimiento',
               );
               if (d != null) setState(() => _birth = d);
-            },
-            icon: const Icon(Icons.cake_outlined, size: 18),
-            label: Text(_birth == null ? 'Fecha de nacimiento' : _date(_birth!)),
-          ),
+            }, icon: const Icon(Icons.cake_outlined, size: 18), child: Text(_birth == null ? 'Fecha de nacimiento' : _date(_birth!))),
         ),
         if (!v.isCoach) ...[
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.s8),
           Expanded(
             child: DropdownButtonFormField<String>(
               initialValue: _category,
@@ -469,27 +461,27 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           ),
         ],
       ]),
-      const SizedBox(height: 10),
+      const SizedBox(height: AppSpace.s8),
       TextField(
         controller: _club,
         textCapitalization: TextCapitalization.words,
         decoration: _deco(v.isCoach ? 'Club o liga donde entrenas' : 'Club o liga (opcional)'),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.s12),
       _section('2. Tu identidad', subtitle: 'Fotos nítidas, sin reflejos y con el documento completo.'),
       _slot('doc_front', 'Documento · frente', 'Cédula, tarjeta de identidad o pasaporte', Icons.badge_outlined),
       _slot('doc_back', 'Documento · reverso (opcional)', 'No hace falta si es pasaporte', Icons.badge_outlined),
       _slot('selfie', 'Selfie con el documento', 'Tu rostro y el documento visibles', Icons.face_retouching_natural),
-      const SizedBox(height: 12),
+      const SizedBox(height: AppSpace.s12),
       _section(v.isCoach ? '3. Tu rol como entrenador' : '3. Tu rol deportivo',
           subtitle: v.isCoach ? 'Elige el soporte que vas a subir.' : 'Elige cómo demuestras que eres atleta de boccia.'),
       for (final e in proofs.entries) _proofOption(v, e.key, e.value.$1, e.value.$2),
       if (_proof == 'aval_entrenador') ...[
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpace.s4),
         if (v.eligibleCoaches.isEmpty)
-          const Text(
+          Text(
             'Ninguno de tus entrenadores está verificado todavía. Elige otro soporte o pídele que se verifique.',
-            style: TextStyle(fontSize: 12.5, color: AppColors.warning, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: AppType.label, color: AppColors.warning, fontWeight: FontWeight.w600),
           )
         else
           DropdownButtonFormField<String>(
@@ -507,40 +499,32 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           ),
       ] else if (_proof != null)
         _slot('proof', 'Foto del soporte', proofs[_proof]?.$1 ?? 'Soporte', Icons.description_outlined),
-      const SizedBox(height: 14),
+      const SizedBox(height: AppSpace.s12),
       InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: () => setState(() => _consent = !_consent),
         child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: AppColors.neutral9, borderRadius: BorderRadius.circular(10)),
+          padding: const EdgeInsets.all(AppSpace.s8),
+          decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.md)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Checkbox(value: _consent, onChanged: (x) => setState(() => _consent = x ?? false)),
             const Expanded(
               child: Padding(
-                padding: EdgeInsets.only(top: 10),
+                padding: EdgeInsets.only(top: AppSpace.s8),
                 child: Text(
                   'Autorizo el tratamiento de mis datos para verificar mi identidad (Ley 1581 de 2012). '
                   'Mis documentos solo los ve el equipo de revisión y se eliminan al terminar.',
-                  style: TextStyle(fontSize: 12, height: 1.35),
+                  style: TextStyle(fontSize: AppType.label, height: 1.35),
                 ),
               ),
             ),
           ]),
         ),
       ),
-      const SizedBox(height: 14),
-      FilledButton(
-        onPressed: _sending ? null : () => _submit(v),
-        style: FilledButton.styleFrom(
-          backgroundColor: kVerifiedBlue,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        ),
-        child: _sending
+      const SizedBox(height: AppSpace.s12),
+      AppButton.primary(onPressed: _sending ? null : () => _submit(v), color: kVerifiedBlue, child: _sending
             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-            : const Text('Enviar a revisión', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-      ),
+            : const Text('Enviar a revisión', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body))),
       if (_editing)
         TextButton(onPressed: () => setState(() => _editing = false), child: const Text('No reenviar')),
     ];
@@ -549,40 +533,40 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
   Widget _slot(String kind, String title, String hint, IconData icon) {
     final picked = _files[kind];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: Material(
-        color: AppColors.white,
+        color: AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: picked != null ? AppColors.success : const Color(0xFFAFC3D6), width: 1.4),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(color: picked != null ? AppColors.success : AppColors.borderStrong, width: 1.4),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _pick(kind),
           child: Padding(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(AppSpace.s8),
             child: Row(children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: Container(
                   width: 64,
                   height: 46,
-                  color: const Color(0xFFE6EEF5),
+                  color: AppColors.primaryContainer,
                   child: picked == null
                       ? Icon(icon, color: AppColors.primary)
-                      : Image.memory(picked.bytes, fit: BoxFit.cover),
+                      : Image.memory(picked.bytes, fit: BoxFit.cover, semanticLabel: 'Archivo elegido'),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-                  Text(hint, style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                  Text(title, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
+                  Text(hint, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                 ]),
               ),
               picked != null
-                  ? const Text('✓ Listo', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w800, fontSize: 12))
-                  : const Text('Subir', style: TextStyle(color: kVerifiedBlue, fontWeight: FontWeight.w800, fontSize: 12)),
+                  ? Text('✓ Listo', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w800, fontSize: AppType.label))
+                  : Text('Subir', style: TextStyle(color: kVerifiedBlue, fontWeight: FontWeight.w800, fontSize: AppType.label)),
             ]),
           ),
         ),
@@ -594,12 +578,12 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
     final on = _proof == key;
     final disabled = key == 'aval_entrenador' && v.eligibleCoaches.isEmpty;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpace.s8),
       child: Material(
-        color: on ? const Color(0xFFF2F8FE) : AppColors.white,
+        color: on ? AppColors.primaryContainer : AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: on ? kVerifiedBlue : AppColors.neutral8, width: on ? 2 : 1.2),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(color: on ? kVerifiedBlue : AppColors.border, width: on ? 2 : 1.2),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -610,19 +594,19 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
           child: Opacity(
             opacity: disabled ? 0.55 : 1,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+              padding: const EdgeInsets.fromLTRB(AppSpace.s12, AppSpace.s8, AppSpace.s6, AppSpace.s8),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+                    Text(title, style: const TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700)),
                     Text(
                       disabled ? 'Ninguno de tus entrenadores está verificado todavía' : subtitle,
-                      style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
                     ),
                   ]),
                 ),
                 Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                    color: on ? kVerifiedBlue : AppColors.neutral5),
+                    color: on ? kVerifiedBlue : AppColors.iconMuted),
               ]),
             ),
           ),
@@ -632,14 +616,14 @@ class _ProfileVerificationScreenState extends State<ProfileVerificationScreen> {
   }
 
   Widget _privacyNote() => _box(
-        child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.textSecondary),
-          SizedBox(width: 10),
+          SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
               'Tus documentos solo los ve el equipo de revisión y se eliminan cuando termina. '
               'De tu documento solo guardamos los últimos 4 dígitos. Los demás solo ven la insignia.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.35),
+              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.35),
             ),
           ),
         ]),

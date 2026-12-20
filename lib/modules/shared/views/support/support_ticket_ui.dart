@@ -7,6 +7,8 @@ import '../../../../core/services/support_ticket_service.dart';
 import '../../../../core/theme/app_colors.dart';
 
 import '../../../../shared/widgets/app_notice.dart';
+import '../../../../shared/widgets/app_modal.dart';
+import '../../../../core/theme/app_dimens.dart';
 // ═══════════════════════════════════════════════════════════════════
 // Etiquetas y colores
 // ═══════════════════════════════════════════════════════════════════
@@ -52,7 +54,7 @@ abstract final class TicketLabels {
         'EnProgreso' => (fg: AppColors.primary, bg: AppColors.primary10),
         'EsperandoUsuario' => (fg: AppColors.warning, bg: AppColors.warningBg),
         'Resuelto' => (fg: AppColors.success, bg: AppColors.successBg),
-        _ => (fg: AppColors.textSecondary, bg: AppColors.neutral8),
+        _ => (fg: AppColors.textSecondary, bg: AppColors.surfaceVariant),
       };
 
   static Color priorityColor(String p) => switch (p) {
@@ -91,10 +93,10 @@ class TicketStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = TicketLabels.statusColors(status);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: dense ? 8 : 10, vertical: dense ? 3 : 5),
+      padding: EdgeInsets.symmetric(horizontal: dense ? AppSpace.s8 : AppSpace.s8, vertical: dense ? AppSpace.s2 : AppSpace.s4),
       decoration: BoxDecoration(
         color: c.bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Text(
         TicketLabels.status(status),
@@ -128,42 +130,34 @@ abstract final class TicketImagePicker {
       return const [];
     }
 
-    final source = await showModalBottomSheet<ImageSource>(
+    final source = await showAppModal<ImageSource>(
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.neutral7,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.s12),
               const Text('Adjuntar imágenes',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              const SizedBox(height: 4),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
+              const SizedBox(height: AppSpace.s4),
               Text(
                 'Capturas de pantalla o fotos de la falla (máx. $remaining)',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.s12),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+                leading: Icon(Icons.photo_library_outlined, color: AppColors.primary),
                 title: const Text('Elegir de la galería'),
                 onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
               ),
               ListTile(
-                leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+                leading: Icon(Icons.photo_camera_outlined, color: AppColors.primary),
                 title: const Text('Tomar foto'),
                 onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
               ),
@@ -271,33 +265,34 @@ class PendingImagesStrip extends StatelessWidget {
       height: size + 8,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.only(top: AppSpace.s8),
         itemCount: images.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpace.s8),
         itemBuilder: (context, i) => Stack(
           clipBehavior: Clip.none,
           children: [
             GestureDetector(
               onTap: () => showTicketImageViewer(context, images[i].bytes, images[i].fileName),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 child: Image.memory(images[i].bytes,
-                    width: size, height: size, fit: BoxFit.cover),
+                    width: size, height: size, fit: BoxFit.cover,
+                    semanticLabel: 'Ver imagen ${images[i].fileName}'),
               ),
             ),
             Positioned(
               top: -6,
               right: -6,
               child: Material(
-                color: AppColors.error,
+                color: AppColors.errorFill,
                 shape: const CircleBorder(
                     side: BorderSide(color: AppColors.white, width: 2)),
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => onRemove(i),
                   child: const Padding(
-                    padding: EdgeInsets.all(3),
-                    child: Icon(Icons.close_rounded, size: 14, color: AppColors.white),
+                    padding: EdgeInsets.all(AppSpace.s2),
+                    child: Icon(Icons.close_rounded, size: 14, color: AppColors.white, semanticLabel: 'Quitar imagen'),
                   ),
                 ),
               ),
@@ -362,13 +357,14 @@ class _TicketAttachmentThumbState extends State<TicketAttachmentThumb> {
             ),
           );
         } else if (snap.data == null) {
-          child = const Center(
-            child: Icon(Icons.broken_image_outlined, color: AppColors.neutral5),
+          child = Center(
+            child: Icon(Icons.broken_image_outlined, color: AppColors.iconMuted),
           );
           onTap = () => setState(_load);
         } else {
           final bytes = snap.data!;
-          child = Image.memory(bytes, width: size, height: size, fit: BoxFit.cover);
+          child = Image.memory(bytes, width: size, height: size, fit: BoxFit.cover,
+              semanticLabel: 'Ver imagen ${widget.attachment.fileName}');
           onTap = () => showTicketImageViewer(context, bytes, widget.attachment.fileName);
         }
         return Tooltip(
@@ -376,11 +372,11 @@ class _TicketAttachmentThumbState extends State<TicketAttachmentThumb> {
           child: GestureDetector(
             onTap: onTap,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               child: Container(
                 width: size,
                 height: size,
-                color: AppColors.neutral8,
+                color: AppColors.surfaceVariant,
                 child: child,
               ),
             ),
@@ -407,8 +403,8 @@ class TicketAttachmentsWrap extends StatelessWidget {
   Widget build(BuildContext context) {
     if (attachments.isEmpty) return const SizedBox.shrink();
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpace.s8,
+      runSpacing: AppSpace.s8,
       children: attachments
           .map((a) => TicketAttachmentThumb(
                 key: ValueKey(a.attachmentId),
@@ -434,13 +430,13 @@ Future<void> showTicketImageViewer(BuildContext context, Uint8List bytes, String
             child: InteractiveViewer(
               minScale: 1,
               maxScale: 5,
-              child: Center(child: Image.memory(bytes, fit: BoxFit.contain)),
+              child: Center(child: Image.memory(bytes, fit: BoxFit.contain, semanticLabel: title)),
             ),
           ),
           SafeArea(
             child: Row(
               children: [
-                IconButton(
+                IconButton(tooltip: 'Cerrar',
                   icon: const Icon(Icons.close_rounded, color: Colors.white),
                   onPressed: () => Navigator.of(ctx).pop(),
                 ),
@@ -448,7 +444,7 @@ Future<void> showTicketImageViewer(BuildContext context, Uint8List bytes, String
                   child: Text(
                     title,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: const TextStyle(color: Colors.white, fontSize: AppType.body),
                   ),
                 ),
               ],
