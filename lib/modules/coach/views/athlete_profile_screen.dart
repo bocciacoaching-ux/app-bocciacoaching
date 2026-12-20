@@ -22,6 +22,9 @@ import '../../../shared/widgets/verified_badge.dart';
 import '../../../shared/widgets/athlete_sizes_card.dart';
 import '../../../data/models/athlete_sizes.dart';
 import '../../../core/services/availability_service.dart';
+import '../../../core/services/team_membership_service.dart';
+import '../../../shared/widgets/app_notice.dart';
+import '../../shared/views/athlete_evaluation_history_screen.dart';
 import '../../shared/widgets/data_share_sheet.dart';
 import '../../athlete/views/availability_screen.dart' show AvailabilityWeekStrip;
 import '../../../core/theme/app_dimens.dart';
@@ -92,6 +95,45 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
     });
   }
 
+  void _openHistory() => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => AthleteEvaluationHistoryScreen(athleteId: athlete.id, athleteName: athlete.name),
+      ));
+
+  /// Quita al deportista del equipo seleccionado. Sus evaluaciones no se borran.
+  Future<void> _removeFromTeam() async {
+    final teams = context.read<TeamProvider>();
+    final team = teams.selectedTeam;
+    if (team == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('¿Quitar a ${athlete.name} de ${team.nameTeam}?'),
+        content: const Text(
+          'Dejarás de ver su información y sus resultados en las evaluaciones del equipo.\n\n'
+          'Sus evaluaciones no se borran: siguen siendo suyas y las verá su próximo entrenador.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Volver')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('Quitar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final r = await TeamMembershipService.instance.removeAthlete(team.teamId, athlete.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar(
+      r.ok ? (r.message ?? 'Deportista quitado del equipo.') : r.error!,
+      type: r.ok ? NoticeType.success : NoticeType.error,
+    ));
+    if (!r.ok) return;
+    await teams.fetchMembers(team.teamId);
+    if (mounted) Navigator.of(context).pop(true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final teamName = context.watch<TeamProvider>().selectedTeam?.nameTeam;
@@ -140,6 +182,22 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
                             builder: (_) => ThrowTimeScreen(
                                 athleteId: athlete.id, athleteName: athlete.name),
                           )),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.s12),
+                      // Historial: sus evaluaciones de todos los equipos (también anteriores).
+                      _Card(
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: CircleAvatar(
+                            backgroundColor: AppColors.primary10,
+                            child: Icon(Icons.history_rounded, color: AppColors.primary),
+                          ),
+                          title: const Text('Historial de evaluaciones',
+                              style: TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: const Text('Todas sus evaluaciones, también de equipos anteriores'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: _openHistory,
                         ),
                       ),
                       const SizedBox(height: AppSpace.s12),
@@ -305,11 +363,33 @@ class _AthleteProfileScreenState extends State<AthleteProfileScreen> {
             color: AppColors.white, size: 20),
       ),
       actions: [
-        IconButton(
-          tooltip: 'Compartir información con otro entrenador',
-          onPressed: () => showDataShareSheet(context,
-              athleteId: athlete.id, athleteName: athlete.name, mode: DataShareMode.coachShare),
-          icon: const Icon(Icons.share_outlined, color: AppColors.white, size: 21),
+        PopupMenuButton<String>(
+          tooltip: 'Opciones',
+          icon: const Icon(Icons.more_vert_rounded, color: AppColors.white),
+          onSelected: (v) => switch (v) {
+            'share' => showDataShareSheet(context,
+                athleteId: athlete.id, athleteName: athlete.name, mode: DataShareMode.coachShare),
+            'history' => _openHistory(),
+            _ => _removeFromTeam(),
+          },
+          itemBuilder: (_) => [
+            const PopupMenuItem(
+              value: 'share',
+              child: Row(children: [Icon(Icons.share_outlined, size: 18), SizedBox(width: 10), Text('Compartir información')]),
+            ),
+            const PopupMenuItem(
+              value: 'history',
+              child: Row(children: [Icon(Icons.history_rounded, size: 18), SizedBox(width: 10), Text('Historial de evaluaciones')]),
+            ),
+            PopupMenuItem(
+              value: 'remove',
+              child: Row(children: [
+                Icon(Icons.person_remove_outlined, size: 18, color: AppColors.error),
+                const SizedBox(width: 10),
+                Text('Quitar del equipo', style: TextStyle(color: AppColors.error)),
+              ]),
+            ),
+          ],
         ),
       ],
       title: Builder(builder: (context) {
