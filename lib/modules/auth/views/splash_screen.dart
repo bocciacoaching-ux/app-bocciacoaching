@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../core/services/register_draft.dart';
 import '../../../core/services/biometric_service.dart';
@@ -10,7 +8,8 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../core/network/app_messenger.dart';
 import '../../../core/services/team_invitation_service.dart';
-import '../../../core/theme/app_dimens.dart';
+import '../../../shared/brand/brand_art.dart';
+import '../../../shared/brand/brand_splash.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -29,8 +28,8 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _navigateToNext() async {
-    // La animación dura aprox 4 segundos (240 frames a 60fps)
-    await Future.delayed(const Duration(seconds: 4));
+    // Animación de marca (~1.7 s) y una pausa corta para verla completa.
+    await Future.delayed(const Duration(milliseconds: 2100));
     if (!mounted) return;
 
     // Los datos del usuario ya se cargaron en main(); se releen por si
@@ -73,6 +72,8 @@ class _SplashScreenState extends State<SplashScreen> {
     final draft = hadSession ? null : await RegisterDraft.load();
     if (!mounted) return;
     final nav = Navigator.of(context);
+    // El logo de la pantalla de inicio crece hasta el encabezado del ingreso.
+    BrandIntro.pending = true;
     nav.pushReplacementNamed(AppRoutes.login);
     // Llegó con el enlace de invitación y no tiene sesión: directo a crear la cuenta
     // (con "Atrás" vuelve al inicio de sesión, por si ya tiene una).
@@ -93,25 +94,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primaryFill,
-      body: SizedBox(
-        width: double.infinity,
-        height: double.infinity,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s48),
-            child: Lottie.asset(
-              'assets/animations/splash_animation.json',
-              width: 300,
-              repeat: false,
-              onLoaded: (composition) {
-                // Opcional: Podrías ajustar el timer aquí basado en composition.duration
-              },
-            ),
-          ),
-        ),
-      ),
+    return const Scaffold(
+      backgroundColor: BrandArtColors.deep,
+      body: SizedBox.expand(child: BrandSplash()),
     );
   }
 }
