@@ -1564,6 +1564,8 @@ class _RegisterScreenState extends State<RegisterScreen>
           ),
         ],
       ),
+      // En "Crear cuenta" el logo del fondo gira y crece.
+      expandedArt: true,
       fadeIn: _fadeIn,
       slideUp: _slideUp,
       content: _buildRegisterForm(context),
