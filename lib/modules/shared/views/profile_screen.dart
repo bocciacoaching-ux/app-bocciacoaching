@@ -41,6 +41,7 @@ import '../../../shared/widgets/verified_badge.dart';
 import '../../coach/views/verification_endorsements_screen.dart';
 import 'profile_verification_screen.dart';
 import 'my_shared_info_screen.dart';
+import '../../athlete/views/my_teams_screen.dart';
 import '../../coach/views/shared_with_me_screen.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -233,6 +234,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onTap: () => Navigator.of(context)
                       .push(MaterialPageRoute(builder: (_) => ProfileVerificationScreen())),
                 ),
+                if (isAthlete)
+                  _Tile(
+                    icon: Icons.groups_2_outlined,
+                    title: 'Mis equipos',
+                    subtitle: 'Tus equipos y entrenadores; salir de un equipo',
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyTeamsScreen())),
+                  ),
                 _Tile(
                   icon: Icons.handshake_outlined,
                   title: isAthlete ? 'Mi información compartida' : 'Compartido conmigo',
