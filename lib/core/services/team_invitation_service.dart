@@ -60,6 +60,10 @@ class PendingTeamInvitation {
   final bool expired;
   final int sentCount;
 
+  /// `athlete` o `coach`.
+  final String role;
+  bool get asCoach => role == 'coach';
+
   const PendingTeamInvitation({
     required this.invitationId,
     required this.email,
@@ -69,6 +73,7 @@ class PendingTeamInvitation {
     this.expiresAt,
     required this.expired,
     required this.sentCount,
+    this.role = 'athlete',
   });
 
   String get displayName => (name ?? '').trim().isNotEmpty ? name!.trim() : email;
@@ -82,6 +87,7 @@ class PendingTeamInvitation {
         expiresAt: DateTime.tryParse(j['expiresAt']?.toString() ?? '')?.toLocal(),
         expired: j['expired'] == true,
         sentCount: (j['sentCount'] as num?)?.toInt() ?? 1,
+        role: j['role']?.toString() ?? 'athlete',
       );
 }
 
@@ -95,12 +101,17 @@ class TeamInviteInfo {
   /// `pending`, `claimed`, `cancelled` o `expired`.
   final String status;
 
+  /// `athlete` o `coach` (crear la cuenta como entrenador).
+  final String role;
+  bool get asCoach => role == 'coach';
+
   const TeamInviteInfo({
     required this.email,
     this.name,
     required this.teamName,
     required this.coachName,
     required this.status,
+    this.role = 'athlete',
   });
 
   bool get isPending => status == 'pending';
@@ -111,6 +122,58 @@ class TeamInviteInfo {
         teamName: j['teamName']?.toString() ?? 'un equipo',
         coachName: j['coachName']?.toString() ?? 'Tu entrenador',
         status: j['status']?.toString() ?? 'pending',
+        role: j['role']?.toString() ?? 'athlete',
+      );
+}
+
+/// Entrenador de un equipo.
+class TeamCoach {
+  final String userId;
+  final String name;
+  final String? email;
+  final String? image;
+
+  /// Responsable del equipo (lo creó): invita y quita entrenadores.
+  final bool isOwner;
+  final DateTime? since;
+
+  const TeamCoach({required this.userId, required this.name, this.email, this.image, this.isOwner = false, this.since});
+
+  factory TeamCoach.fromJson(Map<String, dynamic> j) => TeamCoach(
+        userId: j['userId']?.toString() ?? '',
+        name: j['name']?.toString() ?? 'Entrenador',
+        email: j['email']?.toString(),
+        image: j['image']?.toString(),
+        isOwner: j['isOwner'] == true,
+        since: DateTime.tryParse(j['since']?.toString() ?? '')?.toLocal(),
+      );
+}
+
+/// Entrenadores de un equipo y si quien consulta es el responsable.
+class TeamCoaches {
+  final String teamId;
+  final String teamName;
+  final int athleteCount;
+  final bool canManage;
+  final List<TeamCoach> coaches;
+
+  const TeamCoaches({
+    required this.teamId,
+    required this.teamName,
+    this.athleteCount = 0,
+    this.canManage = false,
+    this.coaches = const [],
+  });
+
+  factory TeamCoaches.fromJson(Map<String, dynamic> j) => TeamCoaches(
+        teamId: j['teamId']?.toString() ?? '',
+        teamName: j['teamName']?.toString() ?? 'Equipo',
+        athleteCount: (j['athleteCount'] as num?)?.toInt() ?? 0,
+        canManage: j['canManage'] == true,
+        coaches: [
+          for (final c in (j['coaches'] as List? ?? const []).whereType<Map>())
+            TeamCoach.fromJson(Map<String, dynamic>.from(c)),
+        ],
       );
 }
 
@@ -166,6 +229,7 @@ class TeamInvitationService {
     required String email,
     String? name,
     String? message,
+    bool asCoach = false,
   }) =>
       _call(
         () => HttpLogger.post(Uri.parse(_team(teamId)),
@@ -175,6 +239,7 @@ class TeamInvitationService {
               'email': email.trim(),
               if ((name ?? '').trim().isNotEmpty) 'name': name!.trim(),
               if ((message ?? '').trim().isNotEmpty) 'message': message!.trim(),
+              'role': asCoach ? 'coach' : 'athlete',
             })),
         (d) => TeamInvitationResult.fromJson(d as Map<String, dynamic>),
         'No se pudo enviar la invitación.',
@@ -211,6 +276,23 @@ class TeamInvitationService {
             headers: _json, showErrorNotices: false),
         (d) => (d as num?)?.toInt() ?? 0,
         'No se pudo recuperar la invitación.',
+      );
+
+  // ── Entrenadores del equipo ─────────────────────────────────────────
+
+  /// Responsable y entrenadores del equipo (`GET /v1/teams/{id}/coaches`).
+  Future<InviteCall<TeamCoaches>> coaches(String teamId) => _call(
+        () => HttpLogger.get(Uri.parse('${AppConfig.baseUrl}/v1/teams/$teamId/coaches'), showErrorNotices: false),
+        (d) => TeamCoaches.fromJson(d as Map<String, dynamic>),
+        'No se pudieron cargar los entrenadores.',
+      );
+
+  /// El responsable quita a un entrenador; con el propio id, el entrenador sale del equipo.
+  Future<InviteCall<bool>> removeCoach(String teamId, String coachId) => _call(
+        () => HttpLogger.delete(Uri.parse('${AppConfig.baseUrl}/v1/teams/$teamId/coaches/$coachId'),
+            showErrorNotices: false),
+        (_) => true,
+        'No se pudo quitar al entrenador.',
       );
 
   Future<InviteCall<T>> _call<T>(

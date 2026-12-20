@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive_utils.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import 'team_coaches_screen.dart';
 import 'team_training_settings_screen.dart';
 
 import '../../../shared/widgets/app_notice.dart';
@@ -235,6 +236,13 @@ class _TeamsScreenState extends State<TeamsScreen> {
         ),
         const SizedBox(height: AppSpace.s12),
         _AdminCard(
+          title: 'Entrenadores del equipo',
+          subtitle: 'Invita a otros entrenadores a trabajar contigo',
+          icon: Icons.sports_outlined,
+          onTap: () => _openCoaches(teams),
+        ),
+        const SizedBox(height: AppSpace.s12),
+        _AdminCard(
           title: 'Reglas de entrenamiento',
           subtitle: 'Ubicación en el escenario, fotos de evidencia y ritmo (VPM)',
           icon: Icons.rule_rounded,
@@ -252,6 +260,21 @@ class _TeamsScreenState extends State<TeamsScreen> {
     if (result == true && mounted) {
       await _loadTeams();
     }
+  }
+
+  Future<void> _openCoaches(List<Team> teams) async {
+    if (teams.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar('Primero crea un equipo.'));
+      return;
+    }
+    final selected = teams.where((t) => t.teamId == _selectedTeamId).firstOrNull ?? teams.first;
+    final left = await openAdaptive<bool>(
+      context,
+      (_) => TeamCoachesScreen(teams: teams, initialTeam: selected),
+      maxWidth: 720,
+    );
+    // Si salió de un equipo, la lista de equipos cambia.
+    if (left == true && mounted) await _loadTeams();
   }
 
   Future<void> _openTrainingRules(List<Team> teams) async {

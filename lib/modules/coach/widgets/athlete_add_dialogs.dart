@@ -44,6 +44,18 @@ Future<String?> showInviteAthleteDialog(
       builder: (_) => _InviteAthleteDialog(teamId: teamId, teamName: teamName, coachId: coachId),
     );
 
+/// Invita por correo a otro entrenador a ser entrenador del equipo (solo el
+/// responsable). Tenga o no cuenta, la invitación le llega igual que a un deportista.
+Future<String?> showInviteCoachDialog(
+  BuildContext context, {
+  required String teamId,
+  required String? teamName,
+}) =>
+    showDialog<String>(
+      context: context,
+      builder: (_) => _InviteAthleteDialog(teamId: teamId, teamName: teamName, coachId: null, asCoach: true),
+    );
+
 // ── Piezas comunes ───────────────────────────────────────────────────
 
 final _emailRe = RegExp(r'^[\w.+-]+@([\w-]+\.)+[\w-]{2,}$');
@@ -675,7 +687,10 @@ class _InviteAthleteDialog extends StatefulWidget {
   final String? teamId;
   final String? teamName;
   final String? coachId;
-  const _InviteAthleteDialog({required this.teamId, required this.teamName, required this.coachId});
+
+  /// true = invitar a un entrenador del equipo en vez de un deportista.
+  final bool asCoach;
+  const _InviteAthleteDialog({required this.teamId, required this.teamName, required this.coachId, this.asCoach = false});
 
   @override
   State<_InviteAthleteDialog> createState() => _InviteAthleteDialogState();
@@ -714,7 +729,8 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
     final r = await TeamInvitationService.instance.pending(teamId);
     if (!mounted) return;
     setState(() {
-      _pending = r.data ?? _pending ?? const [];
+      // Cada formulario muestra las invitaciones de su rol.
+      _pending = r.data?.where((p) => p.asCoach == widget.asCoach).toList() ?? _pending ?? const [];
       _pendingError = r.ok ? null : r.error;
     });
   }
@@ -735,6 +751,7 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
       email: _email.text,
       name: _name.text,
       message: _message.text,
+      asCoach: widget.asCoach,
     );
     if (!mounted) return;
     if (r.ok && r.data != null) {
@@ -791,9 +808,11 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
     return PopScope(
       canPop: !_sending,
       child: BrandDialog(
-        icon: Icons.mark_email_unread_outlined,
-        title: 'Invitar deportista',
-        subtitle: 'Tenga o no cuenta en Boccia Coaching, le llegará la invitación a tu equipo.',
+        icon: widget.asCoach ? Icons.sports_outlined : Icons.mark_email_unread_outlined,
+        title: widget.asCoach ? 'Invitar entrenador' : 'Invitar deportista',
+        subtitle: widget.asCoach
+            ? 'Tenga o no cuenta, le llegará la invitación para ser entrenador de ${widget.teamName ?? 'tu equipo'}.'
+            : 'Tenga o no cuenta en Boccia Coaching, le llegará la invitación a tu equipo.',
         busy: _sending,
         body: Form(
           key: _formKey,
@@ -816,7 +835,8 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       textInputAction: TextInputAction.next,
-                      decoration: _dec('Correo del deportista *', Icons.alternate_email_rounded,
+                      decoration: _dec(widget.asCoach ? 'Correo del entrenador *' : 'Correo del deportista *',
+                          Icons.alternate_email_rounded,
                           hint: 'nombre@correo.com'),
                       validator: (v) {
                         final s = (v ?? '').trim();
@@ -842,11 +862,14 @@ class _InviteAthleteDialogState extends State<_InviteAthleteDialog> {
                     maxLength: 300,
                     textCapitalization: TextCapitalization.sentences,
                     decoration: _dec('Mensaje (opcional)', Icons.chat_bubble_outline_rounded,
-                        hint: '¡Hola! Te invito a entrenar con nosotros.'),
+                        hint: widget.asCoach
+                            ? '¡Hola! Te invito a entrenar conmigo el equipo.'
+                            : '¡Hola! Te invito a entrenar con nosotros.'),
                   ),
                 ]),
               ),
-              const _HowItWorks(),
+              if (widget.asCoach) ...[const _CoachPermissions(), const SizedBox(height: AppSpace.s12)],
+              _HowItWorks(asCoach: widget.asCoach),
               if (widget.teamId != null && (pending.isNotEmpty || _pendingError != null)) ...[
                 const SizedBox(height: AppSpace.s16),
                 _section(
@@ -954,15 +977,23 @@ class _PendingRow extends StatelessWidget {
 
 /// Pasos de la invitación: qué pasa después de enviarla.
 class _HowItWorks extends StatelessWidget {
-  const _HowItWorks();
+  final bool asCoach;
+  const _HowItWorks({this.asCoach = false});
 
   @override
   Widget build(BuildContext context) {
-    const steps = [
+    final steps = [
       (Icons.notifications_active_outlined, 'Si ya tiene cuenta, recibe la invitación en la app'),
-      (Icons.person_add_alt_1_outlined, 'Si no tiene, le llega un correo para crearla con ese mismo correo'),
+      (
+        Icons.person_add_alt_1_outlined,
+        asCoach
+            ? 'Si no tiene, le llega un correo para crearla como Entrenador con ese mismo correo'
+            : 'Si no tiene, le llega un correo para crearla con ese mismo correo'
+      ),
       (Icons.how_to_reg_outlined, 'La acepta desde sus notificaciones'),
-      (Icons.groups_2_outlined, 'Aparece en tus deportistas'),
+      asCoach
+          ? (Icons.groups_2_outlined, 'Aparece en Entrenadores del equipo')
+          : (Icons.groups_2_outlined, 'Aparece en tus deportistas'),
     ];
     return Container(
       padding: const EdgeInsets.all(AppSpace.s12),
@@ -994,5 +1025,34 @@ class _HowItWorks extends StatelessWidget {
         ],
       ]),
     );
+  }
+}
+
+/// Lo que podrá hacer un entrenador invitado al equipo.
+class _CoachPermissions extends StatelessWidget {
+  const _CoachPermissions();
+
+  @override
+  Widget build(BuildContext context) {
+    const items = [
+      (true, 'Ver y gestionar los deportistas del equipo'),
+      (true, 'Planear entrenamientos y registrar evaluaciones'),
+      (true, 'Invitar y registrar deportistas'),
+      (false, 'Invitar o quitar otros entrenadores'),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('Al aceptar podrá',
+          style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+      const SizedBox(height: AppSpace.s8),
+      for (final (ok, text) in items)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpace.s4),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(ok ? Icons.check_rounded : Icons.close_rounded, size: 18, color: ok ? AppColors.success : AppColors.error),
+            const SizedBox(width: AppSpace.s8),
+            Expanded(child: Text(text, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary))),
+          ]),
+        ),
+    ]);
   }
 }

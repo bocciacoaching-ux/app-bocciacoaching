@@ -168,15 +168,20 @@ class _RegisterScreenState extends State<RegisterScreen>
       _invite = info;
       if (_emailCtrl.text.trim().isEmpty) _emailCtrl.text = info.email;
       if (_nameCtrl.text.trim().isEmpty && (info.name ?? '').trim().isNotEmpty) _nameCtrl.text = info.name!.trim();
-      _selectedRole = 'Deportista';
+      // El rol de la cuenta es el de la invitación (deportista o entrenador del equipo).
+      _selectedRole = info.asCoach ? 'Entrenador' : 'Deportista';
+      if (info.asCoach) _selectedCategory = null;
     });
   }
 
   Widget _buildInviteBanner() {
     final invite = _invite;
     final text = invite != null
-        ? '${invite.coachName} te invitó a unirte a ${invite.teamName}. Crea tu cuenta como Deportista '
-            'y verás la invitación en tus notificaciones para aceptarla.'
+        ? invite.asCoach
+            ? '${invite.coachName} te invitó a ser entrenador de ${invite.teamName}. Crea tu cuenta como Entrenador '
+                'y verás la invitación en tus notificaciones para aceptarla.'
+            : '${invite.coachName} te invitó a unirte a ${invite.teamName}. Crea tu cuenta como Deportista '
+                'y verás la invitación en tus notificaciones para aceptarla.'
         : _inviteNotice!;
     final color = invite != null ? AppColors.primary : AppColors.warning;
     return Container(
@@ -1248,8 +1253,8 @@ class _RegisterScreenState extends State<RegisterScreen>
 
   Widget _roleCard(String role, IconData icon, String subtitle) {
     final selected = _selectedRole == role;
-    // Con invitación a un equipo la cuenta debe ser de deportista.
-    final locked = _invite != null && role != 'Deportista';
+    // Con invitación a un equipo la cuenta debe ser del rol invitado.
+    final locked = _invite != null && role != (_invite!.asCoach ? 'Entrenador' : 'Deportista');
     return Expanded(
       child: Semantics(
         selected: selected,
