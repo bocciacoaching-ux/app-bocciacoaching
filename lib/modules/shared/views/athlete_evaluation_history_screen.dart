@@ -133,7 +133,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
                     if (g.fromOtherTeam) ...[
                       const SizedBox(width: AppSpace.s8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
                         decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.xl)),
                         child: Text('hx.equipoAnterior'.tr,
                             style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
@@ -289,7 +289,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
                 leading: CircleAvatar(
                   radius: 15,
                   backgroundColor: AppColors.primary10,
-                  child: Text('${t.order}', style: TextStyle(fontSize: 12, color: AppColors.primary)),
+                  child: Text('${t.order}', style: TextStyle(fontSize: AppType.label, color: AppColors.primary)),
                 ),
                 title: Text([
                   if (t.box != null) 'hx.cajonN'.trParams({'n': '${t.box}'}),
@@ -299,7 +299,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
                 ].join(' · ')),
                 subtitle: t.observations == null ? null : Text(t.observations!),
                 trailing: Text(t.score == null ? '—' : t.score!.toStringAsFixed(t.score! % 1 == 0 ? 0 : 1),
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
               ),
           ],
         ),
