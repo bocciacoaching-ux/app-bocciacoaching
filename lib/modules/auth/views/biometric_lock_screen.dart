@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/network/app_messenger.dart';
 import '../../../core/utils/navigation_helper.dart';
 import '../../../core/theme/app_dimens.dart';
+import 'widgets/responsive_auth_layout.dart';
 
 /// Pantalla de bloqueo biométrico.
 /// Se muestra al abrir la app o al volver del segundo plano
@@ -86,141 +87,97 @@ class _BiometricLockScreenState extends State<BiometricLockScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.headerGradientTop,
-              AppColors.headerGradientBottom,
-            ],
+    // Mismo diseño del ingreso: fondo con el logo de la marca y hoja blanca.
+    return ResponsiveAuthLayout(
+      logo: SvgPicture.asset(
+        'assets/images/isologo-h-crema.svg',
+        semanticsLabel: 'Boccia Coaching',
+        height: 80,
+        fit: BoxFit.contain,
+      ),
+      content: _buildContent(context),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(AppSpace.s24, AppSpace.s32, AppSpace.s24, AppSpace.s24 + bottomPadding),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Icono de biometría
+          Center(
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(color: AppColors.primary10, shape: BoxShape.circle),
+              child: Icon(Icons.fingerprint, size: 48, color: AppColors.primary),
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Logo
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s40),
-                child: SvgPicture.asset(
-                  'assets/images/isologo-h-crema.svg',
-                  semanticsLabel: 'Boccia Coaching',
-                  height: 80,
-                  fit: BoxFit.contain,
-                ),
-              ),
-              const SizedBox(height: AppSpace.s48),
+          const SizedBox(height: AppSpace.s24),
+          Text(
+            'Desbloquear con $_biometricLabel',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppType.headline,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: AppSpace.s6),
+          Text(
+            'Usa $_biometricLabel para acceder a la aplicación',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: AppType.body, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: AppSpace.s32),
 
-              // Icono de biometría
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: AppColors.white.withAlpha(25),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.fingerprint,
-                  size: 48,
-                  color: AppColors.white,
-                ),
+          // Mensaje de error si la API falla
+          if (_errorMessage != null) ...[
+            Container(
+              padding: const EdgeInsets.all(AppSpace.s12),
+              decoration: BoxDecoration(
+                color: AppColors.errorBg,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              const SizedBox(height: AppSpace.s24),
-
-              // Texto informativo
-              Text(
-                'Desbloquear con $_biometricLabel',
-                style: const TextStyle(
-                  color: AppColors.white,
-                  fontSize: AppType.titleSm,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: AppSpace.s8),
-              Text(
-                'Usa $_biometricLabel para acceder a la aplicación',
-                style: TextStyle(
-                  color: AppColors.white.withAlpha(179),
-                  fontSize: AppType.body,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpace.s48),
-
-              // Mensaje de error si la API falla
-              if (_errorMessage != null) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s32),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.s12, vertical: AppSpace.s12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withAlpha(25),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      border: Border.all(
-                          color: Colors.white.withAlpha(77)),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.error_outline,
-                            color: Colors.white, size: 18),
-                        const SizedBox(width: AppSpace.s8),
-                        Expanded(
-                          child: Text(
-                            _errorMessage!,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: AppType.bodySm,
-                              fontWeight: FontWeight.w500,
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                      ],
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline, color: AppColors.error, size: 18),
+                  const SizedBox(width: AppSpace.s8),
+                  Expanded(
+                    child: Text(
+                      _errorMessage!,
+                      style: TextStyle(
+                        color: AppColors.error,
+                        fontSize: AppType.bodySm,
+                        fontWeight: FontWeight.w500,
+                        height: 1.4,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: AppSpace.s16),
-                // Botón para ir al login manual
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pushReplacementNamed('/');
-                  },
-                  child: const Text(
-                    'Iniciar sesión con correo y contraseña',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: AppType.body,
-                      fontWeight: FontWeight.w600,
-                      decoration: TextDecoration.underline,
-                      decorationColor: Colors.white,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpace.s8),
-              ],
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpace.s16),
+          ],
 
-              // Botón para reintentar
-              if (!_isAuthenticating && _errorMessage == null)
-                AppButton.inverse(
-                  onPressed: _authenticate,
-                  icon: const Icon(Icons.fingerprint),
-                  child: Text('Usar $_biometricLabel'),
-                )
-              else if (_isAuthenticating)
-                const CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
-                ),
-            ],
+          // Botón para reintentar
+          AppButton.primary(
+            onPressed: _isAuthenticating ? null : _authenticate,
+            loading: _isAuthenticating,
+            expand: true,
+            icon: const Icon(Icons.fingerprint),
+            child: Text('Usar $_biometricLabel'),
           ),
-        ),
-        ),
+          const SizedBox(height: AppSpace.s12),
+          // Siempre se puede entrar con correo y contraseña.
+          AppButton.tertiary(
+            onPressed: _isAuthenticating ? null : () => Navigator.of(context).pushReplacementNamed('/'),
+            expand: true,
+            child: const Text('Iniciar sesión con correo y contraseña'),
+          ),
+        ],
       ),
     );
   }
