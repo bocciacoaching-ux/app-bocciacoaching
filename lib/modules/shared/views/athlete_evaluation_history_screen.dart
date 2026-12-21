@@ -44,7 +44,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
   }
 
   static Color _pctColor(double? p) => p == null
-      ? AppColors.neutral5
+      ? AppColors.iconMuted
       : p >= 70
           ? AppColors.success
           : p >= 50
@@ -115,7 +115,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
                       const SizedBox(width: AppSpace.s8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: 2),
-                        decoration: BoxDecoration(color: AppColors.neutral8, borderRadius: BorderRadius.circular(AppRadius.xl)),
+                        decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.xl)),
                         child: Text('Equipo anterior',
                             style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                       ),
