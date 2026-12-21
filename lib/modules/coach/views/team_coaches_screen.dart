@@ -11,6 +11,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../widgets/athlete_add_dialogs.dart';
 import '../widgets/macrocycle_style.dart';
+import '../../../shared/widgets/app_button.dart';
 
 const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
@@ -197,8 +198,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
               ],
               if (iAmInvited) ...[
                 const SizedBox(height: AppSpace.s16),
-                OutlinedButton.icon(
-                  onPressed: _busy.contains(me)
+                AppButton.secondary(onPressed: _busy.contains(me)
                       ? null
                       : () => _remove(d.coaches.firstWhere((c) => c.userId == me), leaving: true),
                   icon: const Icon(Icons.logout_rounded, size: 18),
@@ -228,7 +228,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
           width: 40,
           height: 40,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppRadius.sm)),
+          decoration: BoxDecoration(color: AppColors.primaryFill, borderRadius: BorderRadius.circular(AppRadius.sm)),
           child: Text(initials.toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         ),
         const SizedBox(width: AppSpace.s12),
@@ -323,7 +323,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
         ),
         if (c.isOwner)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
             decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.xl)),
             child: Text('teamCoaches.responsable'.tr,
                 style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.primary)),
