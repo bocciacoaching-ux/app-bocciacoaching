@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
+
 import 'brand_logo_paths.dart';
 
 /// Colores de la marca para el arte del logo (fijos: no cambian con el tema).
@@ -132,6 +134,9 @@ class _BrandArtBackgroundState extends State<BrandArtBackground> with TickerProv
             builder: (context, _) => CustomPaint(
               size: Size.infinite,
               painter: BrandArtPainter(
+                // Mismo degradado que la introducción (onboarding), también en modo oscuro.
+                top: AppColors.headerGradientTop,
+                bottom: AppColors.headerGradientBottom,
                 layout: widget.layout,
                 clock: _drift.value * 24,
                 expand: expand,
@@ -158,15 +163,34 @@ class BrandArtPainter extends CustomPainter {
   /// 0 = logo pequeño en el centro, 1 = en su lugar.
   final double intro;
 
-  const BrandArtPainter({required this.layout, required this.clock, required this.expand, required this.intro});
+  /// Degradado de fondo (arriba → abajo), el de la introducción.
+  final Color top;
+  final Color bottom;
+
+  const BrandArtPainter({
+    required this.layout,
+    required this.clock,
+    required this.expand,
+    required this.intro,
+    this.top = BrandArtColors.deep,
+    this.bottom = BrandArtColors.brand,
+  });
 
   static double _lerp(double a, double b, double t) => a + (b - a) * t;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    canvas.drawRect(Offset.zero & size, Paint()..color = BrandArtColors.dark);
     if (w <= 0 || h <= 0) return;
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [top, bottom],
+        ).createShader(Offset.zero & size),
+    );
 
     // Movimiento lento (ciclo de 24 s, sin saltos al reiniciar).
     final phase = clock / 24 * 2 * math.pi;
@@ -188,8 +212,9 @@ class BrandArtPainter extends CustomPainter {
     final echo = intro.clamp(0.0, 1.0);
     if (echo > 0) {
       for (final (k, dx, dy, extra, color, alpha) in [
-        (1.9, -0.16, 0.29, 12.0, BrandArtColors.deep, 0.95),
-        (1.4, -0.08, 0.16, 6.0, BrandArtColors.mid, 0.55),
+        // Copias en blanco muy suave, como los velos de las fotos de la introducción.
+        (1.9, -0.16, 0.29, 12.0, Colors.white, 0.05),
+        (1.4, -0.08, 0.16, 6.0, Colors.white, 0.08),
       ]) {
         final p = Paint()..color = color.withValues(alpha: alpha * echo);
         paintBrandLogo(
@@ -205,19 +230,24 @@ class BrandArtPainter extends CustomPainter {
 
     final bounds = Rect.fromCenter(center: center, width: width, height: width * 83 / 98);
     final paintA = Paint()
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [BrandArtColors.brand, BrandArtColors.teal],
+        colors: [BrandArtColors.light.withValues(alpha: 0.55), BrandArtColors.teal.withValues(alpha: 0.8)],
       ).createShader(bounds);
     // Mientras entra, el logo se ve crema (como en la pantalla de inicio) y pasa a los azules.
     final cream = Paint()..color = BrandArtColors.cream.withValues(alpha: 1 - intro);
-    final paintB = Paint()..color = Color.lerp(BrandArtColors.cream, BrandArtColors.light.withValues(alpha: 0.9), intro)!;
+    final paintB = Paint()..color = Color.lerp(BrandArtColors.cream, BrandArtColors.cream.withValues(alpha: 0.22), intro)!;
     paintBrandLogo(canvas, center: center, width: width, angle: angle, paintA: paintA, paintB: paintB);
     if (intro < 1) paintBrandLogo(canvas, center: center, width: width, angle: angle, paintA: cream, paintB: cream);
   }
 
   @override
   bool shouldRepaint(BrandArtPainter old) =>
-      old.clock != clock || old.expand != expand || old.intro != intro || old.layout != layout;
+      old.clock != clock ||
+      old.expand != expand ||
+      old.intro != intro ||
+      old.layout != layout ||
+      old.top != top ||
+      old.bottom != bottom;
 }

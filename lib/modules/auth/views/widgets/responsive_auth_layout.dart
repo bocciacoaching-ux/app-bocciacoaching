@@ -65,18 +65,19 @@ class ResponsiveAuthLayout extends StatelessWidget {
         children: [
           // Panel izquierdo: el logo grande de la marca y el isologo.
           Expanded(
-            flex: 1,
+            flex: 11,
             child: Stack(
               fit: StackFit.expand,
               children: [
                 _art(BrandArtLayout.panel),
+                // Mismo lugar y tamaño que en la introducción.
                 Positioned(
-                  left: AppSpace.s48,
-                  top: AppSpace.s48,
+                  left: 48,
+                  top: 40,
                   child: SvgPicture.asset(
                     'assets/images/isologo-h-crema.svg',
                     semanticsLabel: 'Boccia Coaching',
-                    height: 72,
+                    height: 40,
                     fit: BoxFit.contain,
                   ),
                 ),
@@ -99,7 +100,7 @@ class ResponsiveAuthLayout extends StatelessWidget {
           ),
           // Panel derecho: el formulario.
           Expanded(
-            flex: 1,
+            flex: 9,
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s48, vertical: AppSpace.s48),
@@ -118,21 +119,23 @@ class ResponsiveAuthLayout extends StatelessWidget {
   Widget _buildMobileLayout(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
     final headerHeight = mobileHeaderHeight + topPadding;
+    final isTablet = MediaQuery.sizeOf(context).width >= 600;
+    final hPad = isTablet ? 40.0 : 24.0;
 
-    Widget innerContent = ClipPath(
-      // Borde superior con la curva suave del diseño (en vez de esquinas rectas).
-      clipper: const _CurvedTopClipper(),
-      child: Container(
-        width: double.infinity,
+    // Hoja blanca con las esquinas de arriba redondeadas, igual que en la introducción.
+    Widget innerContent = Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        padding: const EdgeInsets.only(top: _CurvedTopClipper.depth),
-        // En iPad el formulario no se estira: ancho de lectura, centrado.
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: content,
-          ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+      ),
+      padding: const EdgeInsets.only(top: AppSpace.s8),
+      // En iPad el formulario no se estira: ancho de lectura, centrado.
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: content,
         ),
       ),
     );
@@ -148,16 +151,16 @@ class ResponsiveAuthLayout extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: BrandArtColors.dark,
+      backgroundColor: AppColors.headerGradientTop,
       resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
-          // El arte llega un poco por debajo del encabezado para que se vea detrás de la curva.
+          // El arte se extiende por debajo de las esquinas redondeadas de la hoja.
           Positioned(
             left: 0,
             right: 0,
             top: 0,
-            height: headerHeight + _CurvedTopClipper.depth * 2,
+            height: headerHeight + 28,
             child: _art(BrandArtLayout.header),
           ),
           Column(
@@ -167,15 +170,16 @@ class ResponsiveAuthLayout extends StatelessWidget {
                 child: Stack(
                   children: [
                     if (mobileHeaderExtra != null) mobileHeaderExtra!,
-                    // El isologo abajo a la izquierda; el logo grande queda a la derecha.
+                    // Cabecera como la de la introducción: isologo crema arriba a la izquierda
+                    // (después del botón de volver, si lo hay).
                     Positioned(
-                      left: AppSpace.s24,
-                      right: AppSpace.s24,
-                      bottom: AppSpace.s16,
+                      left: hPad + (mobileHeaderExtra != null ? 44 : 0),
+                      top: topPadding + AppSpace.s16,
+                      height: 40,
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: SizedBox(
-                          height: 56,
+                          height: 30,
                           child: FittedBox(fit: BoxFit.contain, alignment: Alignment.centerLeft, child: logo),
                         ),
                       ),
@@ -190,26 +194,4 @@ class ResponsiveAuthLayout extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Recorta el borde superior del formulario con una curva suave.
-class _CurvedTopClipper extends CustomClipper<Path> {
-  const _CurvedTopClipper();
-
-  /// Alto de la curva.
-  static const double depth = 22;
-
-  @override
-  Path getClip(Size size) {
-    final w = size.width;
-    return Path()
-      ..moveTo(0, depth * 0.9)
-      ..cubicTo(w * 0.32, -depth * 0.4, w * 0.62, depth * 1.4, w, depth * 0.15)
-      ..lineTo(w, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-  }
-
-  @override
-  bool shouldReclip(_CurvedTopClipper oldClipper) => false;
 }
