@@ -713,7 +713,7 @@ class StatsPdfBuilder {
           ),
           pw.SizedBox(width: 10),
           pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-            pw.Text('Bolas ${label}',
+            pw.Text('Bolas $label',
                 style: pw.TextStyle(fontSize: 17, fontWeight: pw.FontWeight.bold, color: _dark)),
             pw.Text('Dónde poner cada bola en la rampa según la distancia que necesitas',
                 style: pw.TextStyle(fontSize: 9, color: _muted)),
