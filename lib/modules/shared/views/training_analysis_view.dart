@@ -24,7 +24,6 @@ class TrainingAnalysisView extends StatelessWidget {
     'larga': AppColors.distanceLong,
   };
 
-  static String _n(double v, [int dec = 0]) => v.toStringAsFixed(dec).replaceAll('.', ',');
   static String _thousands(int v) {
     final s = v.toString();
     final b = StringBuffer();
