@@ -17,6 +17,7 @@ part 'demo_ej_comunidad.dart';
 part 'demo_ej_logrosboccias.dart';
 part 'demo_ej_vivodispo.dart';
 part 'demo_ej_compartir.dart';
+part 'demo_equipo.dart';
 
 class DemoUser {
   final String id, email, password, firstName, lastName, rolId, role;
