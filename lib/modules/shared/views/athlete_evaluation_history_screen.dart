@@ -1,0 +1,231 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/services/team_membership_service.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_dimens.dart';
+import '../../../data/models/data_share.dart' show ShareThrow;
+import '../../../shared/widgets/app_scaffold.dart';
+
+const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+
+/// Historial de evaluaciones de un deportista en todos los equipos en que ha
+/// estado (las evaluaciones son suyas y lo acompañan). Solo lectura y solo
+/// sus lanzamientos. Lo ven el deportista y sus entrenadores actuales.
+class AthleteEvaluationHistoryScreen extends StatefulWidget {
+  final String athleteId;
+  final String athleteName;
+  const AthleteEvaluationHistoryScreen({super.key, required this.athleteId, required this.athleteName});
+
+  @override
+  State<AthleteEvaluationHistoryScreen> createState() => _AthleteEvaluationHistoryScreenState();
+}
+
+class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistoryScreen> {
+  final _service = TeamMembershipService.instance;
+  List<HistoryEvaluation>? _items;
+  String? _error;
+
+  String get _first => widget.athleteName.split(' ').firstWhere((w) => w.isNotEmpty, orElse: () => widget.athleteName);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final r = await _service.history(widget.athleteId);
+    if (!mounted) return;
+    setState(() {
+      _items = r.data ?? _items;
+      _error = r.ok ? null : r.error;
+    });
+  }
+
+  static Color _pctColor(double? p) => p == null
+      ? AppColors.iconMuted
+      : p >= 70
+          ? AppColors.success
+          : p >= 50
+              ? AppColors.warning
+              : AppColors.error;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _items;
+    return AppScaffold(
+      maxContentWidth: AppContentWidth.compact,
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        title: Text('Historial · ${widget.athleteName}',
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
+      ),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        color: AppColors.primary,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppSpace.s12),
+              decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.md)),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(Icons.history_rounded, size: 18, color: AppColors.primary),
+                const SizedBox(width: AppSpace.s8),
+                Expanded(
+                  child: Text(
+                    'Todas las evaluaciones de $_first, también las de equipos anteriores. Solo lectura y solo sus lanzamientos.',
+                    style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary, height: 1.35),
+                  ),
+                ),
+              ]),
+            ),
+            if (items == null && _error == null)
+              const Padding(padding: EdgeInsets.all(AppSpace.s32), child: Center(child: CircularProgressIndicator()))
+            else if (items == null)
+              Padding(
+                padding: const EdgeInsets.all(AppSpace.s16),
+                child: Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+              )
+            else if (items.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(AppSpace.s24),
+                child: Text('$_first todavía no tiene evaluaciones.',
+                    textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+              )
+            else
+              for (final g in HistoryGroup.of(items)) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s16, AppSpace.s4, AppSpace.s8),
+                  child: Row(children: [
+                    Flexible(
+                      child: Text(g.teamName.toUpperCase(),
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: AppType.label,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.3,
+                              color: AppColors.textSecondary)),
+                    ),
+                    if (g.fromOtherTeam) ...[
+                      const SizedBox(width: AppSpace.s8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: 2),
+                        decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.xl)),
+                        child: Text('Equipo anterior',
+                            style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                      ),
+                    ],
+                  ]),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(children: [
+                    for (var i = 0; i < g.items.length; i++) ...[
+                      if (i > 0) Divider(height: 1, color: AppColors.border),
+                      _row(g.items[i]),
+                    ],
+                  ]),
+                ),
+              ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row(HistoryEvaluation e) => InkWell(
+        onTap: () => _open(e),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s12),
+          child: Row(children: [
+            Container(
+              width: 48,
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: _pctColor(e.percent).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Text(e.percent == null ? '—' : '${e.percent!.toStringAsFixed(0)}%',
+                  style: TextStyle(fontWeight: FontWeight.w800, color: _pctColor(e.percent))),
+            ),
+            const SizedBox(width: AppSpace.s12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${e.kindLabel} · ${_date(e.date)}',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body, color: AppColors.textPrimary)),
+                Text('${e.throws} lanzamientos · ${e.points} pts',
+                    style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+              ]),
+            ),
+            Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
+          ]),
+        ),
+      );
+
+  Future<void> _open(HistoryEvaluation e) async {
+    final r = await _service.historyThrows(widget.athleteId, e);
+    if (!mounted) return;
+    final throws = r.data;
+    if (throws == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.error ?? 'No se pudo abrir.')));
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 620),
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.7,
+        maxChildSize: 0.95,
+        builder: (_, controller) => ListView(
+          controller: controller,
+          padding: const EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s24),
+          children: [
+            Text('${e.kindLabel} · ${_date(e.date)}',
+                style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+            Text(
+              [
+                if (e.teamName != null) e.teamName!,
+                '${e.points} pts en ${e.throws} lanzamientos',
+                if (e.percent != null) '${e.percent!.toStringAsFixed(1)} %',
+              ].join(' · '),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
+            ),
+            const SizedBox(height: AppSpace.s12),
+            for (final ShareThrow t in throws)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(
+                  radius: 15,
+                  backgroundColor: AppColors.primary10,
+                  child: Text('${t.order}', style: TextStyle(fontSize: 12, color: AppColors.primary)),
+                ),
+                title: Text([
+                  if (t.box != null) 'Cajón ${t.box}',
+                  if (t.distance != null) '${t.distance!.toStringAsFixed(1)} m',
+                  if (t.component != null) t.component!,
+                  if (t.diagonal != null) t.diagonal!,
+                ].join(' · ')),
+                subtitle: t.observations == null ? null : Text(t.observations!),
+                trailing: Text(t.score == null ? '—' : t.score!.toStringAsFixed(t.score! % 1 == 0 ? 0 : 1),
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -11,6 +11,7 @@ import '../../../core/services/auth_service.dart';
 import '../../../core/network/app_messenger.dart';
 import '../../../core/services/team_invitation_service.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../shared/brand/brand_art.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -73,6 +74,8 @@ class _SplashScreenState extends State<SplashScreen> {
     final draft = hadSession ? null : await RegisterDraft.load();
     if (!mounted) return;
     final nav = Navigator.of(context);
+    // El logo del fondo del ingreso entra creciendo desde el centro.
+    BrandIntro.pending = true;
     nav.pushReplacementNamed(AppRoutes.login);
     // Llegó con el enlace de invitación y no tiene sesión: directo a crear la cuenta
     // (con "Atrás" vuelve al inicio de sesión, por si ya tiene una).

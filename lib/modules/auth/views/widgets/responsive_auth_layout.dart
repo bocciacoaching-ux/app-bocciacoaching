@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimens.dart';
+import '../../../../shared/brand/brand_art.dart';
 
+/// Marco de las pantallas de ingreso, registro y recuperar contraseña.
+///
+/// El fondo es el logo de la marca en grande ([BrandArtBackground]): en el celular
+/// y la tablet ocupa el encabezado, y en escritorio el panel izquierdo. Con
+/// [expandedArt] (crear cuenta) el logo gira y crece; al volver al ingreso regresa.
 class ResponsiveAuthLayout extends StatelessWidget {
   final Widget logo;
   final Widget content;
@@ -10,6 +16,9 @@ class ResponsiveAuthLayout extends StatelessWidget {
   final Widget? mobileHeaderExtra;
   final Animation<double>? fadeIn;
   final Animation<Offset>? slideUp;
+
+  /// true en "Crear cuenta": el logo del fondo gira y crece.
+  final bool expandedArt;
 
   const ResponsiveAuthLayout({
     super.key,
@@ -19,6 +28,7 @@ class ResponsiveAuthLayout extends StatelessWidget {
     this.mobileHeaderExtra,
     this.fadeIn,
     this.slideUp,
+    this.expandedArt = false,
   });
 
   @override
@@ -34,6 +44,8 @@ class ResponsiveAuthLayout extends StatelessWidget {
       return _buildMobileLayout(context);
     }
   }
+
+  Widget _art(BrandArtLayout layout) => BrandArtBackground(layout: layout, expanded: expandedArt);
 
   Widget _buildDesktopLayout(BuildContext context) {
     Widget innerContent = content;
@@ -51,38 +63,44 @@ class ResponsiveAuthLayout extends StatelessWidget {
       backgroundColor: AppColors.surface,
       body: Row(
         children: [
-          // Left Panel: Gradient and Logo
+          // Panel izquierdo: el logo grande de la marca y el isologo.
           Expanded(
-            flex: 1,
-            child: Container(
-              decoration: BoxDecoration(
-                // Fondo azul gradiente horizontal de #477D9E a #2F536A
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    AppColors.headerGradientBottom,
-                    AppColors.headerGradientTop,
-                  ],
-                ),
-              ),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpace.s64),
-                  // Logo isologo-h-crema.svg, 30% más grande (80 → 104)
+            flex: 11,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _art(BrandArtLayout.panel),
+                // Mismo lugar y tamaño que en la introducción.
+                Positioned(
+                  left: 48,
+                  top: 40,
                   child: SvgPicture.asset(
                     'assets/images/isologo-h-crema.svg',
                     semanticsLabel: 'Boccia Coaching',
-                    height: 104,
+                    height: 40,
                     fit: BoxFit.contain,
                   ),
                 ),
-              ),
+                const Positioned(
+                  left: AppSpace.s48,
+                  right: AppSpace.s48,
+                  bottom: AppSpace.s48,
+                  child: Text(
+                    'Planea, entrena y evalúa a tu equipo de boccia.',
+                    style: TextStyle(
+                      color: BrandArtColors.cream,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w300,
+                      height: 1.25,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          // Right Panel: White background and form
+          // Panel derecho: el formulario.
           Expanded(
-            flex: 1,
+            flex: 9,
             child: Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s48, vertical: AppSpace.s48),
@@ -100,16 +118,18 @@ class ResponsiveAuthLayout extends StatelessWidget {
 
   Widget _buildMobileLayout(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
+    final headerHeight = mobileHeaderHeight + topPadding;
+    final isTablet = MediaQuery.sizeOf(context).width >= 600;
+    final hPad = isTablet ? 40.0 : 24.0;
 
+    // Hoja blanca con las esquinas de arriba redondeadas, igual que en la introducción.
     Widget innerContent = Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(AppRadius.xl),
-          topRight: Radius.circular(AppRadius.xl),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
+      padding: const EdgeInsets.only(top: AppSpace.s8),
       // En iPad el formulario no se estira: ancho de lectura, centrado.
       child: Align(
         alignment: Alignment.topCenter,
@@ -131,44 +151,46 @@ class ResponsiveAuthLayout extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.headerGradientBottom,
+      backgroundColor: AppColors.headerGradientTop,
       resizeToAvoidBottomInset: true,
-      body: SizedBox.expand(
-        child: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            // Fondo azul gradiente vertical de #477D9E a #2F536A
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                AppColors.headerGradientBottom,
-                AppColors.headerGradientTop,
-              ],
-            ),
+      body: Stack(
+        children: [
+          // El arte se extiende por debajo de las esquinas redondeadas de la hoja.
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: headerHeight + 28,
+            child: _art(BrandArtLayout.header),
           ),
-          child: Column(
+          Column(
             children: [
-              // Header with logo
               SizedBox(
-                height: mobileHeaderHeight + topPadding,
+                height: headerHeight,
                 child: Stack(
                   children: [
                     if (mobileHeaderExtra != null) mobileHeaderExtra!,
-                    Center(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: topPadding),
-                        child: logo,
+                    // Cabecera como la de la introducción: isologo crema arriba a la izquierda
+                    // (después del botón de volver, si lo hay).
+                    Positioned(
+                      left: hPad + (mobileHeaderExtra != null ? 44 : 0),
+                      top: topPadding + AppSpace.s16,
+                      height: 40,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          height: 30,
+                          child: FittedBox(fit: BoxFit.contain, alignment: Alignment.centerLeft, child: logo),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              // White card content
               Expanded(child: innerContent),
             ],
           ),
-        ),
+        ],
       ),
     );
   }

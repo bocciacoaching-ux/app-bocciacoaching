@@ -594,7 +594,7 @@ class AppDrawer extends StatelessWidget {
     if (locked) {
       onTap = () {
         _close(context);
-        showUpgradeSheet(context, featureKey!);
+        showUpgradeSheet(context, featureKey);
       };
     }
     final Color iconColor = active ? AppColors.primary : AppColors.iconMuted;

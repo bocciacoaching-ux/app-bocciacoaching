@@ -64,7 +64,6 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     return context.read<OnboardingProvider>().showSetup(steps);
   }
 
-
   /// Pestaña inicial pedida por el menú (p. ej. Evaluaciones / Mi
   /// Calendario desde otra sección). Solo se aplica una vez.
   bool _initialTabApplied = false;
@@ -241,103 +240,6 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         AthleteHomeSummarySection(upcoming: _buildUpcomingSessionsSection()),
         const SizedBox(height: AppSpace.s24),
       ],
-    );
-  }
-
-  Widget _statCard({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-    required Color bgColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.s12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        boxShadow: AppShadow.sm,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const Spacer(),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: AppType.title,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textStrong,
-            ),
-          ),
-          const SizedBox(height: AppSpace.s2),
-          Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: AppType.caption,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _quickActionButton({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required Color bgColor,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSpace.s16, horizontal: AppSpace.s12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: AppColors.border),
-          boxShadow: AppShadow.sm,
-        ),
-        child: Column(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Icon(icon, color: color, size: 22),
-            ),
-            const SizedBox(height: AppSpace.s8),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: AppType.label,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-                height: 1.3,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -528,106 +430,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
   // ── Mi Rendimiento (resumen visual) ────────────────────────────────────
 
-  Widget _performanceRow({
-    required String label,
-    required String value,
-    required double progress,
-    required Color color,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: AppType.bodySm,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: AppType.bodySm,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textStrong,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpace.s8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.xs),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: 6,
-            backgroundColor: AppColors.surfaceVariant,
-            valueColor: AlwaysStoppedAnimation<Color>(color),
-          ),
-        ),
-      ],
-    );
-  }
-
   // ── Actividad reciente ─────────────────────────────────────────────────
-
-  Widget _activityItem(Map<String, dynamic> item) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: (item['color'] as Color).withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Icon(
-              item['icon'] as IconData,
-              color: item['color'] as Color,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: AppSpace.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item['title'] as String,
-                  style: TextStyle(
-                    fontSize: AppType.bodySm,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpace.s2),
-                Text(
-                  item['subtitle'] as String,
-                  style: TextStyle(
-                    fontSize: AppType.label,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Text(
-            item['time'] as String,
-            style: TextStyle(
-              fontSize: AppType.caption,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   // ════════════════════════════════════════════════════════════════════════════
   // EMPTY STATE (atleta nuevo)
