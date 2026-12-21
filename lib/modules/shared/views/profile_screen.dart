@@ -40,6 +40,7 @@ import '../../../shared/widgets/app_notice.dart';
 import '../../../shared/widgets/verified_badge.dart';
 import '../../coach/views/verification_endorsements_screen.dart';
 import 'profile_verification_screen.dart';
+import 'plan_payment_screen.dart';
 import 'my_shared_info_screen.dart';
 import '../../athlete/views/my_teams_screen.dart';
 import '../../coach/views/shared_with_me_screen.dart';
@@ -186,6 +187,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // ── Plan ──
               _SectionTitle(title: 'Mi plan', icon: Icons.workspace_premium_outlined),
               _planCard(context),
+              const PlanPaymentProfileCard(),
               SizedBox(height: AppSpace.s24),
 
               // ── Rol activo (solo si tiene varios) ──

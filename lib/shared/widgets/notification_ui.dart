@@ -18,6 +18,7 @@ import '../../data/providers/team_provider.dart';
 import 'app_notice.dart';
 import 'verified_badge.dart';
 import '../../modules/shared/views/profile_verification_screen.dart';
+import '../../modules/shared/views/plan_payment_screen.dart';
 import '../../modules/coach/views/verification_endorsements_screen.dart';
 import '../../modules/coach/views/macro_collab_screen.dart';
 import '../../modules/coach/views/double_load_screen.dart';
@@ -566,6 +567,8 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
       if (id.isNotEmpty && coach) return (c) => unawaited(_openTeam(c, id));
     case 'verification':
       return (c) => _pushPage(c, const ProfileVerificationScreen());
+    case 'plan-payment':
+      return (c) => _pushPage(c, const PlanPaymentScreen());
     case 'feed-post':
       if (id.isNotEmpty) return (c) => _pushPage(c, PostDetailScreen(postId: id));
     case 'feed-profile':
