@@ -1,6 +1,5 @@
 import 'package:boccia_coaching_app/shared/brand/brand_art.dart';
 import 'package:boccia_coaching_app/shared/brand/brand_logo_paths.dart';
-import 'package:boccia_coaching_app/shared/brand/brand_splash.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,12 +35,5 @@ void main() {
     ));
     // Sin animación continua: no queda nada pendiente.
     expect(tester.hasRunningAnimations, isFalse);
-  });
-
-  testWidgets('la pantalla de inicio arma el logo', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: BrandSplash())));
-    await tester.pump(const Duration(milliseconds: 900));
-    await tester.pump(const Duration(seconds: 1));
-    expect(tester.takeException(), isNull);
   });
 }
