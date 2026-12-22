@@ -16,6 +16,7 @@ import '../../../shared/widgets/profile_menu_button.dart';
 import '../../coach/widgets/coach_dashboard_widgets.dart';
 import '../../shared/views/athlete_evaluation_history_screen.dart';
 import '../../shared/widgets/stats_layout.dart';
+import 'entity_announcements.dart';
 import 'entity_members_tab.dart';
 import 'entity_performance_tab.dart';
 import 'entity_profile_tab.dart';
@@ -501,6 +502,11 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
         Icons.person_add_alt_1_outlined,
         'Invitar miembro',
         o.isCurrent ? () => showInviteMemberDialog(context, o, onDone: widget.onChanged) : null,
+      ),
+      (
+        Icons.campaign_outlined,
+        'Enviar aviso',
+        () => showEntityAnnouncementDialog(context, o),
       ),
       (Icons.flag_outlined, 'Crear equipo', () => widget.onNavigate(2)),
       (Icons.groups_2_outlined, 'Miembros', () => widget.onNavigate(1)),

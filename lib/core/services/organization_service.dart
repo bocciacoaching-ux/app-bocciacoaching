@@ -498,6 +498,39 @@ const representativeDocTypes = [
   'Documento nacional de identidad',
 ];
 
+/// Un aviso que la entidad envió a sus miembros.
+class OrgAnnouncement {
+  final String id;
+  final String title;
+  final String message;
+
+  /// all | coaches | athletes
+  final String audience;
+  final String sentByName;
+  final int recipients;
+  final DateTime? createdAt;
+
+  const OrgAnnouncement({
+    required this.id,
+    required this.title,
+    required this.message,
+    required this.audience,
+    required this.sentByName,
+    required this.recipients,
+    this.createdAt,
+  });
+
+  factory OrgAnnouncement.fromJson(Map<String, dynamic> j) => OrgAnnouncement(
+        id: '${j['announcementId']}',
+        title: '${j['title'] ?? ''}',
+        message: '${j['message'] ?? ''}',
+        audience: '${j['audience'] ?? 'all'}',
+        sentByName: '${j['sentByName'] ?? '—'}',
+        recipients: _int(j['recipients']),
+        createdAt: _date(j['createdAt']),
+      );
+}
+
 class OrgResult<T> {
   final T? data;
   final String? error;
@@ -640,6 +673,30 @@ class OrganizationService {
         () => HttpLogger.delete(Uri.parse('$_me/$orgId'), showErrorNotices: false),
         (d) => MyOrganizations.fromJson(d as Map<String, dynamic>),
         'No se pudo salir de la entidad.',
+      );
+
+  // ── Avisos a los miembros ──
+  Future<OrgResult<List<OrgAnnouncement>>> announcements(String orgId) => _call(
+        () => HttpLogger.get(Uri.parse('$_base/$orgId/announcements'), showErrorNotices: false),
+        (d) => [for (final e in (d as List?) ?? const []) OrgAnnouncement.fromJson(e as Map<String, dynamic>)],
+        'No se pudieron cargar los avisos.',
+      );
+
+  Future<OrgResult<int>> announcementRecipients(String orgId, String audience) => _call(
+        () => HttpLogger.get(Uri.parse('$_base/$orgId/announcements/recipients?audience=$audience'), showErrorNotices: false),
+        (d) => _int(d),
+        'No se pudo contar a los destinatarios.',
+      );
+
+  Future<OrgResult<OrgAnnouncement>> sendAnnouncement(String orgId,
+          {required String title, required String message, required String audience}) =>
+      _call(
+        () => HttpLogger.post(Uri.parse('$_base/$orgId/announcements'),
+            headers: _json,
+            showErrorNotices: false,
+            body: jsonEncode({'title': title, 'message': message, 'audience': audience})),
+        (d) => OrgAnnouncement.fromJson(d as Map<String, dynamic>),
+        'No se pudo enviar el aviso.',
       );
 
   Future<OrgResult<T>> _call<T>(Future<http.Response> Function() request, T Function(Object? data) parse, String fallback) async {
