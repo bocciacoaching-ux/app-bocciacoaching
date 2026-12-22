@@ -440,7 +440,11 @@ class StatisticsProvider extends ChangeNotifier {
       _coachHasSaremasEvaluations =
           (saremas?['data']?['hasEvaluations'] as bool?) ?? false;
 
-      _coachHasEvaluationsStatus = StatsLoadingStatus.success;
+      // Un servicio sin respuesta no es «no tiene evaluaciones».
+      _coachHasEvaluationsStatus =
+          (strength == null || direction == null || saremas == null)
+              ? StatsLoadingStatus.error
+              : StatsLoadingStatus.success;
     } catch (_) {
       _coachHasEvaluationsStatus = StatsLoadingStatus.error;
     }
