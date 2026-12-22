@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../data/providers/session_provider.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../../modules/shared/views/my_organizations_screen.dart';
 
 /// Utilidades de navegación centralizada.
 abstract final class NavigationHelper {
@@ -14,6 +15,9 @@ abstract final class NavigationHelper {
     final session = context.read<SessionProvider>().session;
     if (session != null && session.isAthlete) {
       return AppRoutes.athleteDashboard;
+    }
+    if (session != null && session.isEntity) {
+      return AppRoutes.entityHome;
     }
     return AppRoutes.dashboard;
   }
@@ -29,9 +33,14 @@ abstract final class NavigationHelper {
       return;
     }
     final route = dashboardRoute(context);
+    final session = context.read<SessionProvider>().session;
     Navigator.of(context).pushReplacementNamed(
       route == AppRoutes.athleteDashboard ? AppRoutes.wellnessGate : route,
     );
+    // Invitaciones de entidades por responder (entrenador o atleta): se avisan una vez.
+    if (session != null && !session.isEntity) {
+      Future.delayed(const Duration(seconds: 2), () => OrgInvitationPrompt.check(session.userId));
+    }
   }
 
   /// Abre el dashboard del rol activo dejando la pila limpia (p. ej. tras

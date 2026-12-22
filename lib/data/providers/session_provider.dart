@@ -123,6 +123,7 @@ class SessionProvider extends ChangeNotifier {
   static const List<String> appRoleIds = [
     AppConstants.roleCoachId,
     AppConstants.roleAthleteId,
+    AppConstants.roleEntityId,
   ];
 
   /// GUID del rol a partir del nombre que viaja en el token (`role`).
@@ -131,6 +132,7 @@ class SessionProvider extends ChangeNotifier {
         'admin' => AppConstants.roleAdminId,
         'coach' => AppConstants.roleCoachId,
         'athlete' => AppConstants.roleAthleteId,
+        'entity' => AppConstants.roleEntityId,
         _ => null,
       };
 

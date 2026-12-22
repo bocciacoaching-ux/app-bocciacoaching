@@ -26,4 +26,6 @@ abstract final class AppConstants {
   static const String roleAdminId = '00000000-0000-0000-0000-000000000001';
   static const String roleCoachId = '00000000-0000-0000-0000-000000000002';
   static const String roleAthleteId = '00000000-0000-0000-0000-000000000003';
+  /// Administrador de una entidad (federación, liga, club).
+  static const String roleEntityId = '00000000-0000-0000-0000-000000000006';
 }

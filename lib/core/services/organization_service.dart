@@ -1,0 +1,477 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../constants/app_config.dart';
+import '../network/http_logger.dart';
+
+DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
+int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+double? _double(Object? v) => v is num ? v.toDouble() : double.tryParse('$v');
+List<String> _strings(Object? v) => (v as List? ?? const []).map((e) => '$e').toList();
+
+String orgKindLabel(String kind) => switch (kind) {
+      'federacion' => 'Federación',
+      'liga' => 'Liga',
+      'club' => 'Club',
+      _ => 'Entidad',
+    };
+
+String orgRoleLabel(String role) => switch (role) {
+      'coach' => 'Entrenador',
+      'admin' => 'Administrador',
+      _ => 'Atleta',
+    };
+
+/// Entidad (federación, liga, club) con su paquete de cupos.
+class OrgSummary {
+  final String id;
+  final String name;
+  final String kind;
+  final String? country;
+  final String? planName;
+  final int coachSeats;
+  final int athleteSeats;
+  final int coachesUsed;
+  final int athletesUsed;
+  final DateTime? endsAt;
+  final bool isCurrent;
+
+  const OrgSummary({
+    required this.id,
+    required this.name,
+    required this.kind,
+    this.country,
+    this.planName,
+    required this.coachSeats,
+    required this.athleteSeats,
+    required this.coachesUsed,
+    required this.athletesUsed,
+    this.endsAt,
+    required this.isCurrent,
+  });
+
+  int get coachesLeft => (coachSeats - coachesUsed).clamp(0, 1 << 30);
+  int get athletesLeft => (athleteSeats - athletesUsed).clamp(0, 1 << 30);
+
+  factory OrgSummary.fromJson(Map<String, dynamic> j) => OrgSummary(
+        id: '${j['organizationId']}',
+        name: '${j['name'] ?? ''}',
+        kind: '${j['kind'] ?? 'liga'}',
+        country: j['country'] as String?,
+        planName: j['planName'] as String?,
+        coachSeats: _int(j['coachSeats']),
+        athleteSeats: _int(j['athleteSeats']),
+        coachesUsed: _int(j['coachesUsed']),
+        athletesUsed: _int(j['athletesUsed']),
+        endsAt: _date(j['endsAt']),
+        isCurrent: j['isCurrent'] == true,
+      );
+}
+
+class OrgKpis {
+  final int days;
+  final int evaluations;
+  final int evaluationsPrevious;
+  final int sessionsDone;
+  final int sessionsPlanned;
+  final int sessionsDonePrevious;
+  final double? averageEffectiveness;
+  final double? averageEffectivenessPrevious;
+  final int inactiveAthletes;
+
+  const OrgKpis({
+    this.days = 30,
+    this.evaluations = 0,
+    this.evaluationsPrevious = 0,
+    this.sessionsDone = 0,
+    this.sessionsPlanned = 0,
+    this.sessionsDonePrevious = 0,
+    this.averageEffectiveness,
+    this.averageEffectivenessPrevious,
+    this.inactiveAthletes = 0,
+  });
+
+  factory OrgKpis.fromJson(Map<String, dynamic>? j) => j == null
+      ? const OrgKpis()
+      : OrgKpis(
+          days: _int(j['days']),
+          evaluations: _int(j['evaluations']),
+          evaluationsPrevious: _int(j['evaluationsPrevious']),
+          sessionsDone: _int(j['sessionsDone']),
+          sessionsPlanned: _int(j['sessionsPlanned']),
+          sessionsDonePrevious: _int(j['sessionsDonePrevious']),
+          averageEffectiveness: _double(j['averageEffectiveness']),
+          averageEffectivenessPrevious: _double(j['averageEffectivenessPrevious']),
+          inactiveAthletes: _int(j['inactiveAthletes']),
+        );
+}
+
+class OrgTeamAthlete {
+  final String userId;
+  final String name;
+  final String? category;
+  const OrgTeamAthlete({required this.userId, required this.name, this.category});
+  factory OrgTeamAthlete.fromJson(Map<String, dynamic> j) =>
+      OrgTeamAthlete(userId: '${j['userId']}', name: '${j['name'] ?? ''}', category: j['category'] as String?);
+}
+
+class OrgTeam {
+  final String id;
+  final String name;
+  final List<String> categories;
+  final String? coachUserId;
+  final String? coachName;
+  final int athleteCount;
+  final List<OrgTeamAthlete> athletes;
+
+  const OrgTeam({
+    required this.id,
+    required this.name,
+    this.categories = const [],
+    this.coachUserId,
+    this.coachName,
+    this.athleteCount = 0,
+    this.athletes = const [],
+  });
+
+  factory OrgTeam.fromJson(Map<String, dynamic> j) {
+    final athletes = (j['athletes'] is List)
+        ? (j['athletes'] as List).whereType<Map<String, dynamic>>().map(OrgTeamAthlete.fromJson).toList()
+        : const <OrgTeamAthlete>[];
+    return OrgTeam(
+      id: '${j['teamId']}',
+      name: '${j['name'] ?? ''}',
+      categories: _strings(j['categories']),
+      coachUserId: j['coachUserId']?.toString(),
+      coachName: j['coachName'] as String?,
+      athleteCount: j['athletes'] is num ? _int(j['athletes']) : athletes.length,
+      athletes: athletes,
+    );
+  }
+}
+
+class OrgHome {
+  final OrgSummary organization;
+  final OrgKpis kpis;
+  final List<OrgTeam> teams;
+  final int athletesWithoutTeam;
+  final int pendingInvitations;
+
+  const OrgHome({
+    required this.organization,
+    required this.kpis,
+    this.teams = const [],
+    this.athletesWithoutTeam = 0,
+    this.pendingInvitations = 0,
+  });
+
+  factory OrgHome.fromJson(Map<String, dynamic> j) => OrgHome(
+        organization: OrgSummary.fromJson(Map<String, dynamic>.from(j['organization'] as Map)),
+        kpis: OrgKpis.fromJson(j['kpis'] as Map<String, dynamic>?),
+        teams: (j['teams'] as List? ?? const []).whereType<Map<String, dynamic>>().map(OrgTeam.fromJson).toList(),
+        athletesWithoutTeam: _int(j['athletesWithoutTeam']),
+        pendingInvitations: _int(j['pendingInvitations']),
+      );
+}
+
+class OrgMember {
+  final String memberId;
+  final String? userId;
+  final String name;
+  final String? email;
+  final String role;
+  final String status;
+  final String? category;
+  final List<String> teams;
+  final DateTime? invitedAt;
+
+  const OrgMember({
+    required this.memberId,
+    this.userId,
+    required this.name,
+    this.email,
+    required this.role,
+    required this.status,
+    this.category,
+    this.teams = const [],
+    this.invitedAt,
+  });
+
+  bool get isPending => status == 'invited';
+
+  factory OrgMember.fromJson(Map<String, dynamic> j) => OrgMember(
+        memberId: '${j['memberId']}',
+        userId: j['userId']?.toString(),
+        name: '${j['name'] ?? ''}',
+        email: j['email'] as String?,
+        role: '${j['role'] ?? 'athlete'}',
+        status: '${j['status'] ?? 'active'}',
+        category: j['category'] as String?,
+        teams: _strings(j['teams']),
+        invitedAt: _date(j['invitedAt']),
+      );
+}
+
+class OrgPerformanceRow {
+  final String userId;
+  final String name;
+  final String? category;
+  final List<String> teams;
+  final List<String> coaches;
+  final DateTime? lastEvaluationDate;
+  final String? lastEvaluationKind;
+  final double? lastEffectiveness;
+  final List<double> trend;
+  final int evaluations;
+  final int sessionsDone;
+  final int sessionsPlanned;
+
+  const OrgPerformanceRow({
+    required this.userId,
+    required this.name,
+    this.category,
+    this.teams = const [],
+    this.coaches = const [],
+    this.lastEvaluationDate,
+    this.lastEvaluationKind,
+    this.lastEffectiveness,
+    this.trend = const [],
+    this.evaluations = 0,
+    this.sessionsDone = 0,
+    this.sessionsPlanned = 0,
+  });
+
+  factory OrgPerformanceRow.fromJson(Map<String, dynamic> j) => OrgPerformanceRow(
+        userId: '${j['userId']}',
+        name: '${j['name'] ?? ''}',
+        category: j['category'] as String?,
+        teams: _strings(j['teams']),
+        coaches: _strings(j['coaches']),
+        lastEvaluationDate: _date(j['lastEvaluationDate']),
+        lastEvaluationKind: j['lastEvaluationKind'] as String?,
+        lastEffectiveness: _double(j['lastEffectiveness']),
+        trend: (j['trend'] as List? ?? const []).map((e) => _double(e) ?? 0).toList(),
+        evaluations: _int(j['evaluations']),
+        sessionsDone: _int(j['sessionsDone']),
+        sessionsPlanned: _int(j['sessionsPlanned']),
+      );
+}
+
+class OrgPerformance {
+  final OrgKpis kpis;
+  final List<OrgPerformanceRow> athletes;
+  const OrgPerformance({required this.kpis, this.athletes = const []});
+  factory OrgPerformance.fromJson(Map<String, dynamic> j) => OrgPerformance(
+        kpis: OrgKpis.fromJson(j['kpis'] as Map<String, dynamic>?),
+        athletes: (j['athletes'] as List? ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(OrgPerformanceRow.fromJson)
+            .toList(),
+      );
+}
+
+/// Invitación o membresía del usuario (entrenador o atleta) en una entidad.
+class MyOrgMembership {
+  final String memberId;
+  final String organizationId;
+  final String organizationName;
+  final String kind;
+  final String role;
+  final String status;
+  final String? invitedBy;
+  final String? teamName;
+  final String? planName;
+  final DateTime? invitedAt;
+  final DateTime? joinedAt;
+  final String? cannotAcceptReason;
+
+  const MyOrgMembership({
+    required this.memberId,
+    required this.organizationId,
+    required this.organizationName,
+    required this.kind,
+    required this.role,
+    required this.status,
+    this.invitedBy,
+    this.teamName,
+    this.planName,
+    this.invitedAt,
+    this.joinedAt,
+    this.cannotAcceptReason,
+  });
+
+  factory MyOrgMembership.fromJson(Map<String, dynamic> j) => MyOrgMembership(
+        memberId: '${j['memberId']}',
+        organizationId: '${j['organizationId']}',
+        organizationName: '${j['organizationName'] ?? ''}',
+        kind: '${j['kind'] ?? 'liga'}',
+        role: '${j['role'] ?? 'athlete'}',
+        status: '${j['status'] ?? 'invited'}',
+        invitedBy: j['invitedBy'] as String?,
+        teamName: j['teamName'] as String?,
+        planName: j['planName'] as String?,
+        invitedAt: _date(j['invitedAt']),
+        joinedAt: _date(j['joinedAt']),
+        cannotAcceptReason: j['cannotAcceptReason'] as String?,
+      );
+}
+
+class MyOrganizations {
+  final List<MyOrgMembership> invitations;
+  final List<MyOrgMembership> memberships;
+  const MyOrganizations({this.invitations = const [], this.memberships = const []});
+  factory MyOrganizations.fromJson(Map<String, dynamic> j) => MyOrganizations(
+        invitations: (j['invitations'] as List? ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(MyOrgMembership.fromJson)
+            .toList(),
+        memberships: (j['memberships'] as List? ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(MyOrgMembership.fromJson)
+            .toList(),
+      );
+}
+
+class OrgResult<T> {
+  final T? data;
+  final String? error;
+  final String? message;
+  const OrgResult({this.data, this.error, this.message});
+  bool get ok => error == null;
+}
+
+/// Entidades: administración (rol Entidad) e invitaciones de entrenadores y atletas.
+class OrganizationService {
+  OrganizationService._();
+  static final OrganizationService instance = OrganizationService._();
+
+  String get _base => '${AppConfig.baseUrl}/v1/organizations';
+  String get _me => '${AppConfig.baseUrl}/v1/me/organizations';
+  static const _json = {'Content-Type': 'application/json'};
+
+  // ── Administrador ──
+  Future<OrgResult<List<OrgSummary>>> mine() => _call(
+        () => HttpLogger.get(Uri.parse('$_base/mine'), showErrorNotices: false),
+        (d) => (d as List).whereType<Map<String, dynamic>>().map(OrgSummary.fromJson).toList(),
+        'No se pudieron cargar tus entidades.',
+      );
+
+  Future<OrgResult<OrgHome>> home(String orgId) => _call(
+        () => HttpLogger.get(Uri.parse('$_base/$orgId/home'), showErrorNotices: false),
+        (d) => OrgHome.fromJson(d as Map<String, dynamic>),
+        'No se pudo cargar el inicio.',
+      );
+
+  Future<OrgResult<List<OrgMember>>> members(String orgId) => _call(
+        () => HttpLogger.get(Uri.parse('$_base/$orgId/members'), showErrorNotices: false),
+        (d) => (d as List).whereType<Map<String, dynamic>>().map(OrgMember.fromJson).toList(),
+        'No se pudieron cargar los miembros.',
+      );
+
+  Future<OrgResult<OrgMember>> invite(String orgId, {required String email, required String role, String? teamId}) => _call(
+        () => HttpLogger.post(Uri.parse('$_base/$orgId/invitations'),
+            headers: _json,
+            showErrorNotices: false,
+            body: jsonEncode({'email': email, 'role': role, 'teamId': teamId})),
+        (d) => OrgMember.fromJson(d as Map<String, dynamic>),
+        'No se pudo enviar la invitación.',
+      );
+
+  Future<OrgResult<bool>> resend(String orgId, String memberId) => _call(
+        () => HttpLogger.post(Uri.parse('$_base/$orgId/invitations/$memberId/resend'), headers: _json, showErrorNotices: false),
+        (_) => true,
+        'No se pudo reenviar.',
+      );
+
+  Future<OrgResult<bool>> removeMember(String orgId, String memberId) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/$orgId/members/$memberId'), showErrorNotices: false),
+        (_) => true,
+        'No se pudo retirar.',
+      );
+
+  Future<OrgResult<List<OrgTeam>>> teams(String orgId) => _call(
+        () => HttpLogger.get(Uri.parse('$_base/$orgId/teams'), showErrorNotices: false),
+        (d) => (d as List).whereType<Map<String, dynamic>>().map(OrgTeam.fromJson).toList(),
+        'No se pudieron cargar los equipos.',
+      );
+
+  Future<OrgResult<OrgTeam>> saveTeam(String orgId,
+          {String? teamId, required String name, required List<String> categories, String? coachUserId}) =>
+      _call(
+        () {
+          final body = jsonEncode({'name': name, 'categories': categories, 'coachUserId': coachUserId});
+          return teamId == null
+              ? HttpLogger.post(Uri.parse('$_base/$orgId/teams'), headers: _json, showErrorNotices: false, body: body)
+              : HttpLogger.put(Uri.parse('$_base/$orgId/teams/$teamId'), headers: _json, showErrorNotices: false, body: body);
+        },
+        (d) => OrgTeam.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar el equipo.',
+      );
+
+  Future<OrgResult<OrgTeam>> addAthletes(String orgId, String teamId, List<String> userIds) => _call(
+        () => HttpLogger.post(Uri.parse('$_base/$orgId/teams/$teamId/athletes'),
+            headers: _json, showErrorNotices: false, body: jsonEncode({'userIds': userIds})),
+        (d) => OrgTeam.fromJson(d as Map<String, dynamic>),
+        'No se pudieron agregar los atletas.',
+      );
+
+  Future<OrgResult<OrgTeam>> removeAthlete(String orgId, String teamId, String athleteId) => _call(
+        () => HttpLogger.delete(Uri.parse('$_base/$orgId/teams/$teamId/athletes/$athleteId'), showErrorNotices: false),
+        (d) => OrgTeam.fromJson(d as Map<String, dynamic>),
+        'No se pudo retirar al atleta.',
+      );
+
+  Future<OrgResult<OrgPerformance>> performance(String orgId, {String? teamId, String? category, int days = 30}) {
+    final q = <String, String>{'days': '$days'};
+    if (teamId != null) q['teamId'] = teamId;
+    if (category != null) q['category'] = category;
+    return _call(
+      () => HttpLogger.get(Uri.parse('$_base/$orgId/performance').replace(queryParameters: q), showErrorNotices: false),
+      (d) => OrgPerformance.fromJson(d as Map<String, dynamic>),
+      'No se pudo cargar el rendimiento.',
+    );
+  }
+
+  // ── Entrenadores y atletas ──
+  Future<OrgResult<MyOrganizations>> myOrganizations() => _call(
+        () => HttpLogger.get(Uri.parse(_me), showErrorNotices: false),
+        (d) => MyOrganizations.fromJson(d as Map<String, dynamic>),
+        'No se pudieron cargar tus entidades.',
+      );
+
+  Future<OrgResult<MyOrganizations>> accept(String memberId) => _call(
+        () => HttpLogger.post(Uri.parse('$_me/invitations/$memberId/accept'), headers: _json, showErrorNotices: false),
+        (d) => MyOrganizations.fromJson(d as Map<String, dynamic>),
+        'No se pudo aceptar la invitación.',
+      );
+
+  Future<OrgResult<MyOrganizations>> decline(String memberId) => _call(
+        () => HttpLogger.post(Uri.parse('$_me/invitations/$memberId/decline'), headers: _json, showErrorNotices: false),
+        (d) => MyOrganizations.fromJson(d as Map<String, dynamic>),
+        'No se pudo rechazar la invitación.',
+      );
+
+  Future<OrgResult<MyOrganizations>> leave(String orgId) => _call(
+        () => HttpLogger.delete(Uri.parse('$_me/$orgId'), showErrorNotices: false),
+        (d) => MyOrganizations.fromJson(d as Map<String, dynamic>),
+        'No se pudo salir de la entidad.',
+      );
+
+  Future<OrgResult<T>> _call<T>(Future<http.Response> Function() request, T Function(Object? data) parse, String fallback) async {
+    try {
+      final res = await request();
+      final body = res.body.isEmpty ? null : jsonDecode(res.body);
+      final message = body is Map ? body['message']?.toString() : null;
+      if (res.statusCode >= 200 && res.statusCode < 300 && body is Map && body['success'] != false) {
+        return OrgResult(data: parse(body['data']), message: message);
+      }
+      if ((res.statusCode == 404 && message == null) || res.statusCode == 405) {
+        return const OrgResult(error: 'El servidor aún no tiene las entidades. Despliega la API.');
+      }
+      return OrgResult(error: message ?? fallback);
+    } catch (_) {
+      return const OrgResult(error: 'Sin conexión con el servidor. Revisa tu internet.');
+    }
+  }
+}

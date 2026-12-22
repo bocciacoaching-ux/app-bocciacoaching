@@ -13,6 +13,7 @@ abstract final class AppRoles {
   static const String admin = 'Admin';
   static const String coach = 'Coach';
   static const String athlete = 'Athlete';
+  static const String entity = 'Entity';
 }
 
 /// `authGuard`: una pantalla protegida solo se abre si hay sesion completa:
