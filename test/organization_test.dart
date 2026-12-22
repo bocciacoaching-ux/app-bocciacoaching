@@ -59,4 +59,29 @@ void main() {
     expect(m.memberships, isEmpty);
     expect(orgRoleLabel('coach'), 'Entrenador');
   });
+
+  test('lee el perfil de la entidad y sugiere el identificador fiscal del país', () {
+    final p = OrgProfile.fromJson({
+      'organizationId': 'o1',
+      'name': 'Liga de Córdoba',
+      'kind': 'liga',
+      'countryCode': 'CO',
+      'countryName': 'Colombia',
+      'municipalityName': 'Montería',
+      'taxIdType': 'NIT',
+      'taxId': '900.123.456-7',
+      'foundedOn': '2015-03-12T00:00:00Z',
+      'affiliations': [
+        {'name': 'Fecolboccia', 'kind': 'Federación nacional', 'code': 'LBC-23'},
+      ],
+      'legalComplete': true,
+    });
+    expect(p.location.countryCode, 'CO');
+    expect(p.location.municipalityName, 'Montería');
+    expect(p.foundedOn, DateTime(2015, 3, 12));
+    expect(p.affiliations.single.code, 'LBC-23');
+    expect(taxIdTypesFor('co'), ['NIT']);
+    expect(taxIdTypesFor('MX'), ['RFC']);
+    expect(taxIdTypesFor('JP'), contains('VAT'));
+  });
 }

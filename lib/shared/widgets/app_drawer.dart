@@ -38,6 +38,7 @@ enum AppDrawerRoute {
   entidadMiembros,
   entidadEquipos,
   entidadRendimiento,
+  entidadPerfil,
 }
 
 /// Menú lateral compartido por todas las pantallas de la app.
@@ -58,7 +59,7 @@ class AppDrawer extends StatelessWidget {
   final VoidCallback? onEvaluationsSelected;
   final VoidCallback? onCalendarSelected;
 
-  /// Entidad: secciones de su inicio (0 Inicio, 1 Miembros, 2 Equipos, 3 Rendimiento).
+  /// Entidad: secciones de su inicio (0 Inicio, 1 Miembros, 2 Equipos, 3 Rendimiento, 4 Perfil).
   final ValueChanged<int>? onEntitySection;
 
   const AppDrawer({
@@ -586,6 +587,7 @@ class AppDrawer extends StatelessWidget {
       (Icons.groups_2_outlined, Icons.groups_2, 'Miembros', AppDrawerRoute.entidadMiembros),
       (Icons.flag_outlined, Icons.flag, 'Equipos', AppDrawerRoute.entidadEquipos),
       (Icons.insights_outlined, Icons.insights, 'Rendimiento', AppDrawerRoute.entidadRendimiento),
+      (Icons.badge_outlined, Icons.badge, 'Perfil de la entidad', AppDrawerRoute.entidadPerfil),
     ];
     return SingleChildScrollView(
       padding: EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s16),

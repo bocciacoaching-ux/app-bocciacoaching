@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/services/organization_service.dart';
@@ -113,10 +115,24 @@ class EntityNotice extends StatelessWidget {
 class EntityAvatar extends StatelessWidget {
   final String text;
   final double size;
-  const EntityAvatar({super.key, required this.text, this.size = 36});
+
+  /// Imagen opcional (data URL), p. ej. el logo de la entidad.
+  final String? image;
+  const EntityAvatar({super.key, required this.text, this.size = 36, this.image});
 
   @override
   Widget build(BuildContext context) {
+    final data = image;
+    if (data != null && data.isNotEmpty) {
+      try {
+        final comma = data.indexOf(',');
+        final bytes = base64Decode(comma >= 0 ? data.substring(comma + 1) : data);
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(size * 0.28),
+          child: Image.memory(bytes, width: size, height: size, fit: BoxFit.cover),
+        );
+      } catch (_) {}
+    }
     final initials = text
         .split(RegExp(r'[\s@.]+'))
         .where((w) => w.isNotEmpty)

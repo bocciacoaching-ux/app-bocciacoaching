@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -16,6 +18,7 @@ import '../../shared/views/athlete_evaluation_history_screen.dart';
 import '../../shared/widgets/stats_layout.dart';
 import 'entity_members_tab.dart';
 import 'entity_performance_tab.dart';
+import 'entity_profile_tab.dart';
 import 'entity_teams_tab.dart';
 import 'entity_widgets.dart';
 
@@ -39,7 +42,7 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
   int _reload = 0;
   bool _initialTabApplied = false;
 
-  static const _titles = ['Inicio', 'Miembros', 'Equipos', 'Rendimiento'];
+  static const _titles = ['Inicio', 'Miembros', 'Equipos', 'Rendimiento', 'Perfil'];
 
   @override
   void initState() {
@@ -52,7 +55,7 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
     super.didChangeDependencies();
     if (_initialTabApplied) return;
     _initialTabApplied = true;
-    _tab = DashboardTab.initialIndexOf(context).clamp(0, 3);
+    _tab = DashboardTab.initialIndexOf(context).clamp(0, 4);
   }
 
   Future<void> _load() async {
@@ -79,6 +82,7 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
         1 => AppDrawerRoute.entidadMiembros,
         2 => AppDrawerRoute.entidadEquipos,
         3 => AppDrawerRoute.entidadRendimiento,
+        4 => AppDrawerRoute.entidadPerfil,
         _ => AppDrawerRoute.inicio,
       };
 
@@ -122,6 +126,7 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
         1 => EntityMembersTab(key: ValueKey('members-${org.id}-$_reload'), org: org, onChanged: _changed),
         2 => EntityTeamsTab(key: ValueKey('teams-${org.id}-$_reload'), org: org, onChanged: _changed),
         3 => EntityPerformanceTab(key: ValueKey('perf-${org.id}'), org: org),
+        4 => EntityProfileTab(key: ValueKey('profile-${org.id}'), org: org, onSaved: _load),
         _ => EntityHomeTab(key: ValueKey('home-${org.id}-$_reload'), org: org, onNavigate: _goTo, onChanged: _changed),
       };
     }
@@ -137,6 +142,7 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
           name: org?.name ?? 'Entidad',
           overline: org == null ? 'Entidad' : '${orgKindLabel(org.kind)} · ${_titles[_tab]}',
           canSwitch: (_orgs?.length ?? 0) > 1,
+          logo: org?.logo,
           onTap: _pickOrg,
         ),
         actions: [
@@ -156,8 +162,20 @@ class _OrgChip extends StatelessWidget {
   final String name;
   final String overline;
   final bool canSwitch;
+  final String? logo;
   final VoidCallback onTap;
-  const _OrgChip({required this.name, required this.overline, required this.canSwitch, required this.onTap});
+  const _OrgChip({required this.name, required this.overline, required this.canSwitch, required this.onTap, this.logo});
+
+  ImageProvider? get _logoImage {
+    final data = logo;
+    if (data == null || data.isEmpty) return null;
+    final comma = data.indexOf(',');
+    try {
+      return MemoryImage(base64Decode(comma >= 0 ? data.substring(comma + 1) : data));
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -178,8 +196,12 @@ class _OrgChip extends StatelessWidget {
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: BoxDecoration(color: AppColors.primary10, shape: BoxShape.circle),
-                    child: Icon(Icons.account_balance_outlined, size: 18, color: AppColors.primary),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary10,
+                      shape: BoxShape.circle,
+                      image: _logoImage == null ? null : DecorationImage(image: _logoImage!, fit: BoxFit.cover),
+                    ),
+                    child: _logoImage != null ? null : Icon(Icons.account_balance_outlined, size: 18, color: AppColors.primary),
                   ),
                   const SizedBox(width: AppSpace.s8),
                   Flexible(
