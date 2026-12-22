@@ -158,9 +158,9 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         child: Row(children: [
           for (var i = 0; i < _sectionsNav.length; i++)
             // En el modelo por bloques (ATR) no hay etapas, y en la vista
-            // (sin editar) Mesociclos y Semanas no se muestran.
+            // (sin editar) Mesociclos, Semanas y Distribución no se muestran.
             if (!(i == 6 && _macrocycle.isBlockModel) &&
-                !(!_isEditing && (i == 2 || i == 3))) ...[
+                !(!_isEditing && (i == 2 || i == 3 || i == 4))) ...[
             if (i > 0) const SizedBox(width: AppSpace.s6),
             ChoiceChip(
               avatar: Icon(_sectionsNav[i].$2,
@@ -724,15 +724,17 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       const SizedBox(height: AppSpace.s20),
       ],
 
-      // ── Distribución ──
-      MacroSectionTitle(
-        key: _sectionKeys[4],
-        title: 'Distribución del entrenamiento',
-        icon: Icons.stacked_bar_chart_rounded,
-        subtitle: 'Porcentaje de cada componente por semana',
-      ),
-      _distribution(),
-      const SizedBox(height: AppSpace.s20),
+      // ── Distribución: solo en edición ──
+      if (_isEditing) ...[
+        MacroSectionTitle(
+          key: _sectionKeys[4],
+          title: 'Distribución del entrenamiento',
+          icon: Icons.stacked_bar_chart_rounded,
+          subtitle: 'Porcentaje de cada componente por semana',
+        ),
+        _distribution(),
+        const SizedBox(height: AppSpace.s20),
+      ],
 
       // ── Eventos ──
       MacroSectionTitle(
