@@ -239,8 +239,6 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             const SizedBox(height: AppSpace.s8),
             // Evaluaciones guardadas sin conexión, pendientes de enviarse.
             const PendingSyncBanner(),
-            // Competencias a las que me convocaron (toca para verlas).
-            const UpcomingCompetitionsCard(athlete: true),
             _isNewUser ? _buildEmptyStateContent() : _buildContent(),
           ],
         ),
@@ -282,6 +280,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
               ?.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpace.s20),
+        // Competencias a las que me convocaron (toca para verlas).
+        const UpcomingCompetitionsCard(athlete: true),
 
         // ── Hoy, racha, indicadores, semana, bienestar, progreso, perfil de fuerza,
         //    próximas sesiones, logros y consejo ──
@@ -494,6 +494,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
       tourKeys: _tourKeys,
       firstName: session?.firstName ?? '',
       setupCard: _buildSetupCard(),
+      // Competencias a las que me convocaron (toca para verlas).
+      belowGreeting: const UpcomingCompetitionsCard(athlete: true),
       tip: 'tablero.tipAtleta'.tr,
       previewKpis: [
         CoachKpi(Icons.event_available_outlined, AppColors.primary, 'tablero.sesionesDelMes'.tr, '0', 'tablero.sinSesionesTodavia'.tr),
