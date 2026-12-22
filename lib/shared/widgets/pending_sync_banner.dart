@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../core/offline/offline_outbox.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
+import 'app_button.dart';
 
 /// Aviso de lo guardado sin conexión: cuántas evaluaciones esperan señal para
 /// enviarse, con "Sincronizar ahora" y el detalle por evaluación. También

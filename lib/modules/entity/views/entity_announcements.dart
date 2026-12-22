@@ -228,12 +228,12 @@ class _SentDialogState extends State<_SentDialog> {
                               Text(a.title,
                                   style: TextStyle(
                                       fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppSpace.s2),
                               Text(a.message,
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: AppSpace.s4),
                               Text(
                                 '${announcementAudienceLabel(a.audience)} · ${a.recipients} '
                                 '${a.recipients == 1 ? 'av.persona'.tr : 'av.personas'.tr}$when',

@@ -322,7 +322,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          gradient: LinearGradient(colors: [const Color(0xFF2F5D78), AppColors.primaryFill]),
+          gradient: LinearGradient(colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom]),
           image: image == null ? null : DecorationImage(image: image, fit: BoxFit.cover),
         ),
         alignment: Alignment.center,

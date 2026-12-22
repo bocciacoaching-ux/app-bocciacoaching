@@ -180,7 +180,7 @@ class PerformanceTable extends StatelessWidget {
                 ? (AppColors.warningContainer, AppColors.warning)
                 : (AppColors.errorContainer, AppColors.error);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.full)),
       child: Text(v == null ? '—' : '${v.round()} %', style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: fg)),
     );

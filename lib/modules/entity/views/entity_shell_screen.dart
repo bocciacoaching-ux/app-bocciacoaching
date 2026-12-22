@@ -377,7 +377,7 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.lg),
         gradient: LinearGradient(
-          colors: [const Color(0xFF2F5D78), AppColors.primaryFill],
+          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
