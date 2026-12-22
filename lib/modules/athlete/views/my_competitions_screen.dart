@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../../../core/i18n/i18n_dates.dart';
 import '../../../core/services/competition_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
-
-const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-String _fecha(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
 
 /// "Mis competencias": a cuáles me convocaron, cuándo son y mi resultado.
 class MyCompetitionsScreen extends StatefulWidget {
@@ -45,7 +44,7 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: const Text('Mis competencias', style: TextStyle(fontWeight: FontWeight.w600)),
+        title: Text('comp.misTitulo'.tr, style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
       body: SafeArea(child: RefreshIndicator(onRefresh: _load, child: _body())),
     );
@@ -65,7 +64,7 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
         Icon(Icons.emoji_events_outlined, size: 56, color: AppColors.iconMuted),
         const SizedBox(height: AppSpace.s12),
         Text(
-          'Aún no te han convocado a competencias.\nCuando tu entrenador o tu entidad te convoque, te llegará la notificación y aparecerá aquí.',
+          'comp.misVacio'.tr,
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm, height: 1.5),
         ),
@@ -77,8 +76,8 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s32),
       children: [
-        if (upcoming.isNotEmpty) ...[_title('Próximas'), for (final c in upcoming) _card(c)],
-        if (past.isNotEmpty) ...[_title('Anteriores'), for (final c in past) _card(c)],
+        if (upcoming.isNotEmpty) ...[_title('comp.proximas'.tr), for (final c in upcoming) _card(c)],
+        if (past.isNotEmpty) ...[_title('comp.anteriores'.tr), for (final c in past) _card(c)],
       ],
     );
   }
@@ -95,20 +94,24 @@ class _MyCompetitionsScreenState extends State<MyCompetitionsScreen> {
   Widget _card(MyCompetition c) {
     final cancelled = c.status == 'cancelled';
     final parts = [
-      if (c.startDate != null) _fecha(c.startDate!),
+      if (c.startDate != null) fechaCorta(c.startDate!),
       if ((c.location ?? '').isNotEmpty) c.location!,
-      'Convoca: ${c.byName}',
+      'comp.convoca'.trParams({'nombre': c.byName}),
     ];
     final (resultBg, resultFg, resultText) = switch (c.medal) {
       'oro' || 'plata' || 'bronce' => (
           AppColors.successContainer,
           AppColors.success,
-          competitionMedalLabel(c.medal, c.position)
+          'comp.medalla.${c.medal}'.tr
         ),
-      'participacion' => (AppColors.surfaceVariant, AppColors.textSecondary, competitionMedalLabel(c.medal, c.position)),
+      'participacion' => (
+          AppColors.surfaceVariant,
+          AppColors.textSecondary,
+          c.position != null ? 'comp.puesto'.trParams({'n': '${c.position}'}) : 'comp.participacion'.tr
+        ),
       _ => cancelled
-          ? (AppColors.errorContainer, AppColors.error, 'Cancelada')
-          : (AppColors.primaryContainer, AppColors.primaryStrong, competitionLevelLabel(c.level)),
+          ? (AppColors.errorContainer, AppColors.error, 'comp.estado.cancelled'.tr)
+          : (AppColors.primaryContainer, AppColors.primaryStrong, 'comp.nivel.${c.level}'.tr),
     };
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpace.s8),

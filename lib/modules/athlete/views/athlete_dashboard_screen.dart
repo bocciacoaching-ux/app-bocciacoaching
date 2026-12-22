@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../shared/widgets/stats_layout.dart';
 import 'package:provider/provider.dart';
 import 'athlete_session_calendar_screen.dart';
@@ -125,7 +126,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
     // Watch statistics for reactive updates
     context.watch<StatisticsProvider>();
     final selected = teamProvider.selectedTeam;
-    final selectedName = selected?.nameTeam ?? 'Sin equipo';
+    final selectedName = selected?.nameTeam ?? 'tablero.sinEquipo'.tr;
     final selectedCountry = selected?.country ?? '';
 
     return AppScaffold(
@@ -143,7 +144,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           teamSubtitle: selectedCountry,
           teamImageUrl: selected?.image,
           // Sin equipo: la invitación del entrenador llega a notificaciones.
-          emptyAction: 'Unirte a un equipo',
+          emptyAction: 'tablero.unirteEquipo'.tr,
           onTap: selected != null
               ? () => _scaffoldKey.currentState?.openEndDrawer()
               : () => Navigator.of(context).pushNamed('/notifications'),
@@ -222,9 +223,9 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         // ── Saludo ─────────────────────────────────────────────────
         Builder(builder: (context) {
           final firstName =
-              context.watch<SessionProvider>().session?.firstName ?? 'Usuario';
+              context.watch<SessionProvider>().session?.firstName ?? 'tablero.usuario'.tr;
           return Text(
-            '¡Hola, $firstName! 👋',
+            'tablero.hola'.trParams({'nombre': firstName}),
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: AppColors.textStrong,
@@ -233,7 +234,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
         }),
         const SizedBox(height: AppSpace.s4),
         Text(
-          'Tu resumen personal de rendimiento',
+          'tablero.resumenAtleta'.tr,
           style: Theme.of(context)
               .textTheme
               .bodyMedium
@@ -257,8 +258,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
     // Tarjeta con el título adentro, como el resto del inicio.
     return StatsCard(
-      title: 'Próximas sesiones',
-      subtitle: 'Lo que viene en tu calendario',
+      title: 'tablero.proximasSesiones'.tr,
+      subtitle: 'tablero.proximasSesionesSub'.tr,
       action: TextButton(
         onPressed: () => setState(() => _selectedIndex = 1),
         style: TextButton.styleFrom(
@@ -266,7 +267,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
           visualDensity: VisualDensity.compact,
         ),
-        child: Text('Ver calendario',
+        child: Text('tablero.verCalendario'.tr,
             style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w600, color: AppColors.primary)),
       ),
       child: Column(
@@ -306,7 +307,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Sin sesiones próximas',
+                        'tablero.sinSesiones'.tr,
                         style: TextStyle(
                           fontSize: AppType.body,
                           fontWeight: FontWeight.w600,
@@ -315,7 +316,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                       ),
                       SizedBox(height: AppSpace.s2),
                       Text(
-                        'Tu entrenador te asignará sesiones pronto',
+                        'tablero.sinSesionesSub'.tr,
                         style: TextStyle(
                           fontSize: AppType.label,
                           color: AppColors.textSecondary,
@@ -352,11 +353,11 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
     String dateLabel;
     if (diff == 0) {
-      dateLabel = 'Hoy';
+      dateLabel = 'tablero.hoy'.tr;
     } else if (diff == 1) {
-      dateLabel = 'Mañana';
+      dateLabel = 'tablero.manana'.tr;
     } else if (diff < 7) {
-      dateLabel = 'En $diff días';
+      dateLabel = 'tablero.enDias'.trParams({'n': '$diff'});
     } else {
       dateLabel = '${scheduledDate.day}/${scheduledDate.month}';
     }
@@ -402,7 +403,7 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
                   ),
                   const SizedBox(height: AppSpace.s2),
                   Text(
-                    '${session.macrocycleName ?? 'Macrociclo'} · Micro ${session.microcycleNumber}',
+                    '${session.macrocycleName ?? 'tablero.macrociclo'.tr} · Micro ${session.microcycleNumber}',
                     style: TextStyle(
                       fontSize: AppType.label,
                       color: AppColors.textSecondary,
@@ -444,16 +445,15 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
 
   Widget _buildEmptyStateContent() {
     final session = context.watch<SessionProvider>().session;
-    const later = 'Tras tu primera evaluación';
+    final later = 'tablero.trasPrimeraEval'.tr;
     return NewUserHome(
       firstName: session?.firstName ?? '',
       setupCard: _buildSetupCard(),
-      tip: 'Desde el menú lateral puedes consultar tus estadísticas. '
-          'Allí verás tu progreso en cada tipo de evaluación.',
+      tip: 'tablero.tipAtleta'.tr,
       previewKpis: [
-        CoachKpi(Icons.event_available_outlined, AppColors.primary, 'Sesiones del mes', '0', 'Sin sesiones todavía'),
-        CoachKpi(Icons.fitness_center_rounded, AppColors.chart3, 'Fuerza', '—', later),
-        CoachKpi(Icons.explore_outlined, AppColors.chart2, 'Dirección', '—', later),
+        CoachKpi(Icons.event_available_outlined, AppColors.primary, 'tablero.sesionesDelMes'.tr, '0', 'tablero.sinSesionesTodavia'.tr),
+        CoachKpi(Icons.fitness_center_rounded, AppColors.chart3, 'tablero.fuerza'.tr, '—', later),
+        CoachKpi(Icons.explore_outlined, AppColors.chart2, 'tablero.direccion'.tr, '—', later),
         CoachKpi(Icons.insights_rounded, AppColors.chart6, 'SAREMAS+', '—', later),
       ],
     );

@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../../core/i18n/i18n_dates.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/services/competition_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/utils/menu_navigation.dart';
-
-const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-String _fecha(DateTime d) => '${d.day} ${_months[d.month - 1]}';
 
 /// Tarjeta "Próximas competencias" para los tableros: las 3 más cercanas.
 /// Sin competencias programadas no ocupa espacio. [athlete] decide la fuente
@@ -72,7 +71,7 @@ class _UpcomingCompetitionsCardState extends State<UpcomingCompetitionsCard> {
               Icon(Icons.emoji_events_outlined, size: 18, color: AppColors.primaryStrong),
               const SizedBox(width: AppSpace.s8),
               Expanded(
-                child: Text('Próximas competencias',
+                child: Text('comp.proximasCard'.tr,
                     style: TextStyle(
                         fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
               ),
@@ -85,7 +84,7 @@ class _UpcomingCompetitionsCardState extends State<UpcomingCompetitionsCard> {
                 child: Row(children: [
                   SizedBox(
                     width: 56,
-                    child: Text(_fecha(c.date),
+                    child: Text(fechaCorta(c.date, year: false),
                         style: TextStyle(
                             fontSize: AppType.label, fontWeight: FontWeight.w700, color: AppColors.primaryStrong)),
                   ),

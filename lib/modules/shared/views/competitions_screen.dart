@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/i18n/i18n_dates.dart';
 import '../../../core/network/app_messenger.dart';
 import '../../../core/services/competition_service.dart';
 import '../../../core/services/organization_service.dart';
@@ -13,8 +15,9 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_drawer.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
-const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-String _fecha(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+// Etiquetas de nivel, estado y medalla en el idioma de la app.
+String _nivelTr(String level) => 'comp.nivel.$level'.tr;
+String _estadoTr(String status) => 'comp.estado.$status'.tr;
 
 /// Para abrir las competencias de una entidad (desde su módulo).
 class CompetitionsArgs {
@@ -66,7 +69,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         title: Text(
-          fromEntity ? 'Competencias · ${widget.args!.orgName}' : 'Competencias',
+          fromEntity ? '${'comp.titulo'.tr} · ${widget.args!.orgName}' : 'comp.titulo'.tr,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
@@ -75,7 +78,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
         backgroundColor: AppColors.primaryFill,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.emoji_events_outlined),
-        label: const Text('Nueva competencia'),
+        label: Text('comp.nueva'.tr),
       ),
       body: SafeArea(child: RefreshIndicator(onRefresh: _load, child: _body())),
     );
@@ -95,7 +98,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
         Icon(Icons.emoji_events_outlined, size: 56, color: AppColors.iconMuted),
         const SizedBox(height: AppSpace.s12),
         Text(
-          'Aún no hay competencias.\nCrea la primera y convoca a tus atletas: les llega la notificación.',
+          'comp.vacio'.tr,
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm, height: 1.5),
         ),
@@ -107,9 +110,9 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, 96),
       children: [
-        if (upcoming.isNotEmpty) ...[_title('Programadas'), for (final c in upcoming) _card(c)],
-        if (done.isNotEmpty) ...[_title('Realizadas'), for (final c in done) _card(c)],
-        if (cancelled.isNotEmpty) ...[_title('Canceladas'), for (final c in cancelled) _card(c)],
+        if (upcoming.isNotEmpty) ...[_title('comp.programadas'.tr), for (final c in upcoming) _card(c)],
+        if (done.isNotEmpty) ...[_title('comp.realizadas'.tr), for (final c in done) _card(c)],
+        if (cancelled.isNotEmpty) ...[_title('comp.canceladas'.tr), for (final c in cancelled) _card(c)],
       ],
     );
   }
@@ -133,8 +136,8 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
     final when = c.startDate == null
         ? ''
         : c.endDate != null && c.endDate != c.startDate
-            ? '${_fecha(c.startDate!)} – ${_fecha(c.endDate!)}'
-            : _fecha(c.startDate!);
+            ? '${fechaCorta(c.startDate!)} – ${fechaCorta(c.endDate!)}'
+            : fechaCorta(c.startDate!);
     final (statusBg, statusFg) = switch (c.status) {
       'done' => (AppColors.successContainer, AppColors.success),
       'cancelled' => (AppColors.errorContainer, AppColors.error),
@@ -146,8 +149,8 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
       if ((c.location ?? '').isNotEmpty) c.location!,
       if (c.athletes.isNotEmpty)
         c.status == 'done'
-            ? '${c.athletes.length} ${c.athletes.length == 1 ? 'atleta' : 'atletas'} · $medals ${medals == 1 ? 'medalla' : 'medallas'}'
-            : '${c.athletes.length} ${c.athletes.length == 1 ? 'convocado' : 'convocados'}',
+            ? '${c.athletes.length} ${c.athletes.length == 1 ? 'comp.atleta'.tr : 'comp.atletas'.tr} · $medals ${medals == 1 ? 'comp.medalla1'.tr : 'comp.medallas'.tr}'
+            : '${c.athletes.length} ${c.athletes.length == 1 ? 'comp.convocado'.tr : 'comp.convocados'.tr}',
     ];
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpace.s8),
@@ -165,9 +168,9 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                   style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
               const SizedBox(height: 4),
               Wrap(spacing: 6, runSpacing: 4, children: [
-                _chip(competitionLevelLabel(c.level), AppColors.primaryContainer, AppColors.primaryStrong),
+                _chip(_nivelTr(c.level), AppColors.primaryContainer, AppColors.primaryStrong),
                 if ((c.category ?? '').isNotEmpty) _chip(c.category!, AppColors.surfaceVariant, AppColors.textSecondary),
-                _chip(competitionStatusLabel(c.status), statusBg, statusFg),
+                _chip(_estadoTr(c.status), statusBg, statusFg),
               ]),
               if (subtitleParts.isNotEmpty) ...[
                 const SizedBox(height: 6),
@@ -184,8 +187,8 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                 if (v == 'cancel') _cancel(c);
               },
               itemBuilder: (_) => [
-                if (c.status == 'scheduled') const PopupMenuItem(value: 'edit', child: Text('Editar')),
-                if (c.status == 'scheduled') const PopupMenuItem(value: 'cancel', child: Text('Cancelar competencia')),
+                if (c.status == 'scheduled') PopupMenuItem(value: 'edit', child: Text('comp.editar'.tr)),
+                if (c.status == 'scheduled') PopupMenuItem(value: 'cancel', child: Text('comp.cancelarComp'.tr)),
               ],
             ),
         ]),
@@ -199,7 +202,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                   size: AppButtonSize.sm,
                   color: AppColors.primaryStrong,
                   icon: const Icon(Icons.campaign_outlined, size: 18),
-                  child: const Text('Convocar'),
+                  child: Text('comp.convocar'.tr),
                 ),
               ),
               const SizedBox(width: AppSpace.s8),
@@ -210,7 +213,7 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
                 size: AppButtonSize.sm,
                 color: AppColors.primaryStrong,
                 icon: const Icon(Icons.military_tech_outlined, size: 18),
-                child: Text(c.status == 'done' ? 'Corregir resultados' : 'Registrar resultados'),
+                child: Text(c.status == 'done' ? 'comp.corregirResultados'.tr : 'comp.registrarResultados'.tr),
               ),
             ),
           ]),
@@ -233,11 +236,11 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancelar competencia'),
-        content: Text('Se cancela "${c.name}" y a los convocados les llega el aviso. ¿Seguro?'),
+        title: Text('comp.cancelarComp'.tr),
+        content: Text('comp.cancelarMsj'.trParams({'nombre': c.name})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sí, cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comp.no'.tr)),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('comp.siCancelar'.tr)),
         ],
       ),
     );
@@ -360,7 +363,7 @@ class _EditDialogState extends State<_EditDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.competition == null ? 'Nueva competencia' : 'Editar competencia'),
+      title: Text(widget.competition == null ? 'comp.nueva'.tr : 'comp.editarTitulo'.tr),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
@@ -369,18 +372,18 @@ class _EditDialogState extends State<_EditDialog> {
               controller: _name,
               autofocus: widget.competition == null,
               maxLength: 200,
-              decoration: const InputDecoration(
-                  labelText: 'Nombre', hintText: 'Campeonato Nacional de Boccia', border: OutlineInputBorder(), counterText: ''),
+              decoration: InputDecoration(
+                  labelText: 'comp.nombre'.tr, hintText: 'comp.nombreHint'.tr, border: const OutlineInputBorder(), counterText: ''),
             ),
             const SizedBox(height: AppSpace.s12),
             Row(children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
                   initialValue: _level,
-                  decoration: const InputDecoration(labelText: 'Nivel', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: 'comp.nivel'.tr, border: const OutlineInputBorder()),
                   items: [
                     for (final l in competitionLevels)
-                      DropdownMenuItem(value: l, child: Text(competitionLevelLabel(l))),
+                      DropdownMenuItem(value: l, child: Text(_nivelTr(l))),
                   ],
                   onChanged: (v) => setState(() => _level = v ?? 'local'),
                 ),
@@ -389,12 +392,12 @@ class _EditDialogState extends State<_EditDialog> {
               Expanded(
                 child: DropdownButtonFormField<String?>(
                   initialValue: _modality,
-                  decoration: const InputDecoration(labelText: 'Modalidad', border: OutlineInputBorder()),
-                  items: const [
-                    DropdownMenuItem<String?>(value: null, child: Text('—')),
-                    DropdownMenuItem<String?>(value: 'individual', child: Text('Individual')),
-                    DropdownMenuItem<String?>(value: 'parejas', child: Text('Parejas')),
-                    DropdownMenuItem<String?>(value: 'equipos', child: Text('Equipos')),
+                  decoration: InputDecoration(labelText: 'comp.modalidad'.tr, border: const OutlineInputBorder()),
+                  items: [
+                    const DropdownMenuItem<String?>(value: null, child: Text('—')),
+                    DropdownMenuItem<String?>(value: 'individual', child: Text('comp.individual'.tr)),
+                    DropdownMenuItem<String?>(value: 'parejas', child: Text('comp.parejas'.tr)),
+                    DropdownMenuItem<String?>(value: 'equipos', child: Text('comp.equipos'.tr)),
                   ],
                   onChanged: (v) => setState(() => _modality = v),
                 ),
@@ -406,8 +409,8 @@ class _EditDialogState extends State<_EditDialog> {
                 child: TextField(
                   controller: _category,
                   maxLength: 20,
-                  decoration: const InputDecoration(
-                      labelText: 'Clasificación', hintText: 'BC1, BC2…', border: OutlineInputBorder(), counterText: ''),
+                  decoration: InputDecoration(
+                      labelText: 'comp.clasificacion'.tr, hintText: 'BC1, BC2…', border: const OutlineInputBorder(), counterText: ''),
                 ),
               ),
               const SizedBox(width: AppSpace.s8),
@@ -415,8 +418,8 @@ class _EditDialogState extends State<_EditDialog> {
                 child: TextField(
                   controller: _location,
                   maxLength: 150,
-                  decoration: const InputDecoration(
-                      labelText: 'Sede', hintText: 'Bogotá', border: OutlineInputBorder(), counterText: ''),
+                  decoration: InputDecoration(
+                      labelText: 'comp.sede'.tr, hintText: 'Bogotá', border: const OutlineInputBorder(), counterText: ''),
                 ),
               ),
             ]),
@@ -426,7 +429,7 @@ class _EditDialogState extends State<_EditDialog> {
                 child: OutlinedButton.icon(
                   onPressed: () => _pickDate(end: false),
                   icon: const Icon(Icons.event, size: 18),
-                  label: Text(_start == null ? 'Fecha *' : _fecha(_start!)),
+                  label: Text(_start == null ? 'comp.fecha'.tr : fechaCorta(_start!)),
                 ),
               ),
               const SizedBox(width: AppSpace.s8),
@@ -434,7 +437,7 @@ class _EditDialogState extends State<_EditDialog> {
                 child: OutlinedButton.icon(
                   onPressed: () => _pickDate(end: true),
                   icon: const Icon(Icons.event_available, size: 18),
-                  label: Text(_end == null ? 'Termina (opcional)' : _fecha(_end!)),
+                  label: Text(_end == null ? 'comp.termina'.tr : fechaCorta(_end!)),
                 ),
               ),
             ]),
@@ -444,8 +447,8 @@ class _EditDialogState extends State<_EditDialog> {
               minLines: 2,
               maxLines: 4,
               maxLength: 1000,
-              decoration: const InputDecoration(
-                  labelText: 'Notas (opcional)', border: OutlineInputBorder(), alignLabelWithHint: true, counterText: ''),
+              decoration: InputDecoration(
+                  labelText: 'comp.notas'.tr, border: const OutlineInputBorder(), alignLabelWithHint: true, counterText: ''),
             ),
             if (_error != null) ...[
               const SizedBox(height: AppSpace.s8),
@@ -455,11 +458,11 @@ class _EditDialogState extends State<_EditDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text('comun.cancelar'.tr)),
         AppButton.primary(
           onPressed: _saving ? null : _save,
           loading: _saving,
-          child: const Text('Guardar'),
+          child: Text('comun.guardar'.tr),
         ),
       ],
     );
@@ -559,18 +562,18 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
   Widget build(BuildContext context) {
     final candidates = _candidates;
     return AlertDialog(
-      title: Text('Convocar · ${widget.competition.name}'),
+      title: Text('comp.convocarTitulo'.trParams({'nombre': widget.competition.name})),
       content: SizedBox(
         width: 440,
         child: candidates == null
             ? const Padding(padding: EdgeInsets.all(AppSpace.s24), child: Center(child: CircularProgressIndicator()))
             : candidates.isEmpty
-                ? Text('No tienes atletas para convocar todavía.',
+                ? Text('comp.sinCandidatos'.tr,
                     style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary))
                 : SizedBox(
                     height: 380,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Text('Al convocar, a cada atleta le llega la notificación con la fecha y la sede.',
+                      Text('comp.convocarInfo'.tr,
                           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                       const SizedBox(height: AppSpace.s8),
                       Expanded(
@@ -582,10 +585,10 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
                                     contentPadding: EdgeInsets.zero,
                                     leading: Icon(Icons.check_circle, color: AppColors.success, size: 22),
                                     title: Text(a.name, style: TextStyle(fontSize: AppType.bodySm)),
-                                    subtitle: Text('Convocado', style: TextStyle(fontSize: AppType.caption)),
+                                    subtitle: Text('comp.convocadoLabel'.tr, style: TextStyle(fontSize: AppType.caption)),
                                     trailing: IconButton(
                                       icon: Icon(Icons.close, size: 18, color: AppColors.iconMuted),
-                                      tooltip: 'Quitar de la convocatoria',
+                                      tooltip: 'comp.quitarConv'.tr,
                                       onPressed: _sending ? null : () => _remove(a.id, a.name),
                                     ),
                                   )
@@ -611,11 +614,11 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
       ),
       actions: [
         TextButton(
-            onPressed: _sending ? null : () => Navigator.pop(context, _changed), child: const Text('Cerrar')),
+            onPressed: _sending ? null : () => Navigator.pop(context, _changed), child: Text('comun.cerrar'.tr)),
         AppButton.primary(
           onPressed: _sending || _picked.isEmpty ? null : _send,
           loading: _sending,
-          child: Text(_picked.isEmpty ? 'Convocar' : 'Convocar (${_picked.length})'),
+          child: Text(_picked.isEmpty ? 'comp.convocar'.tr : 'comp.convocarN'.trParams({'n': '${_picked.length}'})),
         ),
       ],
     );
@@ -681,11 +684,11 @@ class _ResultsDialogState extends State<_ResultsDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Resultados · ${widget.competition.name}'),
+      title: Text('comp.resultadosTitulo'.trParams({'nombre': widget.competition.name})),
       content: SizedBox(
         width: 460,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Text('Cada resultado queda en el palmarés del atleta y se le avisa.',
+          Text('comp.resultadosInfo'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s8),
           Flexible(
@@ -709,11 +712,11 @@ class _ResultsDialogState extends State<_ResultsDialog> {
                           initialValue: _medal[a.athleteId],
                           isDense: true,
                           decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
-                          items: const [
-                            DropdownMenuItem(value: 'oro', child: Text('Oro')),
-                            DropdownMenuItem(value: 'plata', child: Text('Plata')),
-                            DropdownMenuItem(value: 'bronce', child: Text('Bronce')),
-                            DropdownMenuItem(value: 'participacion', child: Text('Participación')),
+                          items: [
+                            DropdownMenuItem(value: 'oro', child: Text('comp.medalla.oro'.tr)),
+                            DropdownMenuItem(value: 'plata', child: Text('comp.medalla.plata'.tr)),
+                            DropdownMenuItem(value: 'bronce', child: Text('comp.medalla.bronce'.tr)),
+                            DropdownMenuItem(value: 'participacion', child: Text('comp.participacion'.tr)),
                           ],
                           onChanged: (v) => setState(() => _medal[a.athleteId] = v ?? 'participacion'),
                         ),
@@ -724,8 +727,8 @@ class _ResultsDialogState extends State<_ResultsDialog> {
                         child: TextField(
                           controller: _position[a.athleteId],
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                              labelText: 'Puesto', border: OutlineInputBorder(), isDense: true),
+                          decoration: InputDecoration(
+                              labelText: 'comp.puestoLabel'.tr, border: const OutlineInputBorder(), isDense: true),
                         ),
                       ),
                     ]),
@@ -741,11 +744,11 @@ class _ResultsDialogState extends State<_ResultsDialog> {
         ]),
       ),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text('comun.cancelar'.tr)),
         AppButton.primary(
           onPressed: _saving ? null : _save,
           loading: _saving,
-          child: const Text('Guardar resultados'),
+          child: Text('comp.guardarResultados'.tr),
         ),
       ],
     );
