@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/reports/report_file_saver.dart';
 import '../../../core/services/athlete_report_service.dart';
@@ -66,13 +67,13 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
       appBar: AppBar(
         backgroundColor: AppColors.white,
         elevation: 0,
-        title: Text('Historial · ${widget.athleteName}',
+        title: Text('hx.titulo'.trParams({'n': widget.athleteName}),
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
           // Informe PDF del atleta (lo arma el servidor con la plantilla estándar).
           IconButton(
-            tooltip: 'Descargar informe PDF',
+            tooltip: 'hx.descargarPdf'.tr,
             onPressed: _downloading ? null : _downloadReport,
             icon: _downloading
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -95,9 +96,8 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
                 Expanded(
                   child: Text(
                     widget.visibleUntil != null
-                        ? '$_first ya no es parte de la entidad. Ves sus evaluaciones hasta el ${_date(widget.visibleUntil!.toLocal())}; '
-                            'lo posterior y el resto de sus datos son solo suyos.'
-                        : 'Todas las evaluaciones de $_first, también las de equipos anteriores. Solo lectura y solo sus lanzamientos.',
+                        ? 'hx.hastaFecha'.trParams({'n': _first, 'f': _date(widget.visibleUntil!.toLocal())})
+                        : 'hx.soloLectura'.trParams({'n': _first}),
                     style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary, height: 1.35),
                   ),
                 ),
@@ -135,7 +135,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: 2),
                         decoration: BoxDecoration(color: AppColors.surfaceVariant, borderRadius: BorderRadius.circular(AppRadius.xl)),
-                        child: Text('Equipo anterior',
+                        child: Text('hx.equipoAnterior'.tr,
                             style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                       ),
                     ],
@@ -199,7 +199,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
       setState(() => _downloading = false);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(error ?? 'No se pudo generar el informe.')));
+        ..showSnackBar(SnackBar(content: Text(error ?? 'hx.noGenerado'.tr)));
       return;
     }
     final fileName = 'informe-${_first.toLowerCase()}-${DateTime.now().toIso8601String().substring(0, 10)}.pdf';
@@ -209,7 +209,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
     if (reportDownloadsDirectly || path == null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('Informe descargado: $fileName')));
+        ..showSnackBar(SnackBar(content: Text('hx.descargado'.trParams({'f': fileName}))));
       return;
     }
     showModalBottomSheet<void>(
@@ -219,18 +219,18 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s4),
-            child: Text('Informe de $_first listo',
+            child: Text('hx.informeListo'.trParams({'n': _first}),
                 style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
-            child: Text('Últimos 90 días, con la plantilla estándar.',
+            child: Text('hx.ultimos90'.tr,
                 style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
           ),
           const SizedBox(height: AppSpace.s8),
           ListTile(
             leading: Icon(Icons.open_in_new_rounded, color: AppColors.primary),
-            title: const Text('Abrir'),
+            title: Text('hx.abrir'.tr),
             onTap: () async {
               Navigator.pop(ctx);
               await openReportFile(path);
@@ -238,10 +238,10 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
           ),
           ListTile(
             leading: Icon(Icons.share_outlined, color: AppColors.primary),
-            title: const Text('Compartir'),
+            title: Text('hx.compartir'.tr),
             onTap: () {
               Navigator.pop(ctx);
-              shareReportFile(path, text: 'Informe de ${widget.athleteName}');
+              shareReportFile(path, text: 'hx.informeDe'.trParams({'n': widget.athleteName}));
             },
           ),
           const SizedBox(height: AppSpace.s8),
@@ -255,7 +255,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
     if (!mounted) return;
     final throws = r.data;
     if (throws == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.error ?? 'No se pudo abrir.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.error ?? 'hx.noAbierto'.tr)));
       return;
     }
     await showModalBottomSheet<void>(
@@ -292,7 +292,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
                   child: Text('${t.order}', style: TextStyle(fontSize: 12, color: AppColors.primary)),
                 ),
                 title: Text([
-                  if (t.box != null) 'Cajón ${t.box}',
+                  if (t.box != null) 'hx.cajonN'.trParams({'n': '${t.box}'}),
                   if (t.distance != null) '${t.distance!.toStringAsFixed(1)} m',
                   if (t.component != null) t.component!,
                   if (t.diagonal != null) t.diagonal!,
