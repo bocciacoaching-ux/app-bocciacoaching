@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/i18n/i18n_dates.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/microcycle.dart';
 import '../../../data/models/training_session.dart';
@@ -45,7 +47,7 @@ class _Event {
   bool get timed => start != null;
   MicrocycleType get type => MicrocycleType.parse(s.microcycleType);
   Color get color => MacroStyle.micro(type);
-  String get title => 'Sesión · ${type.label}';
+  String get title => '${'ag.sesion'.tr} · ${type.label}';
 }
 
 class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScreen> {
@@ -191,7 +193,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text('Mi Calendario',
+        title: Text('menu.miCalendario'.tr,
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.titleSm, color: AppColors.textStrong)),
         actions: const [ProfileMenuButton(), SizedBox(width: AppSpace.s8)],
       ),
@@ -212,15 +214,15 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
     };
 
     final nav = Row(mainAxisSize: MainAxisSize.min, children: [
-      AppButton.secondary(onPressed: () => setState(() => _anchor = _dayOf(DateTime.now())), size: AppButtonSize.sm, color: AppColors.textPrimary, child: const Text('Hoy')),
+      AppButton.secondary(onPressed: () => setState(() => _anchor = _dayOf(DateTime.now())), size: AppButtonSize.sm, color: AppColors.textPrimary, child: Text('tablero.hoy'.tr)),
       const SizedBox(width: AppSpace.s4),
       IconButton(
-        tooltip: 'Anterior',
+        tooltip: 'ag.anterior'.tr,
         icon: const Icon(Icons.chevron_left_rounded),
         onPressed: () => _move(-1),
       ),
       IconButton(
-        tooltip: 'Siguiente',
+        tooltip: 'ag.siguiente'.tr,
         icon: const Icon(Icons.chevron_right_rounded),
         onPressed: () => _move(1),
       ),
@@ -280,9 +282,9 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
         child: Row(children: [
-          for (final d in const ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'])
+          for (var wd = 1; wd <= 7; wd++)
             Expanded(
-              child: Text(d,
+              child: Text(diaCorto(wd),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
             ),
@@ -374,7 +376,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
           Icon(Icons.event_available_outlined, size: 56, color: AppColors.iconMuted),
           const SizedBox(height: AppSpace.s12),
           Text(
-            provider.hasSessions ? 'Sin sesiones en estas semanas' : 'Tu entrenador aún no ha programado sesiones',
+            provider.hasSessions ? 'ag.sinSesionesSemanas'.tr : 'ag.sinProgramadas'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
           ),
@@ -490,7 +492,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
             _detailRow(Icons.checklist_rounded, '${s.totalSections} ejercicios en ${s.totalParts} bloques'),
             if (!s.isCompleted && s.statusKey != 'cancelada' && !canTrain)
               _detailRow(Icons.lock_clock_outlined,
-                  e.day.isAfter(now) ? 'Podrás entrenarla el día de la sesión.' : 'Esta sesión ya pasó: solo se entrena la sesión del día.',
+                  e.day.isAfter(now) ? 'ag.podrasEntrenar'.tr : 'ag.yaPaso'.tr,
                   color: AppColors.warning),
             const SizedBox(height: AppSpace.s16),
             Row(children: [
@@ -509,7 +511,7 @@ class _AthleteSessionCalendarScreenState extends State<AthleteSessionCalendarScr
                           builder: (_) => TrainingPlayerScreen(sessionId: s.trainingSessionId)));
                       if (mounted) _load();
                     }, icon: Icon(s.statusKey == 'en_proceso' ? Icons.play_circle_fill_rounded : Icons.bolt_rounded,
-                        size: 18), child: Text(s.statusKey == 'en_proceso' ? 'Continuar' : 'Entrenar')),
+                        size: 18), child: Text(s.statusKey == 'en_proceso' ? 'ag.continuar'.tr : 'ag.entrenar'.tr)),
                 ),
               ],
             ]),
@@ -546,10 +548,10 @@ String _hhmm(int minutes) {
 }
 
 (String, Color) _statusOf(AthleteSessionSummary s) => switch (s.statusKey) {
-      'terminada' || 'finalizada' => ('Completada', AppColors.success),
-      'en_proceso' => ('En curso', AppColors.inProgress),
-      'cancelada' => ('Cancelada', AppColors.error),
-      _ => ('Programada', AppColors.primary),
+      'terminada' || 'finalizada' => ('ag.completada'.tr, AppColors.success),
+      'en_proceso' => ('ag.enCurso'.tr, AppColors.inProgress),
+      'cancelada' => ('ag.cancelada'.tr, AppColors.error),
+      _ => ('ag.programada'.tr, AppColors.primary),
     };
 
 // ════════════════════════════════════════════════════════════════════
@@ -625,7 +627,7 @@ class _TimeGridState extends State<_TimeGrid> {
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: AppSpace.s6),
                   child: Column(children: [
-                    Text(const ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'][d.weekday - 1],
+                    Text(diaCorto(d.weekday),
                         style: TextStyle(
                             fontSize: AppType.caption,
                             fontWeight: FontWeight.w600,
@@ -662,7 +664,7 @@ class _TimeGridState extends State<_TimeGrid> {
               width: _gutter,
               child: Padding(
                 padding: EdgeInsets.only(top: AppSpace.s4, right: AppSpace.s6),
-                child: Text('Sin hora',
+                child: Text('ag.sinHora'.tr,
                     textAlign: TextAlign.right, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ),
             ),
@@ -953,7 +955,7 @@ class _AgendaCard extends StatelessWidget {
                 const SizedBox(height: AppSpace.s2),
                 Text(
                   [
-                    event.timed ? '${_hhmm(event.start!)} – ${_hhmm(event.end!)}' : 'Sin hora',
+                    event.timed ? '${_hhmm(event.start!)} – ${_hhmm(event.end!)}' : 'ag.sinHora'.tr,
                     if (s.duration > 0) '${s.duration} min',
                     '${s.totalSections} ejercicios',
                   ].join(' · '),

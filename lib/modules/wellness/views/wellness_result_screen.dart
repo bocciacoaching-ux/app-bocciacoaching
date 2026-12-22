@@ -69,7 +69,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
     );
     if (updated is WellnessAssessment && mounted) {
       setState(() => _assessment = updated);
-      ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar('Respuestas actualizadas.'));
+      ScaffoldMessenger.of(context).showSnackBar(AppNotice.snackBar('bn.actualizadas'.tr));
     }
   }
 
@@ -113,8 +113,8 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
           automaticallyImplyLeading: !widget.args.fromSubmission,
           title: Text(
             a.athleteName != null && !WellnessNavigation.isAthlete(context)
-                ? 'Bienestar · ${a.athleteName}'
-                : 'Tu disponibilidad',
+                ? 'bn.bienestarDe'.trParams({'nombre': '${a.athleteName}'})
+                : 'bn.tuDisponibilidad'.tr,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
@@ -126,7 +126,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                   canEdit: _canEdit,
                   onEdit: _edit,
                   onPrimary: _goHome,
-                  primaryLabel: goesHome ? 'Ir al inicio' : 'Volver',
+                  primaryLabel: goesHome ? 'bn.irInicio'.tr : 'bn.volver'.tr,
                   primaryIcon:
                       goesHome ? Icons.home_rounded : Icons.arrow_back_rounded,
                 )
@@ -148,8 +148,8 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                   FollowUpSummaryCard(
                     followUp: a.followUp!,
                     title: WellnessNavigation.isAthlete(context)
-                        ? 'Detalle de tu reporte'
-                        : 'Detalle del reporte',
+                        ? 'bn.detalleTu'.tr
+                        : 'bn.detalle'.tr,
                   ),
                 ],
                 if (feedback.diagnosis.isNotEmpty) ...[
@@ -164,7 +164,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                 if (feedback.trainingActions.isNotEmpty) ...[
                   const SizedBox(height: AppSpace.s16),
                   _ActionList(
-                    title: 'Entrenamiento',
+                    title: 'menu.entrenamiento'.tr,
                     icon: Icons.fitness_center_rounded,
                     actions: feedback.trainingActions,
                     // En rojo el mensaje es directivo.
@@ -175,7 +175,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                 if (feedback.lifestyleActions.isNotEmpty) ...[
                   const SizedBox(height: AppSpace.s12),
                   _ActionList(
-                    title: 'Estilo de vida',
+                    title: 'bn.estiloVida'.tr,
                     icon: Icons.spa_outlined,
                     actions: feedback.lifestyleActions,
                   ),
@@ -186,7 +186,7 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
               if ((a.observations ?? '').trim().isNotEmpty) ...[
                 const SizedBox(height: AppSpace.s12),
                 _Section(
-                  title: 'Observaciones',
+                  title: 'bn.observaciones'.tr,
                   child: Text(a.observations!.trim()),
                 ),
               ],
@@ -205,8 +205,8 @@ class _WellnessResultScreenState extends State<WellnessResultScreen> {
                       ? Icons.home_rounded
                       : Icons.arrow_back_rounded), child: Text(widget.args.fromSubmission ||
                           !Navigator.of(context).canPop()
-                      ? 'Ir al inicio'
-                      : 'Volver')),
+                      ? 'bn.irInicio'.tr
+                      : 'bn.volver'.tr)),
               ),
             ],
           ),
@@ -466,7 +466,7 @@ class _ActionList extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('RECOMENDADO',
+                    Text('bn.recomendado'.tr,
                         style: TextStyle(
                             fontSize: AppType.label,
                             letterSpacing: 1,
@@ -513,10 +513,10 @@ class _AnswersDetail extends StatelessWidget {
     final q = questionnaire;
     final legacy = assessment.isLegacyScale;
     return _Section(
-      title: 'Tus respuestas',
+      title: 'bn.tusRespuestas'.tr,
       icon: Icons.checklist_rounded,
       child: q == null
-          ? Text('Cargando detalle…',
+          ? Text('bn.cargandoDetalle'.tr,
               style: TextStyle(color: AppColors.textSecondary))
           : Column(
               children: [

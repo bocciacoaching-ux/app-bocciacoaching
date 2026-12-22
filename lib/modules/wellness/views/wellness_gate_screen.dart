@@ -101,7 +101,7 @@ class _WellnessGateScreenState extends State<WellnessGateScreen> {
                 child: failed
                     ? _ErrorView(
                         message: provider.errorMessage ??
-                            'No pudimos verificar tu cuestionario de hoy.',
+                            'bn.noVerificado'.tr,
                         onRetry: _check,
                         onLogout: _logout,
                       )
@@ -111,7 +111,7 @@ class _WellnessGateScreenState extends State<WellnessGateScreen> {
                           CircularProgressIndicator(color: AppColors.primary),
                           SizedBox(height: AppSpace.s20),
                           Text(
-                            'Verificando tu bienestar de hoy…',
+                            'bn.verificando'.tr,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                                 fontSize: AppType.body, color: AppColors.textSecondary),
@@ -160,7 +160,7 @@ class _ErrorView extends StatelessWidget {
         TextButton.icon(
           onPressed: onLogout,
           icon: const Icon(Icons.logout_rounded),
-          label: const Text('Cerrar sesión'),
+          label: Text('perfil.cerrarSesion'.tr),
         ),
       ],
     );

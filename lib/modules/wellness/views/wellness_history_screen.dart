@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/errors/wellness_exceptions.dart';
@@ -47,7 +48,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
     if (athleteId == null) {
       setState(() {
         _loading = false;
-        _error = 'No se pudo identificar al atleta.';
+        _error = 'bn.noIdentificado'.tr;
       });
       return;
     }
@@ -83,7 +84,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         title: Text(
-          _isOwn ? 'Mi bienestar' : 'Bienestar · ${name ?? ''}',
+          _isOwn ? 'bn.miBienestar'.tr : 'bn.bienestarDe'.trParams({'nombre': name ?? ''}),
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
@@ -141,7 +142,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
           Icon(Icons.info_outline_rounded,
               size: 48, color: AppColors.iconMuted),
           SizedBox(height: AppSpace.s12),
-          Text(_error ?? 'Sin datos.', textAlign: TextAlign.center),
+          Text(_error ?? 'bn.sinDatos'.tr, textAlign: TextAlign.center),
           SizedBox(height: AppSpace.s16),
           Center(
             child: AppButton.primary(onPressed: _load, icon: Icon(Icons.refresh_rounded), child: Text('Reintentar')),
@@ -159,7 +160,7 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
         if (history.records.isEmpty)
           Padding(
             padding: EdgeInsets.all(AppSpace.s24),
-            child: Text('Aún no hay registros.',
+            child: Text('bn.sinRegistros'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textSecondary)),
           )
