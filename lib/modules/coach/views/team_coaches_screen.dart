@@ -181,7 +181,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
               ],
               const SizedBox(height: AppSpace.s4),
               _info(canManage),
-              if (canManage) ...[
+              if (canManage && !_team.isOrganizationTeam) ...[
                 const SizedBox(height: AppSpace.s16),
                 FilledButton.icon(
                   onPressed: _invite,
@@ -408,7 +408,9 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
           const SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
-              canManage
+              _team.isOrganizationTeam
+                  ? 'Este equipo es de ${_team.organizationName ?? 'una entidad'}. Los atletas y entrenadores solo los agrega la entidad.'
+                  : canManage
                   ? 'Los entrenadores invitados ven y gestionan a los deportistas, entrenamientos y evaluaciones de este equipo. Solo tú (el responsable) puedes invitar o quitar entrenadores.'
                   : 'Como entrenador invitado ves y gestionas a los deportistas, entrenamientos y evaluaciones de este equipo. Solo el responsable invita o quita entrenadores.',
               style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary, height: 1.35),

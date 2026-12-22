@@ -117,7 +117,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
                     padding: const EdgeInsets.only(bottom: AppSpace.s8),
                     child: EntityCard(
                       child: EntityListTile(
-                        leading: EntityAvatar(text: m.organizationName),
+                        leading: EntityAvatar(text: m.organizationName, image: m.organizationLogo),
                         title: m.organizationName,
                         subtitle: '${orgKindLabel(m.kind)} · ${orgRoleLabel(m.role)}'
                             '${m.planName == null ? '' : ' · plan ${m.planName}'}'
@@ -140,12 +140,19 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
         child: EntityCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             EntityListTile(
-              leading: EntityAvatar(text: m.organizationName),
+              leading: EntityAvatar(text: m.organizationName, image: m.organizationLogo),
               title: m.organizationName,
               subtitle: '${orgKindLabel(m.kind)} · te invita como ${orgRoleLabel(m.role).toLowerCase()}'
                   '${m.invitedBy == null || m.invitedBy!.isEmpty ? '' : ' · ${m.invitedBy}'}'
                   '${m.teamName == null ? '' : ' · equipo ${m.teamName}'}',
             ),
+            if ((m.organizationDescription ?? '').isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpace.s8),
+                child: Text(m.organizationDescription!,
+                    maxLines: 3, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
+              ),
             EntityNotice(
               tone: m.cannotAcceptReason == null ? EntityTone.info : EntityTone.warning,
               text: m.cannotAcceptReason ??

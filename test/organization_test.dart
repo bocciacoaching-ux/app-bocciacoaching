@@ -1,4 +1,5 @@
 import 'package:boccia_coaching_app/core/services/organization_service.dart';
+import 'package:boccia_coaching_app/data/models/team.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -58,5 +59,38 @@ void main() {
     expect(m.invitations.single.role, 'athlete');
     expect(m.memberships, isEmpty);
     expect(orgRoleLabel('coach'), 'Entrenador');
+  });
+
+  test('lee el perfil de la entidad y sugiere el identificador fiscal del país', () {
+    final p = OrgProfile.fromJson({
+      'organizationId': 'o1',
+      'name': 'Liga de Córdoba',
+      'kind': 'liga',
+      'countryCode': 'CO',
+      'countryName': 'Colombia',
+      'municipalityName': 'Montería',
+      'taxIdType': 'NIT',
+      'taxId': '900.123.456-7',
+      'foundedOn': '2015-03-12T00:00:00Z',
+      'affiliations': [
+        {'name': 'Fecolboccia', 'kind': 'Federación nacional', 'code': 'LBC-23'},
+      ],
+      'legalComplete': true,
+    });
+    expect(p.location.countryCode, 'CO');
+    expect(p.location.municipalityName, 'Montería');
+    expect(p.foundedOn, DateTime(2015, 3, 12));
+    expect(p.affiliations.single.code, 'LBC-23');
+    expect(taxIdTypesFor('co'), ['NIT']);
+    expect(taxIdTypesFor('MX'), ['RFC']);
+    expect(taxIdTypesFor('JP'), contains('VAT'));
+  });
+
+  test('un equipo de entidad se reconoce para ocultar las invitaciones del entrenador', () {
+    final own = Team.fromJson({'teamId': 't1', 'nameTeam': 'Mi club'});
+    final org = Team.fromJson({'teamId': 't2', 'nameTeam': 'Selección', 'organizationId': 'o1', 'organizationName': 'Liga de Córdoba'});
+    expect(own.isOrganizationTeam, isFalse);
+    expect(org.isOrganizationTeam, isTrue);
+    expect(org.organizationName, 'Liga de Córdoba');
   });
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../data/models/geo.dart';
 import '../constants/app_config.dart';
 import '../network/http_logger.dart';
 
@@ -36,6 +37,10 @@ class OrgSummary {
   final int athletesUsed;
   final DateTime? endsAt;
   final bool isCurrent;
+  final String? shortName;
+
+  /// Logo (data URL) — solo en las entidades que administro.
+  final String? logo;
 
   const OrgSummary({
     required this.id,
@@ -49,6 +54,8 @@ class OrgSummary {
     required this.athletesUsed,
     this.endsAt,
     required this.isCurrent,
+    this.shortName,
+    this.logo,
   });
 
   int get coachesLeft => (coachSeats - coachesUsed).clamp(0, 1 << 30);
@@ -66,6 +73,8 @@ class OrgSummary {
         athletesUsed: _int(j['athletesUsed']),
         endsAt: _date(j['endsAt']),
         isCurrent: j['isCurrent'] == true,
+        shortName: j['shortName'] as String?,
+        logo: j['logo'] as String?,
       );
 }
 
@@ -285,6 +294,8 @@ class MyOrgMembership {
   final DateTime? invitedAt;
   final DateTime? joinedAt;
   final String? cannotAcceptReason;
+  final String? organizationLogo;
+  final String? organizationDescription;
 
   const MyOrgMembership({
     required this.memberId,
@@ -299,6 +310,8 @@ class MyOrgMembership {
     this.invitedAt,
     this.joinedAt,
     this.cannotAcceptReason,
+    this.organizationLogo,
+    this.organizationDescription,
   });
 
   factory MyOrgMembership.fromJson(Map<String, dynamic> j) => MyOrgMembership(
@@ -314,6 +327,8 @@ class MyOrgMembership {
         invitedAt: _date(j['invitedAt']),
         joinedAt: _date(j['joinedAt']),
         cannotAcceptReason: j['cannotAcceptReason'] as String?,
+        organizationLogo: j['organizationLogo'] as String?,
+        organizationDescription: j['organizationDescription'] as String?,
       );
 }
 
@@ -332,6 +347,148 @@ class MyOrganizations {
             .toList(),
       );
 }
+
+class OrgAffiliation {
+  final String name;
+  final String? kind;
+  final String? code;
+  const OrgAffiliation({required this.name, this.kind, this.code});
+  factory OrgAffiliation.fromJson(Map<String, dynamic> j) =>
+      OrgAffiliation(name: '${j['name'] ?? ''}', kind: j['kind'] as String?, code: j['code'] as String?);
+  Map<String, dynamic> toJson() => {'name': name, 'kind': kind, 'code': code};
+}
+
+/// Perfil de la entidad: identidad, ubicación y contacto, datos legales, representante y afiliaciones.
+class OrgProfile {
+  final String organizationId;
+  final String name;
+  final String kind;
+  final String? shortName;
+  final String? description;
+  final String? logo;
+  final String? website;
+  final String? social;
+  final GeoLocation location;
+  final String? postalCode;
+  final String? address;
+  final String? contactEmail;
+  final String? phone;
+  final String? legalName;
+  final String? taxIdType;
+  final String? taxId;
+  final String? registryNumber;
+  final String? registryIssuer;
+  final DateTime? foundedOn;
+  final String? repName;
+  final String? repTitle;
+  final String? repDocType;
+  final String? repDocNumber;
+  final List<OrgAffiliation> affiliations;
+  final bool legalComplete;
+
+  const OrgProfile({
+    required this.organizationId,
+    required this.name,
+    required this.kind,
+    this.shortName,
+    this.description,
+    this.logo,
+    this.website,
+    this.social,
+    this.location = GeoLocation.empty,
+    this.postalCode,
+    this.address,
+    this.contactEmail,
+    this.phone,
+    this.legalName,
+    this.taxIdType,
+    this.taxId,
+    this.registryNumber,
+    this.registryIssuer,
+    this.foundedOn,
+    this.repName,
+    this.repTitle,
+    this.repDocType,
+    this.repDocNumber,
+    this.affiliations = const [],
+    this.legalComplete = false,
+  });
+
+  factory OrgProfile.fromJson(Map<String, dynamic> j) {
+    String? s(String k) {
+      final v = j[k]?.toString();
+      return v == null || v.trim().isEmpty ? null : v;
+    }
+
+    final founded = s('foundedOn');
+    return OrgProfile(
+      organizationId: '${j['organizationId']}',
+      name: '${j['name'] ?? ''}',
+      kind: '${j['kind'] ?? 'liga'}',
+      shortName: s('shortName'),
+      description: s('description'),
+      logo: s('logo'),
+      website: s('website'),
+      social: s('social'),
+      location: GeoLocation.fromJson(j),
+      postalCode: s('postalCode'),
+      address: s('address'),
+      contactEmail: s('contactEmail'),
+      phone: s('phone'),
+      legalName: s('legalName'),
+      taxIdType: s('taxIdType'),
+      taxId: s('taxId'),
+      registryNumber: s('registryNumber'),
+      registryIssuer: s('registryIssuer'),
+      // Solo fecha: se toma el día tal cual (sin pasar a hora local).
+      foundedOn: founded == null ? null : DateTime.tryParse(founded.length >= 10 ? founded.substring(0, 10) : founded),
+      repName: s('repName'),
+      repTitle: s('repTitle'),
+      repDocType: s('repDocType'),
+      repDocNumber: s('repDocNumber'),
+      affiliations: (j['affiliations'] as List? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(OrgAffiliation.fromJson)
+          .toList(),
+      legalComplete: j['legalComplete'] == true,
+    );
+  }
+}
+
+/// Tipos de identificación fiscal sugeridos según el país (ISO 3166-1 alfa-2).
+List<String> taxIdTypesFor(String? countryCode) => switch ((countryCode ?? '').toUpperCase()) {
+      'CO' => ['NIT'],
+      'CL' => ['RUT'],
+      'MX' => ['RFC'],
+      'AR' => ['CUIT'],
+      'PE' || 'EC' || 'PY' || 'PA' || 'NI' => ['RUC'],
+      'BR' => ['CNPJ'],
+      'ES' => ['NIF', 'CIF'],
+      'US' || 'PR' => ['EIN'],
+      'VE' => ['RIF'],
+      'UY' => ['RUT'],
+      'BO' || 'GT' || 'SV' || 'CU' => ['NIT'],
+      'CR' => ['Cédula jurídica'],
+      'HN' => ['RTN'],
+      'DO' => ['RNC'],
+      'PT' => ['NIPC'],
+      'FR' => ['SIREN', 'SIRET'],
+      'IT' => ['Codice fiscale', 'Partita IVA'],
+      'DE' => ['Steuernummer', 'USt-IdNr.'],
+      'GB' => ['Company number', 'VAT'],
+      'CA' => ['Business Number (BN)'],
+      _ => ['Identificación fiscal', 'VAT'],
+    };
+
+/// Documentos de identidad comunes para el representante legal.
+const representativeDocTypes = [
+  'Cédula de ciudadanía',
+  'Cédula de identidad',
+  'DNI',
+  'Pasaporte',
+  'Cédula de extranjería',
+  'Documento nacional de identidad',
+];
 
 class OrgResult<T> {
   final T? data;
@@ -432,6 +589,18 @@ class OrganizationService {
       'No se pudo cargar el rendimiento.',
     );
   }
+
+  Future<OrgResult<OrgProfile>> profile(String orgId) => _call(
+        () => HttpLogger.get(Uri.parse('$_base/$orgId/profile'), showErrorNotices: false),
+        (d) => OrgProfile.fromJson(d as Map<String, dynamic>),
+        'No se pudo cargar el perfil de la entidad.',
+      );
+
+  Future<OrgResult<OrgProfile>> saveProfile(String orgId, Map<String, dynamic> body) => _call(
+        () => HttpLogger.put(Uri.parse('$_base/$orgId/profile'), headers: _json, showErrorNotices: false, body: jsonEncode(body)),
+        (d) => OrgProfile.fromJson(d as Map<String, dynamic>),
+        'No se pudo guardar el perfil.',
+      );
 
   // ── Entrenadores y atletas ──
   Future<OrgResult<MyOrganizations>> myOrganizations() => _call(
