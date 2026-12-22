@@ -194,29 +194,42 @@ class _CompetitionsScreenState extends State<CompetitionsScreen> {
         ]),
         if (c.status != 'cancelled') ...[
           const SizedBox(height: AppSpace.s8),
-          Row(children: [
-            if (c.status == 'scheduled') ...[
-              Expanded(
-                child: AppButton.secondary(
-                  onPressed: () => _convoke(c),
-                  size: AppButtonSize.sm,
-                  color: AppColors.primaryStrong,
-                  icon: const Icon(Icons.campaign_outlined, size: 18),
-                  child: Text('comp.convocar'.tr),
-                ),
-              ),
+          // «Convocar» ocupa lo que necesita y «Registrar resultados» el resto,
+          // para que su texto entre en una línea; si no entran (pantallas
+          // angostas), los botones se apilan.
+          LayoutBuilder(builder: (context, box) {
+            final convoke = c.status == 'scheduled'
+                ? AppButton.secondary(
+                    onPressed: () => _convoke(c),
+                    size: AppButtonSize.sm,
+                    color: AppColors.primaryStrong,
+                    expand: box.maxWidth < 330,
+                    icon: const Icon(Icons.campaign_outlined, size: 18),
+                    child: Text('comp.convocar'.tr),
+                  )
+                : null;
+            final results = AppButton.secondary(
+              onPressed: c.athletes.isEmpty ? null : () => _results(c),
+              size: AppButtonSize.sm,
+              color: AppColors.primaryStrong,
+              expand: true,
+              icon: const Icon(Icons.military_tech_outlined, size: 18),
+              child: Text(c.status == 'done' ? 'comp.corregirResultados'.tr : 'comp.registrarResultados'.tr),
+            );
+            if (convoke == null) return results;
+            if (box.maxWidth < 330) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                results,
+                const SizedBox(height: AppSpace.s8),
+                convoke,
+              ]);
+            }
+            return Row(children: [
+              convoke,
               const SizedBox(width: AppSpace.s8),
-            ],
-            Expanded(
-              child: AppButton.secondary(
-                onPressed: c.athletes.isEmpty ? null : () => _results(c),
-                size: AppButtonSize.sm,
-                color: AppColors.primaryStrong,
-                icon: const Icon(Icons.military_tech_outlined, size: 18),
-                child: Text(c.status == 'done' ? 'comp.corregirResultados'.tr : 'comp.registrarResultados'.tr),
-              ),
-            ),
-          ]),
+              Expanded(child: results),
+            ]);
+          }),
         ],
       ]),
     );

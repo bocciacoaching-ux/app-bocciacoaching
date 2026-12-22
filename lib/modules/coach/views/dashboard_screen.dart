@@ -371,8 +371,6 @@ class _DashboardScreenState extends State<DashboardScreen>
             children: [
               // Evaluaciones guardadas sin conexión, pendientes de enviarse.
               const PendingSyncBanner(),
-              // Competencias programadas más cercanas (toca para gestionarlas).
-              const UpcomingCompetitionsCard(athlete: false),
               _isNewUser ? _buildEmptyStateContent() : _buildContent(),
             ],
           ),
@@ -1171,6 +1169,8 @@ class _DashboardScreenState extends State<DashboardScreen>
       tourKeys: _tourKeys,
       firstName: session?.firstName ?? '',
       setupCard: _buildSetupCard(),
+      // Competencias programadas más cercanas (toca para gestionarlas).
+      belowGreeting: const UpcomingCompetitionsCard(athlete: false),
       tip: 'tablero.tipFuerza'.tr,
       previewKpis: [
         CoachKpi(Icons.groups_rounded, AppColors.primary, 'menu.atletas'.tr, '$_totalAthletes',

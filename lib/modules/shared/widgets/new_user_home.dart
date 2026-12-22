@@ -16,6 +16,9 @@ class NewUserHome extends StatelessWidget {
   final String tip;
   final List<CoachKpi> previewKpis;
 
+  /// Va justo debajo del saludo (p. ej. las próximas competencias).
+  final Widget? belowGreeting;
+
   /// Marcas para el recorrido de bienvenida.
   final HomeTourKeys? tourKeys;
 
@@ -26,6 +29,7 @@ class NewUserHome extends StatelessWidget {
     required this.setupCard,
     required this.tip,
     required this.previewKpis,
+    this.belowGreeting,
   });
 
   static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -67,6 +71,7 @@ class NewUserHome extends StatelessWidget {
         const SizedBox(height: AppSpace.s8),
         hero,
         const SizedBox(height: AppSpace.s16),
+        if (belowGreeting != null) belowGreeting!,
         if (wide)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(flex: 5, child: setupCard),
