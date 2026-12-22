@@ -195,6 +195,9 @@ class OrgMember {
   final List<String> teams;
   final DateTime? invitedAt;
 
+  /// Antiguos atletas: cuándo salieron. La entidad ve su historial hasta esta fecha.
+  final DateTime? endedAt;
+
   const OrgMember({
     required this.memberId,
     this.userId,
@@ -205,9 +208,13 @@ class OrgMember {
     this.category,
     this.teams = const [],
     this.invitedAt,
+    this.endedAt,
   });
 
   bool get isPending => status == 'invited';
+
+  /// Salió de la entidad: `removed` (lo retiró la entidad) o `left` (se fue).
+  bool get isFormer => status == 'removed' || status == 'left';
 
   factory OrgMember.fromJson(Map<String, dynamic> j) => OrgMember(
         memberId: '${j['memberId']}',
@@ -219,6 +226,7 @@ class OrgMember {
         category: j['category'] as String?,
         teams: _strings(j['teams']),
         invitedAt: _date(j['invitedAt']),
+        endedAt: _date(j['endedAt']),
       );
 }
 
@@ -518,6 +526,13 @@ class OrganizationService {
         () => HttpLogger.get(Uri.parse('$_base/$orgId/home'), showErrorNotices: false),
         (d) => OrgHome.fromJson(d as Map<String, dynamic>),
         'No se pudo cargar el inicio.',
+      );
+
+  /// Atletas que salieron de la entidad (su historial queda visible hasta la salida).
+  Future<OrgResult<List<OrgMember>>> formerAthletes(String orgId) => _call(
+        () => HttpLogger.get(Uri.parse('$_base/$orgId/former-athletes'), showErrorNotices: false),
+        (d) => (d as List).whereType<Map<String, dynamic>>().map(OrgMember.fromJson).toList(),
+        'No se pudieron cargar los antiguos atletas.',
       );
 
   Future<OrgResult<List<OrgMember>>> members(String orgId) => _call(
