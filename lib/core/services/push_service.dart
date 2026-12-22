@@ -16,6 +16,7 @@ import '../network/app_messenger.dart';
 import '../network/http_logger.dart';
 import 'auth_service.dart';
 import 'time_zone_service.dart';
+import '../i18n/language_controller.dart';
 
 /// Mensajes que llegan con la app cerrada o en segundo plano (Android/iOS).
 /// El sistema muestra la notificación solo; aquí no hay nada más que hacer.
@@ -120,6 +121,8 @@ abstract final class PushService {
         'platform': _platform,
         // Zona horaria del dispositivo: la API la usa para los recordatorios.
         'timeZone': TimeZoneService.instance.timeZone,
+        // Idioma efectivo: el servidor manda notificaciones y push en este idioma.
+        'language': LanguageController.instance.code,
       }),
       showErrorNotices: false,
     );

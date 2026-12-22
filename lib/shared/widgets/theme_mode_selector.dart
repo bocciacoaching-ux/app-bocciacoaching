@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_controller.dart';
@@ -19,7 +20,7 @@ class ThemeModeSelector extends StatelessWidget {
         final current = ThemeController.instance.mode;
         return Semantics(
           container: true,
-          label: 'Tema de la app',
+          label: 'theme.semantica'.tr,
           child: Container(
             padding: const EdgeInsets.all(AppSpace.s2),
             decoration: BoxDecoration(
@@ -50,7 +51,7 @@ class _Option extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: mode == AppThemeMode.system ? 'Automático, igual que el dispositivo' : mode.label,
+      label: mode == AppThemeMode.system ? 'theme.autoSemantica'.tr : _label(mode),
       excludeSemantics: true,
       child: Material(
         color: selected ? AppColors.surface : Colors.transparent,
@@ -68,7 +69,7 @@ class _Option extends StatelessWidget {
                 Icon(mode.icon, size: 18, color: fg),
                 const SizedBox(height: AppSpace.s2),
                 Text(
-                  mode.label,
+                  _label(mode),
                   style: TextStyle(
                     fontSize: AppType.caption,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -83,3 +84,10 @@ class _Option extends StatelessWidget {
     );
   }
 }
+
+/// Nombre del tema en el idioma de la app.
+String _label(AppThemeMode mode) => switch (mode) {
+      AppThemeMode.system => 'theme.auto'.tr,
+      AppThemeMode.light => 'theme.claro'.tr,
+      AppThemeMode.dark => 'theme.oscuro'.tr,
+    };

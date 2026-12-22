@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -178,9 +179,9 @@ class _LoginScreenState extends State<LoginScreen>
     } else {
       final status = result?['statusCode'];
       final message = (status == 401 || status == 400 || result == null)
-          ? 'El correo o la contraseña no son correctos.'
+          ? 'login.credenciales'.tr
           : (result['message'] as String?) ??
-              'No se pudo iniciar sesión. Inténtalo de nuevo.';
+              'login.error'.tr;
       setState(() => _errorMessage = message);
       // La contraseña se borra para reescribirla; el correo se conserva.
       if (status == 401 || status == 400 || result == null) {
@@ -215,7 +216,7 @@ class _LoginScreenState extends State<LoginScreen>
       _goToNextScreen();
     } else {
       setState(() => _errorMessage = (result['message'] as String?) ??
-          'No se pudo iniciar sesión con Google. Inténtalo de nuevo.');
+          'login.errorGoogle'.tr);
     }
   }
 
@@ -361,7 +362,7 @@ class _LoginScreenState extends State<LoginScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '¡Bienvenido!',
+            'login.bienvenido'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: AppType.headline,
@@ -375,7 +376,7 @@ class _LoginScreenState extends State<LoginScreen>
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                '¿Primera vez en Boccia Coaching? ',
+                'login.primeraVez'.tr,
                 style: TextStyle(
                   fontSize: AppType.body,
                   color: AppColors.textSecondary,
@@ -384,7 +385,7 @@ class _LoginScreenState extends State<LoginScreen>
               GestureDetector(
                 onTap: () => Navigator.of(context).pushNamed('/register'),
                 child: Text(
-                  'Regístrate',
+                  'login.registrate'.tr,
                   style: TextStyle(
                     fontSize: AppType.body,
                     color: AppColors.primary,
@@ -408,7 +409,7 @@ class _LoginScreenState extends State<LoginScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _label('Tu correo electrónico'),
+                _label('login.correo'.tr),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -426,7 +427,7 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
                 const SizedBox(height: AppSpace.s16),
 
-                _label('Tu contraseña'),
+                _label('login.contrasena'.tr),
                 TextFormField(
                   controller: _passwordController,
                   focusNode: _passwordFocus,
@@ -449,8 +450,8 @@ class _LoginScreenState extends State<LoginScreen>
                         size: 20,
                       ),
                       tooltip: _obscure
-                          ? 'Mostrar contraseña'
-                          : 'Ocultar contraseña',
+                          ? 'login.mostrar'.tr
+                          : 'login.ocultar'.tr,
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                   ),
@@ -465,7 +466,7 @@ class _LoginScreenState extends State<LoginScreen>
                             size: 16, color: AppColors.warning),
                         SizedBox(width: AppSpace.s6),
                         Text(
-                          'Bloq Mayús está activado',
+                          'login.bloqMayus'.tr,
                           style: TextStyle(
                               fontSize: AppType.bodySm, color: AppColors.warning),
                         ),
@@ -484,7 +485,7 @@ class _LoginScreenState extends State<LoginScreen>
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: Text(
-                      '¿Olvidaste tu contraseña?',
+                      'login.olvidaste'.tr,
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: AppType.body,
@@ -504,7 +505,7 @@ class _LoginScreenState extends State<LoginScreen>
                 ],
                 if (_slowServer) ...[
                   _noticeBanner(Icons.hourglass_top_rounded,
-                      'El servidor está despertando, puede tardar hasta un minuto. No cierres la app.'),
+                      'login.servidor'.tr),
                   const SizedBox(height: AppSpace.s12),
                 ],
 
@@ -519,7 +520,7 @@ class _LoginScreenState extends State<LoginScreen>
                               color: AppColors.white,
                             ),
                           )
-                        : const Text('Iniciar sesión')),
+                        : Text('login.entrar'.tr)),
                 ),
               ],
             ),
@@ -535,7 +536,7 @@ class _LoginScreenState extends State<LoginScreen>
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
                 child: Text(
-                  'O inicia sesión con',
+                  'login.oIniciaCon'.tr,
                   style: TextStyle(
                     fontSize: AppType.body,
                     color: AppColors.textSecondary,
@@ -569,7 +570,7 @@ class _LoginScreenState extends State<LoginScreen>
                           height: 20,
                         ),
                         const SizedBox(width: AppSpace.s8),
-                        const Text('Continuar con Google'),
+                        Text('login.google'.tr),
                       ],
                     )),
           ),
