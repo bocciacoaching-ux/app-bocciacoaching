@@ -15,7 +15,10 @@ String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
 class AthleteEvaluationHistoryScreen extends StatefulWidget {
   final String athleteId;
   final String athleteName;
-  const AthleteEvaluationHistoryScreen({super.key, required this.athleteId, required this.athleteName});
+
+  /// Lo consulta una entidad de la que el atleta ya salió: solo ve lo anterior a esta fecha.
+  final DateTime? visibleUntil;
+  const AthleteEvaluationHistoryScreen({super.key, required this.athleteId, required this.athleteName, this.visibleUntil});
 
   @override
   State<AthleteEvaluationHistoryScreen> createState() => _AthleteEvaluationHistoryScreenState();
@@ -78,7 +81,10 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
                 const SizedBox(width: AppSpace.s8),
                 Expanded(
                   child: Text(
-                    'Todas las evaluaciones de $_first, también las de equipos anteriores. Solo lectura y solo sus lanzamientos.',
+                    widget.visibleUntil != null
+                        ? '$_first ya no es parte de la entidad. Ves sus evaluaciones hasta el ${_date(widget.visibleUntil!.toLocal())}; '
+                            'lo posterior y el resto de sus datos son solo suyos.'
+                        : 'Todas las evaluaciones de $_first, también las de equipos anteriores. Solo lectura y solo sus lanzamientos.',
                     style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary, height: 1.35),
                   ),
                 ),

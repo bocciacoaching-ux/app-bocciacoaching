@@ -144,6 +144,7 @@ class EntityMembersTab extends StatefulWidget {
 
 class _EntityMembersTabState extends State<EntityMembersTab> {
   List<OrgMember>? _members;
+  List<OrgMember> _former = const [];
   String? _error;
   String _filter = 'athlete';
 
@@ -154,10 +155,14 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
   }
 
   Future<void> _load() async {
-    final r = await OrganizationService.instance.members(widget.org.id);
+    final service = OrganizationService.instance;
+    final results = await Future.wait([service.members(widget.org.id), service.formerAthletes(widget.org.id)]);
     if (!mounted) return;
+    final r = results[0];
     setState(() {
       _members = r.data ?? _members;
+      _former = results[1].data ?? _former;
+      if (_filter == 'former' && _former.isEmpty) _filter = 'athlete';
       _error = r.error;
     });
   }
@@ -165,6 +170,7 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
   List<OrgMember> get _visible {
     final all = _members ?? const <OrgMember>[];
     return switch (_filter) {
+      'former' => _former,
       'invited' => all.where((m) => m.isPending).toList(),
       'coach' => all.where((m) => !m.isPending && m.role == 'coach').toList(),
       _ => all.where((m) => !m.isPending && m.role == 'athlete').toList(),
@@ -177,7 +183,8 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
       title: m.isPending ? 'Cancelar invitación' : 'Retirar a ${m.name}',
       message: m.isPending
           ? 'La invitación a ${m.email ?? m.name} dejará de ser válida y su cupo quedará libre.'
-          : 'Sale de la entidad y de sus equipos, y su cupo queda libre. Sus datos siguen siendo suyos.',
+          : 'Sale de la entidad y de sus equipos, y su cupo queda libre. Sus entrenamientos, evaluaciones y demás datos '
+              'siguen siendo suyos.${m.role == 'athlete' ? ' Tú conservas su historial de evaluaciones hasta hoy.' : ''}',
       confirmLabel: m.isPending ? 'Cancelar invitación' : 'Retirar',
       icon: Icons.person_remove_outlined,
     );
@@ -187,6 +194,10 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
     entitySnack(context, r.ok ? (r.message ?? 'Listo.') : r.error!, error: !r.ok);
     if (r.ok) widget.onChanged();
   }
+
+  void _openFormer(OrgMember m) => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => AthleteEvaluationHistoryScreen(athleteId: m.userId!, athleteName: m.name, visibleUntil: m.endedAt),
+      ));
 
   Future<void> _resend(OrgMember m) async {
     final r = await OrganizationService.instance.resend(widget.org.id, m.memberId);
@@ -213,12 +224,21 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
             ButtonSegment(value: 'athlete', label: Text('Atletas $athletes')),
             ButtonSegment(value: 'coach', label: Text('Entrenadores $coaches')),
             ButtonSegment(value: 'invited', label: Text('Invitaciones $pending')),
+            if (_former.isNotEmpty) ButtonSegment(value: 'former', label: Text('Retirados ${_former.length}')),
           ],
           selected: {_filter},
           showSelectedIcon: false,
           onSelectionChanged: (s) => setState(() => _filter = s.first),
         ),
         const SizedBox(height: AppSpace.s12),
+        if (_filter == 'former')
+          const Padding(
+            padding: EdgeInsets.only(bottom: AppSpace.s12),
+            child: EntityNotice(
+              text: 'Atletas que ya no son parte de la entidad. Ves su historial de evaluaciones hasta el día en que '
+                  'salieron; sus entrenamientos y lo que registren después son solo suyos.',
+            ),
+          ),
         if (_visible.isEmpty)
           EntityEmpty(
             icon: Icons.groups_2_outlined,
@@ -230,6 +250,21 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
           EntityCard(
             child: Column(children: [
               for (final m in _visible)
+                if (m.isFormer)
+                  EntityListTile(
+                    leading: EntityAvatar(text: m.name),
+                    title: m.name,
+                    subtitle: [
+                      if (m.category != null && m.category!.isNotEmpty) m.category!,
+                      '${m.status == 'left' ? 'Salió' : 'Retirado'}${m.endedAt == null ? '' : ' el ${entityDate(m.endedAt!)}'}',
+                    ].join(' · '),
+                    onTap: m.userId == null ? null : () => _openFormer(m),
+                    trailing: TextButton(
+                      onPressed: m.userId == null ? null : () => _openFormer(m),
+                      child: const Text('Ver historial'),
+                    ),
+                  )
+                else
                 EntityListTile(
                   leading: EntityAvatar(text: m.name),
                   title: m.name,

@@ -93,4 +93,18 @@ void main() {
     expect(org.isOrganizationTeam, isTrue);
     expect(org.organizationName, 'Liga de Córdoba');
   });
+
+  test('un antiguo atleta trae la fecha de salida', () {
+    final m = OrgMember.fromJson({
+      'memberId': 'm1',
+      'userId': 'u1',
+      'name': 'Nicol',
+      'role': 'athlete',
+      'status': 'removed',
+      'endedAt': '2026-12-20T15:00:00Z',
+    });
+    expect(m.isFormer, isTrue);
+    expect(m.isPending, isFalse);
+    expect(m.endedAt!.toUtc(), DateTime.utc(2026, 12, 20, 15));
+  });
 }
