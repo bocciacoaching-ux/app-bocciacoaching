@@ -97,7 +97,7 @@ class EntityTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg) = _toneColors(tone);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s2),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.full)),
       child: Text(text, style: TextStyle(color: fg, fontSize: AppType.caption, fontWeight: FontWeight.w700)),
     );
