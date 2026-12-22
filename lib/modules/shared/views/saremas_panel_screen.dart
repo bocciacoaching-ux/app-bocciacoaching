@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/saremas_provider.dart';
 import '../../../data/providers/session_provider.dart';
@@ -41,7 +42,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
   final TextEditingController _athleteSearchController =
       TextEditingController();
   final TextEditingController _evalNameController =
-      TextEditingController(text: 'Evaluación SAREMAS+');
+      TextEditingController(text: 'sx.nombreDefecto'.tr);
 
   // Pruebas diseñadas por el entrenador (la estándar siempre va primero).
   List<SaremasTemplate> _templates = [SaremasTemplate.standard()];
@@ -99,7 +100,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: Text(
-          'SAREMAS+ - Inicio',
+          'sx.tituloInicio'.tr,
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -123,7 +124,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Configurar Nueva Evaluación',
+                'dx.configurar'.tr,
                 style: TextStyle(
                   fontSize: AppType.title,
                   fontWeight: FontWeight.bold,
@@ -132,7 +133,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               ),
               const SizedBox(height: AppSpace.s8),
               Text(
-                'SAREMAS+ — ${provider.templateName}: ${provider.planLength} lanzamientos',
+                'sx.plantillaLanz'.trParams({'t': provider.templateName, 'n': '${provider.planLength}'}),
                 style: TextStyle(
                   fontSize: AppType.body,
                   color: AppColors.textSecondary,
@@ -142,7 +143,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               TextField(
                 controller: _evalNameController,
                 decoration: InputDecoration(
-                  labelText: 'Nombre de la Evaluación',
+                  labelText: 'dx.nombreEval'.tr,
                   filled: true,
                   fillColor: AppColors.background,
                   border: OutlineInputBorder(
@@ -154,7 +155,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               ),
               const SizedBox(height: AppSpace.s24),
               Text(
-                'Seleccionar atleta',
+                'sx.seleccionarAtleta'.tr,
                 style: TextStyle(
                   fontSize: AppType.bodyLg,
                   fontWeight: FontWeight.bold,
@@ -168,7 +169,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: AppSpace.s8),
                   child: Text(
-                    'Selecciona el atleta que vas a evaluar',
+                    'sx.seleccionaEvaluar'.tr,
                     style: TextStyle(
                       color: AppColors.warning,
                       fontSize: AppType.bodySm,
@@ -217,7 +218,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text('Iniciar evaluación')),
+                    : Text('dx.iniciarEval'.tr)),
             ],
           ),
         ),
@@ -235,7 +236,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           children: [
             Expanded(
               child: Text(
-                'Prueba a aplicar',
+                'sx.pruebaAplicar'.tr,
                 style: TextStyle(
                   fontSize: AppType.bodyLg,
                   fontWeight: FontWeight.bold,
@@ -246,7 +247,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             TextButton.icon(
               onPressed: _openDesigner,
               icon: const Icon(Icons.design_services_outlined, size: 18),
-              label: const Text('Diseñar pruebas'),
+              label: Text('sx.disenarPruebas'.tr),
             ),
           ],
         ),
@@ -302,7 +303,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
             SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
-                'No hay atletas registrados en el equipo. Agrega atletas al equipo antes de crear una evaluación.',
+                'dx.sinAtletasEquipo'.tr,
                 style: TextStyle(fontSize: AppType.bodySm, color: AppColors.warning, height: 1.4),
               ),
             ),
@@ -339,8 +340,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           focusNode: focusNode,
           decoration: InputDecoration(
             hintText: provider.selectedAthletes.isEmpty
-                ? 'Buscar atleta del equipo…'
-                : 'Cambiar atleta…',
+                ? 'dx.buscarAtleta'.tr
+                : 'sx.cambiarAtleta'.tr,
             prefixIcon: const Icon(Icons.person_search_outlined),
             filled: true,
             fillColor: AppColors.background,
@@ -437,17 +438,13 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     if (activeEval == null || activeEval.saremasEvalId.isEmpty || !mounted || !context.mounted) {
       return false;
     }
-    final who = activeEval.athleteName.isEmpty ? '' : ' de ${activeEval.athleteName}';
+    final who = activeEval.athleteName.isEmpty ? '' : 'sx.deNombre'.trParams({'n': activeEval.athleteName});
     final shouldResume = await AppDialog.warning(
       context,
-      title: 'Evaluación pendiente',
-      message:
-          'Ya existe una evaluación SAREMAS+ pendiente$who '
-          'con ${activeEval.completedThrowsCount} lanzamientos registrados. '
-          '¿Deseas continuarla? No es posible crear una nueva mientras exista una pendiente; '
-          'si deseas iniciar otra, primero descarta la activa desde la pantalla de evaluaciones.',
-      confirmLabel: 'Continuar pendiente',
-      cancelLabel: 'Cancelar',
+      title: 'ev.pendienteTitulo'.tr,
+      message: 'sx.pendienteMsj'.trParams({'quien': who, 'n': '${activeEval.completedThrowsCount}'}),
+      confirmLabel: 'dx.continuarPendiente'.tr,
+      cancelLabel: 'comun.cancelar'.tr,
       icon: Icons.assignment_late_outlined,
     );
     if (shouldResume && mounted) {
@@ -493,7 +490,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               ),
             ),
             Text(
-              'Lanzamiento ${provider.currentThrowNumber} de ${provider.totalShotsCount}',
+              'sx.lanzamientoDe'.trParams({'a': '${provider.currentThrowNumber}', 'b': '${provider.totalShotsCount}'}),
               style: TextStyle(
                 fontSize: AppType.bodySm,
                 color: AppColors.textSecondary,
@@ -522,7 +519,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           if (!EvaluationWorkspace.showsStatsPanel(context))
           Builder(
             builder: (ctx) => IconButton(
-              tooltip: 'Estadísticas',
+              tooltip: 'dx.estadisticas'.tr,
               onPressed: () => Scaffold.of(ctx).openEndDrawer(),
               icon: Container(
                 padding: const EdgeInsets.all(AppSpace.s6),
@@ -581,7 +578,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 ),
                 const SizedBox(width: AppSpace.s8),
                 Text(
-                  'Diagonal $diagonal',
+                  'sx.diagonal'.trParams({'d': diagonal}),
                   style: TextStyle(
                     fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.bold,
@@ -597,7 +594,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Text(
-                    'Bloque ${provider.currentBlock} de ${provider.blockCount}',
+                    'sx.bloqueDe'.trParams({'a': '${provider.currentBlock}', 'b': '${provider.blockCount}'}),
                     style: TextStyle(
                       fontSize: AppType.label,
                       fontWeight: FontWeight.w600,
@@ -626,7 +623,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   const SizedBox(height: AppSpace.s16),
                   // ── Componente técnico (etiqueta fija) ──────────────
                   Text(
-                    'Componente Técnico',
+                    'sx.componente'.tr,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: AppType.bodyLg,
@@ -654,7 +651,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          '¿Qué hizo el atleta?',
+                          'sx.queHizo'.tr,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: AppType.bodyLg,
@@ -670,7 +667,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                             borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                           child: Text(
-                            'Puntaje ${provider.currentScore}',
+                            'sx.puntajeN'.trParams({'n': '${provider.currentScore}'}),
                             style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: AppType.label),
                           ),
                         ),
@@ -678,7 +675,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   ),
                   const SizedBox(height: AppSpace.s4),
                   Text(
-                    'Toca la jugada que más se parece. Mantén presionada una para verla en grande.',
+                    'sx.tocaJugada'.tr,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: AppSpace.s8),
@@ -701,7 +698,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   Row(
                     children: [
                       Text(
-                        'Causa del fallo',
+                        'sx.causaFallo'.tr,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: AppType.bodyLg,
@@ -729,7 +726,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   Row(
                     children: [
                       Text(
-                        'Observación',
+                        'sx.observacion'.tr,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: AppType.bodyLg,
@@ -753,7 +750,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     controller: provider.observationsController,
                     maxLines: 3,
                     decoration: InputDecoration(
-                      hintText: 'Agrega tus comentarios...',
+                      hintText: 'dx.comentarios'.tr,
                       filled: true,
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(
@@ -859,8 +856,8 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
           ),
           child: Text(
             hasData
-                ? 'Editar posición en cancha'
-                : 'Marcar posición en cancha',
+                ? 'sx.editarPosicion'.tr
+                : 'sx.marcarPosicion'.tr,
           ),
         ),
         if (hasData) ...[
@@ -893,7 +890,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Distancia estimada',
+                        'sx.distanciaEstimada'.tr,
                         style: TextStyle(
                           fontSize: AppType.caption,
                           color: AppColors.textSecondary,
@@ -917,7 +914,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   },
                   icon: const Icon(Icons.close, size: 18),
                   color: AppColors.iconMuted,
-                  tooltip: 'Borrar posiciones',
+                  tooltip: 'sx.borrarPosiciones'.tr,
                 ),
               ],
             ),
@@ -1020,9 +1017,9 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Posición de la salida',
-                              style: TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.w900),
+                            Text(
+                              'sx.posicionSalida'.tr,
+                              style: const TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.w900),
                             ),
                             const SizedBox(height: AppSpace.s4),
                             Wrap(
@@ -1032,14 +1029,14 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                                 _headerChip(Icons.circle, 'Diagonal ${provider.currentDiagonal}', dot: teamColor),
                                 _headerChip(Icons.grid_view_rounded, 'Box $launchBox'),
                                 _headerChip(Icons.tag_rounded,
-                                    'Lanzamiento ${provider.zoneThrowNumber} de ${provider.planLength}'),
+                                    'sx.lanzamientoDe'.trParams({'a': '${provider.zoneThrowNumber}', 'b': '${provider.planLength}'})),
                               ],
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Cerrar',
+                        tooltip: 'comun.cerrar'.tr,
                         onPressed: () => Navigator.of(dialogContext).pop(),
                         icon: const Icon(Icons.close_rounded, color: AppColors.white),
                       ),
@@ -1085,7 +1082,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: AppButton.secondary(onPressed: () => Navigator.of(dialogContext).pop(), color: AppColors.textSecondary, child: const Text('Cancelar')),
+                        child: AppButton.secondary(onPressed: () => Navigator.of(dialogContext).pop(), color: AppColors.textSecondary, child: Text('comun.cancelar'.tr)),
                       ),
                       const SizedBox(width: AppSpace.s12),
                       Expanded(
@@ -1141,22 +1138,22 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       runSpacing: AppSpace.s8,
       children: [
         _buildSingleCauseChip(
-          label: 'Fuerza',
+          label: 'dx.fuerzaLabel'.tr,
           isSelected: provider.tagFuerza,
           onTap: provider.toggleTagFuerza,
         ),
         _buildSingleCauseChip(
-          label: 'Cadencia',
+          label: 'dx.cadencia'.tr,
           isSelected: provider.tagCadencia,
           onTap: provider.toggleTagCadencia,
         ),
         _buildSingleCauseChip(
-          label: 'Dirección',
+          label: 'dx.dirLabel'.tr,
           isSelected: provider.tagDireccion,
           onTap: provider.toggleTagDireccion,
         ),
         _buildSingleCauseChip(
-          label: 'Trayectoria',
+          label: 'dx.trayectoria'.tr,
           isSelected: provider.tagTrayectoria,
           onTap: provider.toggleTagTrayectoria,
         ),
@@ -1218,7 +1215,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
         Expanded(
           child: AppButton.secondary(onPressed: provider.currentThrowNumber > 1
                 ? () => provider.previousShot()
-                : null, expand: true, child: const Text('Anterior')),
+                : null, expand: true, child: Text('dx.anterior'.tr)),
         ),
         const SizedBox(width: AppSpace.s16),
         Expanded(
@@ -1232,7 +1229,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                     ),
                   )
                 : Text(
-                    isLast ? 'Finalizar' : 'Siguiente',
+                    isLast ? 'dx.finalizar'.tr : 'dx.siguiente'.tr,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   )),
         ),
@@ -1258,7 +1255,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(
-          'SAREMAS+ — Resultados',
+          'sx.resultadosTitulo'.tr,
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -1289,7 +1286,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               ),
               const SizedBox(height: AppSpace.s20),
               Text(
-                '¡Evaluación Completada!',
+                'sx.completada'.tr,
                 style: TextStyle(
                   fontSize: AppType.headline,
                   fontWeight: FontWeight.bold,
@@ -1298,7 +1295,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               ),
               const SizedBox(height: AppSpace.s8),
               Text(
-                'Se completaron los ${provider.totalShotsCount} lanzamientos · ${provider.templateName}',
+                'sx.completadaSub'.trParams({'n': '${provider.totalShotsCount}', 't': provider.templateName}),
                 style: TextStyle(
                   fontSize: AppType.body,
                   color: AppColors.textSecondary,
@@ -1318,11 +1315,11 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 ),
                 child: Column(
                   children: [
-                    _statRow('Puntaje Total', '$total / $maxPossible'),
+                    _statRow('sx.puntajeTotal'.tr, '$total / $maxPossible'),
                     const Divider(height: 24),
-                    _statRow('Promedio por tiro', avg.toStringAsFixed(2)),
+                    _statRow('sx.promedioTiro'.tr, avg.toStringAsFixed(2)),
                     const Divider(height: 24),
-                    _statRow('Lanzamientos', '${stats['throwsCompleted']}'),
+                    _statRow('sx.lanzamientos'.tr, '${stats['throwsCompleted']}'),
                   ],
                 ),
               ),
@@ -1334,12 +1331,12 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 HandComparisonCard(
                   rows: [
                     HandComparisonRow(
-                      'Efectividad',
+                      'sx.efectividad'.tr,
                       provider.effectivenessForHand(EvaluationHandSetup.right),
                       provider.effectivenessForHand(EvaluationHandSetup.left),
                     ),
                     HandComparisonRow(
-                      'Precisión',
+                      'sx.precision'.tr,
                       provider.precisionForHand(EvaluationHandSetup.right),
                       provider.precisionForHand(EvaluationHandSetup.left),
                     ),
@@ -1358,7 +1355,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 child: AppButton.primary(onPressed: () async {
                     await provider.resetForNewEvaluation();
                     if (context.mounted) Navigator.of(context).pop();
-                  }, expand: true, child: const Text('Volver a evaluaciones')),
+                  }, expand: true, child: Text('sx.volverEvaluaciones'.tr)),
               ),
             ],
           ),
@@ -1402,12 +1399,12 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
       final reds = items.where((i) => i.isRed).length;
       final blues = items.length - reds;
       final label = reds == items.length
-          ? 'Diagonal Roja'
+          ? 'sx.diagonalRoja'.tr
           : blues == items.length
-              ? 'Diagonal Azul'
-              : 'Mixto';
+              ? 'sx.diagonalAzul'.tr
+              : 'sx.mixto'.tr;
       diagonals.add({
-        'name': '$label (Bloque ${b + 1})',
+        'name': 'sx.bloqueN'.trParams({'l': label, 'n': '${b + 1}'}),
         'from': from,
         'to': to,
         'count': items.length,

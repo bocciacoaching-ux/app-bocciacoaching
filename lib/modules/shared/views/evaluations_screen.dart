@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/features/feature_keys.dart';
@@ -58,46 +59,40 @@ class _EvalInfo {
 List<_EvalInfo> get _evaluations => <_EvalInfo>[
   _EvalInfo(
     kind: _EvalKind.fuerza,
-    tag: 'FUERZA',
-    title: 'Control de fuerza',
-    description:
-        'Mide la capacidad del atleta para dosificar la fuerza del lanzamiento '
-        'en distancias corta, media y larga.',
+    tag: 'ev.tagFuerza'.tr,
+    title: 'ev.tituloFuerza'.tr,
+    description: 'ev.descFuerza'.tr,
     icon: Icons.fitness_center_rounded,
     color: AppColors.distanceShort,
     bgColor: AppColors.distanceShortBg,
     totalThrows: 36,
-    highlights: ['36 lanzamientos', '3 distancias', 'Efectividad y precisión'],
+    highlights: ['ev.hLanz'.trParams({'n': '36'}), 'ev.h3Dist'.tr, 'ev.hEfect'.tr],
     featureKey: FeatureKeys.coachEvalStrength,
     route: '/force-test-module',
   ),
   _EvalInfo(
     kind: _EvalKind.direccion,
-    tag: 'DIRECCIÓN',
-    title: 'Control de dirección',
-    description:
-        'Evalúa la precisión lateral del lanzamiento y la tendencia a desviar '
-        'la bola hacia la izquierda o la derecha.',
+    tag: 'ev.tagDireccion'.tr,
+    title: 'ev.tituloDireccion'.tr,
+    description: 'ev.descDireccion'.tr,
     icon: Icons.explore_rounded,
     color: AppColors.distanceMedium,
     bgColor: AppColors.distanceMediumBg,
     totalThrows: 36,
-    highlights: ['36 lanzamientos', '3 distancias', 'Desviación izq./der.'],
+    highlights: ['ev.hLanz'.trParams({'n': '36'}), 'ev.h3Dist'.tr, 'ev.hDesv'.tr],
     featureKey: FeatureKeys.coachEvalDirection,
     route: '/direction-test-module',
   ),
   _EvalInfo(
     kind: _EvalKind.saremas,
     tag: 'SAREMAS+',
-    title: 'Evaluación SAREMAS+',
-    description:
-        'Valora la técnica del lanzamiento en cuatro diagonales, puntuando '
-        'cada componente técnico.',
+    title: 'ev.tituloSaremas'.tr,
+    description: 'ev.descSaremas'.tr,
     icon: Icons.track_changes_rounded,
     color: AppColors.distanceLong,
     bgColor: AppColors.distanceLongBg,
     totalThrows: 28,
-    highlights: ['28 lanzamientos', '4 diagonales', 'Puntaje sobre 140'],
+    highlights: ['ev.hLanz'.trParams({'n': '28'}), 'ev.h4Diag'.tr, 'ev.hPuntaje'.tr],
     featureKey: FeatureKeys.coachEvalSaremas,
     route: '/saremas-test-module',
   ),
@@ -155,7 +150,7 @@ class _Pending {
         name: e.description ?? '',
         createdBy: '',
         athletes:
-            e.athletes.map((a) => a.name ?? 'Atleta').toList(),
+            e.athletes.map((a) => a.name ?? 'tablero.atleta'.tr).toList(),
         throwsDone: e.athletes.fold<int>(0, (s, a) => s + a.throws_.length),
         totalThrows: e.handSetup.totalSteps(28),
         date: e.evaluationDate,
@@ -263,7 +258,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
   Future<void> _onSelect(_EvalInfo info) async {
     if (_checking.contains(info.kind)) return;
     if (_teamId.isEmpty) {
-      _snack('Selecciona un equipo antes de iniciar una evaluación.');
+      _snack('ev.eligeEquipoMsj'.tr);
       return;
     }
 
@@ -286,12 +281,17 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
     final athlete = widget.athlete;
     final confirmed = await AppDialog.confirm(
       context,
-      title: 'Nueva evaluación',
-      message: '¿Deseas iniciar una nueva evaluación de '
-          '${info.title.toLowerCase().replaceFirst('evaluación ', '')}'
-          '${athlete == null ? '' : ' para ${athlete.name}'}? '
-          '${athlete == null ? 'Asegúrate de tener a los atletas listos.' : 'Podrás agregar más atletas antes de empezar.'}',
-      confirmLabel: 'Iniciar',
+      title: 'ev.nueva'.tr,
+      message: 'ev.nuevaMsj'.trParams({
+        'tipo': switch (info.kind) {
+          _EvalKind.fuerza => 'ev.cortoFuerza'.tr,
+          _EvalKind.direccion => 'ev.cortoDireccion'.tr,
+          _EvalKind.saremas => 'SAREMAS+',
+        },
+        'para': athlete == null ? '' : 'ev.paraNombre'.trParams({'n': '${athlete.name}'}),
+        'tip': athlete == null ? 'ev.tipListos'.tr : 'ev.tipAgregar'.tr,
+      }),
+      confirmLabel: 'ev.iniciar'.tr,
       icon: info.icon,
     );
     if (!confirmed || !mounted) return;
@@ -344,13 +344,13 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
   Future<void> _cancel(_EvalInfo info, _Pending p) async {
     final confirmed = await AppDialog.destructive(
       context,
-      title: 'Cancelar evaluación',
-      message: 'Se cancelará la evaluación pendiente'
-          '${p.name.isNotEmpty ? ' "${p.name}"' : ''} y se perderán los '
-          '${p.throwsDone} lanzamientos registrados. Esta acción no se puede '
-          'deshacer.',
-      confirmLabel: 'Cancelar evaluación',
-      cancelLabel: 'Volver',
+      title: 'ev.cancelarTitulo'.tr,
+      message: 'ev.cancelarMsj'.trParams({
+        'nombre': p.name.isNotEmpty ? ' "${p.name}"' : '',
+        'n': '${p.throwsDone}',
+      }),
+      confirmLabel: 'ev.cancelarTitulo'.tr,
+      cancelLabel: 'bn.volver'.tr,
     );
     if (!confirmed || !mounted) return;
 
@@ -380,8 +380,8 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
     if (!mounted) return;
     final stillPending = _pending[info.kind] != null;
     _snack(ok && !stillPending
-        ? 'Evaluación cancelada. Ya puedes iniciar una nueva.'
-        : 'No se pudo cancelar la evaluación. Intenta de nuevo.');
+        ? 'ev.cancelada'.tr
+        : 'ev.noCancelada'.tr);
   }
 
   Future<_PendingAction?> _askPendingAction(_EvalInfo info, _Pending p) {
@@ -426,7 +426,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Evaluación pendiente',
+                          Text('ev.pendienteTitulo'.tr,
                               style: TextStyle(
                                   color: AppColors.white,
                                   fontSize: AppType.bodyLg,
@@ -439,7 +439,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Cerrar',
+                      tooltip: 'comun.cerrar'.tr,
                       onPressed: () => Navigator.pop(ctx),
                       icon: const Icon(Icons.close, color: AppColors.white),
                     ),
@@ -452,8 +452,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Este equipo ya tiene una evaluación sin terminar. '
-                      '¿Quieres continuarla o cancelarla para empezar una nueva?',
+                      'ev.pendienteMsj'.tr,
                       style: TextStyle(
                           fontSize: AppType.body,
                           height: 1.45,
@@ -533,7 +532,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
               Padding(
                 padding: EdgeInsets.only(left: AppSpace.s4, bottom: AppSpace.s8),
                 child: Text(
-                  'Elige una evaluación',
+                  'ev.elige'.tr,
                   style: TextStyle(
                     fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.bold,
@@ -551,12 +550,9 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
                 ),
               ),
               const SizedBox(height: AppSpace.s16),
-              const InfoCard.info(
-                title: 'Sobre las evaluaciones',
-                message:
-                    'Cada equipo puede tener una sola evaluación en curso por '
-                    'tipo. Si dejas una a medias, podrás continuarla después '
-                    'desde aquí o cancelarla para empezar otra.',
+              InfoCard.info(
+                title: 'ev.sobre'.tr,
+                message: 'ev.sobreMsj'.tr,
                 margin: EdgeInsets.zero,
               ),
             ],
@@ -668,8 +664,8 @@ class _Header extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Evaluaciones',
+                Text(
+                  'menu.evaluaciones'.tr,
                   style: TextStyle(
                     color: AppColors.white,
                     fontSize: AppType.title,
@@ -679,8 +675,8 @@ class _Header extends StatelessWidget {
                 const SizedBox(height: AppSpace.s4),
                 Text(
                   teamName == null
-                      ? 'Selecciona un equipo para empezar'
-                      : 'Mide el rendimiento de $teamName',
+                      ? 'ev.eligeEquipoEmpezar'.tr
+                      : 'ev.mideRendimiento'.trParams({'equipo': teamName}),
                   style: TextStyle(
                       color: AppColors.onColorMuted, fontSize: AppType.bodySm, height: 1.3),
                 ),
@@ -694,9 +690,9 @@ class _Header extends StatelessWidget {
                       label: '${_evaluations.length} pruebas disponibles',
                     ),
                     if (checking)
-                      const _HeaderChip(
+                      _HeaderChip(
                         icon: Icons.sync_rounded,
-                        label: 'Revisando pendientes…',
+                        label: 'ev.revisando'.tr,
                       )
                     else
                       _HeaderChip(
@@ -704,10 +700,10 @@ class _Header extends StatelessWidget {
                             ? Icons.pending_actions_rounded
                             : Icons.check_circle_outline_rounded,
                         label: pendingCount == 0
-                            ? 'Sin pendientes'
+                            ? 'ev.sinPendientes'.tr
                             : pendingCount == 1
-                                ? '1 evaluación pendiente'
-                                : '$pendingCount evaluaciones pendientes',
+                                ? 'ev.unaPendiente'.tr
+                                : 'ev.nPendientes'.trParams({'n': '$pendingCount'}),
                         highlight: pendingCount > 0,
                       ),
                   ],
@@ -767,10 +763,10 @@ class _ImportCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Importar evaluaciones de fuerza',
+                    Text('ev.importarTitulo'.tr,
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body, color: AppColors.textStrong)),
                     SizedBox(height: AppSpace.s2),
-                    Text('Sube los Excel de las pruebas hechas a mano para sumarlas al histórico del atleta.',
+                    Text('ev.importarSub'.tr,
                         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.3)),
                   ],
                 ),
@@ -893,7 +889,7 @@ class _EvaluationCard extends StatelessWidget {
                                   if (p != null) ...[
                                     const SizedBox(width: AppSpace.s6),
                                     _Tag(
-                                      label: 'PENDIENTE',
+                                      label: 'ev.pendienteTag'.tr,
                                       color: AppColors.warning,
                                       icon: Icons.schedule_rounded,
                                     ),
@@ -927,7 +923,7 @@ class _EvaluationCard extends StatelessWidget {
                     const SizedBox(height: AppSpace.s12),
                     Text(
                       checking
-                          ? 'Verificando evaluaciones pendientes…'
+                          ? 'ev.verificando'.tr
                           : info.description,
                       style: TextStyle(
                         fontSize: AppType.bodySm,
@@ -966,15 +962,15 @@ class _EvaluationCard extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: AppButton.secondary(onPressed: onCancel, color: AppColors.error, child: const Text('Cancelar')),
+                            child: AppButton.secondary(onPressed: onCancel, color: AppColors.error, child: Text('comun.cancelar'.tr)),
                           ),
                           const SizedBox(width: AppSpace.s8),
                           Expanded(
                             flex: 2,
                             child: AppButton.primary(onPressed: onContinue, icon: const Icon(Icons.play_arrow_rounded,
-                                  size: 20), expand: true, child: const Text('Continuar',
+                                  size: 20), expand: true, child: Text('ag.continuar'.tr,
                                   style:
-                                      TextStyle(fontWeight: FontWeight.bold))),
+                                      const TextStyle(fontWeight: FontWeight.bold))),
                           ),
                         ],
                       ),
@@ -1062,7 +1058,7 @@ class _PendingSummary extends StatelessWidget {
           const SizedBox(height: AppSpace.s6),
           Row(
             children: [
-              Text('Progreso',
+              Text('ev.progreso'.tr,
                   style: TextStyle(
                       fontSize: AppType.label,
                       fontWeight: FontWeight.w600,
@@ -1126,7 +1122,7 @@ class _EvaluationsScreenState extends State<EvaluationsScreen> {
     return AppScaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Evaluaciones'),
+        title: Text('menu.evaluaciones'.tr),
         backgroundColor: AppColors.surface,
         foregroundColor: AppColors.textStrong,
         elevation: AppElevation.none,

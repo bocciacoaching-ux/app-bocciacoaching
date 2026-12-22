@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../shared/widgets/charts/live_stats_widgets.dart';
 import 'package:provider/provider.dart';
 import '../../../data/providers/direction_test_provider.dart';
@@ -31,7 +32,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
   final TextEditingController _athleteSearchController =
       TextEditingController();
   final TextEditingController _evalNameController =
-      TextEditingController(text: 'Evaluación de Dirección');
+      TextEditingController(text: 'dx.nombreDefecto'.tr);
   final GlobalKey<DirectionTargetWidgetState> _targetKey = GlobalKey();
 
   @override
@@ -57,7 +58,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: Text(
-          'Test de Dirección - Inicio',
+          'dx.tituloInicio'.tr,
           style: TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
@@ -81,7 +82,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Configurar Nueva Evaluación',
+                'dx.configurar'.tr,
                 style: TextStyle(
                   fontSize: AppType.title,
                   fontWeight: FontWeight.bold,
@@ -92,7 +93,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               TextField(
                 controller: _evalNameController,
                 decoration: InputDecoration(
-                  labelText: 'Nombre de la Evaluación',
+                  labelText: 'dx.nombreEval'.tr,
                   filled: true,
                   fillColor: AppColors.background,
                   border: OutlineInputBorder(
@@ -104,7 +105,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               ),
               const SizedBox(height: AppSpace.s24),
               Text(
-                'Seleccionar Atletas',
+                'dx.seleccionarAtletas'.tr,
                 style: TextStyle(
                   fontSize: AppType.bodyLg,
                   fontWeight: FontWeight.bold,
@@ -118,7 +119,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                   child: Text(
-                    'Agrega al menos un atleta para comenzar',
+                    'dx.agregaUno'.tr,
                     style: TextStyle(
                       color: AppColors.warning,
                       fontSize: AppType.bodySm,
@@ -164,7 +165,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text('Iniciar evaluación')),
+                    : Text('dx.iniciarEval'.tr)),
             ],
           ),
         ),
@@ -193,14 +194,10 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
     if (activeEval != null) {
       final shouldResume = await AppDialog.warning(
         context,
-        title: 'Evaluación pendiente',
-        message:
-            'Ya existe una evaluación de control de dirección pendiente para este equipo. '
-            '¿Deseas continuar con la evaluación pendiente? '
-            'No es posible crear una nueva mientras exista una pendiente; '
-            'si deseas iniciar otra, primero debes descartar la activa desde la pantalla de evaluaciones.',
-        confirmLabel: 'Continuar pendiente',
-        cancelLabel: 'Cancelar',
+        title: 'ev.pendienteTitulo'.tr,
+        message: 'dx.pendienteMsj'.tr,
+        confirmLabel: 'dx.continuarPendiente'.tr,
+        cancelLabel: 'comun.cancelar'.tr,
         icon: Icons.assignment_late_outlined,
       );
       if (!mounted || !context.mounted) return;
@@ -222,7 +219,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
     } catch (_) {
       if (mounted && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          AppNotice.snackBar('Iniciando en modo local (API no disponible)'),
+          AppNotice.snackBar('dx.modoLocal'.tr),
         );
       }
     }
@@ -246,7 +243,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
             SizedBox(width: AppSpace.s8),
             Expanded(
               child: Text(
-                'No hay atletas registrados en el equipo. Agrega atletas al equipo antes de crear una evaluación.',
+                'dx.sinAtletasEquipo'.tr,
                 style: TextStyle(
                     fontSize: AppType.bodySm, color: AppColors.warning, height: 1.4),
               ),
@@ -285,7 +282,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           controller: controller,
           focusNode: focusNode,
           decoration: InputDecoration(
-            hintText: 'Buscar atleta del equipo…',
+            hintText: 'dx.buscarAtleta'.tr,
             prefixIcon: const Icon(Icons.person_search_outlined),
             filled: true,
             fillColor: AppColors.background,
@@ -364,7 +361,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Evaluación de Dirección',
+              'dx.evalDireccion'.tr,
               style: TextStyle(
                 fontSize: AppType.bodyLg,
                 fontWeight: FontWeight.bold,
@@ -373,7 +370,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               overflow: TextOverflow.ellipsis,
             ),
             Text(
-              'Tiro ${provider.currentShotNumber} de ${provider.totalShots}',
+              'dx.tiroDe'.trParams({'a': '${provider.currentShotNumber}', 'b': '${provider.totalShots}'}),
               style: TextStyle(
                 fontSize: AppType.bodySm,
                 color: AppColors.textSecondary,
@@ -412,7 +409,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                   size: 20,
                 ),
               ),
-              tooltip: 'Estadísticas',
+              tooltip: 'dx.estadisticas'.tr,
               onPressed: () => Scaffold.of(ctx).openEndDrawer(),
             ),
           ),
@@ -453,10 +450,10 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                           borderRadius:
                                               BorderRadius.circular(AppRadius.xs),
                                         ),
-                                        child: const Center(
+                                        child: Center(
                                           child: Text(
-                                            'VISTA DEL ATLETA',
-                                            style: TextStyle(
+                                            'dx.vistaAtleta'.tr,
+                                            style: const TextStyle(
                                               color: AppColors.white,
                                               fontWeight: FontWeight.bold,
                                               fontSize: AppType.bodySm,
@@ -487,9 +484,9 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                               // ── Causa y observaciones ──
                               Row(
                                 children: [
-                                  const Text(
-                                    'Causa y observaciones',
-                                    style: TextStyle(
+                                  Text(
+                                    'dx.causaObs'.tr,
+                                    style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: AppType.bodyLg,
                                     ),
@@ -516,7 +513,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                 controller: provider.observationsController,
                                 maxLines: 3,
                                 decoration: InputDecoration(
-                                  hintText: 'Agrega tus comentarios...',
+                                  hintText: 'dx.comentarios'.tr,
                                   filled: true,
                                   fillColor: AppColors.surface,
                                   border: OutlineInputBorder(
@@ -546,7 +543,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                                 child: Align(
                                   alignment: Alignment.centerRight,
                                   child: Text(
-                                    'Cajón n° ${config.boxNumber}',
+                                    'dx.cajonN'.trParams({'n': '${config.boxNumber}'}),
                                     style: TextStyle(
                                       fontSize: AppType.label,
                                       color: AppColors.textSecondary,
@@ -605,7 +602,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Text(
-                'Zona ${config.boxNumber}',
+                'dx.zonaN'.trParams({'n': '${config.boxNumber}'}),
                 style: TextStyle(
                   fontSize: AppType.body,
                   fontWeight: FontWeight.bold,
@@ -651,7 +648,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Puntuación:',
+                'dx.puntuacion'.tr,
                 style: TextStyle(
                   fontSize: AppType.bodySm,
                   color: AppColors.textSecondary,
@@ -695,22 +692,22 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
       runSpacing: AppSpace.s8,
       children: [
         _buildSingleCauseChip(
-          label: 'Dirección',
+          label: 'dx.dirLabel'.tr,
           isSelected: provider.causeDirection,
           onTap: provider.toggleCauseDirection,
         ),
         _buildSingleCauseChip(
-          label: 'Fuerza',
+          label: 'dx.fuerzaLabel'.tr,
           isSelected: provider.causeForce,
           onTap: provider.toggleCauseForce,
         ),
         _buildSingleCauseChip(
-          label: 'Trayectoria',
+          label: 'dx.trayectoria'.tr,
           isSelected: provider.causeTrajectory,
           onTap: provider.toggleCauseTrajectory,
         ),
         _buildSingleCauseChip(
-          label: 'Cadencia',
+          label: 'dx.cadencia'.tr,
           isSelected: provider.causeCadence,
           onTap: provider.toggleCauseCadence,
         ),
@@ -773,7 +770,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
             children: [
               if (config.prevBox != null)
                 Text(
-                  'Cajón n° ${config.prevBox}',
+                  'dx.cajonN'.trParams({'n': '${config.prevBox}'}),
                   style: TextStyle(
                     fontSize: AppType.label,
                     color: AppColors.textSecondary,
@@ -782,7 +779,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               const SizedBox(height: AppSpace.s4),
               AppButton.secondary(onPressed: provider.currentShotNumber > 1
                     ? () => provider.previousShot()
-                    : null, expand: true, child: const Text('Anterior')),
+                    : null, expand: true, child: Text('dx.anterior'.tr)),
             ],
           ),
         ),
@@ -793,7 +790,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
             children: [
               if (config.nextBox != null)
                 Text(
-                  'Cajón n° ${config.nextBox}',
+                  'dx.cajonN'.trParams({'n': '${config.nextBox}'}),
                   style: TextStyle(
                     fontSize: AppType.label,
                     color: AppColors.textSecondary,
@@ -817,8 +814,8 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                       )
                     : Text(
                         provider.currentShotNumber == provider.totalShots
-                            ? 'Finalizar'
-                            : 'Siguiente',
+                            ? 'dx.finalizar'.tr
+                            : 'dx.siguiente'.tr,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                         ),
@@ -852,13 +849,13 @@ class _DeviationIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = !hasSelection
-        ? 'Marca dónde pasó la bola para detectar la desviación.'
+        ? 'dx.marcaDonde'.tr
         : switch (deviation) {
             DirectionDeviation.left =>
-              'La bola se desvió hacia la IZQUIERDA del atleta.',
+              'dx.desvioIzq'.tr,
             DirectionDeviation.right =>
-              'La bola se desvió hacia la DERECHA del atleta.',
-            DirectionDeviation.none => 'Lanzamiento centrado, sin desviación.',
+              'dx.desvioDer'.tr,
+            DirectionDeviation.none => 'dx.centrado'.tr,
           };
 
     Widget option(DirectionDeviation value, IconData icon, String label) {
@@ -914,9 +911,9 @@ class _DeviationIndicator extends StatelessWidget {
             Icon(Icons.swap_horiz_rounded,
                 size: 18, color: AppColors.primary),
             const SizedBox(width: AppSpace.s6),
-            const Text(
-              'Desviación',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body),
+            Text(
+              'dx.desviacion'.tr,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.body),
             ),
             const SizedBox(width: AppSpace.s6),
             if (hasSelection)
@@ -928,7 +925,7 @@ class _DeviationIndicator extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
-                  'automática',
+                  'dx.automatica'.tr,
                   style: TextStyle(fontSize: AppType.caption, color: AppColors.primary),
                 ),
               ),

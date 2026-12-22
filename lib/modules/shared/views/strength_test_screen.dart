@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 
@@ -58,7 +59,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
 
     if (corta?.isEmpty ?? true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        AppNotice.snackBar('Por favor completa la distancia corta', type: NoticeType.warning),
+        AppNotice.snackBar('ev.completaCorta'.tr, type: NoticeType.warning),
       );
       return;
     }
@@ -77,7 +78,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
         currentAthleteIndex++;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        AppNotice.snackBar('Resultado guardado. Siguiente atleta: $currentAthlete', type: NoticeType.success),
+        AppNotice.snackBar('ev.guardadoSiguiente'.trParams({'n': currentAthlete}), type: NoticeType.success),
       );
     } else {
       _showCompletionDialog();
@@ -95,19 +96,19 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('¡Prueba Completada!'),
+        title: Text('ev.pruebaCompletada'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Resultados guardados para ${widget.athletes.length} atleta(s)',
+              'ev.resultadosGuardadosPara'.trParams({'n': '${widget.athletes.length}'}),
               style: const TextStyle(fontSize: AppType.bodyLg),
             ),
             const SizedBox(height: AppSpace.s16),
-            const Text(
-              'Resultados:',
-              style: TextStyle(
+            Text(
+              'ev.resultados'.tr,
+              style: const TextStyle(
                 fontSize: AppType.body,
                 fontWeight: FontWeight.bold,
               ),
@@ -116,7 +117,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
             ...widget.athletes.map((athlete) => Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
               child: Text(
-                '• $athlete: ${athleteResults[athlete]?.length ?? 0} prueba(s)',
+                'ev.pruebasDe'.trParams({'a': athlete, 'n': '${athleteResults[athlete]?.length ?? 0}'}),
                 style: const TextStyle(fontSize: AppType.bodySm),
               ),
             )),
@@ -128,15 +129,15 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
               Navigator.of(context).pop();
               Navigator.of(context).popUntil((route) => route.isFirst);
             },
-            child: const Text('Volver al inicio'),
+            child: Text('ev.volverInicio'.tr),
           ),
           AppButton.primary(onPressed: () {
               Navigator.of(context).pop();
               // Mostrar estadísticas
               _showStatistics();
-            }, expand: true, child: const Text(
-              'Ver Estadísticas',
-              style: TextStyle(color: AppColors.white),
+            }, expand: true, child: Text(
+              'ev.verEstadisticas'.tr,
+              style: const TextStyle(color: AppColors.white),
             )),
         ],
       ),
@@ -153,8 +154,8 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
 
   String _getEvaluationTitle() {
     return widget.evaluationType == 'strength'
-        ? 'Prueba de control de fuerza'
-        : 'Prueba de control de dirección';
+        ? 'ev.pruebaFuerza'.tr
+        : 'ev.pruebaDireccion'.tr;
   }
 
   @override
@@ -185,7 +186,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Atleta actual',
+                    'ev.atletaActual'.tr,
                     style: TextStyle(
                       fontSize: AppType.label,
                       color: AppColors.textSecondary,
@@ -233,7 +234,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
             const SizedBox(height: AppSpace.s32),
             // Title
             Text(
-              'Modulación de fuerza en distancias cortas, medias y largas',
+              'ev.modulacion'.tr,
               style: TextStyle(
                 fontSize: AppType.bodyLg,
                 fontWeight: FontWeight.w600,
@@ -248,9 +249,9 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
             SizedBox(
               width: double.infinity,
               height: 56,
-              child: AppButton.primary(onPressed: _saveResult, expand: true, child: const Text(
-                  'Guardar Resultado',
-                  style: TextStyle(
+              child: AppButton.primary(onPressed: _saveResult, expand: true, child: Text(
+                  'ev.guardarResultado'.tr,
+                  style: const TextStyle(
                     fontSize: AppType.bodyLg,
                     fontWeight: FontWeight.w600,
                     color: AppColors.white,
@@ -272,7 +273,11 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              distance,
+              switch (distance) {
+                'Corta' => 'ev.distCorta'.tr,
+                'Media' => 'ev.distMedia'.tr,
+                _ => 'ev.distLarga'.tr,
+              },
               style: TextStyle(
                 fontSize: AppType.body,
                 fontWeight: FontWeight.w600,
@@ -284,7 +289,7 @@ class _StrengthTestScreenState extends State<StrengthTestScreen> {
               controller: distanceControllers[distance],
               keyboardType: TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                hintText: 'Ingresa el valor en metros',
+                hintText: 'ev.valorMetros'.tr,
                 hintStyle: TextStyle(color: AppColors.textSecondary),
                 filled: true,
                 fillColor: AppColors.background,
