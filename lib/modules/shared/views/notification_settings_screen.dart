@@ -8,6 +8,7 @@ import '../../../shared/widgets/app_scaffold.dart';
 
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/services/reminder_settings_service.dart';
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -39,6 +40,10 @@ class _NotificationSettingsScreenState
   bool _systemAlerts = true;
   bool _promotions = false;
 
+  // ── Recordatorios (guardados en el servidor) ──
+  ReminderSettings? _reminders;
+  bool _savingReminders = false;
+
   // ── Horario silencioso ──
   bool _quietHoursEnabled = false;
   TimeOfDay _quietStart = const TimeOfDay(hour: 22, minute: 0);
@@ -58,6 +63,33 @@ class _NotificationSettingsScreenState
     ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
     _animController.forward();
     _loadSettings();
+    _loadReminders();
+  }
+
+  Future<void> _loadReminders() async {
+    final r = await ReminderSettingsService.instance.get();
+    if (mounted && r != null) setState(() => _reminders = r);
+  }
+
+  /// Los recordatorios viven en el servidor (los envía la API aunque la app
+  /// esté cerrada): se guardan apenas cambian, sin esperar al botón Guardar.
+  Future<void> _saveReminders(ReminderSettings next) async {
+    final previous = _reminders;
+    setState(() {
+      _reminders = next;
+      _savingReminders = true;
+    });
+    final ok = await ReminderSettingsService.instance.save(next);
+    if (!mounted) return;
+    setState(() {
+      _savingReminders = false;
+      if (!ok) _reminders = previous;
+    });
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo guardar el recordatorio. Revisa tu conexión.')),
+      );
+    }
   }
 
   static const _prefix = 'notif_pref_';
@@ -174,6 +206,62 @@ class _NotificationSettingsScreenState
             padding: EdgeInsets.fromLTRB(
                 AppSpace.s16, AppSpace.s20, AppSpace.s16, AppSpace.s20 + MediaQuery.of(context).padding.bottom),
             children: [
+              // ── Recordatorios automáticos (servidor) ────────────────
+              _sectionTitle('Recordatorios automáticos'),
+              const SizedBox(height: AppSpace.s12),
+              if (_reminders == null)
+                Container(
+                  padding: const EdgeInsets.all(AppSpace.s16),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                  child: Row(children: [
+                    const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                    const SizedBox(width: AppSpace.s12),
+                    Text('Cargando recordatorios…', style: TextStyle(color: AppColors.textSecondary)),
+                  ]),
+                )
+              else ...[
+                _channelCard(
+                  icon: Icons.alarm_rounded,
+                  iconColor: AppColors.primary,
+                  title: 'Sesión programada',
+                  subtitle: 'Te avisamos una hora antes de cada sesión con hora',
+                  value: _reminders!.sessionReminders,
+                  onChanged: (v) {
+                    if (!_savingReminders) _saveReminders(_reminders!.copyWith(sessionReminders: v));
+                  },
+                ),
+                const SizedBox(height: AppSpace.s8),
+                _channelCard(
+                  icon: Icons.wb_sunny_outlined,
+                  iconColor: AppColors.primary,
+                  title: 'Bienestar diario',
+                  subtitle: 'Recordatorio a las ${_reminders!.wellnessHour.toString().padLeft(2, '0')}:00 si aún no lo respondes (atletas con equipo)',
+                  value: _reminders!.wellnessReminders,
+                  onChanged: (v) {
+                    if (!_savingReminders) _saveReminders(_reminders!.copyWith(wellnessReminders: v));
+                  },
+                ),
+                if (_reminders!.wellnessReminders) ...[
+                  const SizedBox(height: AppSpace.s8),
+                  Container(
+                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                    child: ListTile(
+                      leading: Icon(Icons.schedule_rounded, color: AppColors.primary),
+                      title: const Text('Hora del recordatorio de bienestar'),
+                      subtitle: Text('${_reminders!.wellnessHour.toString().padLeft(2, '0')}:00, hora de tu dispositivo'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: _savingReminders
+                          ? null
+                          : () => _pickTime(
+                                initial: TimeOfDay(hour: _reminders!.wellnessHour, minute: 0),
+                                onPicked: (t) => _saveReminders(_reminders!.copyWith(wellnessHour: t.hour)),
+                              ),
+                    ),
+                  ),
+                ],
+              ],
+              const SizedBox(height: AppSpace.s24),
+
               // ── Canales de envío ─────────────────────────────────────
               _sectionTitle('Canales de notificación'),
               const SizedBox(height: AppSpace.s12),
