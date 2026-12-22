@@ -35,6 +35,8 @@ enum AppDrawerRoute {
   mapaCorporal,
   bienestar,
   logros,
+  competencias,
+  misCompetencias,
   entidadMiembros,
   entidadEquipos,
   entidadRendimiento,
@@ -311,6 +313,23 @@ class AppDrawer extends StatelessWidget {
                           },
                         ),
 
+                        // Coach: competencias con convocatoria y resultados al palmarés.
+                        if (!isAthlete)
+                          _item(
+                            context,
+                            icon: Icons.emoji_events_outlined,
+                            activeIcon: Icons.emoji_events,
+                            label: 'Competencias',
+                            active: activeRoute == AppDrawerRoute.competencias,
+                            onTap: () {
+                              _close(context);
+                              if (activeRoute != AppDrawerRoute.competencias) {
+                                MenuNavigation.go(
+                                    context, AppRoutes.competitions);
+                              }
+                            },
+                          ),
+
                         // Atleta: medallas y torneos con su entrenador.
                         if (isAthlete)
                           _item(
@@ -325,6 +344,23 @@ class AppDrawer extends StatelessWidget {
                               if (activeRoute != AppDrawerRoute.logros) {
                                 MenuNavigation.go(
                                     context, AppRoutes.achievements);
+                              }
+                            },
+                          ),
+
+                        // Atleta: competencias a las que lo convocaron y sus resultados.
+                        if (isAthlete)
+                          _item(
+                            context,
+                            icon: Icons.flag_outlined,
+                            activeIcon: Icons.flag,
+                            label: 'Mis competencias',
+                            active: activeRoute == AppDrawerRoute.misCompetencias,
+                            onTap: () {
+                              _close(context);
+                              if (activeRoute != AppDrawerRoute.misCompetencias) {
+                                MenuNavigation.go(
+                                    context, AppRoutes.myCompetitions);
                               }
                             },
                           ),

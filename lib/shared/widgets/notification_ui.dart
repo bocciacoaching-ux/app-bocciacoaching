@@ -566,6 +566,9 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
       }
     case 'team':
       if (id.isNotEmpty && coach) return (c) => unawaited(_openTeam(c, id));
+    case 'competitions':
+      if (athlete) return (c) => _push(c, AppRoutes.myCompetitions);
+      if (coach) return (c) => _push(c, AppRoutes.competitions);
     case 'wellness':
       if (athlete) return (c) => _push(c, AppRoutes.wellnessGate);
     case 'verification':

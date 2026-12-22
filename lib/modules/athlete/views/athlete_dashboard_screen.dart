@@ -27,6 +27,7 @@ import '../../../core/theme/app_dimens.dart';
 import '../../shared/widgets/new_user_home.dart';
 import '../../coach/widgets/coach_dashboard_widgets.dart';
 import '../../../shared/widgets/pending_sync_banner.dart';
+import '../../../shared/widgets/upcoming_competitions_card.dart';
 /// Dashboard específico para el rol de **atleta**.
 ///
 /// Tiene la misma estructura visual que [DashboardScreen] (coach) pero con:
@@ -200,6 +201,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
             const SizedBox(height: AppSpace.s8),
             // Evaluaciones guardadas sin conexión, pendientes de enviarse.
             const PendingSyncBanner(),
+            // Competencias a las que me convocaron (toca para verlas).
+            const UpcomingCompetitionsCard(athlete: true),
             _isNewUser ? _buildEmptyStateContent() : _buildContent(),
           ],
         ),

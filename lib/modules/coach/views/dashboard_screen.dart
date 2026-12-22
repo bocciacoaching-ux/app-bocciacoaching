@@ -31,6 +31,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../shared/widgets/new_user_home.dart';
 import '../widgets/coach_dashboard_widgets.dart';
 import '../../../shared/widgets/pending_sync_banner.dart';
+import '../../../shared/widgets/upcoming_competitions_card.dart';
 // Widget para el logo BOCCIA COACHING
 class BocciaLogo extends StatelessWidget {
   final double size;
@@ -325,6 +326,8 @@ class _DashboardScreenState extends State<DashboardScreen>
           children: [
             // Evaluaciones guardadas sin conexión, pendientes de enviarse.
             const PendingSyncBanner(),
+            // Competencias programadas más cercanas (toca para gestionarlas).
+            const UpcomingCompetitionsCard(athlete: false),
             _isNewUser ? _buildEmptyStateContent() : _buildContent(),
           ],
         ),

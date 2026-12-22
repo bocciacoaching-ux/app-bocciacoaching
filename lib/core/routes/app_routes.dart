@@ -56,6 +56,13 @@ abstract final class AppRoutes {
   // ── Logros del atleta ─────────────────────────────────────────────
   static const String achievements = '/achievements';
 
+  // ── Competencias (torneos) ────────────────────────────────────────
+  /// Entrenador o entidad: crear, convocar y registrar resultados.
+  static const String competitions = '/competitions';
+
+  /// Atleta: a cuáles me convocaron y mi resultado.
+  static const String myCompetitions = '/my-competitions';
+
   /// Inicio del administrador de una entidad (federación, liga, club).
   static const String entityHome = '/entity';
 }
