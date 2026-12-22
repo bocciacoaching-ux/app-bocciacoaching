@@ -1,5 +1,6 @@
 import 'dart:convert';
 import '../network/http_logger.dart';
+import '../offline/offline_outbox.dart';
 import '../constants/app_config.dart';
 import '../../data/models/active_direction_evaluation.dart';
 import '../../data/models/direction_evaluation.dart';
@@ -17,18 +18,31 @@ class AssessDirectionService {
     String? handMode,
     String? hand,
   }) async {
+    // Sin conexión, la evaluación arranca con un id temporal y todo se guarda
+    // en el teléfono (OfflineOutbox) hasta que vuelva la señal.
+    final tempId = OfflineOutbox.newTempId();
     try {
-      final response = await HttpLogger.post(
-        Uri.parse('$_base/AssessDirection/AddEvaluation'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'POST',
+        path: '/AssessDirection/AddEvaluation',
+        body: {
           'description': description,
           'teamId': teamId,
           'coachId': coachId,
           if (handMode != null) 'handMode': handMode,
           if (hand != null) 'hand': hand,
-        }),
+        },
+        groupId: tempId,
+        label: 'Dirección · $description',
+        captureTempId: tempId,
+        captureKeys: const ['assessDirectionId', 'id'],
       );
+      if (response == null) {
+        return {
+          'data': {'assessDirectionId': tempId},
+          'offline': true,
+        };
+      }
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       }
@@ -45,15 +59,18 @@ class AssessDirectionService {
     required String assessDirectionId,
   }) async {
     try {
-      final response = await HttpLogger.post(
-        Uri.parse('$_base/AssessDirection/AthletesToEvaluated'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'POST',
+        path: '/AssessDirection/AthletesToEvaluated',
+        body: {
           'coachId': coachId,
           'athleteId': athleteId,
           'assessDirectionId': assessDirectionId,
-        }),
+        },
+        groupId: assessDirectionId,
+        label: 'Dirección · atletas',
       );
+      if (response == null) return const {'offline': true};
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       }
@@ -84,10 +101,12 @@ class AssessDirectionService {
     String? hand,
   }) async {
     try {
-      final response = await HttpLogger.post(
-        Uri.parse('$_base/AssessDirection/AddDetailsToEvaluation'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'POST',
+        path: '/AssessDirection/AddDetailsToEvaluation',
+        groupId: assessDirectionId,
+        label: 'Dirección · lanzamientos',
+        body: {
           'boxNumber': boxNumber,
           'throwOrder': throwOrder,
           'targetDistance': targetDistance,
@@ -105,8 +124,9 @@ class AssessDirectionService {
           'isDirection': isDirection,
           'isTrajectory': isTrajectory,
           if (hand != null) 'hand': hand,
-        }),
+        },
       );
+      if (response == null) return true;
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
         if (decoded is bool) return decoded;
@@ -159,17 +179,20 @@ class AssessDirectionService {
     String? state,
   }) async {
     try {
-      final response = await HttpLogger.put(
-        Uri.parse('$_base/AssessDirection/UpdateState'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'PUT',
+        path: '/AssessDirection/UpdateState',
+        groupId: id,
+        label: 'Dirección · cierre',
+        body: {
           'id': id,
           'evaluationDate': evaluationDate.toIso8601String(),
           'description': description,
           'teamId': teamId,
           'state': state,
-        }),
+        },
       );
+      if (response == null) return const {'offline': true};
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       }
@@ -185,6 +208,11 @@ class AssessDirectionService {
     required String coachId,
     String? reason,
   }) async {
+    // Una evaluación que solo existe en el teléfono se descarta de la cola.
+    if (OfflineOutbox.isTempId(assessDirectionId)) {
+      await OfflineOutbox.instance.discardGroup(assessDirectionId);
+      return const {'offline': true};
+    }
     try {
       final response = await HttpLogger.post(
         Uri.parse('$_base/AssessDirection/Cancel'),

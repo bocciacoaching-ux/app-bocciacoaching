@@ -1,5 +1,6 @@
 import 'dart:convert';
 import '../network/http_logger.dart';
+import '../offline/offline_outbox.dart';
 import '../constants/app_config.dart';
 import '../../data/models/active_saremas_evaluation.dart';
 import '../../data/models/saremas_evaluation_summary.dart';
@@ -22,11 +23,14 @@ class AssessSaremasService {
     String? templateId,
     Map<String, dynamic>? plan,
   }) async {
+    // Sin conexión, la evaluación arranca con un id temporal y todo se guarda
+    // en el teléfono (OfflineOutbox) hasta que vuelva la señal.
+    final tempId = OfflineOutbox.newTempId();
     try {
-      final response = await HttpLogger.post(
-        Uri.parse('$_base/AssessSaremas/AddEvaluation'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'POST',
+        path: '/AssessSaremas/AddEvaluation',
+        body: {
           'description': description,
           'teamId': teamId,
           'coachId': coachId,
@@ -34,8 +38,18 @@ class AssessSaremasService {
           if (hand != null) 'hand': hand,
           if (templateId != null) 'templateId': templateId,
           if (plan != null) 'plan': plan,
-        }),
+        },
+        groupId: tempId,
+        label: 'SAREMAS · $description',
+        captureTempId: tempId,
+        captureKeys: const ['saremasEvaluationId', 'saremasEvalId'],
       );
+      if (response == null) {
+        return {
+          'data': {'saremasEvaluationId': tempId},
+          'offline': true,
+        };
+      }
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       }
@@ -52,15 +66,18 @@ class AssessSaremasService {
     required String saremasEvalId,
   }) async {
     try {
-      final response = await HttpLogger.post(
-        Uri.parse('$_base/AssessSaremas/AthletesToEvaluated'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'POST',
+        path: '/AssessSaremas/AthletesToEvaluated',
+        body: {
           'coachId': coachId,
           'athleteId': athleteId,
           'saremasEvalId': saremasEvalId,
-        }),
+        },
+        groupId: saremasEvalId,
+        label: 'SAREMAS · atletas',
       );
+      if (response == null) return const {'offline': true};
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       }
@@ -92,10 +109,12 @@ class AssessSaremasService {
     String? hand,
   }) async {
     try {
-      final response = await HttpLogger.post(
-        Uri.parse('$_base/AssessSaremas/AddDetailsToEvaluation'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'POST',
+        path: '/AssessSaremas/AddDetailsToEvaluation',
+        groupId: saremasEvalId,
+        label: 'SAREMAS · lanzamientos',
+        body: {
           'throwNumber': throwNumber,
           'diagonal': diagonal,
           'technicalComponent': technicalComponent,
@@ -114,8 +133,9 @@ class AssessSaremasService {
           'launchPointY': launchPointY,
           'distanceToLaunchPoint': distanceToLaunchPoint,
           if (hand != null) 'hand': hand,
-        }),
+        },
       );
+      if (response == null) return const {'offline': true};
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       }
@@ -155,17 +175,20 @@ class AssessSaremasService {
     String? state,
   }) async {
     try {
-      final response = await HttpLogger.put(
-        Uri.parse('$_base/AssessSaremas/UpdateState'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'PUT',
+        path: '/AssessSaremas/UpdateState',
+        body: {
           'saremasEvalId': saremasEvalId,
           'evaluationDate': evaluationDate.toIso8601String(),
           'description': description,
           'teamId': teamId,
           'state': state,
-        }),
+        },
+        groupId: saremasEvalId,
+        label: 'SAREMAS · cierre',
       );
+      if (response == null) return const {'offline': true};
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       }
@@ -181,6 +204,11 @@ class AssessSaremasService {
     required String coachId,
     String? reason,
   }) async {
+    // Una evaluación que solo existe en el teléfono se descarta de la cola.
+    if (OfflineOutbox.isTempId(saremasEvalId)) {
+      await OfflineOutbox.instance.discardGroup(saremasEvalId);
+      return const {'offline': true};
+    }
     try {
       final response = await HttpLogger.post(
         Uri.parse('$_base/AssessSaremas/Cancel'),

@@ -30,6 +30,7 @@ import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../shared/widgets/new_user_home.dart';
 import '../widgets/coach_dashboard_widgets.dart';
+import '../../../shared/widgets/pending_sync_banner.dart';
 // Widget para el logo BOCCIA COACHING
 class BocciaLogo extends StatelessWidget {
   final double size;
@@ -319,7 +320,14 @@ class _DashboardScreenState extends State<DashboardScreen>
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s8 + bottomPadding),
       child: ResponsiveUtils.constrainedContainer(
-        child: _isNewUser ? _buildEmptyStateContent() : _buildContent(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Evaluaciones guardadas sin conexión, pendientes de enviarse.
+            const PendingSyncBanner(),
+            _isNewUser ? _buildEmptyStateContent() : _buildContent(),
+          ],
+        ),
       ),
     );
   }
