@@ -80,6 +80,9 @@ class UserSession {
   /// rolId de deportista
   bool get isAthlete => rolId == AppConstants.roleAthleteId;
 
+  /// rolId de administrador de entidad (federación, liga, club)
+  bool get isEntity => rolId == AppConstants.roleEntityId;
+
   String get fullName => '$firstName $lastName';
 
   static DateTime? _date(String? iso) => iso == null ? null : DateTime.tryParse(iso);

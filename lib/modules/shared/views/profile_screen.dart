@@ -41,6 +41,7 @@ import '../../../shared/widgets/verified_badge.dart';
 import '../../coach/views/verification_endorsements_screen.dart';
 import 'profile_verification_screen.dart';
 import 'plan_payment_screen.dart';
+import 'my_organizations_screen.dart';
 import 'my_shared_info_screen.dart';
 import '../../athlete/views/my_teams_screen.dart';
 import '../../coach/views/shared_with_me_screen.dart';
@@ -120,6 +121,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static String _roleLabel(String rolId) => switch (rolId) {
         AppConstants.roleCoachId => 'Entrenador',
         AppConstants.roleAthleteId => 'Deportista',
+        AppConstants.roleEntityId => 'Entidad',
         AppConstants.roleAdminId => 'Administrador',
         _ => 'Usuario',
       };
@@ -127,12 +129,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static String _roleDescription(String rolId) => switch (rolId) {
         AppConstants.roleCoachId => 'Equipos, evaluaciones y planificación',
         AppConstants.roleAthleteId => 'Tu calendario, bienestar y estadísticas',
+        AppConstants.roleEntityId => 'Miembros, equipos y rendimiento de tu entidad',
         _ => 'Rol asignado a tu cuenta',
       };
 
   static IconData _roleIcon(String rolId) => switch (rolId) {
         AppConstants.roleCoachId => Icons.sports_outlined,
         AppConstants.roleAthleteId => Icons.directions_run_rounded,
+        AppConstants.roleEntityId => Icons.account_balance_outlined,
         _ => Icons.person_outline,
       };
 
@@ -227,6 +231,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Get.toNamed(AppRoutes.achievements);
                       }
                     },
+                  ),
+                if (!(session?.isEntity ?? false))
+                  _Tile(
+                    icon: Icons.account_balance_outlined,
+                    title: 'Mis entidades',
+                    subtitle: 'Federaciones, ligas o clubes a los que perteneces',
+                    onTap: () => Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => const MyOrganizationsScreen())),
                   ),
                 _Tile(
                   icon: Icons.verified_outlined,

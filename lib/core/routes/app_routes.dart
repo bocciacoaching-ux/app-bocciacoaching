@@ -55,4 +55,7 @@ abstract final class AppRoutes {
 
   // ── Logros del atleta ─────────────────────────────────────────────
   static const String achievements = '/achievements';
+
+  /// Inicio del administrador de una entidad (federación, liga, club).
+  static const String entityHome = '/entity';
 }
