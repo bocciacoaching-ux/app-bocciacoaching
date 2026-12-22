@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/reports/athlete_home.dart';
 import '../../../core/theme/app_colors.dart';
@@ -232,7 +233,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                   ),
                 ],
                 if (dropped.isNotEmpty)
-                  Text('Bajó: ${dropped.map((d) => d.label.toLowerCase()).join(' y ')}',
+                  Text('${'bn.bajo'.tr} ${dropped.map((d) => d.trLabel.toLowerCase()).join(' ${'bn.y'.tr} ')}',
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ]),
             ),
@@ -394,7 +395,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpace.s4),
               child: Row(children: [
-                SizedBox(width: 112, child: Text(d.label, style: const TextStyle(fontSize: AppType.bodySm))),
+                SizedBox(width: 112, child: Text(d.trLabel, style: const TextStyle(fontSize: AppType.bodySm))),
                 Expanded(
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.sm),

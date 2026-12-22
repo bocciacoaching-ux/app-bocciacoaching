@@ -3,6 +3,8 @@ library;
 
 import 'dart:convert';
 
+import 'package:get/get.dart';
+
 import '../constants/app_config.dart';
 import '../network/http_logger.dart';
 import '../services/time_zone_service.dart';
@@ -96,6 +98,11 @@ enum WellnessDimension {
 
   final String label;
   const WellnessDimension(this.label);
+}
+
+/// Nombre de la dimensión en el idioma de la app (para pantallas; los PDF usan [WellnessDimension.label]).
+extension WellnessDimensionTr on WellnessDimension {
+  String get trLabel => 'bn.dim.$name'.tr;
 }
 
 /// Bienestar del atleta en un período (14, 30 o 90 días hasta hoy) y el período anterior.

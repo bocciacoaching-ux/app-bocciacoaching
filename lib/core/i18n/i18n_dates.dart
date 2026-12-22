@@ -34,3 +34,14 @@ String fechaLarga(DateTime d) => switch (_lang()) {
       'pt' => '${_diasPt[d.weekday - 1]}, ${d.day} de ${_largosPt[d.month - 1]}',
       _ => '${_diasEs[d.weekday - 1]} ${d.day} de ${_largosEs[d.month - 1]}',
     };
+
+const _cortosEs = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+const _cortosEn = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const _cortosPt = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
+
+/// Abreviatura del día de la semana (1 = lunes), en mayúsculas.
+String diaCorto(int weekday) => switch (_lang()) {
+      'en' => _cortosEn[weekday - 1],
+      'pt' => _cortosPt[weekday - 1],
+      _ => _cortosEs[weekday - 1],
+    };

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -26,7 +27,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   NotificationKind? _kind;
   bool _unreadOnly = false;
 
-  static const _groups = ['Hoy', 'Ayer', 'Esta semana', 'Anteriores'];
+  static List<String> get _groups =>
+      ['tablero.hoy'.tr, 'notif.ayer'.tr, 'tablero.kpiEstaSemana'.tr, 'comp.anteriores'.tr];
 
   @override
   void initState() {
@@ -74,12 +76,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _header(BuildContext context, int unread, int total) => NotificationsHeader(
-        title: 'Notificaciones',
+        title: 'perfil.notificaciones'.tr,
         subtitle: unread > 0
-            ? 'Tienes $unread sin leer de $total'
+            ? 'notif.sinLeer'.trParams({'u': '$unread', 't': '$total'})
             : total == 0
-                ? 'Sin notificaciones por ahora'
-                : 'Todo leído · $total en total',
+                ? 'notif.sinNotifs'.tr
+                : 'notif.todoLeido'.trParams({'t': '$total'}),
         icon: unread > 0 ? Icons.notifications_active_rounded : Icons.notifications_rounded,
         actions: [
           if (unread > 0)
@@ -87,10 +89,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               onPressed: _markAll,
               style: TextButton.styleFrom(foregroundColor: AppColors.white),
               icon: const Icon(Icons.done_all_rounded, size: 18),
-              label: const Text('Marcar todas'),
+              label: Text('notif.marcarTodas'.tr),
             ),
           IconButton(
-            tooltip: 'Preferencias',
+            tooltip: 'notif.preferencias'.tr,
             icon: const Icon(Icons.tune_rounded, color: AppColors.white),
             onPressed: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const NotificationSettingsScreen())),
@@ -114,7 +116,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: Icon(Icons.wifi_off_rounded, size: 36, color: AppColors.error),
             ),
             const SizedBox(height: AppSpace.s12),
-            Text(provider.errorMessage ?? 'No se pudieron cargar las notificaciones.',
+            Text(provider.errorMessage ?? 'notif.errorCargar'.tr,
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s16),
             AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded), child: const Text('Reintentar')),
@@ -141,7 +143,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 if (list.any((n) => !n.isRead && n.kind != NotificationKind.invitation))
                   Padding(
                     padding: EdgeInsets.only(top: AppSpace.s12),
-                    child: Text('Desliza a la izquierda para marcar como leída y a la derecha para borrar.',
+                    child: Text('notif.desliza'.tr,
                         textAlign: TextAlign.center, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
                   ),
               ],

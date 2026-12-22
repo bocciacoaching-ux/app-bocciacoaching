@@ -238,9 +238,9 @@ class _WellnessQuestionnaireScreenState
   @override
   Widget build(BuildContext context) {
     final title = switch (_args.mode) {
-      WellnessQuestionnaireMode.self => 'Bienestar de hoy',
-      WellnessQuestionnaireMode.edit => 'Corregir respuestas',
-      WellnessQuestionnaireMode.assisted => 'Registrar por el atleta',
+      WellnessQuestionnaireMode.self => 'bn.tituloSelf'.tr,
+      WellnessQuestionnaireMode.edit => 'bn.corregir'.tr,
+      WellnessQuestionnaireMode.assisted => 'bn.asistido'.tr,
     };
 
     return PopScope(
@@ -260,7 +260,7 @@ class _WellnessQuestionnaireScreenState
               TextButton.icon(
                 onPressed: _logout,
                 icon: const Icon(Icons.logout_rounded, size: 20),
-                label: const Text('Cerrar sesión'),
+                label: Text('perfil.cerrarSesion'.tr),
               ),
           ],
         ),
@@ -277,7 +277,7 @@ class _WellnessQuestionnaireScreenState
     final q = _questionnaire;
     if (q == null) {
       return _LoadError(
-          message: _loadError ?? 'No se pudo cargar el cuestionario.',
+          message: _loadError ?? 'bn.errorCuestionario'.tr,
           onRetry: _load);
     }
 
@@ -293,7 +293,7 @@ class _WellnessQuestionnaireScreenState
           Semantics(
             header: true,
             child: Text(
-              '¿Cómo te sientes hoy?',
+              'bn.comoTeSientes'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: AppType.title,
@@ -305,8 +305,7 @@ class _WellnessQuestionnaireScreenState
           ),
           const SizedBox(height: AppSpace.s6),
           Text(
-            'Es importante que puedas responder esta escala antes de tu '
-            'actividad diariamente.',
+            'bn.importanteResponder'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: AppType.body, height: 20 / 14, color: AppColors.textStrong),
@@ -371,7 +370,7 @@ class _WellnessQuestionnaireScreenState
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s8),
             child: Text(
-              'Responde las ${q.items.length} preguntas para continuar.',
+              'bn.respondeN'.trParams({'n': '${q.items.length}'}),
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: AppType.bodySm, color: AppColors.textSecondary),
@@ -395,7 +394,7 @@ class _WellnessQuestionnaireScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Atleta: ${_args.athleteName ?? ''}',
+          Text('bn.atletaNombre'.trParams({'nombre': _args.athleteName ?? ''}),
               style: const TextStyle(
                   fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpace.s8),

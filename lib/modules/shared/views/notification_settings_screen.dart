@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../data/models/notification_message.dart';
 import '../../../shared/widgets/notification_ui.dart';
@@ -87,7 +88,7 @@ class _NotificationSettingsScreenState
     });
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo guardar el recordatorio. Revisa tu conexión.')),
+        SnackBar(content: Text('nf.errorRec'.tr)),
       );
     }
   }
@@ -187,14 +188,14 @@ class _NotificationSettingsScreenState
       backgroundColor: AppColors.background,
       body: Column(children: [
         NotificationsHeader(
-          title: 'Preferencias',
-          subtitle: 'Elige qué avisos recibes y cómo',
+          title: 'notif.preferencias'.tr,
+          subtitle: 'nf.preferenciasSub'.tr,
           icon: Icons.tune_rounded,
           actions: [
             TextButton(
               onPressed: _saveSettings,
               style: TextButton.styleFrom(foregroundColor: AppColors.white),
-              child: const Text('Guardar'),
+              child: Text('comun.guardar'.tr),
             ),
           ],
         ),
@@ -207,7 +208,7 @@ class _NotificationSettingsScreenState
                 AppSpace.s16, AppSpace.s20, AppSpace.s16, AppSpace.s20 + MediaQuery.of(context).padding.bottom),
             children: [
               // ── Recordatorios automáticos (servidor) ────────────────
-              _sectionTitle('Recordatorios automáticos'),
+              _sectionTitle('nf.recordatorios'.tr),
               const SizedBox(height: AppSpace.s12),
               if (_reminders == null)
                 Container(
@@ -216,15 +217,15 @@ class _NotificationSettingsScreenState
                   child: Row(children: [
                     const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                     const SizedBox(width: AppSpace.s12),
-                    Text('Cargando recordatorios…', style: TextStyle(color: AppColors.textSecondary)),
+                    Text('nf.cargandoRec'.tr, style: TextStyle(color: AppColors.textSecondary)),
                   ]),
                 )
               else ...[
                 _channelCard(
                   icon: Icons.alarm_rounded,
                   iconColor: AppColors.primary,
-                  title: 'Sesión programada',
-                  subtitle: 'Te avisamos una hora antes de cada sesión con hora',
+                  title: 'nf.sesionProg'.tr,
+                  subtitle: 'nf.sesionProgSub'.tr,
                   value: _reminders!.sessionReminders,
                   onChanged: (v) {
                     if (!_savingReminders) _saveReminders(_reminders!.copyWith(sessionReminders: v));
@@ -234,8 +235,8 @@ class _NotificationSettingsScreenState
                 _channelCard(
                   icon: Icons.wb_sunny_outlined,
                   iconColor: AppColors.primary,
-                  title: 'Bienestar diario',
-                  subtitle: 'Recordatorio a las ${_reminders!.wellnessHour.toString().padLeft(2, '0')}:00 si aún no lo respondes (atletas con equipo)',
+                  title: 'nf.bienestarDiario'.tr,
+                  subtitle: 'nf.bienestarSub'.trParams({'h': _reminders!.wellnessHour.toString().padLeft(2, '0')}),
                   value: _reminders!.wellnessReminders,
                   onChanged: (v) {
                     if (!_savingReminders) _saveReminders(_reminders!.copyWith(wellnessReminders: v));
@@ -247,7 +248,7 @@ class _NotificationSettingsScreenState
                     decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.lg)),
                     child: ListTile(
                       leading: Icon(Icons.schedule_rounded, color: AppColors.primary),
-                      title: const Text('Hora del recordatorio de bienestar'),
+                      title: Text('nf.horaBienestar'.tr),
                       subtitle: Text('${_reminders!.wellnessHour.toString().padLeft(2, '0')}:00, hora de tu dispositivo'),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: _savingReminders
@@ -263,13 +264,13 @@ class _NotificationSettingsScreenState
               const SizedBox(height: AppSpace.s24),
 
               // ── Canales de envío ─────────────────────────────────────
-              _sectionTitle('Canales de notificación'),
+              _sectionTitle('nf.canales'.tr),
               const SizedBox(height: AppSpace.s12),
               _channelCard(
                 icon: Icons.notifications_active_outlined,
                 iconColor: AppColors.primary,
-                title: 'Notificaciones push',
-                subtitle: 'Alertas en tiempo real en tu dispositivo',
+                title: 'nf.push'.tr,
+                subtitle: 'nf.pushSub'.tr,
                 value: _pushEnabled,
                 onChanged: (v) => setState(() => _pushEnabled = v),
               ),
@@ -277,21 +278,21 @@ class _NotificationSettingsScreenState
               _channelCard(
                 icon: Icons.email_outlined,
                 iconColor: AppColors.primary,
-                title: 'Notificaciones por correo',
-                subtitle: 'Resúmenes y alertas en tu email',
+                title: 'nf.correo'.tr,
+                subtitle: 'nf.correoSub'.tr,
                 value: _emailEnabled,
                 onChanged: (v) => setState(() => _emailEnabled = v),
               ),
               const SizedBox(height: AppSpace.s24),
 
               // ── Sonido y vibración ───────────────────────────────────
-              _sectionTitle('Sonido y vibración'),
+              _sectionTitle('nf.sonidoVib'.tr),
               const SizedBox(height: AppSpace.s12),
               _channelCard(
                 icon: Icons.volume_up_outlined,
                 iconColor: AppColors.primary,
-                title: 'Sonido',
-                subtitle: 'Reproducir sonido al recibir notificaciones',
+                title: 'nf.sonido'.tr,
+                subtitle: 'nf.sonidoSub'.tr,
                 value: _soundEnabled,
                 onChanged: (v) => setState(() => _soundEnabled = v),
               ),
@@ -299,25 +300,25 @@ class _NotificationSettingsScreenState
               _channelCard(
                 icon: Icons.vibration_rounded,
                 iconColor: AppColors.primary,
-                title: 'Vibración',
-                subtitle: 'Vibrar al recibir notificaciones',
+                title: 'nf.vibracion'.tr,
+                subtitle: 'nf.vibracionSub'.tr,
                 value: _vibrationEnabled,
                 onChanged: (v) => setState(() => _vibrationEnabled = v),
               ),
               const SizedBox(height: AppSpace.s24),
 
               // ── Categorías ───────────────────────────────────────────
-              _sectionTitle('Tipos de notificaciones'),
+              _sectionTitle('nf.tipos'.tr),
               const SizedBox(height: AppSpace.s4),
               _infoText(
-                  'Selecciona qué tipos de alertas deseas recibir.'),
+                  'nf.tiposSub'.tr),
               const SizedBox(height: AppSpace.s12),
               _categoryGroup(children: [
                 _categoryRow(
                   icon: NotificationStyle.icon(NotificationKind.training),
                   iconColor: NotificationStyle.color(NotificationKind.training),
-                  title: 'Alertas de entrenamiento',
-                  subtitle: 'Sesiones completadas, ausencias y avances',
+                  title: 'nf.alertasEntren'.tr,
+                  subtitle: 'nf.alertasEntrenSub'.tr,
                   value: _trainingAlerts,
                   onChanged: (v) => setState(() => _trainingAlerts = v),
                 ),
@@ -325,8 +326,8 @@ class _NotificationSettingsScreenState
                 _categoryRow(
                   icon: NotificationStyle.icon(NotificationKind.evaluation),
                   iconColor: NotificationStyle.color(NotificationKind.evaluation),
-                  title: 'Recordatorios de evaluación',
-                  subtitle: 'Evaluaciones programadas y pendientes',
+                  title: 'nf.recordEval'.tr,
+                  subtitle: 'nf.recordEvalSub'.tr,
                   value: _evaluationReminders,
                   onChanged: (v) =>
                       setState(() => _evaluationReminders = v),
@@ -335,8 +336,8 @@ class _NotificationSettingsScreenState
                 _categoryRow(
                   icon: NotificationStyle.icon(NotificationKind.performance),
                   iconColor: NotificationStyle.color(NotificationKind.performance),
-                  title: 'Actualizaciones de deportistas',
-                  subtitle: 'Cambios en perfiles y logros alcanzados',
+                  title: 'nf.actDeportistas'.tr,
+                  subtitle: 'nf.actDeportistasSub'.tr,
                   value: _athleteUpdates,
                   onChanged: (v) => setState(() => _athleteUpdates = v),
                 ),
@@ -344,8 +345,8 @@ class _NotificationSettingsScreenState
                 _categoryRow(
                   icon: NotificationStyle.icon(NotificationKind.team),
                   iconColor: NotificationStyle.color(NotificationKind.team),
-                  title: 'Noticias del equipo',
-                  subtitle: 'Cambios en equipos y convocatorias',
+                  title: 'nf.noticiasEquipo'.tr,
+                  subtitle: 'nf.noticiasEquipoSub'.tr,
                   value: _teamNews,
                   onChanged: (v) => setState(() => _teamNews = v),
                 ),
@@ -353,8 +354,8 @@ class _NotificationSettingsScreenState
                 _categoryRow(
                   icon: Icons.bar_chart_rounded,
                   iconColor: NotificationStyle.color(NotificationKind.performance),
-                  title: 'Reporte semanal',
-                  subtitle: 'Resumen de rendimiento cada lunes',
+                  title: 'nf.reporteSemanal'.tr,
+                  subtitle: 'nf.reporteSemanalSub'.tr,
                   value: _weeklyReport,
                   onChanged: (v) => setState(() => _weeklyReport = v),
                 ),
@@ -362,8 +363,8 @@ class _NotificationSettingsScreenState
                 _categoryRow(
                   icon: Icons.system_update_outlined,
                   iconColor: NotificationStyle.color(NotificationKind.general),
-                  title: 'Actualizaciones de la app',
-                  subtitle: 'Nuevas funciones y correcciones',
+                  title: 'nf.actApp'.tr,
+                  subtitle: 'nf.actAppSub'.tr,
                   value: _appUpdates,
                   onChanged: (v) => setState(() => _appUpdates = v),
                 ),
@@ -371,8 +372,8 @@ class _NotificationSettingsScreenState
                 _categoryRow(
                   icon: NotificationStyle.icon(NotificationKind.alert),
                   iconColor: NotificationStyle.color(NotificationKind.alert),
-                  title: 'Alertas del sistema',
-                  subtitle: 'Problemas de sincronización y seguridad',
+                  title: 'nf.alertasSistema'.tr,
+                  subtitle: 'nf.alertasSistemaSub'.tr,
                   value: _systemAlerts,
                   onChanged: (v) => setState(() => _systemAlerts = v),
                 ),
@@ -380,8 +381,8 @@ class _NotificationSettingsScreenState
                 _categoryRow(
                   icon: Icons.local_offer_outlined,
                   iconColor: NotificationStyle.color(NotificationKind.general),
-                  title: 'Promociones y ofertas',
-                  subtitle: 'Descuentos en planes y novedades',
+                  title: 'nf.promos'.tr,
+                  subtitle: 'nf.promosSub'.tr,
                   value: _promotions,
                   onChanged: (v) => setState(() => _promotions = v),
                 ),
@@ -389,16 +390,16 @@ class _NotificationSettingsScreenState
               const SizedBox(height: AppSpace.s24),
 
               // ── Horario silencioso ───────────────────────────────────
-              _sectionTitle('Horario silencioso'),
+              _sectionTitle('nf.silencioso'.tr),
               const SizedBox(height: AppSpace.s4),
               _infoText(
-                  'Durante este horario no recibirás notificaciones, salvo alertas críticas del sistema.'),
+                  'nf.silenciosoInfo'.tr),
               const SizedBox(height: AppSpace.s12),
               _channelCard(
                 icon: Icons.bedtime_outlined,
                 iconColor: AppColors.primary,
-                title: 'Activar horario silencioso',
-                subtitle: 'Silenciar notificaciones en horas específicas',
+                title: 'nf.activarSilencioso'.tr,
+                subtitle: 'nf.activarSilenciosoSub'.tr,
                 value: _quietHoursEnabled,
                 onChanged: (v) => setState(() => _quietHoursEnabled = v),
               ),
@@ -415,7 +416,7 @@ class _NotificationSettingsScreenState
                   icon: Icon(Icons.refresh_rounded,
                       color: AppColors.iconMuted, size: 18),
                   label: Text(
-                    'Restablecer valores predeterminados',
+                    'nf.restablecer'.tr,
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: AppType.bodySm,
@@ -613,7 +614,7 @@ class _NotificationSettingsScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Inicio',
+                    'menu.inicio'.tr,
                     style: TextStyle(
                       fontSize: AppType.label,
                       color: AppColors.textSecondary,
@@ -658,7 +659,7 @@ class _NotificationSettingsScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Fin',
+                    'nf.fin'.tr,
                     style: TextStyle(
                       fontSize: AppType.label,
                       color: AppColors.textSecondary,
@@ -702,7 +703,7 @@ class _NotificationSettingsScreenState
   Future<void> _saveSettings() async {
     await _persist();
     if (!mounted) return;
-    AppNotice.success(context, 'Tus preferencias de notificaciones quedaron guardadas.');
+    AppNotice.success(context, 'nf.guardadas'.tr);
   }
 
   void _resetToDefaults() {
@@ -724,6 +725,6 @@ class _NotificationSettingsScreenState
       _quietEnd = const TimeOfDay(hour: 7, minute: 0);
     });
     _persist();
-    AppNotice.info(context, 'Se restablecieron las preferencias por defecto.');
+    AppNotice.info(context, 'nf.restablecidas'.tr);
   }
 }
