@@ -1,7 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/i18n/i18n_dates.dart';
 import '../../../core/reports/report_file_saver.dart';
 import '../../../core/reports/stats_pdf_builder.dart';
 import '../../../core/services/my_evaluations_service.dart';
@@ -83,7 +85,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
     final data = _data;
     if (_exporting) return;
     if (data == null || data.isEmpty) {
-      showMacroSnack(context, 'Aún no tienes evaluaciones para exportar.');
+      showMacroSnack(context, 'ae.sinExportar'.tr);
       return;
     }
     setState(() => _exporting = true);
@@ -106,13 +108,13 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       final path = await saveReportFile(bytes, fileName);
       if (!mounted) return;
       if (reportDownloadsDirectly || path == null) {
-        showMacroSnack(context, 'PDF descargado: $fileName', success: true);
+        showMacroSnack(context, 'ae.pdfDescargado'.trParams({'f': fileName}), success: true);
       } else {
         _showSavedSheet(path, fileName);
       }
     } catch (e) {
       debugPrint('[MisEvaluaciones] Error generando PDF: $e');
-      if (mounted) showMacroSnack(context, 'No se pudo generar el PDF. Intenta de nuevo.', error: true);
+      if (mounted) showMacroSnack(context, 'st.noPdf'.tr, error: true);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -130,27 +132,27 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('PDF generado', style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+              Text('ae.pdfGenerado'.tr, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
               const SizedBox(height: AppSpace.s4),
               Text(fileName, style: TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s12),
               ListTile(
                 leading: Icon(Icons.open_in_new, color: AppColors.primary),
-                title: const Text('Abrir PDF'),
+                title: Text('st.abrirPdf'.tr),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final ok = await openReportFile(path);
                   if (!ok && mounted) {
-                    showMacroSnack(context, 'No hay una aplicación para abrir PDF. Usa "Compartir".');
+                    showMacroSnack(context, 'st.sinAppPdf'.tr);
                   }
                 },
               ),
               ListTile(
                 leading: Icon(Icons.share_outlined, color: AppColors.primary),
-                title: const Text('Compartir'),
+                title: Text('hx.compartir'.tr),
                 onTap: () {
                   Navigator.pop(ctx);
-                  shareReportFile(path, text: 'Mis evaluaciones');
+                  shareReportFile(path, text: 'menu.misEvaluaciones'.tr);
                 },
               ),
             ],
@@ -183,11 +185,11 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: Text('Mis evaluaciones',
+        title: Text('menu.misEvaluaciones'.tr,
             style: TextStyle(color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
         actions: [
           IconButton(
-            tooltip: 'Exportar PDF',
+            tooltip: 'st.exportarPdf'.tr,
             onPressed: _exporting ? null : _exportPdf,
             icon: _exporting
                 ? SizedBox(
@@ -221,7 +223,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         SizedBox(height: 120),
         Center(child: CircularProgressIndicator(color: AppColors.primary)),
         SizedBox(height: AppSpace.s12),
-        Center(child: Text('Cargando tus evaluaciones...', style: TextStyle(color: AppColors.textSecondary))),
+        Center(child: Text('ae.cargando'.tr, style: TextStyle(color: AppColors.textSecondary))),
       ];
     }
     if (data == null) {
@@ -229,8 +231,8 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
         const SizedBox(height: AppSpace.s64),
         _StateMessage(
           icon: Icons.cloud_off_rounded,
-          title: 'No pudimos cargar tus evaluaciones',
-          message: _error ?? 'Intenta de nuevo en unos minutos.',
+          title: 'ae.noCargadas'.tr,
+          message: _error ?? 'ae.intentaMinutos'.tr,
           action: AppButton.primary(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), child: const Text('Reintentar')),
         ),
       ];
@@ -246,27 +248,26 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       ],
       const SizedBox(height: AppSpace.s16),
       if (data.isEmpty)
-        const _StateMessage(
+        _StateMessage(
           icon: Icons.assignment_outlined,
-          title: 'Aún no tienes evaluaciones',
-          message: 'Cuando tu entrenador termine una evaluación de fuerza, dirección o SAREMAS+, '
-              'verás aquí tus resultados y tu evolución.',
+          title: 'ae.sinEvals'.tr,
+          message: 'ae.sinEvalsMsj'.tr,
         )
       else ...[
         _filterBar(data),
         const SizedBox(height: AppSpace.s16),
         _kpis(data),
         const SizedBox(height: AppSpace.s20),
-        const MacroSectionTitle(
-          title: 'Mi rendimiento',
+        MacroSectionTitle(
+          title: 'ae.miRendimiento'.tr,
           icon: Icons.show_chart_rounded,
-          subtitle: 'Evolución de tus resultados en el tiempo',
+          subtitle: 'ae.evolucionSub'.tr,
         ),
         MacroCard(child: _performanceChart(data)),
         ..._detailCharts(data),
         const SizedBox(height: AppSpace.s20),
         MacroSectionTitle(
-          title: 'Historial',
+          title: 'ae.historial'.tr,
           icon: Icons.history_rounded,
           subtitle: '${_visible(data).length} evaluaciones · toca una para ver el detalle',
         ),
@@ -286,12 +287,12 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
   Widget _header(MyEvaluations data) {
     final last = data.lastDate;
     return MacroHeader(
-      title: 'Mis evaluaciones',
-      subtitle: 'Resultados y estadísticas de las pruebas que registró tu entrenador',
+      title: 'menu.misEvaluaciones'.tr,
+      subtitle: 'ae.resultadosSub'.tr,
       icon: Icons.insights_rounded,
       chips: [
         MacroHeaderChip(icon: Icons.assignment_turned_in_outlined, label: '${data.total} evaluaciones'),
-        if (last != null) MacroHeaderChip(icon: Icons.event_outlined, label: 'Última: ${_fmtDate(last)}'),
+        if (last != null) MacroHeaderChip(icon: Icons.event_outlined, label: 'ae.ultimaFecha'.trParams({'f': _fmtDate(last)})),
       ],
       bottom: Align(
         alignment: Alignment.centerLeft,
@@ -304,7 +305,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
           ),
           icon: const Icon(Icons.download_rounded, size: 18),
-          label: Text(_exporting ? 'Generando PDF...' : 'Descargar mi informe en PDF'),
+          label: Text(_exporting ? 'ae.generandoPdf'.tr : 'ae.descargarInforme'.tr),
         ),
       ),
     );
@@ -323,7 +324,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
           SizedBox(width: AppSpace.s8),
           Expanded(
             child: Text(
-              'Las evaluaciones las crea y registra tu entrenador. Aquí puedes consultar tus resultados.',
+              'ae.notaCrea'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.primary, height: 1.3),
             ),
           ),
@@ -375,7 +376,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(children: [
-        chip(null, 'Todas'),
+        chip(null, 'ae.todas'.tr),
         const SizedBox(width: AppSpace.s8),
         for (final k in MyEvalKind.values) ...[
           chip(k, k.short),
@@ -393,27 +394,27 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       switch (k) {
         case MyEvalKind.fuerza:
           final l = data.strength;
-          items.add(_KpiData('Fuerza', _pct(data.strengthAverage), 'efectividad promedio',
+          items.add(_KpiData('tablero.fuerza'.tr, _pct(data.strengthAverage), 'ae.efectividadProm'.tr,
               colorOf(k), iconOf(k), MyEvaluations.trendOf(l)));
           if (_filter == k && l.isNotEmpty) {
-            items.add(_KpiData('Última precisión', _pct(l.last.accuracy), _fmtDate(l.last.date),
+            items.add(_KpiData('ae.ultimaPrecision'.tr, _pct(l.last.accuracy), _fmtDate(l.last.date),
                 AppColors.secondary, Icons.my_location_rounded, null));
           }
         case MyEvalKind.direccion:
           final l = data.direction;
-          items.add(_KpiData('Dirección', _pct(data.directionAverage), 'efectividad promedio',
+          items.add(_KpiData('tablero.direccion'.tr, _pct(data.directionAverage), 'ae.efectividadProm'.tr,
               colorOf(k), iconOf(k), MyEvaluations.trendOf(l)));
           if (_filter == k && l.isNotEmpty) {
-            items.add(_KpiData('Tendencia', l.last.tendency,
-                'izq. ${_pct(l.last.deviatedLeft)} · der. ${_pct(l.last.deviatedRight)}',
+            items.add(_KpiData('ae.tendencia'.tr, l.last.tendency,
+                'ae.izqDer'.trParams({'i': _pct(l.last.deviatedLeft), 'd': _pct(l.last.deviatedRight)}),
                 AppColors.chart3, Icons.swap_horiz_rounded, null));
           }
         case MyEvalKind.saremas:
           final l = data.saremas;
           items.add(_KpiData('SAREMAS+', data.saremasAverage == null ? '-' : data.saremasAverage!.toStringAsFixed(1),
-              'puntaje promedio / 140', colorOf(k), iconOf(k), MyEvaluations.trendOf(l)));
+              'ae.puntajeProm140'.tr, colorOf(k), iconOf(k), MyEvaluations.trendOf(l)));
           if (_filter == k && l.isNotEmpty) {
-            items.add(_KpiData('Último puntaje', '${l.last.totalScore}',
+            items.add(_KpiData('ae.ultimoPuntaje'.tr, '${l.last.totalScore}',
                 '${l.last.averageScore.toStringAsFixed(2)} por lanzamiento', AppColors.chart4,
                 Icons.emoji_events_outlined, null));
           }
@@ -424,7 +425,7 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       for (final k in MyEvalKind.values) {
         addKind(k);
       }
-      items.add(_KpiData('Evaluaciones', '${data.total}', 'terminadas', AppColors.chart5,
+      items.add(_KpiData('menu.evaluaciones'.tr, '${data.total}', 'ae.terminadas'.tr, AppColors.chart5,
           Icons.assignment_turned_in_outlined, null));
     } else {
       addKind(_filter!);
@@ -453,19 +454,19 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
 
     switch (_filter) {
       case null:
-        add(MyEvalKind.fuerza, 'Fuerza', data.strength, (e) => e.headline);
-        add(MyEvalKind.direccion, 'Dirección', data.direction, (e) => e.headline);
+        add(MyEvalKind.fuerza, 'tablero.fuerza'.tr, data.strength, (e) => e.headline);
+        add(MyEvalKind.direccion, 'tablero.direccion'.tr, data.direction, (e) => e.headline);
         add(MyEvalKind.saremas, 'SAREMAS+', data.saremas, (e) => e.headline);
       case MyEvalKind.fuerza:
-        add(MyEvalKind.fuerza, 'Efectividad', data.strength, (e) => e.headline);
-        add(MyEvalKind.fuerza, 'Precisión', data.strength, (e) => (e as MyStrengthResult).accuracy,
+        add(MyEvalKind.fuerza, 'sx.efectividad'.tr, data.strength, (e) => e.headline);
+        add(MyEvalKind.fuerza, 'sx.precision'.tr, data.strength, (e) => (e as MyStrengthResult).accuracy,
             color: AppColors.secondary);
       case MyEvalKind.direccion:
-        add(MyEvalKind.direccion, 'Efectividad', data.direction, (e) => e.headline);
-        add(MyEvalKind.direccion, 'Precisión', data.direction, (e) => (e as MyDirectionResult).accuracy,
+        add(MyEvalKind.direccion, 'sx.efectividad'.tr, data.direction, (e) => e.headline);
+        add(MyEvalKind.direccion, 'sx.precision'.tr, data.direction, (e) => (e as MyDirectionResult).accuracy,
             color: AppColors.secondary);
       case MyEvalKind.saremas:
-        add(MyEvalKind.saremas, 'Logro', data.saremas, (e) => e.headline);
+        add(MyEvalKind.saremas, 'ae.logro'.tr, data.saremas, (e) => e.headline);
     }
 
     return Column(
@@ -473,10 +474,10 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       children: [
         Text(
           _filter == MyEvalKind.saremas
-              ? 'Puntaje SAREMAS+ sobre el máximo (%)'
+              ? 'ae.puntajeSobreMax'.tr
               : _filter == null
-                  ? 'Efectividad por tipo de evaluación (SAREMAS+ como % del máximo)'
-                  : 'Efectividad y precisión (%)',
+                  ? 'ae.efectPorTipo'.tr
+                  : 'ae.efectYPrecision'.tr,
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpace.s12),
@@ -499,24 +500,24 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       case MyEvalKind.fuerza when data.strength.isNotEmpty:
         final l = data.strength.last;
         return [
-          section('Por distancia', Icons.straighten_rounded, 'Última evaluación · ${_fmtDate(l.date)}',
+          section('ae.porDistancia'.tr, Icons.straighten_rounded, 'ae.ultimaEvalFecha'.trParams({'f': _fmtDate(l.date)}),
               _DistanceBars(
-                labels: const ['Corta', 'Media', 'Larga'],
+                labels: ['ev.distCorta'.tr, 'ev.distMedia'.tr, 'ev.distLarga'.tr],
                 first: [l.shortEffectiveness, l.mediumEffectiveness, l.longEffectiveness],
                 second: [l.shortAccuracy, l.mediumAccuracy, l.longAccuracy],
-                firstName: 'Efectividad',
-                secondName: 'Precisión',
+                firstName: 'sx.efectividad'.tr,
+                secondName: 'sx.precision'.tr,
                 color: colorOf(MyEvalKind.fuerza),
               )),
         ];
       case MyEvalKind.direccion when data.direction.isNotEmpty:
         final l = data.direction.last;
         return [
-          section('Por distancia', Icons.straighten_rounded, 'Última evaluación · ${_fmtDate(l.date)}',
+          section('ae.porDistancia'.tr, Icons.straighten_rounded, 'ae.ultimaEvalFecha'.trParams({'f': _fmtDate(l.date)}),
               _DistanceBars(
-                labels: const ['Corta', 'Media', 'Larga'],
+                labels: ['ev.distCorta'.tr, 'ev.distMedia'.tr, 'ev.distLarga'.tr],
                 first: [l.shortEffectiveness, l.mediumEffectiveness, l.longEffectiveness],
-                firstName: 'Efectividad',
+                firstName: 'sx.efectividad'.tr,
                 color: colorOf(MyEvalKind.direccion),
               )),
           section('Desviación lateral', Icons.swap_horiz_rounded, 'Hacia dónde se van tus lanzamientos',
@@ -530,8 +531,8 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
       case null:
         // Comparativo: promedio de cada tipo.
         final rows = <(String, double, Color)>[
-          if (data.strengthAverage != null) ('Fuerza', data.strengthAverage!, colorOf(MyEvalKind.fuerza)),
-          if (data.directionAverage != null) ('Dirección', data.directionAverage!, colorOf(MyEvalKind.direccion)),
+          if (data.strengthAverage != null) ('tablero.fuerza'.tr, data.strengthAverage!, colorOf(MyEvalKind.fuerza)),
+          if (data.directionAverage != null) ('tablero.direccion'.tr, data.directionAverage!, colorOf(MyEvalKind.direccion)),
           if (data.saremas.isNotEmpty)
             (
               'SAREMAS+',
@@ -554,41 +555,41 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
   void _openDetail(MyEvaluationResult e) {
     final color = colorOf(e.kind);
     final rows = <(String, String)>[
-      ('Fecha', _fmtDate(e.date)),
-      if (e.coachName.isNotEmpty) ('Entrenador', e.coachName),
-      if (e.handSetup.isBoth || e.handSetup.hand != null) ('Mano', e.handSetup.label),
+      ('ae.fecha'.tr, _fmtDate(e.date)),
+      if (e.coachName.isNotEmpty) ('ent.rolCoachM'.tr, e.coachName),
+      if (e.handSetup.isBoth || e.handSetup.hand != null) ('ae.mano'.tr, e.handSetup.label),
     ];
     Widget? extra;
     switch (e) {
       case MyStrengthResult s:
         rows.addAll([
-          ('Efectividad', _pct(s.effectiveness)),
-          ('Precisión', _pct(s.accuracy)),
-          ('Lanzamientos efectivos', '${s.effectiveThrows} de ${s.effectiveThrows + s.failedThrows}'),
+          ('sx.efectividad'.tr, _pct(s.effectiveness)),
+          ('sx.precision'.tr, _pct(s.accuracy)),
+          ('ae.lanzEfectivos'.tr, 'ae.deN'.trParams({'a': '${s.effectiveThrows}', 'b': '${s.effectiveThrows + s.failedThrows}'})),
         ]);
         extra = _DistanceBars(
-          labels: const ['Corta', 'Media', 'Larga'],
+          labels: ['ev.distCorta'.tr, 'ev.distMedia'.tr, 'ev.distLarga'.tr],
           first: [s.shortEffectiveness, s.mediumEffectiveness, s.longEffectiveness],
           second: [s.shortAccuracy, s.mediumAccuracy, s.longAccuracy],
-          firstName: 'Efectividad',
-          secondName: 'Precisión',
+          firstName: 'sx.efectividad'.tr,
+          secondName: 'sx.precision'.tr,
           color: color,
           height: 170,
         );
       case MyDirectionResult d:
         rows.addAll([
-          ('Efectividad', _pct(d.effectiveness)),
-          ('Precisión', _pct(d.accuracy)),
-          ('Lanzamientos efectivos', '${d.effectiveThrows} de ${d.effectiveThrows + d.failedThrows}'),
-          ('Tendencia', d.tendency),
+          ('sx.efectividad'.tr, _pct(d.effectiveness)),
+          ('sx.precision'.tr, _pct(d.accuracy)),
+          ('ae.lanzEfectivos'.tr, 'ae.deN'.trParams({'a': '${d.effectiveThrows}', 'b': '${d.effectiveThrows + d.failedThrows}'})),
+          ('ae.tendencia'.tr, d.tendency),
         ]);
         extra = _DeviationRow(left: d.deviatedLeft, right: d.deviatedRight);
       case MySaremasResult r:
         rows.addAll([
-          ('Puntaje', '${r.totalScore} de ${r.maxScore}'),
-          ('Logro', _pct(r.headline)),
-          ('Promedio por lanzamiento', '${r.averageScore.toStringAsFixed(2)} / 5'),
-          ('Lanzamientos', '${r.throws}'),
+          ('ae.puntajeLabel'.tr, 'ae.deN'.trParams({'a': '${r.totalScore}', 'b': '${r.maxScore}'})),
+          ('ae.logro'.tr, _pct(r.headline)),
+          ('ae.promPorLanz5'.tr, '${r.averageScore.toStringAsFixed(2)} / 5'),
+          ('sx.lanzamientos'.tr, '${r.throws}'),
         ]);
       default:
         break;
@@ -600,12 +601,12 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
     final Widget? handsCard = right != null && left != null
         ? HandComparisonCard(
             rows: [
-              HandComparisonRow('Efectividad', right.effectiveness, left.effectiveness),
-              HandComparisonRow('Precisión', right.accuracy, left.accuracy),
+              HandComparisonRow('sx.efectividad'.tr, right.effectiveness, left.effectiveness),
+              HandComparisonRow('sx.precision'.tr, right.accuracy, left.accuracy),
               if (right.shortEffectiveness != null || left.shortEffectiveness != null) ...[
-                HandComparisonRow('Corta', right.shortEffectiveness, left.shortEffectiveness),
-                HandComparisonRow('Media', right.mediumEffectiveness, left.mediumEffectiveness),
-                HandComparisonRow('Larga', right.longEffectiveness, left.longEffectiveness),
+                HandComparisonRow('ev.distCorta'.tr, right.shortEffectiveness, left.shortEffectiveness),
+                HandComparisonRow('ev.distMedia'.tr, right.mediumEffectiveness, left.mediumEffectiveness),
+                HandComparisonRow('ev.distLarga'.tr, right.longEffectiveness, left.longEffectiveness),
               ],
             ],
             rightThrows: right.throws,
@@ -673,10 +674,8 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
 // HELPERS
 // ════════════════════════════════════════════════════════════════════
 
-const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-
-String _fmtDate(DateTime? d) => d == null ? '-' : '${d.day} ${_months[d.month - 1]} ${d.year}';
-String _fmtShort(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+String _fmtDate(DateTime? d) => d == null ? '-' : fechaCorta(d);
+String _fmtShort(DateTime d) => fechaCorta(d, year: false);
 String _pct(double? v) => v == null ? '-' : '${v.toStringAsFixed(1)}%';
 
 class _KpiData {
@@ -756,8 +755,8 @@ class _ResultCard extends StatelessWidget {
       _ => _pct(result.headline),
     };
     final caption = switch (result) {
-      MySaremasResult _ => 'puntaje',
-      _ => 'efectividad',
+      MySaremasResult _ => 'ae.puntajeMin'.tr,
+      _ => 'ae.efectividadMin'.tr,
     };
     return MacroCard(
       accent: color,
@@ -786,7 +785,7 @@ class _ResultCard extends StatelessWidget {
                   if (result.handSetup.isBoth || result.handSetup.hand != null)
                     MacroTag(
                       label: result.handSetup.isBoth
-                          ? 'Ambas manos'
+                          ? 'ae.ambasManos'.tr
                           : EvaluationHandSetup.shortHand(result.handSetup.hand),
                       color: handColor(result.handSetup.isBoth ? null : result.handSetup.hand),
                     ),
@@ -879,7 +878,7 @@ class _TimeLineChart extends StatelessWidget {
       return SizedBox(
         height: 120,
         child: Center(
-          child: Text('Sin datos para graficar.', style: TextStyle(color: AppColors.textSecondary)),
+          child: Text('ae.sinGraficar'.tr, style: TextStyle(color: AppColors.textSecondary)),
         ),
       );
     }
@@ -1128,14 +1127,14 @@ class _DeviationRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        side('Izquierda', left, true),
+        side('ae.izquierda'.tr, left, true),
         Container(
           width: 2,
           height: 52,
           margin: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
           color: AppColors.surfaceVariant,
         ),
-        side('Derecha', right, false),
+        side('ae.derecha'.tr, right, false),
       ],
     );
   }

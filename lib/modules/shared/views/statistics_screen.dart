@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/reports/report_file_saver.dart';
@@ -126,7 +127,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'No se pudieron cargar las estadísticas. Intenta de nuevo.';
+        _error = 'st.errorCargar'.tr;
       });
     }
   }
@@ -180,7 +181,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     if (session.isAthlete) {
       final athlete = _athlete;
       if (athlete == null) {
-        _snack('Aún no hay datos para exportar.');
+        _snack('st.sinDatosExportar'.tr);
         return;
       }
       await _generate(
@@ -192,7 +193,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     final report = _report;
     if (report == null) {
-      _snack('Aún no hay datos para exportar.');
+      _snack('st.sinDatosExportar'.tr);
       return;
     }
 
@@ -215,7 +216,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final sections = options.sections;
     final withAthlete = sections.contains(StatsPdfSection.atleta);
     if (withAthlete && _athlete == null) {
-      _snack('Elige un atleta en la pestaña "Atleta" para incluirlo.');
+      _snack('st.eligeAtletaIncluir'.tr);
       return;
     }
     final pdfSignature = options.includeSignature && options.signature != null
@@ -251,7 +252,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Exportar estadísticas en PDF'),
+          title: Text('st.exportarTitulo'.tr),
           content: SizedBox(
             width: 400,
             child: SingleChildScrollView(
@@ -260,8 +261,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Elige las secciones del informe. El PDF lleva el membrete '
-                    'de Boccia Coaching.',
+                    'st.eligeSecciones'.tr,
                     style: Theme.of(ctx)
                         .textTheme
                         .bodySmall
@@ -276,10 +276,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       value: selected.contains(s),
                       enabled: s != StatsPdfSection.atleta || _athlete != null,
                       title: Text(s == StatsPdfSection.atleta && _athlete != null
-                          ? '${s.label}: ${_athlete!.athleteName}'
-                          : s.label),
+                          ? '${_secTr(s)}: ${_athlete!.athleteName}'
+                          : _secTr(s)),
                       subtitle: s == StatsPdfSection.atleta && _athlete == null
-                          ? const Text('Elige un atleta en la pestaña "Atleta"')
+                          ? Text('st.eligeAtletaTab'.tr)
                           : null,
                       onChanged: (v) => setLocal(() {
                         if (v == true) {
@@ -296,10 +296,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     contentPadding: EdgeInsets.zero,
                     value: include,
                     onChanged: sig == null ? null : (v) => setLocal(() => include = v),
-                    title: const Text('Incluir mi firma'),
+                    title: Text('st.incluirFirma'.tr),
                     subtitle: Text(sig == null
-                        ? 'Aún no has cargado tu firma.'
-                        : 'Se agrega al final del informe con tu nombre.'),
+                        ? 'st.sinFirma'.tr
+                        : 'st.conFirma'.tr),
                   ),
                   Row(
                     children: [
@@ -313,7 +313,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                             border: Border.all(color: AppColors.border),
                           ),
-                          child: Image.memory(sig!, fit: BoxFit.contain, semanticLabel: 'Firma'),
+                          child: Image.memory(sig!, fit: BoxFit.contain, semanticLabel: 'st.firma'.tr),
                         ),
                       const Spacer(),
                       TextButton.icon(
@@ -325,7 +325,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           });
                         },
                         icon: const Icon(Icons.draw_outlined, size: 18),
-                        label: Text(sig == null ? 'Cargar firma' : 'Cambiar firma'),
+                        label: Text(sig == null ? 'st.cargarFirma'.tr : 'st.cambiarFirma'.tr),
                       ),
                     ],
                   ),
@@ -336,7 +336,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
+              child: Text('comun.cancelar'.tr),
             ),
             AppButton.primary(onPressed: selected.isEmpty
                   ? null
@@ -347,7 +347,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           includeSignature: include && sig != null,
                           signature: sig,
                         ),
-                      ), icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), child: const Text('Generar PDF')),
+                      ), icon: const Icon(Icons.picture_as_pdf_outlined, size: 18), child: Text('st.generarPdf'.tr)),
           ],
         ),
       ),
@@ -366,13 +366,13 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       final path = await saveReportFile(bytes, fileName);
       if (!mounted) return;
       if (reportDownloadsDirectly || path == null) {
-        _snack('Informe descargado: $fileName');
+        _snack('hx.descargado'.trParams({'f': fileName}));
       } else {
         _showSavedSheet(path, fileName);
       }
     } catch (e) {
       debugPrint('[Statistics] Error generando PDF: $e');
-      if (mounted) _snack('No se pudo generar el PDF. Intenta de nuevo.');
+      if (mounted) _snack('st.noPdf'.tr);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -389,7 +389,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Informe generado',
+              Text('st.informeGenerado'.tr,
                   style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
               const SizedBox(height: AppSpace.s4),
               Text(fileName,
@@ -397,22 +397,21 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               const SizedBox(height: AppSpace.s12),
               ListTile(
                 leading: Icon(Icons.open_in_new, color: AppColors.primary),
-                title: const Text('Abrir PDF'),
+                title: Text('st.abrirPdf'.tr),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final ok = await openReportFile(path);
                   if (!ok && mounted) {
-                    _snack('No hay una aplicación para abrir PDF. '
-                        'Usa "Compartir".');
+                    _snack('st.sinAppPdf'.tr);
                   }
                 },
               ),
               ListTile(
                 leading: Icon(Icons.share_outlined, color: AppColors.primary),
-                title: const Text('Compartir'),
+                title: Text('hx.compartir'.tr),
                 onTap: () {
                   Navigator.pop(ctx);
-                  shareReportFile(path, text: 'Informe de estadísticas');
+                  shareReportFile(path, text: 'st.informeEstadisticas'.tr);
                 },
               ),
             ],
@@ -450,7 +449,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     }
 
     final exportButton = IconButton(
-      tooltip: 'Exportar PDF',
+      tooltip: 'st.exportarPdf'.tr,
       onPressed: _exporting ? null : _exportPdf,
       icon: _exporting
           ? SizedBox(
@@ -469,7 +468,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
         title: isAthlete
-            ? Text('Mis estadísticas',
+            ? Text('st.misEstadisticas'.tr,
                 style: TextStyle(
                     color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm))
             : TeamSelectorChip(
@@ -489,12 +488,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 unselectedLabelColor: AppColors.textSecondary,
                 indicatorColor: AppColors.primary,
                 tabs: [
-                  Tab(text: 'Resumen'),
-                  Tab(text: 'Fuerza'),
-                  Tab(text: 'Dirección'),
-                  Tab(text: 'SAREMAS+'),
-                  Tab(text: 'Atleta'),
-                  Tab(text: 'Entrenamiento'),
+                  Tab(text: 'st.tabResumen'.tr),
+                  Tab(text: 'tablero.fuerza'.tr),
+                  Tab(text: 'tablero.direccion'.tr),
+                  const Tab(text: 'SAREMAS+'),
+                  Tab(text: 'tablero.atleta'.tr),
+                  Tab(text: 'menu.entrenamiento'.tr),
                 ],
               ),
       ),
@@ -525,9 +524,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   Widget _coachBody(bool noTeam) {
     if (noTeam) {
-      return const _EmptyState(
+      return _EmptyState(
         icon: Icons.groups_outlined,
-        message: 'Selecciona un equipo para ver sus estadísticas.',
+        message: 'st.eligeEquipoVer'.tr,
       );
     }
     if (_loading && _report == null) {
@@ -538,7 +537,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       return _EmptyState(
         icon: Icons.cloud_off_outlined,
         message: _error!,
-        actionLabel: 'Reintentar',
+        actionLabel: 'ent.reintentar'.tr,
         onAction: () => _loadTeam(force: true),
       );
     }
@@ -598,15 +597,15 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final toggle = Padding(
       padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, 0),
       child: SegmentedButton<int>(
-        segments: const [
+        segments: [
           ButtonSegment(
               value: 0,
               icon: Icon(Icons.bar_chart_outlined),
-              label: Text('Análisis')),
+              label: Text('st.analisis'.tr)),
           ButtonSegment(
               value: 1,
               icon: Icon(Icons.list_alt_outlined),
-              label: Text('Evaluaciones')),
+              label: Text('menu.evaluaciones'.tr)),
         ],
         selected: {_strengthMode},
         onSelectionChanged: (s) => setState(() => _strengthMode = s.first),
@@ -637,10 +636,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   List<Widget> _direccionTab(TeamReport r) {
     if (r.directionEvaluations.isEmpty) {
-      return const [
+      return [
         _EmptyState(
           icon: Icons.explore_outlined,
-          message: 'No hay evaluaciones de dirección para este equipo.',
+          message: 'st.sinEvalDireccion'.tr,
           compact: true,
         ),
       ];
@@ -657,10 +656,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ),
       const SizedBox(height: AppSpace.s12),
       if (d == null || d.athletes.isEmpty)
-        const _InlineEmpty('Esta evaluación no tiene resultados todavía.')
+        _InlineEmpty('st.sinResultadosEval'.tr)
       else ...[
         _KpiGrid(children: [
-          _Kpi('Efectividad', pct(avg!.effectiveness),
+          _Kpi('sx.efectividad'.tr, pct(avg!.effectiveness),
               Icons.check_circle_outline,
               color: AppColors.chart3),
           _Kpi('Precisión', pct(avg.accuracy), Icons.gps_fixed),
@@ -671,21 +670,21 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           _Kpi('Atletas', '${d.athletes.length}', Icons.groups_outlined),
         ]),
         _SectionCard(
-          title: 'Tendencia de desviación',
+          title: 'st.tendenciaDesv'.tr,
           subtitle: totalDev == 0
-              ? 'Sin lanzamientos desviados'
-              : 'Total de lanzamientos desviados: $totalDev',
+              ? 'st.sinDesviados'.tr
+              : 'st.totalDesviados'.trParams({'n': '$totalDev'}),
           child: _DeviationBar(left: d.deviatedLeft, right: d.deviatedRight),
         ),
         _SectionCard(
-          title: 'Rendimiento por distancia',
+          title: 'st.rendimientoDistancia'.tr,
           child: _DistanceChart(
             effectiveness: avg.effectivenessByDistance,
             accuracy: avg.accuracyByDistance,
           ),
         ),
         _SectionCard(
-          title: 'Ranking por efectividad',
+          title: 'st.rankingEfectividad'.tr,
           child: _HBarList(items: [
             for (final at in d.athletes)
               _BarItem(at.athleteName, at.effectiveness, 100,
@@ -693,16 +692,16 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ]),
         ),
         _SectionCard(
-          title: 'Detalle por atleta',
+          title: 'st.detalleAtleta'.tr,
           child: _DataTableCard(
-            headers: const [
-              'Atleta',
-              'Efectividad',
-              'Precisión',
-              'Efectivos',
-              'Fallidos',
-              'Desv. izq.',
-              'Desv. der.',
+            headers: [
+              'tablero.atleta'.tr,
+              'sx.efectividad'.tr,
+              'sx.precision'.tr,
+              'st.efectivos'.tr,
+              'st.fallidos'.tr,
+              'st.desvIzq'.tr,
+              'st.desvDer'.tr,
             ],
             rows: [
               for (final at in d.athletes)
@@ -729,10 +728,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   List<Widget> _saremasTab(TeamReport r) {
     final t = r.saremas;
     if (t.isEmpty && r.saremasEvaluations.isEmpty) {
-      return const [
+      return [
         _EmptyState(
           icon: Icons.track_changes_outlined,
-          message: 'No hay evaluaciones SAREMAS+ para este equipo.',
+          message: 'st.sinEvalSaremas'.tr,
           compact: true,
         ),
       ];
@@ -749,7 +748,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ]),
       if (t.athletes.isNotEmpty) ...[
         _SectionCard(
-          title: 'Puntaje promedio por atleta',
+          title: 'st.puntajePromAtleta'.tr,
           child: _HBarList(items: [
             for (final at in t.athletes)
               _BarItem(
@@ -763,14 +762,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ]),
         ),
         _SectionCard(
-          title: 'Resumen por atleta',
+          title: 'st.resumenAtleta'.tr,
           child: _DataTableCard(
-            headers: const [
-              'Atleta',
-              'Evaluaciones',
-              'Promedio',
-              'Mejor',
-              'Última',
+            headers: [
+              'tablero.atleta'.tr,
+              'menu.evaluaciones'.tr,
+              'st.promedio'.tr,
+              'st.mejor'.tr,
+              'st.ultima'.tr,
             ],
             rows: [
               for (final at in t.athletes)
@@ -795,27 +794,27 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ),
         const SizedBox(height: AppSpace.s12),
         if (s == null)
-          const _InlineEmpty('Esta evaluación no tiene estadísticas todavía.')
+          _InlineEmpty('st.sinEstadisticasEval'.tr)
         else ...[
           _KpiGrid(children: [
             _Kpi(
-                'Puntaje total',
+                'sx.puntajeTotal'.tr,
                 '${num1(s.totalScore, decimals: 0)}/'
                     '${num1(s.maxPossibleScore, decimals: 0)}',
                 Icons.emoji_events_outlined),
             _Kpi('Logro', pct(s.scorePct), Icons.percent,
                 color: AppColors.chart3),
-            _Kpi('Prom. por lanzamiento', num1(s.averageScore, decimals: 2),
+            _Kpi('st.promPorLanz'.tr, num1(s.averageScore, decimals: 2),
                 Icons.analytics_outlined),
-            _Kpi('Lanzamientos', '${s.throwsCompleted}',
+            _Kpi('sx.lanzamientos'.tr, '${s.throwsCompleted}',
                 Icons.sports_handball_outlined),
             if (s.averageDistance != null)
-              _Kpi('Distancia media', '${num1(s.averageDistance, decimals: 2)} m',
+              _Kpi('st.distanciaMedia'.tr, '${num1(s.averageDistance, decimals: 2)} m',
                   Icons.straighten),
           ]),
           if (s.byDiagonal.isNotEmpty)
             _SectionCard(
-              title: 'Promedio por diagonal',
+              title: 'st.promPorDiagonal'.tr,
               child: _HBarList(items: [
                 for (final b in s.byDiagonal)
                   _BarItem(prettyStatsKey(b.key), b.average, 4,
@@ -824,7 +823,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ),
           if (s.byComponent.isNotEmpty)
             _SectionCard(
-              title: 'Promedio por componente',
+              title: 'st.promPorComponente'.tr,
               child: _HBarList(items: [
                 for (final b in s.byComponent)
                   _BarItem(prettyStatsKey(b.key), b.average, 4,
@@ -833,9 +832,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ),
           if (s.byBlock.isNotEmpty)
             _SectionCard(
-              title: 'Puntaje por bloque',
+              title: 'st.puntajePorBloque'.tr,
               child: _DataTableCard(
-                headers: const ['Bloque', 'Total', 'Promedio'],
+                headers: ['st.bloque'.tr, 'st.total'.tr, 'st.promedio'.tr],
                 rows: [
                   for (final b in s.byBlock)
                     [
@@ -848,7 +847,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             ),
           if (s.failureTags.isNotEmpty)
             _SectionCard(
-              title: 'Causas de fallo más frecuentes',
+              title: 'st.causasFrecuentes'.tr,
               child: _HBarList(items: [
                 for (final f in s.failureTags.take(10))
                   _BarItem(prettyStatsKey(f.key), f.value.toDouble(),
@@ -868,10 +867,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   List<Widget> _atletaTab(TeamReport r) {
     final athletes = r.knownAthletes;
     if (athletes.isEmpty) {
-      return const [
+      return [
         _EmptyState(
           icon: Icons.person_search_outlined,
-          message: 'Aún no hay atletas con evaluaciones en este equipo.',
+          message: 'st.sinAtletasEval'.tr,
           compact: true,
         ),
       ];
@@ -882,8 +881,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         key: ValueKey('athlete-${r.teamId}-$_athleteId'),
         initialValue: ids.contains(_athleteId) ? _athleteId : null,
         isExpanded: true,
-        decoration: _fieldDecoration('Atleta'),
-        hint: const Text('Elige un atleta'),
+        decoration: _fieldDecoration('tablero.atleta'.tr),
+        hint: Text('st.eligeAtleta'.tr),
         items: [
           for (final a in athletes)
             DropdownMenuItem(value: a.key, child: Text(a.value)),
@@ -896,7 +895,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ),
       const SizedBox(height: AppSpace.s12),
       if (_athleteId == null)
-        const _InlineEmpty('Elige un atleta para ver su informe individual.')
+        _InlineEmpty('st.eligeAtletaInforme'.tr)
       else if (_athleteLoading && _athlete == null)
         Padding(
           padding: EdgeInsets.all(AppSpace.s32),
@@ -918,9 +917,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       return _athleteLoading
           ? Center(
               child: CircularProgressIndicator(color: AppColors.primary))
-          : const _EmptyState(
+          : _EmptyState(
               icon: Icons.insights_outlined,
-              message: 'Aún no hay estadísticas para mostrar.',
+              message: 'st.sinEstadisticas'.tr,
             );
     }
     return RefreshIndicator(
@@ -950,8 +949,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
             child: ListTile(
               leading: Icon(Icons.fitness_center_rounded, color: AppColors.primary),
-              title: const Text('Mis indicadores de entrenamiento', style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text('Efectividad y volumen por componente técnico, con informes'),
+              title: Text('st.misIndicadores'.tr, style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text('st.misIndicadoresSub'.tr),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => Scaffold(
@@ -959,7 +958,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   appBar: AppBar(
                     backgroundColor: AppColors.surface,
                     elevation: AppElevation.none,
-                    title: const Text('Mis indicadores de entrenamiento'),
+                    title: Text('st.misIndicadores'.tr),
                   ),
                   body: TrainingIndicatorsTab(
                     teamId: null,
@@ -972,56 +971,54 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           ),
         ),
       _KpiGrid(children: [
-        _Kpi('Eval. fuerza', '${d.strengthEvaluations}',
+        _Kpi('st.evalFuerza'.tr, '${d.strengthEvaluations}',
             Icons.fitness_center_outlined),
-        _Kpi('Última fuerza', pct(d.strengthLastScore), Icons.bolt_outlined,
+        _Kpi('st.ultimaFuerza'.tr, pct(d.strengthLastScore), Icons.bolt_outlined,
             color: AppColors.distanceShort),
-        _Kpi('Efectividad media', pct(d.strengthAverageEffectiveness),
+        _Kpi('st.efectividadMedia'.tr, pct(d.strengthAverageEffectiveness),
             Icons.check_circle_outline,
             color: AppColors.chart3),
-        _Kpi('Eval. dirección', '${d.directionEvaluations}',
+        _Kpi('st.evalDireccion'.tr, '${d.directionEvaluations}',
             Icons.explore_outlined),
-        _Kpi('Última dirección', pct(d.directionLastScore), Icons.near_me,
+        _Kpi('st.ultimaDireccion'.tr, pct(d.directionLastScore), Icons.near_me,
             color: AppColors.distanceMedium),
-        _Kpi('Eval. SAREMAS+', '${d.saremasEvaluations}',
+        _Kpi('st.evalSaremas'.tr, '${d.saremasEvaluations}',
             Icons.track_changes_outlined),
-        _Kpi('Último SAREMAS+', d.saremasLastTotalScore?.toString() ?? '-',
+        _Kpi('st.ultimoSaremas'.tr, d.saremasLastTotalScore?.toString() ?? '-',
             Icons.emoji_events_outlined,
             color: AppColors.distanceLong),
-        _Kpi('Promedio SAREMAS+', num1(d.saremasAverageScore),
+        _Kpi('st.promSaremas'.tr, num1(d.saremasAverageScore),
             Icons.insights_outlined),
       ]),
       if (a.lastStrength != null)
         _SectionCard(
-          title: 'Último resultado de fuerza por distancia',
+          title: 'st.ultimoFuerzaDist'.tr,
           child: _DistanceChart(
             effectiveness: a.lastStrength!.effectivenessByDistance,
             accuracy: a.lastStrength!.accuracyByDistance,
           ),
         ),
       _SectionCard(
-        title: 'Evolución en la prueba de fuerza',
+        title: 'st.evolucionFuerza'.tr,
         subtitle: a.strengthHistory.length >= 2
-            ? 'Variación de efectividad: '
-                '${a.strengthTrend >= 0 ? '+' : ''}'
-                '${a.strengthTrend.toStringAsFixed(1)} puntos'
+            ? 'st.variacionEfect'.trParams({'v': '${a.strengthTrend >= 0 ? '+' : ''}${a.strengthTrend.toStringAsFixed(1)}'})
             : null,
         child: a.strengthHistory.isEmpty
-            ? const _InlineEmpty('Sin evaluaciones de fuerza.')
+            ? _InlineEmpty('st.sinEvalFuerza'.tr)
             : _LineChartCard(
                 labels: [
                   for (var k = 0; k < a.strengthHistory.length; k++)
                     a.strengthHistory[k].date != null
                         ? formatShortDate(a.strengthHistory[k].date)
-                        : 'Eval. ${k + 1}',
+                        : 'st.evalN'.trParams({'n': '${k + 1}'}),
                 ],
                 series: [
                   _Series(
-                      'Efectividad',
+                      'sx.efectividad'.tr,
                       a.strengthHistory.map((e) => e.effectiveness).toList(),
                       AppColors.primary),
                   _Series(
-                      'Precisión',
+                      'sx.precision'.tr,
                       a.strengthHistory.map((e) => e.accuracy).toList(),
                       AppColors.distanceMedium),
                 ],
@@ -1030,20 +1027,19 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               ),
       ),
       _SectionCard(
-        title: 'Evolución en SAREMAS+',
+        title: 'st.evolucionSaremas'.tr,
         subtitle: a.saremas.points.isEmpty
             ? null
-            : 'Promedio general ${num1(a.saremas.overallAverage)} · '
-                '${_trendText(a.saremas.trend)}',
+            : 'st.promedioGeneral'.trParams({'v': num1(a.saremas.overallAverage), 't': _trendText(a.saremas.trend)}),
         child: a.saremas.points.isEmpty
-            ? const _InlineEmpty('Sin evaluaciones SAREMAS+.')
+            ? _InlineEmpty('st.sinEvalSaremasPunto'.tr)
             : _LineChartCard(
                 labels: a.saremas.points
                     .map((p) => formatShortDate(p.date))
                     .toList(),
                 series: [
                   _Series(
-                      'Puntaje total',
+                      'sx.puntajeTotal'.tr,
                       a.saremas.points
                           .map((p) => p.totalScore.toDouble())
                           .toList(),
@@ -1059,10 +1055,18 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   // UTILIDADES
   // ──────────────────────────────────────────────────────────────────
 
+  static String _secTr(StatsPdfSection s) => switch (s) {
+        StatsPdfSection.resumen => 'st.secResumen'.tr,
+        StatsPdfSection.fuerza => 'st.secFuerza'.tr,
+        StatsPdfSection.direccion => 'st.secDireccion'.tr,
+        StatsPdfSection.saremas => 'SAREMAS+',
+        StatsPdfSection.atleta => 'st.secAtleta'.tr,
+      };
+
   static String _trendText(double t) {
-    if (t > 0.05) return 'tendencia en mejora';
-    if (t < -0.05) return 'tendencia en descenso';
-    return 'tendencia estable';
+    if (t > 0.05) return 'st.tendenciaMejora'.tr;
+    if (t < -0.05) return 'st.tendenciaDescenso'.tr;
+    return 'st.tendenciaEstable'.tr;
   }
 
   static double _max(Iterable<double> values) {
@@ -1332,7 +1336,7 @@ class _DistanceChart extends StatelessWidget {
 
   const _DistanceChart({required this.effectiveness, required this.accuracy});
 
-  static const _names = ['Corta', 'Media', 'Larga'];
+  static List<String> get _names => ['ev.distCorta'.tr, 'ev.distMedia'.tr, 'ev.distLarga'.tr];
 
   @override
   Widget build(BuildContext context) {
@@ -1340,8 +1344,8 @@ class _DistanceChart extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(spacing: AppSpace.s16, children: [
-          _LegendDot('Efectividad', AppColors.primary),
-          _LegendDot('Precisión', AppColors.secondary),
+          _LegendDot('sx.efectividad'.tr, AppColors.primary),
+          _LegendDot('sx.precision'.tr, AppColors.secondary),
         ]),
         const SizedBox(height: AppSpace.s12),
         SizedBox(
@@ -1389,7 +1393,7 @@ class _DistanceChart extends StatelessWidget {
               barTouchData: BarTouchData(
                 touchTooltipData: BarTouchTooltipData(
                   getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
-                    '${ri == 0 ? 'Efectividad' : 'Precisión'}\n'
+                    '${ri == 0 ? 'sx.efectividad'.tr : 'sx.precision'.tr}\n'
                     '${rod.toY.toStringAsFixed(1)}%',
                     const TextStyle(fontFamily: AppType.fontFamily, color: Colors.white, fontSize: AppType.label),
                   ),
@@ -1583,10 +1587,10 @@ class _DeviationBar extends StatelessWidget {
           children: [
             Icon(Icons.west, size: 16, color: AppColors.chart1),
             const SizedBox(width: AppSpace.s4),
-            Text('Izquierda $left',
+            Text('st.izquierdaN'.trParams({'n': '$left'}),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             const Spacer(),
-            Text('Derecha $right',
+            Text('st.derechaN'.trParams({'n': '$right'}),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(width: AppSpace.s4),
             Icon(Icons.east, size: 16, color: AppColors.distanceLong),
@@ -1617,12 +1621,13 @@ class _DeviationBar extends StatelessWidget {
         const SizedBox(height: AppSpace.s6),
         Text(
           total == 0
-              ? 'Sin desviaciones registradas'
+              ? 'st.sinDesviaciones'.tr
               : left == right
-                  ? 'Desviación equilibrada'
-                  : 'Tendencia a desviar hacia la '
-                      '${left > right ? 'izquierda' : 'derecha'} '
-                      '(${(100 * (left > right ? lf : 1 - lf)).toStringAsFixed(0)}%)',
+                  ? 'st.desviacionEquilibrada'.tr
+                  : 'st.tendenciaHacia'.trParams({
+                      'lado': left > right ? 'st.izquierda'.tr : 'st.derecha'.tr,
+                      'p': (100 * (left > right ? lf : 1 - lf)).toStringAsFixed(0),
+                    }),
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
       ],
@@ -1685,8 +1690,8 @@ class _EvaluationPicker extends StatelessWidget {
             key: ValueKey('eval-${ids.join(',')}-$selectedId'),
             initialValue: ids.contains(selectedId) ? selectedId : null,
             isExpanded: true,
-            decoration: _fieldDecoration('Evaluación'),
-            hint: const Text('Elige una evaluación'),
+            decoration: _fieldDecoration('tablero.evaluacion'.tr),
+            hint: Text('st.eligeEvaluacion'.tr),
             items: [
               for (final e in evaluations)
                 DropdownMenuItem(
@@ -1765,7 +1770,7 @@ class _AthleteHeader extends StatelessWidget {
                 const SizedBox(height: AppSpace.s4),
                 Text(
                   dashboard.activeMacrocycleName == null
-                      ? 'Sin macrociclo activo'
+                      ? 'st.sinMacrociclo'.tr
                       : '${dashboard.activeMacrocycleName}'
                           '${dashboard.currentPeriod != null ? ' · ${dashboard.currentPeriod}' : ''}',
                   style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label),
@@ -1783,8 +1788,7 @@ class _AthleteHeader extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpace.s4),
                   Text(
-                      'Avance del macrociclo: '
-                      '${pct(dashboard.macrocycleProgress, decimals: 0)}',
+                      'st.avanceMacro'.trParams({'p': pct(dashboard.macrocycleProgress, decimals: 0)}),
                       style: TextStyle(
                           color: AppColors.onColorMuted, fontSize: AppType.caption)),
                 ],
