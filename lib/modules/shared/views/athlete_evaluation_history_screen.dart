@@ -65,8 +65,8 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
       maxContentWidth: AppContentWidth.compact,
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
+        backgroundColor: AppColors.surface,
+        elevation: AppElevation.none,
         title: Text('hx.titulo'.trParams({'n': widget.athleteName}),
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
