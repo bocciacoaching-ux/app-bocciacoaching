@@ -157,8 +157,10 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
         child: Row(children: [
           for (var i = 0; i < _sectionsNav.length; i++)
-            // En el modelo por bloques (ATR) no hay etapas.
-            if (!(i == 6 && _macrocycle.isBlockModel)) ...[
+            // En el modelo por bloques (ATR) no hay etapas, y en la vista
+            // (sin editar) Mesociclos y Semanas no se muestran.
+            if (!(i == 6 && _macrocycle.isBlockModel) &&
+                !(!_isEditing && (i == 2 || i == 3))) ...[
             if (i > 0) const SizedBox(width: AppSpace.s6),
             ChoiceChip(
               avatar: Icon(_sectionsNav[i].$2,
@@ -675,7 +677,9 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       ),
       const SizedBox(height: AppSpace.s20),
 
-      // ── Mesociclos ──
+      // ── Mesociclos y Semanas: solo en edición (en la vista alargaban la
+      // pantalla sin aportar; el mapa y la distribución ya resumen lo mismo). ──
+      if (_isEditing) ...[
       MacroSectionTitle(
         key: _sectionKeys[2],
         title: 'Mesociclos',
@@ -718,6 +722,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       const SizedBox(height: AppSpace.s8),
       _microTable(),
       const SizedBox(height: AppSpace.s20),
+      ],
 
       // ── Distribución ──
       MacroSectionTitle(
