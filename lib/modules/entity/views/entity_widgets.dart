@@ -1,14 +1,30 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/services/organization_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
+import '../../../core/i18n/i18n_dates.dart';
 import '../../../shared/widgets/app_button.dart';
 
-const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-String entityDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+String entityDate(DateTime d) => fechaCorta(d);
+
+/// Rol del miembro en el idioma de la app.
+String orgRoleTr(String role) => switch (role) {
+      'coach' => 'ent.rolCoachM'.tr,
+      'admin' => 'ent.rolAdminM'.tr,
+      _ => 'ent.rolAtletaM'.tr,
+    };
+
+/// Tipo de entidad en el idioma de la app.
+String orgKindTr(String kind) => switch (kind) {
+      'federacion' => 'ent.kind.federacion'.tr,
+      'liga' => 'ent.kind.liga'.tr,
+      'club' => 'ent.kind.club'.tr,
+      _ => 'ent.entidad'.tr,
+    };
 
 /// Página con scroll, ancho de lectura y márgenes de las secciones de la entidad.
 class EntityPage extends StatelessWidget {
@@ -226,11 +242,11 @@ class KpiGrid extends StatelessWidget {
     final avg = k.averageEffectiveness;
     final prevAvg = k.averageEffectivenessPrevious;
     final items = [
-      _Kpi('Evaluaciones', '${k.evaluations}', _delta(k.evaluations - k.evaluationsPrevious, '')),
-      _Kpi('Sesiones hechas', '${k.sessionsDone} / ${k.sessionsPlanned}', _delta(k.sessionsDone - k.sessionsDonePrevious, '')),
-      _Kpi('Efectividad promedio', avg == null ? '—' : '${avg.round()}%',
+      _Kpi('menu.evaluaciones'.tr, '${k.evaluations}', _delta(k.evaluations - k.evaluationsPrevious, '')),
+      _Kpi('rp.sesionesHechas'.tr, '${k.sessionsDone} / ${k.sessionsPlanned}', _delta(k.sessionsDone - k.sessionsDonePrevious, '')),
+      _Kpi('ent.efectividadProm'.tr, avg == null ? '—' : '${avg.round()}%',
           avg == null || prevAvg == null ? null : _delta((avg - prevAvg).round(), ' pts')),
-      _Kpi('Atletas sin actividad', '${k.inactiveAthletes}', null,
+      _Kpi('ent.atletasSinActividad'.tr, '${k.inactiveAthletes}', null,
           warn: k.inactiveAthletes > 0 ? 'revisar' : null),
     ];
     return LayoutBuilder(builder: (context, c) {
@@ -305,7 +321,7 @@ class EntityError extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(message, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: AppSpace.s8),
-          AppButton.secondary(onPressed: onRetry, child: const Text('Reintentar')),
+          AppButton.secondary(onPressed: onRetry, child: Text('ent.reintentar'.tr)),
         ]),
       );
 }

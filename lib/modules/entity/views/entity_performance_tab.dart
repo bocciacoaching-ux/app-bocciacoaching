@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/services/organization_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -9,10 +10,10 @@ import '../../shared/widgets/stats_layout.dart';
 import 'entity_widgets.dart';
 
 String _kindLabel(String? k) => switch (k) {
-      'strength' => 'Fuerza',
-      'direction' => 'Dirección',
+      'strength' => 'tablero.fuerza'.tr,
+      'direction' => 'tablero.direccion'.tr,
       'saremas' => 'SAREMAS',
-      _ => 'Evaluación',
+      _ => 'tablero.evaluacion'.tr,
     };
 
 /// Rendimiento de los atletas de la entidad: indicadores del periodo y una fila por
@@ -62,17 +63,17 @@ class _EntityPerformanceTabState extends State<EntityPerformanceTab> {
   Widget _filters() => Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         _drop<int>(
           value: _days,
-          items: const {7: 'Últimos 7 días', 30: 'Últimos 30 días', 90: 'Últimos 90 días', 365: 'Último año'},
+          items: {for (final d in const [7, 30, 90]) d: 'rp.ultimosDias'.trParams({'n': '$d'}), 365: 'rp.ultimoAnio'.tr},
           onChanged: (v) => _days = v ?? 30,
         ),
         _drop<String?>(
           value: _teamId,
-          items: {null: 'Todos los equipos', for (final t in _teams) t.id: t.name},
+          items: {null: 'rp.todosEquipos'.tr, for (final t in _teams) t.id: t.name},
           onChanged: (v) => _teamId = v,
         ),
         _drop<String?>(
           value: _category,
-          items: const {null: 'Todas las categorías', 'BC1': 'BC1', 'BC2': 'BC2', 'BC3': 'BC3', 'BC4': 'BC4'},
+          items: {null: 'rp.todasCategorias'.tr, 'BC1': 'BC1', 'BC2': 'BC2', 'BC3': 'BC3', 'BC4': 'BC4'},
           onChanged: (v) => _category = v,
         ),
         if (_loading) SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
@@ -119,40 +120,40 @@ class _EntityPerformanceTabState extends State<EntityPerformanceTab> {
           CoachKpi(
             Icons.insights_rounded,
             AppColors.chart3,
-            'Efectividad promedio',
+            'ent.efectividadProm'.tr,
             avg == null ? '—' : '${avg.toStringAsFixed(0)} %',
             avg == null || prev == null
-                ? 'Evaluaciones del período'
-                : '${avg >= prev ? '▲' : '▼'} ${(avg - prev).abs().toStringAsFixed(0)} pts vs período anterior',
+                ? 'rp.evalPeriodo'.tr
+                : '${avg >= prev ? '▲' : '▼'} ${(avg - prev).abs().toStringAsFixed(0)} ${'ent.ptsVs'.tr}',
             tone: avg == null || prev == null || (avg - prev).abs() < 1 ? 0 : (avg > prev ? 1 : -1),
           ),
           CoachKpi(
             Icons.assignment_turned_in_outlined,
             AppColors.primary,
-            'Evaluaciones',
+            'menu.evaluaciones'.tr,
             '${k.evaluations}',
-            '${evalDiff >= 0 ? '▲' : '▼'} ${evalDiff.abs()} vs período anterior',
+            '${evalDiff >= 0 ? '▲' : '▼'} ${evalDiff.abs()} ${'ent.vsAnterior'.tr}',
             tone: evalDiff == 0 ? 0 : (evalDiff > 0 ? 1 : -1),
           ),
           CoachKpi(
             Icons.task_alt_rounded,
             AppColors.success,
-            'Sesiones hechas / programadas',
+            'rp.sesionesHP'.tr,
             '${k.sessionsDone}/${k.sessionsPlanned}',
-            k.sessionsPlanned == 0 ? 'Sin sesiones programadas' : '${(k.sessionsDone * 100 / k.sessionsPlanned).round()} % de cumplimiento',
+            k.sessionsPlanned == 0 ? 'ent.sinSesionesProg'.tr : 'rp.cumplimiento'.trParams({'p': '${(k.sessionsDone * 100 / k.sessionsPlanned).round()}'}),
           ),
           CoachKpi(
             Icons.pause_circle_outline_rounded,
             AppColors.error,
-            'Sin actividad',
+            'ent.sinActividad'.tr,
             '${k.inactiveAthletes}',
-            k.inactiveAthletes == 0 ? 'Todos entrenan o se evalúan' : 'Atletas sin evaluar ni entrenar',
+            k.inactiveAthletes == 0 ? 'ent.todosEntrenan'.tr : 'ent.atletasSinActividad'.tr,
             tone: k.inactiveAthletes > 0 ? -1 : 1,
           ),
         ], columns: (w) => w >= 900 ? 4 : 2),
         const SizedBox(height: AppSpace.s16),
         StatsCard(
-          title: 'Atletas',
+          title: 'menu.atletas'.tr,
           subtitle: '${d.athletes.length} ${d.athletes.length == 1 ? 'atleta' : 'atletas'} · toca uno para ver sus evaluaciones (solo lectura)',
           child: d.athletes.isEmpty
               ? const StatsMessage(
@@ -214,7 +215,7 @@ class PerformanceTable extends StatelessWidget {
                 leading: EntityAvatar(text: a.name),
                 title: '${a.name}${(a.category ?? '').isEmpty ? '' : ' · ${a.category}'}',
                 subtitle: [
-                  a.teams.isEmpty ? 'Sin equipo' : a.teams.join(', '),
+                  a.teams.isEmpty ? 'tablero.sinEquipo'.tr : a.teams.join(', '),
                   a.lastEvaluationDate == null
                       ? 'sin evaluaciones'
                       : '${_kindLabel(a.lastEvaluationKind)} · ${entityDate(a.lastEvaluationDate!)}',
@@ -238,12 +239,12 @@ class PerformanceTable extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
             child: Row(children: [
-              col(Text('Atleta', style: head), 3),
-              col(Text('Equipo · entrenador', style: head), 3),
-              col(Text('Última evaluación', style: head), 2),
-              col(Text('Efectividad', style: head), 1),
-              col(Text('Tendencia', style: head), 2),
-              col(Text('Sesiones', style: head), 2),
+              col(Text('tablero.atleta'.tr, style: head), 3),
+              col(Text('rp.colEquipoEntrenador'.tr, style: head), 3),
+              col(Text('rp.colUltimaEval'.tr, style: head), 2),
+              col(Text('rp.colEfectividad'.tr, style: head), 1),
+              col(Text('rp.colTendencia'.tr, style: head), 2),
+              col(Text('tablero.kpiSesiones'.tr, style: head), 2),
             ]),
           ),
           for (final a in rows) ...[
@@ -263,7 +264,7 @@ class PerformanceTable extends StatelessWidget {
                   ),
                   col(
                     text(a.teams.isEmpty
-                        ? 'Sin equipo'
+                        ? 'tablero.sinEquipo'.tr
                         : '${a.teams.join(', ')}${a.coaches.isEmpty ? '' : ' · ${a.coaches.join(', ')}'}',
                         style: a.teams.isEmpty ? cell.copyWith(color: AppColors.textSecondary) : null),
                     3,
@@ -277,7 +278,7 @@ class PerformanceTable extends StatelessWidget {
                   col(Align(alignment: Alignment.centerLeft, child: effectiveness(a.lastEffectiveness)), 1),
                   col(
                     a.trend.length < 2
-                        ? text('sin datos', style: cell.copyWith(color: AppColors.textSecondary))
+                        ? text('rp.sinDatos'.tr, style: cell.copyWith(color: AppColors.textSecondary))
                         : Align(alignment: Alignment.centerLeft, child: Sparkline(values: a.trend, width: 90, height: 20)),
                     2,
                   ),
