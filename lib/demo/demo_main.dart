@@ -2,6 +2,8 @@
 // Arranca la app sin Firebase y con una API simulada (ver mock_api.dart).
 import 'dart:async';
 
+import '../core/i18n/app_translations.dart';
+import '../core/i18n/language_controller.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -85,6 +87,7 @@ void main() async {
   }).toList();
 
   await ThemeController.instance.init();
+  await LanguageController.instance.init();
 
   runApp(
     MultiProvider(
@@ -105,7 +108,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => WellnessProvider()),
       ],
       child: ListenableBuilder(
-        listenable: ThemeController.instance,
+        listenable: Listenable.merge([ThemeController.instance, LanguageController.instance]),
         builder: (context, _) => GetMaterialApp(
         title: '${AppConstants.appName} (demo)',
         debugShowCheckedModeBanner: false,
@@ -115,13 +118,15 @@ void main() async {
         getPages: pages,
         unknownRoute: AppPages.unknown,
         defaultTransition: Transition.cupertino,
-        locale: const Locale('es', 'ES'),
+        translations: AppTranslations(),
+        locale: LanguageController.instance.locale,
+        fallbackLocale: const Locale('es'),
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        supportedLocales: const [Locale('es', 'ES'), Locale('en', 'US')],
+        supportedLocales: const [Locale('es', 'ES'), Locale('en', 'US'), Locale('pt', 'BR')],
         // Igual que la app real (gate de bienestar) + cinta DEMO.
         builder: (context, child) => Banner(
           message: 'DEMO',
