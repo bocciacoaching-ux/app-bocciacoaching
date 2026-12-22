@@ -1,5 +1,6 @@
 import 'dart:convert';
 import '../network/http_logger.dart';
+import '../offline/offline_outbox.dart';
 import '../constants/app_config.dart';
 
 class AssessStrengthService {
@@ -14,18 +15,31 @@ class AssessStrengthService {
     String? handMode,
     String? hand,
   }) async {
+    // Sin conexión, la evaluación arranca igual con un id temporal: todo se
+    // guarda en el teléfono (OfflineOutbox) y se envía al volver la señal.
+    final tempId = OfflineOutbox.newTempId();
     try {
-      final response = await HttpLogger.post(
-        Uri.parse('$_base/AssessStrength/AddEvaluation'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'POST',
+        path: '/AssessStrength/AddEvaluation',
+        body: {
           'description': description,
           'teamId': teamId,
           'coachId': coachId,
           if (handMode != null) 'handMode': handMode,
           if (hand != null) 'hand': hand,
-        }),
+        },
+        groupId: tempId,
+        label: 'Fuerza · $description',
+        captureTempId: tempId,
+        captureKeys: const ['assessStrengthId'],
       );
+      if (response == null) {
+        return {
+          'data': {'assessStrengthId': tempId},
+          'offline': true,
+        };
+      }
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       }
@@ -79,15 +93,18 @@ class AssessStrengthService {
     required String assessStrengthId,
   }) async {
     try {
-      final response = await HttpLogger.post(
-        Uri.parse('$_base/AssessStrength/AthletesToEvaluated'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'POST',
+        path: '/AssessStrength/AthletesToEvaluated',
+        body: {
           'coachId': coachId,
           'athleteId': athleteId,
           'assessStrengthId': assessStrengthId,
-        }),
+        },
+        groupId: assessStrengthId,
+        label: 'Fuerza · atletas',
       );
+      if (response == null) return const [];
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as List<dynamic>;
       }
@@ -116,10 +133,12 @@ class AssessStrengthService {
     String? hand,
   }) async {
     try {
-      final response = await HttpLogger.post(
-        Uri.parse('$_base/AssessStrength/AddDeatilsToEvaluation'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'POST',
+        path: '/AssessStrength/AddDeatilsToEvaluation',
+        groupId: assessStrengthId,
+        label: 'Fuerza · lanzamientos',
+        body: {
           'boxNumber': boxNumber,
           'throwOrder': throwOrder,
           'targetDistance': targetDistance,
@@ -135,8 +154,9 @@ class AssessStrengthService {
           'isDirection': isDirection,
           'isTrajectory': isTrajectory,
           if (hand != null) 'hand': hand,
-        }),
+        },
       );
+      if (response == null) return const [];
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as List<dynamic>;
       }
@@ -170,17 +190,20 @@ class AssessStrengthService {
     String? state,
   }) async {
     try {
-      final response = await HttpLogger.put(
-        Uri.parse('$_base/AssessStrength/UpdateState'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final response = await OfflineOutbox.instance.sendOrQueue(
+        method: 'PUT',
+        path: '/AssessStrength/UpdateState',
+        body: {
           'id': id,
           'evaluationDate': evaluationDate.toIso8601String(),
           'description': description,
           'teamId': teamId,
           'state': state,
-        }),
+        },
+        groupId: id,
+        label: 'Fuerza · cierre',
       );
+      if (response == null) return const {'offline': true};
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as Map<String, dynamic>;
       }
@@ -196,6 +219,11 @@ class AssessStrengthService {
     required String coachId,
     String? reason,
   }) async {
+    // Una evaluación que solo existe en el teléfono se descarta de la cola.
+    if (OfflineOutbox.isTempId(assessStrengthId)) {
+      await OfflineOutbox.instance.discardGroup(assessStrengthId);
+      return const {'offline': true};
+    }
     try {
       final response = await HttpLogger.post(
         Uri.parse('$_base/AssessStrength/Cancel'),

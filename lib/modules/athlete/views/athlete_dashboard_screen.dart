@@ -26,6 +26,7 @@ import '../../../shared/widgets/notification_ui.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../shared/widgets/new_user_home.dart';
 import '../../coach/widgets/coach_dashboard_widgets.dart';
+import '../../../shared/widgets/pending_sync_banner.dart';
 /// Dashboard específico para el rol de **atleta**.
 ///
 /// Tiene la misma estructura visual que [DashboardScreen] (coach) pero con:
@@ -197,6 +198,8 @@ class _AthleteDashboardScreenState extends State<AthleteDashboardScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: AppSpace.s8),
+            // Evaluaciones guardadas sin conexión, pendientes de enviarse.
+            const PendingSyncBanner(),
             _isNewUser ? _buildEmptyStateContent() : _buildContent(),
           ],
         ),

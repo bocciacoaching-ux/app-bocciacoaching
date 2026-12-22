@@ -27,6 +27,7 @@ import 'data/providers/microcycle_type_provider.dart';
 import 'data/providers/wellness_provider.dart';
 import 'core/services/app_update_service.dart';
 import 'core/services/push_service.dart';
+import 'core/offline/offline_outbox.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,6 +47,12 @@ void main() async {
 
   // ── Inyección de dependencias globales (GetX) ──────────────────
   await _initServices();
+
+  // ── Trabajo sin conexión: carga lo pendiente y lo envía cuando la app
+  // abre o vuelve a primer plano con sesión restaurada.
+  await OfflineOutbox.instance.load();
+  unawaited(AuthService.ready.then((_) => OfflineOutbox.instance.sync()));
+  WidgetsBinding.instance.addObserver(_OutboxLifecycleObserver());
 
   // ── Funcionalidades por plan (candados). Se recargan solas al iniciar
   // sesion; si ya habia sesion, se cargan cuando termine de restaurarse.
@@ -103,4 +110,15 @@ Future<void> _initServices() async {
 
   // Zona horaria IANA del dispositivo (cabecera X-Time-Zone de bienestar).
   await TimeZoneService.instance.init();
+}
+
+/// Reintenta enviar lo guardado sin conexión cada vez que la app vuelve a
+/// primer plano (p. ej. al salir del coliseo y recuperar señal).
+class _OutboxLifecycleObserver with WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      OfflineOutbox.instance.sync();
+    }
+  }
 }
