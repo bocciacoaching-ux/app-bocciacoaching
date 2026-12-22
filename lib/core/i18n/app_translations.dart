@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import 'tour_translations.dart';
+
 /// Textos de la app en español, inglés y portugués (GetX: `'clave'.tr`).
 ///
 /// El español es el idioma de referencia: si una clave falta en otro idioma,
@@ -8,9 +10,10 @@ import 'package:get/get.dart';
 class AppTranslations extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
-        'es': _es,
-        'en': _en,
-        'pt': _pt,
+        // Los recorridos tienen su propio archivo (tour_translations.dart).
+        'es': {..._es, ...tourEs},
+        'en': {..._en, ...tourEn},
+        'pt': {..._pt, ...tourPt},
       };
 
   static const Map<String, String> _es = {

@@ -179,28 +179,28 @@ class _AthleteEvaluationsScreenState extends State<AthleteEvaluationsScreen> {
   List<TourStep> _tourSteps() => [
         TourStep(
           target: _kPdf,
-          title: 'Tu informe en PDF',
-          body: 'Descarga tus evaluaciones para guardarlas o compartirlas.',
+          title: 'tour.misEval.pdf.titulo'.tr,
+          body: 'tour.misEval.pdf'.tr,
         ),
         TourStep(
           target: _kFilter,
-          title: 'Filtra por prueba',
-          body: 'Mira todas tus evaluaciones juntas o solo fuerza, dirección o SAREMAS+.',
+          title: 'tour.misEval.filtro.titulo'.tr,
+          body: 'tour.misEval.filtro'.tr,
         ),
         TourStep(
           target: _kKpis,
-          title: 'Tus resultados clave',
-          body: 'Tu último resultado y tu promedio en cada prueba, de un vistazo.',
+          title: 'tour.misEval.kpis.titulo'.tr,
+          body: 'tour.misEval.kpis'.tr,
         ),
         TourStep(
           target: _kChart,
-          title: 'Mi rendimiento',
-          body: 'Cómo cambian tus resultados con el tiempo. Debajo hay gráficos con más detalle.',
+          title: 'tour.misEval.grafico.titulo'.tr,
+          body: 'tour.misEval.grafico'.tr,
         ),
         TourStep(
           target: _kHistory,
-          title: 'Historial',
-          body: 'Cada evaluación que registró tu entrenador. Toca una para ver el detalle.',
+          title: 'tour.misEval.historial.titulo'.tr,
+          body: 'tour.misEval.historial'.tr,
         ),
       ];
 

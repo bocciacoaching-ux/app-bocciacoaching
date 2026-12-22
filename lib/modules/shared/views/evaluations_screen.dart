@@ -194,24 +194,24 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
   List<TourStep> _tourSteps() => [
         TourStep(
           target: _kHeader,
-          title: 'Equipo y pendientes',
-          body: 'Las evaluaciones son del equipo activo. Aquí ves si quedó alguna sin terminar.',
+          title: 'tour.eval.equipo.titulo'.tr,
+          body: 'tour.eval.equipo'.tr,
         ),
         TourStep(
           target: _kCards,
-          title: 'Elige la evaluación',
-          body: 'Fuerza, Dirección o SAREMAS+. Si una quedó a medias, la continúas o la cancelas desde su tarjeta.',
+          title: 'tour.eval.elegir.titulo'.tr,
+          body: 'tour.eval.elegir'.tr,
         ),
         TourStep(
           target: _kImport,
           feature: FeatureKeys.coachEvalStrength,
-          title: '¿Hiciste pruebas en papel?',
-          body: 'Sube los Excel de fuerza para sumarlos al historial de cada atleta.',
+          title: 'tour.eval.papel.titulo'.tr,
+          body: 'tour.eval.papel'.tr,
         ),
-        const TourStep(
+        TourStep(
           feature: FeatureKeys.coachStatistics,
-          title: '¿Dónde veo los resultados?',
-          body: 'En Estadísticas: pestañas Fuerza, Dirección y SAREMAS+, o Atleta para ver a uno en detalle.',
+          title: 'tour.eval.resultados.titulo'.tr,
+          body: 'tour.eval.resultados'.tr,
         ),
       ];
 
