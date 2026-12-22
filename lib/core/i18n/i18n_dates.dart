@@ -20,3 +20,17 @@ String fechaCorta(DateTime d, {bool year = true}) {
   if (_lang() == 'en') return year ? '${_mes(d.month)} ${d.day}, ${d.year}' : '${_mes(d.month)} ${d.day}';
   return year ? '${d.day} ${_mes(d.month)} ${d.year}' : '${d.day} ${_mes(d.month)}';
 }
+
+const _diasEs = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const _diasEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const _diasPt = ['segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado', 'domingo'];
+const _largosEs = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const _largosEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const _largosPt = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+/// "lunes 22 de diciembre" (es), "Monday, December 22" (en), "segunda-feira, 22 de dezembro" (pt).
+String fechaLarga(DateTime d) => switch (_lang()) {
+      'en' => '${_diasEn[d.weekday - 1]}, ${_largosEn[d.month - 1]} ${d.day}',
+      'pt' => '${_diasPt[d.weekday - 1]}, ${d.day} de ${_largosPt[d.month - 1]}',
+      _ => '${_diasEs[d.weekday - 1]} ${d.day} de ${_largosEs[d.month - 1]}',
+    };

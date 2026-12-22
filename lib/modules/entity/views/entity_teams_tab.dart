@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/services/organization_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -102,10 +103,10 @@ class _EntityTeamsTabState extends State<EntityTeamsTab> {
       final selected = teams.where((t) => t.id == _selectedId).firstOrNull;
       final list = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (teams.isEmpty)
-          const EntityEmpty(
+          EntityEmpty(
             icon: Icons.flag_outlined,
-            title: 'Aún no hay equipos',
-            text: 'Crea un equipo, asígnale un entrenador de la entidad y agrega atletas.',
+            title: 'ent.sinEquipos'.tr,
+            text: 'eq.creaTexto'.tr,
             compact: true,
           )
         else
@@ -120,11 +121,11 @@ class _EntityTeamsTabState extends State<EntityTeamsTab> {
                   child: EntityListTile(
                     leading: EntityAvatar(text: t.name),
                     title: t.name,
-                    subtitle: '${t.coachName ?? 'Sin entrenador'} · ${t.athletes.length} '
-                        '${t.athletes.length == 1 ? 'atleta' : 'atletas'}'
+                    subtitle: '${t.coachName ?? 'ent.sinEntrenador'.tr} · ${t.athletes.length} '
+                        '${t.athletes.length == 1 ? 'comp.atleta'.tr : 'comp.atletas'.tr}'
                         '${t.categories.isEmpty ? '' : ' · ${t.categories.join(', ')}'}',
                     trailing: t.coachName == null
-                        ? const EntityTag(text: 'Sin entrenador', tone: EntityTone.warning)
+                        ? EntityTag(text: 'ent.sinEntrenador'.tr, tone: EntityTone.warning)
                         : Icon(Icons.chevron_right_rounded, color: AppColors.iconMuted),
                     onTap: () => wide ? setState(() => _selectedId = t.id) : _openPage(t),
                   ),
@@ -136,7 +137,7 @@ class _EntityTeamsTabState extends State<EntityTeamsTab> {
           onPressed: () => _create(wide),
           icon: const Icon(Icons.add_rounded),
           expand: true,
-          child: const Text('Crear equipo'),
+          child: Text('ent.crearEquipo'.tr),
         ),
       ]);
 
@@ -150,11 +151,11 @@ class _EntityTeamsTabState extends State<EntityTeamsTab> {
           const SizedBox(width: AppSpace.s16),
           Expanded(
             child: selected == null
-                ? const EntityCard(
+                ? EntityCard(
                     child: EntityEmpty(
                       icon: Icons.touch_app_outlined,
-                      title: 'Elige un equipo',
-                      text: 'Asigna su entrenador y agrega o quita atletas.',
+                      title: 'eq.eligeEquipo'.tr,
+                      text: 'eq.eligeTexto'.tr,
                       compact: true,
                     ),
                   )
@@ -215,7 +216,7 @@ class _TeamEditorState extends State<_TeamEditor> {
     final inTeam = _team.athletes.map((a) => a.userId).toSet();
     final options = widget.athletes.where((a) => !inTeam.contains(a.userId)).toList();
     if (options.isEmpty) {
-      entitySnack(context, 'Todos los atletas de la entidad ya están en este equipo, o aún no hay atletas activos.');
+      entitySnack(context, 'eq.todosYaEstan'.tr);
       return;
     }
     final chosen = await showDialog<List<String>>(
@@ -231,16 +232,16 @@ class _TeamEditorState extends State<_TeamEditor> {
       setState(() => _team = r.data!);
       widget.onUpdated(r.data!);
     } else {
-      entitySnack(context, r.error ?? 'No se pudieron agregar.', error: true);
+      entitySnack(context, r.error ?? 'eq.noAgregados'.tr, error: true);
     }
   }
 
   Future<void> _removeAthlete(OrgTeamAthlete a) async {
     final ok = await AppDialog.confirm(
       context,
-      title: 'Quitar a ${a.name}',
-      message: 'Sale de ${_team.name}, pero sigue en la entidad. Sus datos no se borran.',
-      confirmLabel: 'Quitar',
+      title: 'eq.quitarA'.trParams({'nombre': a.name}),
+      message: 'eq.quitarMsj'.trParams({'equipo': _team.name}),
+      confirmLabel: 'eq.quitar'.tr,
       icon: Icons.person_remove_outlined,
     );
     if (!ok || !mounted) return;
@@ -252,7 +253,7 @@ class _TeamEditorState extends State<_TeamEditor> {
       setState(() => _team = r.data!);
       widget.onUpdated(r.data!);
     } else {
-      entitySnack(context, r.error ?? 'No se pudo quitar.', error: true);
+      entitySnack(context, r.error ?? 'eq.noQuitado'.tr, error: true);
     }
   }
 
@@ -266,18 +267,18 @@ class _TeamEditorState extends State<_TeamEditor> {
       ]),
       if (t.categories.isNotEmpty)
         Wrap(spacing: AppSpace.s6, children: [for (final c in t.categories) EntityTag(text: c)]),
-      const EntitySectionTitle('Entrenador a cargo'),
+      EntitySectionTitle('eq.entrenadorACargo'.tr),
       EntityListTile(
         leading: Icon(Icons.sports_outlined, color: t.coachName == null ? AppColors.warning : AppColors.primary),
-        title: t.coachName ?? 'Sin entrenador',
+        title: t.coachName ?? 'ent.sinEntrenador'.tr,
         subtitle: t.coachName == null
-            ? (widget.coaches.isEmpty ? 'Invita primero a un entrenador a la entidad.' : 'Asígnalo desde Editar.')
-            : 'Planifica, evalúa y dirige las sesiones del equipo.',
+            ? (widget.coaches.isEmpty ? 'eq.invitaPrimero'.tr : 'eq.asignaloEditar'.tr)
+            : 'eq.dirigeSesiones'.tr,
         onTap: _busy ? null : _edit,
       ),
-      EntitySectionTitle('Atletas (${t.athletes.length})'),
+      EntitySectionTitle('eq.atletasN'.trParams({'n': '${t.athletes.length}'})),
       if (t.athletes.isEmpty)
-        Text('Aún no tiene atletas.', style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
+        Text('eq.sinAtletas'.tr, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
       for (final a in t.athletes)
         EntityListTile(
           leading: EntityAvatar(text: a.name),
@@ -286,7 +287,7 @@ class _TeamEditorState extends State<_TeamEditor> {
           trailing: TextButton(
             onPressed: _busy ? null : () => _removeAthlete(a),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Quitar'),
+            child: Text('eq.quitar'.tr),
           ),
         ),
       const SizedBox(height: AppSpace.s12),
@@ -294,7 +295,7 @@ class _TeamEditorState extends State<_TeamEditor> {
         onPressed: _busy ? null : _addAthletes,
         icon: const Icon(Icons.person_add_alt_1_outlined),
         expand: true,
-        child: const Text('Agregar atletas de la entidad'),
+        child: Text('eq.agregarAtletas'.tr),
       ),
     ]);
   }
@@ -325,7 +326,7 @@ class _TeamFormDialogState extends State<_TeamFormDialog> {
 
   Future<void> _save() async {
     if (_name.text.trim().length < 3) {
-      setState(() => _error = 'El nombre debe tener al menos 3 letras.');
+      setState(() => _error = 'eq.nombreMin'.tr);
       return;
     }
     setState(() {
@@ -347,7 +348,7 @@ class _TeamFormDialogState extends State<_TeamFormDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.team == null ? 'Crear equipo' : 'Editar equipo'),
+        title: Text(widget.team == null ? 'ent.crearEquipo'.tr : 'eq.editarTitulo'.tr),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
@@ -356,9 +357,9 @@ class _TeamFormDialogState extends State<_TeamFormDialog> {
                 controller: _name,
                 maxLength: 100,
                 autofocus: widget.team == null,
-                decoration: const InputDecoration(labelText: 'Nombre', hintText: 'Ej.: Selección BC3', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: 'comp.nombre'.tr, hintText: 'eq.nombreHint'.tr, border: const OutlineInputBorder()),
               ),
-              Text('Categorías', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
+              Text('eq.categorias'.tr, style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               const SizedBox(height: AppSpace.s4),
               Wrap(spacing: AppSpace.s8, children: [
                 for (final c in _categories)
@@ -371,9 +372,9 @@ class _TeamFormDialogState extends State<_TeamFormDialog> {
               const SizedBox(height: AppSpace.s12),
               DropdownButtonFormField<String?>(
                 initialValue: widget.coaches.any((c) => c.userId == _coach) ? _coach : null,
-                decoration: const InputDecoration(labelText: 'Entrenador a cargo', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: 'eq.entrenadorACargo'.tr, border: const OutlineInputBorder()),
                 items: [
-                  const DropdownMenuItem<String?>(value: null, child: Text('Sin entrenador por ahora')),
+                  DropdownMenuItem<String?>(value: null, child: Text('eq.sinEntrenadorPorAhora'.tr)),
                   for (final c in widget.coaches) DropdownMenuItem<String?>(value: c.userId, child: Text(c.name)),
                 ],
                 onChanged: (v) => setState(() => _coach = v),
@@ -381,7 +382,7 @@ class _TeamFormDialogState extends State<_TeamFormDialog> {
               if (widget.coaches.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.s6),
-                  child: Text('Aún no hay entrenadores activos en la entidad.',
+                  child: Text('eq.sinEntrenadoresActivos'.tr,
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ),
               if (_error != null)
@@ -393,8 +394,8 @@ class _TeamFormDialogState extends State<_TeamFormDialog> {
           ),
         ),
         actions: [
-          TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancelar')),
-          AppButton.primary(onPressed: _saving ? null : _save, loading: _saving, child: const Text('Guardar')),
+          TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text('comun.cancelar'.tr)),
+          AppButton.primary(onPressed: _saving ? null : _save, loading: _saving, child: Text('comun.guardar'.tr)),
         ],
       );
 }
@@ -412,7 +413,7 @@ class _PickAthletesDialogState extends State<_PickAthletesDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Agregar atletas'),
+        title: Text('eq.agregarAtletasTitulo'.tr),
         content: SizedBox(
           width: 420,
           height: 360,
@@ -424,17 +425,17 @@ class _PickAthletesDialogState extends State<_PickAthletesDialog> {
                 title: Text(a.name),
                 subtitle: Text([
                   if (a.category != null && a.category!.isNotEmpty) a.category!,
-                  a.teams.isEmpty ? 'sin equipo' : a.teams.join(', '),
+                  a.teams.isEmpty ? 'mi.sinEquipoMin'.tr : a.teams.join(', '),
                 ].join(' · ')),
                 controlAffinity: ListTileControlAffinity.leading,
               ),
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text('comun.cancelar'.tr)),
           AppButton.primary(
             onPressed: _picked.isEmpty ? null : () => Navigator.pop(context, _picked.toList()),
-            child: Text(_picked.isEmpty ? 'Agregar' : 'Agregar ${_picked.length}'),
+            child: Text(_picked.isEmpty ? 'eq.agregar'.tr : 'eq.agregarN'.trParams({'n': '${_picked.length}'})),
           ),
         ],
       );

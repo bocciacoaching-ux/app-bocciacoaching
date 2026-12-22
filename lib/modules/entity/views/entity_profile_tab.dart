@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/services/organization_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -12,7 +13,14 @@ import '../../../shared/widgets/location_picker.dart';
 import '../../../shared/widgets/profile_image_picker.dart';
 import 'entity_widgets.dart';
 
-const _kinds = {'federacion': 'Federación', 'liga': 'Liga', 'club': 'Club', 'otra': 'Otra entidad'};
+const _kindKeys = ['federacion', 'liga', 'club', 'otra'];
+String _kindLabel(String? k) => switch (k) {
+      'federacion' => 'ent.kind.federacion'.tr,
+      'liga' => 'ent.kind.liga'.tr,
+      'club' => 'ent.kind.club'.tr,
+      'otra' => 'pf.kindOtra'.tr,
+      _ => 'ent.entidad'.tr,
+    };
 const _other = 'Otro';
 const _maxLogoBytes = 2 * 1024 * 1024;
 
@@ -101,7 +109,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
     set('repTitle', p.repTitle);
     set('repDocType', p.repDocType);
     set('repDocNumber', p.repDocNumber);
-    _kind = _kinds.containsKey(p.kind) ? p.kind : 'liga';
+    _kind = _kindKeys.contains(p.kind) ? p.kind : 'liga';
     _location = p.location;
     final suggested = taxIdTypesFor(p.location.countryCode);
     if (p.taxIdType == null || suggested.contains(p.taxIdType)) {
@@ -123,7 +131,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
 
   Future<void> _save() async {
     if ((_t('name') ?? '').length < 3) {
-      entitySnack(context, 'Escribe el nombre de la entidad (mínimo 3 letras).', error: true);
+      entitySnack(context, 'pf.nombreMin'.tr, error: true);
       return;
     }
     setState(() => _saving = true);
@@ -162,7 +170,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
       _saving = false;
       if (r.data != null) _fill(r.data!);
     });
-    entitySnack(context, r.data != null ? 'Perfil de la entidad guardado.' : (r.error ?? 'No se pudo guardar.'), error: r.data == null);
+    entitySnack(context, r.data != null ? 'pf.guardado'.tr : (r.error ?? 'pf.noGuardado'.tr), error: r.data == null);
     if (r.data != null) widget.onSaved();
   }
 
@@ -171,8 +179,8 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
     final choice = await ProfileImagePicker.pickOrRemove(
       context,
       canRemove: hasLogo,
-      title: 'Logo de la entidad',
-      removeSubtitle: 'Volver a mostrar las iniciales',
+      title: 'pf.logoTitulo'.tr,
+      removeSubtitle: 'pf.logoIniciales'.tr,
       frontCamera: false,
     );
     if (choice == null || !mounted) return;
@@ -188,7 +196,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
     final bytes = await file.readAsBytes();
     if (!mounted) return;
     if (bytes.length > _maxLogoBytes) {
-      entitySnack(context, 'El logo supera el máximo de 2 MB. Elige uno más liviano.', error: true);
+      entitySnack(context, 'pf.logoMax'.tr, error: true);
       return;
     }
     setState(() {
@@ -206,7 +214,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
       initialDate: _foundedOn ?? DateTime(now.year - 5),
       firstDate: DateTime(1800),
       lastDate: now,
-      helpText: 'Fecha de constitución',
+      helpText: 'pf.fechaConstitucion'.tr,
     );
     if (picked != null) {
       setState(() {
@@ -350,59 +358,58 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
               const SizedBox(height: AppSpace.s2),
               Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 Text(
-                  [_kinds[_kind] ?? 'Entidad', _location.countryName, _location.municipalityName ?? _location.city]
+                  [_kindLabel(_kind), _location.countryName, _location.municipalityName ?? _location.city]
                       .whereType<String>()
                       .where((s) => s.isNotEmpty)
                       .join(' · '),
                   style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                 ),
                 EntityTag(
-                  text: p.legalComplete ? 'Datos legales completos' : 'Datos legales pendientes',
+                  text: p.legalComplete ? 'pf.datosCompletos'.tr : 'pf.datosPendientes'.tr,
                   tone: p.legalComplete ? EntityTone.success : EntityTone.warning,
                 ),
               ]),
               TextButton(
                 onPressed: _pickLogo,
                 style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
-                child: const Text('Cambiar logo · JPG o PNG, máx. 2 MB'),
+                child: Text('pf.cambiarLogo'.tr),
               ),
             ]),
           ),
         ]),
         const SizedBox(height: AppSpace.s8),
         Text(
-          'El nombre, el logo y la descripción los ven tus miembros en las invitaciones y en la app. '
-          'Los datos legales solo los ven los administradores de la entidad y el equipo de Boccia Coaching.',
+          'pf.vistaInfo'.tr,
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
       ]),
     );
 
-    final identity = _section(Icons.account_balance_outlined, 'Identidad', 'Cómo te ven tus miembros', [
-      _field('name', 'Nombre público', maxLength: 120),
+    final identity = _section(Icons.account_balance_outlined, 'pf.secIdentidad'.tr, 'pf.secIdentidadSub'.tr, [
+      _field('name', 'pf.nombrePublico'.tr, maxLength: 120),
       _pair(
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s12),
           child: DropdownButtonFormField<String>(
             initialValue: _kind,
-            decoration: _dec('Tipo'),
-            items: [for (final e in _kinds.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+            decoration: _dec('pf.tipo'.tr),
+            items: [for (final k in _kindKeys) DropdownMenuItem(value: k, child: Text(_kindLabel(k)))],
             onChanged: (v) => setState(() {
               _kind = v ?? _kind;
               _dirty = true;
             }),
           ),
         ),
-        _field('shortName', 'Siglas', hint: 'Ej.: LBC', maxLength: 20),
+        _field('shortName', 'pf.siglas'.tr, hint: 'Ej.: LBC', maxLength: 20),
       ),
-      _field('description', 'Descripción', hint: 'A qué se dedica la entidad, desde cuándo, a quién representa…', maxLines: 4, maxLength: 1000),
+      _field('description', 'pf.descripcion'.tr, hint: 'pf.descripcionHint'.tr, maxLines: 4, maxLength: 1000),
       _pair(
-        _field('website', 'Sitio web', hint: 'https://…', keyboard: TextInputType.url, icon: Icons.language_rounded, maxLength: 300),
-        _field('social', 'Redes sociales', hint: '@usuario', icon: Icons.alternate_email_rounded, maxLength: 200),
+        _field('website', 'pf.sitioWeb'.tr, hint: 'https://…', keyboard: TextInputType.url, icon: Icons.language_rounded, maxLength: 300),
+        _field('social', 'pf.redes'.tr, hint: '@usuario', icon: Icons.alternate_email_rounded, maxLength: 200),
       ),
     ]);
 
-    final contact = _section(Icons.place_outlined, 'Ubicación y contacto', 'Dirección y medios de contacto oficiales', [
+    final contact = _section(Icons.place_outlined, 'pf.secUbicacion'.tr, 'pf.secUbicacionSub'.tr, [
       Padding(
         padding: const EdgeInsets.only(bottom: AppSpace.s12),
         child: LocationPicker(
@@ -422,27 +429,27 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
         ),
       ),
       _pair(
-        _field('postalCode', 'Código postal', maxLength: 20),
-        _field('phone', 'Teléfono', hint: '+57 300 000 0000', keyboard: TextInputType.phone, icon: Icons.phone_outlined, maxLength: 30),
+        _field('postalCode', 'pf.codigoPostal'.tr, maxLength: 20),
+        _field('phone', 'pf.telefono'.tr, hint: '+57 300 000 0000', keyboard: TextInputType.phone, icon: Icons.phone_outlined, maxLength: 30),
       ),
-      _field('address', 'Dirección', icon: Icons.home_work_outlined, maxLength: 200),
-      _field('contactEmail', 'Correo de contacto', keyboard: TextInputType.emailAddress, icon: Icons.mail_outline_rounded, maxLength: 200),
+      _field('address', 'pf.direccion'.tr, icon: Icons.home_work_outlined, maxLength: 200),
+      _field('contactEmail', 'pf.correoContacto'.tr, keyboard: TextInputType.emailAddress, icon: Icons.mail_outline_rounded, maxLength: 200),
     ]);
 
-    final legal = _section(Icons.gavel_rounded, 'Datos legales',
-        _location.countryName == null ? 'Elige el país para sugerir el tipo de identificación' : 'Según ${_location.countryName}', [
-      _field('legalName', 'Razón social o nombre legal', maxLength: 200),
+    final legal = _section(Icons.gavel_rounded, 'pf.secLegales'.tr,
+        _location.countryName == null ? 'pf.eligePais'.tr : 'pf.segunPais'.trParams({'pais': '${_location.countryName}'}), [
+      _field('legalName', 'pf.razonSocial'.tr, maxLength: 200),
       _pair(
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s12),
           child: DropdownButtonFormField<String?>(
             key: ValueKey('tax-${_location.countryCode}'),
             initialValue: _taxIdType,
-            decoration: _dec('Tipo de identificación fiscal'),
+            decoration: _dec('pf.tipoIdFiscal'.tr),
             items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('Sin especificar')),
+              DropdownMenuItem<String?>(value: null, child: Text('pf.sinEspecificar'.tr)),
               for (final t in taxTypes) DropdownMenuItem<String?>(value: t, child: Text(t)),
-              const DropdownMenuItem<String?>(value: _other, child: Text('Otro…')),
+              DropdownMenuItem<String?>(value: _other, child: Text('pf.otroPuntos'.tr)),
             ],
             onChanged: (v) => setState(() {
               _taxIdType = v;
@@ -450,12 +457,12 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
             }),
           ),
         ),
-        _field('taxId', 'Número', maxLength: 40),
+        _field('taxId', 'pf.numero'.tr, maxLength: 40),
       ),
-      if (_taxIdType == _other) _field('taxIdOther', 'Nombre del identificador', hint: 'Ej.: VAT, ABN, TIN…', maxLength: 40),
+      if (_taxIdType == _other) _field('taxIdOther', 'pf.nombreIdentificador'.tr, hint: 'Ej.: VAT, ABN, TIN…', maxLength: 40),
       _pair(
-        _field('registryNumber', 'Registro o personería jurídica', maxLength: 80),
-        _field('registryIssuer', 'Otorgado por', maxLength: 120),
+        _field('registryNumber', 'pf.registro'.tr, maxLength: 80),
+        _field('registryIssuer', 'pf.otorgadoPor'.tr, maxLength: 120),
       ),
       InkWell(
         onTap: _pickDate,
@@ -465,7 +472,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
             suffixIcon: _foundedOn == null
                 ? null
                 : IconButton(
-                    tooltip: 'Quitar fecha',
+                    tooltip: 'pf.quitarFecha'.tr,
                     icon: const Icon(Icons.close_rounded, size: 18),
                     onPressed: () => setState(() {
                       _foundedOn = null;
@@ -473,14 +480,14 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
                     }),
                   ),
           ),
-          child: Text(_foundedOn == null ? 'Sin fecha' : entityDate(_foundedOn!),
+          child: Text(_foundedOn == null ? 'pf.sinFecha'.tr : entityDate(_foundedOn!),
               style: TextStyle(color: _foundedOn == null ? AppColors.textSecondary : AppColors.textPrimary)),
         ),
       ),
     ]);
 
-    final rep = _section(Icons.badge_outlined, 'Representante legal', 'Persona que firma por la entidad', [
-      _pair(_field('repName', 'Nombre completo', maxLength: 120), _field('repTitle', 'Cargo', hint: 'Ej.: Presidente', maxLength: 80)),
+    final rep = _section(Icons.badge_outlined, 'pf.secRepresentante'.tr, 'pf.secRepresentanteSub'.tr, [
+      _pair(_field('repName', 'pf.nombreCompleto'.tr, maxLength: 120), _field('repTitle', 'pf.cargo'.tr, hint: 'pf.cargoHint'.tr, maxLength: 80)),
       _pair(
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s12),
@@ -488,23 +495,23 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
             builder: (context, c) => DropdownMenu<String>(
               controller: _c['repDocType'],
               width: c.maxWidth,
-              label: const Text('Tipo de documento'),
-              hintText: 'Elige o escribe',
+              label: Text('pf.tipoDocumento'.tr),
+              hintText: 'pf.eligeEscribe'.tr,
               enableFilter: false,
               requestFocusOnTap: true,
               dropdownMenuEntries: [for (final d in representativeDocTypes) DropdownMenuEntry(value: d, label: d)],
             ),
           ),
         ),
-        _field('repDocNumber', 'Número de documento', maxLength: 40),
+        _field('repDocNumber', 'pf.numeroDocumento'.tr, maxLength: 40),
       ),
     ]);
 
-    final affiliations = _section(Icons.handshake_outlined, 'Afiliaciones', 'Organismos a los que pertenece', [
+    final affiliations = _section(Icons.handshake_outlined, 'pf.secAfiliaciones'.tr, 'pf.secAfiliacionesSub'.tr, [
       if (_affiliations.isEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s8),
-          child: Text('Sin afiliaciones registradas.', style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
+          child: Text('pf.sinAfiliaciones'.tr, style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary)),
         ),
       for (final (i, a) in _affiliations.indexed) ...[
         if (i > 0) Divider(height: 1, color: AppColors.background),
@@ -519,7 +526,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
               _dirty = true;
             }),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Quitar'),
+            child: Text('eq.quitar'.tr),
           ),
         ),
       ],
@@ -528,7 +535,7 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
         child: TextButton.icon(
           onPressed: _affiliations.length >= 15 ? null : () => _editAffiliation(),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Agregar afiliación'),
+          label: Text('pf.agregarAfiliacion'.tr),
         ),
       ),
     ]);
@@ -573,21 +580,21 @@ class _EntityProfileTabState extends State<EntityProfileTab> {
         child: Row(children: [
           Expanded(
             child: Text(
-              _dirty ? 'Tienes cambios sin guardar.' : 'Todo guardado.',
+              _dirty ? 'pf.cambiosSinGuardar'.tr : 'pf.todoGuardado'.tr,
               style: TextStyle(fontSize: AppType.label, color: _dirty ? AppColors.warning : AppColors.textSecondary),
             ),
           ),
           if (_dirty) ...[
             AppButton.secondary(
               onPressed: _saving ? null : () => setState(() => _fill(_profile!)),
-              child: const Text('Descartar'),
+              child: Text('pf.descartar'.tr),
             ),
             const SizedBox(width: AppSpace.s8),
           ],
           AppButton.primary(
             onPressed: _saving || !_dirty ? null : _save,
             loading: _saving,
-            child: const Text('Guardar cambios'),
+            child: Text('pf.guardarCambios'.tr),
           ),
         ]),
       ),
@@ -620,7 +627,7 @@ class _AffiliationDialogState extends State<_AffiliationDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.initial == null ? 'Agregar afiliación' : 'Editar afiliación'),
+        title: Text(widget.initial == null ? 'pf.agregarAfiliacion'.tr : 'pf.editarAfiliacion'.tr),
         content: SizedBox(
           width: 420,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -628,12 +635,12 @@ class _AffiliationDialogState extends State<_AffiliationDialog> {
               controller: _name,
               autofocus: true,
               maxLength: 120,
-              decoration: const InputDecoration(labelText: 'Organismo', hintText: 'Ej.: World Boccia', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: 'pf.organismo'.tr, hintText: 'Ej.: World Boccia', border: const OutlineInputBorder()),
             ),
             TextField(
               controller: _kind,
               maxLength: 60,
-              decoration: const InputDecoration(labelText: 'Tipo (opcional)', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: 'pf.tipoOpcional'.tr, border: const OutlineInputBorder()),
             ),
             Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
               for (final s in _suggestions) ActionChip(label: Text(s), onPressed: () => setState(() => _kind.text = s)),
@@ -642,12 +649,12 @@ class _AffiliationDialogState extends State<_AffiliationDialog> {
             TextField(
               controller: _code,
               maxLength: 40,
-              decoration: const InputDecoration(labelText: 'Código de afiliación (opcional)', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: 'pf.codigoAfiliacion'.tr, border: const OutlineInputBorder()),
             ),
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text('comun.cancelar'.tr)),
           AppButton.primary(
             onPressed: () {
               final name = _name.text.trim();
@@ -661,7 +668,7 @@ class _AffiliationDialogState extends State<_AffiliationDialog> {
                 ),
               );
             },
-            child: const Text('Guardar'),
+            child: Text('comun.guardar'.tr),
           ),
         ],
       );

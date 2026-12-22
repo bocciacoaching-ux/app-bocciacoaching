@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/services/organization_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -10,9 +11,9 @@ import 'entity_widgets.dart';
 /// Cada aviso llega como notificación (y push) a la audiencia elegida.
 
 String announcementAudienceLabel(String audience) => switch (audience) {
-      'coaches' => 'Entrenadores',
-      'athletes' => 'Atletas',
-      _ => 'Todos',
+      'coaches' => 'av.entrenadores'.tr,
+      'athletes' => 'av.atletas'.tr,
+      _ => 'av.todos'.tr,
     };
 
 Future<void> showEntityAnnouncementDialog(BuildContext context, OrgSummary org, {VoidCallback? onDone}) async {
@@ -63,11 +64,11 @@ class _AnnouncementDialogState extends State<_AnnouncementDialog> {
     final title = _title.text.trim();
     final message = _message.text.trim();
     if (title.length < 5) {
-      setState(() => _error = 'Escribe un título de al menos 5 caracteres.');
+      setState(() => _error = 'av.tituloMin'.tr);
       return;
     }
     if (message.length < 10) {
-      setState(() => _error = 'Escribe un mensaje de al menos 10 caracteres.');
+      setState(() => _error = 'av.mensajeMin'.tr);
       return;
     }
     setState(() {
@@ -84,7 +85,7 @@ class _AnnouncementDialogState extends State<_AnnouncementDialog> {
       });
       return;
     }
-    entitySnack(context, r.message ?? 'Aviso enviado.');
+    entitySnack(context, r.message ?? 'av.enviado'.tr);
     Navigator.pop(context, true);
   }
 
@@ -92,21 +93,21 @@ class _AnnouncementDialogState extends State<_AnnouncementDialog> {
   Widget build(BuildContext context) {
     final count = _recipients;
     final who = count == null
-        ? 'Contando destinatarios…'
+        ? 'av.contando'.tr
         : count == 0
-            ? 'No hay nadie en esa audiencia todavía.'
-            : 'Le llegará a $count ${count == 1 ? 'persona' : 'personas'} como notificación.';
+            ? 'av.nadie'.tr
+            : 'av.llegara'.trParams({'q': '$count ${count == 1 ? 'av.persona'.tr : 'av.personas'.tr}'});
     return AlertDialog(
-      title: const Text('Enviar aviso'),
+      title: Text('ent.enviarAviso'.tr),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'all', label: Text('Todos'), icon: Icon(Icons.groups_outlined)),
-                ButtonSegment(value: 'coaches', label: Text('Entrenad.'), icon: Icon(Icons.sports_outlined)),
-                ButtonSegment(value: 'athletes', label: Text('Atletas'), icon: Icon(Icons.directions_run_rounded)),
+              segments: [
+                ButtonSegment(value: 'all', label: Text('av.todos'.tr), icon: const Icon(Icons.groups_outlined)),
+                ButtonSegment(value: 'coaches', label: Text('av.entrenadores'.tr), icon: const Icon(Icons.sports_outlined)),
+                ButtonSegment(value: 'athletes', label: Text('av.atletas'.tr), icon: const Icon(Icons.directions_run_rounded)),
               ],
               selected: {_audience},
               onSelectionChanged: (s) {
@@ -126,8 +127,8 @@ class _AnnouncementDialogState extends State<_AnnouncementDialog> {
               controller: _title,
               autofocus: true,
               maxLength: 150,
-              decoration: const InputDecoration(
-                  labelText: 'Título', hintText: 'Entrenamiento cancelado', border: OutlineInputBorder(), counterText: ''),
+              decoration: InputDecoration(
+                  labelText: 'av.titulo'.tr, hintText: 'av.tituloHint'.tr, border: const OutlineInputBorder(), counterText: ''),
             ),
             const SizedBox(height: AppSpace.s12),
             TextField(
@@ -135,10 +136,10 @@ class _AnnouncementDialogState extends State<_AnnouncementDialog> {
               minLines: 3,
               maxLines: 6,
               maxLength: 2000,
-              decoration: const InputDecoration(
-                labelText: 'Mensaje',
-                hintText: 'El entrenamiento del jueves se cancela por el clima. Nos vemos el sábado a las 8am.',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: 'av.mensaje'.tr,
+                hintText: 'av.mensajeHint'.tr,
+                border: const OutlineInputBorder(),
                 alignLabelWithHint: true,
               ),
             ),
@@ -152,13 +153,13 @@ class _AnnouncementDialogState extends State<_AnnouncementDialog> {
       actions: [
         TextButton(
           onPressed: _sending ? null : () => showEntitySentAnnouncementsDialog(context, widget.org),
-          child: const Text('Enviados'),
+          child: Text('av.enviados'.tr),
         ),
-        TextButton(onPressed: _sending ? null : () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(onPressed: _sending ? null : () => Navigator.pop(context), child: Text('comun.cancelar'.tr)),
         AppButton.primary(
           onPressed: _sending || count == 0 ? null : _send,
           loading: _sending,
-          child: const Text('Enviar aviso'),
+          child: Text('ent.enviarAviso'.tr),
         ),
       ],
     );
@@ -202,7 +203,7 @@ class _SentDialogState extends State<_SentDialog> {
   Widget build(BuildContext context) {
     final items = _items;
     return AlertDialog(
-      title: const Text('Avisos enviados'),
+      title: Text('av.avisosEnviados'.tr),
       content: SizedBox(
         width: 460,
         child: _error != null
@@ -213,7 +214,7 @@ class _SentDialogState extends State<_SentDialog> {
                     child: Center(child: CircularProgressIndicator()),
                   )
                 : items.isEmpty
-                    ? Text('Aún no has enviado avisos.',
+                    ? Text('av.sinEnviados'.tr,
                         style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary))
                     : SizedBox(
                         height: 360,
@@ -235,7 +236,7 @@ class _SentDialogState extends State<_SentDialog> {
                               const SizedBox(height: 4),
                               Text(
                                 '${announcementAudienceLabel(a.audience)} · ${a.recipients} '
-                                '${a.recipients == 1 ? 'persona' : 'personas'}$when',
+                                '${a.recipients == 1 ? 'av.persona'.tr : 'av.personas'.tr}$when',
                                 style: TextStyle(fontSize: AppType.label, color: AppColors.iconMuted),
                               ),
                             ]);
@@ -244,7 +245,7 @@ class _SentDialogState extends State<_SentDialog> {
                       ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cerrar')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text('comun.cerrar'.tr)),
       ],
     );
   }

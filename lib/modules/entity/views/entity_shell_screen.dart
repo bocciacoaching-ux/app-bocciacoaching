@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/i18n/i18n_dates.dart';
 import '../../../core/services/organization_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
@@ -44,7 +46,8 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
   int _reload = 0;
   bool _initialTabApplied = false;
 
-  static const _titles = ['Inicio', 'Miembros', 'Equipos', 'Rendimiento', 'Perfil'];
+  static List<String> get _titles =>
+      ['menu.inicio'.tr, 'menu.miembros'.tr, 'menu.equipos'.tr, 'menu.rendimiento'.tr, 'ent.perfil'.tr];
 
   @override
   void initState() {
@@ -94,7 +97,7 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
     final picked = await showDialog<int>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('Cambiar de entidad'),
+        title: Text('ent.cambiarEntidad'.tr),
         children: [
           for (var i = 0; i < orgs.length; i++)
             SimpleDialogOption(
@@ -118,10 +121,10 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
             : EntityError(message: _error!, onRetry: _load),
       );
     } else if (org == null) {
-      body = const EntityEmpty(
+      body = EntityEmpty(
         icon: Icons.account_balance_outlined,
-        title: 'Aún no administras ninguna entidad',
-        text: 'Cuando el equipo de Boccia Coaching te asigne una federación, liga o club, aparecerá aquí.',
+        title: 'ent.sinEntidadTitulo'.tr,
+        text: 'ent.sinEntidadTexto'.tr,
       );
     } else {
       body = switch (_tab) {
@@ -141,8 +144,8 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
         elevation: AppElevation.none,
         titleSpacing: AppSpace.s8,
         title: _OrgChip(
-          name: org?.name ?? 'Entidad',
-          overline: org == null ? 'Entidad' : '${orgKindLabel(org.kind)} · ${_titles[_tab]}',
+          name: org?.name ?? 'ent.entidad'.tr,
+          overline: org == null ? 'ent.entidad'.tr : '${orgKindTr(org.kind)} · ${_titles[_tab]}',
           canSwitch: (_orgs?.length ?? 0) > 1,
           logo: org?.logo,
           onTap: _pickOrg,
@@ -182,7 +185,7 @@ class _OrgChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: canSwitch,
-        label: 'Entidad: $name${canSwitch ? '. Cambiar entidad' : ''}',
+        label: '${'ent.entidad'.tr}: $name${canSwitch ? '. ${'ent.cambiarEntidadCorto'.tr}' : ''}',
         excludeSemantics: true,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 320),
@@ -228,8 +231,6 @@ class _OrgChip extends StatelessWidget {
 
 // ── Inicio ──────────────────────────────────────────────────────────
 
-const _weekdays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-const _monthsLong = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 class EntityHomeTab extends StatefulWidget {
   final OrgSummary org;
@@ -303,9 +304,9 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
                   hero,
                   const SizedBox(height: AppSpace.s12),
                   if (!h.organization.isCurrent) ...[
-                    const EntityNotice(
+                    EntityNotice(
                       tone: EntityTone.warning,
-                      text: 'El paquete no está vigente: los miembros usan su plan propio y no puedes invitar. Escríbenos para renovarlo.',
+                      text: 'ent.paqueteNoVigente'.tr,
                     ),
                     const SizedBox(height: AppSpace.s4),
                   ],
@@ -359,14 +360,14 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
       decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text('TU PAQUETE${o.planName == null ? '' : ' · ${o.planName!.toUpperCase()}'}',
+        Text('${'ent.tuPaquete'.tr}${o.planName == null ? '' : ' · ${o.planName!.toUpperCase()}'}',
             style: const TextStyle(fontSize: AppType.caption, letterSpacing: 0.4, color: AppColors.onColorMuted)),
         const SizedBox(height: AppSpace.s2),
-        Text('${o.athletesUsed}/${o.athleteSeats} atletas',
+        Text('${o.athletesUsed}/${o.athleteSeats} ${'ent.atletasWord'.tr}',
             style: const TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.bold, color: Colors.white)),
         Text(
-          '${o.coachesUsed}/${o.coachSeats} entrenadores'
-          '${o.endsAt == null ? '' : ' · vence ${entityDate(o.endsAt!)}'}',
+          '${o.coachesUsed}/${o.coachSeats} ${'ent.entrenadoresWord'.tr}'
+          '${o.endsAt == null ? '' : ' · ${'ent.vence'.trParams({'fecha': entityDate(o.endsAt!)})}'}',
           style: const TextStyle(fontSize: AppType.label, color: Colors.white),
         ),
       ]),
@@ -390,14 +391,14 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(firstName.isEmpty ? '¡Hola!' : '¡Hola, ${firstName.split(' ').first}!',
+              Text(firstName.isEmpty ? 'ent.hola'.tr : 'ent.holaNombre'.trParams({'nombre': firstName.split(' ').first}),
                   style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold, color: Colors.white)),
               const SizedBox(height: AppSpace.s4),
               Text(
                 [
                   o.name,
                   if ((o.country ?? '').isNotEmpty) o.country!,
-                  '${_weekdays[now.weekday - 1]} ${now.day} de ${_monthsLong[now.month - 1]}',
+                  fechaLarga(now),
                 ].join(' · '),
                 style: const TextStyle(fontSize: AppType.bodySm, color: AppColors.onColorMuted),
               ),
@@ -442,56 +443,56 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
       CoachKpi(
         Icons.insights_rounded,
         AppColors.chart3,
-        'Efectividad promedio',
+        'ent.efectividadProm'.tr,
         avg == null ? '—' : '${avg.toStringAsFixed(0)} %',
         avg == null
-            ? 'Sin evaluaciones en ${k.days} días'
+            ? 'ent.sinEvalDias'.trParams({'n': '${k.days}'})
             : (prevAvg == null
-                ? 'Evaluaciones de los últimos ${k.days} días'
-                : '${avg >= prevAvg ? '▲' : '▼'} ${(avg - prevAvg).abs().toStringAsFixed(0)} pts vs período anterior'),
+                ? 'ent.evalUltimos'.trParams({'n': '${k.days}'})
+                : '${avg >= prevAvg ? '▲' : '▼'} ${(avg - prevAvg).abs().toStringAsFixed(0)} ${'ent.ptsVs'.tr}'),
         tone: avg == null || prevAvg == null || (avg - prevAvg).abs() < 1 ? 0 : (avg > prevAvg ? 1 : -1),
         spark: spark,
       ),
       CoachKpi(
         Icons.assignment_turned_in_outlined,
         AppColors.primary,
-        'Evaluaciones · ${k.days} días',
+        'ent.evalDias'.trParams({'n': '${k.days}'}),
         '${k.evaluations}',
         k.evaluations == 0 && k.evaluationsPrevious == 0
-            ? 'Sin evaluaciones recientes'
-            : '${evalDiff >= 0 ? '▲' : '▼'} ${evalDiff.abs()} vs período anterior',
+            ? 'ent.sinEvalRecientes'.tr
+            : '${evalDiff >= 0 ? '▲' : '▼'} ${evalDiff.abs()} ${'ent.vsAnterior'.tr}',
         tone: evalDiff == 0 ? 0 : (evalDiff > 0 ? 1 : -1),
       ),
       CoachKpi(
         Icons.task_alt_rounded,
         AppColors.success,
-        'Sesiones · ${k.days} días',
+        'ent.sesionesDias'.trParams({'n': '${k.days}'}),
         '${k.sessionsDone}/${k.sessionsPlanned}',
-        k.sessionsPlanned == 0 ? 'Sin sesiones programadas' : (pending > 0 ? '$pending por hacer' : 'Todas hechas'),
+        k.sessionsPlanned == 0 ? 'ent.sinSesionesProg'.tr : (pending > 0 ? 'ent.porHacer'.trParams({'n': '$pending'}) : 'ent.todasHechas'.tr),
         tone: k.sessionsPlanned > 0 && pending <= 0 ? 1 : 0,
       ),
       CoachKpi(
         Icons.pause_circle_outline_rounded,
         AppColors.error,
-        'Sin actividad',
+        'ent.sinActividad'.tr,
         '${k.inactiveAthletes}',
-        k.inactiveAthletes == 0 ? 'Todos entrenan o se evalúan' : 'Atletas sin evaluar ni entrenar',
+        k.inactiveAthletes == 0 ? 'ent.todosEntrenan'.tr : 'ent.atletasSinActividad'.tr,
         tone: k.inactiveAthletes > 0 ? -1 : 1,
       ),
       CoachKpi(
         Icons.groups_2_outlined,
         AppColors.primary,
-        'Cupos de atleta',
+        'ent.cuposAtleta'.tr,
         '${o.athletesUsed}/${o.athleteSeats}',
-        o.athletesLeft == 0 ? 'Sin cupos libres' : '${o.athletesLeft} ${o.athletesLeft == 1 ? 'libre' : 'libres'}',
+        o.athletesLeft == 0 ? 'ent.sinCuposLibres'.tr : '${o.athletesLeft} ${o.athletesLeft == 1 ? 'ent.libre'.tr : 'ent.libres'.tr}',
         tone: o.athletesLeft == 0 ? -1 : 0,
       ),
       CoachKpi(
         Icons.sports_outlined,
         AppColors.warning,
-        'Cupos de entrenador',
+        'ent.cuposEntrenador'.tr,
         '${o.coachesUsed}/${o.coachSeats}',
-        o.coachesLeft == 0 ? 'Sin cupos libres' : '${o.coachesLeft} ${o.coachesLeft == 1 ? 'libre' : 'libres'}',
+        o.coachesLeft == 0 ? 'ent.sinCuposLibres'.tr : '${o.coachesLeft} ${o.coachesLeft == 1 ? 'ent.libre'.tr : 'ent.libres'.tr}',
         tone: o.coachesLeft == 0 ? -1 : 0,
       ),
     ]);
@@ -501,23 +502,23 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
     final actions = <(IconData, String, VoidCallback?)>[
       (
         Icons.person_add_alt_1_outlined,
-        'Invitar miembro',
+        'ent.invitarMiembro'.tr,
         o.isCurrent ? () => showInviteMemberDialog(context, o, onDone: widget.onChanged) : null,
       ),
       (
         Icons.campaign_outlined,
-        'Enviar aviso',
+        'ent.enviarAviso'.tr,
         () => showEntityAnnouncementDialog(context, o),
       ),
       (
         Icons.emoji_events_outlined,
-        'Competencias',
+        'comp.titulo'.tr,
         () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => CompetitionsScreen(args: CompetitionsArgs(orgId: o.id, orgName: o.name)))),
       ),
-      (Icons.flag_outlined, 'Crear equipo', () => widget.onNavigate(2)),
-      (Icons.groups_2_outlined, 'Miembros', () => widget.onNavigate(1)),
-      (Icons.insights_outlined, 'Rendimiento', () => widget.onNavigate(3)),
+      (Icons.flag_outlined, 'ent.crearEquipo'.tr, () => widget.onNavigate(2)),
+      (Icons.groups_2_outlined, 'menu.miembros'.tr, () => widget.onNavigate(1)),
+      (Icons.insights_outlined, 'menu.rendimiento'.tr, () => widget.onNavigate(3)),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -539,30 +540,30 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
   Widget _attention(OrgHome h, OrgPerformance? perf) {
     final items = <(Color, String, String, VoidCallback)>[];
     for (final t in h.teams.where((t) => t.coachName == null)) {
-      items.add((AppColors.error, t.name, 'no tiene entrenador a cargo.', () => widget.onNavigate(2)));
+      items.add((AppColors.error, t.name, 'ent.sinEntrenadorACargo'.tr, () => widget.onNavigate(2)));
     }
     final rows = perf?.athletes ?? const <OrgPerformanceRow>[];
     for (final a in rows.where((a) => a.teams.isEmpty)) {
-      items.add((AppColors.warning, a.name, 'no está en ningún equipo.', () => widget.onNavigate(2)));
+      items.add((AppColors.warning, a.name, 'ent.noEstaEnEquipo'.tr, () => widget.onNavigate(2)));
     }
     for (final a in rows.where((a) => a.teams.isNotEmpty && a.evaluations == 0 && a.sessionsDone == 0)) {
-      items.add((AppColors.warning, a.name, 'sin evaluaciones ni sesiones en ${h.kpis.days} días.', () => _openAthlete(a)));
+      items.add((AppColors.warning, a.name, 'ent.sinEvalNiSesiones'.trParams({'n': '${h.kpis.days}'}), () => _openAthlete(a)));
     }
     if (h.pendingInvitations > 0) {
       items.add((
         AppColors.primary,
-        '${h.pendingInvitations} ${h.pendingInvitations == 1 ? 'invitación' : 'invitaciones'}',
-        'sin responder.',
+        '${h.pendingInvitations} ${h.pendingInvitations == 1 ? 'ent.invitacion'.tr : 'ent.invitaciones'.tr}',
+        'ent.sinResponder'.tr,
         () => widget.onNavigate(1),
       ));
     }
     final shown = items.take(6).toList();
     return StatsCard(
-      title: 'Requieren atención',
-      subtitle: 'Equipos, invitaciones y actividad',
-      action: TextButton(onPressed: () => widget.onNavigate(1), child: const Text('Ver miembros')),
+      title: 'ent.requierenAtencion'.tr,
+      subtitle: 'ent.requierenSub'.tr,
+      action: TextButton(onPressed: () => widget.onNavigate(1), child: Text('ent.verMiembros'.tr)),
       child: shown.isEmpty
-          ? const StatsMessage(icon: Icons.verified_outlined, text: 'Todo en orden: nada necesita atención.')
+          ? StatsMessage(icon: Icons.verified_outlined, text: 'ent.todoEnOrden'.tr)
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final (i, it) in shown.indexed) ...[
                 if (i > 0) Divider(height: 1, color: AppColors.background),
@@ -595,16 +596,16 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
   Widget _teams(OrgHome h) {
     final assigned = (h.organization.athletesUsed - h.athletesWithoutTeam).clamp(0, 1 << 30);
     return StatsCard(
-      title: 'Equipos',
+      title: 'menu.equipos'.tr,
       subtitle: h.teams.isEmpty
-          ? 'Aún no hay equipos'
-          : '${h.teams.length} ${h.teams.length == 1 ? 'equipo' : 'equipos'} · $assigned atletas asignados',
-      action: TextButton(onPressed: () => widget.onNavigate(2), child: const Text('Ver equipos')),
+          ? 'ent.sinEquipos'.tr
+          : '${h.teams.length} ${h.teams.length == 1 ? 'ent.equipo1'.tr : 'ent.equiposN'.tr} · $assigned ${'ent.atletasAsignados'.tr}',
+      action: TextButton(onPressed: () => widget.onNavigate(2), child: Text('ent.verEquipos'.tr)),
       child: h.teams.isEmpty
           ? StatsMessage(
               icon: Icons.flag_outlined,
-              text: 'Crea un equipo, asígnale un entrenador y agrega atletas.',
-              action: TextButton(onPressed: () => widget.onNavigate(2), child: const Text('Crear equipo')),
+              text: 'ent.creaEquipoTexto'.tr,
+              action: TextButton(onPressed: () => widget.onNavigate(2), child: Text('ent.crearEquipo'.tr)),
             )
           : Column(children: [
               for (final (i, t) in h.teams.take(6).indexed) ...[
@@ -612,10 +613,10 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
                 EntityListTile(
                   leading: EntityAvatar(text: t.name),
                   title: t.name,
-                  subtitle: '${t.coachName ?? 'Sin entrenador'} · ${t.athleteCount} '
-                      '${t.athleteCount == 1 ? 'atleta' : 'atletas'}',
+                  subtitle: '${t.coachName ?? 'ent.sinEntrenador'.tr} · ${t.athleteCount} '
+                      '${t.athleteCount == 1 ? 'comp.atleta'.tr : 'comp.atletas'.tr}',
                   trailing: t.coachName == null
-                      ? const EntityTag(text: 'Asignar', tone: EntityTone.warning)
+                      ? EntityTag(text: 'ent.asignar'.tr, tone: EntityTone.warning)
                       : (t.categories.isEmpty ? null : EntityTag(text: t.categories.join(' · '), tone: EntityTone.success)),
                   onTap: () => widget.onNavigate(2),
                 ),
@@ -627,14 +628,14 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
   Widget _roster(OrgPerformance? perf) {
     final rows = perf?.athletes ?? const <OrgPerformanceRow>[];
     return StatsCard(
-      title: 'Rendimiento de los atletas',
-      subtitle: 'Últimos ${perf?.kpis.days ?? 30} días · toca un atleta para ver sus evaluaciones',
-      action: TextButton(onPressed: () => widget.onNavigate(3), child: const Text('Ver rendimiento')),
+      title: 'ent.rendimientoAtletas'.tr,
+      subtitle: 'ent.rosterSub'.trParams({'n': '${perf?.kpis.days ?? 30}'}),
+      action: TextButton(onPressed: () => widget.onNavigate(3), child: Text('ent.verRendimiento'.tr)),
       child: perf == null
           ? const Padding(padding: EdgeInsets.all(AppSpace.s24), child: Center(child: CircularProgressIndicator()))
           : rows.isEmpty
-              ? const StatsMessage(
-                  icon: Icons.insights_outlined, text: 'Cuando tus atletas acepten la invitación verás aquí su rendimiento.')
+              ? StatsMessage(
+                  icon: Icons.insights_outlined, text: 'ent.rosterVacio'.tr)
               : PerformanceTable(rows: rows.take(8).toList(), onAthlete: _openAthlete),
     );
   }

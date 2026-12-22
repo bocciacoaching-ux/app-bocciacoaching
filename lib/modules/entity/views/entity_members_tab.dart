@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/services/organization_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -51,7 +52,7 @@ class _InviteDialogState extends State<_InviteDialog> {
   Future<void> _send() async {
     final email = _email.text.trim();
     if (!email.contains('@') || email.length < 5) {
-      setState(() => _error = 'Escribe un correo válido.');
+      setState(() => _error = 'mi.correoInvalido'.tr);
       return;
     }
     setState(() {
@@ -67,7 +68,7 @@ class _InviteDialogState extends State<_InviteDialog> {
       });
       return;
     }
-    entitySnack(context, 'Invitación enviada a $email.');
+    entitySnack(context, 'mi.invitacionEnviadaA'.trParams({'correo': email}));
     Navigator.pop(context, true);
   }
 
@@ -75,45 +76,44 @@ class _InviteDialogState extends State<_InviteDialog> {
   Widget build(BuildContext context) {
     final left = _role == 'coach' ? widget.org.coachesLeft : widget.org.athletesLeft;
     return AlertDialog(
-      title: const Text('Invitar a la entidad'),
+      title: Text('mi.invitarTitulo'.tr),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'athlete', label: Text('Atleta'), icon: Icon(Icons.directions_run_rounded)),
-                ButtonSegment(value: 'coach', label: Text('Entrenador'), icon: Icon(Icons.sports_outlined)),
+              segments: [
+                ButtonSegment(value: 'athlete', label: Text('ent.rolAtletaM'.tr), icon: const Icon(Icons.directions_run_rounded)),
+                ButtonSegment(value: 'coach', label: Text('ent.rolCoachM'.tr), icon: const Icon(Icons.sports_outlined)),
               ],
               selected: {_role},
               onSelectionChanged: (s) => setState(() => _role = s.first),
             ),
             const SizedBox(height: AppSpace.s8),
-            Text('Te quedan $left ${left == 1 ? 'cupo' : 'cupos'} de ${_role == 'coach' ? 'entrenador' : 'atleta'}.',
+            Text('mi.quedan'.trParams({'n': '$left', 'cupos': left == 1 ? 'mi.cupo'.tr : 'mi.cupos'.tr, 'rol': _role == 'coach' ? 'mi.rolEntrenador'.tr : 'mi.rolAtleta'.tr}),
                 style: TextStyle(fontSize: AppType.label, color: left == 0 ? AppColors.error : AppColors.textSecondary)),
             const SizedBox(height: AppSpace.s12),
             TextField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofocus: true,
-              decoration: const InputDecoration(labelText: 'Correo', hintText: 'nombre@correo.com', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: 'mi.correo'.tr, hintText: 'nombre@correo.com', border: const OutlineInputBorder()),
             ),
             if (widget.teams.isNotEmpty) ...[
               const SizedBox(height: AppSpace.s12),
               DropdownButtonFormField<String?>(
                 initialValue: _teamId,
-                decoration: const InputDecoration(labelText: 'Equipo (opcional)', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: 'mi.equipoOpcional'.tr, border: const OutlineInputBorder()),
                 items: [
-                  const DropdownMenuItem<String?>(value: null, child: Text('Sin equipo por ahora')),
+                  DropdownMenuItem<String?>(value: null, child: Text('mi.sinEquipoPorAhora'.tr)),
                   for (final t in widget.teams) DropdownMenuItem<String?>(value: t.id, child: Text(t.name)),
                 ],
                 onChanged: (v) => setState(() => _teamId = v),
               ),
             ],
             const SizedBox(height: AppSpace.s12),
-            const EntityNotice(
-              text: 'Le llega un correo y una notificación. Al aceptar ocupa un cupo, usa el plan de la entidad y autoriza '
-                  'que la entidad vea su rendimiento. Puede salir cuando quiera. Si no tiene cuenta, el correo le explica cómo crearla.',
+            EntityNotice(
+              text: 'mi.invitarInfo'.tr,
             ),
             if (_error != null)
               Text(_error!, style: TextStyle(color: AppColors.error, fontSize: AppType.bodySm)),
@@ -121,11 +121,11 @@ class _InviteDialogState extends State<_InviteDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _sending ? null : () => Navigator.pop(context), child: const Text('Cancelar')),
+        TextButton(onPressed: _sending ? null : () => Navigator.pop(context), child: Text('comun.cancelar'.tr)),
         AppButton.primary(
           onPressed: _sending || left == 0 ? null : _send,
           loading: _sending,
-          child: const Text('Enviar invitación'),
+          child: Text('mi.enviarInvitacion'.tr),
         ),
       ],
     );
@@ -180,18 +180,17 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
   Future<void> _remove(OrgMember m) async {
     final ok = await AppDialog.confirm(
       context,
-      title: m.isPending ? 'Cancelar invitación' : 'Retirar a ${m.name}',
+      title: m.isPending ? 'mi.cancelarInvitacion'.tr : 'mi.retirarA'.trParams({'nombre': m.name}),
       message: m.isPending
-          ? 'La invitación a ${m.email ?? m.name} dejará de ser válida y su cupo quedará libre.'
-          : 'Sale de la entidad y de sus equipos, y su cupo queda libre. Sus entrenamientos, evaluaciones y demás datos '
-              'siguen siendo suyos.${m.role == 'athlete' ? ' Tú conservas su historial de evaluaciones hasta hoy.' : ''}',
-      confirmLabel: m.isPending ? 'Cancelar invitación' : 'Retirar',
+          ? 'mi.invitacionCaduca'.trParams({'x': m.email ?? m.name})
+          : '${'mi.retirarTexto'.tr}${m.role == 'athlete' ? 'mi.conservasHistorial'.tr : ''}',
+      confirmLabel: m.isPending ? 'mi.cancelarInvitacion'.tr : 'mi.retirar'.tr,
       icon: Icons.person_remove_outlined,
     );
     if (!ok || !mounted) return;
     final r = await OrganizationService.instance.removeMember(widget.org.id, m.memberId);
     if (!mounted) return;
-    entitySnack(context, r.ok ? (r.message ?? 'Listo.') : r.error!, error: !r.ok);
+    entitySnack(context, r.ok ? (r.message ?? 'mi.listo'.tr) : r.error!, error: !r.ok);
     if (r.ok) widget.onChanged();
   }
 
@@ -201,7 +200,7 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
 
   Future<void> _resend(OrgMember m) async {
     final r = await OrganizationService.instance.resend(widget.org.id, m.memberId);
-    if (mounted) entitySnack(context, r.ok ? 'Invitación reenviada.' : r.error!, error: !r.ok);
+    if (mounted) entitySnack(context, r.ok ? 'mi.invitacionReenviada'.tr : r.error!, error: !r.ok);
   }
 
   @override
@@ -221,10 +220,10 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
       child: EntityPage(maxWidth: 760, children: [
         SegmentedButton<String>(
           segments: [
-            ButtonSegment(value: 'athlete', label: Text('Atletas $athletes')),
-            ButtonSegment(value: 'coach', label: Text('Entrenadores $coaches')),
-            ButtonSegment(value: 'invited', label: Text('Invitaciones $pending')),
-            if (_former.isNotEmpty) ButtonSegment(value: 'former', label: Text('Retirados ${_former.length}')),
+            ButtonSegment(value: 'athlete', label: Text('${'av.atletas'.tr} $athletes')),
+            ButtonSegment(value: 'coach', label: Text('${'av.entrenadores'.tr} $coaches')),
+            ButtonSegment(value: 'invited', label: Text('${'mi.invitacionesSeg'.tr} $pending')),
+            if (_former.isNotEmpty) ButtonSegment(value: 'former', label: Text('${'mi.retirados'.tr} ${_former.length}')),
           ],
           selected: {_filter},
           showSelectedIcon: false,
@@ -232,18 +231,17 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
         ),
         const SizedBox(height: AppSpace.s12),
         if (_filter == 'former')
-          const Padding(
-            padding: EdgeInsets.only(bottom: AppSpace.s12),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpace.s12),
             child: EntityNotice(
-              text: 'Atletas que ya no son parte de la entidad. Ves su historial de evaluaciones hasta el día en que '
-                  'salieron; sus entrenamientos y lo que registren después son solo suyos.',
+              text: 'mi.retiradosInfo'.tr,
             ),
           ),
         if (_visible.isEmpty)
           EntityEmpty(
             icon: Icons.groups_2_outlined,
-            title: _filter == 'invited' ? 'Sin invitaciones pendientes' : 'Aún no hay miembros aquí',
-            text: 'Invita por correo a tus entrenadores y atletas.',
+            title: _filter == 'invited' ? 'mi.sinInvitaciones'.tr : 'mi.sinMiembros'.tr,
+            text: 'mi.invitaCorreo'.tr,
             compact: true,
           )
         else
@@ -256,12 +254,12 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
                     title: m.name,
                     subtitle: [
                       if (m.category != null && m.category!.isNotEmpty) m.category!,
-                      '${m.status == 'left' ? 'Salió' : 'Retirado'}${m.endedAt == null ? '' : ' el ${entityDate(m.endedAt!)}'}',
+                      '${m.status == 'left' ? 'mi.salio'.tr : 'mi.retirado'.tr}${m.endedAt == null ? '' : ' ${'mi.elDia'.trParams({'fecha': entityDate(m.endedAt!)})}'}',
                     ].join(' · '),
                     onTap: m.userId == null ? null : () => _openFormer(m),
                     trailing: TextButton(
                       onPressed: m.userId == null ? null : () => _openFormer(m),
-                      child: const Text('Ver historial'),
+                      child: Text('mi.verHistorial'.tr),
                     ),
                   )
                 else
@@ -269,18 +267,18 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
                   leading: EntityAvatar(text: m.name),
                   title: m.name,
                   subtitle: m.isPending
-                      ? '${orgRoleLabel(m.role)} · invitado${m.invitedAt == null ? '' : ' el ${entityDate(m.invitedAt!)}'}'
+                      ? '${orgRoleTr(m.role)} · ${m.invitedAt == null ? 'mi.invitado'.tr : 'mi.invitadoEl'.trParams({'fecha': entityDate(m.invitedAt!)})}'
                       : [
                           if (m.category != null && m.category!.isNotEmpty) m.category!,
-                          m.teams.isEmpty ? 'sin equipo' : m.teams.join(', '),
+                          m.teams.isEmpty ? 'mi.sinEquipoMin'.tr : m.teams.join(', '),
                         ].join(' · '),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                     if (m.isPending)
-                      const EntityTag(text: 'Pendiente')
+                      EntityTag(text: 'mi.pendiente'.tr)
                     else if (m.teams.isEmpty)
-                      const EntityTag(text: 'Sin equipo', tone: EntityTone.warning),
+                      EntityTag(text: 'tablero.sinEquipo'.tr, tone: EntityTone.warning),
                     PopupMenuButton<String>(
-                      tooltip: 'Opciones',
+                      tooltip: 'mi.opciones'.tr,
                       onSelected: (v) {
                         if (v == 'remove') _remove(m);
                         if (v == 'resend') _resend(m);
@@ -291,9 +289,9 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
                       },
                       itemBuilder: (_) => [
                         if (!m.isPending && m.role == 'athlete' && m.userId != null)
-                          const PopupMenuItem(value: 'history', child: Text('Ver evaluaciones')),
-                        if (m.isPending) const PopupMenuItem(value: 'resend', child: Text('Reenviar invitación')),
-                        PopupMenuItem(value: 'remove', child: Text(m.isPending ? 'Cancelar invitación' : 'Retirar de la entidad')),
+                          PopupMenuItem(value: 'history', child: Text('mi.verEvaluaciones'.tr)),
+                        if (m.isPending) PopupMenuItem(value: 'resend', child: Text('mi.reenviarInvitacion'.tr)),
+                        PopupMenuItem(value: 'remove', child: Text(m.isPending ? 'mi.cancelarInvitacion'.tr : 'mi.retirarDeEntidad'.tr)),
                       ],
                     ),
                   ]),
@@ -302,14 +300,17 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
           ),
         const SizedBox(height: AppSpace.s12),
         EntityNotice(
-          text: 'Te quedan ${org.athletesLeft} ${org.athletesLeft == 1 ? 'cupo' : 'cupos'} de atleta y '
-              '${org.coachesLeft} de entrenador. Al salir alguien, su cupo se libera.',
+          text: 'mi.quedanPie'.trParams({
+            'a': '${org.athletesLeft}',
+            'cupos': org.athletesLeft == 1 ? 'mi.cupo'.tr : 'mi.cupos'.tr,
+            'c': '${org.coachesLeft}',
+          }),
         ),
         AppButton.primary(
           onPressed: org.isCurrent ? () => showInviteMemberDialog(context, org, onDone: widget.onChanged) : null,
           icon: const Icon(Icons.person_add_alt_1_outlined),
           expand: true,
-          child: const Text('Invitar miembro'),
+          child: Text('ent.invitarMiembro'.tr),
         ),
       ]),
     );
