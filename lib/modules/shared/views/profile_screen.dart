@@ -212,7 +212,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ];
             final right = <Widget>[
               // ── Cuenta ──
-              const _SectionTitle(title: 'perfil.cuenta'.tr, icon: Icons.manage_accounts_outlined),
+              _SectionTitle(title: 'perfil.cuenta'.tr, icon: Icons.manage_accounts_outlined),
               _Group(children: [
                 _Tile(
                   icon: Icons.edit_outlined,

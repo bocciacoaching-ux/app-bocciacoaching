@@ -1076,7 +1076,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'tablero.evalPendientes'.tr,
                   style: TextStyle(
                     fontSize: AppType.body,
