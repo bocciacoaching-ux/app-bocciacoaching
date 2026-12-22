@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/reports/strength_analytics.dart';
 import '../../../core/services/stats_report_service.dart';
@@ -86,21 +87,21 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
           if (_failed)
             StatsMessage(
               icon: Icons.cloud_off_rounded,
-              text: 'No se pudieron cargar los lanzamientos de fuerza.',
-              action: TextButton(onPressed: _load, child: const Text('Reintentar')),
+              text: 'sa.errorLanz'.tr,
+              action: TextButton(onPressed: _load, child: Text('ent.reintentar'.tr)),
             )
           else if (a != null && a.all.isEmpty)
-            const StatsMessage(
+            StatsMessage(
               icon: Icons.fitness_center_outlined,
-              text: 'Aún no hay evaluaciones de fuerza terminadas en este equipo.',
+              text: 'sa.sinTerminadas'.tr,
             )
           else if (a != null) ...[
             _filters(a),
             const SizedBox(height: AppSpace.s12),
             if (a.isEmpty)
-              const StatsMessage(
+              StatsMessage(
                 icon: Icons.filter_alt_off_outlined,
-                text: 'No hay evaluaciones con este filtro. Prueba con un período más largo.',
+                text: 'sa.sinFiltro'.tr,
               )
             else
               ..._content(a),
@@ -139,17 +140,17 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
               contentPadding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
             ),
             items: [
-              const DropdownMenuItem(value: null, child: Text('Todos los atletas')),
+              DropdownMenuItem(value: null, child: Text('sa.todosAtletas'.tr)),
               for (final o in options)
                 DropdownMenuItem(value: o.id, child: Text(o.name, overflow: TextOverflow.ellipsis)),
             ],
             onChanged: (v) => setState(() => _filter = _filter.copyWith(athleteId: v)),
           ),
         ),
-        period('3 meses', 3),
-        period('6 meses', 6),
-        period('12 meses', 12),
-        period('Todo', null),
+        period('sa.meses'.trParams({'n': '3'}), 3),
+        period('sa.meses'.trParams({'n': '6'}), 6),
+        period('sa.meses'.trParams({'n': '12'}), 12),
+        period('sa.todo'.tr, null),
         DateRangeChip(
           from: _filter.from,
           to: _filter.to,
@@ -169,10 +170,10 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
                 border: OutlineInputBorder(),
                 contentPadding: EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s8),
               ),
-              items: const [
-                DropdownMenuItem(value: null, child: Text('Ambas manos')),
-                DropdownMenuItem(value: 'derecha', child: Text('Derecha')),
-                DropdownMenuItem(value: 'izquierda', child: Text('Izquierda')),
+              items: [
+                DropdownMenuItem(value: null, child: Text('ae.ambasManos'.tr)),
+                DropdownMenuItem(value: 'derecha', child: Text('ae.derecha'.tr)),
+                DropdownMenuItem(value: 'izquierda', child: Text('ae.izquierda'.tr)),
               ],
               onChanged: (v) => setState(() => _filter = _filter.copyWith(hand: v)),
             ),
@@ -189,25 +190,25 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
     final cells = <StatsCell>[
       if (insights.isNotEmpty)
         StatsCell.wide(StatsCard(
-          title: 'Hallazgos',
-          subtitle: 'Calculados con las evaluaciones del período',
+          title: 'sa.hallazgos'.tr,
+          subtitle: 'sa.hallazgosSub'.tr,
           child: _Insights(insights),
         )),
       if (single) ...[
         StatsCell(4, StatsCard(
-          title: 'Evolución',
-          subtitle: 'Efectividad y precisión en cada evaluación',
+          title: 'sa.evolucion'.tr,
+          subtitle: 'sa.evolucionSub'.tr,
           child: StatsDateLines(
             series: [
-              StatsDateSeries('Efectividad (puntos)', AppColors.primary,
+              StatsDateSeries('sa.efectividadPuntos'.tr, AppColors.primary,
                   [for (final e in a.evals) (e.date, e.tally.effectiveness ?? 0)]),
-              StatsDateSeries('Precisión (aciertos)', AppColors.success,
+              StatsDateSeries('sa.precisionAciertos'.tr, AppColors.success,
                   [for (final e in a.evals) (e.date, e.tally.accuracy ?? 0)]),
             ],
           ),
         )),
         StatsCell(2, StatsCard(
-          title: 'Por rango en el tiempo',
+          title: 'sa.porRango'.tr,
           subtitle: '% de aciertos',
           child: StatsDateLines(
             height: 200,
@@ -222,8 +223,8 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
         )),
       ] else ...[
         StatsCell(4, StatsCard(
-          title: 'Evolución por atleta',
-          subtitle: 'Efectividad en cada evaluación',
+          title: 'sa.evolucionAtleta'.tr,
+          subtitle: 'sa.efectCadaEval'.tr,
           child: StatsDateLines(
             series: [
               for (final (i, at) in a.athletes.indexed)
@@ -233,8 +234,8 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
           ),
         )),
         StatsCell(2, StatsCard(
-          title: 'Ranking',
-          subtitle: 'Última efectividad y tendencia',
+          title: 'sa.ranking'.tr,
+          subtitle: 'sa.rankingSub'.tr,
           child: _Ranking(
             a.athletes,
             onTap: (id) => setState(() => _filter = _filter.copyWith(athleteId: id)),
@@ -242,36 +243,36 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
         )),
       ],
       StatsCell(4, StatsCard(
-        title: 'Perfil por distancia',
+        title: 'sa.perfilDistancia'.tr,
         subtitle: '% de aciertos en cada distancia de la prueba (1,5 a 10 m)',
         child: StrengthDistanceBars(a.byDistance),
       )),
       StatsCell(2, StatsCard(
-        title: 'Distribución de calificaciones',
-        subtitle: 'Cuántos lanzamientos obtuvieron cada nota',
+        title: 'sa.distribucion'.tr,
+        subtitle: 'sa.distribucionSub'.tr,
         child: _ScoreBars(a.scoreCounts),
       )),
       StatsCell(a.hasDeviation ? 3 : 6, StatsCard(
-        title: 'A lo largo de la prueba',
-        subtitle: 'Puntos promedio por tercio de los lanzamientos',
+        title: 'sa.aLoLargo'.tr,
+        subtitle: 'sa.aLoLargoSub'.tr,
         child: _ThirdBars([for (var i = 0; i < 3; i++) a.thirdTally(i)]),
       )),
       if (a.hasDeviation)
         StatsCell(3, StatsCard(
-          title: 'Desviación lateral',
+          title: 'sa.desvLateral'.tr,
           subtitle: 'Pruebas importadas de Excel · negativo izquierda, positivo derecha',
           child: _DeviationBars(a.deviation),
         )),
       if (!single)
         StatsCell.wide(StatsCard(
-          title: 'Mapa por atleta y distancia',
+          title: 'sa.mapaAtleta'.tr,
           subtitle: '% de aciertos de cada atleta por rango',
           child: _Heatmap(a.athletes),
         ))
       else
         StatsCell.wide(StatsCard(
-          title: 'Evaluaciones del atleta',
-          subtitle: 'Toca una para ver sus lanzamientos',
+          title: 'sa.evalsAtleta'.tr,
+          subtitle: 'sa.evalsAtletaSub'.tr,
           child: _EvalTable(a.evals.reversed.toList(), onTap: _showThrows),
         )),
     ];
@@ -308,11 +309,11 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
               child: SingleChildScrollView(
                 child: StatsTable(
                   headers: [
-                    'N.º',
-                    'Distancia',
-                    'Nota',
-                    if (e.throws.any((x) => x.deviation != null)) 'Desviación',
-                    if (e.throws.any((x) => x.hand != null)) 'Mano',
+                    'sa.numero'.tr,
+                    'sa.distancia'.tr,
+                    'sa.nota'.tr,
+                    if (e.throws.any((x) => x.deviation != null)) 'dx.desviacion'.tr,
+                    if (e.throws.any((x) => x.hand != null)) 'ae.mano'.tr,
                   ],
                   rows: [
                     for (final x in e.throws)
@@ -426,7 +427,7 @@ class StatsDateLines extends StatelessWidget {
   Widget build(BuildContext context) {
     final withData = series.where((s) => s.points.isNotEmpty).toList();
     final xs = [for (final s in withData) for (final p in s.points) _x(p.$1)];
-    if (xs.isEmpty) return const SizedBox(height: 60, child: Center(child: Text('Sin datos')));
+    if (xs.isEmpty) return SizedBox(height: 60, child: Center(child: Text('sa.sinDatos'.tr)));
     var minX = xs.reduce((a, b) => a < b ? a : b);
     var maxX = xs.reduce((a, b) => a > b ? a : b);
     if (maxX - minX < 1) {
@@ -525,7 +526,7 @@ class StatsDateLines extends StatelessWidget {
         if (dates.length == 1)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s6),
-            child: Text('Una sola evaluación (${StrengthAnalytics.fullDate(dates.first)}).',
+            child: Text('sa.unaEval'.trParams({'f': StrengthAnalytics.fullDate(dates.first)}),
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
           ),
       ],
@@ -648,7 +649,7 @@ class StrengthDistanceBars extends StatelessWidget {
             if (p.tally.count == 0) return '${StrengthAnalytics.meters(p.distance)}\nSin lanzamientos';
             return '${StrengthAnalytics.meters(p.distance)}\n'
                 '${p.tally.hits} de ${p.tally.count} aciertos (${StrengthAnalytics.pct(p.tally.accuracy, decimals: 0)})\n'
-                'Nota media ${p.tally.avgScore!.toStringAsFixed(1).replaceAll('.', ',')}';
+                'sa.notaMedia'.trParams({'v': p.tally.avgScore!.toStringAsFixed(1).replaceAll('.', ',')});
           },
         ),
         StatsLegend([for (final r in StrengthRange.values) ('${r.label} ${r.meters}', _rangeColor(r))]),
@@ -673,7 +674,7 @@ class _ScoreBars extends StatelessWidget {
       maxY: maxY,
       interval: math.max(1.0, (maxY / 4).ceilToDouble()),
       yLabel: (v) => '${v.toInt()}',
-      tooltip: (i) => 'Nota $i\n${counts[i]} lanzamientos'
+      tooltip: (i) => '${'sa.notaLanz'.trParams({'i': '$i', 'n': '${counts[i]}'})}'
           '${total == 0 ? '' : ' (${StrengthAnalytics.pct(counts[i] * 100 / total, decimals: 0)})'}',
     );
   }
@@ -683,21 +684,21 @@ class _ThirdBars extends StatelessWidget {
   final List<StrengthTally> thirds;
   const _ThirdBars(this.thirds);
 
-  static const _names = ['Primer tercio', 'Segundo tercio', 'Último tercio'];
+  static List<String> get _names => ['sa.tercio1'.tr, 'sa.tercio2'.tr, 'sa.tercio3'.tr];
 
   @override
   Widget build(BuildContext context) {
     return _Bars(
       height: 180,
       values: [for (final t in thirds) t.avgScore ?? 0],
-      labels: const ['Inicio', 'Mitad', 'Final'],
+      labels: ['sa.inicio'.tr, 'sa.mitad'.tr, 'sa.final'.tr],
       colors: [AppColors.primary],
       maxY: 5,
       interval: 1,
       yLabel: (v) => v.toInt().toString(),
       tooltip: (i) => '${_names[i]}\n'
-          'Nota media ${(thirds[i].avgScore ?? 0).toStringAsFixed(2).replaceAll('.', ',')}\n'
-          '${StrengthAnalytics.pct(thirds[i].accuracy, decimals: 0)} de aciertos',
+          '${'sa.notaMedia'.trParams({'v': (thirds[i].avgScore ?? 0).toStringAsFixed(2).replaceAll('.', ',')})}\n'
+          '${'sa.deAciertos'.trParams({'p': StrengthAnalytics.pct(thirds[i].accuracy, decimals: 0)})}',
     );
   }
 }
@@ -724,8 +725,8 @@ class _DeviationBars extends StatelessWidget {
       yLabel: (v) => '${v.toInt()}',
       tooltip: (i) {
         final d = i - 5;
-        final side = d == 0 ? 'Sin desviación' : (d < 0 ? 'Izquierda ${-d}' : 'Derecha $d');
-        return '$side\n${values[i].toInt()} lanzamientos';
+        final side = d == 0 ? 'sa.sinDesviacion'.tr : (d < 0 ? 'st.izquierdaN'.trParams({'n': '${-d}'}) : 'st.derechaN'.trParams({'n': '$d'}));
+        return '$side\n${'ev.hLanz'.trParams({'n': '${values[i].toInt()}'})}';
       },
     );
   }
@@ -743,7 +744,7 @@ class _Ranking extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StatsTable(
-      headers: const ['Atleta', 'Últ.', 'Tend.'],
+      headers: ['tablero.atleta'.tr, 'sa.ult'.tr, 'sa.tend'.tr],
       onTap: [for (final a in athletes) () => onTap(a.athleteId)],
       rows: [
         for (final a in athletes)
@@ -780,7 +781,7 @@ class _Heatmap extends StatelessWidget {
         child: SizedBox(
             width: c.maxWidth < 420 ? 420.0 : c.maxWidth,
             child: StatsTable(
-              headers: const ['Atleta', 'Corta', 'Media', 'Larga', 'Evaluaciones'],
+              headers: ['tablero.atleta'.tr, 'ev.distCorta'.tr, 'ev.distMedia'.tr, 'ev.distLarga'.tr, 'menu.evaluaciones'.tr],
               backgrounds: [
                 for (final a in athletes)
                   [null, for (final r in StrengthRange.values) _bg(a.range(r).accuracy), null],
@@ -814,7 +815,7 @@ class _EvalTable extends StatelessWidget {
         child: SizedBox(
             width: c.maxWidth < 520 ? 520.0 : c.maxWidth,
             child: StatsTable(
-              headers: const ['Fecha', 'Origen', 'Aciertos', 'Puntos', 'Corta', 'Media', 'Larga'],
+              headers: ['ae.fecha'.tr, 'sa.origen'.tr, 'sa.aciertos'.tr, 'sa.puntos'.tr, 'ev.distCorta'.tr, 'ev.distMedia'.tr, 'ev.distLarga'.tr],
               onTap: [for (final e in evals) () => onTap(e)],
               rows: [
                 for (final e in evals)

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/providers/statistics_provider.dart';
@@ -70,7 +71,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Evaluaciones de fuerza',
+                'se.titulo'.tr,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.textStrong,
@@ -78,7 +79,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               ),
               const SizedBox(height: AppSpace.s4),
               Text(
-                'Selecciona una evaluación para ver sus estadísticas',
+                'se.tituloSub'.tr,
                 style: Theme.of(context)
                     .textTheme
                     .bodyMedium
@@ -107,7 +108,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
 
     if (statsProvider.evaluationsStatus == StatsLoadingStatus.error) {
       return _buildErrorState(
-        statsProvider.evaluationsError ?? 'Error desconocido',
+        statsProvider.evaluationsError ?? 'se.errorDesconocido'.tr,
         onRetry: _loadData,
       );
     }
@@ -132,9 +133,9 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
 
   Widget _buildEvaluationCard(Map<String, dynamic> evaluation) {
     final id = evaluation['id'] ?? evaluation['assessStrengthId'] ?? 0;
-    final description = evaluation['description'] ?? 'Evaluación #$id';
+    final description = evaluation['description'] ?? 'se.evalN'.trParams({'n': '$id'});
     final date = evaluation['evaluationDate'] ?? evaluation['createdAt'] ?? '';
-    final state = evaluation['state'] ?? 'Completada';
+    final state = evaluation['state'] ?? 'se.completada'.tr;
     final teamId = evaluation['teamId'];
 
     // Determinar color del estado
@@ -239,7 +240,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                             size: 12, color: AppColors.textSecondary),
                         const SizedBox(width: AppSpace.s4),
                         Text(
-                          'Equipo #$teamId',
+                          'se.equipoN'.trParams({'n': '$teamId'}),
                           style: TextStyle(
                             fontSize: AppType.caption,
                             color: AppColors.textSecondary,
@@ -303,7 +304,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
           ),
           child: Row(
             children: [
-              IconButton(tooltip: 'Volver',
+              IconButton(tooltip: 'se.volver'.tr,
                 onPressed: () {
                   context.read<StatisticsProvider>().clearSelectedEvaluation();
                 },
@@ -311,7 +312,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                     size: 18, color: AppColors.textPrimary),
               ),
               Text(
-                'Evaluación #${statsProvider.selectedEvaluationId}',
+                'se.evalN'.trParams({'n': '${statsProvider.selectedEvaluationId}'}),
                 style: TextStyle(
                   fontSize: AppType.bodyLg,
                   fontWeight: FontWeight.bold,
@@ -342,7 +343,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             CircularProgressIndicator(color: AppColors.primary),
             SizedBox(height: AppSpace.s16),
             Text(
-              'Cargando estadísticas...',
+              'se.cargando'.tr,
               style: TextStyle(color: AppColors.textSecondary),
             ),
           ],
@@ -352,7 +353,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
 
     if (statsProvider.statsStatus == StatsLoadingStatus.error) {
       return _buildErrorState(
-        statsProvider.statsError ?? 'Error al cargar estadísticas',
+        statsProvider.statsError ?? 'se.errorCargar'.tr,
         onRetry: () => statsProvider
             .fetchFullEvaluationData(statsProvider.selectedEvaluationId!),
       );
@@ -362,7 +363,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
     final details = statsProvider.evaluationDetails;
 
     if (statsList.isEmpty && details == null) {
-      return _buildErrorState('No hay datos disponibles para esta evaluación.',
+      return _buildErrorState('se.sinDatosEval'.tr,
           onRetry: () => statsProvider
               .fetchFullEvaluationData(statsProvider.selectedEvaluationId!));
     }
@@ -380,7 +381,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
 
           // ── Estadísticas por atleta ──────────────────────
           if (statsList.isNotEmpty) ...[
-            _sectionTitle('Resumen por Atleta'),
+            _sectionTitle('se.resumenAtleta'.tr),
             const SizedBox(height: AppSpace.s12),
             ...statsList
                 .map((athleteStats) => _buildAthleteStatsCard(athleteStats)),
@@ -475,7 +476,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                     Text(
                       description.isNotEmpty
                           ? description
-                          : 'Evaluación de Fuerza',
+                          : 'se.evalFuerza'.tr,
                       style: TextStyle(
                         fontSize: AppType.bodyLg,
                         fontWeight: FontWeight.bold,
@@ -548,7 +549,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             const SizedBox(height: AppSpace.s12),
             _headerInfoChip(
               Icons.sports_rounded,
-              'Atletas',
+              'se.atletas'.tr,
               athletes
                   .map((a) => a['athleteName'] ?? '')
                   .where((n) => n.isNotEmpty)
@@ -602,7 +603,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
   // ════════════════════════════════════════════════════════════════════
 
   Widget _buildAthleteStatsCard(Map<String, dynamic> stats) {
-    final athleteName = stats['athleteName'] ?? 'Atleta';
+    final athleteName = stats['athleteName'] ?? 'tablero.atleta'.tr;
     // La API devuelve los porcentajes en escala 0-100.
     final effectiveness =
         (stats['effectivenessPercentage'] as num?)?.toDouble() ?? 0;
@@ -713,7 +714,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                   children: [
                     Expanded(
                       child: _circularIndicator(
-                        'Efectividad',
+                        'sx.efectividad'.tr,
                         effectiveness,
                         AppColors.primary,
                         AppColors.primary10,
@@ -722,7 +723,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                     const SizedBox(width: AppSpace.s16),
                     Expanded(
                       child: _circularIndicator(
-                        'Precisión',
+                        'sx.precision'.tr,
                         accuracy,
                         AppColors.chart2,
                         AppColors.chart2Bg,
@@ -738,7 +739,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
 
                 // ── Rendimiento por distancia ────────────────
                 Text(
-                  'Rendimiento por Distancia',
+                  'se.rendimientoDist'.tr,
                   style: TextStyle(
                     fontSize: AppType.body,
                     fontWeight: FontWeight.bold,
@@ -747,7 +748,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 ),
                 const SizedBox(height: AppSpace.s12),
                 _buildDistanceStatRow(
-                  'Corta',
+                  'ev.distCorta'.tr,
                   _rangeCount(shortThrow, shortEffectiveness, shortThrowAccuracy, shortAccuracy),
                   shortThrow, // aciertos (puntaje >= 3) en este rango
                   shortEffectiveness,
@@ -758,7 +759,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 ),
                 const SizedBox(height: AppSpace.s8),
                 _buildDistanceStatRow(
-                  'Media',
+                  'ev.distMedia'.tr,
                   _rangeCount(mediumThrow, mediumEffectiveness, mediumThrowAccuracy, mediumAccuracy),
                   mediumThrow, // aciertos (puntaje >= 3) en este rango
                   mediumEffectiveness,
@@ -769,7 +770,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 ),
                 const SizedBox(height: AppSpace.s8),
                 _buildDistanceStatRow(
-                  'Larga',
+                  'ev.distLarga'.tr,
                   _rangeCount(longThrow, longEffectiveness, longThrowAccuracy, longAccuracy),
                   longThrow, // aciertos (puntaje >= 3) en este rango
                   longEffectiveness,
@@ -859,7 +860,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               Expanded(
                 child: _throwCountChip(
                   Icons.check_circle_rounded,
-                  'Efectivos',
+                  'st.efectivos'.tr,
                   effective,
                   AppColors.success,
                 ),
@@ -872,7 +873,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               Expanded(
                 child: _throwCountChip(
                   Icons.cancel_rounded,
-                  'Fallidos',
+                  'st.fallidos'.tr,
                   failed,
                   AppColors.error,
                 ),
@@ -968,7 +969,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               ),
               const SizedBox(width: AppSpace.s8),
               Text(
-                'Distancia $label',
+                'se.distanciaN'.trParams({'d': label}),
                 style: TextStyle(
                   fontSize: AppType.bodySm,
                   fontWeight: FontWeight.w600,
@@ -1000,7 +1001,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               SizedBox(
                 width: 75,
                 child: Text(
-                  'Efectividad',
+                  'sx.efectividad'.tr,
                   style: TextStyle(
                     fontSize: AppType.caption,
                     color: AppColors.textSecondary,
@@ -1040,7 +1041,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               SizedBox(
                 width: 75,
                 child: Text(
-                  'Precisión',
+                  'sx.precision'.tr,
                   style: TextStyle(
                     fontSize: AppType.caption,
                     color: AppColors.textSecondary,
@@ -1080,7 +1081,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                 const SizedBox(width: 75),
                 Expanded(
                   child: Text(
-                    'Puntaje prom: ${throwAccuracy.toStringAsFixed(2)}',
+                    'se.puntajeProm'.trParams({'v': throwAccuracy.toStringAsFixed(2)}),
                     style: TextStyle(
                       fontSize: AppType.caption,
                       color: AppColors.textSecondary,
@@ -1108,14 +1109,14 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
     final Map<String, List<Map<String, dynamic>>> throwsByAthlete = {};
     for (final t in throws) {
       final data = t as Map<String, dynamic>;
-      final name = data['athleteName'] ?? 'Atleta';
+      final name = data['athleteName'] ?? 'tablero.atleta'.tr;
       throwsByAthlete.putIfAbsent(name, () => []).add(data);
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle('Detalle de Lanzamientos'),
+        _sectionTitle('se.detalleLanz'.tr),
         const SizedBox(height: AppSpace.s12),
         ...throwsByAthlete.entries.map((entry) {
           return Container(
@@ -1212,12 +1213,12 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             color: AppColors.primary10,
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
-          children: const [
-            _TableHeader('Cajón'),
-            _TableHeader('Tiro'),
-            _TableHeader('Distancia'),
+          children: [
+            _TableHeader('se.cajon'.tr),
+            _TableHeader('se.tiro'.tr),
+            _TableHeader('sa.distancia'.tr),
             _TableHeader('Score'),
-            _TableHeader('Estado'),
+            _TableHeader('se.estado'.tr),
           ],
         ),
         // Rows
@@ -1274,7 +1275,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             ),
             const SizedBox(height: AppSpace.s20),
             Text(
-              'Sin evaluaciones',
+              'se.sinEvals'.tr,
               style: TextStyle(
                 fontSize: AppType.titleSm,
                 fontWeight: FontWeight.bold,
@@ -1283,7 +1284,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             ),
             const SizedBox(height: AppSpace.s8),
             Text(
-              'Aún no hay evaluaciones para este equipo.\nRealiza una evaluación para ver las estadísticas.',
+              'se.sinEvalsMsj'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: AppType.bodySm,
@@ -1321,7 +1322,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             ),
             const SizedBox(height: AppSpace.s16),
             Text(
-              'Error',
+              'se.error'.tr,
               style: TextStyle(
                 fontSize: AppType.titleSm,
                 fontWeight: FontWeight.bold,
