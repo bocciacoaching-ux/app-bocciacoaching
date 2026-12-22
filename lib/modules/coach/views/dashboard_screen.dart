@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../../core/services/planning_names_service.dart';
@@ -75,7 +76,7 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   // Helpers para obtener datos del equipo seleccionado desde el provider.
   String get _selectedTeam =>
-      context.read<TeamProvider>().selectedTeam?.nameTeam ?? 'Sin equipo';
+      context.read<TeamProvider>().selectedTeam?.nameTeam ?? 'tablero.sinEquipo'.tr;
   String get _selectedFlag => '';
   String get _selectedSubtitle =>
       context.read<TeamProvider>().selectedTeam?.country ?? '';
@@ -126,7 +127,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     return tests.map((t) {
       return <String, dynamic>{
         'type': 'evaluation',
-        'title': t['testType'] ?? 'Evaluación',
+        'title': t['testType'] ?? 'tablero.evaluacion'.tr,
         'subtitle': '${t['athleteName'] ?? ''} · ${t['effectiveness'] ?? ''}%',
         'time': t['date'] ?? '',
         'icon': Icons.check_circle_outline,
@@ -140,7 +141,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     final top = context.read<StatisticsProvider>().topAthletes;
     if (top.isEmpty) return [];
     return top.map((a) {
-      final name = a['athleteName'] as String? ?? 'Atleta';
+      final name = a['athleteName'] as String? ?? 'tablero.atleta'.tr;
       final initials = name.length >= 2
           ? name.split(' ').map((w) => w.isNotEmpty ? w[0] : '').join()
           : name;
@@ -236,7 +237,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     // Watch onboarding for reactive updates of progress card
     context.watch<OnboardingProvider>();
     final selected = teamProvider.selectedTeam;
-    final selectedName = selected?.nameTeam ?? 'Sin equipo';
+    final selectedName = selected?.nameTeam ?? 'tablero.sinEquipo'.tr;
     final selectedCountry = selected?.country ?? '';
 
     return AppScaffold(
@@ -254,7 +255,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           teamSubtitle: selectedCountry,
           teamImageUrl: selected?.image,
           // Sin equipo: lleva directo a crearlo.
-          emptyAction: 'Crear equipo',
+          emptyAction: 'tablero.crearEquipo'.tr,
           onTap: selected != null
               ? () => _scaffoldKey.currentState?.openEndDrawer()
               : () async {
@@ -347,13 +348,13 @@ class _DashboardScreenState extends State<DashboardScreen>
         // ── Saludo ─────────────────────────────────────────────────
         Builder(builder: (context) {
           final firstName =
-              context.watch<SessionProvider>().session?.firstName ?? 'Usuario';
-          return Text('¡Hola, $firstName! 👋',
+              context.watch<SessionProvider>().session?.firstName ?? 'tablero.usuario'.tr;
+          return Text('tablero.hola'.trParams({'nombre': firstName}),
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold, color: AppColors.textStrong));
         }),
         const SizedBox(height: AppSpace.s4),
-        Text('Resumen general de tus atletas y actividades',
+        Text('tablero.resumenCoach'.tr,
             style: Theme.of(context)
                 .textTheme
                 .bodyMedium
@@ -409,25 +410,25 @@ class _DashboardScreenState extends State<DashboardScreen>
       children: [
         _statCard(
           icon: Icons.group_outlined,
-          label: 'Atletas',
+          label: 'menu.atletas'.tr,
           value: '$_totalAthletes',
           color: AppColors.primary,
           bgColor: AppColors.primary10,
         ),
         _statCard(
           icon: Icons.assignment_outlined,
-          label: 'Evaluaciones',
+          label: 'menu.evaluaciones'.tr,
           value: '$_totalEvaluations',
           color: AppColors.primary70,
           bgColor: AppColors.primary20,
         ),
         // Efectividad promedio solo si tiene evaluaciones
         if (isLoading)
-          _statCardPlaceholder(label: 'Efectividad Prom.')
+          _statCardPlaceholder(label: 'tablero.efectividad'.tr)
         else if (hasEvals)
           _statCard(
             icon: Icons.trending_up_rounded,
-            label: 'Efectividad Prom.',
+            label: 'tablero.efectividad'.tr,
             value: '${_avgEffectiveness.toStringAsFixed(1)}%',
             color: AppColors.secondary,
             bgColor: AppColors.secondary20,
@@ -435,13 +436,13 @@ class _DashboardScreenState extends State<DashboardScreen>
         else
           _statCardLocked(
             icon: Icons.trending_up_rounded,
-            label: 'Efectividad Prom.',
+            label: 'tablero.efectividad'.tr,
             color: AppColors.secondary,
             bgColor: AppColors.secondary20,
           ),
         _statCard(
           icon: Icons.pending_actions_outlined,
-          label: 'Pendientes',
+          label: 'tablero.pendientes'.tr,
           value: '$_pendingEvaluations',
           color: AppColors.info,
           bgColor: AppColors.infoBg,
@@ -620,7 +621,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             ),
           ),
           Text(
-            'Sin evaluaciones',
+            'tablero.sinEvaluaciones'.tr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -637,14 +638,14 @@ class _DashboardScreenState extends State<DashboardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Acciones Rápidas'),
+        _sectionHeader('tablero.accionesRapidas'.tr),
         const SizedBox(height: AppSpace.s12),
         Row(
           children: [
             Expanded(
               child: _quickActionButton(
                 icon: Icons.bolt_rounded,
-                label: 'Nueva\nEvaluación',
+                label: 'tablero.nuevaEvaluacion'.tr,
                 color: AppColors.primary,
                 bgColor: AppColors.primary10,
                 onTap: () => setState(() => _selectedIndex = 1),
@@ -654,7 +655,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             Expanded(
               child: _quickActionButton(
                 icon: Icons.person_add_outlined,
-                label: 'Agregar\nAtleta',
+                label: 'tablero.agregarAtleta'.tr,
                 color: AppColors.primary70,
                 bgColor: AppColors.primary20,
                 onTap: () => Navigator.of(context).pushNamed(
@@ -671,7 +672,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             Expanded(
               child: _quickActionButton(
                 icon: Icons.group_outlined,
-                label: 'Ver\nEquipo',
+                label: 'tablero.verEquipo'.tr,
                 color: AppColors.info,
                 bgColor: AppColors.infoBg,
                 onTap: () => Navigator.of(context).pushNamed(
@@ -688,7 +689,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             Expanded(
               child: _quickActionButton(
                 icon: Icons.fitness_center_outlined,
-                label: 'Entrenamiento',
+                label: 'menu.entrenamiento'.tr,
                 color: AppColors.chart2,
                 bgColor: AppColors.chart2.withValues(alpha: 0.1),
                 onTap: () => Navigator.of(context)
@@ -723,8 +724,8 @@ class _DashboardScreenState extends State<DashboardScreen>
               const SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Entrenamiento teórico', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
-                  Text('Cuestionarios del reglamento para tus sesiones',
+                  Text('tablero.teorico'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
+                  Text('tablero.teoricoSub'.tr,
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
@@ -749,11 +750,11 @@ class _DashboardScreenState extends State<DashboardScreen>
             'teamFlag': _selectedFlag,
             'teamSubtitle': _selectedSubtitle,
           })),
-      (Icons.bar_chart_rounded, 'Estadísticas', () => nav.pushNamed(AppRoutes.statistics)),
-      (Icons.favorite_outline_rounded, 'Bienestar', () => nav.pushNamed(AppRoutes.teamWellness)),
+      (Icons.bar_chart_rounded, 'tablero.estadisticas'.tr, () => nav.pushNamed(AppRoutes.statistics)),
+      (Icons.favorite_outline_rounded, 'tablero.bienestar'.tr, () => nav.pushNamed(AppRoutes.teamWellness)),
       (
         Icons.menu_book_rounded,
-        'Entrenamiento teórico',
+        'tablero.teorico'.tr,
         () => FeatureGate.run(context, FeatureKeys.coachTheory,
             () => nav.push(MaterialPageRoute(builder: (_) => const QuizzesScreen()))),
       ),
@@ -818,7 +819,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Rendimiento del Equipo', actionLabel: 'Ver todos',
+        _sectionHeader('tablero.rendimientoEquipo'.tr, actionLabel: 'tablero.verTodos'.tr,
             onAction: () {
           Navigator.of(context).pushNamed(
             '/athletes',
@@ -921,7 +922,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                   ),
                   const SizedBox(width: AppSpace.s4),
                   Text(
-                    isUp ? 'En progreso' : 'Necesita atención',
+                    isUp ? 'tablero.enProgreso'.tr : 'tablero.necesitaAtencion'.tr,
                     style: TextStyle(
                       fontSize: AppType.caption,
                       color: isUp ? AppColors.trendUp : AppColors.trendDown,
@@ -967,7 +968,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader('Actividad Reciente'),
+        _sectionHeader('tablero.actividadReciente'.tr),
         const SizedBox(height: AppSpace.s12),
         Container(
           decoration: BoxDecoration(
@@ -1076,7 +1077,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Evaluaciones pendientes',
+                  'tablero.evalPendientes'.tr,
                   style: TextStyle(
                     fontSize: AppType.body,
                     fontWeight: FontWeight.bold,
@@ -1085,7 +1086,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 ),
                 const SizedBox(height: AppSpace.s4),
                 Text(
-                  'Tienes $_pendingEvaluations evaluaciones por completar esta semana',
+                  'tablero.evalPendientesMsj'.trParams({'n': '$_pendingEvaluations'}),
                   style: TextStyle(
                     fontSize: AppType.label,
                     color: AppColors.onColorMuted,
@@ -1102,7 +1103,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Text(
-              'Ver',
+              'tablero.ver'.tr,
               style: TextStyle(
                 fontSize: AppType.label,
                 fontWeight: FontWeight.bold,
@@ -1124,14 +1125,13 @@ class _DashboardScreenState extends State<DashboardScreen>
     return NewUserHome(
       firstName: session?.firstName ?? '',
       setupCard: _buildSetupCard(),
-      tip: 'La evaluación de fuerza consiste en 36 tiros en 6 cajones y 3 distancias. '
-          'Así puedes analizar la efectividad, la precisión y la fatiga de cada atleta.',
+      tip: 'tablero.tipFuerza'.tr,
       previewKpis: [
-        CoachKpi(Icons.groups_rounded, AppColors.primary, 'Atletas', '$_totalAthletes',
-            _totalAthletes == 0 ? 'Todavía sin atletas' : 'En tu equipo'),
-        CoachKpi(Icons.assignment_turned_in_outlined, AppColors.chart3, 'Evaluaciones', '0', 'Últimos 30 días'),
-        CoachKpi(Icons.trending_up_rounded, AppColors.chart2, 'Rendimiento medio', '—', 'Tras la primera evaluación'),
-        CoachKpi(Icons.event_note_outlined, AppColors.chart6, 'Sesiones', '0', 'Esta semana'),
+        CoachKpi(Icons.groups_rounded, AppColors.primary, 'menu.atletas'.tr, '$_totalAthletes',
+            _totalAthletes == 0 ? 'tablero.kpiSinAtletas'.tr : 'tablero.kpiEnTuEquipo'.tr),
+        CoachKpi(Icons.assignment_turned_in_outlined, AppColors.chart3, 'menu.evaluaciones'.tr, '0', 'tablero.kpiUltimos30'.tr),
+        CoachKpi(Icons.trending_up_rounded, AppColors.chart2, 'tablero.kpiRendimientoMedio'.tr, '—', 'tablero.kpiTrasPrimera'.tr),
+        CoachKpi(Icons.event_note_outlined, AppColors.chart6, 'tablero.kpiSesiones'.tr, '0', 'tablero.kpiEstaSemana'.tr),
       ],
     );
   }
