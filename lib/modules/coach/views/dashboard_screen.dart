@@ -1182,6 +1182,34 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
+  /// Primeros pasos: crea el equipo y, al guardarlo, lo deja activo y sigue
+  /// directo a invitar al primer atleta.
+  Future<void> _createTeamThenInvite() async {
+    final tp = context.read<TeamProvider>();
+    final before = tp.teams.map((t) => t.teamId).toSet();
+    final created = await Navigator.of(context).pushNamed(AppRoutes.teamForm);
+    if (created != true || !mounted) return;
+    // El formulario ya recargó los equipos: el nuevo es el que no estaba antes.
+    final team = tp.teams.where((t) => !before.contains(t.teamId)).firstOrNull;
+    if (team == null) return;
+    // Queda como equipo activo (los datos del encabezado salen de aquí).
+    await tp.selectTeam(team);
+    if (!mounted) return;
+    _openInviteAthlete();
+  }
+
+  void _openInviteAthlete() {
+    Navigator.of(context).pushNamed(
+      '/athletes',
+      arguments: {
+        'teamName': _selectedTeam,
+        'teamFlag': _selectedFlag,
+        'teamSubtitle': _selectedSubtitle,
+        'openInvite': true,
+      },
+    );
+  }
+
   Widget _buildSetupCard() {
     final session = context.watch<SessionProvider>().session;
     if (session == null) return const SizedBox.shrink();
@@ -1195,20 +1223,13 @@ class _DashboardScreenState extends State<DashboardScreen>
       steps: steps,
       actions: {
         'account': const SetupStepAction(Icons.check_circle_rounded),
-        'team': SetupStepAction(
-          Icons.group_add_outlined,
-          () => Navigator.of(context).pushNamed(AppRoutes.teamForm),
-        ),
+        'team': SetupStepAction(Icons.group_add_outlined, _createTeamThenInvite),
         'athletes': SetupStepAction(
           Icons.person_add_alt_1_outlined,
-          () => Navigator.of(context).pushNamed(
-                '/athletes',
-                arguments: {
-                  'teamName': _selectedTeam,
-                  'teamFlag': _selectedFlag,
-                  'teamSubtitle': _selectedSubtitle,
-                },
-              ),
+          () => context.read<TeamProvider>().teams.isEmpty
+              // Sin equipo no hay a dónde invitar: primero se crea.
+              ? _createTeamThenInvite()
+              : _openInviteAthlete(),
         ),
         'evaluation': SetupStepAction(
           Icons.assignment_outlined,

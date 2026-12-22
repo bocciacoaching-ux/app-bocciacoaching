@@ -175,8 +175,11 @@ class OnboardingProvider extends ChangeNotifier {
     StatisticsProvider sp,
   ) {
     final hasTeam = tp.teams.isNotEmpty;
+    // Al crear un equipo la API registra al entrenador como integrante, así que
+    // memberCount empieza en 1: solo hay atletas si supera al entrenador. La lista
+    // de miembros del equipo activo ya viene filtrada por el rol de atleta.
     final hasAthletes = tp.members.isNotEmpty ||
-        tp.teams.any((t) => t.memberCount > 0);
+        tp.teams.any((t) => t.memberCount > 1);
     final totalEvals =
         (sp.dashboardIndicators?['totalEvaluations'] as num?)?.toInt() ?? 0;
     // Usa las APIs CoachHasEvaluations como fuente principal de verdad.
