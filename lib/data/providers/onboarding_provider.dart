@@ -30,7 +30,10 @@ class OnboardingProvider extends ChangeNotifier {
   static const _kRemindLaterPrefix = 'onboarding.remindLater.';
   static const _kSetupStartedPrefix = 'onboarding.setupPending.';
   static const _kSetupClosedPrefix = 'onboarding.setupClosed.';
-  static const _kEvalDone = 'onboarding.evaluationDone';
+  /// Aviso que dejan las pantallas de evaluación al terminar una (no saben
+  /// el usuario); [loadFor] lo pasa a la bandera de ese usuario.
+  static const _kEvalJustDone = 'onboarding.evaluationDone';
+  static const _kEvalDonePrefix = 'onboarding.evaluationDone.';
 
   bool _introSeen = false;
   bool _remindLater = false;
@@ -58,8 +61,14 @@ class OnboardingProvider extends ChangeNotifier {
     _remindLater = prefs.getBool('$_kRemindLaterPrefix$userId') ?? false;
     _setupStarted = prefs.getBool('$_kSetupStartedPrefix$userId') ?? false;
     _setupClosed = prefs.getBool('$_kSetupClosedPrefix$userId') ?? false;
-    _hasCompletedEvaluation =
-        prefs.getBool(_kEvalDone) ?? false;
+    // Antes la bandera era una sola para todo el dispositivo: otra cuenta
+    // (o datos ya borrados) dejaban tachado el paso. Ahora va por usuario y
+    // el servidor tiene la última palabra en [syncEvaluationFlagFrom].
+    if (prefs.getBool(_kEvalJustDone) ?? false) {
+      await prefs.remove(_kEvalJustDone);
+      await prefs.setBool('$_kEvalDonePrefix$userId', true);
+    }
+    _hasCompletedEvaluation = prefs.getBool('$_kEvalDonePrefix$userId') ?? false;
     notifyListeners();
   }
 
@@ -67,9 +76,17 @@ class OnboardingProvider extends ChangeNotifier {
   /// de las APIs [CoachHasEvaluations]. Llamar después de
   /// [StatisticsProvider.fetchCoachHasEvaluations].
   Future<void> syncEvaluationFlagFrom(StatisticsProvider sp) async {
-    if (!_hasCompletedEvaluation && sp.coachHasAnyEvaluations) {
-      await markEvaluationCompleted();
+    // Solo si el servidor respondió: sin conexión se conserva lo guardado.
+    if (sp.coachHasEvaluationsStatus != StatsLoadingStatus.success) return;
+    final server = sp.coachHasAnyEvaluations;
+    if (server == _hasCompletedEvaluation) return;
+    _hasCompletedEvaluation = server;
+    final id = _userId;
+    if (id != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('$_kEvalDonePrefix$id', server);
     }
+    notifyListeners();
   }
 
   /// Marca que el coach ya realizó al menos una evaluación (persiste localmente).
@@ -77,7 +94,8 @@ class OnboardingProvider extends ChangeNotifier {
     if (_hasCompletedEvaluation) return;
     _hasCompletedEvaluation = true;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_kEvalDone, true);
+    final id = _userId;
+    if (id != null) await prefs.setBool('$_kEvalDonePrefix$id', true);
     notifyListeners();
   }
 
