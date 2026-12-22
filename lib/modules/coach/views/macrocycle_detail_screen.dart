@@ -73,13 +73,14 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
   final Map<int, GlobalKey> _mesoKeys = {};
   int _activeSection = 0;
 
+  /// Los chips funcionan como pestañas: cada uno muestra solo su sección.
   void _goTo(int i) {
+    if (_activeSection == i) return;
     setState(() => _activeSection = i);
-    final ctx = _sectionKeys[i].currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
-    }
   }
+
+  /// Pestaña visible (Etapas no existe en el modelo por bloques).
+  int get _tab => (_activeSection == 6 && _macrocycle.isBlockModel) ? 0 : _activeSection;
 
   /// Semana abierta en el editor de cargas (se resalta en el plan).
   int? _editingWeek;
@@ -157,16 +158,14 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
         child: Row(children: [
           for (var i = 0; i < _sectionsNav.length; i++)
-            // En el modelo por bloques (ATR) no hay etapas, y en la vista
-            // (sin editar) Mesociclos, Semanas y Distribución no se muestran.
-            if (!(i == 6 && _macrocycle.isBlockModel) &&
-                !(!_isEditing && (i == 2 || i == 3 || i == 4))) ...[
+            // En el modelo por bloques (ATR) no hay etapas.
+            if (!(i == 6 && _macrocycle.isBlockModel)) ...[
             if (i > 0) const SizedBox(width: AppSpace.s6),
             ChoiceChip(
               avatar: Icon(_sectionsNav[i].$2,
-                  size: 16, color: _activeSection == i ? AppColors.white : AppColors.primary),
+                  size: 16, color: _tab == i ? AppColors.white : AppColors.primary),
               label: Text(_sectionsNav[i].$1),
-              selected: _activeSection == i,
+              selected: _tab == i,
               showCheckmark: false,
               selectedColor: AppColors.primaryFill,
               backgroundColor: AppColors.primary10,
@@ -175,7 +174,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
               labelStyle: TextStyle(
                 fontSize: AppType.label,
                 fontWeight: FontWeight.w700,
-                color: _activeSection == i ? AppColors.white : AppColors.primaryStrong,
+                color: _tab == i ? AppColors.white : AppColors.primaryStrong,
               ),
               onSelected: (_) => _goTo(i),
             ),
@@ -433,6 +432,8 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
                   color: AppColors.primary,
                   onRefresh: _refresh,
                   child: ListView(
+                    // Cada pestaña abre desde arriba.
+                    key: ValueKey('macro-tab-$_tab'),
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(
                         AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32 + MediaQuery.of(context).padding.bottom),
@@ -621,6 +622,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
       ];
     }
     final events = [...m.events]..sort((a, b) => a.startDate.compareTo(b.startDate));
+    final tab = _tab;
     return [
       if (!_synced) ...[
         _notice(
@@ -638,94 +640,100 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         ),
         const SizedBox(height: AppSpace.s12),
       ],
-      _header(),
-      const SizedBox(height: AppSpace.s20),
-      if (_synced && _collab != null)
-        MacroCollabCard(
-          collab: _collab!,
-          onOpenChat: () => _openCollab(),
-          onOpenRequests: () => _openCollab(tab: 1),
-          onPropose: _proposeGeneral,
+
+      // ── Resumen: encabezado, colaboración, indicadores y notas ──
+      if (tab == 0) ...[
+        _header(),
+        const SizedBox(height: AppSpace.s20),
+        if (_synced && _collab != null)
+          MacroCollabCard(
+            collab: _collab!,
+            onOpenChat: () => _openCollab(),
+            onOpenRequests: () => _openCollab(tab: 1),
+            onPropose: _proposeGeneral,
+          ),
+        MacroSectionTitle(
+          key: _sectionKeys[0],
+          title: 'Resumen',
+          icon: Icons.dashboard_outlined,
+          subtitle: 'Lo más importante de la temporada de un vistazo',
         ),
-
-      // ── Resumen: indicadores y dónde estamos hoy ──
-      MacroSectionTitle(
-        key: _sectionKeys[0],
-        title: 'Resumen',
-        icon: Icons.dashboard_outlined,
-        subtitle: 'Lo más importante de la temporada de un vistazo',
-      ),
-      MacroOverview(macrocycle: m),
-      const SizedBox(height: AppSpace.s20),
-
-      // ── Mapa de la temporada ──
-      MacroSectionTitle(
-        key: _sectionKeys[1],
-        title: 'Mapa de la temporada',
-        icon: Icons.view_timeline_outlined,
-        subtitle: (_synced && !_macrocycle.isSummary)
-            ? (_canEdit
-                ? 'Plan anual por semana. Toca una semana para editar sus cargas.'
-                : 'Plan anual por semana. Toca una semana para proponer un cambio a quien edita el macro.')
-            : 'Plan anual por semana: eventos, mesociclos, microciclos, carga y distribución.',
-      ),
-      // Plan anual como el Excel: tocar una semana abre el editor de sus cargas.
-      MacroPlanChart(
-        macrocycle: m,
-        highlightedWeek: _editingWeek,
-        onWeekTap: (_synced && !_macrocycle.isSummary) ? _editWeekFromPlan : null,
-      ),
-      const SizedBox(height: AppSpace.s20),
-
-      // ── Mesociclos y Semanas: solo en edición (en la vista alargaban la
-      // pantalla sin aportar; el mapa y la distribución ya resumen lo mismo). ──
-      if (_isEditing) ...[
-      MacroSectionTitle(
-        key: _sectionKeys[2],
-        title: 'Mesociclos',
-        icon: Icons.view_week_outlined,
-        subtitle: '${m.mesocycles.length} bloques de 4 semanas, su objetivo y distribución',
-        trailing: _isEditing
-            ? null
-            : TextButton.icon(
-                onPressed: _openMesoDistributions,
-                icon: const Icon(Icons.tune_rounded, size: 18),
-                label: const Text('Porcentajes'),
-              ),
-      ),
-      LayoutBuilder(builder: (context, c) {
-        final cols = c.maxWidth >= 760 ? 2 : 1;
-        const gap = 12.0;
-        final w = (c.maxWidth - gap * (cols - 1)) / cols;
-        return Wrap(
-          spacing: gap,
-          children: [
-            for (final e in m.mesocycles.asMap().entries)
-              SizedBox(
-                key: _mesoKeys.putIfAbsent(e.key, () => GlobalKey()),
-                width: w,
-                child: _mesoCard(e.value, e.key),
-              ),
-          ],
-        );
-      }),
-      const SizedBox(height: AppSpace.s12),
-
-      // ── Semanas ──
-      MacroSectionTitle(
-        key: _sectionKeys[3],
-        title: 'Semanas (microciclos)',
-        icon: Icons.grid_view_rounded,
-        subtitle: _isEditing ? 'Toca el tipo de una semana para cambiarlo' : 'Tipo de cada semana y sus sesiones',
-      ),
-      _microLegend(),
-      const SizedBox(height: AppSpace.s8),
-      _microTable(),
-      const SizedBox(height: AppSpace.s20),
+        MacroOverview(macrocycle: m),
+        if ((m.notes ?? '').trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpace.s16),
+          const MacroSectionTitle(title: 'Notas', icon: Icons.notes_outlined),
+          MacroCard(child: Text(m.notes!.trim(), style: AppTextStyles.bodyMedium)),
+        ],
       ],
 
-      // ── Distribución: solo en edición ──
-      if (_isEditing) ...[
+      // ── Mapa de la temporada ──
+      if (tab == 1) ...[
+        MacroSectionTitle(
+          key: _sectionKeys[1],
+          title: 'Mapa de la temporada',
+          icon: Icons.view_timeline_outlined,
+          subtitle: (_synced && !_macrocycle.isSummary)
+              ? (_canEdit
+                  ? 'Plan anual por semana. Toca una semana para editar sus cargas.'
+                  : 'Plan anual por semana. Toca una semana para proponer un cambio a quien edita el macro.')
+              : 'Plan anual por semana: eventos, mesociclos, microciclos, carga y distribución.',
+        ),
+        // Plan anual como el Excel: tocar una semana abre el editor de sus cargas.
+        MacroPlanChart(
+          macrocycle: m,
+          highlightedWeek: _editingWeek,
+          onWeekTap: (_synced && !_macrocycle.isSummary) ? _editWeekFromPlan : null,
+        ),
+      ],
+
+      // ── Mesociclos ──
+      if (tab == 2) ...[
+        MacroSectionTitle(
+          key: _sectionKeys[2],
+          title: 'Mesociclos',
+          icon: Icons.view_week_outlined,
+          subtitle: '${m.mesocycles.length} bloques de 4 semanas, su objetivo y distribución',
+          trailing: _isEditing
+              ? null
+              : TextButton.icon(
+                  onPressed: _openMesoDistributions,
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: const Text('Porcentajes'),
+                ),
+        ),
+        LayoutBuilder(builder: (context, c) {
+          final cols = c.maxWidth >= 760 ? 2 : 1;
+          const gap = 12.0;
+          final w = (c.maxWidth - gap * (cols - 1)) / cols;
+          return Wrap(
+            spacing: gap,
+            children: [
+              for (final e in m.mesocycles.asMap().entries)
+                SizedBox(
+                  key: _mesoKeys.putIfAbsent(e.key, () => GlobalKey()),
+                  width: w,
+                  child: _mesoCard(e.value, e.key),
+                ),
+            ],
+          );
+        }),
+      ],
+
+      // ── Semanas (microciclos) ──
+      if (tab == 3) ...[
+        MacroSectionTitle(
+          key: _sectionKeys[3],
+          title: 'Semanas (microciclos)',
+          icon: Icons.grid_view_rounded,
+          subtitle: _isEditing ? 'Toca el tipo de una semana para cambiarlo' : 'Tipo de cada semana y sus sesiones',
+        ),
+        _microLegend(),
+        const SizedBox(height: AppSpace.s8),
+        _microTable(),
+      ],
+
+      // ── Distribución del entrenamiento ──
+      if (tab == 4) ...[
         MacroSectionTitle(
           key: _sectionKeys[4],
           title: 'Distribución del entrenamiento',
@@ -733,33 +741,33 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
           subtitle: 'Porcentaje de cada componente por semana',
         ),
         _distribution(),
-        const SizedBox(height: AppSpace.s20),
       ],
 
       // ── Eventos ──
-      MacroSectionTitle(
-        key: _sectionKeys[5],
-        title: 'Eventos',
-        icon: Icons.event_outlined,
-        subtitle: events.isEmpty
-            ? 'Competencias, concentraciones, evaluaciones…'
-            : '${events.length} eventos en la temporada',
-        trailing: _isEditing
-            ? TextButton.icon(
-                onPressed: () => _eventDialog(),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Agregar'),
-              )
-            : null,
-      ),
-      if (events.isEmpty)
-        _empty('Sin eventos registrados')
-      else
-        ...events.map(_eventCard),
-      const SizedBox(height: AppSpace.s20),
+      if (tab == 5) ...[
+        MacroSectionTitle(
+          key: _sectionKeys[5],
+          title: 'Eventos',
+          icon: Icons.event_outlined,
+          subtitle: events.isEmpty
+              ? 'Competencias, concentraciones, evaluaciones…'
+              : '${events.length} eventos en la temporada',
+          trailing: _isEditing
+              ? TextButton.icon(
+                  onPressed: () => _eventDialog(),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Agregar'),
+                )
+              : null,
+        ),
+        if (events.isEmpty)
+          _empty('Sin eventos registrados')
+        else
+          ...events.map(_eventCard),
+      ],
 
       // ── Etapas (solo modelo clásico: el modelo por bloques ATR no tiene etapas) ──
-      if (!m.isBlockModel) ...[
+      if (tab == 6 && !m.isBlockModel) ...[
         MacroSectionTitle(
           key: _sectionKeys[6],
           title: 'Etapas',
@@ -768,11 +776,7 @@ class _MacrocycleDetailScreenState extends State<MacrocycleDetailScreen> {
         ),
         ...m.periods.asMap().entries.map((e) => _periodCard(e.value, e.key)),
       ],
-      if ((m.notes ?? '').trim().isNotEmpty) ...[
-        const SizedBox(height: AppSpace.s16),
-        const MacroSectionTitle(title: 'Notas', icon: Icons.notes_outlined),
-        MacroCard(child: Text(m.notes!.trim(), style: AppTextStyles.bodyMedium)),
-      ],
+
       const SizedBox(height: AppSpace.s24),
       if (!_isEditing)
         Row(
