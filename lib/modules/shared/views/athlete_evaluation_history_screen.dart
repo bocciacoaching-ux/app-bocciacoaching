@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/reports/report_file_saver.dart';
+import '../../../core/services/athlete_report_service.dart';
 import '../../../core/services/team_membership_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
@@ -28,6 +30,7 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
   final _service = TeamMembershipService.instance;
   List<HistoryEvaluation>? _items;
   String? _error;
+  bool _downloading = false;
 
   String get _first => widget.athleteName.split(' ').firstWhere((w) => w.isNotEmpty, orElse: () => widget.athleteName);
 
@@ -66,6 +69,16 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
         title: Text('Historial · ${widget.athleteName}',
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
+        actions: [
+          // Informe PDF del atleta (lo arma el servidor con la plantilla estándar).
+          IconButton(
+            tooltip: 'Descargar informe PDF',
+            onPressed: _downloading ? null : _downloadReport,
+            icon: _downloading
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : Icon(Icons.picture_as_pdf_outlined, color: AppColors.textPrimary),
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: _load,
@@ -177,6 +190,65 @@ class _AthleteEvaluationHistoryScreenState extends State<AthleteEvaluationHistor
           ]),
         ),
       );
+
+  Future<void> _downloadReport() async {
+    setState(() => _downloading = true);
+    final (bytes, error) = await AthleteReportService.instance.download(widget.athleteId);
+    if (!mounted) return;
+    if (bytes == null) {
+      setState(() => _downloading = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error ?? 'No se pudo generar el informe.')));
+      return;
+    }
+    final fileName = 'informe-${_first.toLowerCase()}-${DateTime.now().toIso8601String().substring(0, 10)}.pdf';
+    final path = await saveReportFile(bytes, fileName);
+    if (!mounted) return;
+    setState(() => _downloading = false);
+    if (reportDownloadsDirectly || path == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('Informe descargado: $fileName')));
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.s16, 0, AppSpace.s16, AppSpace.s4),
+            child: Text('Informe de $_first listo',
+                style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
+            child: Text('Últimos 90 días, con la plantilla estándar.',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
+          ),
+          const SizedBox(height: AppSpace.s8),
+          ListTile(
+            leading: Icon(Icons.open_in_new_rounded, color: AppColors.primary),
+            title: const Text('Abrir'),
+            onTap: () async {
+              Navigator.pop(ctx);
+              await openReportFile(path);
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.share_outlined, color: AppColors.primary),
+            title: const Text('Compartir'),
+            onTap: () {
+              Navigator.pop(ctx);
+              shareReportFile(path, text: 'Informe de ${widget.athleteName}');
+            },
+          ),
+          const SizedBox(height: AppSpace.s8),
+        ]),
+      ),
+    );
+  }
 
   Future<void> _open(HistoryEvaluation e) async {
     final r = await _service.historyThrows(widget.athleteId, e);
