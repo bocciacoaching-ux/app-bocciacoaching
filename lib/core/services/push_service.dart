@@ -15,6 +15,7 @@ import '../constants/app_config.dart';
 import '../network/app_messenger.dart';
 import '../network/http_logger.dart';
 import 'auth_service.dart';
+import 'time_zone_service.dart';
 
 /// Mensajes que llegan con la app cerrada o en segundo plano (Android/iOS).
 /// El sistema muestra la notificación solo; aquí no hay nada más que hacer.
@@ -114,7 +115,12 @@ abstract final class PushService {
     final res = await HttpLogger.post(
       Uri.parse(_base),
       headers: const {'Content-Type': 'application/json'},
-      body: jsonEncode({'token': token, 'platform': _platform}),
+      body: jsonEncode({
+        'token': token,
+        'platform': _platform,
+        // Zona horaria del dispositivo: la API la usa para los recordatorios.
+        'timeZone': TimeZoneService.instance.timeZone,
+      }),
       showErrorNotices: false,
     );
     if (res.statusCode >= 200 && res.statusCode < 300) _token = token;
