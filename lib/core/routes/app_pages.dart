@@ -238,6 +238,7 @@ abstract final class AppPages {
           teamName: (args?['teamName'] as String?) ?? team?.nameTeam ?? 'Sin equipo',
           teamFlag: (args?['teamFlag'] as String?) ?? '',
           teamSubtitle: (args?['teamSubtitle'] as String?) ?? team?.country ?? '',
+          openInvite: args?['openInvite'] == true,
         );
       }),
     ),

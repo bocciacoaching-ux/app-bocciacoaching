@@ -153,11 +153,16 @@ class AthletesScreen extends StatefulWidget {
   final String teamFlag;
   final String teamSubtitle;
 
+  /// Abre «Invitar atleta» apenas se muestra la pantalla (primeros pasos:
+  /// después de crear el equipo, se sigue directo a invitar).
+  final bool openInvite;
+
   const AthletesScreen({
     super.key,
     required this.teamName,
     required this.teamFlag,
     required this.teamSubtitle,
+    this.openInvite = false,
   });
 
   @override
@@ -192,6 +197,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
       if (tp.selectedTeam != null && tp.members.isEmpty && !tp.isMembersLoading) {
         tp.fetchMembers(tp.selectedTeam!.teamId);
       }
+      if (widget.openInvite && mounted) _showInviteAthleteSheet();
     });
   }
 
