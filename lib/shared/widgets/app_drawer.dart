@@ -35,6 +35,9 @@ enum AppDrawerRoute {
   mapaCorporal,
   bienestar,
   logros,
+  entidadMiembros,
+  entidadEquipos,
+  entidadRendimiento,
 }
 
 /// Menú lateral compartido por todas las pantallas de la app.
@@ -55,6 +58,9 @@ class AppDrawer extends StatelessWidget {
   final VoidCallback? onEvaluationsSelected;
   final VoidCallback? onCalendarSelected;
 
+  /// Entidad: secciones de su inicio (0 Inicio, 1 Miembros, 2 Equipos, 3 Rendimiento).
+  final ValueChanged<int>? onEntitySection;
+
   const AppDrawer({
     super.key,
     required this.activeRoute,
@@ -63,6 +69,7 @@ class AppDrawer extends StatelessWidget {
     this.onHomeSelected,
     this.onEvaluationsSelected,
     this.onCalendarSelected,
+    this.onEntitySection,
   });
 
   /// Cierra el menu si se muestra como cajon modal. Cuando esta fijo al
@@ -120,6 +127,7 @@ class AppDrawer extends StatelessWidget {
                 builder: (ctx) {
                   final session = ctx.watch<SessionProvider>().session;
                   final isAthlete = session?.isAthlete ?? false;
+                  if (session?.isEntity ?? false) return _entityMenu(context);
 
                   return SingleChildScrollView(
                     padding: EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s16),
@@ -561,6 +569,45 @@ class AppDrawer extends StatelessWidget {
   }
 
   // ── Helpers ──────────────────────────────────────────────────────────────
+
+  /// Menú del administrador de una entidad: Inicio, Miembros, Equipos, Rendimiento y Comunidad.
+  Widget _entityMenu(BuildContext context) {
+    void section(int index) {
+      _close(context);
+      if (onEntitySection != null) {
+        onEntitySection!(index);
+      } else {
+        MenuNavigation.go(context, AppRoutes.entityHome, arguments: DashboardTab(index));
+      }
+    }
+
+    final items = [
+      (Icons.home_outlined, Icons.home, 'Inicio', AppDrawerRoute.inicio),
+      (Icons.groups_2_outlined, Icons.groups_2, 'Miembros', AppDrawerRoute.entidadMiembros),
+      (Icons.flag_outlined, Icons.flag, 'Equipos', AppDrawerRoute.entidadEquipos),
+      (Icons.insights_outlined, Icons.insights, 'Rendimiento', AppDrawerRoute.entidadRendimiento),
+    ];
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(top: AppSpace.s16, bottom: AppSpace.s16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _sectionLabel('ENTIDAD'),
+        for (final (i, it) in items.indexed)
+          _item(context, icon: it.$1, activeIcon: it.$2, label: it.$3, active: activeRoute == it.$4, onTap: () => section(i)),
+        _sectionLabel('COMUNIDAD'),
+        _item(
+          context,
+          icon: Icons.forum_outlined,
+          activeIcon: Icons.forum,
+          label: 'Comunidad',
+          active: activeRoute == AppDrawerRoute.comunidad,
+          onTap: () {
+            _close(context);
+            if (activeRoute != AppDrawerRoute.comunidad) MenuNavigation.go(context, AppRoutes.community);
+          },
+        ),
+      ]),
+    );
+  }
 
   static Widget _sectionLabel(String label) {
     return Padding(

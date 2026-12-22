@@ -4,6 +4,8 @@ import '../../../core/services/organization_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../shared/views/athlete_evaluation_history_screen.dart';
+import '../../coach/widgets/coach_dashboard_widgets.dart';
+import '../../shared/widgets/stats_layout.dart';
 import 'entity_widgets.dart';
 
 String _kindLabel(String? k) => switch (k) {
@@ -104,115 +106,188 @@ class _EntityPerformanceTabState extends State<EntityPerformanceTab> {
         child: _error == null ? CircularProgressIndicator(color: AppColors.primary) : EntityError(message: _error!, onRetry: _load),
       );
     }
+    final k = d.kpis;
+    final avg = k.averageEffectiveness;
+    final prev = k.averageEffectivenessPrevious;
+    final evalDiff = k.evaluations - k.evaluationsPrevious;
     return RefreshIndicator(
       onRefresh: _load,
-      child: LayoutBuilder(builder: (context, c) {
-        final wide = c.maxWidth >= 900;
-        return EntityPage(maxWidth: 1200, children: [
-          _filters(),
-          const SizedBox(height: AppSpace.s12),
-          KpiGrid(kpis: d.kpis),
-          const EntitySectionTitle('Atletas'),
-          if (d.athletes.isEmpty)
-            const EntityEmpty(
-              icon: Icons.insights_outlined,
-              title: 'Sin atletas para mostrar',
-              text: 'Cuando tus atletas acepten la invitación verás aquí su rendimiento.',
-              compact: true,
-            )
-          else if (wide)
-            _table(d.athletes)
-          else
-            EntityCard(child: Column(children: [for (final a in d.athletes) _row(a)])),
-          const SizedBox(height: AppSpace.s8),
-          Text('Toca un atleta para ver sus evaluaciones (solo lectura).',
-              style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
-        ]);
-      }),
-    );
-  }
-
-  Widget _effectiveness(double? v) => Text(
-        v == null ? '—' : '${v.round()}%',
-        style: TextStyle(
-          fontWeight: FontWeight.w800,
-          color: v == null ? AppColors.textSecondary : (v >= 60 ? AppColors.success : (v >= 40 ? AppColors.warning : AppColors.error)),
-        ),
-      );
-
-  Widget _row(OrgPerformanceRow a) => EntityListTile(
-        leading: EntityAvatar(text: a.name),
-        title: a.name,
-        subtitle: [
-          if (a.category != null && a.category!.isNotEmpty) a.category!,
-          a.teams.isEmpty ? 'sin equipo' : a.teams.join(', '),
-          a.lastEvaluationDate == null
-              ? 'sin evaluaciones'
-              : '${_kindLabel(a.lastEvaluationKind)} · ${entityDate(a.lastEvaluationDate!)}',
-          'sesiones ${a.sessionsDone}/${a.sessionsPlanned}',
-        ].join(' · '),
-        trailing: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-          _effectiveness(a.lastEffectiveness),
-          Sparkline(values: a.trend, width: 56, height: 16),
-        ]),
-        onTap: () => _open(a),
-      );
-
-  Widget _table(List<OrgPerformanceRow> rows) {
-    TextStyle head = TextStyle(color: AppColors.textSecondary, fontSize: AppType.label, fontWeight: FontWeight.w600);
-    Widget cell(Widget child, {int flex = 1}) => Expanded(flex: flex, child: child);
-    Widget text(String s) => Text(s, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppType.bodySm));
-    return EntityCard(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s4),
-      child: Column(children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
-          child: Row(children: [
-            cell(Text('Atleta', style: head), flex: 3),
-            cell(Text('Categoría', style: head)),
-            cell(Text('Equipo · entrenador', style: head), flex: 3),
-            cell(Text('Última evaluación', style: head), flex: 2),
-            cell(Text('Efectividad', style: head)),
-            cell(Text('Tendencia', style: head), flex: 2),
-            cell(Text('Sesiones', style: head)),
-          ]),
-        ),
-        for (final a in rows) ...[
-          Divider(height: 1, color: AppColors.border),
-          InkWell(
-            onTap: () => _open(a),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
-              child: Row(children: [
-                cell(Text(a.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)), flex: 3),
-                cell(text(a.category ?? '—')),
-                cell(
-                  text(a.teams.isEmpty
-                      ? 'Sin equipo'
-                      : '${a.teams.join(', ')}${a.coaches.isEmpty ? '' : ' · ${a.coaches.join(', ')}'}'),
-                  flex: 3,
-                ),
-                cell(
-                  text(a.lastEvaluationDate == null
-                      ? '—'
-                      : '${_kindLabel(a.lastEvaluationKind)} · ${entityDate(a.lastEvaluationDate!)}'),
-                  flex: 2,
-                ),
-                cell(_effectiveness(a.lastEffectiveness)),
-                cell(
-                  a.trend.length < 2
-                      ? Text('sin datos', style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary))
-                      : Align(alignment: Alignment.centerLeft, child: Sparkline(values: a.trend, width: 80, height: 20)),
-                  flex: 2,
-                ),
-                cell(text('${a.sessionsDone} / ${a.sessionsPlanned}')),
-              ]),
-            ),
+      child: EntityPage(maxWidth: 1440, children: [
+        _filters(),
+        const SizedBox(height: AppSpace.s12),
+        CoachKpiGrid([
+          CoachKpi(
+            Icons.insights_rounded,
+            AppColors.chart3,
+            'Efectividad promedio',
+            avg == null ? '—' : '${avg.toStringAsFixed(0)} %',
+            avg == null || prev == null
+                ? 'Evaluaciones del período'
+                : '${avg >= prev ? '▲' : '▼'} ${(avg - prev).abs().toStringAsFixed(0)} pts vs período anterior',
+            tone: avg == null || prev == null || (avg - prev).abs() < 1 ? 0 : (avg > prev ? 1 : -1),
           ),
-        ],
+          CoachKpi(
+            Icons.assignment_turned_in_outlined,
+            AppColors.primary,
+            'Evaluaciones',
+            '${k.evaluations}',
+            '${evalDiff >= 0 ? '▲' : '▼'} ${evalDiff.abs()} vs período anterior',
+            tone: evalDiff == 0 ? 0 : (evalDiff > 0 ? 1 : -1),
+          ),
+          CoachKpi(
+            Icons.task_alt_rounded,
+            AppColors.success,
+            'Sesiones hechas / programadas',
+            '${k.sessionsDone}/${k.sessionsPlanned}',
+            k.sessionsPlanned == 0 ? 'Sin sesiones programadas' : '${(k.sessionsDone * 100 / k.sessionsPlanned).round()} % de cumplimiento',
+          ),
+          CoachKpi(
+            Icons.pause_circle_outline_rounded,
+            AppColors.error,
+            'Sin actividad',
+            '${k.inactiveAthletes}',
+            k.inactiveAthletes == 0 ? 'Todos entrenan o se evalúan' : 'Atletas sin evaluar ni entrenar',
+            tone: k.inactiveAthletes > 0 ? -1 : 1,
+          ),
+        ], columns: (w) => w >= 900 ? 4 : 2),
+        const SizedBox(height: AppSpace.s16),
+        StatsCard(
+          title: 'Atletas',
+          subtitle: '${d.athletes.length} ${d.athletes.length == 1 ? 'atleta' : 'atletas'} · toca uno para ver sus evaluaciones (solo lectura)',
+          child: d.athletes.isEmpty
+              ? const StatsMessage(
+                  icon: Icons.insights_outlined, text: 'Cuando tus atletas acepten la invitación verás aquí su rendimiento.')
+              : PerformanceTable(rows: d.athletes, onAthlete: _open),
+        ),
       ]),
     );
   }
+}
+
+/// Tabla de rendimiento por atleta: columnas en pantallas anchas y lista en el teléfono.
+class PerformanceTable extends StatelessWidget {
+  final List<OrgPerformanceRow> rows;
+  final ValueChanged<OrgPerformanceRow> onAthlete;
+  const PerformanceTable({super.key, required this.rows, required this.onAthlete});
+
+  static Widget effectiveness(double? v) {
+    final (bg, fg) = v == null
+        ? (AppColors.surfaceVariant, AppColors.textSecondary)
+        : v >= 60
+            ? (AppColors.successContainer, AppColors.success)
+            : v >= 40
+                ? (AppColors.warningContainer, AppColors.warning)
+                : (AppColors.errorContainer, AppColors.error);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: 2),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.full)),
+      child: Text(v == null ? '—' : '${v.round()} %', style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: fg)),
+    );
+  }
+
+  static Widget _sessions(OrgPerformanceRow a) {
+    final ratio = a.sessionsPlanned == 0 ? 0.0 : (a.sessionsDone / a.sessionsPlanned).clamp(0.0, 1.0);
+    return Row(children: [
+      Expanded(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          child: LinearProgressIndicator(
+            value: ratio,
+            minHeight: 6,
+            backgroundColor: AppColors.surfaceVariant,
+            valueColor: AlwaysStoppedAnimation(ratio < 0.6 && a.sessionsPlanned > 0 ? AppColors.error : AppColors.primary),
+          ),
+        ),
+      ),
+      const SizedBox(width: AppSpace.s8),
+      Text('${a.sessionsDone}/${a.sessionsPlanned}', style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary)),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        if (c.maxWidth < 700) {
+          return Column(children: [
+            for (final (i, a) in rows.indexed) ...[
+              if (i > 0) Divider(height: 1, color: AppColors.background),
+              EntityListTile(
+                leading: EntityAvatar(text: a.name),
+                title: '${a.name}${(a.category ?? '').isEmpty ? '' : ' · ${a.category}'}',
+                subtitle: [
+                  a.teams.isEmpty ? 'Sin equipo' : a.teams.join(', '),
+                  a.lastEvaluationDate == null
+                      ? 'sin evaluaciones'
+                      : '${_kindLabel(a.lastEvaluationKind)} · ${entityDate(a.lastEvaluationDate!)}',
+                  'sesiones ${a.sessionsDone}/${a.sessionsPlanned}',
+                ].join(' · '),
+                trailing: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  effectiveness(a.lastEffectiveness),
+                  const SizedBox(height: AppSpace.s4),
+                  Sparkline(values: a.trend, width: 56, height: 16),
+                ]),
+                onTap: () => onAthlete(a),
+              ),
+            ],
+          ]);
+        }
+        final head = TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary);
+        final cell = TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary);
+        Widget col(Widget child, int flex) => Expanded(flex: flex, child: child);
+        Widget text(String s, {TextStyle? style}) => Text(s, maxLines: 2, overflow: TextOverflow.ellipsis, style: style ?? cell);
+        return Column(children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s6),
+            child: Row(children: [
+              col(Text('Atleta', style: head), 3),
+              col(Text('Equipo · entrenador', style: head), 3),
+              col(Text('Última evaluación', style: head), 2),
+              col(Text('Efectividad', style: head), 1),
+              col(Text('Tendencia', style: head), 2),
+              col(Text('Sesiones', style: head), 2),
+            ]),
+          ),
+          for (final a in rows) ...[
+            Divider(height: 1, color: AppColors.background),
+            InkWell(
+              onTap: () => onAthlete(a),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+                child: Row(children: [
+                  col(
+                    Text.rich(TextSpan(children: [
+                      TextSpan(text: a.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      if ((a.category ?? '').isNotEmpty)
+                        TextSpan(text: ' ${a.category}', style: TextStyle(color: AppColors.textSecondary)),
+                    ]), style: cell, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    3,
+                  ),
+                  col(
+                    text(a.teams.isEmpty
+                        ? 'Sin equipo'
+                        : '${a.teams.join(', ')}${a.coaches.isEmpty ? '' : ' · ${a.coaches.join(', ')}'}',
+                        style: a.teams.isEmpty ? cell.copyWith(color: AppColors.textSecondary) : null),
+                    3,
+                  ),
+                  col(
+                    text(a.lastEvaluationDate == null
+                        ? '—'
+                        : '${_kindLabel(a.lastEvaluationKind)} · ${entityDate(a.lastEvaluationDate!)}'),
+                    2,
+                  ),
+                  col(Align(alignment: Alignment.centerLeft, child: effectiveness(a.lastEffectiveness)), 1),
+                  col(
+                    a.trend.length < 2
+                        ? text('sin datos', style: cell.copyWith(color: AppColors.textSecondary))
+                        : Align(alignment: Alignment.centerLeft, child: Sparkline(values: a.trend, width: 90, height: 20)),
+                    2,
+                  ),
+                  col(_sessions(a), 2),
+                ]),
+              ),
+            ),
+          ],
+        ]);
+      });
 }
 
 /// Línea pequeña con la tendencia (verde si sube, roja si baja).

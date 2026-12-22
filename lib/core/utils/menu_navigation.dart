@@ -48,6 +48,7 @@ abstract final class MenuNavigation {
     AppRoutes.bocciaBalls,
     AppRoutes.availability,
     AppRoutes.community,
+    AppRoutes.entityHome,
   };
 
   /// Dashboards (Inicio): desde ellos "atrás" sale de la app.
@@ -55,6 +56,7 @@ abstract final class MenuNavigation {
     AppRoutes.home,
     AppRoutes.dashboard,
     AppRoutes.athleteDashboard,
+    AppRoutes.entityHome,
   };
 
   static bool isHomeRoute(String? name) {

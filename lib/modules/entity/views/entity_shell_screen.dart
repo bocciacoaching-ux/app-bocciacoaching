@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/constants/app_constants.dart';
-import '../../../core/services/auth_service.dart';
 import '../../../core/services/organization_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
-import '../../../core/utils/navigation_helper.dart';
+import '../../../core/utils/menu_navigation.dart';
 import '../../../data/providers/session_provider.dart';
 import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/app_dialog.dart';
-import 'entity_widgets.dart';
+import '../../../shared/widgets/app_drawer.dart';
+import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/notification_ui.dart';
+import '../../../shared/widgets/profile_menu_button.dart';
+import '../../coach/widgets/coach_dashboard_widgets.dart';
+import '../../shared/views/athlete_evaluation_history_screen.dart';
+import '../../shared/widgets/stats_layout.dart';
 import 'entity_members_tab.dart';
 import 'entity_performance_tab.dart';
 import 'entity_teams_tab.dart';
+import 'entity_widgets.dart';
 
-/// Inicio del administrador de una entidad (federación, liga, club):
-/// Inicio, Miembros, Equipos, Rendimiento y Perfil. En el teléfono las
-/// secciones van abajo; en tablet y escritorio, a la izquierda.
+/// Inicio del administrador de una entidad (federación, liga, club), con la
+/// misma estructura que el resto de la app: menú lateral (Inicio, Miembros,
+/// Equipos, Rendimiento y Comunidad), barra blanca con el selector de la
+/// entidad, notificaciones y perfil.
 class EntityShellScreen extends StatefulWidget {
   const EntityShellScreen({super.key});
 
@@ -32,19 +37,22 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
   int _orgIndex = 0;
   int _tab = 0;
   int _reload = 0;
+  bool _initialTabApplied = false;
 
-  static const _tabs = [
-    (Icons.home_outlined, Icons.home_rounded, 'Inicio'),
-    (Icons.groups_2_outlined, Icons.groups_2_rounded, 'Miembros'),
-    (Icons.flag_outlined, Icons.flag_rounded, 'Equipos'),
-    (Icons.insights_outlined, Icons.insights_rounded, 'Rendimiento'),
-    (Icons.person_outline_rounded, Icons.person_rounded, 'Perfil'),
-  ];
+  static const _titles = ['Inicio', 'Miembros', 'Equipos', 'Rendimiento'];
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialTabApplied) return;
+    _initialTabApplied = true;
+    _tab = DashboardTab.initialIndexOf(context).clamp(0, 3);
   }
 
   Future<void> _load() async {
@@ -67,10 +75,35 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
 
   void _goTo(int tab) => setState(() => _tab = tab);
 
+  AppDrawerRoute get _route => switch (_tab) {
+        1 => AppDrawerRoute.entidadMiembros,
+        2 => AppDrawerRoute.entidadEquipos,
+        3 => AppDrawerRoute.entidadRendimiento,
+        _ => AppDrawerRoute.inicio,
+      };
+
+  Future<void> _pickOrg() async {
+    final orgs = _orgs ?? const [];
+    if (orgs.length < 2) return;
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Cambiar de entidad'),
+        children: [
+          for (var i = 0; i < orgs.length; i++)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, i),
+              child: Text(orgs[i].name, style: TextStyle(fontWeight: i == _orgIndex ? FontWeight.w700 : FontWeight.w400)),
+            ),
+        ],
+      ),
+    );
+    if (picked != null && mounted) setState(() => _orgIndex = picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final org = _org;
-    final wide = MediaQuery.sizeOf(context).width >= 720;
     Widget body;
     if (_orgs == null) {
       body = Center(
@@ -78,138 +111,101 @@ class _EntityShellScreenState extends State<EntityShellScreen> {
             ? CircularProgressIndicator(color: AppColors.primary)
             : EntityError(message: _error!, onRetry: _load),
       );
-    } else if (org == null && _tab != 4) {
+    } else if (org == null) {
       body = const EntityEmpty(
         icon: Icons.account_balance_outlined,
         title: 'Aún no administras ninguna entidad',
         text: 'Cuando el equipo de Boccia Coaching te asigne una federación, liga o club, aparecerá aquí.',
       );
-    } else if (_tab == 4 || org == null) {
-      body = const _EntityProfileTab();
     } else {
       body = switch (_tab) {
-        0 => EntityHomeTab(key: ValueKey('home-${org.id}-$_reload'), org: org, onNavigate: _goTo, onChanged: _changed),
         1 => EntityMembersTab(key: ValueKey('members-${org.id}-$_reload'), org: org, onChanged: _changed),
         2 => EntityTeamsTab(key: ValueKey('teams-${org.id}-$_reload'), org: org, onChanged: _changed),
-        _ => EntityPerformanceTab(key: ValueKey('perf-${org.id}'), org: org),
+        3 => EntityPerformanceTab(key: ValueKey('perf-${org.id}'), org: org),
+        _ => EntityHomeTab(key: ValueKey('home-${org.id}-$_reload'), org: org, onNavigate: _goTo, onChanged: _changed),
       };
     }
 
-    final header = _Header(
-      orgs: _orgs ?? const [],
-      index: _orgIndex,
-      title: _tabs[_tab].$3,
-      onPick: (i) => setState(() => _orgIndex = i),
+    return AppScaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        automaticallyImplyLeading: !AppScaffold.usesPersistentDrawer(context),
+        backgroundColor: AppColors.surface,
+        elevation: AppElevation.none,
+        titleSpacing: AppSpace.s8,
+        title: _OrgChip(
+          name: org?.name ?? 'Entidad',
+          overline: org == null ? 'Entidad' : '${orgKindLabel(org.kind)} · ${_titles[_tab]}',
+          canSwitch: (_orgs?.length ?? 0) > 1,
+          onTap: _pickOrg,
+        ),
+        actions: [
+          NotificationBell(),
+          const ProfileMenuButton(),
+          const SizedBox(width: AppSpace.s8),
+        ],
+      ),
+      drawer: AppDrawer(activeRoute: _route, onEntitySection: _goTo),
+      body: SafeArea(top: false, bottom: false, child: body),
     );
+  }
+}
 
-    if (wide) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        body: Row(children: [
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
-              ),
-            ),
-            child: SafeArea(
-              right: false,
-              child: NavigationRail(
-                backgroundColor: Colors.transparent,
-                extended: MediaQuery.sizeOf(context).width >= 1100,
-                minExtendedWidth: 210,
-                selectedIndex: _tab,
-                onDestinationSelected: _goTo,
-                indicatorColor: AppColors.white.withValues(alpha: 0.16),
-                selectedIconTheme: IconThemeData(color: AppColors.white),
-                unselectedIconTheme: IconThemeData(color: AppColors.white.withValues(alpha: 0.7)),
-                selectedLabelTextStyle: TextStyle(color: AppColors.white, fontWeight: FontWeight.w700),
-                unselectedLabelTextStyle: TextStyle(color: AppColors.white.withValues(alpha: 0.75)),
-                labelType: MediaQuery.sizeOf(context).width >= 1100 ? NavigationRailLabelType.none : NavigationRailLabelType.all,
-                destinations: [
-                  for (final t in _tabs)
-                    NavigationRailDestination(icon: Icon(t.$1), selectedIcon: Icon(t.$2), label: Text(t.$3)),
-                ],
+/// Selector de la entidad en la barra, con el mismo aspecto que el selector de equipo.
+class _OrgChip extends StatelessWidget {
+  final String name;
+  final String overline;
+  final bool canSwitch;
+  final VoidCallback onTap;
+  const _OrgChip({required this.name, required this.overline, required this.canSwitch, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: canSwitch,
+        label: 'Entidad: $name${canSwitch ? '. Cambiar entidad' : ''}',
+        excludeSemantics: true,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: Material(
+            color: AppColors.surface,
+            shape: StadiumBorder(side: BorderSide(color: AppColors.border)),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: canSwitch ? onTap : null,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpace.s4, AppSpace.s4, AppSpace.s12, AppSpace.s4),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(color: AppColors.primary10, shape: BoxShape.circle),
+                    child: Icon(Icons.account_balance_outlined, size: 18, color: AppColors.primary),
+                  ),
+                  const SizedBox(width: AppSpace.s8),
+                  Flexible(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      Text(overline, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                      Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: AppType.bodySm, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    ]),
+                  ),
+                  if (canSwitch) ...[
+                    const SizedBox(width: AppSpace.s4),
+                    Icon(Icons.expand_more_rounded, size: 20, color: AppColors.iconMuted),
+                  ],
+                ]),
               ),
             ),
           ),
-          Expanded(child: Column(children: [header, Expanded(child: body)])),
-        ]),
+        ),
       );
-    }
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(children: [header, Expanded(child: body)]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: _goTo,
-        backgroundColor: AppColors.surface,
-        indicatorColor: AppColors.primaryContainer,
-        destinations: [
-          for (final t in _tabs) NavigationDestination(icon: Icon(t.$1), selectedIcon: Icon(t.$2), label: t.$3),
-        ],
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  final List<OrgSummary> orgs;
-  final int index;
-  final String title;
-  final ValueChanged<int> onPick;
-
-  const _Header({required this.orgs, required this.index, required this.title, required this.onPick});
-
-  @override
-  Widget build(BuildContext context) {
-    final org = orgs.isEmpty ? null : orgs[index];
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.headerGradientTop, AppColors.headerGradientBottom],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s12, AppSpace.s20, AppSpace.s16),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                  org == null ? 'Entidad' : '${orgKindLabel(org.kind)} · ${org.name}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: AppColors.white.withValues(alpha: 0.8), fontSize: AppType.label),
-                ),
-                const SizedBox(height: AppSpace.s2),
-                Text(title,
-                    style: TextStyle(color: AppColors.white, fontSize: AppType.title, fontWeight: FontWeight.w800)),
-              ]),
-            ),
-            if (orgs.length > 1)
-              PopupMenuButton<int>(
-                tooltip: 'Cambiar de entidad',
-                icon: Icon(Icons.swap_horiz_rounded, color: AppColors.white),
-                onSelected: onPick,
-                itemBuilder: (_) => [
-                  for (var i = 0; i < orgs.length; i++) PopupMenuItem(value: i, child: Text(orgs[i].name)),
-                ],
-              ),
-          ]),
-        ),
-      ),
-    );
-  }
 }
 
 // ── Inicio ──────────────────────────────────────────────────────────
+
+const _weekdays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const _monthsLong = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 class EntityHomeTab extends StatefulWidget {
   final OrgSummary org;
@@ -224,6 +220,7 @@ class EntityHomeTab extends StatefulWidget {
 
 class _EntityHomeTabState extends State<EntityHomeTab> {
   OrgHome? _home;
+  OrgPerformance? _perf;
   String? _error;
 
   @override
@@ -233,13 +230,22 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
   }
 
   Future<void> _load() async {
-    final r = await OrganizationService.instance.home(widget.org.id);
+    final service = OrganizationService.instance;
+    final homeF = service.home(widget.org.id);
+    final perfF = service.performance(widget.org.id);
+    final home = await homeF;
+    final perf = await perfF;
     if (!mounted) return;
     setState(() {
-      _home = r.data ?? _home;
-      _error = r.error;
+      _home = home.data ?? _home;
+      _perf = perf.data ?? _perf;
+      _error = home.error;
     });
   }
+
+  void _openAthlete(OrgPerformanceRow a) => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => AthleteEvaluationHistoryScreen(athleteId: a.userId, athleteName: a.name),
+      ));
 
   @override
   Widget build(BuildContext context) {
@@ -249,152 +255,352 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
         child: _error == null ? CircularProgressIndicator(color: AppColors.primary) : EntityError(message: _error!, onRetry: _load),
       );
     }
-    final o = h.organization;
-    final k = h.kpis;
+    final perf = _perf;
+    final hero = _hero(h);
+    final kpis = _kpis(h, perf);
+    final actions = _quickActions(h.organization);
+    final attention = _attention(h, perf);
+    final teams = _teams(h);
+    final roster = _roster(perf);
+
     return RefreshIndicator(
       onRefresh: _load,
-      child: EntityPage(children: [
-        EntitySectionTitle(
-          'Tu paquete${o.planName == null ? '' : ' · ${o.planName}'}'
+      child: LayoutBuilder(builder: (context, c) {
+        final wide = c.maxWidth >= 760;
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+              AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s24 + MediaQuery.of(context).padding.bottom),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1440),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  hero,
+                  const SizedBox(height: AppSpace.s12),
+                  if (!h.organization.isCurrent) ...[
+                    const EntityNotice(
+                      tone: EntityTone.warning,
+                      text: 'El paquete no está vigente: los miembros usan su plan propio y no puedes invitar. Escríbenos para renovarlo.',
+                    ),
+                    const SizedBox(height: AppSpace.s4),
+                  ],
+                  kpis,
+                  const SizedBox(height: AppSpace.s12),
+                  actions,
+                  const SizedBox(height: AppSpace.s20),
+                  if (wide)
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(child: attention),
+                      const SizedBox(width: AppSpace.s16),
+                      Expanded(child: teams),
+                    ])
+                  else ...[
+                    attention,
+                    const SizedBox(height: AppSpace.s16),
+                    teams,
+                  ],
+                  const SizedBox(height: AppSpace.s16),
+                  roster,
+                ]),
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  // Encabezado con el mismo estilo del inicio del entrenador.
+  Widget _hero(OrgHome h) {
+    final o = h.organization;
+    final firstName = context.watch<SessionProvider>().session?.firstName ?? '';
+    final now = DateTime.now();
+    final athletes = o.athletesUsed;
+    final coaches = o.coachesUsed;
+    final byCategory = <String, int>{};
+    for (final a in _perf?.athletes ?? const <OrgPerformanceRow>[]) {
+      final c = (a.category ?? '').trim().toUpperCase();
+      if (c.isNotEmpty) byCategory[c] = (byCategory[c] ?? 0) + 1;
+    }
+    final categories = byCategory.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
+    final chips = [
+      '$athletes ${athletes == 1 ? 'atleta' : 'atletas'}',
+      '$coaches ${coaches == 1 ? 'entrenador' : 'entrenadores'}',
+      '${h.teams.length} ${h.teams.length == 1 ? 'equipo' : 'equipos'}',
+      for (final e in categories.take(4)) '${e.key} · ${e.value}',
+    ];
+    final package = Container(
+      constraints: const BoxConstraints(minWidth: 220),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s12),
+      decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(AppRadius.md)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text('TU PAQUETE${o.planName == null ? '' : ' · ${o.planName!.toUpperCase()}'}',
+            style: const TextStyle(fontSize: AppType.caption, letterSpacing: 0.4, color: AppColors.onColorMuted)),
+        const SizedBox(height: AppSpace.s2),
+        Text('${o.athletesUsed}/${o.athleteSeats} atletas',
+            style: const TextStyle(fontSize: AppType.headline, fontWeight: FontWeight.bold, color: Colors.white)),
+        Text(
+          '${o.coachesUsed}/${o.coachSeats} entrenadores'
           '${o.endsAt == null ? '' : ' · vence ${entityDate(o.endsAt!)}'}',
+          style: const TextStyle(fontSize: AppType.label, color: Colors.white),
         ),
-        if (!o.isCurrent)
-          const EntityNotice(
-            tone: EntityTone.warning,
-            text: 'El paquete no está vigente: los miembros usan su plan propio y no puedes invitar. Escríbenos para renovarlo.',
-          ),
-        Row(children: [
-          Expanded(child: QuotaCard(label: 'Entrenadores', used: o.coachesUsed, total: o.coachSeats)),
-          const SizedBox(width: AppSpace.s12),
-          Expanded(child: QuotaCard(label: 'Atletas', used: o.athletesUsed, total: o.athleteSeats)),
-        ]),
-        const SizedBox(height: AppSpace.s12),
-        Row(children: [
-          Expanded(
-            child: AppButton.primary(
-              onPressed: o.isCurrent ? () => showInviteMemberDialog(context, o, onDone: widget.onChanged) : null,
-              icon: const Icon(Icons.person_add_alt_1_outlined),
-              expand: true,
-              child: const Text('Invitar'),
-            ),
-          ),
-          const SizedBox(width: AppSpace.s12),
-          Expanded(
-            child: AppButton.secondary(
-              onPressed: () => widget.onNavigate(2),
-              icon: const Icon(Icons.add_rounded),
-              expand: true,
-              child: const Text('Crear equipo'),
-            ),
-          ),
-        ]),
-        EntitySectionTitle('Últimos ${k.days} días'),
-        KpiGrid(kpis: k),
-        if (h.pendingInvitations > 0 || h.athletesWithoutTeam > 0) ...[
-          const SizedBox(height: AppSpace.s12),
-          if (h.pendingInvitations > 0)
-            EntityNotice(
-              tone: EntityTone.info,
-              text: '${h.pendingInvitations} ${h.pendingInvitations == 1 ? 'invitación pendiente' : 'invitaciones pendientes'}.',
-              action: TextButton(onPressed: () => widget.onNavigate(1), child: const Text('Ver')),
-            ),
-          if (h.athletesWithoutTeam > 0)
-            EntityNotice(
-              tone: EntityTone.warning,
-              text: '${h.athletesWithoutTeam} ${h.athletesWithoutTeam == 1 ? 'atleta sin equipo' : 'atletas sin equipo'}.',
-              action: TextButton(onPressed: () => widget.onNavigate(2), child: const Text('Asignar')),
-            ),
-        ],
-        const EntitySectionTitle('Equipos'),
-        if (h.teams.isEmpty)
-          const EntityEmpty(
-            icon: Icons.flag_outlined,
-            title: 'Aún no hay equipos',
-            text: 'Crea un equipo, asígnale un entrenador y agrega atletas de la entidad.',
-            compact: true,
-          )
-        else
-          EntityCard(
-            child: Column(children: [
-              for (final t in h.teams)
-                EntityListTile(
-                  leading: EntityAvatar(text: t.name),
-                  title: t.name,
-                  subtitle: '${t.coachName == null ? 'Sin entrenador' : 'Entr. ${t.coachName}'} · '
-                      '${t.athleteCount} ${t.athleteCount == 1 ? 'atleta' : 'atletas'}',
-                  trailing: t.coachName == null ? const EntityTag(text: 'Asignar', tone: EntityTone.warning) : null,
-                  onTap: () => widget.onNavigate(2),
-                ),
+      ]),
+    );
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.s16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        gradient: LinearGradient(
+          colors: [const Color(0xFF2F5D78), AppColors.primaryFill],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Wrap(
+        spacing: AppSpace.s16,
+        runSpacing: AppSpace.s12,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(firstName.isEmpty ? '¡Hola!' : '¡Hola, ${firstName.split(' ').first}!',
+                  style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.bold, color: Colors.white)),
+              const SizedBox(height: AppSpace.s4),
+              Text(
+                [
+                  o.name,
+                  if ((o.country ?? '').isNotEmpty) o.country!,
+                  '${_weekdays[now.weekday - 1]} ${now.day} de ${_monthsLong[now.month - 1]}',
+                ].join(' · '),
+                style: const TextStyle(fontSize: AppType.bodySm, color: AppColors.onColorMuted),
+              ),
+              const SizedBox(height: AppSpace.s8),
+              Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
+                for (final c in chips)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: AppSpace.s4),
+                    decoration: BoxDecoration(color: AppColors.onColorOverlay, borderRadius: BorderRadius.circular(AppRadius.md)),
+                    child: Text(c, style: const TextStyle(fontSize: AppType.label, color: Colors.white)),
+                  ),
+              ]),
             ]),
           ),
+          package,
+        ],
+      ),
+    );
+  }
+
+  Widget _kpis(OrgHome h, OrgPerformance? perf) {
+    final k = h.kpis;
+    final o = h.organization;
+    final avg = k.averageEffectiveness;
+    final prevAvg = k.averageEffectivenessPrevious;
+    final evalDiff = k.evaluations - k.evaluationsPrevious;
+    final pending = k.sessionsPlanned - k.sessionsDone;
+    // Tendencia: promedio de la efectividad de las últimas evaluaciones de cada atleta.
+    final trends = (perf?.athletes ?? const <OrgPerformanceRow>[]).map((a) => a.trend).where((t) => t.length > 1).toList();
+    final spark = <double>[];
+    if (trends.isNotEmpty) {
+      final n = trends.map((t) => t.length).reduce((a, b) => a > b ? a : b);
+      for (var i = 0; i < n; i++) {
+        final vals = [
+          for (final t in trends)
+            if (t.length - n + i >= 0) t[t.length - n + i],
+        ];
+        if (vals.isNotEmpty) spark.add(vals.reduce((a, b) => a + b) / vals.length);
+      }
+    }
+    return CoachKpiGrid([
+      CoachKpi(
+        Icons.insights_rounded,
+        AppColors.chart3,
+        'Efectividad promedio',
+        avg == null ? '—' : '${avg.toStringAsFixed(0)} %',
+        avg == null
+            ? 'Sin evaluaciones en ${k.days} días'
+            : (prevAvg == null
+                ? 'Evaluaciones de los últimos ${k.days} días'
+                : '${avg >= prevAvg ? '▲' : '▼'} ${(avg - prevAvg).abs().toStringAsFixed(0)} pts vs período anterior'),
+        tone: avg == null || prevAvg == null || (avg - prevAvg).abs() < 1 ? 0 : (avg > prevAvg ? 1 : -1),
+        spark: spark,
+      ),
+      CoachKpi(
+        Icons.assignment_turned_in_outlined,
+        AppColors.primary,
+        'Evaluaciones · ${k.days} días',
+        '${k.evaluations}',
+        k.evaluations == 0 && k.evaluationsPrevious == 0
+            ? 'Sin evaluaciones recientes'
+            : '${evalDiff >= 0 ? '▲' : '▼'} ${evalDiff.abs()} vs período anterior',
+        tone: evalDiff == 0 ? 0 : (evalDiff > 0 ? 1 : -1),
+      ),
+      CoachKpi(
+        Icons.task_alt_rounded,
+        AppColors.success,
+        'Sesiones · ${k.days} días',
+        '${k.sessionsDone}/${k.sessionsPlanned}',
+        k.sessionsPlanned == 0 ? 'Sin sesiones programadas' : (pending > 0 ? '$pending por hacer' : 'Todas hechas'),
+        tone: k.sessionsPlanned > 0 && pending <= 0 ? 1 : 0,
+      ),
+      CoachKpi(
+        Icons.pause_circle_outline_rounded,
+        AppColors.error,
+        'Sin actividad',
+        '${k.inactiveAthletes}',
+        k.inactiveAthletes == 0 ? 'Todos entrenan o se evalúan' : 'Atletas sin evaluar ni entrenar',
+        tone: k.inactiveAthletes > 0 ? -1 : 1,
+      ),
+      CoachKpi(
+        Icons.groups_2_outlined,
+        AppColors.primary,
+        'Cupos de atleta',
+        '${o.athletesUsed}/${o.athleteSeats}',
+        o.athletesLeft == 0 ? 'Sin cupos libres' : '${o.athletesLeft} ${o.athletesLeft == 1 ? 'libre' : 'libres'}',
+        tone: o.athletesLeft == 0 ? -1 : 0,
+      ),
+      CoachKpi(
+        Icons.sports_outlined,
+        AppColors.warning,
+        'Cupos de entrenador',
+        '${o.coachesUsed}/${o.coachSeats}',
+        o.coachesLeft == 0 ? 'Sin cupos libres' : '${o.coachesLeft} ${o.coachesLeft == 1 ? 'libre' : 'libres'}',
+        tone: o.coachesLeft == 0 ? -1 : 0,
+      ),
+    ]);
+  }
+
+  Widget _quickActions(OrgSummary o) {
+    final actions = <(IconData, String, VoidCallback?)>[
+      (
+        Icons.person_add_alt_1_outlined,
+        'Invitar miembro',
+        o.isCurrent ? () => showInviteMemberDialog(context, o, onDone: widget.onChanged) : null,
+      ),
+      (Icons.flag_outlined, 'Crear equipo', () => widget.onNavigate(2)),
+      (Icons.groups_2_outlined, 'Miembros', () => widget.onNavigate(1)),
+      (Icons.insights_outlined, 'Rendimiento', () => widget.onNavigate(3)),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: [
+        for (final (i, a) in actions.indexed) ...[
+          if (i > 0) const SizedBox(width: AppSpace.s8),
+          AppButton.secondary(
+            onPressed: a.$3,
+            icon: Icon(a.$1, size: 18),
+            size: AppButtonSize.sm,
+            color: AppColors.primaryStrong,
+            child: Text(a.$2),
+          ),
+        ],
       ]),
     );
   }
-}
 
-// ── Perfil ──────────────────────────────────────────────────────────
-
-class _EntityProfileTab extends StatelessWidget {
-  const _EntityProfileTab();
-
-  @override
-  Widget build(BuildContext context) {
-    final provider = context.watch<SessionProvider>();
-    final s = provider.session;
-    final others = provider.availableRoleIds.where((r) => r != AppConstants.roleEntityId).toList();
-    return EntityPage(children: [
-      EntityCard(
-        child: Row(children: [
-          EntityAvatar(text: s?.fullName ?? '?', size: 52),
-          const SizedBox(width: AppSpace.s12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s?.fullName ?? '', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
-              Text(s?.email ?? '', style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
-              const SizedBox(height: AppSpace.s4),
-              const EntityTag(text: 'Administrador de entidad', tone: EntityTone.info),
+  Widget _attention(OrgHome h, OrgPerformance? perf) {
+    final items = <(Color, String, String, VoidCallback)>[];
+    for (final t in h.teams.where((t) => t.coachName == null)) {
+      items.add((AppColors.error, t.name, 'no tiene entrenador a cargo.', () => widget.onNavigate(2)));
+    }
+    final rows = perf?.athletes ?? const <OrgPerformanceRow>[];
+    for (final a in rows.where((a) => a.teams.isEmpty)) {
+      items.add((AppColors.warning, a.name, 'no está en ningún equipo.', () => widget.onNavigate(2)));
+    }
+    for (final a in rows.where((a) => a.teams.isNotEmpty && a.evaluations == 0 && a.sessionsDone == 0)) {
+      items.add((AppColors.warning, a.name, 'sin evaluaciones ni sesiones en ${h.kpis.days} días.', () => _openAthlete(a)));
+    }
+    if (h.pendingInvitations > 0) {
+      items.add((
+        AppColors.primary,
+        '${h.pendingInvitations} ${h.pendingInvitations == 1 ? 'invitación' : 'invitaciones'}',
+        'sin responder.',
+        () => widget.onNavigate(1),
+      ));
+    }
+    final shown = items.take(6).toList();
+    return StatsCard(
+      title: 'Requieren atención',
+      subtitle: 'Equipos, invitaciones y actividad',
+      action: TextButton(onPressed: () => widget.onNavigate(1), child: const Text('Ver miembros')),
+      child: shown.isEmpty
+          ? const StatsMessage(icon: Icons.verified_outlined, text: 'Todo en orden: nada necesita atención.')
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (final (i, it) in shown.indexed) ...[
+                if (i > 0) Divider(height: 1, color: AppColors.background),
+                InkWell(
+                  onTap: it.$4,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+                    child: Row(children: [
+                      Container(width: 10, height: 10, decoration: BoxDecoration(color: it.$1, shape: BoxShape.circle)),
+                      const SizedBox(width: AppSpace.s12),
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(children: [
+                            TextSpan(text: it.$2, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            TextSpan(text: ' ${it.$3}'),
+                          ]),
+                          style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary),
+                        ),
+                      ),
+                    ]),
+                  ),
+                ),
+              ],
             ]),
-          ),
-        ]),
-      ),
-      if (others.isNotEmpty) ...[
-        const EntitySectionTitle('Usar la app como'),
-        for (final r in others)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpace.s8),
-            child: EntityCard(
-              child: EntityListTile(
-                leading: Icon(r == AppConstants.roleCoachId ? Icons.sports_outlined : Icons.directions_run_rounded,
-                    color: AppColors.primary),
-                title: r == AppConstants.roleCoachId ? 'Entrenador' : 'Deportista',
-                subtitle: 'Cambiar de rol',
-                onTap: () async {
-                  final label = r == AppConstants.roleCoachId ? 'entrenador' : 'deportista';
-                  final ok = await AppDialog.confirm(context,
-                      title: 'Cambiar a $label',
-                      message: 'Verás la app como $label. Puedes volver desde tu perfil.',
-                      confirmLabel: 'Cambiar',
-                      icon: Icons.swap_horiz_rounded);
-                  if (!ok || !context.mounted) return;
-                  if (await context.read<SessionProvider>().switchRole(r) && context.mounted) {
-                    NavigationHelper.restartAtDashboard(context);
-                  }
-                },
-              ),
-            ),
-          ),
-      ],
-      const SizedBox(height: AppSpace.s16),
-      AppButton.secondary(
-        onPressed: () async {
-          final ok = await AppDialog.confirm(context,
-              title: 'Cerrar sesión', message: '¿Quieres salir de tu cuenta?', confirmLabel: 'Salir', icon: Icons.logout_rounded);
-          if (ok) await AuthService.instance.logout();
-        },
-        icon: const Icon(Icons.logout_rounded),
-        expand: true,
-        child: const Text('Cerrar sesión'),
-      ),
-    ]);
+    );
+  }
+
+  Widget _teams(OrgHome h) {
+    final assigned = (h.organization.athletesUsed - h.athletesWithoutTeam).clamp(0, 1 << 30);
+    return StatsCard(
+      title: 'Equipos',
+      subtitle: h.teams.isEmpty
+          ? 'Aún no hay equipos'
+          : '${h.teams.length} ${h.teams.length == 1 ? 'equipo' : 'equipos'} · $assigned atletas asignados',
+      action: TextButton(onPressed: () => widget.onNavigate(2), child: const Text('Ver equipos')),
+      child: h.teams.isEmpty
+          ? StatsMessage(
+              icon: Icons.flag_outlined,
+              text: 'Crea un equipo, asígnale un entrenador y agrega atletas.',
+              action: TextButton(onPressed: () => widget.onNavigate(2), child: const Text('Crear equipo')),
+            )
+          : Column(children: [
+              for (final (i, t) in h.teams.take(6).indexed) ...[
+                if (i > 0) Divider(height: 1, color: AppColors.background),
+                EntityListTile(
+                  leading: EntityAvatar(text: t.name),
+                  title: t.name,
+                  subtitle: '${t.coachName ?? 'Sin entrenador'} · ${t.athleteCount} '
+                      '${t.athleteCount == 1 ? 'atleta' : 'atletas'}',
+                  trailing: t.coachName == null
+                      ? const EntityTag(text: 'Asignar', tone: EntityTone.warning)
+                      : (t.categories.isEmpty ? null : EntityTag(text: t.categories.join(' · '), tone: EntityTone.success)),
+                  onTap: () => widget.onNavigate(2),
+                ),
+              ],
+            ]),
+    );
+  }
+
+  Widget _roster(OrgPerformance? perf) {
+    final rows = perf?.athletes ?? const <OrgPerformanceRow>[];
+    return StatsCard(
+      title: 'Rendimiento de los atletas',
+      subtitle: 'Últimos ${perf?.kpis.days ?? 30} días · toca un atleta para ver sus evaluaciones',
+      action: TextButton(onPressed: () => widget.onNavigate(3), child: const Text('Ver rendimiento')),
+      child: perf == null
+          ? const Padding(padding: EdgeInsets.all(AppSpace.s24), child: Center(child: CircularProgressIndicator()))
+          : rows.isEmpty
+              ? const StatsMessage(
+                  icon: Icons.insights_outlined, text: 'Cuando tus atletas acepten la invitación verás aquí su rendimiento.')
+              : PerformanceTable(rows: rows.take(8).toList(), onAthlete: _openAthlete),
+    );
   }
 }
