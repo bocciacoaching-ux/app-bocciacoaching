@@ -20,6 +20,7 @@ import '../../../core/reports/team_wellness.dart';
 import '../../shared/widgets/stats_layout.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/feature_tour.dart';
 
 /// Resumen diario del bienestar del equipo (entrenador):
 /// `GET /teams/{teamId}/wellness/summary?date=`.
@@ -136,6 +137,52 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
     if (mounted) await _load();
   }
 
+  // ── Recorrido de la pantalla ────────────────────────────────────────
+  final _scroll = ScrollController();
+  final _kFilters = GlobalKey();
+  final _kKpis = GlobalKey();
+  final _kResponses = GlobalKey();
+  final _kAlerts = GlobalKey();
+  final _kHeatmap = GlobalKey();
+  static const _tourId = 'coach_bienestar';
+
+  List<TourStep> _tourSteps() => [
+        TourStep(
+          target: _kFilters,
+          title: 'Equipo y día',
+          body: 'Elige el equipo y el día que quieres revisar. Por defecto ves el de hoy.',
+        ),
+        TourStep(
+          target: _kKpis,
+          title: 'El día en números',
+          body: 'Cuántos respondieron y cuántos están bien, regular o mal.',
+        ),
+        TourStep(
+          target: _kResponses,
+          title: 'Respuestas del día',
+          body: 'Primero las banderas rojas. Filtra por estado y toca a un atleta para ver el detalle. '
+              'Si alguien no respondió, puedes registrarlo en su nombre.',
+        ),
+        TourStep(
+          target: _kAlerts,
+          title: 'A quién vigilar',
+          body: 'Atletas con bajadas o varios días en rojo según su historial.',
+        ),
+        TourStep(
+          target: _kHeatmap,
+          title: 'Historial de 14 días',
+          body: 'El estado de cada atleta día por día. Toca un nombre para abrir su bienestar.',
+        ),
+      ];
+
+  void _startTour() => FeatureTour.start(context, id: _tourId, steps: _tourSteps(), scroll: _scroll);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final teams = context.watch<TeamProvider>().teams;
@@ -148,14 +195,24 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         elevation: AppElevation.none,
         title: Text('Bienestar del equipo',
             style: TextStyle(fontWeight: FontWeight.w600)),
+        actions: [
+          if (_summary != null) FeatureTourButton(onPressed: _startTour),
+        ],
       ),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _load,
-          child: ListView(
+          child: FeatureTourAutoStart(
+            id: _tourId,
+            ready: _summary != null,
+            steps: _tourSteps,
+            scroll: _scroll,
+            child: ListView(
+            controller: _scroll,
             padding: EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s16, AppSpace.s16, AppSpace.s32),
             children: [
               _Filters(
+                key: _kFilters,
                 teams: teams,
                 team: _team,
                 date: _date,
@@ -172,6 +229,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
               SizedBox(height: AppSpace.s16),
               ..._buildContent(teams),
             ],
+          ),
           ),
         ),
       ),
@@ -222,6 +280,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
     final redFlags = summary.assessments.where(isRed).length;
 
     final responses = StatsCard(
+      key: _kResponses,
       title: 'Respuestas del día',
       subtitle: 'Toca una para ver el detalle y el seguimiento',
       child: Column(
@@ -279,7 +338,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
     );
 
     return [
-      StatsKpiGrid(teamWellnessKpis(
+      StatsKpiGrid(key: _kKpis, teamWellnessKpis(
         completed: summary.completed,
         total: summary.totalAthletes,
         pendingNames: [for (final p in summary.pendingAthletes) p.athleteName],
@@ -296,7 +355,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
         const gap = 12.0;
         final alerts = analytics == null
             ? null
-            : TeamWellnessAlerts(alerts: analytics.alerts, onAthlete: openAthlete);
+            : TeamWellnessAlerts(key: _kAlerts, alerts: analytics.alerts, onAthlete: openAthlete);
         final dims = analytics == null ? null : TeamWellnessDimensions(dimensions: analytics.dimensions);
         final Widget today;
         if (c.maxWidth >= 1000 && alerts != null) {
@@ -327,7 +386,7 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
           if (analytics == null)
             historyMessage
           else ...[
-            TeamWellnessHeatmap(analytics: analytics, onAthlete: openAthlete),
+            TeamWellnessHeatmap(key: _kHeatmap, analytics: analytics, onAthlete: openAthlete),
             const SizedBox(height: gap),
             TeamWellnessTrend(analytics: analytics),
           ],
@@ -347,6 +406,7 @@ class _Filters extends StatelessWidget {
   final VoidCallback onPickDate;
 
   const _Filters({
+    super.key,
     required this.teams,
     required this.team,
     required this.date,

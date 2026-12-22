@@ -15,7 +15,19 @@ import '../../../core/theme/app_dimens.dart';
 class WellnessPanel extends StatefulWidget {
   final List<HomeWellness> entries;
   final DateTime today;
-  const WellnessPanel({super.key, required this.entries, required this.today});
+  /// Claves opcionales para que el recorrido de la pantalla señale el rango,
+  /// el resumen y las dimensiones.
+  final Key? rangeKey;
+  final Key? summaryKey;
+  final Key? dimensionsKey;
+  const WellnessPanel({
+    super.key,
+    required this.entries,
+    required this.today,
+    this.rangeKey,
+    this.summaryKey,
+    this.dimensionsKey,
+  });
 
   @override
   State<WellnessPanel> createState() => _WellnessPanelState();
@@ -81,6 +93,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
                 ],
               ),
               SegmentedButton<int>(
+                key: widget.rangeKey,
                 showSelectedIcon: false,
                 segments: const [
                   ButtonSegment(value: 14, label: Text('14 días')),
@@ -104,7 +117,7 @@ class _WellnessPanelState extends State<WellnessPanel> {
           else
             LayoutBuilder(builder: (context, c) {
               final wide = c.maxWidth >= 820;
-              final summary = _summary(p);
+              final summary = KeyedSubtree(key: widget.summaryKey, child: _summary(p));
               final daily = _section('Evolución diaria', _dailyChart(p));
               final dims = _section('Por dimensión', _dimensionBars(p));
               final dimLines = _section('Dimensiones en el tiempo', _dimensionChart(p));
@@ -122,12 +135,12 @@ class _WellnessPanelState extends State<WellnessPanel> {
                   if (p.entries.any((w) => w.hasDimensions)) ...[
                     const SizedBox(height: AppSpace.s16),
                     if (wide)
-                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(key: widget.dimensionsKey, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Expanded(child: dims),
                         const SizedBox(width: AppSpace.s24),
                         Expanded(child: dimLines),
                       ])
-                    else ...[dims, const SizedBox(height: AppSpace.s16), dimLines],
+                    else ...[KeyedSubtree(key: widget.dimensionsKey, child: dims), const SizedBox(height: AppSpace.s16), dimLines],
                   ],
                   if (tip != null) ...[
                     const SizedBox(height: AppSpace.s12),

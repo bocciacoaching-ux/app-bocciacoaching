@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../coach/widgets/coach_dashboard_widgets.dart';
 import '../../coach/widgets/macrocycle_style.dart';
+import '../../../shared/widgets/home_tour.dart';
 
 /// Inicio de un usuario nuevo (coach o atleta) con el estilo del inicio con
 /// datos: encabezado de marca, tarjeta «Tu perfil» (el progreso guía los
@@ -15,7 +16,11 @@ class NewUserHome extends StatelessWidget {
   final String tip;
   final List<CoachKpi> previewKpis;
 
+  /// Marcas para el recorrido de bienvenida.
+  final HomeTourKeys? tourKeys;
+
   const NewUserHome({
+    this.tourKeys,
     super.key,
     required this.firstName,
     required this.setupCard,
@@ -42,8 +47,9 @@ class NewUserHome extends StatelessWidget {
       chips: const [],
     );
     final tipCard = _TipCard(tip);
+    final setupCard = KeyedSubtree(key: tourKeys?.setup, child: this.setupCard);
     Widget preview(int Function(double) columns) =>
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Column(key: tourKeys?.preview, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('Tu resumen',
               style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
           const SizedBox(height: AppSpace.s2),
