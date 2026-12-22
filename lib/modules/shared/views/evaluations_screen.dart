@@ -676,7 +676,7 @@ class _Header extends StatelessWidget {
                 Text(
                   teamName == null
                       ? 'ev.eligeEquipoEmpezar'.tr
-                      : 'ev.mideRendimiento'.trParams({'equipo': teamName}),
+                      : 'ev.mideRendimiento'.trParams({'equipo': teamName ?? ''}),
                   style: TextStyle(
                       color: AppColors.onColorMuted, fontSize: AppType.bodySm, height: 1.3),
                 ),
