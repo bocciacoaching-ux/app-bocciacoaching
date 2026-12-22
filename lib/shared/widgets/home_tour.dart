@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../core/features/feature_keys.dart';
 import 'feature_tour.dart';
@@ -58,33 +59,31 @@ class HomeTour {
 abstract final class HomeTourSteps {
   static String _hello(String firstName) {
     final name = firstName.trim().split(' ').first;
-    return name.isEmpty ? '¡Hola!' : '¡Hola, $name!';
+    return name.isEmpty ? 'tour.hola'.tr : 'tour.holaNombre'.trParams({'nombre': name});
   }
 
   /// Cierre: la barra de arriba y el menú. Con el menú fijo (iPad horizontal y
   /// escritorio) son dos pasos; en móvil el ☰ está en la barra y va en uno.
   static List<TourStep> _end(HomeTourKeys k, bool persistentMenu, {required bool coach}) {
-    final team = coach ? 'cambias de equipo' : 'ves tu equipo';
     if (!persistentMenu) {
       return [
         TourStep(
           target: k.bar,
-          title: 'Menú, equipo y avisos',
-          body: '☰ abre el menú con todas las secciones. Arriba también $team, ves tus notificaciones y entras '
-              'a tu perfil. Toca ? para volver a ver este recorrido.',
+          title: 'tour.barraMovil.titulo'.tr,
+          body: coach ? 'tour.barraMovil.coach'.tr : 'tour.barraMovil.atleta'.tr,
         ),
       ];
     }
     return [
       TourStep(
         target: k.bar,
-        title: 'Equipo, avisos y perfil',
-        body: 'Arriba $team, ves tus notificaciones y entras a tu perfil.',
+        title: 'tour.barra.titulo'.tr,
+        body: coach ? 'tour.barra.coach'.tr : 'tour.barra.atleta'.tr,
       ),
       TourStep(
         target: k.menu,
-        title: 'El menú',
-        body: 'Desde aquí vas a todas las secciones. Toca ? para volver a ver este recorrido.',
+        title: 'tour.menu.titulo'.tr,
+        body: 'tour.menu.fijo'.tr,
       ),
     ];
   }
@@ -93,48 +92,44 @@ abstract final class HomeTourSteps {
         TourStep(
           icon: Icons.waving_hand_rounded,
           title: _hello(firstName),
-          body: 'Este es tu inicio: el resumen del día de tu equipo. Te mostramos en un minuto qué hay en cada parte.',
+          body: 'tour.coach.intro'.tr,
         ),
         TourStep(
           target: k.hero,
-          title: 'Tu equipo hoy',
-          body: 'El equipo activo, cuántos deportistas tiene por categoría, las sesiones de hoy y cuántos días '
-              'faltan para la próxima competencia.',
+          title: 'tour.coach.equipo.titulo'.tr,
+          body: 'tour.coach.equipo'.tr,
         ),
         TourStep(
           target: k.live,
-          title: 'Entrenando ahora',
-          body: 'Cuando alguien entrena, aparece aquí. Tócalo para seguir la sesión en vivo.',
+          title: 'tour.coach.vivo.titulo'.tr,
+          body: 'tour.coach.vivo'.tr,
         ),
         TourStep(
           target: k.kpis,
-          title: 'Indicadores del equipo',
-          body: 'Bienestar de hoy, cumplimiento, carga, rendimiento, sesiones y evaluaciones, con su tendencia '
-              'de las últimas semanas.',
+          title: 'tour.coach.kpis.titulo'.tr,
+          body: 'tour.coach.kpis'.tr,
         ),
         TourStep(
           target: k.quick,
-          title: 'Accesos rápidos',
-          body: 'Lo que más usas, a un toque: nueva evaluación, entrenamiento en vivo, planificación y más.',
+          title: 'tour.coach.accesos.titulo'.tr,
+          body: 'tour.coach.accesos'.tr,
         ),
         TourStep(
           target: k.today,
           also: [k.attention],
-          title: 'Hoy en el equipo',
-          body: 'Cómo respondió el equipo el bienestar, las sesiones de hoy y los atletas que conviene revisar '
-              '(bienestar bajo, carga alta o sesiones perdidas). Toca uno para ver su detalle.',
+          title: 'tour.coach.hoy.titulo'.tr,
+          body: 'tour.coach.hoy'.tr,
         ),
         TourStep(
           target: k.charts,
           also: [k.roster],
-          title: 'Cómo viene el equipo',
-          body: 'Las sesiones y el rendimiento de las últimas semanas, y el estado de cada deportista. Toca uno '
-              'para ver su ficha.',
+          title: 'tour.coach.viene.titulo'.tr,
+          body: 'tour.coach.viene'.tr,
         ),
         TourStep(
           target: k.upcoming,
-          title: 'Lo que viene',
-          body: 'La planificación en curso, los próximos eventos y las evaluaciones del equipo.',
+          title: 'tour.coach.proximo.titulo'.tr,
+          body: 'tour.coach.proximo'.tr,
         ),
         ..._end(k, persistentMenu, coach: true),
       ];
@@ -143,46 +138,44 @@ abstract final class HomeTourSteps {
         TourStep(
           icon: Icons.waving_hand_rounded,
           title: _hello(firstName),
-          body: 'Este es tu inicio: tu entrenamiento de hoy y cómo vienes. Te mostramos en un minuto qué hay en '
-              'cada parte.',
+          body: 'tour.atleta.intro'.tr,
         ),
         TourStep(
           target: k.session,
-          title: 'Tu día',
-          body: 'La sesión que tienes hoy, con el botón para empezarla, cómo te fue en el bienestar y la próxima '
-              'competencia.',
+          title: 'tour.atleta.dia.titulo'.tr,
+          body: 'tour.atleta.dia'.tr,
         ),
         TourStep(
           target: k.streak,
-          title: 'Tu racha',
-          body: 'Cuántas sesiones seguidas llevas. Completa la de hoy para no perderla.',
+          title: 'tour.atleta.racha.titulo'.tr,
+          body: 'tour.atleta.racha'.tr,
         ),
         TourStep(
           target: k.kpis,
-          title: 'Tus indicadores',
-          body: 'Las sesiones del mes y tu último resultado en fuerza, dirección y SAREMAS+, comparado con el anterior.',
+          title: 'tour.atleta.kpis.titulo'.tr,
+          body: 'tour.atleta.kpis'.tr,
         ),
         TourStep(
           target: k.week,
-          title: 'Mi semana',
-          body: 'Qué días entrenaste esta semana y la carga que llevas.',
+          title: 'tour.atleta.semana.titulo'.tr,
+          body: 'tour.atleta.semana'.tr,
         ),
         TourStep(
           target: k.sessions,
           feature: FeatureKeys.athleteCalendar,
-          title: 'Próximas sesiones',
-          body: 'Lo que viene en tu calendario. Toca una para ver el detalle.',
+          title: 'tour.atleta.sesiones.titulo'.tr,
+          body: 'tour.atleta.sesiones'.tr,
         ),
         TourStep(
           target: k.progress,
-          title: 'Mi progreso',
-          body: 'Tus resultados de cada prueba en el tiempo.',
+          title: 'tour.atleta.progreso.titulo'.tr,
+          body: 'tour.atleta.progreso'.tr,
         ),
         TourStep(
           target: k.achievements,
           feature: FeatureKeys.athleteAchievements,
-          title: 'Mis logros',
-          body: 'Tus medallas y torneos. Agrega cada resultado desde Mis logros.',
+          title: 'tour.atleta.logros.titulo'.tr,
+          body: 'tour.atleta.logros'.tr,
         ),
         ..._end(k, persistentMenu, coach: false),
       ];
@@ -193,46 +186,40 @@ abstract final class HomeTourSteps {
         TourStep(
           icon: Icons.waving_hand_rounded,
           title: _hello(firstName),
-          body: 'Te damos la bienvenida a Boccia Coaching. Este es tu inicio: se va a ir llenando a medida que '
-              'uses la app. Te mostramos qué hay en cada parte.',
+          body: 'tour.nuevo.intro'.tr,
         ),
         TourStep(
           target: k.setup,
-          title: 'Tu perfil',
+          title: 'tour.nuevo.perfil.titulo'.tr,
           body: coach
-              ? 'Los pasos para dejar todo listo: crea tu equipo, agrega a tus atletas y haz tu primera evaluación. '
-                  'El resaltado es el que sigue.'
-              : 'Los pasos para empezar: completa tu perfil y únete al equipo de tu entrenador. '
-                  'El resaltado es el que sigue.',
+              ? 'tour.nuevo.perfil.coach'.tr
+              : 'tour.nuevo.perfil.atleta'.tr,
         ),
         TourStep(
           target: k.preview,
-          title: 'Tu resumen',
+          title: 'tour.nuevo.resumen.titulo'.tr,
           body: coach
-              ? 'Aquí verás tus atletas, evaluaciones, rendimiento y sesiones cuando empieces a registrar datos.'
-              : 'Aquí verás tus sesiones y tus resultados de fuerza, dirección y SAREMAS+ cuando tengas tus '
-                  'primeras evaluaciones.',
+              ? 'tour.nuevo.resumen.coach'.tr
+              : 'tour.nuevo.resumen.atleta'.tr,
         ),
         TourStep(
           target: k.team,
-          title: 'Tu equipo',
+          title: 'tour.nuevo.equipo.titulo'.tr,
           body: coach
-              ? 'Todavía no tienes equipo: créalo desde aquí. Después, desde el mismo lugar cambias de equipo.'
-              : 'Cuando tu entrenador te invite, la invitación te llega a las notificaciones. Después verás tu '
-                  'equipo aquí.',
+              ? 'tour.nuevo.equipo.coach'.tr
+              : 'tour.nuevo.equipo.atleta'.tr,
         ),
         if (persistentMenu)
           TourStep(
             target: k.menu,
-            title: 'El menú',
-            body: 'Desde aquí vas a todas las secciones. Toca ? para volver a ver este recorrido.',
+            title: 'tour.menu.titulo'.tr,
+            body: 'tour.menu.fijo'.tr,
           )
         else
-          const TourStep(
+          TourStep(
             icon: Icons.menu_rounded,
-            title: 'El menú',
-            body: 'Toca ☰ arriba a la izquierda para ir a todas las secciones. Toca ? para volver a ver este '
-                'recorrido.',
+            title: 'tour.menu.titulo'.tr,
+            body: 'tour.menu.movil'.tr,
           ),
       ];
 }

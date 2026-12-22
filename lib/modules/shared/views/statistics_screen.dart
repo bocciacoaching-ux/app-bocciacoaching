@@ -59,63 +59,61 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ? [
           TourStep(
             target: _kIndicators,
-            title: 'Tus entrenamientos',
-            body: 'Cómo te fue en cada entrenamiento: aciertos y lanzamientos por técnica, con el informe de cada '
-                'sesión.',
+            title: 'tour.est.entrenos.titulo'.tr,
+            body: 'tour.est.entrenos'.tr,
           ),
           TourStep(
             target: _kAthleteKpis,
-            title: 'Tus números',
-            body: 'Cuántas evaluaciones hiciste y tus últimos resultados de fuerza, dirección y SAREMAS+.',
+            title: 'tour.est.numeros.titulo'.tr,
+            body: 'tour.est.numeros'.tr,
           ),
           TourStep(
             target: _kEvolution,
-            title: 'Tu evolución',
-            body: 'Gráficos de cada prueba en el tiempo. Más abajo están dirección y SAREMAS+.',
+            title: 'tour.est.evolucion.titulo'.tr,
+            body: 'tour.est.evolucion'.tr,
           ),
           TourStep(
             target: _kPdf,
-            title: 'Tu informe en PDF',
-            body: 'Descarga tus estadísticas para guardarlas o compartirlas.',
+            title: 'tour.misEval.pdf.titulo'.tr,
+            body: 'tour.est.pdfAtleta'.tr,
           ),
         ]
       : [
           TourStep(
             target: _kTeam,
-            title: 'Equipo activo',
-            body: 'Todo lo que ves es de este equipo. Tócalo para cambiar de equipo.',
+            title: 'tour.est.equipo.titulo'.tr,
+            body: 'tour.est.equipo'.tr,
           ),
           TourStep(
             target: _kTabs,
-            title: 'Pestañas',
-            body: 'Resumen del equipo, cada evaluación (Fuerza, Dirección, SAREMAS+), Atleta para ver a uno en '
-                'detalle y Entrenamiento para carga y sesiones.',
+            title: 'tour.est.pestanas.titulo'.tr,
+            body: 'tour.est.pestanas'.tr,
           ),
           // Las partes del Resumen (si el coach está en otra pestaña, se saltan).
           TourStep(
             target: _overviewKeys.period,
-            title: 'Periodo',
-            body: 'Elige qué tiempo mirar: los últimos 30 días, 3, 6 o 12 meses, o un rango de fechas.',
+            title: 'tour.est.periodo.titulo'.tr,
+            body: 'tour.est.periodo'.tr,
           ),
           TourStep(
             target: _overviewKeys.kpis,
-            title: 'El equipo en números',
-            body: 'Atletas activos, cumplimiento, horas, carga, bienestar y el promedio de cada prueba en ese periodo.',
+            title: 'tour.est.kpis.titulo'.tr,
+            body: 'tour.est.kpis'.tr,
           ),
           TourStep(
             target: _overviewKeys.alerts,
-            title: 'Alertas del equipo',
-            body: 'Lo que conviene revisar: atletas en riesgo, con carga alta o sin evaluar.',
+            title: 'tour.est.alertas.titulo'.tr,
+            body: 'tour.est.alertas'.tr,
           ),
           TourStep(
             target: _overviewKeys.semaphore,
-            title: 'Semáforo del equipo',
-            body: 'Cada atleta en todos los indicadores, en verde, amarillo o rojo. Toca uno para ver su detalle.',
+            title: 'tour.est.semaforo.titulo'.tr,
+            body: 'tour.est.semaforo'.tr,
           ),
           TourStep(
             target: _kPdf,
-            title: 'Informe en PDF',
-            body: 'Genera un informe con membrete eligiendo las secciones que quieres incluir.',
+            title: 'tour.est.pdf.titulo'.tr,
+            body: 'tour.est.pdf'.tr,
           ),
         ];
 

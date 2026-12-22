@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -133,7 +134,7 @@ class FeatureTourButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: 'Ver recorrido de esta pantalla',
+        tooltip: 'tour.ver'.tr,
         onPressed: onPressed,
         icon: Icon(Icons.help_outline_rounded, color: AppColors.primary),
       );
@@ -308,7 +309,7 @@ class _TourOverlayState extends State<_TourOverlay> {
 
   void _announce() {
     final s = _steps[_index];
-    SemanticsService.sendAnnouncement(View.of(context), 'Paso ${_index + 1} de ${_steps.length}. ${s.title}. ${s.body}', TextDirection.ltr);
+    SemanticsService.sendAnnouncement(View.of(context), '${'tour.paso'.trParams({'n': '${_index + 1}', 'total': '${_steps.length}'})}. ${s.title}. ${s.body}', TextDirection.ltr);
     _nextFocus.requestFocus();
   }
 
@@ -407,11 +408,11 @@ class _TourOverlayState extends State<_TourOverlay> {
           children: [
             Row(children: [
               Expanded(
-                child: Text('Paso ${_index + 1} de ${_steps.length}',
+                child: Text('tour.paso'.trParams({'n': '${_index + 1}', 'total': '${_steps.length}'}),
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
               ),
               IconButton(
-                tooltip: 'Cerrar recorrido',
+                tooltip: 'tour.cerrar'.tr,
                 visualDensity: VisualDensity.compact,
                 onPressed: _close,
                 icon: Icon(Icons.close_rounded, color: AppColors.textSecondary, size: 20),
@@ -461,9 +462,9 @@ class _TourOverlayState extends State<_TourOverlay> {
               ),
               const SizedBox(width: AppSpace.s8),
               if (_index > 0)
-                AppButton.tertiary(onPressed: _back, size: AppButtonSize.sm, child: const Text('Atrás'))
+                AppButton.tertiary(onPressed: _back, size: AppButtonSize.sm, child: Text('tour.atras'.tr))
               else
-                AppButton.tertiary(onPressed: _close, size: AppButtonSize.sm, child: const Text('Saltar')),
+                AppButton.tertiary(onPressed: _close, size: AppButtonSize.sm, child: Text('tour.saltar'.tr)),
               const SizedBox(width: AppSpace.s4),
               // Botón principal con el foco, para avanzar con Enter o con el
               // lector de pantalla sin buscarlo.
@@ -471,7 +472,7 @@ class _TourOverlayState extends State<_TourOverlay> {
                 focusNode: _nextFocus,
                 onPressed: _next,
                 style: AppButton.styleFor(AppButtonVariant.primary, size: AppButtonSize.sm),
-                child: Text(last ? 'Listo' : 'Siguiente'),
+                child: Text(last ? 'tour.listo'.tr : 'tour.siguiente'.tr),
               ),
             ]),
           ],
@@ -491,7 +492,7 @@ class _TourOverlayState extends State<_TourOverlay> {
         scopesRoute: true,
         namesRoute: true,
         explicitChildNodes: true,
-        label: 'Recorrido de la pantalla',
+        label: 'tour.semantica'.tr,
         child: Stack(children: [
           // Capa oscura con el hueco del destino. Tocar fuera no hace nada.
           Positioned.fill(

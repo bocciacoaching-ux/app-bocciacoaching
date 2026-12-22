@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/errors/wellness_exceptions.dart';
@@ -149,29 +150,28 @@ class _TeamWellnessSummaryScreenState extends State<TeamWellnessSummaryScreen> {
   List<TourStep> _tourSteps() => [
         TourStep(
           target: _kFilters,
-          title: 'Equipo y día',
-          body: 'Elige el equipo y el día que quieres revisar. Por defecto ves el de hoy.',
+          title: 'tour.bienEq.filtro.titulo'.tr,
+          body: 'tour.bienEq.filtro'.tr,
         ),
         TourStep(
           target: _kKpis,
-          title: 'El día en números',
-          body: 'Cuántos respondieron y cuántos están bien, regular o mal.',
+          title: 'tour.bienEq.numeros.titulo'.tr,
+          body: 'tour.bienEq.numeros'.tr,
         ),
         TourStep(
           target: _kResponses,
-          title: 'Respuestas del día',
-          body: 'Primero las banderas rojas. Filtra por estado y toca a un atleta para ver el detalle. '
-              'Si alguien no respondió, puedes registrarlo en su nombre.',
+          title: 'tour.bienEq.respuestas.titulo'.tr,
+          body: 'tour.bienEq.respuestas'.tr,
         ),
         TourStep(
           target: _kAlerts,
-          title: 'A quién vigilar',
-          body: 'Atletas con bajadas o varios días en rojo según su historial.',
+          title: 'tour.bienEq.vigilar.titulo'.tr,
+          body: 'tour.bienEq.vigilar'.tr,
         ),
         TourStep(
           target: _kHeatmap,
-          title: 'Historial de 14 días',
-          body: 'El estado de cada atleta día por día. Toca un nombre para abrir su bienestar.',
+          title: 'tour.bienEq.historial.titulo'.tr,
+          body: 'tour.bienEq.historial'.tr,
         ),
       ];
 

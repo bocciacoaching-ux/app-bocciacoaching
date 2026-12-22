@@ -47,27 +47,27 @@ class _WellnessHistoryScreenState extends State<WellnessHistoryScreen> {
   List<TourStep> _tourSteps() => [
         TourStep(
           target: _kRange,
-          title: 'Elige el periodo',
-          body: 'Mira tu bienestar de los últimos 14, 30 o 90 días.',
+          title: 'tour.miBien.periodo.titulo'.tr,
+          body: 'tour.miBien.periodo'.tr,
         ),
         TourStep(
           target: _kSummary,
-          title: 'Cómo estás',
-          body: 'Tu último registro comparado con tu semana anterior y cuántos días estuviste bien, regular o mal.',
+          title: 'tour.miBien.estado.titulo'.tr,
+          body: 'tour.miBien.estado'.tr,
         ),
         TourStep(
           target: _kDims,
-          title: 'Por dimensión',
-          body: 'Sueño, fatiga, dolor muscular, estrés y ánimo por separado, para ver qué te está afectando.',
+          title: 'tour.miBien.dimension.titulo'.tr,
+          body: 'tour.miBien.dimension'.tr,
         ),
         TourStep(
           target: _kRecords,
-          title: 'Tus registros',
-          body: 'Cada cuestionario que respondiste, del más reciente al más antiguo. Toca uno para ver el resultado de ese día.',
+          title: 'tour.miBien.registros.titulo'.tr,
+          body: 'tour.miBien.registros'.tr,
         ),
-        const TourStep(
-          title: '¿Dónde respondo el cuestionario?',
-          body: 'El cuestionario diario lo respondes desde Inicio. Tus respuestas aparecen aquí.',
+        TourStep(
+          title: 'tour.miBien.donde.titulo'.tr,
+          body: 'tour.miBien.donde'.tr,
         ),
       ];
 
