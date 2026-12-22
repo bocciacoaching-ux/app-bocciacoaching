@@ -265,7 +265,10 @@ class _AthletesScreenState extends State<AthletesScreen> {
       // Con el perfil abierto a la derecha, el botón flotante taparía el detalle.
       floatingActionButton: ValueListenableBuilder<int>(
         valueListenable: MasterDetail.openDetails,
-        builder: (_, open, __) => open > 0 ? const SizedBox.shrink() : _buildSpeedDial(),
+        // En un equipo de una entidad los atletas solo los agrega la entidad.
+        builder: (ctx, open, __) => open > 0 || (ctx.watch<TeamProvider>().selectedTeam?.isOrganizationTeam ?? false)
+            ? const SizedBox.shrink()
+            : _buildSpeedDial(),
       ),
     );
   }

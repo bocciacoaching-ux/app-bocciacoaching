@@ -28,6 +28,13 @@ class Team {
   /// Nivel: club | liga | regional | federacion.
   final String level;
 
+  /// Entidad dueña del equipo (null: equipo propio del entrenador). En esos equipos solo la
+  /// entidad agrega integrantes: el entrenador no invita atletas ni entrenadores.
+  final String? organizationId;
+  final String? organizationName;
+
+  bool get isOrganizationTeam => (organizationId ?? '').isNotEmpty;
+
   const Team({
     required this.teamId,
     required this.nameTeam,
@@ -51,6 +58,8 @@ class Team {
     this.updatedAt,
     required this.memberCount,
     this.level = 'club',
+    this.organizationId,
+    this.organizationName,
   });
 
   factory Team.fromJson(Map<String, dynamic> json) {
@@ -77,6 +86,8 @@ class Team {
       updatedAt: json['updatedAt'] as String?,
       memberCount: (json['memberCount'] as num?)?.toInt() ?? 0,
       level: (json['level'] as String?)?.trim().isNotEmpty == true ? json['level'] as String : 'club',
+      organizationId: json['organizationId'] as String?,
+      organizationName: json['organizationName'] as String?,
     );
   }
 
@@ -103,6 +114,8 @@ class Team {
         'updatedAt': updatedAt,
         'memberCount': memberCount,
         'level': level,
+        'organizationId': organizationId,
+        'organizationName': organizationName,
       };
 
   /// Bandera del país del equipo (vacía si no tiene país con código).

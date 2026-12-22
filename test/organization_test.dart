@@ -1,4 +1,5 @@
 import 'package:boccia_coaching_app/core/services/organization_service.dart';
+import 'package:boccia_coaching_app/data/models/team.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -83,5 +84,13 @@ void main() {
     expect(taxIdTypesFor('co'), ['NIT']);
     expect(taxIdTypesFor('MX'), ['RFC']);
     expect(taxIdTypesFor('JP'), contains('VAT'));
+  });
+
+  test('un equipo de entidad se reconoce para ocultar las invitaciones del entrenador', () {
+    final own = Team.fromJson({'teamId': 't1', 'nameTeam': 'Mi club'});
+    final org = Team.fromJson({'teamId': 't2', 'nameTeam': 'Selección', 'organizationId': 'o1', 'organizationName': 'Liga de Córdoba'});
+    expect(own.isOrganizationTeam, isFalse);
+    expect(org.isOrganizationTeam, isTrue);
+    expect(org.organizationName, 'Liga de Córdoba');
   });
 }
