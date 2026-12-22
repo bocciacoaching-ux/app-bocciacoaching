@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/reports/athlete_career.dart';
@@ -27,6 +28,7 @@ import '../../../shared/widgets/app_notice.dart';
 import '../../shared/views/athlete_evaluation_history_screen.dart';
 import '../../shared/widgets/data_share_sheet.dart';
 import '../../athlete/views/availability_screen.dart' show AvailabilityWeekStrip;
+import '../widgets/athlete_availability_dialog.dart' show availabilityTotals;
 import '../../../core/theme/app_dimens.dart';
 
 // ---------------------------------------------------------------------------
@@ -836,6 +838,13 @@ class _AvailabilityCardState extends State<_AvailabilityCard> {
   late final Future<AvailabilityResult<AthleteAvailability>> _future =
       AvailabilityService.instance.forAthlete(widget.athleteId);
 
+  /// «Juan puede entrenar 4 días a la semana: tenlo en cuenta al programar».
+  static String _daysLine(String first, int days) => 'disp.puedeEntrenar'.trParams({
+        'nombre': first,
+        'cantidad': '$days',
+        'unidad': days == 1 ? 'disp.diaSemana'.tr : 'disp.diasSemana'.tr,
+      });
+
   @override
   Widget build(BuildContext context) {
     final first = widget.athleteName.split(' ').first;
@@ -859,7 +868,7 @@ class _AvailabilityCardState extends State<_AvailabilityCard> {
                       : a == null
                           ? (snap.data?.error ?? 'No se pudo cargar')
                           : a.isSet
-                              ? 'Cuándo puede entrenar $first: tenlo en cuenta al programar'
+                              ? _daysLine(first, availabilityTotals(a.days).days)
                               : '$first aún no ha indicado sus días',
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),

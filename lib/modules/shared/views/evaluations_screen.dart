@@ -332,7 +332,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
           _EvalKind.saremas => 'SAREMAS+',
         },
         'para': athlete == null ? '' : 'ev.paraNombre'.trParams({'n': '${athlete.name}'}),
-        'tip': athlete == null ? 'ev.tipListos'.tr : 'ev.tipAgregar'.tr,
+        'consejo': athlete == null ? 'ev.tipListos'.tr : 'ev.tipAgregar'.tr,
       }),
       confirmLabel: 'ev.iniciar'.tr,
       icon: info.icon,
@@ -390,7 +390,7 @@ class _EvaluationsBodyState extends State<EvaluationsBody> {
       title: 'ev.cancelarTitulo'.tr,
       message: 'ev.cancelarMsj'.trParams({
         'nombre': p.name.isNotEmpty ? ' "${p.name}"' : '',
-        'n': '${p.throwsDone}',
+        'lanzamientos': '${p.throwsDone}',
       }),
       confirmLabel: 'ev.cancelarTitulo'.tr,
       cancelLabel: 'bn.volver'.tr,
