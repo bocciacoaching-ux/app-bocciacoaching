@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'app.dart';
 import 'core/theme/theme_controller.dart';
+import 'core/i18n/language_controller.dart';
 import 'firebase_options.dart';
 import 'core/network/api_client.dart';
 import 'core/services/auth_service.dart';
@@ -62,6 +63,8 @@ void main() async {
   // ── MultiProvider para compatibilidad con pantallas existentes ─
   // Tema guardado (automático, claro u oscuro) antes de la primera pantalla.
   await ThemeController.instance.init();
+  // Idioma guardado (o el del dispositivo) antes de la primera pantalla.
+  await LanguageController.instance.init();
 
   runApp(
     MultiProvider(

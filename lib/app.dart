@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
+import 'core/i18n/app_translations.dart';
+import 'core/i18n/language_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'core/routes/app_pages.dart';
@@ -21,7 +23,8 @@ class App extends StatelessWidget {
     AppTheme.registerFontLicense();
     // Se vuelve a armar el tema cuando la persona cambia claro/oscuro.
     return ListenableBuilder(
-      listenable: ThemeController.instance,
+      // Tema e idioma: al cambiar cualquiera se vuelve a dibujar la app.
+      listenable: Listenable.merge([ThemeController.instance, LanguageController.instance]),
       builder: (context, _) => GetMaterialApp(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
@@ -41,7 +44,10 @@ class App extends StatelessWidget {
       // que valida la sesion y lleva al dashboard o al login.
       unknownRoute: AppPages.unknown,
       defaultTransition: Transition.cupertino,
-      locale: const Locale('es', 'ES'),
+      // Textos propios en español, inglés y portugués ('clave'.tr).
+      translations: AppTranslations(),
+      locale: LanguageController.instance.locale,
+      fallbackLocale: const Locale('es'),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -50,6 +56,7 @@ class App extends StatelessWidget {
       supportedLocales: const [
         Locale('es', 'ES'),
         Locale('en', 'US'),
+        Locale('pt', 'BR'),
       ],
       ),
     );
