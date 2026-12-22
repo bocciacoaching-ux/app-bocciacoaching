@@ -35,6 +35,8 @@ import '../../data/models/training_session.dart';
 // ── Módulo Athlete (pantallas exclusivas del deportista) ───────────
 import '../../modules/athlete/views/athlete_dashboard_screen.dart';
 import '../../modules/athlete/views/achievements_screen.dart';
+import '../../modules/athlete/views/my_competitions_screen.dart';
+import '../../modules/shared/views/competitions_screen.dart';
 import '../../modules/athlete/views/athlete_session_calendar_screen.dart';
 import '../../modules/athlete/views/athlete_evaluations_screen.dart';
 
@@ -446,6 +448,25 @@ abstract final class AppPages {
             ? WellnessResultScreen(args: args)
             : const WellnessHistoryScreen();
       },
+    ),
+    GetPage(
+      name: AppRoutes.competitions,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
+      middlewares: _gated,
+      page: () {
+        final args = Get.arguments;
+        return CompetitionsScreen(args: args is CompetitionsArgs ? args : null);
+      },
+    ),
+    GetPage(
+      name: AppRoutes.myCompetitions,
+      // Opción del menú: cambia sin animación (ver MenuNavigation).
+      transition: Transition.noTransition,
+      transitionDuration: Duration.zero,
+      middlewares: _gated,
+      page: () => const MyCompetitionsScreen(),
     ),
     GetPage(
       name: AppRoutes.achievements,

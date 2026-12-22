@@ -15,6 +15,7 @@ import '../../../shared/widgets/notification_ui.dart';
 import '../../../shared/widgets/profile_menu_button.dart';
 import '../../coach/widgets/coach_dashboard_widgets.dart';
 import '../../shared/views/athlete_evaluation_history_screen.dart';
+import '../../shared/views/competitions_screen.dart';
 import '../../shared/widgets/stats_layout.dart';
 import 'entity_announcements.dart';
 import 'entity_members_tab.dart';
@@ -507,6 +508,12 @@ class _EntityHomeTabState extends State<EntityHomeTab> {
         Icons.campaign_outlined,
         'Enviar aviso',
         () => showEntityAnnouncementDialog(context, o),
+      ),
+      (
+        Icons.emoji_events_outlined,
+        'Competencias',
+        () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => CompetitionsScreen(args: CompetitionsArgs(orgId: o.id, orgName: o.name)))),
       ),
       (Icons.flag_outlined, 'Crear equipo', () => widget.onNavigate(2)),
       (Icons.groups_2_outlined, 'Miembros', () => widget.onNavigate(1)),
