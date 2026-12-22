@@ -303,7 +303,7 @@ class _EntityMembersTabState extends State<EntityMembersTab> {
           text: 'mi.quedanPie'.trParams({
             'a': '${org.athletesLeft}',
             'cupos': org.athletesLeft == 1 ? 'mi.cupo'.tr : 'mi.cupos'.tr,
-            'c': '${org.coachesLeft}',
+            'entrenadores': '${org.coachesLeft}',
           }),
         ),
         AppButton.primary(

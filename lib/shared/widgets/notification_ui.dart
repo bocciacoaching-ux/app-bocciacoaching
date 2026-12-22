@@ -29,6 +29,7 @@ import '../../modules/community/views/public_profile_screen.dart';
 import '../../modules/coach/views/shared_with_me_screen.dart';
 import '../../modules/shared/views/my_shared_info_screen.dart';
 import '../../core/theme/app_dimens.dart';
+import '../../modules/coach/widgets/athlete_availability_dialog.dart';
 import 'app_button.dart';
 import 'app_filter_chip.dart';
 import 'notifications_bottom_sheet.dart';
@@ -564,6 +565,10 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
         final title = (n.title ?? '').trim().isEmpty ? 'Resultados' : n.title!.trim();
         return (c) => _pushPage(c, QuizResultsScreen(quizId: id, title: title));
       }
+    case 'athlete-availability':
+      if (id.isNotEmpty && coach) {
+        return (c) => unawaited(showAthleteAvailabilityDialog(c, athleteId: id, athleteName: n.senderName));
+      }
     case 'team':
       if (id.isNotEmpty && coach) return (c) => unawaited(_openTeam(c, id));
     case 'competitions':
@@ -624,7 +629,14 @@ _NotificationGo? _notificationRoute(NotificationMessage n, UserSession? s) {
       if (athlete) return _openAthleteCalendar;
       return coach ? (c) => _push(c, AppRoutes.macrocycles) : null;
     case NotificationKind.team:
-      return coach ? (c) => _push(c, AppRoutes.athletes) : null;
+      if (!coach) return null;
+      // Avisos de días de entrenamiento anteriores al destino propio: el
+      // atleta es quien la envía (y la referencia).
+      final athleteRef = ref.isNotEmpty ? ref : n.senderId;
+      if ((n.title ?? '').contains('días de entrenamiento') && athleteRef.isNotEmpty) {
+        return (c) => unawaited(showAthleteAvailabilityDialog(c, athleteId: athleteRef, athleteName: n.senderName));
+      }
+      return (c) => _push(c, AppRoutes.athletes);
     case NotificationKind.performance:
       final uid = s?.userId ?? '';
       if (athlete && uid.isNotEmpty) {
