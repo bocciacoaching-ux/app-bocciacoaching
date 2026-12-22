@@ -9,6 +9,7 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/achievement.dart';
 import '../../../data/providers/team_provider.dart';
+import '../../../data/providers/wellness_provider.dart';
 import '../../shared/views/strength_analytics_view.dart';
 import '../../shared/widgets/stats_layout.dart';
 import '../../wellness/wellness_navigation.dart';
@@ -42,10 +43,38 @@ class _AthleteHomeSummarySectionState extends State<AthleteHomeSummarySection> {
   bool _loading = true;
   String? _teamId;
 
+  WellnessProvider? _wellness;
+  String? _wellnessSig;
+
   @override
   void initState() {
     super.initState();
+    _wellness = context.read<WellnessProvider>();
+    _wellnessSig = _sigOf(_wellness!);
+    _wellness!.addListener(_onWellnessChanged);
     _load();
+  }
+
+  @override
+  void dispose() {
+    _wellness?.removeListener(_onWellnessChanged);
+    super.dispose();
+  }
+
+  /// Registro de bienestar de hoy (id + respuestas): cambia al responder o corregir.
+  static String? _sigOf(WellnessProvider p) {
+    final a = p.today?.assessment;
+    if (a == null) return null;
+    return '${a.dailyWellnessId}|${a.averageScore}|${a.readinessLevel}|${a.updatedAt}';
+  }
+
+  /// Al responder o corregir el bienestar de hoy desde otra pantalla
+  /// (p. ej. «Mi bienestar»), el inicio vuelve a cargar su resumen.
+  void _onWellnessChanged() {
+    final sig = _sigOf(_wellness!);
+    if (sig == _wellnessSig) return;
+    _wellnessSig = sig;
+    if (mounted) _load();
   }
 
   @override
