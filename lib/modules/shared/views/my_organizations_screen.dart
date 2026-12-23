@@ -55,26 +55,27 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
   Future<void> _accept(MyOrgMembership m) async {
     final ok = await AppDialog.confirm(
       context,
-      title: 'Unirte a ${m.organizationName}',
-      message: 'Como ${orgRoleLabel(m.role).toLowerCase()}'
-          '${m.planName == null ? '' : ' usarás el plan ${m.planName} de la entidad sin costo'}. '
-          'Autorizas que ${m.organizationName} vea tu rendimiento: evaluaciones, estadísticas y sesiones. '
-          'Puedes salir cuando quieras y dejará de verlo.',
-      confirmLabel: 'Aceptar',
+      title: 'myOrganizations.unirte'.trParams({'a': '${m.organizationName}'}),
+      message: (m.planName == null ? 'mo.aceptarMsj' : 'mo.aceptarMsjPlan').trParams({
+        'a': orgRoleLabel(m.role).toLowerCase(),
+        'b': m.planName ?? '',
+        'c': '${m.organizationName}',
+      }),
+      confirmLabel: 'myOrganizations.aceptar'.tr,
       icon: Icons.verified_user_outlined,
     );
-    if (ok) await _apply(_service.accept(m.memberId), m.memberId, 'Ya eres parte de ${m.organizationName}.');
+    if (ok) await _apply(_service.accept(m.memberId), m.memberId, 'myOrganizations.yaEresParte'.trParams({'a': '${m.organizationName}'}));
   }
 
   Future<void> _leave(MyOrgMembership m) async {
     final ok = await AppDialog.confirm(
       context,
-      title: 'Salir de ${m.organizationName}',
-      message: 'Dejará de ver tu rendimiento, sales de sus equipos y vuelves a tu plan propio. Tus datos siguen siendo tuyos.',
-      confirmLabel: 'Salir',
+      title: 'myOrganizations.salir'.trParams({'a': '${m.organizationName}'}),
+      message: 'myOrganizations.dejaraVerTuRendimiento'.tr,
+      confirmLabel: 'changePassword.salir'.tr,
       icon: Icons.logout_rounded,
     );
-    if (ok) await _apply(_service.leave(m.organizationId), m.memberId, 'Saliste de ${m.organizationName}.');
+    if (ok) await _apply(_service.leave(m.organizationId), m.memberId, 'myOrganizations.saliste'.trParams({'a': '${m.organizationName}'}));
   }
 
   @override
@@ -84,7 +85,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
-        title: const Text('Mis entidades', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
+        title: Text('perfil.misEntidades'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.titleSm)),
         centerTitle: true,
       ),
       body: d == null
@@ -97,19 +98,19 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
               onRefresh: _load,
               child: EntityPage(maxWidth: 640, children: [
                 Text(
-                  'Federaciones, ligas y clubes pueden invitarte. Al unirte usas su plan y ven tu rendimiento.',
+                  'myOrganizations.federacionesLigasClubesPueden'.tr,
                   style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                 ),
                 if (d.invitations.isNotEmpty) ...[
                   const EntitySectionTitle('Invitaciones'),
                   for (final m in d.invitations) _invitation(m),
                 ],
-                const EntitySectionTitle('Mis entidades'),
+                EntitySectionTitle('perfil.misEntidades'.tr),
                 if (d.memberships.isEmpty)
-                  const EntityEmpty(
+                  EntityEmpty(
                     icon: Icons.account_balance_outlined,
-                    title: 'No perteneces a ninguna entidad',
-                    text: 'Cuando una federación, liga o club te invite, aparecerá aquí.',
+                    title: 'myOrganizations.noPertenecesNingunaEntidad'.tr,
+                    text: 'myOrganizations.cuandoFederacionLigaClub'.tr,
                     compact: true,
                   ),
                 for (final m in d.memberships)
@@ -125,7 +126,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
                         trailing: TextButton(
                           onPressed: _busy == null ? () => _leave(m) : null,
                           style: TextButton.styleFrom(foregroundColor: AppColors.error),
-                          child: const Text('Salir'),
+                          child: Text('changePassword.salir'.tr),
                         ),
                       ),
                     ),
@@ -142,9 +143,9 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
             EntityListTile(
               leading: EntityAvatar(text: m.organizationName, image: m.organizationLogo),
               title: m.organizationName,
-              subtitle: '${orgKindLabel(m.kind)} · te invita como ${orgRoleLabel(m.role).toLowerCase()}'
+              subtitle: '${orgKindLabel(m.kind)} · ${'mo.teInvitaComo'.trParams({'a': orgRoleLabel(m.role).toLowerCase()})}'
                   '${m.invitedBy == null || m.invitedBy!.isEmpty ? '' : ' · ${m.invitedBy}'}'
-                  '${m.teamName == null ? '' : ' · equipo ${m.teamName}'}',
+                  '${m.teamName == null ? '' : ' · ${'mo.equipoN'.trParams({'a': '${m.teamName}'})}'}',
             ),
             if ((m.organizationDescription ?? '').isNotEmpty)
               Padding(
@@ -156,17 +157,16 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
             EntityNotice(
               tone: m.cannotAcceptReason == null ? EntityTone.info : EntityTone.warning,
               text: m.cannotAcceptReason ??
-                  'Al aceptar${m.planName == null ? '' : ' usas el plan ${m.planName} sin costo y'} la entidad ve tu rendimiento '
-                      '(evaluaciones, estadísticas y sesiones). Puedes salir cuando quieras.',
+                  (m.planName == null ? 'mo.alAceptar' : 'mo.alAceptarPlan').trParams({'a': m.planName ?? ''}),
             ),
             Row(children: [
               Expanded(
                 child: AppButton.secondary(
                   onPressed: _busy == null
-                      ? () => _apply(_service.decline(m.memberId), m.memberId, 'Invitación rechazada.')
+                      ? () => _apply(_service.decline(m.memberId), m.memberId, 'myOrganizations.invitacionRechazada'.tr)
                       : null,
                   expand: true,
-                  child: const Text('Rechazar'),
+                  child: Text('myOrganizations.rechazar'.tr),
                 ),
               ),
               const SizedBox(width: AppSpace.s8),
@@ -175,7 +175,7 @@ class _MyOrganizationsScreenState extends State<MyOrganizationsScreen> {
                   onPressed: _busy == null && m.cannotAcceptReason == null ? () => _accept(m) : null,
                   loading: _busy == m.memberId,
                   expand: true,
-                  child: const Text('Aceptar'),
+                  child: Text('myOrganizations.aceptar'.tr),
                 ),
               ),
             ]),
@@ -199,12 +199,12 @@ abstract final class OrgInvitationPrompt {
     final first = pending.first;
     final open = await AppDialog.confirm(
       context,
-      title: pending.length == 1 ? '${first.organizationName} te invita' : 'Tienes ${pending.length} invitaciones',
+      title: pending.length == 1 ? 'myOrganizations.teInvita'.trParams({'a': '${first.organizationName}'}) : 'myOrganizations.tienesInvitaciones'.trParams({'a': '${pending.length}'}),
       message: pending.length == 1
-          ? 'Te invitaron como ${orgRoleLabel(first.role).toLowerCase()}. Revisa la invitación para aceptarla o rechazarla.'
-          : 'Federaciones, ligas o clubes te invitaron a unirte. Revísalas para aceptarlas o rechazarlas.',
-      confirmLabel: 'Ver invitación',
-      cancelLabel: 'Más tarde',
+          ? 'myOrganizations.teInvitaronComoRevisa'.trParams({'a': '${orgRoleLabel(first.role).toLowerCase()}'})
+          : 'myOrganizations.federacionesLigasClubesTe'.tr,
+      confirmLabel: 'myOrganizations.verInvitacion'.tr,
+      cancelLabel: 'myOrganizations.masTarde'.tr,
       icon: Icons.account_balance_outlined,
     );
     if (open && context.mounted) {

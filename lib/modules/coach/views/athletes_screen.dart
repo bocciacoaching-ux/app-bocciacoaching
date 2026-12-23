@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../data/models/team_member.dart';
@@ -112,7 +113,7 @@ class _CareerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-        message: 'Exportar hoja de vida deportiva',
+        message: 'athletes.exportarHojaVidaDeportiva'.tr,
         child: Material(
           color: AppColors.primary10,
           shape: const CircleBorder(),
@@ -301,7 +302,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                 children: [
                   _SpeedDialOption(
                     heroTag: 'invite_athlete',
-                    label: 'Invitar atleta',
+                    label: 'athletes.invitarAtleta'.tr,
                     icon: Icons.email_outlined,
                     backgroundColor: AppColors.secondary,
                     foregroundColor: AppColors.onSecondary,
@@ -313,7 +314,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
                   const SizedBox(height: AppSpace.s8),
                   _SpeedDialOption(
                     heroTag: 'add_athlete',
-                    label: 'Registrar atleta',
+                    label: 'athletes.registrarAtleta'.tr,
                     icon: Icons.person_add_outlined,
                     backgroundColor: AppColors.primaryFill,
                     foregroundColor: AppColors.onColor,
@@ -332,7 +333,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
         FloatingActionButton(
           heroTag: 'main_fab',
           onPressed: () => setState(() => _fabOpen = !_fabOpen),
-          tooltip: _fabOpen ? 'Cerrar acciones' : 'Agregar',
+          tooltip: _fabOpen ? 'athletes.cerrarAcciones'.tr : 'eq.agregar'.tr,
           backgroundColor: AppColors.primaryFill,
           foregroundColor: AppColors.onColor,
           child: AnimatedRotation(
@@ -357,7 +358,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
     );
     if (!added || !mounted) return;
     if (team != null) tp.fetchMembers(team.teamId);
-    showMacroSnack(context, 'Deportista registrado en el equipo', success: true);
+    showMacroSnack(context, 'athletes.deportistaRegistradoEquipo'.tr, success: true);
   }
 
   // ── Formulario para invitar atleta ──────────────────────────────────────
@@ -391,7 +392,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
             ),
             const SizedBox(height: AppSpace.s16),
             Text(
-              tp.membersErrorMessage ?? 'No se pudieron cargar los atletas.',
+              tp.membersErrorMessage ?? 'athletes.noPudieronCargarAtletas'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm, height: 1.5),
             ),
@@ -399,7 +400,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
             AppButton.primary(onPressed: () {
                 final selected = tp.selectedTeam;
                 if (selected != null) tp.fetchMembers(selected.teamId);
-              }, icon: const Icon(Icons.refresh_rounded), expand: true, child: const Text('Reintentar', style: TextStyle(fontWeight: FontWeight.bold))),
+              }, icon: const Icon(Icons.refresh_rounded), expand: true, child: Text('ic.reintentar'.tr, style: TextStyle(fontWeight: FontWeight.bold))),
           ],
         ),
       ),
@@ -413,7 +414,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
     final tp = context.read<TeamProvider>();
     final team = tp.selectedTeam;
     if (team == null || tp.members.isEmpty) {
-      showMacroSnack(context, 'Selecciona un equipo con deportistas.', error: true);
+      showMacroSnack(context, 'athletes.seleccionaEquipoConDeportistas'.tr, error: true);
       return;
     }
     final missing = tp.members.where((m) => !m.sizes.hasGarments).length;
@@ -428,12 +429,12 @@ class _AthletesScreenState extends State<AthletesScreen> {
       showMacroSnack(
         context,
         missing > 0
-            ? 'Tallas exportadas ($name). $missing ${missing == 1 ? 'deportista no ha' : 'deportistas no han'} registrado sus tallas.'
-            : 'Tallas exportadas: $name',
+            ? (missing == 1 ? 'ath.tallasFalta1' : 'ath.tallasFaltanN').trParams({'a': name, 'b': '$missing'})
+            : 'ath.tallasExportadas'.trParams({'a': name}),
         success: missing == 0,
       );
     } catch (_) {
-      if (mounted) showMacroSnack(context, 'No se pudo generar el Excel de tallas.', error: true);
+      if (mounted) showMacroSnack(context, 'athletes.noPudoGenerarExcel'.tr, error: true);
     } finally {
       if (mounted) setState(() => _exportingSizes = false);
     }
@@ -448,7 +449,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
       automaticallyImplyLeading: false,
       leading: AppScaffold.usesPersistentDrawer(context)
           ? null
-          : IconButton(tooltip: 'Abrir menú',
+          : IconButton(tooltip: 'athletes.abrirMenu'.tr,
               icon: Icon(Icons.menu, color: AppColors.textSecondary),
               onPressed: () => _scaffoldKey.currentState?.openDrawer(),
             ),
@@ -461,7 +462,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
         ),
       actions: [
         IconButton(
-          tooltip: 'Tallas del equipo (Excel)',
+          tooltip: 'athletes.tallasEquipoExcel'.tr,
           icon: _exportingSizes
               ? SizedBox(
                   width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
@@ -485,7 +486,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
     return TextField(
                   onChanged: (v) => setState(() => _search = v),
                   decoration: InputDecoration(
-                    hintText: 'Busca atleta o clasificación',
+                    hintText: 'athletes.buscaAtletaClasificacion'.tr,
                     hintStyle: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary),
                     prefixIcon: Icon(Icons.search, size: 20, color: AppColors.iconMuted),
                     filled: true,
@@ -714,7 +715,7 @@ class _AthletesScreenState extends State<AthletesScreen> {
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Icon(icon, size: 20, color: active ? AppColors.onColor : AppColors.iconMuted,
-            semanticLabel: mode == _ViewMode.cards ? 'Ver como tarjetas' : 'Ver como tabla'),
+            semanticLabel: mode == _ViewMode.cards ? 'athletes.verComoTarjetas'.tr : 'athletes.verComoTabla'.tr),
       ),
     );
   }
@@ -815,9 +816,9 @@ class _AthletesScreenState extends State<AthletesScreen> {
         children: [
           Icon(Icons.search_off_rounded, size: 60, color: AppColors.border),
           SizedBox(height: AppSpace.s12),
-          Text('Sin resultados', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary, fontSize: AppType.bodyLg)),
+          Text('athletes.sinResultados'.tr, style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary, fontSize: AppType.bodyLg)),
           SizedBox(height: AppSpace.s4),
-          Text('Intenta con otro nombre o ajusta los filtros',
+          Text('athletes.intentaConOtroNombre'.tr,
               style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
         ],
       ),
@@ -1106,8 +1107,8 @@ class _AthleteTableHeader extends StatelessWidget {
       child: Row(children: [
         h('Deportista', _colAthlete),
         h('Medallas', _colMedals),
-        h('País', _colCountry),
-        h('Clasificación', _colClass),
+        h('register.pais'.tr, _colCountry),
+        h('comp.clasificacion'.tr, _colClass),
         h('Promedio', _colScore),
         h('Estado', _colStatus),
         const SizedBox(width: 78),

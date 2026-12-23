@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -84,7 +85,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
           title: Text(title),
           content: Text(body),
           actions: [
-            TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Volver')),
+            TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text('bn.volver'.tr)),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.error),
               onPressed: () => Navigator.of(c).pop(true),
@@ -97,10 +98,10 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
 
   Future<void> _remove(TeamCoach c, {required bool leaving}) async {
     final ok = leaving
-        ? await _confirm('¿Salir del equipo?',
-            'Dejarás de ver a los deportistas, entrenamientos y evaluaciones de ${_team.nameTeam}.', 'Salir del equipo')
-        : await _confirm('¿Quitar a ${c.name}?',
-            '${c.name} dejará de ser entrenador de ${_team.nameTeam} y ya no verá su información.', 'Quitar');
+        ? await _confirm('teamCoaches.salirEquipo'.tr,
+            'teamCoaches.dejarasVerDeportistasEntrenamien'.trParams({'a': '${_team.nameTeam}'}), 'teamCoaches.salirEquipo2'.tr)
+        : await _confirm('teamCoaches.quitar'.trParams({'a': '${c.name}'}),
+            'teamCoaches.dejaraSerEntrenadorYa'.trParams({'a': '${c.name}', 'b': '${_team.nameTeam}'}), 'Quitar');
     if (!ok || !mounted) return;
     setState(() => _busy.add(c.userId));
     final r = await _service.removeCoach(_team.teamId, c.userId);
@@ -120,17 +121,17 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
     final r = await _service.resend(_team.teamId, p.invitationId);
     if (!mounted) return;
     setState(() => _busy.remove(p.invitationId));
-    showMacroSnack(context, r.ok ? (r.message ?? 'Invitación reenviada.') : r.error!, success: r.ok, error: !r.ok);
+    showMacroSnack(context, r.ok ? (r.message ?? 'mi.invitacionReenviada'.tr) : r.error!, success: r.ok, error: !r.ok);
     if (r.ok) _load();
   }
 
   Future<void> _cancel(PendingTeamInvitation p) async {
     final ok = await _confirm(
-      'Cancelar invitación',
+      'mi.cancelarInvitacion'.tr,
       p.hasAccount
-          ? '${p.displayName} ya no verá la invitación en sus notificaciones.'
-          : 'El enlace del correo enviado a ${p.email} dejará de funcionar.',
-      'Cancelar invitación',
+          ? 'athleteAddDialogs.yaNoVeraInvitacion'.trParams({'a': '${p.displayName}'})
+          : 'athleteAddDialogs.enlaceCorreoEnviadoDejara'.trParams({'a': '${p.email}'}),
+      'mi.cancelarInvitacion'.tr,
     );
     if (!ok || !mounted) return;
     setState(() => _busy.add(p.invitationId));
@@ -140,7 +141,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
       _busy.remove(p.invitationId);
       if (r.ok) _pending = _pending.where((x) => x.invitationId != p.invitationId).toList();
     });
-    showMacroSnack(context, r.ok ? (r.message ?? 'Invitación cancelada.') : r.error!, success: r.ok, error: !r.ok);
+    showMacroSnack(context, r.ok ? (r.message ?? 'athleteAddDialogs.invitacionCancelada'.tr) : r.error!, success: r.ok, error: !r.ok);
   }
 
   @override
@@ -155,7 +156,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.white,
         elevation: 0,
-        title: Text('Entrenadores del equipo',
+        title: Text('teamCoaches.entrenadoresEquipo'.tr,
             style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: AppType.titleSm)),
       ),
       body: RefreshIndicator(
@@ -186,7 +187,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
                 FilledButton.icon(
                   onPressed: _invite,
                   icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
-                  label: const Text('Invitar entrenador'),
+                  label: Text('athleteAddDialogs.invitarEntrenador'.tr),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
@@ -201,7 +202,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
                       ? null
                       : () => _remove(d.coaches.firstWhere((c) => c.userId == me), leaving: true),
                   icon: const Icon(Icons.logout_rounded, size: 18),
-                  label: const Text('Salir del equipo'),
+                  label: Text('teamCoaches.salirEquipo2'.tr),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.error,
                     side: BorderSide(color: AppColors.error.withValues(alpha: 0.4)),
@@ -256,7 +257,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
     );
     if (!many) return card;
     return PopupMenuButton<Team>(
-      tooltip: 'Cambiar de equipo',
+      tooltip: 'teamCoaches.cambiarEquipo'.tr,
       onSelected: _pickTeam,
       position: PopupMenuPosition.under,
       itemBuilder: (_) => [
@@ -302,7 +303,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
     final mine = c.userId == me;
     final busy = _busy.contains(c.userId);
     final subtitle = c.isOwner
-        ? 'Responsable del equipo'
+        ? 'teamCoaches.responsableEquipo'.tr
         : c.since != null
             ? 'Entrenador · desde ${_date(c.since!)}'
             : 'Entrenador';
@@ -313,7 +314,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
         const SizedBox(width: AppSpace.s12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(mine ? '${c.name} (tú)' : c.name,
+            Text(mine ? 'teamCoaches.tu'.trParams({'a': '${c.name}'}) : c.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.body, color: AppColors.textPrimary)),
@@ -324,14 +325,14 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.s8, vertical: 3),
             decoration: BoxDecoration(color: AppColors.primary10, borderRadius: BorderRadius.circular(AppRadius.xl)),
-            child: Text('Responsable',
+            child: Text('teamCoaches.responsable'.tr,
                 style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: AppColors.primary)),
           )
         else if (busy)
           const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
         else if (canManage)
           PopupMenuButton<String>(
-            tooltip: 'Opciones',
+            tooltip: 'mi.opciones'.tr,
             icon: Icon(Icons.more_vert_rounded, color: AppColors.iconMuted),
             onSelected: (_) => _remove(c, leaving: false),
             itemBuilder: (_) => [
@@ -340,7 +341,7 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
                 child: Row(children: [
                   Icon(Icons.person_remove_outlined, size: 18, color: AppColors.error),
                   const SizedBox(width: AppSpace.s8),
-                  const Text('Quitar del equipo'),
+                  Text('athleteProfile.quitarEquipo'.tr),
                 ]),
               ),
             ],
@@ -352,10 +353,10 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
   Widget _pendingRow(PendingTeamInvitation p) {
     final busy = _busy.contains(p.invitationId);
     final status = p.hasAccount
-        ? 'Tiene cuenta · en sus notificaciones'
+        ? 'athleteAddDialogs.tieneCuentaSusNotificaciones'.tr
         : p.expired
-            ? 'Sin cuenta · la invitación venció'
-            : 'Sin cuenta · esperando que la cree';
+            ? 'athleteAddDialogs.sinCuentaInvitacionVencio'.tr
+            : 'athleteAddDialogs.sinCuentaEsperandoCree'.tr;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
       child: Row(children: [
@@ -383,12 +384,12 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
           )
         else ...[
           IconButton(
-            tooltip: p.hasAccount ? 'Recordar invitación' : 'Reenviar correo',
+            tooltip: p.hasAccount ? 'athleteAddDialogs.recordarInvitacion'.tr : 'athleteAddDialogs.reenviarCorreo'.tr,
             onPressed: () => _resend(p),
             icon: Icon(Icons.refresh_rounded, size: 20, color: AppColors.primary),
           ),
           IconButton(
-            tooltip: 'Cancelar invitación',
+            tooltip: 'mi.cancelarInvitacion'.tr,
             onPressed: () => _cancel(p),
             icon: Icon(Icons.close_rounded, size: 20, color: AppColors.iconMuted),
           ),
@@ -409,10 +410,10 @@ class _TeamCoachesScreenState extends State<TeamCoachesScreen> {
           Expanded(
             child: Text(
               _team.isOrganizationTeam
-                  ? 'Este equipo es de ${_team.organizationName ?? 'una entidad'}. Los atletas y entrenadores solo los agrega la entidad.'
+                  ? 'tc.equipoDeEntidad'.trParams({'a': _team.organizationName ?? 'tc.unaEntidad'.tr})
                   : canManage
-                  ? 'Los entrenadores invitados ven y gestionan a los deportistas, entrenamientos y evaluaciones de este equipo. Solo tú (el responsable) puedes invitar o quitar entrenadores.'
-                  : 'Como entrenador invitado ves y gestionas a los deportistas, entrenamientos y evaluaciones de este equipo. Solo el responsable invita o quita entrenadores.',
+                  ? 'teamCoaches.entrenadoresInvitadosVenGestiona'.tr
+                  : 'teamCoaches.comoEntrenadorInvitadoVes'.tr,
               style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textPrimary, height: 1.35),
             ),
           ),

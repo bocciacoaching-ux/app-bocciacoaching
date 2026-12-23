@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:boccia_coaching_app/core/theme/app_dimens.dart';
 
@@ -37,15 +38,15 @@ Future<DateTimeRange?> pickDateRange(
     lastDate: last,
     initialDateRange: initial,
     currentDate: DateTime.now(),
-    helpText: helpText ?? 'Fecha inicial y fecha final',
-    saveText: 'Listo',
-    cancelText: 'Cancelar',
-    confirmText: 'Listo',
-    fieldStartLabelText: 'Fecha inicial',
-    fieldEndLabelText: 'Fecha final',
-    fieldStartHintText: 'dd/mm/aaaa',
-    fieldEndHintText: 'dd/mm/aaaa',
-    errorInvalidRangeText: 'La fecha final no puede ser antes de la inicial',
+    helpText: helpText ?? 'dateRangePick.fechaInicialFechaFinal'.tr,
+    saveText: 'athleteAddDialogs.listo'.tr,
+    cancelText: 'comun.cancelar'.tr,
+    confirmText: 'athleteAddDialogs.listo'.tr,
+    fieldStartLabelText: 'dateRangePick.fechaInicial'.tr,
+    fieldEndLabelText: 'dateRangePick.fechaFinal'.tr,
+    fieldStartHintText: 'editProfile.ddMmAaaa'.tr,
+    fieldEndHintText: 'editProfile.ddMmAaaa'.tr,
+    errorInvalidRangeText: 'dateRangePick.fechaFinalNoPuede'.tr,
     builder: (ctx, child) {
       final size = MediaQuery.sizeOf(ctx);
       if (size.width < 600 || child == null) return child ?? const SizedBox.shrink();

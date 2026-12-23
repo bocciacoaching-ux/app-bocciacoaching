@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/team.dart';
@@ -83,7 +84,7 @@ class TeamProvider extends ChangeNotifier {
       _status = TeamLoadingStatus.success;
     } else {
       _errorMessage =
-          'No se pudieron cargar los equipos. Verifica tu conexión e intenta de nuevo.';
+          'team.noPudieronCargarEquipos'.tr;
       _status = TeamLoadingStatus.error;
     }
 
@@ -124,7 +125,7 @@ class TeamProvider extends ChangeNotifier {
       _membersStatus = TeamLoadingStatus.success;
     } else {
       _membersErrorMessage =
-          'No se pudieron cargar los atletas. Verifica tu conexión e intenta de nuevo.';
+          'team.noPudieronCargarAtletas'.tr;
       _membersStatus = TeamLoadingStatus.error;
     }
 

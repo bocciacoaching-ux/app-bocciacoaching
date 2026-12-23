@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -112,7 +113,7 @@ class _LocationPickerState extends State<LocationPicker> {
   Future<void> _pickCountry() async {
     final c = await showGeoSheet<GeoCountry>(
       context,
-      title: 'País',
+      title: 'register.pais'.tr,
       load: _geo.countries,
       label: (c) => c.name,
       leading: (c) => c.flag,
@@ -187,9 +188,9 @@ class _LocationPickerState extends State<LocationPicker> {
     final muni = _country?.hasMunicipalities == true;
     final fields = <Widget>[
       _GeoField(
-        decoration: _dec('País', Icons.public_rounded),
+        decoration: _dec('register.pais'.tr, Icons.public_rounded),
         value: hasCountry ? '${_country?.flag ?? ''} ${_value.countryName ?? _value.countryCode}'.trim() : null,
-        placeholder: 'Selecciona el país',
+        placeholder: 'locationPicker.seleccionaPais'.tr,
         enabled: widget.enabled,
         onTap: _pickCountry,
         onClear: hasCountry && widget.enabled
@@ -204,7 +205,7 @@ class _LocationPickerState extends State<LocationPicker> {
         _GeoField(
           decoration: _dec(_subLabel, Icons.map_outlined),
           value: _value.subdivisionName,
-          placeholder: hasCountry ? 'Selecciona' : 'Primero el país',
+          placeholder: hasCountry ? 'editProfile.selecciona'.tr : 'locationPicker.primeroPais'.tr,
           enabled: widget.enabled && hasCountry,
           onTap: _pickSubdivision,
           onClear: _value.subdivisionCode != null && widget.enabled
@@ -220,7 +221,7 @@ class _LocationPickerState extends State<LocationPicker> {
             ? _GeoField(
                 decoration: _dec(_munLabel, Icons.location_city_rounded),
                 value: _value.municipalityName,
-                placeholder: _value.subdivisionCode == null ? 'Primero el ${_subLabel.toLowerCase()}' : 'Selecciona',
+                placeholder: _value.subdivisionCode == null ? 'locationPicker.primero'.trParams({'a': '${_subLabel.toLowerCase()}'}) : 'editProfile.selecciona'.tr,
                 enabled: widget.enabled && _value.subdivisionCode != null,
                 onTap: _pickMunicipality,
                 onClear: _value.municipalityCode != null && widget.enabled
@@ -237,7 +238,7 @@ class _LocationPickerState extends State<LocationPicker> {
                 enabled: widget.enabled && hasCountry,
                 textCapitalization: TextCapitalization.words,
                 maxLength: 100,
-                decoration: _dec('Ciudad', Icons.location_city_rounded, hint: hasCountry ? 'Escribe la ciudad' : 'Primero el país')
+                decoration: _dec('Ciudad', Icons.location_city_rounded, hint: hasCountry ? 'locationPicker.escribeCiudad'.tr : 'locationPicker.primeroPais'.tr)
                     .copyWith(counterText: ''),
                 onChanged: (t) => _emit(GeoLocation(
                   countryCode: _value.countryCode,
@@ -291,16 +292,17 @@ class PlaceSearchField extends StatefulWidget {
   /// Código guardado: municipio (DIVIPOLA/IBGE), ISO 3166-2 o país.
   final String? initialCode;
   final ValueChanged<GeoLocation?> onChanged;
-  final String label;
+  final String? _label;
+  String get label => _label ?? 'lp.ciudad'.tr;
   final GeoDecoration? decoration;
 
   const PlaceSearchField({
     super.key,
     this.initialCode,
     required this.onChanged,
-    this.label = 'Ciudad',
+    String? label,
     this.decoration,
-  });
+  }) : _label = label;
 
   @override
   State<PlaceSearchField> createState() => _PlaceSearchFieldState();
@@ -338,7 +340,7 @@ class _PlaceSearchFieldState extends State<PlaceSearchField> {
     return _GeoField(
       decoration: dec,
       value: _value?.display,
-      placeholder: 'Busca ciudad, departamento o país',
+      placeholder: 'locationPicker.buscaCiudadDepartamentoPais'.tr,
       onTap: _open,
       onClear: _value == null
           ? null
@@ -425,7 +427,7 @@ class _PlaceSearchSheetState extends State<_PlaceSearchSheet> {
             .take(6)
             .toList();
     return _SheetFrame(
-      title: 'Buscar lugar',
+      title: 'locationPicker.buscarLugar'.tr,
       search: TextField(
         controller: _ctrl,
         autofocus: true,
@@ -433,14 +435,14 @@ class _PlaceSearchSheetState extends State<_PlaceSearchSheet> {
           setState(() {});
           _onQuery(v);
         },
-        decoration: _searchDecoration('Montería, Antioquia, Brasil…'),
+        decoration: _searchDecoration('locationPicker.monteriaAntioquiaBrasil'.tr),
       ),
       child: _ctrl.text.trim().length < 2
-          ? const _SheetHint('Escribe al menos 2 letras. Aparecen los municipios de Colombia y Brasil y las localidades de Argentina.')
+          ? _SheetHint('locationPicker.escribeMenos2Letras'.tr)
           : _loading && _results.isEmpty && countryMatches.isEmpty
               ? const Center(child: Padding(padding: EdgeInsets.all(AppSpace.s24), child: CircularProgressIndicator()))
               : (_results.isEmpty && countryMatches.isEmpty)
-                  ? _SheetHint(_error ?? 'Sin resultados.')
+                  ? _SheetHint(_error ?? 'locationPicker.sinResultados'.tr)
                   : ListView(
                       shrinkWrap: true,
                       children: [
@@ -448,7 +450,7 @@ class _PlaceSearchSheetState extends State<_PlaceSearchSheet> {
                           ListTile(
                             leading: Text(c.flag, style: const TextStyle(fontSize: AppType.title)),
                             title: Text(c.name),
-                            subtitle: const Text('País'),
+                            subtitle: Text('register.pais'.tr),
                             onTap: () => Navigator.pop(context, GeoLocation(countryCode: c.code, countryName: c.name)),
                           ),
                         for (final p in _results)
@@ -501,7 +503,7 @@ class _GeoField extends StatelessWidget {
           enabled: enabled,
           suffixIcon: onClear != null
               ? IconButton(
-                  tooltip: 'Quitar',
+                  tooltip: 'eq.quitar'.tr,
                   icon: const Icon(Icons.close_rounded, size: 18),
                   onPressed: onClear,
                 )
@@ -557,7 +559,7 @@ class _SheetFrame extends StatelessWidget {
                     Expanded(
                       child: Text(title, style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w700)),
                     ),
-                    IconButton(tooltip: 'Cerrar', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
+                    IconButton(tooltip: 'comun.cerrar'.tr, onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
                   ],
                 ),
               ),
@@ -683,7 +685,7 @@ class _GeoListSheetState<T> extends State<_GeoListSheet<T>> {
                 TextButton.icon(
                   onPressed: () => setState(() => _future = widget.load()),
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Reintentar'),
+                  label: Text('ic.reintentar'.tr),
                 ),
               ],
             );
@@ -692,7 +694,7 @@ class _GeoListSheetState<T> extends State<_GeoListSheet<T>> {
           final items = _q.isEmpty
               ? all
               : all.where((e) => widget.searchKeys(e).any((k) => normalizeGeo(k).contains(_q))).toList();
-          if (items.isEmpty) return const _SheetHint('Sin resultados.');
+          if (items.isEmpty) return _SheetHint('locationPicker.sinResultados'.tr);
           return ListView.builder(
             itemCount: items.length,
             itemBuilder: (_, i) {

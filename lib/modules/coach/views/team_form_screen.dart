@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -113,8 +114,8 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
     final choice = await ProfileImagePicker.pickOrRemove(
       context,
       canRemove: _hasPhoto,
-      title: 'Foto del equipo',
-      removeSubtitle: 'Volver a mostrar el escudo',
+      title: 'teamForm.fotoEquipo'.tr,
+      removeSubtitle: 'teamForm.volverMostrarEscudo'.tr,
       frontCamera: false,
     );
     if (choice == null || !mounted) return;
@@ -129,7 +130,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
     final bytes = await file.readAsBytes();
     if (!mounted) return;
     if (bytes.length > _maxPhotoBytes) {
-      showMacroSnack(context, 'La foto supera el máximo de 2 MB. Elige una más liviana.', error: true);
+      showMacroSnack(context, 'teamForm.fotoSuperaMaximo2'.tr, error: true);
       return;
     }
     _set(() {
@@ -149,14 +150,14 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
     final formOk = _formKey.currentState!.validate();
     if (!formOk || !_hasCategory) {
       setState(() => _errorMessage = !_hasCategory
-          ? 'Elige al menos una categoría o modalidad que entrenará el equipo.'
-          : 'Revisa los campos marcados.');
+          ? 'teamForm.eligeMenosCategoriaModalidad'.tr
+          : 'teamForm.revisaCamposMarcados'.tr);
       return;
     }
 
     final session = context.read<SessionProvider>().session;
     if (session == null) {
-      setState(() => _errorMessage = 'Sesión no válida. Vuelve a iniciar sesión.');
+      setState(() => _errorMessage = 'teamForm.sesionNoValidaVuelve'.tr);
       return;
     }
 
@@ -186,7 +187,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
       setState(() {
         _isSaving = false;
         _errorMessage = result.message ??
-            (_isEditing ? 'No se pudo actualizar el equipo. Intenta nuevamente.' : 'No se pudo crear el equipo. Intenta nuevamente.');
+            (_isEditing ? 'teamForm.noPudoActualizarEquipo'.tr : 'teamForm.noPudoCrearEquipo'.tr);
       });
       return;
     }
@@ -205,11 +206,11 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('¿Salir sin guardar?'),
-        content: const Text('Perderás los cambios que hiciste en el equipo.'),
+        title: Text('teamForm.salirSinGuardar'.tr),
+        content: Text('teamForm.perderasCambiosHicisteEquipo'.tr),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Seguir editando')),
-          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Salir')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('communityProfileEdit.seguirEditando'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('changePassword.salir'.tr)),
         ],
       ),
     );
@@ -236,7 +237,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
           backgroundColor: AppColors.surface,
           elevation: AppElevation.none,
           title: Text(
-            _isEditing ? 'Editar equipo' : 'Nuevo equipo',
+            _isEditing ? 'eq.editarTitulo'.tr : 'teamForm.nuevoEquipo'.tr,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
@@ -248,15 +249,15 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
             child: LayoutBuilder(builder: (context, c) {
               final wide = c.maxWidth >= 860;
               final left = [
-                _section('Información general', Icons.info_outline_rounded, _generalCard()),
+                _section('teamForm.informacionGeneral'.tr, Icons.info_outline_rounded, _generalCard()),
                 _section('Nivel', Icons.account_tree_outlined, _levelCard(),
-                    subtitle: 'Club local, liga, regional o federación nacional'),
-                _section('Ubicación', Icons.place_outlined, _locationCard(),
-                    subtitle: 'País, departamento o estado y municipio'),
+                    subtitle: 'teamForm.clubLocalLigaRegional'.tr),
+                _section('editProfile.ubicacion'.tr, Icons.place_outlined, _locationCard(),
+                    subtitle: 'teamForm.paisDepartamentoEstadoMunicipio'.tr),
               ];
               final right = [
-                _section('Categorías', Icons.workspace_premium_outlined, _categoriesCard(),
-                    subtitle: 'Clasificaciones que entrenará el equipo'),
+                _section('eq.categorias'.tr, Icons.workspace_premium_outlined, _categoriesCard(),
+                    subtitle: 'teamForm.clasificacionesEntrenaraEquipo'.tr),
                 _section('Modalidades', Icons.groups_outlined, _modalitiesCard()),
               ];
               return ListView(
@@ -308,12 +309,12 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
       icon: _isEditing ? Icons.edit_outlined : Icons.group_add_outlined,
       title: name.isEmpty ? (_isEditing ? 'Editar equipo' : 'Nuevo equipo') : name,
       subtitle: _isEditing
-          ? 'Actualiza la foto, los datos, la ubicación y las categorías.'
-          : 'Registra tu equipo de boccia: foto, datos, ubicación y categorías.',
+          ? 'teamForm.actualizaFotoDatosUbicacion'.tr
+          : 'teamForm.registraTuEquipoBoccia'.tr,
       chips: [
         if (categories.isNotEmpty) MacroHeaderChip(icon: Icons.workspace_premium_outlined, label: categories.join(' · '), highlight: true),
-        if (_pairs) const MacroHeaderChip(icon: Icons.people_outline, label: 'Parejas'),
-        if (_teams) const MacroHeaderChip(icon: Icons.groups_outlined, label: 'Equipos'),
+        if (_pairs) MacroHeaderChip(icon: Icons.people_outline, label: 'comp.parejas'.tr),
+        if (_teams) MacroHeaderChip(icon: Icons.groups_outlined, label: 'menu.equipos'.tr),
         if (place.isNotEmpty) MacroHeaderChip(icon: Icons.place_outlined, label: place),
       ],
       bottom: Padding(
@@ -326,15 +327,15 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Foto del equipo',
+                  Text('teamForm.fotoEquipo'.tr,
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: AppType.body)),
                   const SizedBox(height: AppSpace.s4),
                   Text(
-                    _hasPhoto ? 'Toca la foto para cambiarla o quitarla.' : 'Toma una foto o elígela de la galería (máx. 2 MB).',
+                    _hasPhoto ? 'teamForm.tocaFotoParaCambiarla'.tr : 'teamForm.tomaFotoEligelaGaleria'.tr,
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: AppType.label, height: 1.35),
                   ),
                   const SizedBox(height: AppSpace.s8),
-                  AppButton.secondary(onPressed: _isSaving ? null : _pickPhoto, icon: Icon(_hasPhoto ? Icons.photo_camera_outlined : Icons.add_a_photo_outlined, size: 18), color: Colors.white, child: Text(_hasPhoto ? 'Cambiar foto' : 'Agregar foto')),
+                  AppButton.secondary(onPressed: _isSaving ? null : _pickPhoto, icon: Icon(_hasPhoto ? Icons.photo_camera_outlined : Icons.add_a_photo_outlined, size: 18), color: Colors.white, child: Text(_hasPhoto ? 'profile.cambiarFoto'.tr : 'teamForm.agregarFoto'.tr)),
                 ],
               ),
             ),
@@ -367,13 +368,13 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
           : Text(initials, style: const TextStyle(color: Colors.white, fontSize: AppType.headlineLg, fontWeight: FontWeight.w800)),
     );
     final Widget image = _newPhoto != null
-        ? ClipRRect(borderRadius: radius, child: Image.memory(_newPhoto!, width: size, height: size, fit: BoxFit.cover, semanticLabel: 'Foto del equipo'))
+        ? ClipRRect(borderRadius: radius, child: Image.memory(_newPhoto!, width: size, height: size, fit: BoxFit.cover, semanticLabel: 'teamForm.fotoEquipo'.tr))
         : (!_removePhoto && (_currentImage ?? '').isNotEmpty)
             ? AppImage(source: _currentImage, width: size, height: size, borderRadius: radius, fallback: fallback)
             : fallback;
     return Semantics(
       button: true,
-      label: 'Foto del equipo',
+      label: 'teamForm.fotoEquipo'.tr,
       child: InkWell(
         onTap: _isSaving ? null : _pickPhoto,
         borderRadius: radius,
@@ -450,12 +451,12 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               textInputAction: TextInputAction.next,
               maxLength: 100,
               onChanged: (_) => setState(() {}),
-              decoration: _dec('Nombre del equipo *', Icons.shield_outlined, hint: 'Ej. Selección Córdoba de Boccia')
+              decoration: _dec('teamForm.nombreEquipo'.tr, Icons.shield_outlined, hint: 'teamForm.ejSeleccionCordobaBoccia'.tr)
                   .copyWith(counterText: ''),
               validator: (v) {
                 final value = v?.trim() ?? '';
-                if (value.isEmpty) return 'Escribe el nombre del equipo';
-                if (value.length < 3) return 'Mínimo 3 caracteres';
+                if (value.isEmpty) return 'teamForm.escribeNombreEquipo'.tr;
+                if (value.length < 3) return 'teamForm.minimo3Caracteres'.tr;
                 return null;
               },
             ),
@@ -466,8 +467,8 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               maxLines: 5,
               maxLength: _maxDescription,
               textCapitalization: TextCapitalization.sentences,
-              decoration: _dec('Descripción (opcional)', Icons.notes_rounded,
-                  hint: 'Objetivos, sede de entrenamiento, logros…'),
+              decoration: _dec('communityProfileEdit.descripcionOpcional'.tr, Icons.notes_rounded,
+                  hint: 'teamForm.objetivosSedeEntrenamientoLogros'.tr),
             ),
           ],
         ),
@@ -487,8 +488,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.s8),
                 child: Text(
-                  'Guardado antes como "${[_legacyRegion, _legacyCountry].whereType<String>().join(', ')}". '
-                  'Elige el país de la lista para completarlo.',
+                  'tf.guardadoAntes'.trParams({'a': [_legacyRegion, _legacyCountry].whereType<String>().join(', ')}),
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                 ),
               ),
@@ -496,12 +496,12 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         ),
       );
 
-  static const _categoryInfo = {
-    'BC1': 'Lanza con la mano o el pie; puede tener asistente.',
-    'BC2': 'Lanza con la mano, sin asistente.',
-    'BC3': 'Lanza con canaleta y asistente.',
-    'BC4': 'Lanza sin asistente; discapacidad no cerebral.',
-  };
+  static Map<String, String> get _categoryInfo => {
+        'BC1': 'tf.bc1'.tr,
+        'BC2': 'tf.bc2'.tr,
+        'BC3': 'tf.bc3'.tr,
+        'BC4': 'tf.bc4'.tr,
+      };
 
   Widget _categoriesCard() {
     final items = <(String, bool, ValueChanged<bool>)>[
@@ -536,11 +536,11 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
   }
 
   Widget _levelCard() {
-    const items = [
-      ('club', 'Club local', 'Club o escuela del municipio.', Icons.home_work_outlined),
-      ('liga', 'Liga', 'Liga departamental o estatal.', Icons.emoji_events_outlined),
-      ('regional', 'Regional', 'Selección o centro regional.', Icons.map_outlined),
-      ('federacion', 'Federación nacional', 'Selección o federación del país.', Icons.flag_outlined),
+    final items = [
+      ('club', 'tf.nivelClub'.tr, 'tf.nivelClubSub'.tr, Icons.home_work_outlined),
+      ('liga', 'tf.nivelLiga'.tr, 'tf.nivelLigaSub'.tr, Icons.emoji_events_outlined),
+      ('regional', 'tf.nivelRegional'.tr, 'tf.nivelRegionalSub'.tr, Icons.map_outlined),
+      ('federacion', 'tf.nivelFederacion'.tr, 'tf.nivelFederacionSub'.tr, Icons.flag_outlined),
     ];
     return MacroCard(
       child: Column(
@@ -558,7 +558,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
           ],
           const SizedBox(height: AppSpace.s8),
           Text(
-            'Los entrenadores de un atleta pueden ser de equipos de distintos niveles; todos ven su mismo macro.',
+            'teamForm.entrenadoresAtletaPuedenSer'.tr,
             style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
           ),
         ],
@@ -570,8 +570,8 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         child: Column(
           children: [
             _ToggleTile(
-              title: 'Parejas',
-              subtitle: 'Dos atletas por lado (BC3 o BC4).',
+              title: 'comp.parejas'.tr,
+              subtitle: 'teamForm.dosAtletasPorLado'.tr,
               icon: Icons.people_outline,
               selected: _pairs,
               onTap: () => _set(() => _pairs = !_pairs),
@@ -579,8 +579,8 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
             ),
             const SizedBox(height: AppSpace.s8),
             _ToggleTile(
-              title: 'Equipos',
-              subtitle: 'Tres atletas por lado (BC1 y BC2).',
+              title: 'menu.equipos'.tr,
+              subtitle: 'teamForm.tresAtletasPorLado'.tr,
               icon: Icons.groups_outlined,
               selected: _teams,
               onTap: () => _set(() => _teams = !_teams),
@@ -612,8 +612,8 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
   Widget _actions(bool wide) {
     final save = AppButton.primary(onPressed: _isSaving ? null : _save, icon: _isSaving
           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-          : Icon(_isEditing ? Icons.save_outlined : Icons.add_rounded), child: Text(_isEditing ? 'Guardar cambios' : 'Crear equipo'));
-    final cancel = AppButton.secondary(onPressed: _isSaving ? null : () => Navigator.of(context).maybePop(), child: const Text('Cancelar'));
+          : Icon(_isEditing ? Icons.save_outlined : Icons.add_rounded), child: Text(_isEditing ? 'pf.guardarCambios'.tr : 'tablero.crearEquipo'.tr));
+    final cancel = AppButton.secondary(onPressed: _isSaving ? null : () => Navigator.of(context).maybePop(), child: Text('comun.cancelar'.tr));
     if (wide) {
       return Row(mainAxisAlignment: MainAxisAlignment.end, children: [cancel, const SizedBox(width: AppSpace.s12), save]);
     }

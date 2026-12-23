@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -10,7 +11,8 @@ class AthleteSizesCard extends StatelessWidget {
   final AthleteSizes sizes;
 
   /// Texto cuando no hay datos (p. ej. invita a completarlos).
-  final String emptyText;
+  final String? _emptyText;
+  String get emptyText => _emptyText ?? 'asc.sinTallas'.tr;
 
   /// Acción opcional (p. ej. "Completar" en el propio perfil).
   final VoidCallback? onEdit;
@@ -21,10 +23,10 @@ class AthleteSizesCard extends StatelessWidget {
   const AthleteSizesCard({
     super.key,
     required this.sizes,
-    this.emptyText = 'Aún no registra tallas ni medidas.',
+    String? emptyText,
     this.onEdit,
     this.flat = false,
-  });
+  }) : _emptyText = emptyText;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +34,7 @@ class AthleteSizesCard extends StatelessWidget {
     final items = <(IconData, String, String)>[
       (Icons.checkroom_outlined, 'Camiseta', s.shirtSize ?? '—'),
       (Icons.dry_cleaning_outlined, 'Chaqueta', s.jacketSize ?? '—'),
-      (Icons.straighten_rounded, 'Pantalón', s.pantsSize ?? '—'),
+      (Icons.straighten_rounded, 'editProfile.pantalon'.tr, s.pantsSize ?? '—'),
       (Icons.directions_walk_rounded, 'Calzado', s.shoeSize ?? '—'),
       (Icons.height_rounded, 'Estatura', AthleteSizes.fmt(s.heightCm, 'cm')),
       (Icons.monitor_weight_outlined, 'Peso', AthleteSizes.fmt(s.weightKg, 'kg')),
@@ -51,7 +53,7 @@ class AthleteSizesCard extends StatelessWidget {
               Icon(Icons.checkroom_outlined, color: AppColors.iconMuted),
               const SizedBox(width: AppSpace.s8),
               Expanded(child: Text(emptyText, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm))),
-              if (onEdit != null) TextButton(onPressed: onEdit, child: const Text('Completar')),
+              if (onEdit != null) TextButton(onPressed: onEdit, child: Text('athleteSizes.completar'.tr)),
             ])
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               LayoutBuilder(builder: (context, c) {
@@ -64,7 +66,7 @@ class AthleteSizesCard extends StatelessWidget {
               }),
               if (s.bmi != null) ...[
                 const SizedBox(height: AppSpace.s8),
-                Text('IMC ${s.bmi!.toStringAsFixed(1)}',
+                Text('athleteSizes.imc'.trParams({'a': '${s.bmi!.toStringAsFixed(1)}'}),
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               ],
               if ((s.notes ?? '').isNotEmpty) ...[
@@ -86,7 +88,7 @@ class AthleteSizesCard extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: onEdit,
                     icon: const Icon(Icons.edit_outlined, size: 16),
-                    label: const Text('Actualizar'),
+                    label: Text('ticketDetail.actualizar'.tr),
                   ),
                 ),
             ]),

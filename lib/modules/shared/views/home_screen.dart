@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../../core/services/auth_service.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -14,7 +15,7 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Boccia Coaching'),
         actions: [
-          IconButton(tooltip: 'Cerrar sesión',
+          IconButton(tooltip: 'nav.cerrarSesion'.tr,
             icon: const Icon(Icons.logout),
             onPressed: () async {
               await (authService ?? AuthService.instance)
@@ -27,9 +28,9 @@ class HomeScreen extends StatelessWidget {
           )
         ],
       ),
-      body: const Center(
+      body: Center(
         child: Text(
-          'Bienvenido a Boccia Coaching',
+          'home.bienvenidoBocciaCoaching'.tr,
           style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w600),
         ),
       ),

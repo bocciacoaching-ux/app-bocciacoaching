@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -60,7 +61,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
   Future<void> _saveDrawing() async {
     final pad = _padKey.currentState;
     if (pad == null || pad.isEmpty) {
-      setState(() => _error = 'Dibuja tu firma antes de guardar.');
+      setState(() => _error = 'signatureEditor.dibujaTuFirmaAntes'.tr);
       return;
     }
     final bytes = await pad.toPng();
@@ -83,7 +84,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
           (name.endsWith('.png') ? 'image/png' : 'image/jpeg');
       await _save(bytes, mime == 'image/png' ? 'image/png' : 'image/jpeg');
     } catch (e) {
-      setState(() => _error = 'No se pudo leer la imagen.');
+      setState(() => _error = 'signatureEditor.noPudoLeerImagen'.tr);
     }
   }
 
@@ -105,7 +106,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
     });
     if (error == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        AppNotice.snackBar('Firma guardada'),
+        AppNotice.snackBar('signatureEditor.firmaGuardada'.tr),
       );
     }
   }
@@ -120,7 +121,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
         _current = null;
         _drawing = true;
       } else {
-        _error = 'No se pudo eliminar la firma.';
+        _error = 'signatureEditor.noPudoEliminarFirma'.tr;
       }
     });
   }
@@ -137,11 +138,11 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Firma para informes',
+            Text('perfil.firma'.tr,
                 style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.bold)),
             const SizedBox(height: AppSpace.s4),
             Text(
-              'Se agrega al final de los informes en PDF cuando eliges incluirla.',
+              'signatureEditor.agregaFinalInformesPdf'.tr,
               style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
             ),
             const SizedBox(height: AppSpace.s16),
@@ -158,13 +159,13 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                   TextButton.icon(
                     onPressed: () => _padKey.currentState?.clear(),
                     icon: const Icon(Icons.refresh, size: 18),
-                    label: const Text('Borrar'),
+                    label: Text('signatureEditor.borrar'.tr),
                   ),
                   const Spacer(),
                   if (_current != null)
                     TextButton(
                       onPressed: () => setState(() => _drawing = false),
-                      child: const Text('Cancelar'),
+                      child: Text('comun.cancelar'.tr),
                     ),
                 ],
               ),
@@ -177,7 +178,7 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                   borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: Image.memory(_current!, fit: BoxFit.contain, semanticLabel: 'Firma guardada'),
+                child: Image.memory(_current!, fit: BoxFit.contain, semanticLabel: 'signatureEditor.firmaGuardada'.tr),
               ),
             if (_error != null) ...[
               const SizedBox(height: AppSpace.s8),
@@ -191,19 +192,19 @@ class _SignatureEditorSheetState extends State<_SignatureEditorSheet> {
                 alignment: WrapAlignment.end,
                 children: [
                   if (_current != null && !_drawing)
-                    AppButton.secondary(onPressed: _saving ? null : _delete, icon: const Icon(Icons.delete_outline, size: 18), color: AppColors.error, child: const Text('Eliminar')),
-                  AppButton.secondary(onPressed: _saving ? null : _pickImage, icon: const Icon(Icons.upload_outlined, size: 18), child: const Text('Subir imagen')),
+                    AppButton.secondary(onPressed: _saving ? null : _delete, icon: const Icon(Icons.delete_outline, size: 18), color: AppColors.error, child: Text('privacySecurity.eliminar'.tr)),
+                  AppButton.secondary(onPressed: _saving ? null : _pickImage, icon: const Icon(Icons.upload_outlined, size: 18), child: Text('signatureEditor.subirImagen'.tr)),
                   if (!_drawing)
-                    AppButton.secondary(onPressed: _saving ? null : () => setState(() => _drawing = true), icon: const Icon(Icons.draw_outlined, size: 18), child: const Text('Dibujar de nuevo'))
+                    AppButton.secondary(onPressed: _saving ? null : () => setState(() => _drawing = true), icon: const Icon(Icons.draw_outlined, size: 18), child: Text('signatureEditor.dibujarNuevo'.tr))
                   else
                     AppButton.primary(onPressed: _saving ? null : _saveDrawing, icon: _saving
                           ? const SizedBox(
                               width: 16,
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.check, size: 18), child: const Text('Guardar firma')),
+                          : const Icon(Icons.check, size: 18), child: Text('signatureEditor.guardarFirma'.tr)),
                   if (!_drawing)
-                    AppButton.primary(onPressed: () => Navigator.pop(context, _current), child: const Text('Listo')),
+                    AppButton.primary(onPressed: () => Navigator.pop(context, _current), child: Text('athleteAddDialogs.listo'.tr)),
                 ],
               ),
           ],
@@ -280,7 +281,7 @@ class _SignaturePadState extends State<_SignaturePad> {
               ),
               if (isEmpty)
                 Center(
-                  child: Text('Firma aquí',
+                  child: Text('signatureEditor.firmaAqui'.tr,
                       style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodyLg)),
                 ),
               GestureDetector(

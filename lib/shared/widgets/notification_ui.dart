@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -139,7 +140,7 @@ class _NotificationBellState extends State<NotificationBell> {
   @override
   Widget build(BuildContext context) {
     final count = context.watch<NotificationProvider>().unreadCount;
-    final tip = count > 0 ? '$count notificaciones sin leer' : 'Notificaciones';
+    final tip = count > 0 ? 'notificationUi.notificacionesSinLeer'.trParams({'a': '$count'}) : 'Notificaciones';
     return Tooltip(
       message: tip,
       // El nombre lo lleva el botón; el globo solo se ve, no se lee dos veces.
@@ -233,8 +234,8 @@ class _NotificationCardState extends State<NotificationCard> {
       _invitation = ok ? true : null;
     });
     ok
-        ? AppNotice.success(context, 'Ya eres parte del equipo.', title: '¡Invitación aceptada!')
-        : AppNotice.error(context, 'No se pudo aceptar la invitación. Intenta de nuevo.');
+        ? AppNotice.success(context, 'notificationUi.yaEresParteEquipo'.tr, title: 'notificationUi.invitacionAceptada'.tr)
+        : AppNotice.error(context, 'notificationUi.noPudoAceptarInvitacion'.tr);
   }
 
   Future<void> _decline() async {
@@ -245,7 +246,7 @@ class _NotificationCardState extends State<NotificationCard> {
       _busy = false;
       _invitation = ok ? false : null;
     });
-    if (!ok) AppNotice.error(context, 'No se pudo rechazar la invitación.');
+    if (!ok) AppNotice.error(context, 'notificationUi.noPudoRechazarInvitacion'.tr);
   }
 
   void _open() {
@@ -294,7 +295,7 @@ class _NotificationCardState extends State<NotificationCard> {
                             if (unread) ...[
                               SizedBox(width: AppSpace.s6),
                               Semantics(
-                                label: 'Nueva',
+                                label: 'notificationUi.nueva'.tr,
                                 child: Container(
                                   width: 10,
                                   height: 10,
@@ -319,7 +320,7 @@ class _NotificationCardState extends State<NotificationCard> {
                             SizedBox(height: AppSpace.s2),
                           ],
                           Text(
-                            n.message ?? '(Sin contenido)',
+                            n.message ?? 'notificationUi.sinContenido'.tr,
                             maxLines: widget.compact ? 3 : 6,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -351,7 +352,7 @@ class _NotificationCardState extends State<NotificationCard> {
                                 Icon(Icons.info_outline_rounded, size: 13, color: AppColors.warning),
                                 SizedBox(width: AppSpace.s4),
                                 Flexible(
-                                  child: Text('Perfil sin verificar: acepta solo si conoces a esta persona.',
+                                  child: Text('notificationUi.perfilSinVerificarAcepta'.tr,
                                       style: TextStyle(fontSize: AppType.caption, color: AppColors.warning, fontWeight: FontWeight.w600)),
                                 ),
                               ]),
@@ -386,7 +387,7 @@ class _NotificationCardState extends State<NotificationCard> {
           return false;
         }
         final ok = await provider.delete(n);
-        if (!ok && context.mounted) AppNotice.error(context, 'No se pudo borrar la notificación.');
+        if (!ok && context.mounted) AppNotice.error(context, 'notificationUi.noPudoBorrarNotificacion'.tr);
         return false; // el provider ya la quitó de la lista
       },
       background: _swipeBg(
@@ -401,7 +402,7 @@ class _NotificationCardState extends State<NotificationCard> {
         AppColors.successBg,
         AppColors.success,
         Icons.done_all_rounded,
-        'Marcar leída',
+        'notificationUi.marcarLeida'.tr,
       ),
       child: card,
     );
@@ -431,13 +432,13 @@ class _NotificationCardState extends State<NotificationCard> {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(ok ? Icons.check_circle_rounded : Icons.cancel_outlined, size: 16, color: c),
           SizedBox(width: AppSpace.s6),
-          Text(ok ? 'Invitación aceptada' : 'Invitación rechazada',
+          Text(ok ? 'notificationUi.invitacionAceptada2'.tr : 'notificationUi.invitacionRechazada'.tr,
               style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: c)),
         ]),
       );
     }
     if (!_pending) {
-      return Text('Invitación respondida',
+      return Text('notificationUi.invitacionRespondida'.tr,
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, fontStyle: FontStyle.italic));
     }
     if (_busy) {
@@ -447,11 +448,11 @@ class _NotificationCardState extends State<NotificationCard> {
     }
     return Row(children: [
       Expanded(
-        child: AppButton.secondary(onPressed: _decline, icon: Icon(Icons.close_rounded, size: 16), size: AppButtonSize.sm, color: AppColors.textSecondary, child: Text('Rechazar')),
+        child: AppButton.secondary(onPressed: _decline, icon: Icon(Icons.close_rounded, size: 16), size: AppButtonSize.sm, color: AppColors.textSecondary, child: Text('myOrganizations.rechazar'.tr)),
       ),
       SizedBox(width: AppSpace.s8),
       Expanded(
-        child: AppButton.primary(onPressed: _accept, icon: Icon(Icons.check_rounded, size: 16), size: AppButtonSize.sm, child: const Text('Aceptar')),
+        child: AppButton.primary(onPressed: _accept, icon: Icon(Icons.check_rounded, size: 16), size: AppButtonSize.sm, child: Text('myOrganizations.aceptar'.tr)),
       ),
     ]);
   }
@@ -690,13 +691,13 @@ class NotificationEmpty extends StatelessWidget {
             child: Icon(Icons.notifications_paused_rounded, size: 44, color: AppColors.primary),
           ),
           SizedBox(height: AppSpace.s16),
-          Text(filtered ? 'Nada por aquí' : '¡Estás al día!',
+          Text(filtered ? 'notificationUi.nadaPorAqui'.tr : 'notificationUi.estasDia'.tr,
               style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w600, color: AppColors.textStrong)),
           SizedBox(height: AppSpace.s6),
           Text(
             filtered
-                ? 'No hay notificaciones con este filtro.'
-                : 'Aquí verás invitaciones, sesiones de entrenamiento, evaluaciones y avisos de tu equipo.',
+                ? 'notificationUi.noHayNotificacionesCon'.tr
+                : 'notificationUi.aquiVerasInvitacionesSesiones'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: AppType.bodySm, color: AppColors.textSecondary, height: 1.4),
           ),
@@ -732,7 +733,7 @@ class NotificationFilters extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: AppSpace.s16),
       child: Row(children: [
         chip('Todas', kind == null && !unreadOnly, () => onChanged(null, false)),
-        chip(unread > 0 ? 'No leídas ($unread)' : 'No leídas', unreadOnly, () => onChanged(kind, !unreadOnly),
+        chip(unread > 0 ? 'notificationUi.noLeidas'.trParams({'a': '$unread'}) : 'notificationUi.noLeidas2'.tr, unreadOnly, () => onChanged(kind, !unreadOnly),
             icon: Icons.mark_email_unread_outlined),
         for (final k in kinds)
           chip(k.label, kind == k, () => onChanged(kind == k ? null : k, unreadOnly),
@@ -772,7 +773,7 @@ class NotificationsHeader extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           IconButton(
-            tooltip: 'Volver',
+            tooltip: 'bn.volver'.tr,
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.white),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
