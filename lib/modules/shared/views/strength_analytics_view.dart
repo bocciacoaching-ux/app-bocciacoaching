@@ -209,7 +209,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
         )),
         StatsCell(2, StatsCard(
           title: 'sa.porRango'.tr,
-          subtitle: '% de aciertos',
+          subtitle: 'strengthAnalytics.aciertos'.tr,
           child: StatsDateLines(
             height: 200,
             series: [
@@ -244,7 +244,7 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
       ],
       StatsCell(4, StatsCard(
         title: 'sa.perfilDistancia'.tr,
-        subtitle: '% de aciertos en cada distancia de la prueba (1,5 a 10 m)',
+        subtitle: 'strengthAnalytics.aciertosCadaDistanciaPrueba'.tr,
         child: StrengthDistanceBars(a.byDistance),
       )),
       StatsCell(2, StatsCard(
@@ -260,13 +260,13 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
       if (a.hasDeviation)
         StatsCell(3, StatsCard(
           title: 'sa.desvLateral'.tr,
-          subtitle: 'Pruebas importadas de Excel · negativo izquierda, positivo derecha',
+          subtitle: 'strengthAnalytics.pruebasImportadasExcelNegativo'.tr,
           child: _DeviationBars(a.deviation),
         )),
       if (!single)
         StatsCell.wide(StatsCard(
           title: 'sa.mapaAtleta'.tr,
-          subtitle: '% de aciertos de cada atleta por rango',
+          subtitle: 'strengthAnalytics.aciertosCadaAtletaPor'.tr,
           child: _Heatmap(a.athletes),
         ))
       else
@@ -299,8 +299,8 @@ class _StrengthAnalyticsViewState extends State<StrengthAnalyticsView> {
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: AppType.bodyLg)),
             const SizedBox(height: AppSpace.s4),
             Text(
-              '${t.hits} aciertos de ${t.count} · ${t.points} de ${t.maxPoints} puntos'
-              '${e.source == 'excel' ? ' · importada de Excel' : ''}',
+              'sav.resumen'.trParams({'a': '${t.hits}', 'b': '${t.count}', 'c': '${t.points}', 'd': '${t.maxPoints}'}) +
+                  (e.source == 'excel' ? ' · ${'sav.importadaExcel'.tr}' : ''),
               style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm),
             ),
             const SizedBox(height: AppSpace.s12),

@@ -695,7 +695,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Text(
-                    '$totalThrows tiros',
+                    'strengthEvaluations.tiros'.trParams({'a': '$totalThrows'}),
                     style: const TextStyle(
                       fontSize: AppType.caption,
                       fontWeight: FontWeight.w600,
@@ -987,7 +987,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Text(
-                  '$hits/$throws aciertos',
+                  'strengthEvaluations.aciertos'.trParams({'a': '$hits', 'b': '$throws'}),
                   style: TextStyle(
                     fontSize: AppType.caption,
                     fontWeight: FontWeight.bold,
@@ -1168,7 +1168,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Text(
-                          '${entry.value.length} tiros',
+                          'strengthEvaluations.tiros'.trParams({'a': '${entry.value.length}'}),
                           style: TextStyle(
                             fontSize: AppType.caption,
                             fontWeight: FontWeight.w600,
@@ -1296,7 +1296,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
               ),
             ),
             const SizedBox(height: AppSpace.s24),
-            AppButton.primary(onPressed: () => Navigator.of(context).pushNamed('/evaluations'), icon: const Icon(Icons.add, size: 18), expand: true, child: const Text('Nueva Evaluación')),
+            AppButton.primary(onPressed: () => Navigator.of(context).pushNamed('/evaluations'), icon: const Icon(Icons.add, size: 18), expand: true, child: Text('strengthEvaluations.nuevaEvaluacion'.tr)),
           ],
         ),
       ),
@@ -1344,7 +1344,7 @@ class _StrengthEvaluationsViewState extends State<StrengthEvaluationsView> {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: AppSpace.s20),
-              AppButton.secondary(onPressed: onRetry, icon: const Icon(Icons.refresh, size: 18), child: const Text('Reintentar')),
+              AppButton.secondary(onPressed: onRetry, icon: const Icon(Icons.refresh, size: 18), child: Text('ic.reintentar'.tr)),
             ],
           ],
         ),

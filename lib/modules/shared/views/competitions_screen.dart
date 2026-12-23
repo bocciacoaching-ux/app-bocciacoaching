@@ -338,11 +338,11 @@ class _EditDialogState extends State<_EditDialog> {
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.length < 3) {
-      setState(() => _error = 'Escribe el nombre de la competencia.');
+      setState(() => _error = 'competitions.escribeNombreCompetencia'.tr);
       return;
     }
     if (_start == null) {
-      setState(() => _error = 'Elige la fecha de la competencia.');
+      setState(() => _error = 'competitions.eligeFechaCompetencia'.tr);
       return;
     }
     setState(() {
@@ -369,7 +369,7 @@ class _EditDialogState extends State<_EditDialog> {
       });
       return;
     }
-    AppMessenger.show(r.message ?? 'Competencia guardada.');
+    AppMessenger.show(r.message ?? 'competitions.competenciaGuardada'.tr);
     Navigator.pop(context, true);
   }
 
@@ -423,7 +423,7 @@ class _EditDialogState extends State<_EditDialog> {
                   controller: _category,
                   maxLength: 20,
                   decoration: InputDecoration(
-                      labelText: 'comp.clasificacion'.tr, hintText: 'BC1, BC2…', border: const OutlineInputBorder(), counterText: ''),
+                      labelText: 'comp.clasificacion'.tr, hintText: 'competitions.bc1Bc2'.tr, border: const OutlineInputBorder(), counterText: ''),
                 ),
               ),
               const SizedBox(width: AppSpace.s8),
@@ -432,7 +432,7 @@ class _EditDialogState extends State<_EditDialog> {
                   controller: _location,
                   maxLength: 150,
                   decoration: InputDecoration(
-                      labelText: 'comp.sede'.tr, hintText: 'Bogotá', border: const OutlineInputBorder(), counterText: ''),
+                      labelText: 'comp.sede'.tr, hintText: 'competitions.bogota'.tr, border: const OutlineInputBorder(), counterText: ''),
                 ),
               ),
             ]),
@@ -553,7 +553,7 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
       });
       return;
     }
-    AppMessenger.show(r.message ?? 'Convocatoria enviada.');
+    AppMessenger.show(r.message ?? 'competitions.convocatoriaEnviada'.tr);
     Navigator.pop(context, true);
   }
 
@@ -568,7 +568,7 @@ class _ConvokeDialogState extends State<_ConvokeDialog> {
       _convoked.remove(athleteId);
       _changed = true;
     });
-    AppMessenger.show('$name ya no está en la convocatoria.');
+    AppMessenger.show('competitions.yaNoEstaConvocatoria'.trParams({'a': '$name'}));
   }
 
   @override
@@ -690,7 +690,7 @@ class _ResultsDialogState extends State<_ResultsDialog> {
       });
       return;
     }
-    AppMessenger.show(r.message ?? 'Resultados registrados en el palmarés.');
+    AppMessenger.show(r.message ?? 'competitions.resultadosRegistradosPalmares'.tr);
     Navigator.pop(context, true);
   }
 

@@ -560,7 +560,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     color: AppColors.textStrong, fontWeight: FontWeight.bold, fontSize: AppType.titleSm))
             : TeamSelectorChip(
                 chipKey: _kTeam,
-                teamName: selected?.nameTeam ?? 'Sin equipo',
+                teamName: selected?.nameTeam ?? 'tablero.sinEquipo'.tr,
                 teamFlag: selected?.flag ?? '',
                 teamSubtitle: selected?.country ?? '',
                 teamImageUrl: selected?.image,
@@ -593,7 +593,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ),
       drawer: AppDrawer(
         activeRoute: AppDrawerRoute.estadisticas,
-        teamName: selected?.nameTeam ?? 'Sin equipo',
+        teamName: selected?.nameTeam ?? 'tablero.sinEquipo'.tr,
         teamFlag: '',
       ),
       endDrawer: isAthlete
@@ -769,7 +769,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           _Kpi('sx.efectividad'.tr, pct(avg!.effectiveness),
               Icons.check_circle_outline,
               color: AppColors.chart3),
-          _Kpi('Precisión', pct(avg.accuracy), Icons.gps_fixed),
+          _Kpi('ep.precision'.tr, pct(avg.accuracy), Icons.gps_fixed),
           _Kpi('Desv. izquierda', '${d.deviatedLeft}', Icons.west,
               color: AppColors.chart1),
           _Kpi('Desv. derecha', '${d.deviatedRight}', Icons.east,

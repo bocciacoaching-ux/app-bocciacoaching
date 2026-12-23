@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
@@ -121,7 +122,7 @@ class TeamMacrocycleExcelExport {
       ('Macrociclo general', info.name),
       ('Equipo', info.team),
       ('Entrenador', info.coach),
-      ('Período', info.period),
+      ('teamMacrocycleExcelExport.periodo'.tr, info.period),
       ('Atletas / eventos', info.counts),
     ];
     final labelStyle = CellStyle(bold: true, fontSize: 10, fontColorHex: _c(_navy), backgroundColorHex: _c(_cream), bottomBorder: _border());
@@ -136,7 +137,7 @@ class TeamMacrocycleExcelExport {
     }
     sheet.headerFooter = HeaderFooter(
       oddHeader: '&L&"-,Bold"BOCCIA COACHING&R${_hf(info.name)}',
-      oddFooter: '&LGenerado con Boccia Coaching el ${_hf(info.generated)}&RPágina &P de &N',
+      oddFooter: 'teamMacrocycleExcelExport.lgeneradoConBocciaCoaching'.trParams({'a': '${_hf(info.generated)}'}),
     );
     return 10;
   }
@@ -146,7 +147,7 @@ class TeamMacrocycleExcelExport {
     _set(sheet, 0, row, '', CellStyle(backgroundColorHex: _c(_aqua)));
     sheet.setRowHeight(row, 4);
     _merge(sheet, 0, row + 1, lastCol, row + 1);
-    _set(sheet, 0, row + 1, 'Documento generado con Boccia Coaching · ${info.generated}',
+    _set(sheet, 0, row + 1, 'teamMacrocycleExcelExport.documentoGeneradoConBoccia'.trParams({'a': '${info.generated}'}),
         CellStyle(italic: true, fontSize: 9, fontColorHex: _c(_muted)));
   }
 
@@ -164,7 +165,7 @@ class TeamMacrocycleExcelExport {
     }
     const c0 = 3; // A: nombre, B: alcance, C: fechas; desde D las semanas
     final lastCol = c0 + weeks.length - 1;
-    var row = _letterhead(sheet, lastCol < 8 ? 8 : lastCol, info, 'Calendario general de la temporada por semanas');
+    var row = _letterhead(sheet, lastCol < 8 ? 8 : lastCol, info, 'teamMacrocycleExcelExport.calendarioGeneralTemporadaPor'.tr);
 
     final head = CellStyle(bold: true, fontSize: 9, fontColorHex: _c('#FFFFFF'), backgroundColorHex: _c(_navy),
         horizontalAlign: HorizontalAlign.Center, verticalAlign: VerticalAlign.Center, leftBorder: _border('#FFFFFF'));
@@ -257,7 +258,7 @@ class TeamMacrocycleExcelExport {
     row++;
     final legend = <(String, String)>[
       for (final l in EventLevel.values) (l.label, levelHex(l)),
-      ('Sin alcance', levelHex(null)),
+      ('teamMacrocycleExcelExport.sinAlcance'.tr, levelHex(null)),
     ];
     _set(sheet, 0, row, 'Alcance', CellStyle(bold: true, fontSize: 9, fontColorHex: _c(_navy)));
     for (final (k, item) in legend.indexed) {
@@ -285,9 +286,10 @@ class TeamMacrocycleExcelExport {
   // ══════════════════════════════════════════════════════════════════
 
   static void _eventsSheet(Sheet sheet, TeamMacrocycle m, List<TeamMacroExportAthlete> athletes, _Info info) {
-    const headers = ['N°', 'Inicio', 'Fin', 'Días', 'Evento', 'Tipo', 'Alcance', 'Lugar', 'N° atletas', 'Atletas', 'Notas'];
+    final headers = ['N°', 'tmx.inicio'.tr, 'tmx.fin'.tr, 'tmx.dias'.tr, 'tmx.evento'.tr, 'tmx.tipo'.tr, 'tmx.alcance'.tr,
+      'tmx.lugar'.tr, 'tmx.nAtletas'.tr, 'menu.atletas'.tr, 'tmx.notas'.tr];
     final lastCol = headers.length - 1;
-    var row = _letterhead(sheet, lastCol, info, 'Eventos de la temporada');
+    var row = _letterhead(sheet, lastCol, info, 'teamMacrocycleExcelExport.eventosTemporada'.tr);
     final head = CellStyle(bold: true, fontSize: 10, fontColorHex: _c('#FFFFFF'), backgroundColorHex: _c(_navy),
         horizontalAlign: HorizontalAlign.Center, verticalAlign: VerticalAlign.Center);
     for (var c = 0; c < headers.length; c++) {
@@ -326,12 +328,12 @@ class TeamMacrocycleExcelExport {
 
     // Totales por alcance.
     row++;
-    _set(sheet, 4, row, 'Eventos por alcance', CellStyle(bold: true, fontSize: 10, fontColorHex: _c(_navy)));
+    _set(sheet, 4, row, 'teamMacrocycleExcelExport.eventosPorAlcance'.tr, CellStyle(bold: true, fontSize: 10, fontColorHex: _c(_navy)));
     row++;
     for (final l in [...EventLevel.values, null]) {
       final count = m.events.where((e) => e.level == l).length;
       if (count == 0 && l == null) continue;
-      _set(sheet, 4, row, l?.label ?? 'Sin alcance', CellStyle(fontSize: 10, bold: true, fontColorHex: _c(levelHex(l))));
+      _set(sheet, 4, row, l?.label ?? 'teamMacrocycleExcelExport.sinAlcance'.tr, CellStyle(fontSize: 10, bold: true, fontColorHex: _c(levelHex(l))));
       _setInt(sheet, 5, row, count, CellStyle(fontSize: 10, bold: true));
       row++;
     }
@@ -354,7 +356,7 @@ class TeamMacrocycleExcelExport {
     final levelCols = EventLevel.values.length + 1; // + total
     final firstSummary = c0 + events.length;
     final lastCol = firstSummary + levelCols - 1;
-    var row = _letterhead(sheet, lastCol < 8 ? 8 : lastCol, info, 'Atletas que van a cada evento');
+    var row = _letterhead(sheet, lastCol < 8 ? 8 : lastCol, info, 'teamMacrocycleExcelExport.atletasVanCadaEvento'.tr);
 
     // Encabezado: eventos (con su alcance y fecha) + totales por alcance.
     final head = CellStyle(bold: true, fontSize: 9, fontColorHex: _c('#FFFFFF'), backgroundColorHex: _c(_navy),
@@ -405,7 +407,7 @@ class TeamMacrocycleExcelExport {
     // Total de atletas por evento.
     final total = CellStyle(bold: true, fontSize: 10, fontColorHex: _c(_navy), backgroundColorHex: _c(_cream),
         horizontalAlign: HorizontalAlign.Center, topBorder: _border(_navy));
-    _set(sheet, 0, row, 'Atletas por evento', CellStyle(bold: true, fontSize: 10, fontColorHex: _c(_navy), backgroundColorHex: _c(_cream), topBorder: _border(_navy)));
+    _set(sheet, 0, row, 'teamMacrocycle.atletasPorEvento'.tr, CellStyle(bold: true, fontSize: 10, fontColorHex: _c(_navy), backgroundColorHex: _c(_cream), topBorder: _border(_navy)));
     for (final (k, e) in events.indexed) {
       _setInt(sheet, c0 + k, row, athletes.where((a) => e.includes(a.id)).length, total);
     }

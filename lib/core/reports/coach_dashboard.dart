@@ -79,7 +79,7 @@ class CoachDashboard {
     }
     final riskIds = {for (final a in out.where((a) => a.level == 2)) a.athleteId};
     for (final a in wellness?.alerts ?? const <TeamWellnessAlert>[]) {
-      if (a.text.startsWith('en riesgo') && riskIds.contains(a.athlete.id)) continue;
+      if (a.kind == 'risk' && riskIds.contains(a.athlete.id)) continue;
       out.add(CoachAttention(a.severity, a.athlete.id, a.athlete.name, a.text));
     }
     final order = [for (var i = 0; i < out.length; i++) i];

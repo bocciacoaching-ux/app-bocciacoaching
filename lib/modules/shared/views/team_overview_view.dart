@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -99,13 +100,13 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
           if (_failed && d == null)
             StatsMessage(
               icon: Icons.cloud_off_rounded,
-              text: 'No se pudo cargar el resumen del equipo.',
-              action: TextButton(onPressed: _load, child: const Text('Reintentar')),
+              text: 'teamHome.noPudoCargarResumen'.tr,
+              action: TextButton(onPressed: _load, child: Text('ic.reintentar'.tr)),
             )
           else if (d != null && d.kpis.athletes == 0)
-            const StatsMessage(
+            StatsMessage(
               icon: Icons.groups_outlined,
-              text: 'El equipo aún no tiene atletas.',
+              text: 'teamOverview.equipoAunNoTiene'.tr,
             )
           else if (d != null) ...[
             KeyedSubtree(key: widget.tourKeys?.kpis, child: StatsKpiGrid(_kpis(d.kpis))),
@@ -131,7 +132,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
           },
         );
     return Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, children: [
-      chip('30 días', 30),
+      chip('teamOverview.n30Dias'.tr, 30),
       chip('3 meses', 90),
       chip('6 meses', 180),
       chip('12 meses', 365),
@@ -140,7 +141,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
         to: _range?.end,
         onChanged: (r) {
           if (r.duration.inDays > 730) {
-            AppNotice.warning(context, 'El rango puede ser de hasta 2 años.');
+            AppNotice.warning(context, 'teamOverview.rangoPuedeSerHasta'.tr);
             return;
           }
           setState(() => _range = r);
@@ -168,7 +169,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     if (now == null || before == null) return (null, 0);
     final d = now - before;
     final tone = d > 0.05 ? 1 : (d < -0.05 ? -1 : 0);
-    return ('${d >= 0 ? '▲' : '▼'} ${_n(d.abs())} $unit vs anterior', tone);
+    return ('ih.vsAnterior'.trParams({'cambio': '${d >= 0 ? '▲' : '▼'} ${_n(d.abs())} $unit'}), tone);
   }
 
   List<StatsKpi> _kpis(OverviewKpis k) {
@@ -177,19 +178,19 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     final d = _delta(k.direction, k.directionPrevious);
     final r = _delta(k.saremas, k.saremasPrevious);
     return [
-      StatsKpi('Atletas activos', '${k.activeAthletes} de ${k.athletes}', note: 'con actividad en 30 días'),
+      StatsKpi('Atletas activos', 'teamOverview.de'.trParams({'a': '${k.activeAthletes}', 'b': '${k.athletes}'}), note: 'teamOverview.conActividad30Dias'.tr),
       StatsKpi('Cumplimiento', _pct(k.compliance, 0),
-          note: c.$1 ?? '${k.sessionsDone} de ${k.sessionsDone + k.sessionsMissed} sesiones', tone: c.$2),
+          note: c.$1 ?? 'teamOverview.sesiones'.trParams({'a': '${k.sessionsDone}', 'b': '${k.sessionsDone + k.sessionsMissed}'}), tone: c.$2),
       StatsKpi('Horas entrenadas', '${_n(k.hours, k.hours >= 10 ? 0 : 1)} h',
-          note: '${k.sessionsDone} sesiones realizadas'),
+          note: 'teamOverview.sesionesRealizadas'.trParams({'a': '${k.sessionsDone}'})),
       StatsKpi('Carga semanal', k.weeklyLoad == null ? '–' : '${_thousands(k.weeklyLoad!)} UA',
-          note: 'por atleta (RPE × min)'),
+          note: 'teamOverview.porAtletaRpeMin'.tr),
       StatsKpi('Bienestar', k.wellness == null ? '–' : '${_n(k.wellness!)} / 5',
-          note: k.wellnessResponse == null ? null : 'responde el ${_n(k.wellnessResponse!, 0)} %',
+          note: k.wellnessResponse == null ? null : 'teamOverview.responde'.trParams({'a': '${_n(k.wellnessResponse!, 0)}'}),
           tone: (k.wellnessResponse ?? 100) < 60 ? -1 : 0),
-      StatsKpi('Fuerza', _pct(k.strength), note: s.$1 ?? 'efectividad promedio', tone: s.$2),
-      StatsKpi('Dirección', _pct(k.direction), note: d.$1 ?? 'efectividad promedio', tone: d.$2),
-      StatsKpi('SAREMAS+', _pct(k.saremas), note: r.$1 ?? 'nota promedio sobre 5', tone: r.$2),
+      StatsKpi('Fuerza', _pct(k.strength), note: s.$1 ?? 'ae.efectividadProm'.tr, tone: s.$2),
+      StatsKpi('tablero.direccion'.tr, _pct(k.direction), note: d.$1 ?? 'ae.efectividadProm'.tr, tone: d.$2),
+      StatsKpi('SAREMAS+', _pct(k.saremas), note: r.$1 ?? 'teamOverview.notaPromedioSobre5'.tr, tone: r.$2),
     ];
   }
 
@@ -200,15 +201,15 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     return [
       StatsCell(3, StatsCard(
         key: widget.tourKeys?.alerts,
-        title: 'Alertas del equipo',
-        subtitle: 'Lo que conviene revisar',
+        title: 'teamOverview.alertasEquipo'.tr,
+        subtitle: 'teamOverview.loConvieneRevisar'.tr,
         child: d.alerts.isEmpty
-            ? Text('Sin alertas en este período.', style: TextStyle(color: AppColors.textSecondary))
+            ? Text('teamOverview.sinAlertasEstePeriodo'.tr, style: TextStyle(color: AppColors.textSecondary))
             : Column(children: [for (final a in d.alerts) _alert(a)]),
       )),
       StatsCell(3, StatsCard(
-        title: 'Rendimiento por prueba',
-        subtitle: 'Promedio del equipo por mes',
+        title: 'teamOverview.rendimientoPorPrueba'.tr,
+        subtitle: 'ic.evolucionSub'.tr,
         child: d.hasTests
             ? _CatLines(
                 labels: [for (final m in d.months) m.label],
@@ -216,34 +217,34 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                 suffix: '%',
                 series: [
                   _Series('Fuerza', _strengthColor, [for (final m in d.months) m.strength]),
-                  _Series('Dirección', _directionColor, [for (final m in d.months) m.direction]),
+                  _Series('tablero.direccion'.tr, _directionColor, [for (final m in d.months) m.direction]),
                   _Series('SAREMAS+', _saremasColor, [for (final m in d.months) m.saremas]),
                 ],
               )
-            : _empty('Aún no hay evaluaciones terminadas.'),
+            : _empty('teamOverview.aunNoHayEvaluaciones'.tr),
       )),
       StatsCell.wide(StatsCard(
         key: widget.tourKeys?.semaphore,
-        title: 'Semáforo del equipo',
-        subtitle: 'Cada atleta en todos los indicadores · toca un atleta para ver su detalle',
+        title: 'teamOverview.semaforoEquipo'.tr,
+        subtitle: 'teamOverview.cadaAtletaTodosIndicadores'.tr,
         child: _semaphore(d.athletes),
       )),
       StatsCell(3, StatsCard(
-        title: 'Sesiones por $unit',
-        subtitle: 'Realizadas y no realizadas',
+        title: 'teamOverview.sesionesPor'.trParams({'a': '$unit'}),
+        subtitle: 'teamOverview.realizadasNoRealizadas'.tr,
         child: d.hasTraining
             ? _Stacked(
                 labels: [for (final b in d.buckets) b.label],
                 stacks: [
                   _Stack('Realizadas', _green, [for (final b in d.buckets) b.sessionsDone.toDouble()]),
-                  _Stack('No realizadas', const Color(0xFFF2B8B8), [for (final b in d.buckets) b.sessionsMissed.toDouble()]),
+                  _Stack('teamOverview.noRealizadas'.tr, const Color(0xFFF2B8B8), [for (final b in d.buckets) b.sessionsMissed.toDouble()]),
                 ],
               )
-            : _empty('Sin sesiones de entrenamiento en el período.'),
+            : _empty('teamOverview.sinSesionesEntrenamientoPeriodo'.tr),
       )),
       StatsCell(3, StatsCard(
-        title: 'Carga semanal por atleta',
-        subtitle: 'RPE percibido × minutos (UA)',
+        title: 'teamOverview.cargaSemanalPorAtleta'.tr,
+        subtitle: 'teamOverview.rpePercibidoMinutosUa'.tr,
         child: d.hasLoad
             ? _CatLines(
                 labels: [for (final b in d.buckets) b.label],
@@ -252,11 +253,11 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                 area: true,
                 series: [_Series('Carga', _saremasColor, [for (final b in d.buckets) b.loadPerAthlete])],
               )
-            : _empty('Aún no hay sesiones con RPE registrado.'),
+            : _empty('teamOverview.aunNoHaySesiones'.tr),
       )),
       StatsCell(3, StatsCard(
-        title: 'Bienestar por $unit',
-        subtitle: 'Respuestas del cuestionario diario',
+        title: 'teamOverview.bienestarPor'.trParams({'a': '$unit'}),
+        subtitle: 'teamOverview.respuestasCuestionarioDiario'.tr,
         child: d.hasWellness
             ? _Stacked(
                 labels: [for (final b in d.buckets) b.label],
@@ -265,16 +266,16 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                     b.wellnessResponse == null ? null : 'Respuesta ${_n(b.wellnessResponse!, 0)} %',
                 ],
                 stacks: [
-                  _Stack('Óptimo', _green, [for (final b in d.buckets) b.wellnessGreen.toDouble()]),
-                  _Stack('Precaución', _yellow, [for (final b in d.buckets) b.wellnessYellow.toDouble()]),
+                  _Stack('ih.optimo'.tr, _green, [for (final b in d.buckets) b.wellnessGreen.toDouble()]),
+                  _Stack('ih.precaucion'.tr, _yellow, [for (final b in d.buckets) b.wellnessYellow.toDouble()]),
                   _Stack('Riesgo', _red, [for (final b in d.buckets) b.wellnessRed.toDouble()]),
                 ],
               )
-            : _empty('Nadie respondió el cuestionario de bienestar en el período.'),
+            : _empty('teamOverview.nadieRespondioCuestionarioBienes'.tr),
       )),
       StatsCell(3, StatsCard(
-        title: 'Intensidad',
-        subtitle: 'RPE planificado frente al percibido',
+        title: 'teamOverview.intensidad'.tr,
+        subtitle: 'teamOverview.rpePlanificadoFrentePercibido'.tr,
         child: d.hasRpe
             ? _CatLines(
                 labels: [for (final b in d.buckets) b.label],
@@ -285,11 +286,11 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                   _Series('Percibido', AppColors.warning, [for (final b in d.buckets) b.rpeReported]),
                 ],
               )
-            : _empty('Sin RPE registrado en el período.'),
+            : _empty('teamOverview.sinRpeRegistradoPeriodo'.tr),
       )),
       StatsCell(3, StatsCard(
-        title: 'Efectividad en entrenamiento',
-        subtitle: '% de aciertos en los ejercicios de las sesiones',
+        title: 'teamOverview.efectividadEntrenamiento'.tr,
+        subtitle: 'teamOverview.aciertosEjerciciosSesiones'.tr,
         child: d.hasTrainingHits
             ? _CatLines(
                 labels: [for (final b in d.buckets) b.label],
@@ -298,31 +299,31 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                 area: true,
                 series: [_Series('Aciertos', _green, [for (final b in d.buckets) b.trainingHits])],
               )
-            : _empty('Aún no hay aciertos registrados en las sesiones.'),
+            : _empty('teamOverview.aunNoHayAciertos'.tr),
       )),
       StatsCell(3, StatsCard(
-        title: 'Evaluaciones realizadas',
-        subtitle: 'Por mes y tipo de prueba',
+        title: 'teamOverview.evaluacionesRealizadas'.tr,
+        subtitle: 'teamOverview.porMesTipoPrueba'.tr,
         child: d.months.any((m) => m.strengthCount + m.directionCount + m.saremasCount > 0)
             ? _Stacked(
                 labels: [for (final m in d.months) m.label],
                 stacks: [
                   _Stack('Fuerza', _strengthColor, [for (final m in d.months) m.strengthCount.toDouble()]),
-                  _Stack('Dirección', _directionColor, [for (final m in d.months) m.directionCount.toDouble()]),
+                  _Stack('tablero.direccion'.tr, _directionColor, [for (final m in d.months) m.directionCount.toDouble()]),
                   _Stack('SAREMAS+', _saremasColor, [for (final m in d.months) m.saremasCount.toDouble()]),
                 ],
               )
-            : _empty('Sin evaluaciones en estos meses.'),
+            : _empty('teamOverview.sinEvaluacionesEstosMeses'.tr),
       )),
       StatsCell(3, StatsCard(
-        title: 'Más mejorados',
-        subtitle: 'Cambio en cada prueba durante el período (pts)',
-        child: d.improved.isEmpty ? _empty('Se necesitan al menos dos evaluaciones por atleta.') : _improved(d.improved),
+        title: 'teamOverview.masMejorados'.tr,
+        subtitle: 'teamOverview.cambioCadaPruebaDurante'.tr,
+        child: d.improved.isEmpty ? _empty('teamOverview.necesitanMenosDosEvaluaciones'.tr) : _improved(d.improved),
       )),
       StatsCell(3, StatsCard(
-        title: 'Pruebas recientes',
-        subtitle: 'Últimas evaluaciones terminadas',
-        child: d.recent.isEmpty ? _empty('Aún no hay evaluaciones terminadas.') : _recent(d.recent),
+        title: 'teamOverview.pruebasRecientes'.tr,
+        subtitle: 'teamOverview.ultimasEvaluacionesTerminadas'.tr,
+        child: d.recent.isEmpty ? _empty('teamOverview.aunNoHayEvaluaciones'.tr) : _recent(d.recent),
       )),
     ];
   }
@@ -402,16 +403,16 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
         child: SizedBox(
           width: math.max(c.maxWidth, 1000),
           child: StatsTable(
-            headers: const [
+            headers: [
               'Atleta',
               'Cumplimiento',
               'Sesiones',
-              'Carga (aguda/crónica)',
-              'Bienestar 7 días',
+              'teamOverview.cargaAgudaCronica'.tr,
+              'ic.colBienestar7'.tr,
               'Fuerza',
-              'Dirección',
+              'tablero.direccion'.tr,
               'SAREMAS+',
-              'Última evaluación',
+              'rp.colUltimaEval'.tr,
             ],
             onTap: [for (final a in athletes) () => widget.onAthleteTap(a.athleteId, a.name)],
             rows: [
@@ -419,7 +420,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                 [
                   Text(a.name, style: text),
                   _pill(_pct(a.compliance, 0), OverviewLights.compliance(a.compliance)),
-                  Text(a.sessionsDue == 0 ? '–' : '${a.sessionsDone} de ${a.sessionsDue}', style: text),
+                  Text(a.sessionsDue == 0 ? '–' : 'teamOverview.de'.trParams({'a': '${a.sessionsDone}', 'b': '${a.sessionsDue}'}), style: text),
                   _pill(a.acwr == null ? '–' : _n(a.acwr!), OverviewLights.acwr(a.acwr)),
                   _pill(
                       a.wellness7 == null
@@ -429,7 +430,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
                   _pill(_pct(a.strength, 0), OverviewLights.test(a.strength)),
                   _pill(_pct(a.direction, 0), OverviewLights.test(a.direction)),
                   _pill(_pct(a.saremas, 0), OverviewLights.test(a.saremas)),
-                  _pill(a.lastEvaluation == null ? 'Nunca' : _day(a.lastEvaluation!, today),
+                  _pill(a.lastEvaluation == null ? 'teamOverview.nunca'.tr : _day(a.lastEvaluation!, today),
                       OverviewLights.lastEvaluation(a.lastEvaluation, today) == 1 ? null : OverviewLights.lastEvaluation(a.lastEvaluation, today)),
                 ],
             ],
@@ -449,7 +450,7 @@ class _TeamOverviewViewState extends State<TeamOverviewView> {
     }
 
     return StatsTable(
-      headers: const ['Atleta', 'Fuerza', 'Dirección', 'SAREMAS+'],
+      headers: ['Atleta', 'Fuerza', 'tablero.direccion'.tr, 'SAREMAS+'],
       onTap: [for (final x in list) () => widget.onAthleteTap(x.athleteId, x.name)],
       rows: [
         for (final x in list.take(8))
