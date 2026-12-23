@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -72,9 +73,9 @@ class TrendingTagsCard extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: AppSpace.s2),
-          child: Text('Etiquetas de la semana', style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
+          child: Text('trendingTags.etiquetasSemana'.tr, style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800)),
         ),
         for (final t in tags.take(dense ? 6 : 8)) FeedTagTile(t, dense: dense),
       ]),

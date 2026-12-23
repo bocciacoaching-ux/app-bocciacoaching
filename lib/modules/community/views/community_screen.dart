@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -171,11 +172,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
         scrolledUnderElevation: 1,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
-            : IconButton(tooltip: 'Abrir menú',
+            : IconButton(tooltip: 'athletes.abrirMenu'.tr,
                 icon: Icon(Icons.menu, color: AppColors.textSecondary),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
-        title: const Text('Comunidad', style: AppTextStyles.titleLarge),
+        title: Text('menu.comunidad'.tr, style: AppTextStyles.titleLarge),
         centerTitle: true,
         actions: [
           // Pantallas anchas: buscador con sugerencias; en las demás, la lupa abre la búsqueda.
@@ -186,13 +187,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
             )
           else
             IconButton(
-              tooltip: 'Buscar personas, etiquetas o publicaciones',
+              tooltip: 'community.buscarPersonasEtiquetasPublicaci'.tr,
               icon: Icon(Icons.search_rounded, color: AppColors.primary),
               onPressed: _openSearch,
             ),
           if (session != null)
             IconButton(
-              tooltip: 'Mis publicaciones',
+              tooltip: 'publicProfile.misPublicaciones'.tr,
               icon: Icon(Icons.account_circle_outlined, color: AppColors.primary),
               onPressed: () => openFeedProfile(context, session.userId),
             ),
@@ -205,7 +206,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         backgroundColor: AppColors.primaryFill,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.edit_outlined),
-        label: const Text('Publicar'),
+        label: Text('publicProfile.publicar'.tr),
       ),
       body: LayoutBuilder(builder: (context, box) {
         final wide = box.maxWidth >= 1040;
@@ -247,7 +248,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   Icon(Icons.lock_outline_rounded, size: 14, color: AppColors.textSecondary),
                   SizedBox(width: AppSpace.s6),
                   Expanded(
-                    child: Text('Solo tú ves lo que guardas.',
+                    child: Text('community.soloTuVesLo'.tr,
                         style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                   ),
                 ]),
@@ -255,28 +256,28 @@ class _CommunityScreenState extends State<CommunityScreen> {
             if (_loading)
               const Padding(padding: EdgeInsets.all(AppSpace.s40), child: Center(child: CircularProgressIndicator()))
             else if (_error != null)
-              _message(Icons.cloud_off_rounded, _error!, action: ('Reintentar', _load))
+              _message(Icons.cloud_off_rounded, _error!, action: ('ic.reintentar'.tr, _load))
             else if (_posts.isEmpty) ...[
               _message(
                 Icons.forum_outlined,
                 switch (_filter) {
-                  FeedFilter.following => 'Aún no sigues a nadie o no han publicado. Busca entrenadores, atletas y clubes para seguir.',
+                  FeedFilter.following => 'community.aunNoSiguesNadie'.tr,
                   FeedFilter.saved =>
-                    'Aún no has guardado publicaciones. Toca el marcador de una publicación para verla aquí después.',
-                  FeedFilter.team => 'Nadie ha publicado en tus equipos todavía.',
+                    'community.aunNoHasGuardado'.tr,
+                  FeedFilter.team => 'community.nadieHaPublicadoTus'.tr,
                   FeedFilter.regional when _options?.subdivisionCode == null =>
-                    'Agrega tu departamento o estado en tu perfil para ver lo de tu región.',
+                    'community.agregaTuDepartamentoEstado'.tr,
                   FeedFilter.national when _options?.countryCode == null =>
-                    'Agrega tu país en tu perfil para ver lo de tu país.',
-                  _ => 'Todavía no hay publicaciones aquí. ¡Sé el primero en compartir algo!',
+                    'community.agregaTuPaisTu'.tr,
+                  _ => 'community.todaviaNoHayPublicaciones'.tr,
                 },
                 action: switch (_filter) {
                   FeedFilter.following => (
-                      'Buscar personas',
+                      'people.buscarPersonas'.tr,
                       () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PeopleScreen()))
                     ),
-                  FeedFilter.saved => ('Ver todo', () => _setFilter(FeedFilter.all)),
-                  _ => ('Publicar', _compose),
+                  FeedFilter.saved => ('cs.verTodo'.tr, () => _setFilter(FeedFilter.all)),
+                  _ => ('publicProfile.publicar'.tr, _compose),
                 },
               ),
               if (!wide && _filter != FeedFilter.saved) _suggestionsCard(),
@@ -290,7 +291,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               else if (_next == null && _posts.length > 3)
                 Padding(
                   padding: EdgeInsets.all(AppSpace.s20),
-                  child: Text('Estás al día ✨', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
+                  child: Text('community.estasDia'.tr, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                 ),
             ],
           ],
@@ -308,7 +309,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
         border: Border.all(color: AppColors.border),
       ),
       child: Row(children: [
-        UserAvatar(image: session?.image, name: name.isEmpty ? 'Yo' : name, radius: 19),
+        UserAvatar(image: session?.image, name: name.isEmpty ? 'community.yo'.tr : name, radius: 19),
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: InkWell(
@@ -320,13 +321,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 border: Border.all(color: AppColors.border),
                 borderRadius: BorderRadius.circular(AppRadius.xl),
               ),
-              child: Text('¿Qué quieres compartir con la comunidad?',
+              child: Text('community.quieresCompartirConComunidad'.tr,
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.bodySm)),
             ),
           ),
         ),
         IconButton(
-          tooltip: 'Publicar con imagen',
+          tooltip: 'community.publicarConImagen'.tr,
           onPressed: _compose,
           icon: Icon(Icons.image_outlined, color: AppColors.primary),
         ),
@@ -388,10 +389,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Expanded(child: Text('A quién seguir', style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800))),
+          Expanded(child: Text('community.quienSeguir'.tr, style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800))),
           TextButton(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PeopleScreen())),
-            child: const Text('Ver más'),
+            child: Text('feed.verMas'.tr),
           ),
         ]),
         for (final p in list.take(compact ? 3 : 6))
@@ -414,9 +415,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           border: Border.all(color: AppColors.border),
         ),
         child: Text(
-          '“Para ti” junta lo de quienes sigues, tus equipos, '
-          '${_options?.subdivisionName ?? 'tu región'}, ${_options?.countryName ?? 'tu país'} y lo global, '
-          'del más reciente al más antiguo. Usa los filtros para ver solo un alcance.',
+          'cs.paraTi'.trParams({'a': _options?.subdivisionName ?? 'cs.tuRegion'.tr, 'b': _options?.countryName ?? 'cs.tuPais'.tr}),
           style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary, height: 1.45),
         ),
       );

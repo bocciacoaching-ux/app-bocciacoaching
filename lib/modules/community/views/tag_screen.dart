@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/feed_service.dart';
@@ -140,14 +141,14 @@ class _TagScreenState extends State<TagScreen> {
                 child: Column(children: [
                   Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                   const SizedBox(height: AppSpace.s12),
-                  AppButton.secondary(onPressed: _load, child: const Text('Reintentar')),
+                  AppButton.secondary(onPressed: _load, child: Text('ic.reintentar'.tr)),
                 ]),
               )
             else if (_posts.isEmpty)
               Padding(
                 padding: EdgeInsets.all(AppSpace.s32),
                 child: Text(
-                  'Todavía no hay publicaciones con esta etiqueta que puedas ver. ¡Publica la primera!',
+                  'tag.todaviaNoHayPublicaciones'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.textSecondary, height: 1.4),
                 ),
@@ -200,12 +201,12 @@ class _TagScreenState extends State<TagScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800)),
-                  Text(_info?.summary ?? (_loading ? 'Cargando…' : 'Sin publicaciones todavía'),
+                  Text(_info?.summary ?? (_loading ? 'nav.cargando'.tr : 'tag.sinPublicacionesTodavia'.tr),
                       style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
                 ]),
               ),
             ]),
-            AppButton.primary(onPressed: _compose, icon: const Icon(Icons.edit_outlined, size: 17), size: AppButtonSize.sm, child: Text('Publicar con #$name', maxLines: 1, overflow: TextOverflow.ellipsis)),
+            AppButton.primary(onPressed: _compose, icon: const Icon(Icons.edit_outlined, size: 17), size: AppButtonSize.sm, child: Text('tag.publicarCon'.trParams({'a': '$name'}), maxLines: 1, overflow: TextOverflow.ellipsis)),
           ],
         ),
       );

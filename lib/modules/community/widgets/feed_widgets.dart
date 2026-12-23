@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -114,7 +115,7 @@ class _ImageViewerState extends State<_ImageViewer> {
           backgroundColor: Colors.black,
           foregroundColor: Colors.white,
           title: widget.images.length > 1
-              ? Text('${_index + 1} de ${widget.images.length}', style: const TextStyle(fontSize: AppType.body))
+              ? Text('feed.de'.trParams({'a': '${_index + 1}', 'b': '${widget.images.length}'}), style: const TextStyle(fontSize: AppType.body))
               : null,
         ),
         body: PageView.builder(
@@ -127,7 +128,7 @@ class _ImageViewerState extends State<_ImageViewer> {
             child: Center(
               child: Image.network(
                 widget.images[i].fullUrl,
-                semanticLabel: 'Imagen ${i + 1} de ${widget.images.length}',
+                semanticLabel: 'feed.imagen'.trParams({'a': '${i + 1}', 'b': '${widget.images.length}'}),
                 fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48),
               ),
@@ -147,7 +148,7 @@ class FeedGallery extends StatelessWidget {
         onTap: () => openFeedImages(context, images, i),
         child: Image.network(
           images[i].fullUrl,
-          semanticLabel: 'Ver imagen ${i + 1} de ${images.length}',
+          semanticLabel: 'feed.verImagen'.trParams({'a': '${i + 1}', 'b': '${images.length}'}),
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,
@@ -256,7 +257,7 @@ class InlineReactionPicker extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 for (final r in FeedReaction.values)
                   Tooltip(
-                    message: r == current ? 'Quitar ${r.label}' : r.label,
+                    message: r == current ? 'feed.quitar'.trParams({'a': '${r.label}'}) : r.label,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(AppRadius.xl),
                       onTap: () => onPick(r == current ? null : r),
@@ -279,7 +280,7 @@ class InlineReactionPicker extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Cerrar',
+            tooltip: 'comun.cerrar'.tr,
             visualDensity: VisualDensity.compact,
             iconSize: dense ? 16 : 18,
             onPressed: onClose,
@@ -323,21 +324,21 @@ class ReactionStack extends StatelessWidget {
   }
 }
 
-const _postReportReasons = [
-  ('offensive', 'Ofensivo o acoso'),
-  ('offtopic', 'No tiene que ver con el boccia'),
-  ('spam', 'Spam o publicidad'),
-  ('false', 'Información falsa'),
-  ('privacy', 'Expone datos o imágenes de alguien sin permiso'),
-  ('other', 'Otro motivo'),
-];
+List<(String, String)> get _postReportReasons => [
+      ('offensive', 'fw.rOfensivo'.tr),
+      ('offtopic', 'fw.rOfftopic'.tr),
+      ('spam', 'fw.rSpam'.tr),
+      ('false', 'fw.rFalsa'.tr),
+      ('privacy', 'fw.rPrivacidad'.tr),
+      ('other', 'fw.rOtro'.tr),
+    ];
 
-const _commentReportReasons = [
-  ('offensive', 'Irrespetuoso u ofensivo'),
-  ('offtopic', 'No tiene que ver con el boccia'),
-  ('spam', 'Publicidad o spam'),
-  ('other', 'Otro motivo'),
-];
+List<(String, String)> get _commentReportReasons => [
+      ('offensive', 'fw.rIrrespetuoso'.tr),
+      ('offtopic', 'fw.rOfftopic'.tr),
+      ('spam', 'fw.rPublicidad'.tr),
+      ('other', 'fw.rOtro'.tr),
+    ];
 
 /// Lo que eligió la persona al reportar.
 class _ReportChoice {
@@ -435,7 +436,7 @@ class _ReportFormState extends State<_ReportForm> {
             maxLines: 2,
             maxLength: 500,
             decoration: InputDecoration(
-              hintText: 'Detalles (opcional)',
+              hintText: 'feed.detallesOpcional'.tr,
               counterText: '',
               isDense: true,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
@@ -449,16 +450,16 @@ class _ReportFormState extends State<_ReportForm> {
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               activeColor: AppColors.primary,
-              title: Text('Bloquear también a ${widget.blockName}', style: const TextStyle(fontSize: AppType.bodySm)),
+              title: Text('feed.bloquearTambien'.trParams({'a': '${widget.blockName}'}), style: const TextStyle(fontSize: AppType.bodySm)),
             ),
           const SizedBox(height: AppSpace.s8),
           Row(children: [
             Expanded(
-              child: AppButton.secondary(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+              child: AppButton.secondary(onPressed: () => Navigator.of(context).pop(), child: Text('comun.cancelar'.tr)),
             ),
             const SizedBox(width: AppSpace.s8),
             Expanded(
-              child: AppButton.primary(onPressed: _send, child: const Text('Enviar reporte')),
+              child: AppButton.primary(onPressed: _send, child: Text('feed.enviarReporte'.tr)),
             ),
           ]),
         ]),
@@ -492,16 +493,16 @@ Future<_ReportChoice?> _askReport(BuildContext context, _ReportForm form) {
 Future<void> reportFeedPost(BuildContext context, FeedPost post) async {
   final choice = await _askReport(
     context,
-    const _ReportForm(
-      title: 'Reportar publicación',
-      intro: 'Cuéntanos qué pasa. Un moderador la revisará; quien publicó no sabrá que fuiste tú.',
+    _ReportForm(
+      title: 'feed.reportarPublicacion'.tr,
+      intro: 'feed.cuentanosPasaModeradorRevisara'.tr,
       reasons: _postReportReasons,
     ),
   );
   if (choice == null || !context.mounted) return;
   final r = await FeedService.instance.report(post.id, choice.reason, choice.details);
   if (!context.mounted) return;
-  feedSnack(context, r.ok ? (r.message ?? 'Gracias por avisarnos.') : r.error!, error: !r.ok);
+  feedSnack(context, r.ok ? (r.message ?? 'feed.graciasPorAvisarnos'.tr) : r.error!, error: !r.ok);
 }
 
 /// Reporta un comentario. Devuelve true si además se bloqueó a su autor.
@@ -509,8 +510,8 @@ Future<bool> reportFeedComment(BuildContext context, FeedComment comment) async 
   final choice = await _askReport(
     context,
     _ReportForm(
-      title: 'Reportar comentario',
-      intro: 'Cuéntanos qué pasa. Un moderador lo revisará; el autor no sabrá quién lo reportó.',
+      title: 'feed.reportarComentario'.tr,
+      intro: 'feed.cuentanosPasaModeradorLo'.tr,
       reasons: _commentReportReasons,
       quote: '${comment.author.name}: ${comment.text}',
       blockName: comment.author.name,
@@ -519,7 +520,7 @@ Future<bool> reportFeedComment(BuildContext context, FeedComment comment) async 
   if (choice == null || !context.mounted) return false;
   final r = await FeedService.instance.reportComment(comment.id, choice.reason, choice.details);
   if (!context.mounted) return false;
-  feedSnack(context, r.ok ? (r.message ?? 'Gracias por avisarnos.') : r.error!, error: !r.ok);
+  feedSnack(context, r.ok ? (r.message ?? 'feed.graciasPorAvisarnos'.tr) : r.error!, error: !r.ok);
   if (!r.ok || !choice.alsoBlock) return false;
   final b = await FeedService.instance.block(comment.author.userId, true);
   if (!context.mounted) return b.ok;
@@ -543,17 +544,17 @@ Future<bool> blockFeedUser(
         title: Row(children: [
           FeedAvatar(who, radius: 20),
           const SizedBox(width: AppSpace.s12),
-          Expanded(child: Text('¿Bloquear a ${who.name}?', style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800))),
+          Expanded(child: Text('feed.bloquear'.trParams({'a': '${who.name}'}), style: const TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.w800))),
         ]),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              for (final line in const [
-                'No verás sus publicaciones ni sus comentarios.',
-                'No podrá seguirte, mencionarte ni comentar lo que publiques.',
-                'Dejan de seguirse mutuamente.',
-                'No se le avisa. Puedes desbloquear en Perfil › Privacidad y seguridad › Usuarios bloqueados.',
+              for (final line in [
+                'feed.noVerasSusPublicaciones'.tr,
+                'feed.noPodraSeguirteMencionarte'.tr,
+                'feed.dejanSeguirseMutuamente'.tr,
+                'feed.noLeAvisaPuedes'.tr,
               ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpace.s6),
@@ -579,8 +580,8 @@ Future<bool> blockFeedUser(
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Bloquear')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+          AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('feed.bloquear2'.tr)),
         ],
       ),
     ),
@@ -588,7 +589,7 @@ Future<bool> blockFeedUser(
   if (ok != true || !context.mounted) return false;
   final r = await FeedService.instance.block(who.userId, true);
   if (!context.mounted) return r.ok;
-  feedSnack(context, r.ok ? (r.message ?? 'Usuario bloqueado.') : r.error!, error: !r.ok);
+  feedSnack(context, r.ok ? (r.message ?? 'fw.bloqueado'.tr) : r.error!, error: !r.ok);
   if (r.ok && alsoReport && onReport != null) await onReport();
   return r.ok;
 }
@@ -669,7 +670,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
       widget.onChanged(widget.post.copyWith(saved: prev.saved));
       feedSnack(context, r.error!, error: true);
     } else if (want) {
-      feedSnack(context, 'Guardada. La encuentras en Comunidad › Guardados.');
+      feedSnack(context, 'feed.guardadaEncuentrasComunidadGuard'.tr);
     }
   }
 
@@ -715,12 +716,12 @@ class _FeedPostCardState extends State<FeedPostCard> {
   }
 
   Future<void> _share() async {
-    final text = '${p.author.name} en Boccia Coaching:\n\n${p.text}'.trim();
+    final text = 'feed.bocciaCoachingNN'.trParams({'a': '${p.author.name}', 'b': '${p.text}'}).trim();
     try {
-      await SharePlus.instance.share(ShareParams(text: text, subject: 'Publicación de ${p.author.name}'));
+      await SharePlus.instance.share(ShareParams(text: text, subject: 'feed.publicacion'.trParams({'a': '${p.author.name}'})));
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: text));
-      if (mounted) feedSnack(context, 'Texto copiado.');
+      if (mounted) feedSnack(context, 'fw.copiado'.tr);
     }
   }
 
@@ -735,11 +736,11 @@ class _FeedPostCardState extends State<FeedPostCard> {
         final ok = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Borrar publicación'),
-            content: const Text('Se borra con sus imágenes, reacciones y comentarios. No se puede deshacer.'),
+            title: Text('feed.borrarPublicacion'.tr),
+            content: Text('feed.borraConSusImagenes'.tr),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-              AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+              AppButton.danger(onPressed: () => Navigator.pop(ctx, true), child: Text('signatureEditor.borrar'.tr)),
             ],
           ),
         );
@@ -762,7 +763,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
         final blocked = await blockFeedUser(
           context,
           post.author,
-          reportLabel: 'Reportar también esta publicación',
+          reportLabel: 'feed.reportarTambienEstaPublicacion'.tr,
           onReport: () async {
             if (mounted) await reportFeedPost(context, post);
           },
@@ -770,7 +771,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
         if (blocked && mounted) _authorBlocked();
       case 'copy':
         await Clipboard.setData(ClipboardData(text: p.text));
-        if (mounted) feedSnack(context, 'Texto copiado.');
+        if (mounted) feedSnack(context, 'fw.copiado'.tr);
     }
   }
 
@@ -796,7 +797,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Semantics(
             button: true,
-            label: 'Ver perfil de ${p.author.name}',
+            label: 'feed.verPerfil'.trParams({'a': '${p.author.name}'}),
             excludeSemantics: true,
             child: InkWell(
               onTap: () => openFeedProfile(context, p.author.userId),
@@ -824,15 +825,15 @@ class _FeedPostCardState extends State<FeedPostCard> {
             ),
           ),
           PopupMenuButton<String>(
-            tooltip: 'Opciones',
+            tooltip: 'mi.opciones'.tr,
             icon: Icon(Icons.more_horiz_rounded, color: AppColors.iconMuted),
             onSelected: _menu,
             itemBuilder: (_) => [
               if (p.mine) ...[
-                const PopupMenuItem(value: 'edit', child: _MenuRow(Icons.edit_outlined, 'Editar')),
+                PopupMenuItem(value: 'edit', child: _MenuRow(Icons.edit_outlined, 'comp.editar'.tr)),
                 PopupMenuItem(
                   value: 'delete',
-                  child: _MenuRow(Icons.delete_outline_rounded, 'Borrar', color: AppColors.error),
+                  child: _MenuRow(Icons.delete_outline_rounded, 'signatureEditor.borrar'.tr, color: AppColors.error),
                 ),
               ],
               if (!p.hidden)
@@ -840,18 +841,18 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   value: 'save',
                   child: _MenuRow(
                     p.saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                    p.saved ? 'Quitar de guardados' : 'Guardar publicación',
+                    p.saved ? 'feed.quitarGuardados'.tr : 'feed.guardarPublicacion'.tr,
                   ),
                 ),
               if (p.text.isNotEmpty)
-                const PopupMenuItem(value: 'copy', child: _MenuRow(Icons.copy_rounded, 'Copiar texto')),
-              const PopupMenuItem(value: 'share', child: _MenuRow(Icons.ios_share_rounded, 'Compartir')),
+                PopupMenuItem(value: 'copy', child: _MenuRow(Icons.copy_rounded, 'fw.copiarTexto'.tr)),
+              PopupMenuItem(value: 'share', child: _MenuRow(Icons.ios_share_rounded, 'hx.compartir'.tr)),
               if (!p.mine) ...[
                 const PopupMenuDivider(),
-                const PopupMenuItem(value: 'report', child: _MenuRow(Icons.flag_outlined, 'Reportar publicación')),
+                PopupMenuItem(value: 'report', child: _MenuRow(Icons.flag_outlined, 'feed.reportarPublicacion'.tr)),
                 PopupMenuItem(
                   value: 'block',
-                  child: _MenuRow(Icons.block_rounded, 'Bloquear a ${p.author.name}', color: AppColors.error),
+                  child: _MenuRow(Icons.block_rounded, 'fw.bloquearA'.trParams({'a': p.author.name}), color: AppColors.error),
                 ),
               ],
             ],
@@ -863,7 +864,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
             padding: const EdgeInsets.all(AppSpace.s8),
             decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Text(
-              'Oculta por moderación: solo tú la ves.${p.hiddenReason != null ? ' Motivo: ${p.hiddenReason}' : ''}',
+              'fw.oculta'.tr + (p.hiddenReason != null ? ' ${'mp.motivo'.trParams({'a': p.hiddenReason!})}' : ''),
               style: const TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700),
             ),
           ),
@@ -884,7 +885,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   TextButton(
                     onPressed: () => setState(() => _showAll = true),
                     style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 30)),
-                    child: const Text('Ver más'),
+                    child: Text('feed.verMas'.tr),
                   ),
               ]),
             ),
@@ -910,7 +911,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   padding: const EdgeInsets.only(left: AppSpace.s4),
                   child: Text(
                     p.myReaction != null && p.reactionCount > 1
-                        ? 'Tú y ${p.reactionCount - 1} más'
+                        ? 'feed.tuMas'.trParams({'a': '${p.reactionCount - 1}'})
                         : '${p.reactionCount}',
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
                   ),
@@ -962,7 +963,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 icon: p.myReaction != null
                     ? Text(p.myReaction!.emoji, style: const TextStyle(fontSize: AppType.bodyLg))
                     : const Icon(Icons.favorite_border_rounded, size: 18),
-                label: Text(p.myReaction?.label ?? 'Reaccionar',
+                label: Text(p.myReaction?.label ?? 'feed.reaccionar'.tr,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
               ),
             ),
@@ -971,12 +972,12 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 onPressed: p.hidden ? null : (widget.onComment ?? _openDetail),
                 style: _actionStyle(AppColors.textSecondary),
                 icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
-                label: const Text('Comentar', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
+                label: Text('macroCollab.comentar2'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
               ),
             ),
             if (compact)
               IconButton(
-                tooltip: 'Compartir',
+                tooltip: 'hx.compartir'.tr,
                 onPressed: _share,
                 icon: Icon(Icons.ios_share_rounded, size: 19, color: AppColors.textSecondary),
               )
@@ -986,12 +987,12 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   onPressed: _share,
                   style: _actionStyle(AppColors.textSecondary),
                   icon: const Icon(Icons.ios_share_rounded, size: 17),
-                  label: const Text('Compartir', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
+                  label: Text('hx.compartir'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodySm)),
                 ),
               ),
             if (!p.hidden)
               IconButton(
-                tooltip: p.saved ? 'Quitar de guardados' : 'Guardar',
+                tooltip: p.saved ? 'feed.quitarGuardados'.tr : 'comun.guardar'.tr,
                 onPressed: _toggleSave,
                 icon: Icon(
                   p.saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
@@ -1084,7 +1085,7 @@ class _FeedPersonTileState extends State<FeedPersonTile> {
                 ),
                 if (a.teamLevel != null) TeamLevelChip(a.teamLevel),
                 if (widget.person.followsMe)
-                  Text('· Te sigue', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+                  Text('feed.teSigue'.tr, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
               ]),
             ]),
           ),
@@ -1095,8 +1096,8 @@ class _FeedPersonTileState extends State<FeedPersonTile> {
                     child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                   )
                 : widget.person.isFollowing
-                    ? AppButton.secondary(onPressed: _toggle, size: AppButtonSize.sm, child: const Text('Siguiendo'))
-                    : AppButton.primary(onPressed: _toggle, size: AppButtonSize.sm, child: const Text('Seguir')),
+                    ? AppButton.secondary(onPressed: _toggle, size: AppButtonSize.sm, child: Text('publicProfile.siguiendo'.tr))
+                    : AppButton.primary(onPressed: _toggle, size: AppButtonSize.sm, child: Text('publicProfile.seguir'.tr)),
         ]),
       ),
     );

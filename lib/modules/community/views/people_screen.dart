@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -64,7 +65,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: const Text('Buscar personas', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
+        title: Text('people.buscarPersonas'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
       ),
       body: Column(children: [
@@ -77,7 +78,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
             textInputAction: TextInputAction.search,
             onSubmitted: (_) => _search(),
             decoration: InputDecoration(
-              hintText: 'Nombre de un atleta, entrenador o club',
+              hintText: 'people.nombreAtletaEntrenadorClub'.tr,
               prefixIcon: const Icon(Icons.search_rounded),
               isDense: true,
               filled: true,
@@ -90,7 +91,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
           padding: const EdgeInsets.fromLTRB(AppSpace.s20, AppSpace.s4, AppSpace.s20, AppSpace.s4),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text(searching ? 'RESULTADOS' : 'SUGERENCIAS PARA TI',
+            child: Text(searching ? 'RESULTADOS' : 'search.sugerenciasParaTi'.tr,
                 style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, letterSpacing: .6, color: AppColors.textSecondary)),
           ),
         ),
@@ -101,7 +102,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
                   ? Center(child: Text(_error!, textAlign: TextAlign.center))
                   : _results!.isEmpty
                       ? Center(
-                          child: Text(searching ? 'No encontramos a nadie con ese nombre.' : 'Sin sugerencias por ahora.',
+                          child: Text(searching ? 'search.noEncontramosNadieCon'.tr : 'people.sinSugerenciasPorAhora'.tr,
                               style: TextStyle(color: AppColors.textSecondary)),
                         )
                       : ListView.separated(

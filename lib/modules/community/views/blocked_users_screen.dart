@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/feed_service.dart';
@@ -47,7 +48,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
       _busy.remove(id);
       if (r.ok) _list?.removeWhere((x) => x.person.userId == id);
     });
-    feedSnack(context, r.ok ? '${b.person.name} ya no está en tu lista de bloqueados.' : r.error!, error: !r.ok);
+    feedSnack(context, r.ok ? 'blockedUsers.yaNoEstaTu'.trParams({'a': '${b.person.name}'}) : r.error!, error: !r.ok);
   }
 
   @override
@@ -59,7 +60,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: AppElevation.none,
-        title: const Text('Usuarios bloqueados', style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
+        title: Text('privacySecurity.usuariosBloqueados'.tr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppType.bodyLg)),
         centerTitle: true,
       ),
       body: list == null
@@ -71,8 +72,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                 padding: const EdgeInsets.fromLTRB(AppSpace.s16, AppSpace.s12, AppSpace.s16, AppSpace.s32),
                 children: [
                   Text(
-                    'En la comunidad no ves las publicaciones ni los comentarios de estas personas, y ellas no ven los '
-                    'tuyos. Tampoco pueden seguirte ni mencionarte. No se les avisa del bloqueo.',
+                    'blockedUsers.comunidadNoVesPublicaciones'.tr,
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary, height: 1.4),
                   ),
                   const SizedBox(height: AppSpace.s8),
@@ -84,7 +84,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                   else if (list.isEmpty)
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: AppSpace.s48),
-                      child: Text('No has bloqueado a nadie.',
+                      child: Text('blockedUsers.noHasBloqueadoNadie'.tr,
                           textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
                     ),
                   for (final b in list) ...[
@@ -104,7 +104,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                             Text(
                               [
                                 b.person.subtitle,
-                                if (b.blockedAt != null) 'bloqueado ${feedTimeAgo(b.blockedAt!)}',
+                                if (b.blockedAt != null) 'bu.bloqueado'.trParams({'a': feedTimeAgo(b.blockedAt!)}),
                               ].join(' · '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -118,7 +118,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                                 padding: EdgeInsets.all(AppSpace.s8),
                                 child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                               )
-                            : AppButton.secondary(onPressed: () => _unblock(b), size: AppButtonSize.sm, child: const Text('Desbloquear')),
+                            : AppButton.secondary(onPressed: () => _unblock(b), size: AppButtonSize.sm, child: Text('publicProfile.desbloquear'.tr)),
                       ]),
                     ),
                     const Divider(height: 1),

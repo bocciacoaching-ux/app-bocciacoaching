@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -97,7 +98,7 @@ class _YouTubeEmbedState extends State<YouTubeEmbed> {
         await Clipboard.setData(ClipboardData(text: _url));
         if (mounted) {
           ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('Enlace del video copiado.')));
+              .showSnackBar(SnackBar(content: Text('youtubeEmbed.enlaceVideoCopiado'.tr)));
         }
       }
       return;
@@ -142,7 +143,7 @@ class _YouTubeEmbedState extends State<YouTubeEmbed> {
           child: Stack(fit: StackFit.expand, children: [
             Image.network(
               'https://img.youtube.com/vi/${widget.videoId}/hqdefault.jpg',
-              semanticLabel: 'Reproducir video',
+              semanticLabel: 'youtubeEmbed.reproducirVideo'.tr,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1F2A33)),
             ),
@@ -170,7 +171,7 @@ class _YouTubeEmbedState extends State<YouTubeEmbed> {
                 const Icon(Icons.smart_display_rounded, color: Colors.white, size: 16),
                 const SizedBox(width: AppSpace.s4),
                 Text(
-                  _canPlayInline ? 'YouTube · toca para reproducir aquí' : 'YouTube · se abre en YouTube',
+                  _canPlayInline ? 'youtubeEmbed.youtubeTocaParaReproducir'.tr : 'youtubeEmbed.youtubeAbreYoutube'.tr,
                   style: const TextStyle(color: Colors.white, fontSize: AppType.caption, fontWeight: FontWeight.w700),
                 ),
               ]),
@@ -193,8 +194,8 @@ class YouTubeComposePreview extends StatelessWidget {
           padding: const EdgeInsets.only(top: AppSpace.s6),
           child: Text(
             extra > 0
-                ? 'Se verá así en la publicación (y $extra ${extra == 1 ? 'video más' : 'videos más'}).'
-                : 'El enlace se verá así en la publicación y se podrá reproducir sin salir de la app.',
+                ? (extra == 1 ? 'yt.mas1' : 'yt.masN').trParams({'a': '$extra'})
+                : 'youtubeEmbed.enlaceVeraAsiPublicacion'.tr,
             style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary),
           ),
         ),
