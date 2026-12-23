@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -29,6 +30,7 @@ import '../widgets/session_schedule_sheet.dart';
 import '../widgets/training_week_board.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 
 /// Entrenamiento del entrenador:
 /// - **Atletas**: la semana de cada atleta en una fila (L-D) para ver de un
@@ -48,14 +50,9 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   final _agendaService = CoachAgendaService.instance;
   late final TabController _tabs;
 
-  static const _dayShort = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-  static const _dayNames = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  static List<String> get _dayShort => [for (var d = 1; d <= 7; d++) diaTres(d).substring(0, 1)];
+  static List<String> get _dayNames => [for (var d = 1; d <= 7; d++) nombreDia(d)];
   static const _apiDays = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado', 'Domingo'];
-  static const _months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  static const _monthsLong = [
-    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-  ];
 
   // Semana por atleta.
   late DateTime _weekStart;
@@ -191,11 +188,11 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         elevation: AppElevation.none,
         leading: AppScaffold.usesPersistentDrawer(context)
             ? null
-            : IconButton(tooltip: 'Abrir menú',
+            : IconButton(tooltip: 'athletes.abrirMenu'.tr,
                 icon: Icon(Icons.menu, color: AppColors.textSecondary),
                 onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
-        title: Text('Entrenamiento', style: AppTextStyles.titleLarge),
+        title: Text('menu.entrenamiento'.tr, style: AppTextStyles.titleLarge),
         centerTitle: true,
         actions: [ProfileMenuButton(), SizedBox(width: AppSpace.s8)],
         bottom: TabBar(
@@ -205,8 +202,8 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           indicatorColor: AppColors.primary,
           labelStyle: const TextStyle(fontWeight: FontWeight.w800),
           tabs: [
-            Tab(icon: Icon(Icons.view_week_rounded, size: 20), text: 'Semana'),
-            Tab(icon: Icon(Icons.calendar_month_rounded, size: 20), text: 'Mi calendario'),
+            Tab(icon: Icon(Icons.view_week_rounded, size: 20), text: 'cal.semana'.tr),
+            Tab(icon: Icon(Icons.calendar_month_rounded, size: 20), text: 'menu.miCalendario'.tr),
           ],
         ),
       ),
@@ -216,7 +213,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               backgroundColor: AppColors.primaryFill,
               foregroundColor: AppColors.white,
               icon: Icon(Icons.add),
-              label: Text('Nueva actividad'),
+              label: Text('microcycleOverview.nuevaActividad'.tr),
             )
           : null,
       body: TabBarView(
@@ -245,7 +242,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     // Atletas: los de los macrociclos vigentes y los que tienen semana en el rango.
     final athletes = <String, String>{};
     for (final m in macros.macrocycles.where(_isRecent)) {
-      if (m.athleteId.isNotEmpty) athletes[m.athleteId] = m.athleteName.isEmpty ? 'Atleta' : m.athleteName;
+      if (m.athleteId.isNotEmpty) athletes[m.athleteId] = m.athleteName.isEmpty ? 'bc.atleta'.tr : m.athleteName;
     }
     for (final m in week?.microcycles ?? <AgendaMicro>[]) {
       athletes.putIfAbsent(m.athleteId, () => m.athleteName);
@@ -298,9 +295,9 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     final live = sessions.where((s) => s.inProgress).length;
     return Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s8, crossAxisAlignment: WrapCrossAlignment.center, children: [
       SegmentedButton<bool>(
-        segments: const [
-          ButtonSegment(value: true, icon: Icon(Icons.view_column_rounded, size: 18), label: Text('Tablero')),
-          ButtonSegment(value: false, icon: Icon(Icons.people_alt_outlined, size: 18), label: Text('Por atleta')),
+        segments: [
+          ButtonSegment(value: true, icon: Icon(Icons.view_column_rounded, size: 18), label: Text('microcycleOverview.tablero'.tr)),
+          ButtonSegment(value: false, icon: Icon(Icons.people_alt_outlined, size: 18), label: Text('microcycleOverview.porAtleta'.tr)),
         ],
         selected: {_board},
         showSelectedIcon: false,
@@ -311,7 +308,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           avatar: Icon(Icons.circle, size: 10, color: AppColors.error),
           backgroundColor: AppColors.error.withValues(alpha: 0.1),
           side: BorderSide.none,
-          label: Text('$live ${live == 1 ? 'entrenando' : 'entrenando'} ahora',
+          label: Text('ovw.entrenandoAhora'.trParams({'a': '$live'}),
               style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700)),
           onPressed: () => Navigator.of(context).pushNamed(AppRoutes.liveTrainings),
         ),
@@ -351,7 +348,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(children: [
-          chip(null, 'Todos (${athletes.length})'),
+          chip(null, 'ovw.todos'.trParams({'a': '${athletes.length}'})),
           for (final c in cats) chip('cat:$c', c),
           for (final id in withSessions) chip('ath:$id', athletes[id]!.split(' ').take(2).join(' ')),
         ]),
@@ -372,26 +369,26 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       if (wide) ...[
         const SizedBox(height: AppSpace.s8),
         Text(
-          'Arrastra una sesión a otro día para moverla (solo si no se ha iniciado). Con Alt presionada se copia.',
+          'microcycleOverview.arrastraSesionOtroDia'.tr,
           style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
         ),
       ],
     ];
   }
 
-  static const _weekdayNames = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  static String _weekdayName(int weekday) => diaEnFrase(weekday);
 
   Future<void> _dropSession(AgendaSession s, DateTime day, bool copy) async {
-    final label = '${_weekdayNames[day.weekday - 1]} ${day.day}';
+    final label = '${_weekdayName(day.weekday)} ${day.day}';
     if (!copy && !s.canMove) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('La sesión ya se inició'),
-          content: Text('No se puede mover. ¿Quieres copiarla al $label?'),
+          title: Text('microcycleOverview.sesionYaInicio'.tr),
+          content: Text('microcycleOverview.noPuedeMoverQuieres'.trParams({'a': '$label'})),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: const Text('Copiar')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('comun.cancelar'.tr)),
+            AppButton.primary(onPressed: () => Navigator.pop(ctx, true), child: Text('planPayment.copiar'.tr)),
           ],
         ),
       );
@@ -411,7 +408,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     if (error != null) {
       showMacroSnack(context, error, error: true);
     } else {
-      showMacroSnack(context, '${s.athleteName}: sesión ${copy ? 'copiada' : 'movida'} al $label.', success: true);
+      showMacroSnack(context, (copy ? 'ovw.copiada' : 'ovw.movida').trParams({'a': s.athleteName, 'b': label}), success: true);
       _refreshAll();
     }
   }
@@ -430,18 +427,18 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           ),
           ListTile(
             leading: const Icon(Icons.open_in_new_rounded),
-            title: const Text('Ver la sesión'),
+            title: Text('microcycleOverview.verSesion'.tr),
             onTap: () => Navigator.pop(ctx, 'open'),
           ),
           if (s.canMove)
             ListTile(
               leading: const Icon(Icons.event_repeat_rounded),
-              title: const Text('Mover a otra fecha'),
+              title: Text('microcycleOverview.moverOtraFecha'.tr),
               onTap: () => Navigator.pop(ctx, 'move'),
             ),
           ListTile(
             leading: Icon(Icons.copy_all_rounded),
-            title: Text('Copiar a otro día'),
+            title: Text('microcycleOverview.copiarOtroDia'.tr),
             onTap: () => Navigator.pop(ctx, 'copy'),
           ),
           SizedBox(height: AppSpace.s8),
@@ -462,7 +459,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         .toList()
       ..sort((a, b) => a.athleteName.toLowerCase().compareTo(b.athleteName.toLowerCase()));
     if (micros.isEmpty) {
-      showMacroSnack(context, 'Ningún atleta tiene una semana planificada ese día.', error: true);
+      showMacroSnack(context, 'microcycleOverview.ningunAtletaTieneSemana'.tr, error: true);
       return;
     }
     var micro = micros.first;
@@ -475,7 +472,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(
               padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s8),
-              child: Text('Nueva sesión el ${_weekdayNames[day.weekday - 1]} ${day.day}: ¿para quién?',
+              child: Text('ovw.nuevaPara'.trParams({'a': '${_weekdayName(day.weekday)} ${day.day}'}),
                   style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
             ),
             Flexible(
@@ -488,7 +485,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                           style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: AppType.label)),
                     ),
                     title: Text(m.athleteName),
-                    subtitle: Text('${m.macrocycleName} · Semana ${m.number}'),
+                    subtitle: Text('microcycleOverview.semana'.trParams({'a': '${m.macrocycleName}', 'b': '${m.number}'})),
                     onTap: () => Navigator.pop(ctx, m),
                   ),
               ]),
@@ -507,8 +504,8 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     final today = dayOnly(DateTime.now());
     final isThisWeek = !today.isBefore(_weekStart) && !today.isAfter(weekEnd);
     final range = _weekStart.month == weekEnd.month
-        ? '${_weekStart.day} – ${weekEnd.day} de ${_monthsLong[weekEnd.month - 1].toLowerCase()}'
-        : '${_weekStart.day} ${_months[_weekStart.month - 1]} – ${weekEnd.day} ${_months[weekEnd.month - 1]}';
+        ? '${_weekStart.day} – ${weekEnd.day} ${mesCorto(weekEnd.month)}'
+        : '${_weekStart.day} ${mesCorto(_weekStart.month)} – ${weekEnd.day} ${mesCorto(weekEnd.month)}';
     return Container(
       padding: EdgeInsets.fromLTRB(AppSpace.s8, AppSpace.s8, AppSpace.s8, AppSpace.s12),
       decoration: BoxDecoration(
@@ -522,7 +519,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       child: Column(children: [
         Row(children: [
           IconButton(
-            tooltip: 'Semana anterior',
+            tooltip: 'microcycleOverview.semanaAnterior'.tr,
             icon: Icon(Icons.chevron_left_rounded, color: AppColors.white),
             onPressed: () {
               setState(() => _weekStart = _weekStart.subtract(Duration(days: 7)));
@@ -531,12 +528,12 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           ),
           Expanded(
             child: Column(children: [
-              Text(isThisWeek ? 'Esta semana' : 'Semana', style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
+              Text(isThisWeek ? 'tablero.kpiEstaSemana'.tr : 'cal.semana'.tr, style: TextStyle(color: AppColors.onColorMuted, fontSize: AppType.label)),
               Text(range, style: TextStyle(color: AppColors.white, fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
             ]),
           ),
           IconButton(
-            tooltip: 'Semana siguiente',
+            tooltip: 'microcycleOverview.semanaSiguiente'.tr,
             icon: Icon(Icons.chevron_right_rounded, color: AppColors.white),
             onPressed: () {
               setState(() => _weekStart = _weekStart.add(Duration(days: 7)));
@@ -546,9 +543,9 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         ]),
         SizedBox(height: AppSpace.s6),
         Wrap(alignment: WrapAlignment.center, spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
-          MacroHeaderChip(icon: Icons.people_alt_outlined, label: '$withWeek de $athletes atletas con sesiones'),
-          MacroHeaderChip(icon: Icons.event_available_rounded, label: '$programmed sesiones'),
-          MacroHeaderChip(icon: Icons.check_circle_outline_rounded, label: '$done realizadas'),
+          MacroHeaderChip(icon: Icons.people_alt_outlined, label: 'microcycleOverview.atletasConSesiones'.trParams({'a': '$withWeek', 'b': '$athletes'})),
+          MacroHeaderChip(icon: Icons.event_available_rounded, label: 'microcycleOverview.sesiones'.trParams({'a': '$programmed'})),
+          MacroHeaderChip(icon: Icons.check_circle_outline_rounded, label: 'microcycleOverview.realizadas'.trParams({'a': '$done'})),
           if (!isThisWeek)
             InkWell(
               borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -557,7 +554,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                 setState(() => _weekStart = t.subtract(Duration(days: t.weekday - 1)));
                 _loadWeek();
               },
-              child: MacroHeaderChip(icon: Icons.today_rounded, label: 'Ir a hoy'),
+              child: MacroHeaderChip(icon: Icons.today_rounded, label: 'microcycleOverview.irHoy'.tr),
             ),
         ]),
       ]),
@@ -565,10 +562,10 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   }
 
   Widget _statusLegend() => Wrap(spacing: AppSpace.s12, runSpacing: AppSpace.s6, children: [
-        _legendDot(AppColors.primary, 'Programada'),
-        _legendDot(AppColors.inProgress, 'En curso'),
-        _legendDot(AppColors.success, 'Realizada'),
-        _legendDot(AppColors.error, 'Cancelada'),
+        _legendDot(AppColors.primary, 'ic.estProgramada'.tr),
+        _legendDot(AppColors.inProgress, 'ic.enCurso'.tr),
+        _legendDot(AppColors.success, 'comp.estado.done'.tr),
+        _legendDot(AppColors.error, 'ic.estCancelada'.tr),
         Row(mainAxisSize: MainAxisSize.min, children: [
           Container(
             width: 12,
@@ -579,7 +576,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             ),
           ),
           SizedBox(width: AppSpace.s4),
-          Text('Libre', style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
+          Text('mp.libre'.tr, style: TextStyle(fontSize: AppType.caption, color: AppColors.textSecondary)),
         ]),
       ]);
 
@@ -616,7 +613,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body)),
               SizedBox(height: AppSpace.s2),
               Text(
-                micro == null ? 'Sin microciclo esta semana' : '${micro.macrocycleName} · Semana ${micro.number}',
+                micro == null ? 'microcycleOverview.sinMicrocicloEstaSemana'.tr : 'microcycleOverview.semana'.trParams({'a': '${micro.macrocycleName}', 'b': '${micro.number}'}),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary),
@@ -642,9 +639,9 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           Expanded(
             child: Text(
               micro == null
-                  ? 'Crea o genera su macrociclo para programar esta semana.'
+                  ? 'microcycleOverview.creaGeneraSuMacrociclo'.tr
                   : daysWithSession.isEmpty
-                      ? 'Aún no tiene días programados'
+                      ? 'microcycleOverview.aunNoTieneDias'.tr
                       : '${daysWithSession.length} ${daysWithSession.length == 1 ? 'día programado' : 'días programados'}'
                           '${done > 0 ? ' · $done ${done == 1 ? 'realizada' : 'realizadas'}' : ''}',
               style: TextStyle(
@@ -655,14 +652,14 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             ),
           ),
           if (micro != null) ...[
-            _miniAction(Icons.auto_awesome_outlined, 'Planificar', () async {
+            _miniAction(Icons.auto_awesome_outlined, 'ovw.planificar'.tr, () async {
               await Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => MicroPlannerScreen(microcycleId: micro.microcycleId, title: '$name · Semana ${micro.number}'),
+                builder: (_) => MicroPlannerScreen(microcycleId: micro.microcycleId, title: 'microcycleOverview.semana'.trParams({'a': '$name', 'b': '${micro.number}'})),
               ));
               _refreshAll();
             }),
             SizedBox(width: AppSpace.s6),
-            _miniAction(Icons.view_list_rounded, 'Sesiones', () => _openSessions(micro)),
+            _miniAction(Icons.view_list_rounded, 'tablero.kpiSesiones'.tr, () => _openSessions(micro)),
           ],
         ]),
       ]),
@@ -688,13 +685,13 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
       message: s == null
           ? (inMicro
               ? (unavailable
-                  ? '${_dayNames[i]}: ${micro!.athleteName.split(' ').first} no puede entrenar este día · toca para programar igual'
-                  : '${_dayNames[i]}: libre · toca para crear una sesión')
+                  ? 'ovw.noPuede'.trParams({'a': _dayNames[i], 'b': micro!.athleteName.split(' ').first})
+                  : 'ovw.libre'.trParams({'a': _dayNames[i]}))
               : _dayNames[i])
           : many
-              ? '${_dayNames[i]}: ${daySessions.length} sesiones · toca para verlas'
+              ? 'ovw.nSesionesVer'.trParams({'a': _dayNames[i], 'b': '${daySessions.length}'})
               : '${_dayNames[i]}: ${info!.$1}${s.duration > 0 ? ' · ${s.duration} min' : ''}'
-                  '${s.scheduledTime == null ? '' : ' · ${s.scheduledTime}'} · mantén presionado para agregar otra',
+                  '${s.scheduledTime == null ? '' : ' · ${s.scheduledTime}'} · ${'ovw.mantenAgregar'.tr}',
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: many
@@ -774,12 +771,12 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         child: Column(children: [
           Icon(Icons.fitness_center_outlined, size: 56, color: AppColors.iconMuted),
           SizedBox(height: AppSpace.s8),
-          Text('Sin macrociclos activos', style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
+          Text('ic.sinMacros'.tr, style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.bodyLg)),
           SizedBox(height: AppSpace.s4),
-          Text('Crea un macrociclo para planificar las sesiones de tus atletas.',
+          Text('microcycleOverview.creaMacrocicloParaPlanificar'.tr,
               textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
           SizedBox(height: AppSpace.s12),
-          AppButton.primary(onPressed: () => Navigator.of(context).pushNamed(AppRoutes.macrocycleBuilder), icon: Icon(Icons.add), child: Text('Crear macrociclo')),
+          AppButton.primary(onPressed: () => Navigator.of(context).pushNamed(AppRoutes.macrocycleBuilder), icon: Icon(Icons.add), child: Text('microcycleOverview.crearMacrociclo'.tr)),
         ]),
       );
 
@@ -790,7 +787,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           SizedBox(height: AppSpace.s8),
           Text(error, textAlign: TextAlign.center),
           SizedBox(height: AppSpace.s8),
-          AppButton.primary(onPressed: retry, child: Text('Reintentar')),
+          AppButton.primary(onPressed: retry, child: Text('ic.reintentar'.tr)),
         ]),
       );
 
@@ -808,7 +805,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   Future<void> _openSessions(AgendaMicro micro) async {
     final m = _findMicro(micro.microcycleId);
     if (m == null) {
-      showMacroSnack(context, 'Abre el macrociclo del atleta para ver esta semana.', error: true);
+      showMacroSnack(context, 'microcycleOverview.abreMacrocicloAtletaPara'.tr, error: true);
       return;
     }
     await Navigator.of(context).pushNamed(AppRoutes.trainingSessions, arguments: m);
@@ -825,7 +822,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s8),
-            child: Text('${_dayNames[dayIndex]} · ${sessions.length} ${sessions.length == 1 ? 'sesión' : 'sesiones'}',
+            child: Text('${_dayNames[dayIndex]} · ${(sessions.length == 1 ? 'ovw.unaSesion' : 'mp.nSesiones').trParams({'a': '${sessions.length}'})}',
                 style: TextStyle(fontSize: AppType.bodyLg, fontWeight: FontWeight.bold)),
           ),
           for (final (k, x) in sessions.indexed)
@@ -834,9 +831,9 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                 backgroundColor: x.statusInfo.$2.withValues(alpha: 0.15),
                 child: Icon(x.statusInfo.$3, color: x.statusInfo.$2, size: 20),
               ),
-              title: Text(['Sesión ${k + 1}', if (x.scheduledTime != null) x.scheduledTime!].join(' · '),
+              title: Text(['microcycleOverview.sesion'.trParams({'a': '${k + 1}'}), if (x.scheduledTime != null) x.scheduledTime!].join(' · '),
                   style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text('${x.statusInfo.$1} · ${x.throws} lanz.${x.duration > 0 ? ' · ${x.duration} min' : ''}'),
+              subtitle: Text('${x.statusInfo.$1} · ${'sty.lanz'.trParams({'a': '${x.throws}'})}${x.duration > 0 ? ' · ${x.duration} min' : ''}'),
               trailing: Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.pop(ctx, x.id),
             ),
@@ -846,7 +843,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
                 backgroundColor: AppColors.primary10,
                 child: Icon(Icons.add_rounded, color: AppColors.primary),
               ),
-              title: Text('Agregar otra sesión este día', style: TextStyle(fontWeight: FontWeight.w700)),
+              title: Text('microcycleOverview.agregarOtraSesionEste'.tr, style: TextStyle(fontWeight: FontWeight.w700)),
               onTap: () => Navigator.pop(ctx, '+'),
             ),
           SizedBox(height: AppSpace.s8),
@@ -910,7 +907,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
 
   Widget _monthHeader() => Row(children: [
         IconButton(
-          tooltip: 'Mes anterior',
+          tooltip: 'microcycleOverview.mesAnterior'.tr,
           icon: Icon(Icons.chevron_left_rounded),
           onPressed: () {
             setState(() => _month = DateTime(_month.year, _month.month - 1));
@@ -918,11 +915,11 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
           },
         ),
         Expanded(
-          child: Text('${_monthsLong[_month.month - 1]} ${_month.year}',
+          child: Text(mesYAnio(_month),
               textAlign: TextAlign.center, style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
         ),
         IconButton(
-          tooltip: 'Mes siguiente',
+          tooltip: 'microcycleOverview.mesSiguiente'.tr,
           icon: Icon(Icons.chevron_right_rounded),
           onPressed: () {
             setState(() => _month = DateTime(_month.year, _month.month + 1));
@@ -938,7 +935,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             });
             _loadMonth();
           },
-          child: Text('Hoy'),
+          child: Text('tablero.hoy'.tr),
         ),
       ]);
 
@@ -950,14 +947,14 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             height: 12,
             decoration: BoxDecoration(color: AppColors.headerGradientTop, borderRadius: BorderRadius.circular(AppRadius.xs)),
           ),
-          label: Text('Mis actividades (${_monthAgenda?.activities.length ?? 0})'),
+          label: Text('microcycleOverview.misActividades'.trParams({'a': '${_monthAgenda?.activities.length ?? 0}'})),
           selected: _showActivities,
           showCheckmark: false,
           onSelected: (v) => setState(() => _showActivities = v),
         ),
         FilterChip(
           avatar: SizedBox(width: 18, height: 12, child: HatchedBox(color: AppColors.primary, radius: 3)),
-          label: Text('Sesiones de mis atletas (${_monthAgenda?.sessions.length ?? 0})'),
+          label: Text('microcycleOverview.sesionesMisAtletas'.trParams({'a': '${_monthAgenda?.sessions.length ?? 0}'})),
           selected: _showSessions,
           showCheckmark: false,
           onSelected: (v) => setState(() => _showSessions = v),
@@ -1077,14 +1074,14 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
   Widget _dayAgenda(DateTime day) {
     final acts = _activitiesOn(day);
     final sess = _sessionsOn(day);
-    final title = '${_dayNames[day.weekday - 1]} ${day.day} de ${_monthsLong[day.month - 1].toLowerCase()}';
+    final title = diaYFechaLarga(day);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         Expanded(child: MacroSectionTitle(title: title, icon: Icons.today_rounded)),
         TextButton.icon(
           onPressed: () => _editActivity(null, day: day),
           icon: Icon(Icons.add_rounded, size: 18),
-          label: Text('Actividad'),
+          label: Text('microcycleOverview.actividad'.tr),
         ),
       ]),
       SizedBox(height: AppSpace.s6),
@@ -1096,13 +1093,13 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(color: AppColors.border),
           ),
-          child: Text('Nada programado este día. Mantén presionado un día del calendario para crear una actividad.',
+          child: Text('microcycleOverview.nadaProgramadoEsteDia'.tr,
               textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary)),
         ),
       if (acts.isNotEmpty) ...[
         Padding(
           padding: EdgeInsets.only(bottom: AppSpace.s6, left: AppSpace.s2),
-          child: Text('MIS ACTIVIDADES',
+          child: Text('microcycleOverview.misActividades2'.tr,
               style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primaryStrong, letterSpacing: 0.6)),
         ),
         for (final a in acts) _activityCard(a),
@@ -1111,7 +1108,7 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
         SizedBox(height: AppSpace.s6),
         Padding(
           padding: EdgeInsets.only(bottom: AppSpace.s6, left: AppSpace.s2),
-          child: Text('SESIONES DE MIS ATLETAS',
+          child: Text('microcycleOverview.sesionesMisAtletas2'.tr,
               style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: AppColors.primary, letterSpacing: 0.6)),
         ),
         for (final s in sess) _sessionCard(s),
@@ -1124,9 +1121,9 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
     String hm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
     final multiDay = !_sameDay(a.startAt, a.endAt);
     final when = a.allDay
-        ? (multiDay ? 'Del ${a.startAt.day} ${_months[a.startAt.month - 1]} al ${a.endAt.day} ${_months[a.endAt.month - 1]}' : 'Todo el día')
+        ? (multiDay ? 'ovw.delAl'.trParams({'a': fechaCorta(a.startAt, year: false), 'b': fechaCorta(a.endAt, year: false)}) : 'microcycleOverview.todoDia'.tr)
         : multiDay
-            ? '${a.startAt.day} ${_months[a.startAt.month - 1]} ${hm(a.startAt)} – ${a.endAt.day} ${_months[a.endAt.month - 1]} ${hm(a.endAt)}'
+            ? '${fechaCorta(a.startAt, year: false)} ${hm(a.startAt)} – ${fechaCorta(a.endAt, year: false)} ${hm(a.endAt)}'
             : '${hm(a.startAt)} – ${hm(a.endAt)}';
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpace.s8),
@@ -1187,14 +1184,14 @@ class _MicrocycleOverviewScreenState extends State<MicrocycleOverviewScreen> wit
               SizedBox(width: AppSpace.s12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Sesión de ${s.athleteName}',
+                  Text('microcycleOverview.sesion2'.trParams({'a': '${s.athleteName}'}),
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.body, color: AppColors.textPrimary)),
                   SizedBox(height: AppSpace.s2),
                   Text(
                     [
-                      '${s.macrocycleName} · Semana ${s.microcycleNumber}',
+                      'trainingPlayer.semana'.trParams({'a': '${s.macrocycleName}', 'b': '${s.microcycleNumber}'}),
                       if (s.duration > 0) '${s.duration} min',
-                      if (s.hasTheory) 'con teoría',
+                      if (s.hasTheory) 'microcycleOverview.conTeoria'.tr,
                     ].join(' · '),
                     style: TextStyle(fontSize: AppType.label, color: AppColors.textPrimary),
                   ),
@@ -1397,11 +1394,11 @@ class _ActivitySheetState extends State<_ActivitySheet> {
 
   Future<void> _save() async {
     if (_title.text.trim().isEmpty) {
-      showMacroSnack(context, 'Ponle un título a la actividad.', error: true);
+      showMacroSnack(context, 'microcycleOverview.ponleTituloActividad'.tr, error: true);
       return;
     }
     if (_end.isBefore(_start)) {
-      showMacroSnack(context, 'La actividad no puede terminar antes de empezar.', error: true);
+      showMacroSnack(context, 'microcycleOverview.actividadNoPuedeTerminar'.tr, error: true);
       return;
     }
     setState(() => _busy = true);
@@ -1423,7 +1420,7 @@ class _ActivitySheetState extends State<_ActivitySheet> {
       showMacroSnack(context, r.error!, error: true);
       return;
     }
-    showMacroSnack(context, widget.activity == null ? 'Actividad creada' : 'Actividad actualizada', success: true);
+    showMacroSnack(context, (widget.activity == null ? 'ovw.actCreada' : 'ovw.actActualizada').tr, success: true);
     Navigator.of(context).pop(true);
   }
 
@@ -1438,7 +1435,7 @@ class _ActivitySheetState extends State<_ActivitySheet> {
       showMacroSnack(context, r.error!, error: true);
       return;
     }
-    showMacroSnack(context, 'Actividad eliminada', success: true);
+    showMacroSnack(context, 'ovw.actEliminada'.tr, success: true);
     Navigator.of(context).pop(true);
   }
 
@@ -1467,10 +1464,10 @@ class _ActivitySheetState extends State<_ActivitySheet> {
             shrinkWrap: true,
             padding: EdgeInsets.fromLTRB(AppSpace.s20, 0, AppSpace.s20, AppSpace.s20),
             children: [
-              Text(widget.activity == null ? 'Nueva actividad' : 'Editar actividad',
+              Text(widget.activity == null ? 'microcycleOverview.nuevaActividad'.tr : 'microcycleOverview.editarActividad'.tr,
                   style: TextStyle(fontSize: AppType.titleSm, fontWeight: FontWeight.w900)),
               SizedBox(height: AppSpace.s4),
-              Text('Tus actividades se ven con color sólido; las sesiones de tus atletas, rayadas.',
+              Text('microcycleOverview.tusActividadesVenCon'.tr,
                   style: TextStyle(fontSize: AppType.label, color: AppColors.textSecondary)),
               SizedBox(height: AppSpace.s12),
               TextField(
@@ -1478,7 +1475,7 @@ class _ActivitySheetState extends State<_ActivitySheet> {
                 autofocus: widget.activity == null,
                 maxLength: 150,
                 decoration: InputDecoration(
-                    labelText: 'Título', hintText: 'Ej.: Reunión con la liga', border: OutlineInputBorder()),
+                    labelText: 'av.titulo'.tr, hintText: 'microcycleOverview.ejReunionConLiga'.tr, border: OutlineInputBorder()),
               ),
               SizedBox(height: AppSpace.s6),
               Wrap(spacing: AppSpace.s6, runSpacing: AppSpace.s6, children: [
@@ -1498,23 +1495,23 @@ class _ActivitySheetState extends State<_ActivitySheet> {
                 contentPadding: EdgeInsets.zero,
                 value: _allDay,
                 onChanged: (v) => setState(() => _allDay = v),
-                title: Text('Todo el día'),
+                title: Text('microcycleOverview.todoDia'.tr),
               ),
-              dateRow('Inicio', true),
+              dateRow('tmx.inicio'.tr, true),
               SizedBox(height: AppSpace.s8),
-              dateRow('Fin', false),
+              dateRow('tmx.fin'.tr, false),
               SizedBox(height: AppSpace.s12),
               TextField(
                 controller: _location,
                 decoration: InputDecoration(
-                    labelText: 'Lugar (opcional)', prefixIcon: Icon(Icons.place_outlined), border: OutlineInputBorder()),
+                    labelText: 'macrocycleDetail.lugarOpcional'.tr, prefixIcon: Icon(Icons.place_outlined), border: OutlineInputBorder()),
               ),
               SizedBox(height: AppSpace.s12),
               TextField(
                 controller: _notes,
                 minLines: 2,
                 maxLines: 5,
-                decoration: InputDecoration(labelText: 'Notas (opcional)', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: 'comp.notas'.tr, border: OutlineInputBorder()),
               ),
               SizedBox(height: AppSpace.s16),
               Row(children: [
@@ -1523,12 +1520,12 @@ class _ActivitySheetState extends State<_ActivitySheet> {
                     onPressed: _busy ? null : _delete,
                     style: TextButton.styleFrom(foregroundColor: AppColors.error),
                     icon: const Icon(Icons.delete_outline_rounded),
-                    label: const Text('Eliminar'),
+                    label: Text('privacySecurity.eliminar'.tr),
                   ),
                 const Spacer(),
                 AppButton.primary(onPressed: _busy ? null : _save, icon: _busy
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.save_outlined), child: const Text('Guardar')),
+                      : const Icon(Icons.save_outlined), child: Text('comun.guardar'.tr)),
               ]),
             ],
           ),

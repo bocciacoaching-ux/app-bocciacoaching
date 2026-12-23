@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import '../../core/services/planning_names_service.dart';
 
 /// Distribución porcentual de entrenamiento para un microciclo.
@@ -208,7 +209,7 @@ class Microcycle {
   });
 
   /// Nombre descriptivo del microciclo.
-  String get label => 'Micro $number (Sem $weekNumber)';
+  String get label => 'mic.label'.trParams({'a': '$number', 'b': '$weekNumber'});
 
   Microcycle copyWith({
     String? microcycleId,
@@ -327,7 +328,14 @@ enum MicrocycleType {
   const MicrocycleType(this.defaultLabel);
 
   /// Nombre vigente: el que definió el administrador en el back office, o el original.
-  String get label => PlanningNamesService.instance.micro(name) ?? defaultLabel;
+  String get label {
+    // El nombre que definió el administrador está en español: se usa solo en español.
+    final custom = PlanningNamesService.instance.micro(name);
+    if (custom != null && (Get.locale?.languageCode ?? 'es') == 'es') return custom;
+    final k = 'micro.$name';
+    final t = k.tr;
+    return t == k ? defaultLabel : t;
+  }
 
   /// Convierte el texto de la API ("activacion", "Activación", "evaluacion"...)
   /// al tipo. Ignora mayúsculas y tildes; si no lo reconoce, devuelve ordinario.

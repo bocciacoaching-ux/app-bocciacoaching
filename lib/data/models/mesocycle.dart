@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import '../../core/services/planning_names_service.dart';
 
 /// Mesociclo — agrupación de microciclos dentro de un período.
@@ -109,5 +110,12 @@ enum MesocycleType {
   const MesocycleType(this.defaultLabel);
 
   /// Nombre vigente: el que definió el administrador en el back office, o el original.
-  String get label => PlanningNamesService.instance.meso(name) ?? defaultLabel;
+  String get label {
+    // El nombre que definió el administrador está en español: se usa solo en español.
+    final custom = PlanningNamesService.instance.meso(name);
+    if (custom != null && (Get.locale?.languageCode ?? 'es') == 'es') return custom;
+    final k = 'meso.$name';
+    final t = k.tr;
+    return t == k ? defaultLabel : t;
+  }
 }

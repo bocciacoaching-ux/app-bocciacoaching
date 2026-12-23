@@ -306,8 +306,8 @@ List<Map<String, dynamic>> _maps(Object? v) =>
 
 /// Áreas de evaluación que se comparan: clave de la API → nombre en el idioma de la app.
 Map<String, String> get ballPerformanceAreas => {
-      'fuerza': 'eval.controlFuerza'.tr,
-      'direccion': 'eval.controlDireccion'.tr,
+      'fuerza': 'ev.tituloFuerza'.tr,
+      'direccion': 'ev.tituloDireccion'.tr,
       'saremas': 'SAREMAS+',
     };
 

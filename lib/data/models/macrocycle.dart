@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'macrocycle_event.dart';
 import 'mesocycle.dart';
 import 'microcycle.dart';
@@ -284,8 +285,11 @@ enum PeriodType {
   /// Etapa de la planificación por bloques (acumulación → transformación → realización).
   etapa('Etapa ATR');
 
-  final String label;
-  const PeriodType(this.label);
+  final String defaultLabel;
+  const PeriodType(this.defaultLabel);
+
+  /// Nombre en el idioma de la app.
+  String get label => 'period.$name'.tr;
 
   /// Tipo a partir del texto de la API. El backend guarda la etapa
   /// "Preparatorio Especial" como `precompetitivo`.
