@@ -253,7 +253,7 @@ class SessionExercise {
 
   /// "Meta 6/10 por tanda", "Solo aciertos: 5 · tope 12" o null sin meta.
   String? get goalLabel {
-    if (isOpenGoal) return 'tp.soloAciertos'.trParams({'a': '${first.targetHits}', 'b': '${first.plannedThrows ?? first.numberOfThrows}'});
+    if (isOpenGoal) return 'ts.soloAciertos'.trParams({'a': '${first.targetHits}', 'b': '${first.plannedThrows ?? first.numberOfThrows}'});
     final min = first.minHits ?? 0;
     if (min > 0) return 'trainingSession.metaPorTanda'.trParams({'a': '$min', 'b': '${first.numberOfThrows}'});
     return null;
