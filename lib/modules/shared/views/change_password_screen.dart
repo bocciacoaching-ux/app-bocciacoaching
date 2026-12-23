@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/google_auth_service.dart';
 import '../../../core/network/app_messenger.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/navigation_helper.dart';
@@ -34,6 +35,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
 
   bool _loading = false;
   String? _errorMessage;
+
+  /// Quien se registró con Google no conoce ninguna contraseña: confirma con
+  /// Google y ese token reemplaza a la contraseña actual.
+  String? _googleIdToken;
+  String? _googleEmail;
+  bool _googleLoading = false;
   bool _success = false;
 
   late final AnimationController _animController;
@@ -80,9 +87,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
     // un par de tokens nuevos (AuthService los guarda) y cierra las demás
     // sesiones del usuario; esta sigue activa.
     final result = await AuthService.instance.changePassword(
-      currentPassword: _currentPasswordCtrl.text,
+      currentPassword: _googleIdToken == null ? _currentPasswordCtrl.text : '',
       newPassword: _newPasswordCtrl.text,
       confirmPassword: _confirmPasswordCtrl.text,
+      googleIdToken: _googleIdToken,
     );
 
     if (!mounted) return;
@@ -95,7 +103,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         NavigationHelper.goToDashboard(context);
         return;
       }
-      setState(() => _success = true);
+      setState(() {
+        _success = true;
+        _googleIdToken = null;
+        _googleEmail = null;
+      });
       _currentPasswordCtrl.clear();
       _newPasswordCtrl.clear();
       _confirmPasswordCtrl.clear();
@@ -105,6 +117,84 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
             'No se pudo actualizar la contraseña.';
       });
     }
+  }
+
+  // ── Confirmar con Google ──────────────────────────────────────────
+  Future<void> _confirmWithGoogle() async {
+    setState(() {
+      _googleLoading = true;
+      _errorMessage = null;
+    });
+    final result = await GoogleAuthService().verifyEmailWithGoogle();
+    if (!mounted) return;
+    setState(() => _googleLoading = false);
+    if (result['cancelled'] == true) return;
+    final token = result['idToken'] as String?;
+    if (result['success'] == true && token != null) {
+      setState(() {
+        _googleIdToken = token;
+        _googleEmail = result['email'] as String?;
+        _currentPasswordCtrl.clear();
+      });
+    } else {
+      setState(() => _errorMessage = result['message'] as String? ??
+          'No se pudo confirmar tu cuenta de Google.');
+    }
+  }
+
+  /// Reemplaza el campo de contraseña actual cuando ya se confirmó con Google.
+  Widget _googleConfirmed() {
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.s12),
+      decoration: BoxDecoration(
+        color: AppColors.successBg,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.success.withAlpha((0.35 * 255).round())),
+      ),
+      child: Row(children: [
+        Icon(Icons.verified_user_outlined, color: AppColors.success, size: 20),
+        const SizedBox(width: AppSpace.s8),
+        Expanded(
+          child: Text(
+            _googleEmail == null || _googleEmail!.isEmpty
+                ? 'Confirmado con Google. No necesitas tu contraseña actual.'
+                : 'Confirmado con Google ($_googleEmail). No necesitas tu contraseña actual.',
+            style: TextStyle(color: AppColors.textPrimary, fontSize: AppType.label),
+          ),
+        ),
+        TextButton(
+          onPressed: _loading
+              ? null
+              : () => setState(() {
+                    _googleIdToken = null;
+                    _googleEmail = null;
+                  }),
+          child: const Text('Deshacer'),
+        ),
+      ]),
+    );
+  }
+
+  /// Para quien entró con Google y nunca tuvo contraseña.
+  Widget _googleOption() {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s8),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpace.s4,
+        children: [
+          Text('¿Creaste tu cuenta con Google?',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: AppType.label)),
+          TextButton.icon(
+            onPressed: _loading || _googleLoading ? null : _confirmWithGoogle,
+            icon: _googleLoading
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.g_mobiledata_rounded, size: 22),
+            label: const Text('Confirmar con Google'),
+          ),
+        ],
+      ),
+    );
   }
 
   // ── Decoración de inputs ──────────────────────────────────────────
@@ -389,6 +479,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                             _label(forced
                                 ? 'Contraseña temporal'
                                 : 'Contraseña actual'),
+                            if (_googleIdToken != null)
+                              _googleConfirmed()
+                            else ...[
                             TextFormField(
                               controller: _currentPasswordCtrl,
                               obscureText: _obscureCurrent,
@@ -415,6 +508,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                 return null;
                               },
                             ),
+                            if (!forced) _googleOption(),
+                            ],
 
                             const SizedBox(height: AppSpace.s20),
 
@@ -453,7 +548,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                     !v.contains(RegExp(r'[0-9]'))) {
                                   return 'Debe tener al menos una letra y un número';
                                 }
-                                if (v == _currentPasswordCtrl.text) {
+                                if (_googleIdToken == null && v == _currentPasswordCtrl.text) {
                                   return 'La nueva contraseña debe ser diferente a la actual';
                                 }
                                 return null;
