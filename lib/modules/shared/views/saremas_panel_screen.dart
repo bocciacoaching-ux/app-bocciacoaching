@@ -27,6 +27,7 @@ import '../../../core/features/feature_keys.dart';
 import '../../../shared/widgets/feature_lock.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 /// Pantalla completa de evaluación SAREMAS+.
 ///
 /// Muestra primero la pantalla de setup (nombre + atletas) y, una vez iniciada
@@ -41,8 +42,6 @@ class SaremasPanelScreen extends StatefulWidget {
 class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
   final TextEditingController _athleteSearchController =
       TextEditingController();
-  final TextEditingController _evalNameController =
-      TextEditingController(text: 'sx.nombreDefecto'.tr);
 
   // Pruebas diseñadas por el entrenador (la estándar siempre va primero).
   List<SaremasTemplate> _templates = [SaremasTemplate.standard()];
@@ -140,20 +139,6 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
                 ),
               ),
               const SizedBox(height: AppSpace.s24),
-              TextField(
-                controller: _evalNameController,
-                decoration: InputDecoration(
-                  labelText: 'dx.nombreEval'.tr,
-                  filled: true,
-                  fillColor: AppColors.background,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    borderSide: BorderSide.none,
-                  ),
-                  prefixIcon: const Icon(Icons.edit_note),
-                ),
-              ),
-              const SizedBox(height: AppSpace.s24),
               Text(
                 'sx.seleccionarAtleta'.tr,
                 style: TextStyle(
@@ -206,7 +191,6 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
               ),
               const SizedBox(height: AppSpace.s32),
               AppButton.primary(onPressed: provider.selectedAthletes.isEmpty ||
-                        _evalNameController.text.isEmpty ||
                         provider.isLoading
                     ? null
                     : () => _startNewEvaluation(context, provider), expand: true, child: provider.isLoading
@@ -413,7 +397,7 @@ class _SaremasPanelScreenState extends State<SaremasPanelScreen> {
     // 2) Crear la nueva evaluación.
     try {
       await provider.startNewEvaluation(
-        _evalNameController.text,
+        nombreEvaluacion('SAREMAS+', DateTime.now()),
         teamId,
         coachId,
       );

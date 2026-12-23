@@ -20,6 +20,7 @@ import '../../../shared/widgets/user_avatar.dart';
 import '../../../shared/widgets/app_notice.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../core/i18n/i18n_dates.dart';
 class TestDirectionPanelScreen extends StatefulWidget {
   const TestDirectionPanelScreen({super.key});
 
@@ -31,8 +32,6 @@ class TestDirectionPanelScreen extends StatefulWidget {
 class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
   final TextEditingController _athleteSearchController =
       TextEditingController();
-  final TextEditingController _evalNameController =
-      TextEditingController(text: 'dx.nombreDefecto'.tr);
   final GlobalKey<DirectionTargetWidgetState> _targetKey = GlobalKey();
 
   @override
@@ -90,20 +89,6 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
                 ),
               ),
               const SizedBox(height: AppSpace.s24),
-              TextField(
-                controller: _evalNameController,
-                decoration: InputDecoration(
-                  labelText: 'dx.nombreEval'.tr,
-                  filled: true,
-                  fillColor: AppColors.background,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    borderSide: BorderSide.none,
-                  ),
-                  prefixIcon: const Icon(Icons.edit_note),
-                ),
-              ),
-              const SizedBox(height: AppSpace.s24),
               Text(
                 'dx.seleccionarAtletas'.tr,
                 style: TextStyle(
@@ -153,7 +138,6 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
               ),
               const SizedBox(height: AppSpace.s32),
               AppButton.primary(onPressed: provider.selectedAthletes.isEmpty ||
-                        _evalNameController.text.isEmpty ||
                         provider.isLoading
                     ? null
                     : () => _startNewEvaluation(context, provider), expand: true, child: provider.isLoading
@@ -212,7 +196,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
     // ── 2) No hay pendiente → crear la nueva evaluación ──────────────
     try {
       await provider.startNewEvaluation(
-        _evalNameController.text,
+        nombreEvaluacion('tablero.direccion'.tr, DateTime.now()),
         teamId,
         coachId,
       );
