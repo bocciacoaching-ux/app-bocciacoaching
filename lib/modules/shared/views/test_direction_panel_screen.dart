@@ -196,7 +196,7 @@ class _TestDirectionPanelScreenState extends State<TestDirectionPanelScreen> {
     // ── 2) No hay pendiente → crear la nueva evaluación ──────────────
     try {
       await provider.startNewEvaluation(
-        nombreEvaluacion('tablero.direccion'.tr, DateTime.now()),
+        nombreEvaluacion('ev.tituloDireccion'.tr, DateTime.now()),
         teamId,
         coachId,
       );
@@ -881,11 +881,11 @@ class _DeviationIndicator extends StatelessWidget {
         const SizedBox(height: AppSpace.s8),
         Row(
           children: [
-            option(DirectionDeviation.left, Icons.west_rounded, 'Izquierda'),
+            option(DirectionDeviation.left, Icons.west_rounded, 'eh.izquierda'.tr),
             const SizedBox(width: AppSpace.s8),
-            option(DirectionDeviation.none, Icons.adjust_rounded, 'Centro'),
+            option(DirectionDeviation.none, Icons.adjust_rounded, 'ep.centro'.tr),
             const SizedBox(width: AppSpace.s8),
-            option(DirectionDeviation.right, Icons.east_rounded, 'Derecha'),
+            option(DirectionDeviation.right, Icons.east_rounded, 'eh.derecha'.tr),
           ],
         ),
         const SizedBox(height: AppSpace.s6),

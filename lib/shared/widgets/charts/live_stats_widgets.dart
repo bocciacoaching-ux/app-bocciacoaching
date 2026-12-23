@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -101,7 +102,7 @@ class _LivePillState extends State<_LivePill> with SingleTickerProviderStateMixi
           ),
         ),
         const SizedBox(width: AppSpace.s6),
-        const Text('EN VIVO',
+        Text('ep.enVivo'.tr,
             style: TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontSize: AppType.caption, fontWeight: FontWeight.w900, letterSpacing: 0.8)),
       ]),
     );
@@ -381,7 +382,7 @@ class AverageBarChart extends StatelessWidget {
                 final i = group.x;
                 final avg = averages[i];
                 if (avg == null) return null;
-                final c = counts == null ? '' : ' · ${counts![i]} lanz.';
+                final c = counts == null ? '' : ' · ${'eh.lanz'.trParams({'n': '${counts![i]}'})}';
                 return BarTooltipItem(
                   '${labels[i]}\n${avg.toStringAsFixed(1)} / 5$c',
                   const TextStyle(fontFamily: AppType.fontFamily, color: AppColors.white, fontWeight: FontWeight.w700, fontSize: AppType.caption),
@@ -474,7 +475,7 @@ class BlockTrendChart extends StatelessWidget {
                   show: true,
                   alignment: Alignment.topRight,
                   style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.textSecondary, fontWeight: FontWeight.w700),
-                  labelResolver: (l) => 'Prom. ${l.y.toStringAsFixed(1)}',
+                  labelResolver: (l) => 'ep.prom'.trParams({'n': l.y.toStringAsFixed(1)}),
                 ),
               ),
           ]),
@@ -635,10 +636,10 @@ class _BiasText extends StatelessWidget {
     if (points.isEmpty) return const SizedBox.shrink();
     final mx = points.map((p) => p.x).reduce((a, b) => a + b) / points.length - 50;
     final my = points.map((p) => p.y).reduce((a, b) => a + b) / points.length - 50;
-    String side(double v, String neg, String pos) => v.abs() < 4 ? 'centrado' : (v < 0 ? neg : pos);
+    String side(double v, String neg, String pos) => v.abs() < 4 ? 'ep.centrado'.tr : (v < 0 ? neg : pos);
     final parts = <String>[
-      'Lateral: ${side(mx, 'a la izquierda', 'a la derecha')}',
-      if (vertical) 'Profundidad: ${side(my, 'largo', 'corto')}',
+      'ep.lateral'.trParams({'lado': side(mx, 'ep.aLaIzquierda'.tr, 'ep.aLaDerecha'.tr)}),
+      if (vertical) 'ep.profundidad'.trParams({'lado': side(my, 'ep.largo'.tr, 'ep.corto'.tr)}),
     ];
     final left = points.where((p) => p.score < 5 && p.x < 50).length;
     final right = points.where((p) => p.score < 5 && p.x > 50).length;
@@ -650,8 +651,8 @@ class _BiasText extends StatelessWidget {
         const SizedBox(width: AppSpace.s8),
         Expanded(
           child: Text(
-            'Tendencia · ${parts.join(' · ')}'
-            '${vertical ? '' : ' · Fallos: $left izq. / $right der.'}',
+            '${'ep.tendencia'.tr} · ${parts.join(' · ')}'
+            '${vertical ? '' : ' · ${'ep.fallos'.trParams({'izq': '$left', 'der': '$right'})}'}',
             style: TextStyle(fontFamily: AppType.fontFamily, fontSize: AppType.caption, color: AppColors.primaryStrong, fontWeight: FontWeight.w600),
           ),
         ),

@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
@@ -215,11 +216,11 @@ class DirectionCourtPainter extends CustomPainter {
     }
 
     // Extremo izquierdo
-    drawVertical('FUERA DE ZONA', Offset(zw[0] / 2, h / 2));
+    drawVertical('ep.fueraZona'.tr, Offset(zw[0] / 2, h / 2));
 
     // Extremo derecho
     final rightStart = zw.sublist(0, zw.length - 1).fold(0.0, (a, b) => a + b);
-    drawVertical('FUERA DE ZONA', Offset(rightStart + zw.last / 2, h / 2));
+    drawVertical('ep.fueraZona'.tr, Offset(rightStart + zw.last / 2, h / 2));
   }
 
   // ── Las 5 boccias (b1=azul/roja exteriores, jack verde al centro) ─
